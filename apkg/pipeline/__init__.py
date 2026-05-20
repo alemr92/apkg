@@ -24,10 +24,10 @@ def run_analyze(
     progress: ProgressCallback = None,
 ) -> dict[str, Any]:
     """Run pipeline and export CLI artifacts (backward compatible)."""
-    result = Pipeline(progress=progress).run(project_path)
-
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
+    result = Pipeline(progress=progress).run(project_path, output_dir=out)
+
     (out / "analysis_report.json").write_text(
         json.dumps(result, indent=2, sort_keys=True, ensure_ascii=False, default=str),
         encoding="utf-8",

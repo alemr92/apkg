@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from apkg.errors import ErrorCode, ErrorCollector
+
 
 def _get_java_language():
     from tree_sitter import Language
@@ -98,44 +100,77 @@ def _walk(node):
 @dataclass(frozen=True, slots=True)
 class JavaParser:
     def parse_file(self, path: str | Path) -> dict[str, Any]:
+        return self.parse_file_safe(path)
+
+    def parse_file_safe(
+        self, path: str | Path, collector: ErrorCollector | None = None
+    ) -> dict[str, Any]:
+        errors = collector if collector is not None else ErrorCollector()
         p = Path(path)
-        return self.parse_source(p.read_text(encoding="utf-8", errors="ignore"))
+        if not p.is_file():
+            errors.add_error(
+                ErrorCode.PARSE_001,
+                f"Java file not found: {p}",
+                file=str(p),
+            )
+            return {"classes": [], "methods": [], "annotations": []}
+        try:
+            return self.parse_source(p.read_text(encoding="utf-8", errors="ignore"))
+        except Exception as e:
+            errors.add_error(
+                ErrorCode.PARSE_001,
+                str(e),
+                file=str(p),
+                entity=p.stem,
+            )
+            return {"classes": [], "methods": [], "annotations": []}
 
     def parse_source(self, source: str) -> dict[str, Any]:
-        from tree_sitter import Parser
+        return self.parse_source_safe(source)
 
-        java_lang = _get_java_language()
-        parser = Parser()
-        parser.language = java_lang
+    def parse_source_safe(
+        self, source: str, collector: ErrorCollector | None = None
+    ) -> dict[str, Any]:
+        errors = collector if collector is not None else ErrorCollector()
+        try:
+            from tree_sitter import Parser
 
-        src_bytes = source.encode("utf-8")
-        tree = parser.parse(src_bytes)
+            java_lang = _get_java_language()
+            parser = Parser()
+            parser.language = java_lang
+
+            src_bytes = source.encode("utf-8")
+            tree = parser.parse(src_bytes)
+        except Exception as e:
+            errors.add_error(ErrorCode.PARSE_002, str(e))
+            return {"classes": [], "methods": [], "annotations": []}
 
         classes: list[dict[str, Any]] = []
         all_methods: list[dict[str, Any]] = []
         all_annotations: list[str] = []
 
         for node in _walk(tree.root_node):
-            if node.type != "class_declaration":
+            if node.type not in ("class_declaration", "interface_declaration"):
                 continue
 
             name_node = node.child_by_field_name("name")
-            class_name = _node_text(src_bytes, name_node) if name_node is not None else None
-            if not class_name:
+            type_name = _node_text(src_bytes, name_node) if name_node is not None else None
+            if not type_name:
                 continue
 
             before = name_node.start_byte if name_node is not None else None
-            class_annotations = _collect_annotations(src_bytes, node, before_byte=before)
-            class_annotations_raw = _collect_annotations_raw(src_bytes, node, before_byte=before)
-            for a in class_annotations:
+            type_annotations = _collect_annotations(src_bytes, node, before_byte=before)
+            type_annotations_raw = _collect_annotations_raw(src_bytes, node, before_byte=before)
+            for a in type_annotations:
                 if a in ("RestController", "Service", "Repository", "Component") and a not in all_annotations:
                     all_annotations.append(a)
-            class_dict: dict[str, Any] = {
-                "name": class_name,
-                "annotations": class_annotations,
-                "annotations_raw": class_annotations_raw,
-                "stereotype": _stereotype_from_annotations(class_annotations),
+            type_dict: dict[str, Any] = {
+                "name": type_name,
+                "annotations": type_annotations,
+                "annotations_raw": type_annotations_raw,
+                "stereotype": _stereotype_from_annotations(type_annotations),
                 "methods": [],
+                "kind": "interface" if node.type == "interface_declaration" else "class",
             }
 
             body = node.child_by_field_name("body")
@@ -160,12 +195,10 @@ class JavaParser:
                         "annotations": method_annotations,
                         "annotations_raw": method_annotations_raw,
                     }
-                    class_dict["methods"].append(
-                        method_dict
-                    )
+                    type_dict["methods"].append(method_dict)
                     all_methods.append(method_dict)
 
-            classes.append(class_dict)
+            classes.append(type_dict)
 
         return {"classes": classes, "methods": all_methods, "annotations": all_annotations}
 

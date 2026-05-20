@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
+from apkg.errors import ErrorCode
 from apkg.pipeline import Pipeline, PipelineError, run_analyze
-from apkg.pipeline.pipeline import SCAN_001
 
 
 def _write(path: Path, content: str) -> None:
@@ -72,7 +72,7 @@ def test_pipeline_error_handling(tmp_path: Path) -> None:
     result = Pipeline().run(missing)
 
     assert result["model"] is None
-    assert any(e["code"] == SCAN_001 for e in result["errors"])
+    assert any(e["code"] == ErrorCode.SCAN_001.value for e in result["errors"])
 
     out_dir = tmp_path / "out"
     with pytest.raises(PipelineError):

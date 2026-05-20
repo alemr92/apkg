@@ -1,0 +1,27 @@
+{
+  "controllers": ["UserController"],
+  "services": ["UserService"],
+  "repositories": ["UserRepository"],
+  "relations_calls": [
+    {"from": "UserController", "to": "UserService"},
+    {"from": "UserService", "to": "UserRepository"}
+  ],
+  "endpoint_patterns": [
+    "GET /api/users",
+    "/api/users"
+  ],
+  "markdown_contains": [
+    "UserController",
+    "UserService",
+    "UserRepository",
+    "## Controllers",
+    "## Services",
+    "## Repositories"
+  ],
+  "mermaid_contains": [
+    "graph LR",
+    "UserController",
+    "UserService",
+    "UserRepository"
+  ]
+}

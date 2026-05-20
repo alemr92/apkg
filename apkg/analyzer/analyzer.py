@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Iterable
 
+from apkg.errors import ErrorCode, ErrorCollector
+
 
 @dataclass(frozen=True, slots=True)
 class Entity:
@@ -84,6 +86,17 @@ class Analyzer:
     parser_output: dict[str, Any]
 
     def analyze(self) -> list[Entity]:
+        return self.analyze_safe()
+
+    def analyze_safe(self, collector: ErrorCollector | None = None) -> list[Entity]:
+        errors = collector if collector is not None else ErrorCollector()
+        try:
+            return self._analyze_impl()
+        except Exception as e:
+            errors.add_error(ErrorCode.ANALYZE_001, str(e))
+            return []
+
+    def _analyze_impl(self) -> list[Entity]:
         classes = _as_list(self.parser_output.get("classes"))
 
         entities: list[Entity] = []

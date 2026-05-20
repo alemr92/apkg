@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from apkg.errors import ErrorCode, ErrorCollector
+
 
 def _confidence(present: bool, strong: bool = True) -> float:
     if not present:
@@ -18,11 +20,31 @@ class Detector:
         object.__setattr__(self, "root", Path(root))
 
     def detect(self) -> dict:
+        return self.detect_safe()
+
+    def detect_safe(self, collector: ErrorCollector | None = None) -> dict:
         """
         Detect project language, build tools, and frameworks.
 
         V1 heuristics are intentionally simple and file-based.
+        Never raises; records errors in collector.
         """
+        errors = collector if collector is not None else ErrorCollector()
+        if not self.root.exists():
+            errors.add_error(
+                ErrorCode.INVALID_001,
+                f"Repository path does not exist: {self.root}",
+                file=str(self.root),
+            )
+            return _empty_detection()
+
+        try:
+            return self._detect_impl()
+        except Exception as e:
+            errors.add_error(ErrorCode.DET_001, str(e), file=str(self.root))
+            return _empty_detection()
+
+    def _detect_impl(self) -> dict:
         frameworks: list[dict] = []
 
         pom = self.root / "pom.xml"
@@ -76,4 +98,12 @@ class Detector:
             "build_tool": build_tool,
             "frameworks": frameworks,
         }
+
+
+def _empty_detection() -> dict:
+    return {
+        "language": {"name": None, "confidence": 0.0},
+        "build_tool": None,
+        "frameworks": [],
+    }
 
