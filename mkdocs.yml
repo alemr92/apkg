@@ -1,0 +1,29 @@
+﻿site_name: APKG - AI Project Knowledge Generator
+site_description: Deterministic code analysis for Java/Spring Boot
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.top
+
+nav:
+  - Home: index.md
+  - Specification: specification.md
+  - Architecture: architecture.md
+  - CLI Reference: cli_reference.md
+  - Examples: examples.md
+  - FAQ: faq.md
+
+plugins:
+  - search
+
+markdown_extensions:
+  - tables
+  - codehilite
+  - toc
