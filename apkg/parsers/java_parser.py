@@ -64,6 +64,24 @@ def _collect_annotations(source: bytes, node, *, before_byte: int | None = None)
     return ann
 
 
+def _collect_annotations_raw(source: bytes, node, *, before_byte: int | None = None) -> list[str]:
+    raw: list[str] = []
+
+    def is_annotation_node(n) -> bool:
+        return n.type == "annotation" or n.type.endswith("_annotation")
+
+    for ch in _walk(node):
+        if not is_annotation_node(ch):
+            continue
+        if before_byte is not None and ch.end_byte > before_byte:
+            continue
+        text = _node_text(source, ch).strip()
+        if text.startswith("@"):
+            raw.append(text)
+
+    return raw
+
+
 def _stereotype_from_annotations(annotations: list[str]) -> str | None:
     for s in ("RestController", "Service", "Repository", "Component"):
         if s in annotations:
@@ -106,15 +124,16 @@ class JavaParser:
             if not class_name:
                 continue
 
-            class_annotations = _collect_annotations(
-                src_bytes, node, before_byte=name_node.start_byte if name_node is not None else None
-            )
+            before = name_node.start_byte if name_node is not None else None
+            class_annotations = _collect_annotations(src_bytes, node, before_byte=before)
+            class_annotations_raw = _collect_annotations_raw(src_bytes, node, before_byte=before)
             for a in class_annotations:
                 if a in ("RestController", "Service", "Repository", "Component") and a not in all_annotations:
                     all_annotations.append(a)
             class_dict: dict[str, Any] = {
                 "name": class_name,
                 "annotations": class_annotations,
+                "annotations_raw": class_annotations_raw,
                 "stereotype": _stereotype_from_annotations(class_annotations),
                 "methods": [],
             }
@@ -128,13 +147,19 @@ class JavaParser:
                     method_name = _node_text(src_bytes, mname) if mname is not None else None
                     if not method_name:
                         continue
-                    method_annotations = _collect_annotations(
-                        src_bytes, child, before_byte=mname.start_byte if mname is not None else None
+                    m_before = mname.start_byte if mname is not None else None
+                    method_annotations = _collect_annotations(src_bytes, child, before_byte=m_before)
+                    method_annotations_raw = _collect_annotations_raw(
+                        src_bytes, child, before_byte=m_before
                     )
                     for a in method_annotations:
                         if a in ("RestController", "Service", "Repository", "Component") and a not in all_annotations:
                             all_annotations.append(a)
-                    method_dict = {"name": method_name, "annotations": method_annotations}
+                    method_dict = {
+                        "name": method_name,
+                        "annotations": method_annotations,
+                        "annotations_raw": method_annotations_raw,
+                    }
                     class_dict["methods"].append(
                         method_dict
                     )

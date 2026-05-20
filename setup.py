@@ -22,5 +22,10 @@ setup(
             "mkdocs>=1.4.0",
             "mkdocs-material>=9.0.0",
         ]
-    }
+    },
+    entry_points={
+        "console_scripts": [
+            "apkg=apkg.cli:main",
+        ],
+    },
 )

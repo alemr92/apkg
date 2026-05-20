@@ -1,6 +1,11 @@
 from __future__ import annotations
 
-from apkg.exporters import MarkdownExporter
+import json
+
+import pytest
+
+from apkg.exporters import JSONExporter, MarkdownExporter
+from apkg.model.model_builder import MODEL_SCHEMA_V1
 
 
 def _sample_model() -> dict:
@@ -57,4 +62,44 @@ def test_include_relationships() -> None:
     md = MarkdownExporter().export(_sample_model())
 
     assert "HelloController -> UserService" in md
+
+
+def test_export_json_valid_schema() -> None:
+    jsonschema = pytest.importorskip("jsonschema")
+    from jsonschema import Draft202012Validator
+
+    exported = JSONExporter().export(_sample_model())
+    data = json.loads(exported)
+
+    subset = {
+        "schema_version": data["schema_version"],
+        "metadata": data["metadata"],
+        "entities": data["entities"],
+        "relations": data["relations"],
+    }
+    Draft202012Validator(MODEL_SCHEMA_V1).validate(subset)
+
+
+def test_json_includes_metadata() -> None:
+    exported = JSONExporter().export(_sample_model())
+    data = json.loads(exported)
+
+    assert data["metadata"]["generated_at"] == "2026-05-20T00:00:00Z"
+    assert data["metadata"]["apkg_version"] == "1.0.0"
+
+
+def test_json_serializable() -> None:
+    exported = JSONExporter().export(_sample_model())
+
+    parsed = json.loads(exported)
+    assert isinstance(parsed, dict)
+
+
+def test_json_roundtrip() -> None:
+    model = _sample_model()
+    exported = JSONExporter().export(model)
+    data = json.loads(exported)
+
+    assert data == model
+    assert "\n" in exported  # indent=2 produces pretty-printed JSON
 
