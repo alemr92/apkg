@@ -14,9 +14,9 @@
     "UserController",
     "UserService",
     "UserRepository",
-    "## Controllers",
-    "## Services",
-    "## Repositories"
+    "## 🔴 Controllers",
+    "## 🟢 Services",
+    "## 🔵 Repositories"
   ],
   "mermaid_contains": [
     "graph LR",

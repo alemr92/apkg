@@ -1,12 +1,321 @@
 # APKG Architecture
 
+## System Architecture
+
+```mermaid
+graph TB
+    subgraph Input["Input"]
+        A["📁 Repository"]
+    end
+
+    subgraph Core["Core Processing"]
+        B["🔍 Scanner"]
+        C["🎯 Detector"]
+        D["🌳 Parser"]
+        E["📊 Analyzer"]
+    end
+
+    subgraph Model["Model Generation"]
+        F["🏗️ ModelBuilder"]
+        G["⭐ ConfidenceScorer"]
+        H["🔐 FingerprintCalculator"]
+    end
+
+    subgraph Output["Output"]
+        I["📝 MarkdownExporter"]
+        J["📋 JSONExporter"]
+        K["📊 MermaidExporter"]
+    end
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+    H --> I
+    H --> J
+    H --> K
+
+    style A fill:#e3f2fd,color:#1565c0
+    style B fill:#fff3e0,color:#e65100
+    style C fill:#f3e5f5,color:#6a1b9a
+    style D fill:#e8f5e9,color:#2e7d32
+    style E fill:#fce4ec,color:#c2185b
+    style F fill:#ede7f6,color:#3949ab
+    style G fill:#fff9c4,color:#f57f17
+    style H fill:#ffebee,color:#b71c1c
+    style I fill:#c8e6c9,color:#1b5e20
+    style J fill:#bbdefb,color:#0d47a1
+    style K fill:#ffe0b2,color:#e65100
+```
+
+### Data Flow
+
+1. **Scanner** → Finds all `.java` files recursively
+2. **Detector** → Identifies language, build tool, framework
+3. **Parser** → tree-sitter extracts AST
+4. **Analyzer** → Extracts entities and relationships
+5. **ModelBuilder** → Creates Knowledge Model JSON
+6. **ConfidenceScorer** → Assigns confidence (0.0–1.0)
+7. **FingerprintCalculator** → Generates deterministic hashes
+8. **Exporters** → Generates Markdown, JSON, Mermaid outputs
+
+## Internal Architecture: Deep Dive
+
+### Data Flow Through Pipeline
+
+#### Stage 1: Discovery (Scanner)
+
+Input: File system path
+Output: List of .java files
+
+```
+repository/
+  ├── UserController.java ✓ (included)
+  ├── UserService.java ✓ (included)
+  ├── README.md ✗ (filtered)
+  └── config.properties ✗ (filtered)
+```
+
+Code flow:
+1. Start at root_path
+2. Recursively walk directories
+3. Filter by .java extension
+4. Return sorted list
+5. Cache results
+
+#### Stage 2: Reconnaissance (Detector)
+
+Input: List of file paths
+Output: Language, build tool, framework info
+
+Detects:
+- pom.xml → Maven
+- build.gradle → Gradle
+- @RestController → Spring Boot
+- @Service → Spring
+- @Repository → Spring Data
+
+Confidence assignment:
+- Explicit annotation: 0.95
+- Pattern match: 0.70
+- Fallback: 0.50
+
+#### Stage 3: Parsing (Parser)
+
+Input: .java files
+Output: AST (Abstract Syntax Tree)
+
+Uses tree-sitter:
+1. Load Java grammar
+2. Parse file content
+3. Extract AST
+4. Navigate tree
+5. Extract annotations, classes, methods
+
+#### Stage 4: Analysis (Analyzer)
+
+Input: AST list
+Output: Entities + relationships
+
+Extracts:
+- Controllers (from @RestController)
+- Services (from @Service)
+- Repositories (from @Repository)
+- DTOs (from patterns)
+- Methods (all public methods)
+- Endpoints (from @RequestMapping)
+- Relationships (method calls)
+
+#### Stage 5: Modeling (ModelBuilder)
+
+Input: Entities + relationships
+Output: Knowledge Model JSON
+
+Structure:
+```json
+{
+  "schema_version": "1.0",
+  "metadata": {
+    "generated_at": "2026-05-20T...",
+    "apkg_version": "1.0.0"
+  },
+  "entities": {
+    "controllers": [
+      {
+        "name": "UserController",
+        "file": "UserController.java",
+        "line": 10,
+        "methods": [...],
+        "annotations": ["@RestController", "@RequestMapping"],
+        "confidence": 0.95
+      }
+    ]
+  }
+}
+```
+
+#### Stage 6-8: Enrichment
+
+Confidence: Add 0.0-1.0 scores
+Fingerprints: Add SHA-256 hashes
+Exporters: Generate outputs
+
+### Memory Model
+
+Input: Repository (1GB max)
+↓
+Scanner output: File list (KB)
+↓
+Detector output: Metadata (KB)
+↓
+Parser output: AST (MB) - MEMORY INTENSIVE
+↓
+Analyzer output: Entities (MB)
+↓
+Model output: JSON (MB)
+↓
+Exporters output: Files (MB)
+
+Memory usage:
+- Small repos: <100MB
+- Medium repos: 100-500MB
+- Large repos: >500MB (limited to 5K files)
+
+### Error Recovery
+
+Each stage has try-catch:
+1. Parse error → Log PARSE_001
+2. Continue with next file
+3. Collect errors in error_report.json
+4. Return partial results
+
+### Performance Optimization
+
+Caching:
+- Scanner results cached
+- Parsed ASTs cached
+- Model validated once
+
+Parallel processing (V2):
+- Parse multiple files
+- Analyze in batches
+
+---
+
+## Class Diagram
+
+Conceptual UML view of core classes. Convention: **`-`** private attributes, **`+`** public methods. See [Developer Guide](developer_guide.md) for exact runtime APIs.
+
+```mermaid
+classDiagram
+    class Scanner {
+        -root: Path
+        +scan() List~Path~
+        +scan_safe(collector) List~Path~
+    }
+
+    class Detector {
+        -root: Path
+        +detect() dict
+        +detect_safe(collector) dict
+        -_detect_impl() dict
+    }
+
+    class JavaParser {
+        +parse_file(path) dict
+        +parse_file_safe(path, collector) dict
+        +parse_source(source) dict
+        +parse_source_safe(source, collector) dict
+    }
+
+    class Entity {
+        +name: str
+        +type: str
+        +file: str
+        +line: int
+        +methods: list
+        +annotations: list
+    }
+
+    class Analyzer {
+        -parser_output: dict
+        +analyze() List~Entity~
+        +analyze_safe(collector) List~Entity~
+    }
+
+    class ModelBuilder {
+        -metadata: dict
+        +build(analyzer_output) dict
+        -_validate(model) void
+    }
+
+    class ConfidenceScorer {
+        -strategy: str
+        +score(entity) dict
+    }
+
+    class FingerprintCalculator {
+        +calculate(repo_files, entities, endpoints) dict
+        -_canonicalize(obj) Any
+        -_sha256_hex(payload) str
+    }
+
+    class Pipeline {
+        +run(repo_path, output_dir) dict
+        -_maybe_write_errors(collector, output_dir) void
+    }
+
+    class MarkdownExporter {
+        +export(model) str
+    }
+
+    class JSONExporter {
+        +export(model) str
+    }
+
+    class MermaidExporter {
+        +export(model) str
+    }
+
+    Scanner --> Detector : repo path
+    Scanner --> JavaParser : java files
+    JavaParser --> Analyzer : parser_output
+    Analyzer --> ModelBuilder : entities
+    ModelBuilder --> MarkdownExporter : model
+    ModelBuilder --> JSONExporter : model
+    ModelBuilder --> MermaidExporter : model
+    ModelBuilder ..> ConfidenceScorer : optional
+    ModelBuilder ..> FingerprintCalculator : optional
+    Pipeline --> Scanner : orchestrates
+    Pipeline --> Detector
+    Pipeline --> JavaParser
+    Pipeline --> Analyzer
+    Pipeline --> ModelBuilder
+```
+
+Each box shows:
+
+- **Private attributes** (`-`) — internal state
+- **Public methods** (`+`) — callable API
+- **Solid arrows** — primary data flow
+- **Dotted arrows** (`..>`) — optional post-processing (not in default CLI path)
+
+---
+
 ## Table of contents
 
-1. [Component diagram](#component-diagram)
-2. [Modules detail](#modules-detail)
-3. [Data flow](#data-flow)
-4. [Error handling](#error-handling)
-5. [Performance](#performance)
+1. [System Architecture](#system-architecture)
+2. [Internal Architecture: Deep Dive](#internal-architecture-deep-dive)
+3. [Class Diagram](#class-diagram)
+4. [Component diagram](#component-diagram)
+5. [Execution Flow (Sequence Diagram)](#execution-flow-sequence-diagram)
+6. [Modules detail](#modules-detail)
+7. [Data flow](#data-flow)
+8. [Error handling](#error-handling)
+9. [Performance](#performance)
 
 ---
 
@@ -74,6 +383,67 @@ The `apkg analyze` command runs the **core pipeline** via `Pipeline.run()`:
 `Scanner → Detector → Parser → Analyzer → ModelBuilder → Exporters`
 
 `ConfidenceScorer` and `FingerprintCalculator` are standalone modules available for extended workflows (CI metadata, drift detection) and are documented below as first-class components.
+
+---
+
+## Execution Flow (Sequence Diagram)
+
+This sequence diagram shows the execution order, who talks to whom, the data passed between stages, and the final result returned to the user.
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant Pipeline
+  participant Scanner
+  participant Detector
+  participant Parser
+  participant Analyzer
+  participant ModelBuilder
+  participant ConfidenceScorer
+  participant FingerprintCalc
+  participant Exporters
+    
+  User->>Pipeline: run(repo_path)
+    
+  Pipeline->>Scanner: scan(repo_path)
+  Scanner->>Scanner: _find_java_files()
+  Scanner-->>Pipeline: List[Path]
+    
+  Pipeline->>Detector: detect(java_files)
+  Detector->>Detector: _detect_language()
+  Detector->>Detector: _detect_framework()
+  Detector-->>Pipeline: {language, framework}
+    
+  Pipeline->>Parser: parse(java_files)
+  Parser->>Parser: _extract_classes()
+  Parser->>Parser: _extract_annotations()
+  Parser-->>Pipeline: List[AST]
+    
+  Pipeline->>Analyzer: analyze(ast_list)
+  Analyzer->>Analyzer: _extract_entities()
+  Analyzer->>Analyzer: _detect_relationships()
+  Analyzer-->>Pipeline: {entities, relations}
+    
+  Pipeline->>ModelBuilder: build(entities, relations)
+  ModelBuilder->>ModelBuilder: _create_schema()
+  ModelBuilder-->>Pipeline: Knowledge Model JSON
+    
+  Pipeline->>ConfidenceScorer: score(model)
+  ConfidenceScorer->>ConfidenceScorer: _min_strategy()
+  ConfidenceScorer-->>Pipeline: scored model
+    
+  Pipeline->>FingerprintCalc: calculate(model)
+  FingerprintCalc->>FingerprintCalc: _sha256_canonical()
+  FingerprintCalc-->>Pipeline: fingerprints
+    
+  Pipeline->>Exporters: export(model)
+  Exporters->>Exporters: markdown_export()
+  Exporters->>Exporters: json_export()
+  Exporters->>Exporters: mermaid_export()
+  Exporters-->>Pipeline: {README.md, model.json, diagram.mmd}
+    
+  Pipeline-->>User: Analysis Complete
+```
 
 ---
 

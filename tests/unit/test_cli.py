@@ -77,6 +77,10 @@ def test_output_directory_created(tmp_path: Path) -> None:
     assert out_dir.is_dir()
     assert (out_dir / "model.json").is_file()
     assert (out_dir / "README.md").is_file()
+    assert (out_dir / "ARCHITECTURE.md").is_file()
+    assert (out_dir / "ENDPOINTS.md").is_file()
+    assert (out_dir / "DATAFLOW.md").is_file()
+    assert (out_dir / "COMPONENTS.md").is_file()
     assert (out_dir / "architecture.mmd").is_file()
 
 
@@ -92,10 +96,18 @@ def test_all_exporters_run(tmp_path: Path) -> None:
     assert result.exit_code == 0
 
     md = (out_dir / "README.md").read_text(encoding="utf-8")
+    architecture = (out_dir / "ARCHITECTURE.md").read_text(encoding="utf-8")
+    endpoints = (out_dir / "ENDPOINTS.md").read_text(encoding="utf-8")
+    dataflow = (out_dir / "DATAFLOW.md").read_text(encoding="utf-8")
+    components = (out_dir / "COMPONENTS.md").read_text(encoding="utf-8")
     json_text = (out_dir / "model.json").read_text(encoding="utf-8")
     mermaid = (out_dir / "architecture.mmd").read_text(encoding="utf-8")
 
-    assert md.startswith("# APKG Knowledge Model")
+    assert md.startswith("# demo - Architecture Analysis")
+    assert architecture.startswith("# Project Architecture")
+    assert endpoints.startswith("# API Endpoints Reference")
+    assert dataflow.startswith("# Data Flow & Use Cases")
+    assert components.startswith("# Components Reference")
     assert '"schema_version"' in json_text
     assert "graph" in mermaid.lower()
 

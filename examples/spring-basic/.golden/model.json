@@ -1,177 +1,122 @@
 {
-  "endpoints": [],
+  "endpoints": [
+    {
+      "controller": "UserController",
+      "method": "GET",
+      "route": "/api/users"
+    },
+    {
+      "controller": "UserController",
+      "method": "GET",
+      "route": "/api/users/{id}"
+    },
+    {
+      "controller": "UserController",
+      "method": "POST",
+      "route": "/api/users"
+    },
+    {
+      "controller": "UserController",
+      "method": "PUT",
+      "route": "/api/users/{id}"
+    },
+    {
+      "controller": "UserController",
+      "method": "DELETE",
+      "route": "/api/users/{id}"
+    }
+  ],
   "entities": {
     "controllers": [
       {
         "annotations": [
-          "RestController"
+          "RestController",
+          "RequestMapping"
         ],
-        "file": "api-rest\\src\\main\\java\\com\\inditex\\iopfbacl\\apirest\\controller\\AclController.java",
+        "file": "src\\main\\java\\com\\example\\UserController.java",
         "line": 1,
         "methods": [
-          "addEventosPipe",
-          "addPipeEventsFromFolder"
+          "listUsers",
+          "getUser",
+          "createUser",
+          "updateUser",
+          "deleteUser"
         ],
-        "name": "AclController",
+        "name": "UserController",
         "type": "controller"
       }
     ],
-    "dtos": [
+    "dtos": [],
+    "repositories": [
       {
         "annotations": [
-          "JsonTypeName",
-          "Generated"
+          "Repository"
         ],
-        "file": "api-rest\\target\\generated-sources\\openapi\\src\\gen\\java\\main\\com\\inditex\\iopfbacl\\dto\\AdditionalDataDTO.java",
+        "file": "src\\main\\java\\com\\example\\UserRepository.java",
         "line": 1,
         "methods": [
-          "timestamp",
-          "getTimestamp",
-          "setTimestamp",
-          "equals",
-          "hashCode",
-          "toString",
-          "toIndentedString"
+          "findByNameContainingIgnoreCase",
+          "findByEmail"
         ],
-        "name": "AdditionalDataDTO",
-        "type": "dto"
-      },
-      {
-        "annotations": [
-          "JsonTypeName",
-          "Generated"
-        ],
-        "file": "api-rest\\target\\generated-sources\\openapi\\src\\gen\\java\\main\\com\\inditex\\iopfbacl\\dto\\ErrorResponseDTO.java",
-        "line": 1,
-        "methods": [
-          "code",
-          "getCode",
-          "setCode",
-          "title",
-          "getTitle",
-          "setTitle",
-          "detail",
-          "getDetail",
-          "setDetail",
-          "additionalData",
-          "getAdditionalData",
-          "setAdditionalData",
-          "equals",
-          "hashCode",
-          "toString",
-          "toIndentedString"
-        ],
-        "name": "ErrorResponseDTO",
-        "type": "dto"
-      },
-      {
-        "annotations": [
-          "RequiredArgsConstructor",
-          "Data"
-        ],
-        "file": "domain\\src\\main\\java\\com\\inditex\\iopfbacl\\domain\\custom\\FileInfoDto.java",
-        "line": 1,
-        "methods": [],
-        "name": "FileInfoDto",
-        "type": "dto"
+        "name": "UserRepository",
+        "type": "repository"
       }
     ],
-    "repositories": [],
     "services": [
       {
         "annotations": [
           "Service"
         ],
-        "file": "application\\src\\main\\java\\com\\inditex\\iopfbacl\\usecase\\AzureServiceImpl.java",
+        "file": "src\\main\\java\\com\\example\\UserService.java",
         "line": 1,
         "methods": [
-          "sendBlobStorage",
-          "getFilesOfAFolder",
-          "deleteFilesOfAFolder",
-          "getContentBlobStorage"
+          "findAll",
+          "findById",
+          "create",
+          "update",
+          "delete"
         ],
-        "name": "AzureServiceImpl",
-        "type": "service"
-      },
-      {
-        "annotations": [
-          "Service"
-        ],
-        "file": "application\\src\\main\\java\\com\\inditex\\iopfbacl\\usecase\\PropertiesServiceImpl.java",
-        "line": 1,
-        "methods": [
-          "getIdsTiendasIop",
-          "convertToListInteger",
-          "getDestinoRuta",
-          "getBorrarCarpeta",
-          "getPlatdormId",
-          "getDefaultPlatform"
-        ],
-        "name": "PropertiesServiceImpl",
-        "type": "service"
-      },
-      {
-        "annotations": [
-          "Service"
-        ],
-        "file": "application\\src\\main\\java\\com\\inditex\\iopfbacl\\usecase\\RouteServiceImpl.java",
-        "line": 1,
-        "methods": [
-          "processMessage",
-          "processMessageFolder",
-          "procesarXml",
-          "transformarFichero"
-        ],
-        "name": "RouteServiceImpl",
-        "type": "service"
-      },
-      {
-        "annotations": [
-          "Service"
-        ],
-        "file": "pipe-consumer\\src\\main\\java\\com\\inditex\\iopfbacl\\consumer\\MergeResponsefnEventConsumer.java",
-        "line": 1,
-        "methods": [
-          "mergeResponsefnEvent"
-        ],
-        "name": "MergeResponsefnEventConsumer",
-        "type": "service"
-      },
-      {
-        "annotations": [
-          "Service"
-        ],
-        "file": "pipe-producer\\src\\main\\java\\com\\inditex\\iopfbacl\\producer\\EventServiceImpl.java",
-        "line": 1,
-        "methods": [
-          "addEventoPipe",
-          "mergeRequestfnEvent",
-          "getRequestfnMessage",
-          "getLogger"
-        ],
-        "name": "EventServiceImpl",
+        "name": "UserService",
         "type": "service"
       }
     ]
   },
   "metadata": {
+    "analysis_duration_seconds": 0.18843550002202392,
     "apkg_version": "1.0.0",
     "detection": {
       "build_tool": {
         "confidence": 0.95,
         "name": "Maven"
       },
-      "frameworks": [],
+      "frameworks": [
+        {
+          "confidence": 0.95,
+          "name": "Spring Boot"
+        }
+      ],
       "language": {
         "confidence": 0.95,
         "name": "Java"
       }
     },
-    "generated_at": "2026-05-20T11:45:43.781585+00:00",
-    "project_path": "C:\\dev\\mic-iopfbacl\\code"
+    "generated_at": "2026-05-21T10:37:43.035750+00:00",
+    "generation_time": "0.19s",
+    "generation_time_seconds": 0.18843550002202392,
+    "project_name": "spring-basic",
+    "project_path": "examples\\spring-basic"
   },
   "relations": {
-    "calls": [],
+    "calls": [
+      {
+        "from": "UserController",
+        "to": "UserService"
+      },
+      {
+        "from": "UserService",
+        "to": "UserRepository"
+      }
+    ],
     "dependencies": []
   },
   "schema_version": "1.0"

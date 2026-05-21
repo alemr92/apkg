@@ -4,11 +4,12 @@
 
 1. [Overview](#overview)
 2. [Architecture](#architecture)
-3. [Knowledge Model Schema](#knowledge-model-schema)
-4. [Features](#features)
-5. [Limitations](#limitations)
-6. [Error codes](#error-codes)
-7. [CLI and outputs](#cli-and-outputs)
+3. [Architecture Diagram](#architecture-diagram)
+4. [Knowledge Model Schema](#knowledge-model-schema)
+5. [Features](#features)
+6. [Limitations](#limitations)
+7. [Error codes](#error-codes)
+8. [CLI and outputs](#cli-and-outputs)
 
 ---
 
@@ -114,6 +115,37 @@ APKG does **not** execute the application. It reads source files and build metad
    model.json      error_report.json
    README.md       (on errors)
    architecture.mmd
+```
+
+---
+
+## Architecture Diagram
+
+```mermaid
+graph LR
+    A[Repository] --> B[Scanner]
+    B --> C[Detector]
+    C --> D[Parser<br/>tree-sitter]
+    D --> E[Analyzer]
+    E --> F[ModelBuilder]
+    F --> G[ConfidenceScorer]
+    G --> H[FingerprintCalculator]
+    H --> I{Exporters}
+    I --> J[Markdown]
+    I --> K[JSON]
+    I --> L[Mermaid]
+
+    style A fill:#e1f5ff
+    style B fill:#fff3e0
+    style C fill:#f3e5f5
+    style D fill:#e8f5e9
+    style E fill:#fce4ec
+    style F fill:#ede7f6
+    style G fill:#fff9c4
+    style H fill:#ffebee
+    style J fill:#c8e6c9
+    style K fill:#bbdefb
+    style L fill:#ffe0b2
 ```
 
 ---

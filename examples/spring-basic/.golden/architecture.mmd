@@ -1,3 +1,4 @@
 graph LR
 
-  empty["No relationships detected"]
+  UserController["UserController"] --> UserService["UserService"]
+  UserService["UserService"] --> UserRepository["UserRepository"]
