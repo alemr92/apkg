@@ -750,4 +750,4 @@ apkg/
 - [Specification v1.0](specification.md)
 - [Architecture](architecture.md)
 - [CLI Reference](cli_reference.md)
-- [CONTRIBUTING.md](../CONTRIBUTING.md)
+- [Contributing guide](contributing.md)

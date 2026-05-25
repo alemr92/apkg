@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -10,6 +11,73 @@ def _confidence(present: bool, strong: bool = True) -> float:
     if not present:
         return 0.0
     return 0.95 if strong else 0.8
+
+
+_LANGUAGE_BY_EXTENSION = {
+    ".java": "Java",
+    ".py": "Python",
+    ".js": "JavaScript",
+    ".ts": "TypeScript",
+    ".go": "Go",
+    ".rs": "Rust",
+}
+
+_LANGUAGE_PRIORITY = ["Java", "Python", "JavaScript", "TypeScript", "Go", "Rust"]
+
+
+def _language_rank(language_name: str) -> int:
+    try:
+        return _LANGUAGE_PRIORITY.index(language_name)
+    except ValueError:
+        return len(_LANGUAGE_PRIORITY)
+
+
+def _detect_build_tool(root: Path) -> dict | None:
+    pom = root / "pom.xml"
+    gradle = root / "build.gradle"
+    gradle_kts = root / "build.gradle.kts"
+
+    if pom.is_file():
+        return {"name": "Maven", "confidence": _confidence(True)}
+    if gradle.is_file() or gradle_kts.is_file():
+        return {"name": "Gradle", "confidence": _confidence(True)}
+    return None
+
+
+def _collect_language_counts(root: Path) -> Counter[str]:
+    language_counts: Counter[str] = Counter()
+    if not root.exists():
+        return language_counts
+    try:
+        for path in root.rglob("*"):
+            if not path.is_file():
+                continue
+            language_name = _LANGUAGE_BY_EXTENSION.get(path.suffix.lower())
+            if language_name:
+                language_counts[language_name] += 1
+    except OSError:
+        language_counts.clear()
+    return language_counts
+
+
+def _has_spring_boot_markers(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    try:
+        txt = path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return False
+    return "org.springframework.boot" in txt or "spring-boot" in txt
+
+
+def _detect_frameworks(root: Path) -> list[dict]:
+    frameworks: list[dict] = []
+    pom = root / "pom.xml"
+    gradle = root / "build.gradle"
+    gradle_kts = root / "build.gradle.kts"
+    if _has_spring_boot_markers(pom) or _has_spring_boot_markers(gradle) or _has_spring_boot_markers(gradle_kts):
+        frameworks.append({"name": "Spring Boot", "confidence": _confidence(True)})
+    return frameworks
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,56 +113,28 @@ class Detector:
             return _empty_detection()
 
     def _detect_impl(self) -> dict:
-        frameworks: list[dict] = []
+        build_tool = _detect_build_tool(self.root)
+        language_counts = _collect_language_counts(self.root)
 
-        pom = self.root / "pom.xml"
-        gradle = self.root / "build.gradle"
-        gradle_kts = self.root / "build.gradle.kts"
+        languages = [
+            {
+                "name": language_name,
+                "confidence": _confidence(True, strong=count > 1),
+                "file_count": count,
+            }
+            for language_name, count in sorted(
+                language_counts.items(),
+                key=lambda item: (-item[1], _language_rank(item[0]), item[0]),
+            )
+        ]
 
-        has_maven = pom.is_file()
-        has_gradle = gradle.is_file() or gradle_kts.is_file()
-
-        build_tool: dict | None = None
-        if has_maven:
-            build_tool = {"name": "Maven", "confidence": _confidence(True)}
-        elif has_gradle:
-            build_tool = {"name": "Gradle", "confidence": _confidence(True)}
-
-        # Language: infer Java from presence of any *.java file.
-        has_java = False
-        if self.root.exists():
-            try:
-                has_java = any(self.root.rglob("*.java"))
-            except OSError:
-                has_java = False
-
-        language_name = "Java" if has_java else None
-        language_conf = _confidence(has_java)
-
-        # Frameworks: Spring Boot from dependency markers in pom/gradle files.
-        spring_boot = False
-        if has_maven:
-            try:
-                txt = pom.read_text(encoding="utf-8", errors="ignore")
-                spring_boot = "org.springframework.boot" in txt or "spring-boot-starter" in txt
-            except OSError:
-                spring_boot = False
-        if not spring_boot and has_gradle:
-            for gf in (gradle, gradle_kts):
-                if gf.is_file():
-                    try:
-                        txt = gf.read_text(encoding="utf-8", errors="ignore")
-                        if "org.springframework.boot" in txt or "spring-boot" in txt:
-                            spring_boot = True
-                            break
-                    except OSError:
-                        continue
-
-        if spring_boot:
-            frameworks.append({"name": "Spring Boot", "confidence": _confidence(True)})
+        language_name = languages[0]["name"] if languages else None
+        language_conf = languages[0]["confidence"] if languages else 0.0
+        frameworks = _detect_frameworks(self.root)
 
         return {
             "language": {"name": language_name, "confidence": language_conf},
+            "languages": languages,
             "build_tool": build_tool,
             "frameworks": frameworks,
         }
@@ -106,4 +146,3 @@ def _empty_detection() -> dict:
         "build_tool": None,
         "frameworks": [],
     }
-

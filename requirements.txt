@@ -2,4 +2,6 @@ tree_sitter
 tree_sitter_java
 pytest
 jsonschema
-
+reportlab
+streamlit
+plotly

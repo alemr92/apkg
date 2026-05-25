@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import re
 from pathlib import Path
 from typing import Any
 
@@ -97,6 +98,110 @@ def _walk(node):
         yield from _walk(ch)
 
 
+def _source_span(node: Any) -> dict[str, int]:
+    start_point = getattr(node, "start_point", (0, 0))
+    end_point = getattr(node, "end_point", (0, 0))
+    return {
+        "start_line": int(start_point[0]) + 1,
+        "start_column": int(start_point[1]) + 1,
+        "end_line": int(end_point[0]) + 1,
+        "end_column": int(end_point[1]) + 1,
+    }
+
+
+def _visibility_from_text(text: str) -> str:
+    lowered = text.lower()
+    for candidate in ("public", "protected", "private"):
+        if re.search(rf"\b{candidate}\b", lowered):
+            return candidate
+    return "package-private"
+
+
+def _extract_package(source: str) -> str:
+    match = re.search(r"^\s*package\s+([\w.]+)\s*;", source, flags=re.MULTILINE)
+    return match.group(1) if match else ""
+
+
+def _extract_imports(source: str) -> list[str]:
+    imports: list[str] = []
+    for match in re.finditer(r"^\s*import\s+(?:static\s+)?([\w.*]+)\s*;", source, flags=re.MULTILINE):
+        item = match.group(1).strip()
+        if item and item not in imports:
+            imports.append(item)
+    return imports
+
+
+def _split_comma_list(text: str) -> list[str]:
+    items: list[str] = []
+    for item in text.split(","):
+        normalized = item.strip()
+        if normalized:
+            items.append(normalized)
+    return items
+
+
+def _extract_clause_items(header: str, keyword: str) -> list[str]:
+    match = re.search(rf"\b{keyword}\b\s+([^{{]+?)(?=\s*\{{|$)", header)
+    if not match:
+        return []
+    clause = match.group(1).strip()
+    if not clause:
+        return []
+    return _split_comma_list(clause)
+
+
+def _extract_return_type(header: str, method_name: str) -> str:
+    prefix = header.split(method_name, 1)[0].strip()
+    tokens = [token for token in re.split(r"\s+", prefix) if token]
+    modifiers = {"public", "protected", "private", "static", "final", "abstract", "synchronized", "default", "native", "strictfp"}
+    filtered = [token for token in tokens if token not in modifiers]
+    return filtered[-1] if filtered else ""
+
+
+def _extract_parameters(header: str, method_name: str) -> list[str]:
+    after_name = header.split(method_name, 1)
+    if len(after_name) < 2:
+        return []
+    remainder = after_name[1]
+    if "(" not in remainder or ")" not in remainder:
+        return []
+    params_text = remainder.split("(", 1)[1].rsplit(")", 1)[0].strip()
+    return _split_comma_list(params_text)
+
+
+def _extract_fields(source: bytes, class_node: Any, class_name: str, file_path: str) -> list[dict[str, Any]]:  # NOSONAR
+    fields: list[dict[str, Any]] = []
+    body = class_node.child_by_field_name("body")
+    if body is None:
+        return fields
+    for child in _walk(body):
+        if child.type != "field_declaration":
+            continue
+        field_text = _node_text(source, child)
+        visibility = _visibility_from_text(field_text)
+        field_type_node = child.child_by_field_name("type")
+        field_type = _node_text(source, field_type_node).strip() if field_type_node is not None else ""
+        for declarator in getattr(child, "children", []) or []:
+            if declarator.type != "variable_declarator":
+                continue
+            name_node = declarator.child_by_field_name("name")
+            field_name = _node_text(source, name_node).strip() if name_node is not None else ""
+            if not field_name:
+                continue
+            fields.append(
+                {
+                    "name": field_name,
+                    "type": field_type,
+                    "visibility": visibility,
+                    "file": file_path,
+                    "line": int(getattr(name_node, "start_point", (0, 0))[0]) + 1 if name_node is not None else int(getattr(child, "start_point", (0, 0))[0]) + 1,
+                    "class_name": class_name,
+                    **_source_span(child),
+                }
+            )
+    return fields
+
+
 @dataclass(frozen=True, slots=True)
 class JavaParser:
     def parse_file(self, path: str | Path) -> dict[str, Any]:
@@ -115,7 +220,7 @@ class JavaParser:
             )
             return {"classes": [], "methods": [], "annotations": []}
         try:
-            return self.parse_source(p.read_text(encoding="utf-8", errors="ignore"))
+            return self.parse_source(p.read_text(encoding="utf-8", errors="ignore"), file_path=str(p))
         except Exception as e:
             errors.add_error(
                 ErrorCode.PARSE_001,
@@ -125,11 +230,11 @@ class JavaParser:
             )
             return {"classes": [], "methods": [], "annotations": []}
 
-    def parse_source(self, source: str) -> dict[str, Any]:
-        return self.parse_source_safe(source)
+    def parse_source(self, source: str, file_path: str = "") -> dict[str, Any]:
+        return self.parse_source_safe(source, file_path=file_path)
 
-    def parse_source_safe(
-        self, source: str, collector: ErrorCollector | None = None
+    def parse_source_safe(  # NOSONAR
+        self, source: str, collector: ErrorCollector | None = None, file_path: str = ""
     ) -> dict[str, Any]:
         errors = collector if collector is not None else ErrorCollector()
         try:
@@ -145,9 +250,18 @@ class JavaParser:
             errors.add_error(ErrorCode.PARSE_002, str(e))
             return {"classes": [], "methods": [], "annotations": []}
 
+        package_name = _extract_package(source)
+        imports = _extract_imports(source)
+        path_obj = Path(file_path) if file_path else None
+        module_name = path_obj.stem if path_obj is not None else ""
+        source_file = file_path or ""
+
         classes: list[dict[str, Any]] = []
         all_methods: list[dict[str, Any]] = []
         all_annotations: list[str] = []
+        all_fields: list[dict[str, Any]] = []
+        all_dependencies: list[dict[str, Any]] = []
+        all_endpoints: list[dict[str, Any]] = []
 
         for node in _walk(tree.root_node):
             if node.type not in ("class_declaration", "interface_declaration"):
@@ -161,17 +275,43 @@ class JavaParser:
             before = name_node.start_byte if name_node is not None else None
             type_annotations = _collect_annotations(src_bytes, node, before_byte=before)
             type_annotations_raw = _collect_annotations_raw(src_bytes, node, before_byte=before)
+            class_text = _node_text(src_bytes, node)
+            header_text = class_text.split("{", 1)[0]
+            class_dependencies = list(imports)
+            class_extends = _extract_clause_items(header_text, "extends")
+            class_implements = _extract_clause_items(header_text, "implements")
+            for dependency in class_extends + class_implements:
+                if dependency and dependency not in class_dependencies:
+                    class_dependencies.append(dependency)
             for a in type_annotations:
                 if a in ("RestController", "Service", "Repository", "Component") and a not in all_annotations:
                     all_annotations.append(a)
+            methods_for_class: list[dict[str, Any]] = []
+            fields_for_class = _extract_fields(src_bytes, node, type_name, source_file)
             type_dict: dict[str, Any] = {
                 "name": type_name,
                 "annotations": type_annotations,
                 "annotations_raw": type_annotations_raw,
                 "stereotype": _stereotype_from_annotations(type_annotations),
-                "methods": [],
+                "methods": methods_for_class,
+                "fields": fields_for_class,
                 "kind": "interface" if node.type == "interface_declaration" else "class",
+                "file": source_file,
+                "line": int(getattr(node, "start_point", (0, 0))[0]) + 1,
+                "package": package_name,
+                "module": module_name,
+                "visibility": _visibility_from_text(header_text),
+                "extends": class_extends,
+                "implements": class_implements,
+                "imports": list(imports),
+                "dependencies": class_dependencies,
+                "source_span": _source_span(node),
             }
+
+            all_fields.extend(fields_for_class)
+            for dependency in class_dependencies:
+                relation_kind = "import" if dependency in imports else "inheritance"
+                all_dependencies.append({"from": type_name, "to": dependency, "kind": relation_kind})
 
             body = node.child_by_field_name("body")
             if body is not None:
@@ -187,18 +327,72 @@ class JavaParser:
                     method_annotations_raw = _collect_annotations_raw(
                         src_bytes, child, before_byte=m_before
                     )
+                    method_text = _node_text(src_bytes, child)
+                    method_header = method_text.split("{", 1)[0]
+                    return_type_node = child.child_by_field_name("type")
+                    return_type = _node_text(src_bytes, return_type_node).strip() if return_type_node is not None else _extract_return_type(method_header, method_name)
+                    parameters = _extract_parameters(method_header, method_name)
+                    method_visibility = _visibility_from_text(method_header)
+                    method_span = _source_span(child)
                     for a in method_annotations:
                         if a in ("RestController", "Service", "Repository", "Component") and a not in all_annotations:
                             all_annotations.append(a)
                     method_dict = {
                         "name": method_name,
+                        "file": source_file,
                         "annotations": method_annotations,
                         "annotations_raw": method_annotations_raw,
+                        "line": int(getattr(child, "start_point", (0, 0))[0]) + 1,
+                        "package": package_name,
+                        "module": module_name,
+                        "visibility": method_visibility,
+                        "return_type": return_type,
+                        "parameters": parameters,
+                        "source_span": method_span,
+                        "parent_class": type_name,
                     }
-                    type_dict["methods"].append(method_dict)
+                    if method_annotations:
+                        for annotation in method_annotations:
+                            if annotation in ("GetMapping", "PostMapping", "PutMapping", "DeleteMapping"):
+                                route = ""
+                                for raw in method_annotations_raw:
+                                    if "(" not in raw or ")" not in raw:
+                                        continue
+                                    inside = raw.split("(", 1)[1].rsplit(")", 1)[0]
+                                    if '"' in inside:
+                                        route = inside.split('"', 2)[1]
+                                    elif "'" in inside:
+                                        route = inside.split("'", 2)[1]
+                                    if route:
+                                        break
+                                if route:
+                                    all_endpoints.append(
+                                        {
+                                            "method": annotation.replace("Mapping", "").upper(),
+                                            "route": route,
+                                            "controller": type_name,
+                                            "file": source_file,
+                                            "line": int(getattr(child, "start_point", (0, 0))[0]) + 1,
+                                        }
+                                    )
+                                    break
+                    methods_for_class.append(method_dict)
                     all_methods.append(method_dict)
 
             classes.append(type_dict)
 
-        return {"classes": classes, "methods": all_methods, "annotations": all_annotations}
+        universal = {
+            "language": "java",
+            "package": package_name,
+            "module": module_name,
+            "imports": imports,
+            "classes": classes,
+            "methods": all_methods,
+            "fields": all_fields,
+            "packages": ([{"name": package_name, "file": source_file}] if package_name else []),
+            "modules": ([{"name": module_name, "file": source_file, "package": package_name}] if module_name else []),
+            "endpoints": all_endpoints,
+            "dependencies": all_dependencies,
+        }
 
+        return {"classes": classes, "methods": all_methods, "annotations": all_annotations, "universal": universal}

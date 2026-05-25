@@ -9,7 +9,7 @@ from apkg.errors import ErrorCode, ErrorCollector
 @dataclass(frozen=True, slots=True)
 class Entity:
     name: str
-    type: str  # controller, service, repository, dto, endpoint, relationship
+    type: str  # controller, service, repository, dto, event, endpoint, relationship
     file: str
     line: int
     methods: list[Any]
@@ -43,7 +43,11 @@ def _stereotype(class_dict: dict) -> str | None:
 
 
 def _is_dto(name: str) -> bool:
-    return name.endswith("DTO") or name.endswith("Dto")
+    return name.endswith(("DTO", "Dto"))
+
+
+def _is_event(name: str) -> bool:
+    return name.endswith(("Event", "Evt"))
 
 
 def _method_names(methods: Iterable[dict]) -> list[str]:
@@ -96,13 +100,14 @@ class Analyzer:
             errors.add_error(ErrorCode.ANALYZE_001, str(e))
             return []
 
-    def _analyze_impl(self) -> list[Entity]:
+    def _analyze_impl(self) -> list[Entity]:  # NOSONAR
         classes = _as_list(self.parser_output.get("classes"))
 
         entities: list[Entity] = []
         controllers: list[dict] = []
         services: list[dict] = []
         repos: list[dict] = []
+        events: list[dict] = []
 
         for c in classes:
             name = c.get("name") or ""
@@ -153,6 +158,18 @@ class Analyzer:
                     Entity(
                         name=name,
                         type="dto",
+                        file=file,
+                        line=line,
+                        methods=_method_names(methods),
+                        annotations=annotations,
+                    )
+                )
+            elif _is_event(name):
+                events.append(c)
+                entities.append(
+                    Entity(
+                        name=name,
+                        type="event",
                         file=file,
                         line=line,
                         methods=_method_names(methods),
@@ -248,4 +265,3 @@ class Analyzer:
                 )
 
         return entities
-

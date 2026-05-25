@@ -4,10 +4,17 @@ from pathlib import Path
 
 import click
 
+from apkg import __version__ as APKG_VERSION
+from apkg.dashboard.app import _comparison_snapshot, _persist_comparison_report, build_dashboard_snapshot, load_existing_bundle
 from apkg.pipeline import run_analyze
 
 
+CURRENT_OUTPUT_LOAD_ERROR = "No se pudo cargar la salida actual para generar la comparación."
+BASELINE_OUTPUT_LOAD_ERROR = "No se pudo cargar la salida base para generar la comparación."
+
+
 @click.group()
+@click.version_option(APKG_VERSION, prog_name="apkg")
 def cli() -> None:
     """APKG - AI Project Knowledge Generator CLI."""
 
@@ -21,7 +28,13 @@ def cli() -> None:
     type=click.Path(path_type=Path),
     help="Output directory for artifacts.",
 )
-def analyze(path: Path, out: Path) -> None:
+@click.option(
+    "--baseline",
+    type=click.Path(exists=True, file_okay=False, dir_okay=True, path_type=Path),
+    default=None,
+    help="Optional baseline output directory to compare against.",
+)
+def analyze(path: Path, out: Path, baseline: Path | None) -> None:
     """Run the APKG analysis pipeline and export knowledge artifacts."""
 
     def progress(msg: str) -> None:
@@ -29,6 +42,111 @@ def analyze(path: Path, out: Path) -> None:
 
     try:
         run_analyze(path, out, progress=progress)
+        if baseline is not None:
+            current_bundle = load_existing_bundle(out)
+            baseline_bundle = load_existing_bundle(baseline)
+            if current_bundle is None:
+                raise RuntimeError(CURRENT_OUTPUT_LOAD_ERROR)
+            if baseline_bundle is None:
+                raise RuntimeError(BASELINE_OUTPUT_LOAD_ERROR)
+            current_snapshot = build_dashboard_snapshot(current_bundle.model, current_bundle.summary, current_bundle.analysis_report)
+            baseline_snapshot = build_dashboard_snapshot(baseline_bundle.model, baseline_bundle.summary, baseline_bundle.analysis_report)
+            comparison = _comparison_snapshot(current_snapshot, baseline_snapshot)
+            if comparison.get("available"):
+                comparison["audit"] = {"current_output": str(out), "baseline_output": str(baseline), "report_output": str(out)}
+                _persist_comparison_report(out, current_snapshot, comparison)
+    except FileNotFoundError as e:
+        click.echo(f"Error: {e}", err=True)
+        raise SystemExit(1) from e
+    except Exception as e:
+        click.echo(f"Error: {e}", err=True)
+        raise SystemExit(1) from e
+
+    raise SystemExit(0)
+
+
+def _generate_comparison_report(current_output: Path, baseline_output: Path, target_output: Path) -> None:
+    current_bundle = load_existing_bundle(current_output)
+    baseline_bundle = load_existing_bundle(baseline_output)
+    if current_bundle is None:
+        raise RuntimeError(CURRENT_OUTPUT_LOAD_ERROR)
+    if baseline_bundle is None:
+        raise RuntimeError(BASELINE_OUTPUT_LOAD_ERROR)
+
+    current_snapshot = build_dashboard_snapshot(current_bundle.model, current_bundle.summary, current_bundle.analysis_report)
+    baseline_snapshot = build_dashboard_snapshot(baseline_bundle.model, baseline_bundle.summary, baseline_bundle.analysis_report)
+    comparison = _comparison_snapshot(current_snapshot, baseline_snapshot)
+    if comparison.get("available"):
+        comparison["audit"] = {"current_output": str(current_output), "baseline_output": str(baseline_output), "report_output": str(target_output)}
+        _persist_comparison_report(target_output, current_snapshot, comparison)
+
+
+def _comparison_change_counts(comparison: dict[str, object]) -> tuple[int, int]:
+    rows = comparison.get("rows", []) or []
+    fingerprint_rows = comparison.get("fingerprint_rows", []) or []
+
+    def _is_changed(value: object) -> bool:
+        return value not in (0, 0.0, "0", "0.0", "—", None)
+
+    changed_metrics = sum(1 for row in rows if isinstance(row, dict) and _is_changed(row.get("delta")))
+    changed_fingerprints = sum(1 for row in fingerprint_rows if isinstance(row, dict) and row.get("estado") == "cambió")
+    return changed_metrics, changed_fingerprints
+
+
+def _comparison_change_labels(comparison: dict[str, object]) -> tuple[list[str], list[str]]:
+    rows = comparison.get("rows", []) or []
+    fingerprint_rows = comparison.get("fingerprint_rows", []) or []
+    metric_labels = [
+        str(row.get("métrica", row.get("metric", "Desconocido")))
+        for row in rows
+        if isinstance(row, dict) and row.get("delta") not in (0, 0.0, "0", "0.0", "—", None)
+    ]
+    fingerprint_labels = [
+        str(row.get("huella", "Desconocida"))
+        for row in fingerprint_rows
+        if isinstance(row, dict) and row.get("estado") == "cambió"
+    ]
+    return metric_labels, fingerprint_labels
+
+
+@cli.command("compare")
+@click.argument("current", type=click.Path(exists=True, file_okay=False, dir_okay=True, path_type=Path))
+@click.argument("baseline", type=click.Path(exists=True, file_okay=False, dir_okay=True, path_type=Path))
+@click.option(
+    "--out",
+    default=None,
+    type=click.Path(path_type=Path),
+    help="Output directory for comparison_report.json. Defaults to the current output directory.",
+)
+def compare(current: Path, baseline: Path, out: Path | None) -> None:
+    """Generate a comparison report between two existing APKG outputs."""
+
+    target_output = out or current
+
+    try:
+        current_bundle = load_existing_bundle(current)
+        baseline_bundle = load_existing_bundle(baseline)
+        if current_bundle is None:
+            raise RuntimeError("No se pudo cargar la salida actual para generar la comparación.")
+        if baseline_bundle is None:
+            raise RuntimeError("No se pudo cargar la salida base para generar la comparación.")
+
+        current_snapshot = build_dashboard_snapshot(current_bundle.model, current_bundle.summary, current_bundle.analysis_report)
+        baseline_snapshot = build_dashboard_snapshot(baseline_bundle.model, baseline_bundle.summary, baseline_bundle.analysis_report)
+        comparison = _comparison_snapshot(current_snapshot, baseline_snapshot)
+        if comparison.get("available"):
+            comparison["audit"] = {"current_output": str(current), "baseline_output": str(baseline), "report_output": str(target_output)}
+            _persist_comparison_report(target_output, current_snapshot, comparison)
+            changed_metrics, changed_fingerprints = _comparison_change_counts(comparison)
+            metric_labels, fingerprint_labels = _comparison_change_labels(comparison)
+            analysis_dir = target_output / "analysis"
+            click.echo(f"comparison_report.json written to {analysis_dir}")
+            click.echo(f"comparison_summary.md written to {analysis_dir}")
+            click.echo(f"Compared {len(comparison.get('rows', []) or [])} metrics; {changed_metrics} changed; {changed_fingerprints} fingerprints changed.")
+            click.echo(f"Changed metrics: {', '.join(metric_labels) if metric_labels else 'none'}")
+            click.echo(f"Changed fingerprints: {', '.join(fingerprint_labels) if fingerprint_labels else 'none'}")
+        else:
+            click.echo("No comparison data available.")
     except FileNotFoundError as e:
         click.echo(f"Error: {e}", err=True)
         raise SystemExit(1) from e

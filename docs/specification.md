@@ -172,7 +172,8 @@ Validation uses JSON Schema (`MODEL_SCHEMA_V1` in `apkg.model.model_builder`) vi
     "controllers": [],
     "services": [],
     "repositories": [],
-    "dtos": []
+    "dtos": [],
+    "events": []
   },
   "relations": {
     "calls": [],
@@ -216,7 +217,7 @@ Each group is an array of entity objects:
 | Field | Type | Description |
 |-------|------|-------------|
 | `name` | string | Class or interface name. |
-| `type` | string | Semantic type (controller, service, repository, dto). |
+| `type` | string | Semantic type (controller, service, repository, dto, event). |
 | `file` | string | Relative path to source file. |
 | `line` | integer | Line hint (often `1` in V1). |
 | `methods` | array | Method names. |
@@ -355,10 +356,41 @@ Returns `confidence`, `factors`, and `breakdown`.
 
 | Area | V1 support |
 |------|------------|
-| Languages | **Java only** |
+| Languages | **Java baseline, Python groundwork** |
 | Frameworks | **Spring Boot** (heuristic via `pom.xml` / Gradle) |
 | Stereotypes | `@RestController`, `@Service`, `@Repository`, `@Component`, DTO naming |
 | Parser | Tree-sitter; classes and interfaces |
+
+> **Note:** The codebase now includes mult-language groundwork. Java remains the default analysis path, and Python is supported through a real parser; additional languages are only analyzed when a parser is explicitly registered.
+
+### Event detection groundwork
+
+APKG now recognizes simple static event-like classes as a first step toward V2 event analysis. The current heuristic is intentionally conservative:
+
+- class names ending with `Event` or `Evt` are treated as events,
+- event entities keep `file`, `line`, and method metadata,
+- event results are serialized in the canonical model so downstream exporters can surface them consistently.
+
+This is groundwork, not a full event-stream or runtime listener analysis.
+
+### Cache hardening
+
+APKG now uses a content hash as part of the parse-cache signature so unchanged files can be reused safely even when timestamps are noisy or content changes keep the same size.
+
+The cache still preserves parser identity and schema version checks, which keeps invalidation deterministic across parser upgrades and schema changes.
+
+### Service batch orchestration
+
+The reusable analysis service now exposes both synchronous and asynchronous batch execution paths.
+
+- Batch results stay ordered by the input project list.
+- Each project still receives its own output directory and artifacts.
+- The async entrypoint uses the same pipeline contract as the synchronous one, so callers can switch execution mode without changing request shape.
+- The service remains the orchestration boundary for future API exposure.
+
+### Extended entities
+
+The canonical model now also includes `events` in the entity inventory. Event-like classes are treated conservatively and remain a semantic overlay rather than a runtime event-stream analysis.
 
 ### Resource limits (specified targets)
 
@@ -370,11 +402,30 @@ Returns `confidence`, `factors`, and `breakdown`.
 
 > **Note:** Limits are defined for V1 specification; enforcement via `LIMIT_001` may be partial until fully implemented in Scanner/Pipeline.
 
+### Python parser support
+
+APKG now includes a real Python parser for the same model contract used by Java. The current supported patterns are intentionally small and deterministic:
+
+- Top-level class definitions with source file and line metadata
+- Methods defined with `def` inside classes, preserved in source order
+- Class heuristics for `controller`, `service`, and `repository` based on class names and decorators
+- Method heuristics for simple HTTP-style decorators such as `@get`, `@post`, `@put`, `@delete`, and `@route`
+- Output compatible with the analyzer, model builder, exporters, and endpoint pipeline
+
+Python is still a grounded baseline, not a full language front-end. The registry-based design is the intended path for adding future languages without changing the pipeline orchestration.
+
 ### Not in V1
 
 | Capability | Planned |
 |------------|---------|
 | Async / parallel pipeline | V2 |
+| Multi-language analysis | V2 groundwork |
+| Semantic model universal | V2 |
+| Graph engine / architecture scoring | V2 |
+| Insights engine | V2 |
+| Dashboard redesign | V2 |
+| Audit-style PDF/HTML reports | V2 |
+| FastAPI service layer | V2 |
 | LLM enrichment / natural language summaries | V3 |
 | Non-Spring Java frameworks | Future |
 | Deep type inference / call graph | Future |

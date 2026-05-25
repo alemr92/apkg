@@ -6,12 +6,13 @@ APKG provides a command-line interface for analyzing Java/Spring Boot repositori
 
 1. [Installation](#installation)
 2. [Command: `apkg analyze`](#command-apkg-analyze)
-3. [Arguments](#arguments)
-4. [Options](#options)
-5. [Examples](#examples)
-6. [Output files](#output-files)
-7. [Exit codes](#exit-codes)
-8. [Error handling](#error-handling)
+3. [Command: `apkg compare`](#command-apkg-compare)
+4. [Arguments](#arguments)
+5. [Options](#options)
+6. [Examples](#examples)
+7. [Output files](#output-files)
+8. [Exit codes](#exit-codes)
+9. [Error handling](#error-handling)
 
 ---
 
@@ -70,6 +71,7 @@ Progress messages are printed to stdout during execution.
 | Option | Default | Status | Description |
 |--------|---------|--------|-------------|
 | `--out OUTPUT` | `./output` | **Implemented** | Output directory for generated files. Created if missing. |
+| `--baseline OUTPUT_DIR` | none | **Implemented** | Optional baseline output directory used to generate `comparison_report.json` without changing the main analysis artifacts. |
 | `--format FORMAT` | all | Planned | Comma-separated export formats: `markdown`, `json`, `mermaid`. V1 exports all formats. |
 | `--verbose` | off | Planned | Enable detailed step logging and timing breakdown. |
 | `--fingerprint` | off | Planned | Write `fingerprints.json` with SHA-256 repo/entity/endpoint hashes. |
@@ -86,6 +88,57 @@ Generates:
 - `./docs/apkg/model.json`
 - `./docs/apkg/architecture.mmd`
 - `./docs/apkg/analysis_report.json`
+- `./docs/apkg/comparison_report.json` when `--baseline` is provided
+- `./docs/apkg/comparison_summary.md` when `--baseline` is provided
+
+### `--baseline`
+
+```bash
+apkg analyze ./my-repo --out ./docs/apkg --baseline ./baseline-output
+```
+
+Writes the normal analysis artifacts and also persists `analysis/comparison_report.json` using the same payload shown in the dashboard and `apkg compare`.
+It also writes `analysis/comparison_summary.md` as a short human-readable summary of the comparison.
+
+---
+
+## Command: `apkg compare`
+
+Generate a comparison report between two already generated APKG outputs.
+
+### Syntax
+
+```bash
+apkg compare <CURRENT_OUTPUT> <BASELINE_OUTPUT> [OPTIONS]
+```
+
+Equivalent:
+
+```bash
+python -m apkg compare <CURRENT_OUTPUT> <BASELINE_OUTPUT> [OPTIONS]
+```
+
+### Arguments
+
+| Argument | Required | Description |
+|----------|----------|-------------|
+| `CURRENT_OUTPUT` | Yes | Output directory produced by a previous APKG analysis run. |
+| `BASELINE_OUTPUT` | Yes | Baseline output directory to compare against. |
+
+### Options
+
+| Option | Default | Status | Description |
+|--------|---------|--------|-------------|
+| `--out OUTPUT_DIR` | `CURRENT_OUTPUT` | **Implemented** | Output directory where `comparison_report.json` is written. |
+
+`apkg compare` also writes `comparison_summary.md` in the same output directory.
+It prints a short console summary with the number of compared metrics, changed fingerprints, and the names of the items that changed.
+
+### Example
+
+```bash
+apkg compare ./docs/current ./docs/baseline --out ./docs/current
+```
 
 ### `--format` (planned)
 
@@ -161,6 +214,7 @@ Generated in the output directory (`--out`):
 | `model.json` | Structured Knowledge Model (JSON, pretty-printed) |
 | `architecture.mmd` | Mermaid architecture diagram (`graph LR`) |
 | `analysis_report.json` | Pipeline result: `model`, `errors`, `timing` |
+| `comparison_report.json` | Optional comparison payload when a baseline output is provided |
 | `error_report.json` | Structured error list (written when errors occur) |
 
 ### `README.md`

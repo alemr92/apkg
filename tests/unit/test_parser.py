@@ -28,6 +28,9 @@ public class Simple {
     assert result["classes"][0]["name"] == "Simple"
     assert result["classes"][0]["annotations"] == []
     assert result["classes"][0]["methods"] == []
+    assert result["universal"]["language"] == "java"
+    assert result["universal"]["classes"][0]["name"] == "Simple"
+    assert result["universal"]["fields"][0]["name"] == "x"
 
 
 def test_parse_controller_with_annotations(tmp_path: Path) -> None:
@@ -56,6 +59,10 @@ public class HelloController {
     assert cls["stereotype"] == "RestController"
     assert cls["methods"][0]["name"] == "hello"
     assert "GetMapping" in cls["methods"][0]["annotations"]
+    assert cls["methods"][0]["return_type"] == "String"
+    assert cls["methods"][0]["parameters"] == []
+    assert cls["methods"][0]["source_span"]["start_line"] == 6
+    assert result["universal"]["endpoints"][0]["route"] == "/hello"
 
 
 def test_parse_multiple_methods(tmp_path: Path) -> None:
@@ -77,6 +84,7 @@ public class Multi {
     methods = [m["name"] for m in result["classes"][0]["methods"]]
 
     assert methods == ["a", "b", "c"]
+    assert result["universal"]["methods"]
 
 
 def test_extract_annotations(tmp_path: Path) -> None:
@@ -107,4 +115,3 @@ class MyComponent {}
     assert by_name["MyService"]["stereotype"] == "Service"
     assert by_name["MyRepo"]["stereotype"] == "Repository"
     assert by_name["MyComponent"]["stereotype"] == "Component"
-

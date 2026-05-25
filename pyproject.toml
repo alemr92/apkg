@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apkg"
+version = "1.0.0"
+description = "APKG - AI Project Knowledge Generator"
+authors = [{ name = "Your Name", email = "you@example.com" }]
+readme = { file = "README.md", content-type = "text/markdown" }
+requires-python = ">=3.10"
+keywords = ["java", "spring boot", "static analysis", "architecture", "documentation"]
+dependencies = [
+	"click>=8.1.0",
+	"pydantic>=2.0.0",
+	"attrs>=23.0.0",
+	"rich>=13.0.0",
+	"streamlit>=1.36.0",
+	"plotly>=5.20.0",
+]
+classifiers = [
+	"Programming Language :: Python :: 3",
+	"Programming Language :: Python :: 3.10",
+	"Programming Language :: Python :: 3.11",
+	"Programming Language :: Python :: 3.12",
+	"Operating System :: OS Independent",
+]
+license = "MIT"
+
+[project.urls]
+Homepage = "https://github.com/yourname/apkg"
+Documentation = "https://github.com/yourname/apkg#readme"
+Repository = "https://github.com/yourname/apkg"
+Issues = "https://github.com/yourname/apkg/issues"
+
+[project.optional-dependencies]
+dev = [
+	"pytest>=7.4.0",
+	"pytest-cov>=4.1.0",
+	"black>=23.0.0",
+	"mkdocs>=1.4.0",
+	"mkdocs-material>=9.0.0",
+]
+
+[project.scripts]
+apkg = "apkg.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["apkg*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.black]
+line-length = 120
+target-version = ["py312"]

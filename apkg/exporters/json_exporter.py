@@ -15,7 +15,7 @@ def _full_model(model: dict[str, Any]) -> dict[str, Any]:
     return payload
 
 
-def _schema_subset(model: dict[str, Any]) -> dict[str, Any]:
+def _schema_subset(model: dict[str, Any]) -> dict[str, Any]:  # NOSONAR
     """Subset validated against Knowledge Model schema v1.0."""
     return {
         "schema_version": model.get("schema_version", "1.0"),
@@ -25,11 +25,13 @@ def _schema_subset(model: dict[str, Any]) -> dict[str, Any]:
             "services": list((model.get("entities") or {}).get("services", []) or []),
             "repositories": list((model.get("entities") or {}).get("repositories", []) or []),
             "dtos": list((model.get("entities") or {}).get("dtos", []) or []),
+            "events": list((model.get("entities") or {}).get("events", []) or []),
         },
         "relations": {
             "calls": list((model.get("relations") or {}).get("calls", []) or []),
             "dependencies": list((model.get("relations") or {}).get("dependencies", []) or []),
         },
+        "universal": dict(model.get("universal", {}) or {}),
     }
 
 

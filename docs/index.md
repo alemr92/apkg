@@ -33,16 +33,30 @@ python -m apkg analyze ./examples/spring-basic --out ./output
 | **Reproducible** | SHA-256 fingerprints for drift detection |
 | **Fast** | 5K files in under 120 seconds |
 | **No LLM** | Pure static analysis (privacy-first) |
-| **Exporters** | Markdown, JSON, Mermaid diagrams |
+| **Exporters** | Markdown, JSON, Mermaid diagrams, HTML, PDF, summary JSON |
+| **Dashboard** | Streamlit app with KPIs, charts and downloads |
 
 ## 📊 What It Generates
 
 ### Generated files
 
-1. **README.md** — Auto-generated project documentation
-2. **model.json** — Structured Knowledge Model (JSON Schema v1.0)
-3. **architecture.mmd** — Architecture diagram (Mermaid)
-4. **analysis_report.json** — Pipeline metadata, errors, timing
+1. **analysis/README.md** — Auto-generated project documentation
+2. **analysis/SUMMARY.json** — Compact onboarding JSON for humans and tooling
+3. **analysis/model.json** — Structured Knowledge Model (JSON Schema v1.0)
+4. **analysis/architecture.mmd** — Architecture diagram (Mermaid)
+5. **analysis/analysis_report.json** — Pipeline metadata, errors, timing
+6. **documentation/REPORT.html** — Visual onboarding report with diagrams and cards
+7. **documentation/REPORT.pdf** — Printable final onboarding document
+
+## Interactive dashboard
+
+```bash
+streamlit run apkg/dashboard/app.py
+```
+
+The dashboard opens the same analysis in an app-style interface, with metric cards, charts, tables and direct access to the generated HTML/PDF outputs.
+It also adds entity filters and a dependency graph so you can narrow the view to the parts of the codebase you care about.
+The graph is grouped by layer and uses separate colors for calls and dependencies so module flow is easier to follow.
 
 ### Example output structure
 
@@ -71,12 +85,8 @@ python -m apkg analyze ./examples/spring-basic --out ./output
 
 ## 📚 Documentation
 
-- [Full Specification](specification.md) — Technical details
-- [Architecture](architecture.md) — System design
-- [CLI Reference](cli_reference.md) — Command reference
-- [Integration Guide](integration_guide.md) — Using APKG as a library and module patterns
-- [Examples](examples.md) — Real-world usage
-- [FAQ](faq.md) — Common questions
+- [Implementation roadmap](implementation_roadmap.md) — Step-by-step phases to evolve APKG
+- [Inference decisions](inference_decisions.md) — Documented heuristics, limits, and audit assumptions
 
 ## 🚀 Status
 
@@ -89,4 +99,4 @@ python -m apkg analyze ./examples/spring-basic --out ./output
 
 ## Contributing
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) in the repository root.
+See [Contributing guide](contributing.md) for the workflow and contribution rules.

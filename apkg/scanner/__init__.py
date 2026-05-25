@@ -2,18 +2,36 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Iterable
 
 from apkg.errors import ErrorCode, ErrorCollector
 
 
+def _normalize_extensions(extensions: Iterable[str] | None) -> tuple[str, ...]:
+    normalized: list[str] = []
+    seen: set[str] = set()
+    for extension in extensions or (".java",):
+        value = str(extension or "").strip().lower()
+        if not value:
+            continue
+        if not value.startswith("."):
+            value = f".{value}"
+        if value in seen:
+            continue
+        seen.add(value)
+        normalized.append(value)
+    return tuple(normalized) if normalized else (".java",)
+
+
 @dataclass(frozen=True, slots=True)
 class Scanner:
-    """Recursively find Java source files in a repository.
+    """Recursively find source files in a repository.
 
-    Responsibility: Filesystem scanning and filtering to ``*.java`` paths only.
+    Responsibility: Filesystem scanning and filtering to configured source extensions.
 
     Attributes:
-        root (Path): Root directory or single ``.java`` file to scan.
+        root (Path): Root directory or single source file to scan.
+        extensions (tuple[str, ...]): File extensions accepted by the scanner.
 
     Public methods:
         scan: Return all Java file paths (delegates to ``scan_safe``).
@@ -41,14 +59,16 @@ class Scanner:
     """
 
     root: Path
+    extensions: tuple[str, ...]
 
-    def __init__(self, root: str | Path) -> None:
+    def __init__(self, root: str | Path, extensions: Iterable[str] | None = None) -> None:
         """Initialize scanner with repository root.
 
         Args:
             root: Directory to scan recursively, or a single ``.java`` file path.
         """
         object.__setattr__(self, "root", Path(root))
+        object.__setattr__(self, "extensions", _normalize_extensions(extensions))
 
     def scan(self) -> list[Path]:
         """Scan repository and return all Java files.
@@ -90,9 +110,9 @@ class Scanner:
                 return []
 
             if self.root.is_file():
-                return [self.root] if self.root.suffix == ".java" else []
+                return [self.root] if self.root.suffix.lower() in self.extensions else []
 
-            paths = [p for p in self.root.rglob("*.java") if p.is_file()]
+            paths = [p for p in self.root.rglob("*") if p.is_file() and p.suffix.lower() in self.extensions]
             paths.sort()
             return paths
         except OSError as e:

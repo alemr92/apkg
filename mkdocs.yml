@@ -37,6 +37,9 @@ nav:
   - Documentation:
     - Specification: specification.md
     - Architecture: architecture.md
+    - Inference Decisions: inference_decisions.md
+    - Developer Guide: developer_guide.md
+    - Implementation Roadmap: implementation_roadmap.md
     - CLI Reference: cli_reference.md
     - Integration Guide: integration_guide.md
   - Learn:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import json
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +33,12 @@ def _text(value: Any, default: str = "") -> str:
     if value is None:
         return default
     return str(value)
+
+
+def _summary(model: dict[str, Any]) -> dict[str, Any]:
+    from .summary_json_exporter import SummaryJSONExporter
+
+    return json.loads(SummaryJSONExporter().export(model))
 
 
 def _percent(value: Any) -> str:
@@ -92,6 +99,8 @@ def _confidence_for_kind(kind: str, entity: dict[str, Any]) -> float:
         return 0.90
     if kind == "dto":
         return 0.80
+    if kind == "event":
+        return 0.75
     return 0.50
 
 
@@ -349,18 +358,39 @@ def _render_dto_section(dtos: list[dict[str, Any]]) -> list[str]:
     return lines
 
 
+def _render_event_section(events: list[dict[str, Any]]) -> list[str]:
+    lines = [f"### Events ({len(events)} found)", ""]
+    if not events:
+        lines.extend(["_None_", ""])
+        return lines
+
+    rows: list[list[str]] = []
+    for event in events:
+        rows.append([
+            _text(event.get("name"), ""),
+            _text(event.get("file"), ""),
+            ", ".join(_controller_methods(event)) or "-",
+            _percent(_confidence_for_kind("event", event)),
+        ])
+    lines.append(_md_table(["Name", "File", "Methods", "Confidence"], rows).rstrip())
+    lines.append("")
+    return lines
+
+
 def _render_components(model: dict[str, Any]) -> list[str]:
     entities = model.get("entities", {}) or {}
     controllers = list(entities.get("controllers", []) or [])
     services = list(entities.get("services", []) or [])
     repositories = list(entities.get("repositories", []) or [])
     dtos = list(entities.get("dtos", []) or [])
+    events = list(entities.get("events", []) or [])
 
     lines = ["## 📊 Components", ""]
     lines.extend(_render_controller_section(model, controllers))
     lines.extend(_render_service_section(model, services))
     lines.extend(_render_repository_section(repositories))
     lines.extend(_render_dto_section(dtos))
+    lines.extend(_render_event_section(events))
     return lines
 
 
@@ -509,6 +539,7 @@ def _render_statistics(model: dict[str, Any]) -> list[str]:
     services = _entity_count(entities, "services")
     repositories = _entity_count(entities, "repositories")
     dtos = _entity_count(entities, "dtos")
+    events = _entity_count(entities, "events")
     endpoints = len(_as_list(model.get("endpoints", [])))
     code_lines = _code_line_count(model)
 
@@ -517,6 +548,7 @@ def _render_statistics(model: dict[str, Any]) -> list[str]:
     lines.append(f"- Services: {services}")
     lines.append(f"- Repositories: {repositories}")
     lines.append(f"- DTOs: {dtos}")
+    lines.append(f"- Events: {events}")
     lines.append(f"- Endpoints: {endpoints}")
     lines.append(f"- Code Lines: {code_lines if code_lines else 'Not detected'}")
     lines.append("")
@@ -533,6 +565,7 @@ def _render_confidence_scores(model: dict[str, Any]) -> list[str]:
         ("services", "Services"),
         ("repositories", "Repositories"),
         ("dtos", "DTOs"),
+        ("events", "Events"),
     ):
         items = list(entities.get(kind, []) or [])
         if items:
@@ -697,12 +730,14 @@ def _endpoint_method_label(controller: dict[str, Any], endpoint: dict[str, Any],
 
 
 def _readme_sections(model: dict[str, Any]) -> list[list[str]]:
+    summary = _summary(model)
     entities = model.get("entities", {}) or {}
     controllers = list(entities.get("controllers", []) or [])
     services = list(entities.get("services", []) or [])
     repositories = list(entities.get("repositories", []) or [])
     dtos = list(entities.get("dtos", []) or [])
     endpoints = list(model.get("endpoints", []) or [])
+    events = list(entities.get("events", []) or [])
 
     sections: list[list[str]] = []
 
@@ -716,6 +751,7 @@ def _readme_sections(model: dict[str, Any]) -> list[list[str]]:
         ["**Controllers Found**", str(len(controllers))],
         ["**Services Found**", str(len(services))],
         ["**Repositories Found**", str(len(repositories))],
+        ["**Events Found**", str(len(events))],
         ["**Total Endpoints**", str(len(endpoints))],
         ["**Analysis Confidence**", f"{_analysis_confidence(model)}%"],
         ["**Generation Time**", _format_duration(_analysis_duration_seconds(model))],
@@ -774,7 +810,39 @@ def _readme_sections(model: dict[str, Any]) -> list[list[str]]:
     diagram_lines.extend(['    style DB fill:#fff9c4', '    style Cache fill:#ffccbc', '```'])
     sections.append(diagram_lines)
 
-    sections.append(["## 🎯 Components Overview", "", f"**{len(controllers)} Controllers | {len(services)} Services | {len(repositories)} Repositories | {len(dtos)} DTOs**"])
+    architecture_summary = summary.get("architecture", {}) or {}
+    score = architecture_summary.get("score", {}) or {}
+    insights = architecture_summary.get("insights", []) or []
+    score_rows = [
+        ["Overall", str(score.get("overall", "—"))],
+        ["Severity", _text(score.get("severity"), "—")],
+        ["Coupling", str((score.get("subscores", {}) or {}).get("coupling", "—"))],
+        ["Modularity", str((score.get("subscores", {}) or {}).get("modularity", "—"))],
+        ["Complexity", str((score.get("subscores", {}) or {}).get("complexity", "—"))],
+        ["Layering", str((score.get("subscores", {}) or {}).get("layering", "—"))],
+    ]
+    insight_rows = [
+        [
+            _text(item.get("kind"), "hallazgo"),
+            _text(item.get("subject"), "Desconocido"),
+            _text(item.get("message"), ""),
+        ]
+        for item in insights
+        if isinstance(item, dict)
+    ]
+    if not insight_rows:
+        insight_rows = [["información", "sin insights", "No se generaron hallazgos adicionales."]]
+    sections.append([
+        "## 🧭 Architectural Score",
+        "",
+        _md_table(["Signal", "Value"], score_rows).rstrip(),
+        "",
+        "## 💡 Insights",
+        "",
+        _md_table(["Type", "Subject", "Message"], insight_rows).rstrip(),
+    ])
+
+    sections.append(["## 🎯 Components Overview", "", f"**{len(controllers)} Controllers | {len(services)} Services | {len(repositories)} Repositories | {len(dtos)} DTOs | {len(events)} Events**"])
 
     controller_rows = []
     for controller in controllers:

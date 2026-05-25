@@ -59,3 +59,36 @@ def test_architecture_exporter_includes_domain_names() -> None:
     assert "UserDTO" in md
     assert "graph TB" in md
     assert "erDiagram" in md
+
+
+def test_architecture_exporter_infers_module_dependencies_from_paths() -> None:
+    model = _sample_model()
+    model["entities"]["controllers"][0]["file"] = "src/main/java/com/acme/user/controller/UserController.java"
+    model["entities"]["services"][0]["file"] = "src/main/java/com/acme/user/service/UserService.java"
+    model["entities"]["repositories"][0]["file"] = "src/main/java/com/acme/user/repository/UserRepository.java"
+    model["entities"]["controllers"].append(
+        {
+            "name": "OrderController",
+            "file": "src/main/java/com/acme/order/controller/OrderController.java",
+            "line": 15,
+            "methods": ["getOrders"],
+            "annotations": ["RestController"],
+        }
+    )
+    model["entities"]["services"].append(
+        {
+            "name": "OrderService",
+            "file": "src/main/java/com/acme/order/service/OrderService.java",
+            "line": 18,
+            "methods": ["getOrders"],
+            "annotations": ["Service"],
+        }
+    )
+    model["relations"]["calls"].append({"from": "OrderController", "to": "OrderService"})
+    model["relations"]["calls"].append({"from": "OrderService", "to": "UserService"})
+
+    md = ArchitectureExporter().export(model)
+
+    assert "User Module" in md
+    assert "Order Module" in md
+    assert "Order --> User" in md

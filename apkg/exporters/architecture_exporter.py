@@ -116,6 +116,102 @@ def _sources_for_target(model: dict[str, Any], target: str) -> list[str]:
     return sources
 
 
+MODULE_ROOT_SEGMENTS = {"src", "main", "java", "kotlin", "test", "tests", "resources"}
+MODULE_GENERIC_SEGMENTS = {"com", "org", "net", "io", "app", "apps", "common", "shared", "core"}
+MODULE_LAYER_SEGMENTS = {
+    "controller",
+    "controllers",
+    "service",
+    "services",
+    "repository",
+    "repositories",
+    "dto",
+    "dtos",
+    "entity",
+    "entities",
+    "model",
+    "models",
+    "domain",
+    "config",
+    "configs",
+    "exception",
+    "exceptions",
+    "mapper",
+    "mappers",
+    "util",
+    "utils",
+    "utility",
+    "client",
+    "clients",
+    "adapter",
+    "adapters",
+    "api",
+    "infrastructure",
+    "infra",
+}
+
+
+def _module_key_from_file(file_name: str) -> str:
+    file_path = Path(_text(file_name, "").replace("\\", "/"))
+    parts = [part for part in file_path.parts if part and part not in MODULE_ROOT_SEGMENTS]
+    if not parts:
+        return "default"
+    package_parts = [part for part in parts[:-1] if part.lower() not in MODULE_GENERIC_SEGMENTS]
+    while package_parts and package_parts[-1].lower() in MODULE_LAYER_SEGMENTS:
+        package_parts.pop()
+    if package_parts:
+        return package_parts[-1].lower()
+    stem = Path(parts[-1]).stem
+    for suffix in ("Controller", "Service", "Repository", "DTO", "Dto", "Entity", "Model", "Config", "Exception", "Mapper", "Util", "Utility", "Client", "Adapter"):
+        if stem.endswith(suffix):
+            stem = stem[: -len(suffix)]
+            break
+    return stem.lower() or "default"
+
+
+def _module_label(module_key: str) -> str:
+    if module_key == "default":
+        return "Default"
+    return " ".join(part.capitalize() for part in module_key.replace("_", " ").replace("-", " ").split()) or "Default"
+
+
+def _module_entities(model: dict[str, Any]) -> dict[str, list[str]]:
+    modules: dict[str, list[str]] = {}
+    entities = model.get("entities", {}) or {}
+    for kind in ("controllers", "services", "repositories", "dtos"):
+        for item in _as_list(entities.get(kind, [])):
+            if not isinstance(item, dict):
+                continue
+            module_key = _module_key_from_file(_text(item.get("file"), ""))
+            modules.setdefault(module_key, [])
+            name = _text(item.get("name"), "").strip()
+            if name and name not in modules[module_key]:
+                modules[module_key].append(name)
+    return modules
+
+
+def _module_relations(model: dict[str, Any], module_by_entity: dict[str, str]) -> list[tuple[str, str]]:
+    edges: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    relations = model.get("relations", {}) or {}
+    for relation_kind in ("calls", "dependencies"):
+        for relation in _as_list(relations.get(relation_kind, [])):
+            if not isinstance(relation, dict):
+                continue
+            source = _text(relation.get("from"), "").strip()
+            target = _text(relation.get("to"), "").strip()
+            source_module = module_by_entity.get(source, "default")
+            target_module = module_by_entity.get(target, "default")
+            if not source_module or not target_module or source_module == target_module:
+                continue
+            edge = (source_module, target_module)
+            if edge not in seen:
+                seen.add(edge)
+                edges.append(edge)
+    edges.sort()
+    return edges
+
+
 def _join_lines(lines: list[str]) -> list[str]:
     return lines + [""]
 
@@ -283,33 +379,31 @@ def _data_model(model: dict[str, Any]) -> list[str]:
 
 
 def _module_dependencies(model: dict[str, Any]) -> list[str]:
-    lines = ["## 5. Module Dependencies", "", MERMAID_FENCE]
-    lines.extend(
-        [
-            "graph TB",
-            '    Auth["Auth Module"]',
-            '    User["User Module"]',
-            '    Product["Product Module"]',
-            '    Order["Order Module"]',
-            '    Common["Common Module"]',
-            '',
-            '    Auth --> Common',
-            '    User --> Common',
-            '    Product --> Common',
-            '    Order --> User',
-            '    Order --> Product',
-            '    Order --> Common',
-            '',
-            '    style Auth fill:#fff3e0',
-            '    style User fill:#f3e5f5',
-            '    style Product fill:#f3e5f5',
-            '    style Order fill:#f3e5f5',
-            '    style Common fill:#e8f5e9',
-            '```',
-            '',
+    module_entities = _module_entities(model)
+    if not module_entities:
+        return [
+            "## 5. Module Dependencies",
+            "",
+            "No module boundaries were inferred from the current model.",
+            "",
         ]
-    )
-    lines.append("- Modules are inferred from the component model and can be refined with project-specific boundaries.")
+
+    module_by_entity = {entity: module_key for module_key, entities in module_entities.items() for entity in entities}
+    module_edges = _module_relations(model, module_by_entity)
+    lines = ["## 5. Module Dependencies", "", MERMAID_FENCE]
+    lines.append("graph TB")
+    for module_key, entities in sorted(module_entities.items()):
+        label = _module_label(module_key)
+        safe_name = _safe_id(label)
+        lines.append(f'    {safe_name}["{label} Module"]')
+        lines.append(f"    %% {label}: {', '.join(sorted(entities))}")
+    lines.append("")
+    if module_edges:
+        for source_module, target_module in module_edges:
+            lines.append(f"    {_safe_id(_module_label(source_module))} --> {_safe_id(_module_label(target_module))}")
+    lines.extend(["", "```", ""])
+    lines.append("- Modules are inferred from source paths and package segments. Review the generated grouping against your actual bounded contexts.")
+    lines.append("- Detected modules: " + ", ".join(_module_label(module_key) for module_key in sorted(module_entities)))
     lines.append("")
     return lines
 

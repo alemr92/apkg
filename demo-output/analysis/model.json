@@ -1,0 +1,485 @@
+{
+  "endpoints": [
+    {
+      "controller": "UserController",
+      "method": "GET",
+      "route": "/api/users"
+    },
+    {
+      "controller": "UserController",
+      "method": "GET",
+      "route": "/api/users/{id}"
+    },
+    {
+      "controller": "UserController",
+      "method": "POST",
+      "route": "/api/users"
+    },
+    {
+      "controller": "UserController",
+      "method": "PUT",
+      "route": "/api/users/{id}"
+    },
+    {
+      "controller": "UserController",
+      "method": "DELETE",
+      "route": "/api/users/{id}"
+    }
+  ],
+  "entities": {
+    "controllers": [
+      {
+        "annotations": [
+          "RestController",
+          "RequestMapping"
+        ],
+        "confidence": 0.5,
+        "confidence_breakdown": {
+          "annotation": {
+            "reason": "found @RestController",
+            "score": 0.95
+          },
+          "entity": {
+            "file": "src\\main\\java\\com\\example\\UserController.java",
+            "name": "UserController",
+            "type": "controller"
+          },
+          "location": {
+            "reason": "location not used in V1 (fallback)",
+            "score": 0.5
+          },
+          "pattern": {
+            "reason": "name matches *Controller",
+            "score": 0.7
+          },
+          "strategy": "min"
+        },
+        "confidence_factors": {
+          "annotation": 0.95,
+          "location": 0.5,
+          "pattern": 0.7
+        },
+        "confidence_level": "baja",
+        "file": "src\\main\\java\\com\\example\\UserController.java",
+        "importance_score": 0.95,
+        "line": 1,
+        "method_profiles": [
+          {
+            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+            "intent": "Lectura / consulta",
+            "name": "listUsers",
+            "score": 0.95
+          },
+          {
+            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+            "intent": "Lectura / consulta",
+            "name": "getUser",
+            "score": 0.95
+          },
+          {
+            "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
+            "intent": "Alta / creación",
+            "name": "createUser",
+            "score": 0.93
+          },
+          {
+            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
+            "intent": "Actualización",
+            "name": "updateUser",
+            "score": 0.92
+          },
+          {
+            "explanation": "Suele eliminar datos o retirar una relación existente.",
+            "intent": "Eliminación",
+            "name": "deleteUser",
+            "score": 0.92
+          }
+        ],
+        "method_summary": {
+          "intent_counts": {
+            "Actualización": 1,
+            "Alta / creación": 1,
+            "Eliminación": 1,
+            "Lectura / consulta": 2
+          },
+          "primary_intent": "Lectura / consulta",
+          "ranked_methods": [
+            {
+              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+              "intent": "Lectura / consulta",
+              "name": "listUsers",
+              "score": 0.95
+            },
+            {
+              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+              "intent": "Lectura / consulta",
+              "name": "getUser",
+              "score": 0.95
+            },
+            {
+              "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
+              "intent": "Alta / creación",
+              "name": "createUser",
+              "score": 0.93
+            },
+            {
+              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
+              "intent": "Actualización",
+              "name": "updateUser",
+              "score": 0.92
+            },
+            {
+              "explanation": "Suele eliminar datos o retirar una relación existente.",
+              "intent": "Eliminación",
+              "name": "deleteUser",
+              "score": 0.92
+            }
+          ],
+          "top_methods": [
+            "listUsers",
+            "getUser",
+            "createUser"
+          ]
+        },
+        "methods": [
+          "listUsers",
+          "getUser",
+          "createUser",
+          "updateUser",
+          "deleteUser"
+        ],
+        "name": "UserController",
+        "primary_intent": "Lectura / consulta",
+        "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
+        "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
+        "role": "Punto de entrada HTTP",
+        "summary": "UserController actúa como punto de entrada http y su intención dominante es lectura / consulta.",
+        "top_methods": [
+          "listUsers",
+          "getUser",
+          "createUser"
+        ],
+        "type": "controller"
+      }
+    ],
+    "dtos": [],
+    "repositories": [
+      {
+        "annotations": [
+          "Repository"
+        ],
+        "confidence": 0.5,
+        "confidence_breakdown": {
+          "annotation": {
+            "reason": "no explicit annotation match (fallback)",
+            "score": 0.5
+          },
+          "entity": {
+            "file": "src\\main\\java\\com\\example\\UserRepository.java",
+            "name": "UserRepository",
+            "type": "repository"
+          },
+          "location": {
+            "reason": "location not used in V1 (fallback)",
+            "score": 0.5
+          },
+          "pattern": {
+            "reason": "no naming pattern match (fallback)",
+            "score": 0.5
+          },
+          "strategy": "min"
+        },
+        "confidence_factors": {
+          "annotation": 0.5,
+          "location": 0.5,
+          "pattern": 0.5
+        },
+        "confidence_level": "baja",
+        "file": "src\\main\\java\\com\\example\\UserRepository.java",
+        "importance_score": 0.67,
+        "line": 1,
+        "method_profiles": [
+          {
+            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+            "intent": "Lectura / consulta",
+            "name": "findByNameContainingIgnoreCase",
+            "score": 0.95
+          },
+          {
+            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+            "intent": "Lectura / consulta",
+            "name": "findByEmail",
+            "score": 0.95
+          }
+        ],
+        "method_summary": {
+          "intent_counts": {
+            "Lectura / consulta": 2
+          },
+          "primary_intent": "Lectura / consulta",
+          "ranked_methods": [
+            {
+              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+              "intent": "Lectura / consulta",
+              "name": "findByNameContainingIgnoreCase",
+              "score": 0.95
+            },
+            {
+              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+              "intent": "Lectura / consulta",
+              "name": "findByEmail",
+              "score": 0.95
+            }
+          ],
+          "top_methods": [
+            "findByNameContainingIgnoreCase",
+            "findByEmail"
+          ]
+        },
+        "methods": [
+          "findByNameContainingIgnoreCase",
+          "findByEmail"
+        ],
+        "name": "UserRepository",
+        "primary_intent": "Lectura / consulta",
+        "reading_hint": "Los repositorios te ayudan a localizar dónde entra o sale la información de la base de datos.",
+        "responsibility": "Encapsula el acceso a datos y a la persistencia.",
+        "role": "Borde de persistencia",
+        "summary": "UserRepository actúa como borde de persistencia y su intención dominante es lectura / consulta.",
+        "top_methods": [
+          "findByNameContainingIgnoreCase",
+          "findByEmail"
+        ],
+        "type": "repository"
+      }
+    ],
+    "services": [
+      {
+        "annotations": [
+          "Service"
+        ],
+        "confidence": 0.5,
+        "confidence_breakdown": {
+          "annotation": {
+            "reason": "found @Service",
+            "score": 0.95
+          },
+          "entity": {
+            "file": "src\\main\\java\\com\\example\\UserService.java",
+            "name": "UserService",
+            "type": "service"
+          },
+          "location": {
+            "reason": "location not used in V1 (fallback)",
+            "score": 0.5
+          },
+          "pattern": {
+            "reason": "name matches *Service",
+            "score": 0.7
+          },
+          "strategy": "min"
+        },
+        "confidence_factors": {
+          "annotation": 0.95,
+          "location": 0.5,
+          "pattern": 0.7
+        },
+        "confidence_level": "baja",
+        "file": "src\\main\\java\\com\\example\\UserService.java",
+        "importance_score": 0.93,
+        "line": 1,
+        "method_profiles": [
+          {
+            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+            "intent": "Lectura / consulta",
+            "name": "findAll",
+            "score": 0.95
+          },
+          {
+            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+            "intent": "Lectura / consulta",
+            "name": "findById",
+            "score": 0.95
+          },
+          {
+            "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
+            "intent": "Alta / creación",
+            "name": "create",
+            "score": 0.93
+          },
+          {
+            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
+            "intent": "Actualización",
+            "name": "update",
+            "score": 0.92
+          },
+          {
+            "explanation": "Suele eliminar datos o retirar una relación existente.",
+            "intent": "Eliminación",
+            "name": "delete",
+            "score": 0.92
+          }
+        ],
+        "method_summary": {
+          "intent_counts": {
+            "Actualización": 1,
+            "Alta / creación": 1,
+            "Eliminación": 1,
+            "Lectura / consulta": 2
+          },
+          "primary_intent": "Lectura / consulta",
+          "ranked_methods": [
+            {
+              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+              "intent": "Lectura / consulta",
+              "name": "findById",
+              "score": 0.95
+            },
+            {
+              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+              "intent": "Lectura / consulta",
+              "name": "findAll",
+              "score": 0.95
+            },
+            {
+              "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
+              "intent": "Alta / creación",
+              "name": "create",
+              "score": 0.93
+            },
+            {
+              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
+              "intent": "Actualización",
+              "name": "update",
+              "score": 0.92
+            },
+            {
+              "explanation": "Suele eliminar datos o retirar una relación existente.",
+              "intent": "Eliminación",
+              "name": "delete",
+              "score": 0.92
+            }
+          ],
+          "top_methods": [
+            "findById",
+            "findAll",
+            "create"
+          ]
+        },
+        "methods": [
+          "findAll",
+          "findById",
+          "create",
+          "update",
+          "delete"
+        ],
+        "name": "UserService",
+        "primary_intent": "Lectura / consulta",
+        "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
+        "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
+        "role": "Capa de orquestación del negocio",
+        "summary": "UserService actúa como capa de orquestación del negocio y su intención dominante es lectura / consulta.",
+        "top_methods": [
+          "findById",
+          "findAll",
+          "create"
+        ],
+        "type": "service"
+      }
+    ]
+  },
+  "metadata": {
+    "analysis_duration_seconds": 0.9005040000192821,
+    "apkg_version": "1.0.0",
+    "detection": {
+      "build_tool": {
+        "confidence": 0.95,
+        "name": "Maven"
+      },
+      "frameworks": [
+        {
+          "confidence": 0.95,
+          "name": "Spring Boot"
+        }
+      ],
+      "language": {
+        "confidence": 0.95,
+        "name": "Java"
+      }
+    },
+    "fingerprints": {
+      "endpoints_hash": "95e73bce726eb6280e536e5eb2e8f1d5fd9718aff42aed2951a581869892c25f",
+      "entities_hash": "cba0a9bd231df14cedac002873a70580a2b46e08387d29f61c1624b6640e2d53",
+      "repo_hash": "97506d81b22e01bb1d24c3d4db79e768684d1d8f85095a4818c6f258332b8541"
+    },
+    "generated_at": "2026-05-22T10:41:06.453240+00:00",
+    "generation_time": "0.90s",
+    "generation_time_seconds": 0.9005040000192821,
+    "performance": {
+      "architecture": {
+        "central_nodes": [
+          {
+            "degree": 2,
+            "incoming": 1,
+            "name": "UserService",
+            "outgoing": 1
+          },
+          {
+            "degree": 1,
+            "incoming": 0,
+            "name": "UserController",
+            "outgoing": 1
+          },
+          {
+            "degree": 1,
+            "incoming": 1,
+            "name": "UserRepository",
+            "outgoing": 0
+          }
+        ],
+        "cycle_count": 0,
+        "cycles": [],
+        "density": 0.3333,
+        "edge_total": 2,
+        "has_cycles": false,
+        "node_total": 3
+      },
+      "counts": {
+        "endpoints": 5,
+        "entities": 3,
+        "files": 5,
+        "methods": 12
+      },
+      "fingerprints": {
+        "endpoints_hash": "95e73bce726eb6280e536e5eb2e8f1d5fd9718aff42aed2951a581869892c25f",
+        "entities_hash": "cba0a9bd231df14cedac002873a70580a2b46e08387d29f61c1624b6640e2d53",
+        "repo_hash": "97506d81b22e01bb1d24c3d4db79e768684d1d8f85095a4818c6f258332b8541"
+      },
+      "throughput_files_per_second": 5.55,
+      "timing": {
+        "analyzer": 0.0009582999628037214,
+        "detector": 0.0205337000079453,
+        "model": 0.7079308000393212,
+        "parser": 0.08612590003758669,
+        "scanner": 0.08493419992737472,
+        "total": 0.9005040000192821
+      }
+    },
+    "project_name": "spring-basic",
+    "project_path": "C:\\dev\\apkg\\examples\\spring-basic"
+  },
+  "relations": {
+    "calls": [
+      {
+        "from": "UserController",
+        "to": "UserService"
+      },
+      {
+        "from": "UserService",
+        "to": "UserRepository"
+      }
+    ],
+    "dependencies": []
+  },
+  "schema_version": "1.0"
+}

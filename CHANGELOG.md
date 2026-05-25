@@ -51,6 +51,33 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Phase 8 kickoff
+- Roadmap updated to start V2 planning after the completed architectural-analysis phase.
+- Next focus areas: multi-language support, async processing, incremental caching, a remote service layer, and multi-repository analysis.
+
+### Phase 16 roadmap reset
+- The roadmap now continues with a V2 architecture intelligence track: semantic model, graph engine, smells, insights, dashboard redesign, audit reports, multi-language expansion, API automation, historical comparison, and optional LLM/plugins.
+
+### Added
+- **V2 groundwork**: the pipeline now routes parsing through a language registry, which keeps Java as the default while opening a clean extension point for additional languages.
+- **Async groundwork**: the pipeline can now parse source files with optional parallel workers while preserving deterministic result assembly.
+- **Incremental cache**: parse results are cached per file signature under the analysis output directory and reused on later runs when files are unchanged.
+- **Analysis service**: a reusable service facade now supports single-project analysis and multi-project batch analysis.
+- **Service contracts**: the analysis service now exposes serializable request and response contracts for external integration.
+- **Cache invalidation**: parse cache entries now carry parser identity and schema version to support explicit invalidation.
+- **Multi-language groundwork**: scanning is now extension-aware, detection reports multiple languages, and the pipeline only analyzes languages with a registered parser.
+- **Python parser**: APKG now includes a real AST-based Python parser and registers Python support by default.
+- **Language-aware cache**: parse cache entries now reuse the same language-prefixed key across runs, preserving deterministic parser reuse.
+- **Event detection**: APKG now detects static event-like classes and surfaces them in the canonical model and summaries.
+- **Cache hardening**: parse cache invalidation now uses a content hash so same-size file changes are detected reliably.
+- **Async service batch**: the reusable analysis service now offers a parallel batch entrypoint with deterministic result ordering.
+
+### Added
+- **Comparison reports**: `analysis/comparison_report.json` is now generated when a baseline output is provided.
+- **Comparison summaries**: `analysis/comparison_summary.md` now accompanies the JSON comparison report as a human-readable summary.
+- **Dashboard**: Baseline comparison now shows deltas for counts, timing, architecture metrics, fingerprints, and cycle detection.
+- **CLI**: `apkg analyze --baseline <output_dir>` and the dedicated `apkg compare <current_output> <baseline_output>` command generate comparison reports without rerunning the pipeline.
+
 ### Planned for V2.0
 - Multi-language support (Python, Node.js, Go, Rust)
 - Async processing pipeline
