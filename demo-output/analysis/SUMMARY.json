@@ -1,5 +1,543 @@
 {
   "architecture": {
+    "context_health": {
+      "context_count": 1,
+      "contexts": [
+        {
+          "context": "example",
+          "dominant_kind": "controllers",
+          "entity_count": 3,
+          "key": "example",
+          "kinds": [
+            "controllers",
+            "repositories",
+            "services"
+          ],
+          "summary": "example agrupa 3 entidad(es) y combina controllers, repositories, services."
+        }
+      ],
+      "cross_context_relations": [],
+      "internal_relations": [
+        "UserController -> UserService",
+        "UserService -> UserRepository"
+      ],
+      "issue_count": 0,
+      "issues": [],
+      "status": "sana"
+    },
+    "context_map": [
+      {
+        "context": "example",
+        "dominant_kind": "controllers",
+        "entities": [
+          {
+            "file": "src\\main\\java\\com\\example\\UserController.java",
+            "kind": "controllers",
+            "name": "UserController"
+          },
+          {
+            "file": "src\\main\\java\\com\\example\\UserRepository.java",
+            "kind": "repositories",
+            "name": "UserRepository"
+          },
+          {
+            "file": "src\\main\\java\\com\\example\\UserService.java",
+            "kind": "services",
+            "name": "UserService"
+          }
+        ],
+        "entity_count": 3,
+        "key": "example",
+        "kinds": [
+          "controllers",
+          "repositories",
+          "services"
+        ],
+        "summary": "example agrupa 3 entidad(es) y combina controllers, repositories, services."
+      }
+    ],
+    "graph": {
+      "central_nodes": [
+        {
+          "degree": 12,
+          "incoming": 0,
+          "name": "UserController",
+          "outgoing": 12
+        },
+        {
+          "degree": 9,
+          "incoming": 1,
+          "name": "UserRepository",
+          "outgoing": 8
+        },
+        {
+          "degree": 5,
+          "incoming": 1,
+          "name": "UserService",
+          "outgoing": 4
+        },
+        {
+          "degree": 4,
+          "incoming": 0,
+          "name": "User",
+          "outgoing": 4
+        },
+        {
+          "degree": 2,
+          "incoming": 0,
+          "name": "SpringBasicApplication",
+          "outgoing": 2
+        }
+      ],
+      "cycle_count": 0,
+      "cycles": [],
+      "density": 2.65,
+      "edge_total": 53,
+      "edges": [
+        {
+          "from": "UserController",
+          "kind": "calls",
+          "to": "UserService"
+        },
+        {
+          "from": "UserService",
+          "kind": "calls",
+          "to": "UserRepository"
+        },
+        {
+          "from": "SpringBasicApplication",
+          "kind": "dependency",
+          "to": "org.springframework.boot.SpringApplication"
+        },
+        {
+          "from": "SpringBasicApplication",
+          "kind": "dependency",
+          "to": "org.springframework.boot.autoconfigure.SpringBootApplication"
+        },
+        {
+          "from": "User",
+          "kind": "dependency",
+          "to": "jakarta.persistence.Entity"
+        },
+        {
+          "from": "User",
+          "kind": "dependency",
+          "to": "jakarta.persistence.GeneratedValue"
+        },
+        {
+          "from": "User",
+          "kind": "dependency",
+          "to": "jakarta.persistence.GenerationType"
+        },
+        {
+          "from": "User",
+          "kind": "dependency",
+          "to": "jakarta.persistence.Id"
+        },
+        {
+          "from": "UserController",
+          "kind": "dependency",
+          "to": "java.util.List"
+        },
+        {
+          "from": "UserController",
+          "kind": "dependency",
+          "to": "org.springframework.http.HttpStatus"
+        },
+        {
+          "from": "UserController",
+          "kind": "dependency",
+          "to": "org.springframework.http.ResponseEntity"
+        },
+        {
+          "from": "UserController",
+          "kind": "dependency",
+          "to": "org.springframework.web.bind.annotation.DeleteMapping"
+        },
+        {
+          "from": "UserController",
+          "kind": "dependency",
+          "to": "org.springframework.web.bind.annotation.GetMapping"
+        },
+        {
+          "from": "UserController",
+          "kind": "dependency",
+          "to": "org.springframework.web.bind.annotation.PathVariable"
+        },
+        {
+          "from": "UserController",
+          "kind": "dependency",
+          "to": "org.springframework.web.bind.annotation.PostMapping"
+        },
+        {
+          "from": "UserController",
+          "kind": "dependency",
+          "to": "org.springframework.web.bind.annotation.PutMapping"
+        },
+        {
+          "from": "UserController",
+          "kind": "dependency",
+          "to": "org.springframework.web.bind.annotation.RequestBody"
+        },
+        {
+          "from": "UserController",
+          "kind": "dependency",
+          "to": "org.springframework.web.bind.annotation.RequestMapping"
+        },
+        {
+          "from": "UserController",
+          "kind": "dependency",
+          "to": "org.springframework.web.bind.annotation.RestController"
+        },
+        {
+          "from": "UserRepository",
+          "kind": "dependency",
+          "to": "JpaRepository<User"
+        },
+        {
+          "from": "UserRepository",
+          "kind": "dependency",
+          "to": "Long>"
+        },
+        {
+          "from": "UserRepository",
+          "kind": "dependency",
+          "to": "java.util.List"
+        },
+        {
+          "from": "UserRepository",
+          "kind": "dependency",
+          "to": "java.util.Optional"
+        },
+        {
+          "from": "UserRepository",
+          "kind": "dependency",
+          "to": "org.springframework.data.jpa.repository.JpaRepository"
+        },
+        {
+          "from": "UserRepository",
+          "kind": "dependency",
+          "to": "org.springframework.stereotype.Repository"
+        },
+        {
+          "from": "UserService",
+          "kind": "dependency",
+          "to": "java.util.List"
+        },
+        {
+          "from": "UserService",
+          "kind": "dependency",
+          "to": "java.util.Optional"
+        },
+        {
+          "from": "UserService",
+          "kind": "dependency",
+          "to": "org.springframework.stereotype.Service"
+        },
+        {
+          "from": "UserRepository",
+          "kind": "extends",
+          "to": "JpaRepository<User"
+        },
+        {
+          "from": "UserRepository",
+          "kind": "extends",
+          "to": "Long>"
+        },
+        {
+          "from": "JpaRepository<User",
+          "kind": "external",
+          "to": "JpaRepository<User"
+        },
+        {
+          "from": "Long>",
+          "kind": "external",
+          "to": "Long>"
+        },
+        {
+          "from": "jakarta.persistence.Entity",
+          "kind": "external",
+          "to": "jakarta.persistence.Entity"
+        },
+        {
+          "from": "jakarta.persistence.GeneratedValue",
+          "kind": "external",
+          "to": "jakarta.persistence.GeneratedValue"
+        },
+        {
+          "from": "jakarta.persistence.GenerationType",
+          "kind": "external",
+          "to": "jakarta.persistence.GenerationType"
+        },
+        {
+          "from": "jakarta.persistence.Id",
+          "kind": "external",
+          "to": "jakarta.persistence.Id"
+        },
+        {
+          "from": "java.util.List",
+          "kind": "external",
+          "to": "java.util.List"
+        },
+        {
+          "from": "java.util.Optional",
+          "kind": "external",
+          "to": "java.util.Optional"
+        },
+        {
+          "from": "org.springframework.boot.SpringApplication",
+          "kind": "external",
+          "to": "org.springframework.boot.SpringApplication"
+        },
+        {
+          "from": "org.springframework.boot.autoconfigure.SpringBootApplication",
+          "kind": "external",
+          "to": "org.springframework.boot.autoconfigure.SpringBootApplication"
+        },
+        {
+          "from": "org.springframework.data.jpa.repository.JpaRepository",
+          "kind": "external",
+          "to": "org.springframework.data.jpa.repository.JpaRepository"
+        },
+        {
+          "from": "org.springframework.http.HttpStatus",
+          "kind": "external",
+          "to": "org.springframework.http.HttpStatus"
+        },
+        {
+          "from": "org.springframework.http.ResponseEntity",
+          "kind": "external",
+          "to": "org.springframework.http.ResponseEntity"
+        },
+        {
+          "from": "org.springframework.stereotype.Repository",
+          "kind": "external",
+          "to": "org.springframework.stereotype.Repository"
+        },
+        {
+          "from": "org.springframework.stereotype.Service",
+          "kind": "external",
+          "to": "org.springframework.stereotype.Service"
+        },
+        {
+          "from": "org.springframework.web.bind.annotation.DeleteMapping",
+          "kind": "external",
+          "to": "org.springframework.web.bind.annotation.DeleteMapping"
+        },
+        {
+          "from": "org.springframework.web.bind.annotation.GetMapping",
+          "kind": "external",
+          "to": "org.springframework.web.bind.annotation.GetMapping"
+        },
+        {
+          "from": "org.springframework.web.bind.annotation.PathVariable",
+          "kind": "external",
+          "to": "org.springframework.web.bind.annotation.PathVariable"
+        },
+        {
+          "from": "org.springframework.web.bind.annotation.PostMapping",
+          "kind": "external",
+          "to": "org.springframework.web.bind.annotation.PostMapping"
+        },
+        {
+          "from": "org.springframework.web.bind.annotation.PutMapping",
+          "kind": "external",
+          "to": "org.springframework.web.bind.annotation.PutMapping"
+        },
+        {
+          "from": "org.springframework.web.bind.annotation.RequestBody",
+          "kind": "external",
+          "to": "org.springframework.web.bind.annotation.RequestBody"
+        },
+        {
+          "from": "org.springframework.web.bind.annotation.RequestMapping",
+          "kind": "external",
+          "to": "org.springframework.web.bind.annotation.RequestMapping"
+        },
+        {
+          "from": "org.springframework.web.bind.annotation.RestController",
+          "kind": "external",
+          "to": "org.springframework.web.bind.annotation.RestController"
+        }
+      ],
+      "has_cycles": false,
+      "hotspots": [
+        {
+          "name": "UserController",
+          "why_it_matters": "Tiene 12 conexión(es) y actúa como nodo de paso frecuente."
+        },
+        {
+          "name": "UserRepository",
+          "why_it_matters": "Tiene 9 conexión(es) y actúa como nodo de paso frecuente."
+        },
+        {
+          "name": "UserService",
+          "why_it_matters": "Tiene 5 conexión(es) y actúa como nodo de paso frecuente."
+        }
+      ],
+      "layers": [
+        {
+          "count": 1,
+          "items": [
+            "UserController"
+          ],
+          "name": "controllers"
+        },
+        {
+          "count": 1,
+          "items": [
+            "UserService"
+          ],
+          "name": "services"
+        },
+        {
+          "count": 1,
+          "items": [
+            "UserRepository"
+          ],
+          "name": "repositories"
+        },
+        {
+          "count": 0,
+          "items": [],
+          "name": "dtos"
+        },
+        {
+          "count": 0,
+          "items": [],
+          "name": "events"
+        }
+      ],
+      "modules": [
+        {
+          "entities": [
+            {
+              "file": "src\\main\\java\\com\\example\\UserController.java",
+              "kind": "controllers",
+              "name": "UserController"
+            },
+            {
+              "file": "src\\main\\java\\com\\example\\UserRepository.java",
+              "kind": "repositories",
+              "name": "UserRepository"
+            },
+            {
+              "file": "src\\main\\java\\com\\example\\UserService.java",
+              "kind": "services",
+              "name": "UserService"
+            }
+          ],
+          "entity_count": 3,
+          "key": "example",
+          "kinds": [
+            "controllers",
+            "repositories",
+            "services"
+          ],
+          "module": "Example",
+          "summary": "Example agrupa 3 entidad(es) y combina controllers, repositories, services."
+        }
+      ],
+      "node_total": 5,
+      "nodes": [
+        {
+          "field_count": 0,
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\SpringBasicApplication.java",
+          "kind": "class",
+          "line": 6,
+          "method_count": 1,
+          "module": "SpringBasicApplication",
+          "name": "SpringBasicApplication",
+          "package": "com.example",
+          "visibility": "public"
+        },
+        {
+          "field_count": 3,
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+          "kind": "class",
+          "line": 8,
+          "method_count": 6,
+          "module": "User",
+          "name": "User",
+          "package": "com.example",
+          "visibility": "public"
+        },
+        {
+          "field_count": 1,
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+          "kind": "class",
+          "line": 16,
+          "method_count": 5,
+          "module": "UserController",
+          "name": "UserController",
+          "package": "com.example",
+          "visibility": "public"
+        },
+        {
+          "field_count": 0,
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserRepository.java",
+          "kind": "interface",
+          "line": 9,
+          "method_count": 2,
+          "module": "UserRepository",
+          "name": "UserRepository",
+          "package": "com.example",
+          "visibility": "public"
+        },
+        {
+          "field_count": 1,
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+          "kind": "class",
+          "line": 8,
+          "method_count": 5,
+          "module": "UserService",
+          "name": "UserService",
+          "package": "com.example",
+          "visibility": "public"
+        }
+      ]
+    },
+    "heavy_classes": [],
+    "hotspots": [
+      {
+        "name": "UserController",
+        "why_it_matters": "Tiene 12 conexión(es) y actúa como nodo de paso frecuente."
+      },
+      {
+        "name": "UserRepository",
+        "why_it_matters": "Tiene 9 conexión(es) y actúa como nodo de paso frecuente."
+      },
+      {
+        "name": "UserService",
+        "why_it_matters": "Tiene 5 conexión(es) y actúa como nodo de paso frecuente."
+      }
+    ],
+    "insights": [
+      {
+        "kind": "hallazgo",
+        "message": "UserController concentra 12 conexión(es) y merece revisión como nodo de paso.",
+        "subject": "UserController"
+      },
+      {
+        "kind": "recomendación",
+        "message": "Prioriza reducir ciclos, acoplamiento y clases pesadas antes de ampliar funcionalidad.",
+        "subject": "prioridad"
+      }
+    ],
+    "layer_health": {
+      "controller_to_service": [
+        "UserController -> UserService"
+      ],
+      "direct_controller_repository": [],
+      "dto_outgoing": [],
+      "issue_count": 0,
+      "issues": [],
+      "repository_outgoing": [],
+      "service_to_repository": [
+        "UserService -> UserRepository"
+      ],
+      "status": "sana"
+    },
     "layers": [
       {
         "name": "Cliente",
@@ -33,6 +571,44 @@
       "Servicio -> Repositorio",
       "Repositorio -> Base de datos"
     ],
+    "module_dependencies": {
+      "cross_module_relations": [],
+      "issue_count": 0,
+      "issues": [],
+      "module_count": 1,
+      "module_edges": [],
+      "status": "sana"
+    },
+    "module_map": [
+      {
+        "entities": [
+          {
+            "file": "src\\main\\java\\com\\example\\UserController.java",
+            "kind": "controllers",
+            "name": "UserController"
+          },
+          {
+            "file": "src\\main\\java\\com\\example\\UserRepository.java",
+            "kind": "repositories",
+            "name": "UserRepository"
+          },
+          {
+            "file": "src\\main\\java\\com\\example\\UserService.java",
+            "kind": "services",
+            "name": "UserService"
+          }
+        ],
+        "entity_count": 3,
+        "key": "example",
+        "kinds": [
+          "controllers",
+          "repositories",
+          "services"
+        ],
+        "module": "Example",
+        "summary": "Example agrupa 3 entidad(es) y combina controllers, repositories, services."
+      }
+    ],
     "notable_components": {
       "controllers": [
         "UserController"
@@ -43,6 +619,26 @@
       "services": [
         "UserService"
       ]
+    },
+    "score": {
+      "overall": 75,
+      "severity": "moderada",
+      "signals": {
+        "context_issues": 0,
+        "cycles": 0,
+        "density": 2.65,
+        "edges": 53,
+        "heavy_classes": 0,
+        "layer_issues": 0,
+        "module_issues": 0,
+        "nodes": 5
+      },
+      "subscores": {
+        "complexity": 100,
+        "coupling": 0,
+        "layering": 100,
+        "modularity": 100
+      }
     },
     "style": "layered-controller-service-repository",
     "summary": "La aplicación sigue un flujo por capas: las peticiones HTTP entran por controladores, la lógica vive en servicios y la persistencia se aisla tras repositorios.",
@@ -244,7 +840,7 @@
         "file": "src\\main\\java\\com\\example\\UserController.java",
         "importance_score": 0.95,
         "kind": "controllers",
-        "line": 1,
+        "line": 16,
         "method_profiles": [
           {
             "explanation": "Suele recuperar o consultar información sin modificar el estado.",
@@ -337,7 +933,7 @@
         "role": "Punto de entrada HTTP",
         "source": {
           "file": "src\\main\\java\\com\\example\\UserController.java",
-          "line": 1
+          "line": 16
         },
         "summary": "UserController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
         "top_methods": [
@@ -348,6 +944,7 @@
       }
     ],
     "dtos": [],
+    "events": [],
     "repositories": [
       {
         "confidence": 0.5,
@@ -380,7 +977,7 @@
         "file": "src\\main\\java\\com\\example\\UserRepository.java",
         "importance_score": 0.67,
         "kind": "repositories",
-        "line": 1,
+        "line": 9,
         "method_profiles": [
           {
             "explanation": "Suele recuperar o consultar información sin modificar el estado.",
@@ -430,7 +1027,7 @@
         "role": "Borde de persistencia",
         "source": {
           "file": "src\\main\\java\\com\\example\\UserRepository.java",
-          "line": 1
+          "line": 9
         },
         "summary": "UserRepository es borde de persistencia que encapsula el acceso a datos y a la persistencia.",
         "top_methods": [
@@ -471,7 +1068,7 @@
         "file": "src\\main\\java\\com\\example\\UserService.java",
         "importance_score": 0.93,
         "kind": "services",
-        "line": 1,
+        "line": 8,
         "method_profiles": [
           {
             "explanation": "Suele recuperar o consultar información sin modificar el estado.",
@@ -564,7 +1161,7 @@
         "role": "Capa de orquestación del negocio",
         "source": {
           "file": "src\\main\\java\\com\\example\\UserService.java",
-          "line": 1
+          "line": 8
         },
         "summary": "UserService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "top_methods": [
@@ -612,6 +1209,7 @@
       "why_it_matters": "Permite comparar resultados entre ejecuciones con confianza."
     }
   ],
+  "heavy_classes": [],
   "next_steps": [
     "Abre primero REPORT.html para obtener la historia visual para humanos.",
     "Usa SUMMARY.json cuando quieras un briefing compacto o cuando otra herramienta necesite un resumen estructurado.",
@@ -619,7 +1217,7 @@
     "Sigue los archivos y las líneas del inventario de entidades para verificar el comportamiento en el código."
   ],
   "overview": {
-    "analysis_duration": "0.90s",
+    "analysis_duration": "0.18s",
     "analysis_scope": "Análisis estático determinista de una base de código Java/Spring.",
     "build_tool": "Maven",
     "code_lines": 178,
@@ -630,7 +1228,7 @@
     "java_files": 5,
     "language": "Java",
     "project_name": "spring-basic",
-    "project_path": "C:\\dev\\apkg\\examples\\spring-basic",
+    "project_path": "examples\\spring-basic",
     "summary": "spring-basic parece una aplicación Java/Spring por capas con 1 controlador(es), 1 servicio(s), 1 repositorio(s) y 5 endpoint(s).",
     "takeaways": [
       "Los controladores definen la superficie pública HTTP y suelen ser el primer sitio a revisar.",
@@ -657,7 +1255,7 @@
   "traceability": {
     "apkg_version": "1.0.0",
     "fidelity": "Cada entidad conserva su archivo fuente y su línea cuando está disponible.",
-    "generated_at": "2026-05-22T10:41:06.453240+00:00",
+    "generated_at": "2026-05-25T12:40:17.041139+00:00",
     "notes": [
       "Este JSON está pensado tanto para personas como para automatizaciones posteriores.",
       "Úsalo como entrada compacta antes de abrir el PDF o el HTML completo."

@@ -64,7 +64,7 @@
           "confidence_level": "baja",
           "file": "src\\main\\java\\com\\example\\UserController.java",
           "importance_score": 0.95,
-          "line": 1,
+          "line": 16,
           "method_profiles": [
             {
               "explanation": "Suele recuperar o consultar información sin modificar el estado.",
@@ -165,6 +165,7 @@
         }
       ],
       "dtos": [],
+      "events": [],
       "repositories": [
         {
           "annotations": [
@@ -199,7 +200,7 @@
           "confidence_level": "baja",
           "file": "src\\main\\java\\com\\example\\UserRepository.java",
           "importance_score": 0.67,
-          "line": 1,
+          "line": 9,
           "method_profiles": [
             {
               "explanation": "Suele recuperar o consultar información sin modificar el estado.",
@@ -289,7 +290,7 @@
           "confidence_level": "baja",
           "file": "src\\main\\java\\com\\example\\UserService.java",
           "importance_score": 0.93,
-          "line": 1,
+          "line": 8,
           "method_profiles": [
             {
               "explanation": "Suele recuperar o consultar información sin modificar el estado.",
@@ -406,10 +407,17 @@
         "language": {
           "confidence": 0.95,
           "name": "Java"
-        }
+        },
+        "languages": [
+          {
+            "confidence": 0.95,
+            "file_count": 5,
+            "name": "Java"
+          }
+        ]
       },
-      "generated_at": "2026-05-22T10:41:06.453240+00:00",
-      "project_path": "C:\\dev\\apkg\\examples\\spring-basic"
+      "generated_at": "2026-05-25T12:40:17.041139+00:00",
+      "project_path": "examples\\spring-basic"
     },
     "relations": {
       "calls": [
@@ -424,14 +432,2498 @@
       ],
       "dependencies": []
     },
-    "schema_version": "1.0"
+    "schema_version": "1.0",
+    "universal": {
+      "classes": [
+        {
+          "annotations": [
+            "SpringBootApplication"
+          ],
+          "annotations_raw": [
+            "@SpringBootApplication"
+          ],
+          "dependencies": [
+            "org.springframework.boot.SpringApplication",
+            "org.springframework.boot.autoconfigure.SpringBootApplication"
+          ],
+          "extends": [],
+          "fields": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\SpringBasicApplication.java",
+          "implements": [],
+          "imports": [
+            "org.springframework.boot.SpringApplication",
+            "org.springframework.boot.autoconfigure.SpringBootApplication"
+          ],
+          "kind": "class",
+          "line": 6,
+          "methods": [
+            {
+              "annotations": [],
+              "annotations_raw": [],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\SpringBasicApplication.java",
+              "line": 9,
+              "module": "SpringBasicApplication",
+              "name": "main",
+              "package": "com.example",
+              "parameters": [
+                "String[] args"
+              ],
+              "parent_class": "SpringBasicApplication",
+              "return_type": "void",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 11,
+                "start_column": 5,
+                "start_line": 9
+              },
+              "visibility": "public"
+            }
+          ],
+          "module": "SpringBasicApplication",
+          "name": "SpringBasicApplication",
+          "package": "com.example",
+          "source_span": {
+            "end_column": 2,
+            "end_line": 12,
+            "start_column": 1,
+            "start_line": 6
+          },
+          "stereotype": null,
+          "visibility": "public"
+        },
+        {
+          "annotations": [
+            "Entity"
+          ],
+          "annotations_raw": [
+            "@Entity"
+          ],
+          "dependencies": [
+            "jakarta.persistence.Entity",
+            "jakarta.persistence.GeneratedValue",
+            "jakarta.persistence.GenerationType",
+            "jakarta.persistence.Id"
+          ],
+          "extends": [],
+          "fields": [
+            {
+              "class_name": "User",
+              "end_column": 21,
+              "end_line": 13,
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+              "line": 13,
+              "name": "id",
+              "start_column": 5,
+              "start_line": 11,
+              "type": "Long",
+              "visibility": "private"
+            },
+            {
+              "class_name": "User",
+              "end_column": 25,
+              "end_line": 15,
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+              "line": 15,
+              "name": "name",
+              "start_column": 5,
+              "start_line": 15,
+              "type": "String",
+              "visibility": "private"
+            },
+            {
+              "class_name": "User",
+              "end_column": 26,
+              "end_line": 16,
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+              "line": 16,
+              "name": "email",
+              "start_column": 5,
+              "start_line": 16,
+              "type": "String",
+              "visibility": "private"
+            }
+          ],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+          "implements": [],
+          "imports": [
+            "jakarta.persistence.Entity",
+            "jakarta.persistence.GeneratedValue",
+            "jakarta.persistence.GenerationType",
+            "jakarta.persistence.Id"
+          ],
+          "kind": "class",
+          "line": 8,
+          "methods": [
+            {
+              "annotations": [],
+              "annotations_raw": [],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+              "line": 26,
+              "module": "User",
+              "name": "getId",
+              "package": "com.example",
+              "parameters": [],
+              "parent_class": "User",
+              "return_type": "Long",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 28,
+                "start_column": 5,
+                "start_line": 26
+              },
+              "visibility": "public"
+            },
+            {
+              "annotations": [],
+              "annotations_raw": [],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+              "line": 30,
+              "module": "User",
+              "name": "setId",
+              "package": "com.example",
+              "parameters": [
+                "Long id"
+              ],
+              "parent_class": "User",
+              "return_type": "void",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 32,
+                "start_column": 5,
+                "start_line": 30
+              },
+              "visibility": "public"
+            },
+            {
+              "annotations": [],
+              "annotations_raw": [],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+              "line": 34,
+              "module": "User",
+              "name": "getName",
+              "package": "com.example",
+              "parameters": [],
+              "parent_class": "User",
+              "return_type": "String",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 36,
+                "start_column": 5,
+                "start_line": 34
+              },
+              "visibility": "public"
+            },
+            {
+              "annotations": [],
+              "annotations_raw": [],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+              "line": 38,
+              "module": "User",
+              "name": "setName",
+              "package": "com.example",
+              "parameters": [
+                "String name"
+              ],
+              "parent_class": "User",
+              "return_type": "void",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 40,
+                "start_column": 5,
+                "start_line": 38
+              },
+              "visibility": "public"
+            },
+            {
+              "annotations": [],
+              "annotations_raw": [],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+              "line": 42,
+              "module": "User",
+              "name": "getEmail",
+              "package": "com.example",
+              "parameters": [],
+              "parent_class": "User",
+              "return_type": "String",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 44,
+                "start_column": 5,
+                "start_line": 42
+              },
+              "visibility": "public"
+            },
+            {
+              "annotations": [],
+              "annotations_raw": [],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+              "line": 46,
+              "module": "User",
+              "name": "setEmail",
+              "package": "com.example",
+              "parameters": [
+                "String email"
+              ],
+              "parent_class": "User",
+              "return_type": "void",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 48,
+                "start_column": 5,
+                "start_line": 46
+              },
+              "visibility": "public"
+            }
+          ],
+          "module": "User",
+          "name": "User",
+          "package": "com.example",
+          "source_span": {
+            "end_column": 2,
+            "end_line": 49,
+            "start_column": 1,
+            "start_line": 8
+          },
+          "stereotype": null,
+          "visibility": "public"
+        },
+        {
+          "annotations": [
+            "RestController",
+            "RequestMapping"
+          ],
+          "annotations_raw": [
+            "@RestController",
+            "@RequestMapping(\"/api/users\")"
+          ],
+          "dependencies": [
+            "java.util.List",
+            "org.springframework.http.HttpStatus",
+            "org.springframework.http.ResponseEntity",
+            "org.springframework.web.bind.annotation.DeleteMapping",
+            "org.springframework.web.bind.annotation.GetMapping",
+            "org.springframework.web.bind.annotation.PathVariable",
+            "org.springframework.web.bind.annotation.PostMapping",
+            "org.springframework.web.bind.annotation.PutMapping",
+            "org.springframework.web.bind.annotation.RequestBody",
+            "org.springframework.web.bind.annotation.RequestMapping",
+            "org.springframework.web.bind.annotation.RestController"
+          ],
+          "extends": [],
+          "fields": [
+            {
+              "class_name": "UserController",
+              "end_column": 43,
+              "end_line": 20,
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+              "line": 20,
+              "name": "userService",
+              "start_column": 5,
+              "start_line": 20,
+              "type": "UserService",
+              "visibility": "private"
+            }
+          ],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+          "implements": [],
+          "imports": [
+            "java.util.List",
+            "org.springframework.http.HttpStatus",
+            "org.springframework.http.ResponseEntity",
+            "org.springframework.web.bind.annotation.DeleteMapping",
+            "org.springframework.web.bind.annotation.GetMapping",
+            "org.springframework.web.bind.annotation.PathVariable",
+            "org.springframework.web.bind.annotation.PostMapping",
+            "org.springframework.web.bind.annotation.PutMapping",
+            "org.springframework.web.bind.annotation.RequestBody",
+            "org.springframework.web.bind.annotation.RequestMapping",
+            "org.springframework.web.bind.annotation.RestController"
+          ],
+          "kind": "class",
+          "line": 16,
+          "methods": [
+            {
+              "annotations": [
+                "GetMapping"
+              ],
+              "annotations_raw": [
+                "@GetMapping"
+              ],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+              "line": 26,
+              "module": "UserController",
+              "name": "listUsers",
+              "package": "com.example",
+              "parameters": [],
+              "parent_class": "UserController",
+              "return_type": "List<User>",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 29,
+                "start_column": 5,
+                "start_line": 26
+              },
+              "visibility": "public"
+            },
+            {
+              "annotations": [
+                "GetMapping"
+              ],
+              "annotations_raw": [
+                "@GetMapping(\"/{id}\")"
+              ],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+              "line": 31,
+              "module": "UserController",
+              "name": "getUser",
+              "package": "com.example",
+              "parameters": [],
+              "parent_class": "UserController",
+              "return_type": "ResponseEntity<User>",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 36,
+                "start_column": 5,
+                "start_line": 31
+              },
+              "visibility": "package-private"
+            },
+            {
+              "annotations": [
+                "PostMapping"
+              ],
+              "annotations_raw": [
+                "@PostMapping"
+              ],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+              "line": 38,
+              "module": "UserController",
+              "name": "createUser",
+              "package": "com.example",
+              "parameters": [
+                "@RequestBody User user"
+              ],
+              "parent_class": "UserController",
+              "return_type": "ResponseEntity<User>",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 42,
+                "start_column": 5,
+                "start_line": 38
+              },
+              "visibility": "public"
+            },
+            {
+              "annotations": [
+                "PutMapping"
+              ],
+              "annotations_raw": [
+                "@PutMapping(\"/{id}\")"
+              ],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+              "line": 44,
+              "module": "UserController",
+              "name": "updateUser",
+              "package": "com.example",
+              "parameters": [],
+              "parent_class": "UserController",
+              "return_type": "ResponseEntity<User>",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 49,
+                "start_column": 5,
+                "start_line": 44
+              },
+              "visibility": "package-private"
+            },
+            {
+              "annotations": [
+                "DeleteMapping"
+              ],
+              "annotations_raw": [
+                "@DeleteMapping(\"/{id}\")"
+              ],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+              "line": 51,
+              "module": "UserController",
+              "name": "deleteUser",
+              "package": "com.example",
+              "parameters": [],
+              "parent_class": "UserController",
+              "return_type": "ResponseEntity<Void>",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 57,
+                "start_column": 5,
+                "start_line": 51
+              },
+              "visibility": "package-private"
+            }
+          ],
+          "module": "UserController",
+          "name": "UserController",
+          "package": "com.example",
+          "source_span": {
+            "end_column": 2,
+            "end_line": 58,
+            "start_column": 1,
+            "start_line": 16
+          },
+          "stereotype": "RestController",
+          "visibility": "public"
+        },
+        {
+          "annotations": [
+            "Repository"
+          ],
+          "annotations_raw": [
+            "@Repository"
+          ],
+          "dependencies": [
+            "java.util.List",
+            "java.util.Optional",
+            "org.springframework.data.jpa.repository.JpaRepository",
+            "org.springframework.stereotype.Repository",
+            "JpaRepository<User",
+            "Long>"
+          ],
+          "extends": [
+            "JpaRepository<User",
+            "Long>"
+          ],
+          "fields": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserRepository.java",
+          "implements": [],
+          "imports": [
+            "java.util.List",
+            "java.util.Optional",
+            "org.springframework.data.jpa.repository.JpaRepository",
+            "org.springframework.stereotype.Repository"
+          ],
+          "kind": "interface",
+          "line": 9,
+          "methods": [
+            {
+              "annotations": [],
+              "annotations_raw": [],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserRepository.java",
+              "line": 12,
+              "module": "UserRepository",
+              "name": "findByNameContainingIgnoreCase",
+              "package": "com.example",
+              "parameters": [
+                "String name"
+              ],
+              "parent_class": "UserRepository",
+              "return_type": "List<User>",
+              "source_span": {
+                "end_column": 60,
+                "end_line": 12,
+                "start_column": 5,
+                "start_line": 12
+              },
+              "visibility": "package-private"
+            },
+            {
+              "annotations": [],
+              "annotations_raw": [],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserRepository.java",
+              "line": 14,
+              "module": "UserRepository",
+              "name": "findByEmail",
+              "package": "com.example",
+              "parameters": [
+                "String email"
+              ],
+              "parent_class": "UserRepository",
+              "return_type": "Optional<User>",
+              "source_span": {
+                "end_column": 46,
+                "end_line": 14,
+                "start_column": 5,
+                "start_line": 14
+              },
+              "visibility": "package-private"
+            }
+          ],
+          "module": "UserRepository",
+          "name": "UserRepository",
+          "package": "com.example",
+          "source_span": {
+            "end_column": 2,
+            "end_line": 15,
+            "start_column": 1,
+            "start_line": 9
+          },
+          "stereotype": "Repository",
+          "visibility": "public"
+        },
+        {
+          "annotations": [
+            "Service"
+          ],
+          "annotations_raw": [
+            "@Service"
+          ],
+          "dependencies": [
+            "java.util.List",
+            "java.util.Optional",
+            "org.springframework.stereotype.Service"
+          ],
+          "extends": [],
+          "fields": [
+            {
+              "class_name": "UserService",
+              "end_column": 49,
+              "end_line": 11,
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+              "line": 11,
+              "name": "userRepository",
+              "start_column": 5,
+              "start_line": 11,
+              "type": "UserRepository",
+              "visibility": "private"
+            }
+          ],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+          "implements": [],
+          "imports": [
+            "java.util.List",
+            "java.util.Optional",
+            "org.springframework.stereotype.Service"
+          ],
+          "kind": "class",
+          "line": 8,
+          "methods": [
+            {
+              "annotations": [],
+              "annotations_raw": [],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+              "line": 17,
+              "module": "UserService",
+              "name": "findAll",
+              "package": "com.example",
+              "parameters": [],
+              "parent_class": "UserService",
+              "return_type": "List<User>",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 19,
+                "start_column": 5,
+                "start_line": 17
+              },
+              "visibility": "public"
+            },
+            {
+              "annotations": [],
+              "annotations_raw": [],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+              "line": 21,
+              "module": "UserService",
+              "name": "findById",
+              "package": "com.example",
+              "parameters": [
+                "Long id"
+              ],
+              "parent_class": "UserService",
+              "return_type": "Optional<User>",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 23,
+                "start_column": 5,
+                "start_line": 21
+              },
+              "visibility": "public"
+            },
+            {
+              "annotations": [],
+              "annotations_raw": [],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+              "line": 25,
+              "module": "UserService",
+              "name": "create",
+              "package": "com.example",
+              "parameters": [
+                "User user"
+              ],
+              "parent_class": "UserService",
+              "return_type": "User",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 27,
+                "start_column": 5,
+                "start_line": 25
+              },
+              "visibility": "public"
+            },
+            {
+              "annotations": [],
+              "annotations_raw": [],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+              "line": 29,
+              "module": "UserService",
+              "name": "update",
+              "package": "com.example",
+              "parameters": [
+                "Long id",
+                "User updated"
+              ],
+              "parent_class": "UserService",
+              "return_type": "Optional<User>",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 35,
+                "start_column": 5,
+                "start_line": 29
+              },
+              "visibility": "public"
+            },
+            {
+              "annotations": [],
+              "annotations_raw": [],
+              "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+              "line": 37,
+              "module": "UserService",
+              "name": "delete",
+              "package": "com.example",
+              "parameters": [
+                "Long id"
+              ],
+              "parent_class": "UserService",
+              "return_type": "boolean",
+              "source_span": {
+                "end_column": 6,
+                "end_line": 43,
+                "start_column": 5,
+                "start_line": 37
+              },
+              "visibility": "public"
+            }
+          ],
+          "module": "UserService",
+          "name": "UserService",
+          "package": "com.example",
+          "source_span": {
+            "end_column": 2,
+            "end_line": 44,
+            "start_column": 1,
+            "start_line": 8
+          },
+          "stereotype": "Service",
+          "visibility": "public"
+        }
+      ],
+      "contracts": {
+        "classes": [
+          {
+            "complexity_estimate": 1.5,
+            "dependencies": [
+              "org.springframework.boot.SpringApplication",
+              "org.springframework.boot.autoconfigure.SpringBootApplication"
+            ],
+            "extends": [],
+            "field_count": 0,
+            "fields": [],
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\SpringBasicApplication.java",
+            "implements": [],
+            "imports": [
+              "org.springframework.boot.SpringApplication",
+              "org.springframework.boot.autoconfigure.SpringBootApplication"
+            ],
+            "kind": "class",
+            "line": 6,
+            "method_count": 1,
+            "methods": [
+              {
+                "annotations": [],
+                "annotations_raw": [],
+                "complexity_estimate": 1.3,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\SpringBasicApplication.java",
+                "line": 9,
+                "name": "main",
+                "parameter_count": 1,
+                "parameters": [
+                  "String[] args"
+                ],
+                "parent_class": "SpringBasicApplication",
+                "return_type": "void",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 11,
+                  "start_column": 5,
+                  "start_line": 9
+                },
+                "visibility": "public"
+              }
+            ],
+            "module": "SpringBasicApplication",
+            "name": "SpringBasicApplication",
+            "package": "com.example",
+            "source_span": {
+              "end_column": 2,
+              "end_line": 12,
+              "start_column": 1,
+              "start_line": 6
+            },
+            "visibility": "public"
+          },
+          {
+            "complexity_estimate": 5.0,
+            "dependencies": [
+              "jakarta.persistence.Entity",
+              "jakarta.persistence.GeneratedValue",
+              "jakarta.persistence.GenerationType",
+              "jakarta.persistence.Id"
+            ],
+            "extends": [],
+            "field_count": 3,
+            "fields": [
+              {
+                "class_name": "User",
+                "end_column": 21,
+                "end_line": 13,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+                "line": 13,
+                "name": "id",
+                "start_column": 5,
+                "start_line": 11,
+                "type": "Long",
+                "visibility": "private"
+              },
+              {
+                "class_name": "User",
+                "end_column": 25,
+                "end_line": 15,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+                "line": 15,
+                "name": "name",
+                "start_column": 5,
+                "start_line": 15,
+                "type": "String",
+                "visibility": "private"
+              },
+              {
+                "class_name": "User",
+                "end_column": 26,
+                "end_line": 16,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+                "line": 16,
+                "name": "email",
+                "start_column": 5,
+                "start_line": 16,
+                "type": "String",
+                "visibility": "private"
+              }
+            ],
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+            "implements": [],
+            "imports": [
+              "jakarta.persistence.Entity",
+              "jakarta.persistence.GeneratedValue",
+              "jakarta.persistence.GenerationType",
+              "jakarta.persistence.Id"
+            ],
+            "kind": "class",
+            "line": 8,
+            "method_count": 6,
+            "methods": [
+              {
+                "annotations": [],
+                "annotations_raw": [],
+                "complexity_estimate": 1.0,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+                "line": 26,
+                "name": "getId",
+                "parameter_count": 0,
+                "parameters": [],
+                "parent_class": "User",
+                "return_type": "Long",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 28,
+                  "start_column": 5,
+                  "start_line": 26
+                },
+                "visibility": "public"
+              },
+              {
+                "annotations": [],
+                "annotations_raw": [],
+                "complexity_estimate": 1.3,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+                "line": 30,
+                "name": "setId",
+                "parameter_count": 1,
+                "parameters": [
+                  "Long id"
+                ],
+                "parent_class": "User",
+                "return_type": "void",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 32,
+                  "start_column": 5,
+                  "start_line": 30
+                },
+                "visibility": "public"
+              },
+              {
+                "annotations": [],
+                "annotations_raw": [],
+                "complexity_estimate": 1.0,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+                "line": 34,
+                "name": "getName",
+                "parameter_count": 0,
+                "parameters": [],
+                "parent_class": "User",
+                "return_type": "String",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 36,
+                  "start_column": 5,
+                  "start_line": 34
+                },
+                "visibility": "public"
+              },
+              {
+                "annotations": [],
+                "annotations_raw": [],
+                "complexity_estimate": 1.3,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+                "line": 38,
+                "name": "setName",
+                "parameter_count": 1,
+                "parameters": [
+                  "String name"
+                ],
+                "parent_class": "User",
+                "return_type": "void",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 40,
+                  "start_column": 5,
+                  "start_line": 38
+                },
+                "visibility": "public"
+              },
+              {
+                "annotations": [],
+                "annotations_raw": [],
+                "complexity_estimate": 1.0,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+                "line": 42,
+                "name": "getEmail",
+                "parameter_count": 0,
+                "parameters": [],
+                "parent_class": "User",
+                "return_type": "String",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 44,
+                  "start_column": 5,
+                  "start_line": 42
+                },
+                "visibility": "public"
+              },
+              {
+                "annotations": [],
+                "annotations_raw": [],
+                "complexity_estimate": 1.3,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+                "line": 46,
+                "name": "setEmail",
+                "parameter_count": 1,
+                "parameters": [
+                  "String email"
+                ],
+                "parent_class": "User",
+                "return_type": "void",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 48,
+                  "start_column": 5,
+                  "start_line": 46
+                },
+                "visibility": "public"
+              }
+            ],
+            "module": "User",
+            "name": "User",
+            "package": "com.example",
+            "source_span": {
+              "end_column": 2,
+              "end_line": 49,
+              "start_column": 1,
+              "start_line": 8
+            },
+            "visibility": "public"
+          },
+          {
+            "complexity_estimate": 3.9,
+            "dependencies": [
+              "java.util.List",
+              "org.springframework.http.HttpStatus",
+              "org.springframework.http.ResponseEntity",
+              "org.springframework.web.bind.annotation.DeleteMapping",
+              "org.springframework.web.bind.annotation.GetMapping",
+              "org.springframework.web.bind.annotation.PathVariable",
+              "org.springframework.web.bind.annotation.PostMapping",
+              "org.springframework.web.bind.annotation.PutMapping",
+              "org.springframework.web.bind.annotation.RequestBody",
+              "org.springframework.web.bind.annotation.RequestMapping",
+              "org.springframework.web.bind.annotation.RestController"
+            ],
+            "extends": [],
+            "field_count": 1,
+            "fields": [
+              {
+                "class_name": "UserController",
+                "end_column": 43,
+                "end_line": 20,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+                "line": 20,
+                "name": "userService",
+                "start_column": 5,
+                "start_line": 20,
+                "type": "UserService",
+                "visibility": "private"
+              }
+            ],
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+            "implements": [],
+            "imports": [
+              "java.util.List",
+              "org.springframework.http.HttpStatus",
+              "org.springframework.http.ResponseEntity",
+              "org.springframework.web.bind.annotation.DeleteMapping",
+              "org.springframework.web.bind.annotation.GetMapping",
+              "org.springframework.web.bind.annotation.PathVariable",
+              "org.springframework.web.bind.annotation.PostMapping",
+              "org.springframework.web.bind.annotation.PutMapping",
+              "org.springframework.web.bind.annotation.RequestBody",
+              "org.springframework.web.bind.annotation.RequestMapping",
+              "org.springframework.web.bind.annotation.RestController"
+            ],
+            "kind": "class",
+            "line": 16,
+            "method_count": 5,
+            "methods": [
+              {
+                "annotations": [
+                  "GetMapping"
+                ],
+                "annotations_raw": [
+                  "@GetMapping"
+                ],
+                "complexity_estimate": 1.2,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+                "line": 26,
+                "name": "listUsers",
+                "parameter_count": 0,
+                "parameters": [],
+                "parent_class": "UserController",
+                "return_type": "List<User>",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 29,
+                  "start_column": 5,
+                  "start_line": 26
+                },
+                "visibility": "public"
+              },
+              {
+                "annotations": [
+                  "GetMapping"
+                ],
+                "annotations_raw": [
+                  "@GetMapping(\"/{id}\")"
+                ],
+                "complexity_estimate": 1.3,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+                "line": 31,
+                "name": "getUser",
+                "parameter_count": 0,
+                "parameters": [],
+                "parent_class": "UserController",
+                "return_type": "ResponseEntity<User>",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 36,
+                  "start_column": 5,
+                  "start_line": 31
+                },
+                "visibility": "package-private"
+              },
+              {
+                "annotations": [
+                  "PostMapping"
+                ],
+                "annotations_raw": [
+                  "@PostMapping"
+                ],
+                "complexity_estimate": 1.5,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+                "line": 38,
+                "name": "createUser",
+                "parameter_count": 1,
+                "parameters": [
+                  "@RequestBody User user"
+                ],
+                "parent_class": "UserController",
+                "return_type": "ResponseEntity<User>",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 42,
+                  "start_column": 5,
+                  "start_line": 38
+                },
+                "visibility": "public"
+              },
+              {
+                "annotations": [
+                  "PutMapping"
+                ],
+                "annotations_raw": [
+                  "@PutMapping(\"/{id}\")"
+                ],
+                "complexity_estimate": 1.3,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+                "line": 44,
+                "name": "updateUser",
+                "parameter_count": 0,
+                "parameters": [],
+                "parent_class": "UserController",
+                "return_type": "ResponseEntity<User>",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 49,
+                  "start_column": 5,
+                  "start_line": 44
+                },
+                "visibility": "package-private"
+              },
+              {
+                "annotations": [
+                  "DeleteMapping"
+                ],
+                "annotations_raw": [
+                  "@DeleteMapping(\"/{id}\")"
+                ],
+                "complexity_estimate": 1.3,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+                "line": 51,
+                "name": "deleteUser",
+                "parameter_count": 0,
+                "parameters": [],
+                "parent_class": "UserController",
+                "return_type": "ResponseEntity<Void>",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 57,
+                  "start_column": 5,
+                  "start_line": 51
+                },
+                "visibility": "package-private"
+              }
+            ],
+            "module": "UserController",
+            "name": "UserController",
+            "package": "com.example",
+            "source_span": {
+              "end_column": 2,
+              "end_line": 58,
+              "start_column": 1,
+              "start_line": 16
+            },
+            "visibility": "public"
+          },
+          {
+            "complexity_estimate": 2.0,
+            "dependencies": [
+              "java.util.List",
+              "java.util.Optional",
+              "org.springframework.data.jpa.repository.JpaRepository",
+              "org.springframework.stereotype.Repository",
+              "JpaRepository<User",
+              "Long>"
+            ],
+            "extends": [
+              "JpaRepository<User",
+              "Long>"
+            ],
+            "field_count": 0,
+            "fields": [],
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserRepository.java",
+            "implements": [],
+            "imports": [
+              "java.util.List",
+              "java.util.Optional",
+              "org.springframework.data.jpa.repository.JpaRepository",
+              "org.springframework.stereotype.Repository"
+            ],
+            "kind": "interface",
+            "line": 9,
+            "method_count": 2,
+            "methods": [
+              {
+                "annotations": [],
+                "annotations_raw": [],
+                "complexity_estimate": 1.4,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserRepository.java",
+                "line": 12,
+                "name": "findByNameContainingIgnoreCase",
+                "parameter_count": 1,
+                "parameters": [
+                  "String name"
+                ],
+                "parent_class": "UserRepository",
+                "return_type": "List<User>",
+                "source_span": {
+                  "end_column": 60,
+                  "end_line": 12,
+                  "start_column": 5,
+                  "start_line": 12
+                },
+                "visibility": "package-private"
+              },
+              {
+                "annotations": [],
+                "annotations_raw": [],
+                "complexity_estimate": 1.4,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserRepository.java",
+                "line": 14,
+                "name": "findByEmail",
+                "parameter_count": 1,
+                "parameters": [
+                  "String email"
+                ],
+                "parent_class": "UserRepository",
+                "return_type": "Optional<User>",
+                "source_span": {
+                  "end_column": 46,
+                  "end_line": 14,
+                  "start_column": 5,
+                  "start_line": 14
+                },
+                "visibility": "package-private"
+              }
+            ],
+            "module": "UserRepository",
+            "name": "UserRepository",
+            "package": "com.example",
+            "source_span": {
+              "end_column": 2,
+              "end_line": 15,
+              "start_column": 1,
+              "start_line": 9
+            },
+            "visibility": "public"
+          },
+          {
+            "complexity_estimate": 3.9,
+            "dependencies": [
+              "java.util.List",
+              "java.util.Optional",
+              "org.springframework.stereotype.Service"
+            ],
+            "extends": [],
+            "field_count": 1,
+            "fields": [
+              {
+                "class_name": "UserService",
+                "end_column": 49,
+                "end_line": 11,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+                "line": 11,
+                "name": "userRepository",
+                "start_column": 5,
+                "start_line": 11,
+                "type": "UserRepository",
+                "visibility": "private"
+              }
+            ],
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+            "implements": [],
+            "imports": [
+              "java.util.List",
+              "java.util.Optional",
+              "org.springframework.stereotype.Service"
+            ],
+            "kind": "class",
+            "line": 8,
+            "method_count": 5,
+            "methods": [
+              {
+                "annotations": [],
+                "annotations_raw": [],
+                "complexity_estimate": 1.0,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+                "line": 17,
+                "name": "findAll",
+                "parameter_count": 0,
+                "parameters": [],
+                "parent_class": "UserService",
+                "return_type": "List<User>",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 19,
+                  "start_column": 5,
+                  "start_line": 17
+                },
+                "visibility": "public"
+              },
+              {
+                "annotations": [],
+                "annotations_raw": [],
+                "complexity_estimate": 1.3,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+                "line": 21,
+                "name": "findById",
+                "parameter_count": 1,
+                "parameters": [
+                  "Long id"
+                ],
+                "parent_class": "UserService",
+                "return_type": "Optional<User>",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 23,
+                  "start_column": 5,
+                  "start_line": 21
+                },
+                "visibility": "public"
+              },
+              {
+                "annotations": [],
+                "annotations_raw": [],
+                "complexity_estimate": 1.3,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+                "line": 25,
+                "name": "create",
+                "parameter_count": 1,
+                "parameters": [
+                  "User user"
+                ],
+                "parent_class": "UserService",
+                "return_type": "User",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 27,
+                  "start_column": 5,
+                  "start_line": 25
+                },
+                "visibility": "public"
+              },
+              {
+                "annotations": [],
+                "annotations_raw": [],
+                "complexity_estimate": 1.6,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+                "line": 29,
+                "name": "update",
+                "parameter_count": 2,
+                "parameters": [
+                  "Long id",
+                  "User updated"
+                ],
+                "parent_class": "UserService",
+                "return_type": "Optional<User>",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 35,
+                  "start_column": 5,
+                  "start_line": 29
+                },
+                "visibility": "public"
+              },
+              {
+                "annotations": [],
+                "annotations_raw": [],
+                "complexity_estimate": 1.3,
+                "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+                "line": 37,
+                "name": "delete",
+                "parameter_count": 1,
+                "parameters": [
+                  "Long id"
+                ],
+                "parent_class": "UserService",
+                "return_type": "boolean",
+                "source_span": {
+                  "end_column": 6,
+                  "end_line": 43,
+                  "start_column": 5,
+                  "start_line": 37
+                },
+                "visibility": "public"
+              }
+            ],
+            "module": "UserService",
+            "name": "UserService",
+            "package": "com.example",
+            "source_span": {
+              "end_column": 2,
+              "end_line": 44,
+              "start_column": 1,
+              "start_line": 8
+            },
+            "visibility": "public"
+          }
+        ],
+        "fields": [
+          {
+            "class_name": "User",
+            "end_column": 21,
+            "end_line": 13,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+            "line": 13,
+            "name": "id",
+            "start_column": 5,
+            "start_line": 11,
+            "type": "Long",
+            "visibility": "private"
+          },
+          {
+            "class_name": "User",
+            "end_column": 25,
+            "end_line": 15,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+            "line": 15,
+            "name": "name",
+            "start_column": 5,
+            "start_line": 15,
+            "type": "String",
+            "visibility": "private"
+          },
+          {
+            "class_name": "User",
+            "end_column": 26,
+            "end_line": 16,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+            "line": 16,
+            "name": "email",
+            "start_column": 5,
+            "start_line": 16,
+            "type": "String",
+            "visibility": "private"
+          },
+          {
+            "class_name": "UserController",
+            "end_column": 43,
+            "end_line": 20,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+            "line": 20,
+            "name": "userService",
+            "start_column": 5,
+            "start_line": 20,
+            "type": "UserService",
+            "visibility": "private"
+          },
+          {
+            "class_name": "UserService",
+            "end_column": 49,
+            "end_line": 11,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+            "line": 11,
+            "name": "userRepository",
+            "start_column": 5,
+            "start_line": 11,
+            "type": "UserRepository",
+            "visibility": "private"
+          }
+        ],
+        "methods": [
+          {
+            "annotations": [],
+            "annotations_raw": [],
+            "complexity_estimate": 1.3,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\SpringBasicApplication.java",
+            "line": 9,
+            "name": "main",
+            "parameter_count": 1,
+            "parameters": [
+              "String[] args"
+            ],
+            "parent_class": "SpringBasicApplication",
+            "return_type": "void",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 11,
+              "start_column": 5,
+              "start_line": 9
+            },
+            "visibility": "public"
+          },
+          {
+            "annotations": [],
+            "annotations_raw": [],
+            "complexity_estimate": 1.0,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+            "line": 26,
+            "name": "getId",
+            "parameter_count": 0,
+            "parameters": [],
+            "parent_class": "User",
+            "return_type": "Long",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 28,
+              "start_column": 5,
+              "start_line": 26
+            },
+            "visibility": "public"
+          },
+          {
+            "annotations": [],
+            "annotations_raw": [],
+            "complexity_estimate": 1.3,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+            "line": 30,
+            "name": "setId",
+            "parameter_count": 1,
+            "parameters": [
+              "Long id"
+            ],
+            "parent_class": "User",
+            "return_type": "void",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 32,
+              "start_column": 5,
+              "start_line": 30
+            },
+            "visibility": "public"
+          },
+          {
+            "annotations": [],
+            "annotations_raw": [],
+            "complexity_estimate": 1.0,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+            "line": 34,
+            "name": "getName",
+            "parameter_count": 0,
+            "parameters": [],
+            "parent_class": "User",
+            "return_type": "String",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 36,
+              "start_column": 5,
+              "start_line": 34
+            },
+            "visibility": "public"
+          },
+          {
+            "annotations": [],
+            "annotations_raw": [],
+            "complexity_estimate": 1.3,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+            "line": 38,
+            "name": "setName",
+            "parameter_count": 1,
+            "parameters": [
+              "String name"
+            ],
+            "parent_class": "User",
+            "return_type": "void",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 40,
+              "start_column": 5,
+              "start_line": 38
+            },
+            "visibility": "public"
+          },
+          {
+            "annotations": [],
+            "annotations_raw": [],
+            "complexity_estimate": 1.0,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+            "line": 42,
+            "name": "getEmail",
+            "parameter_count": 0,
+            "parameters": [],
+            "parent_class": "User",
+            "return_type": "String",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 44,
+              "start_column": 5,
+              "start_line": 42
+            },
+            "visibility": "public"
+          },
+          {
+            "annotations": [],
+            "annotations_raw": [],
+            "complexity_estimate": 1.3,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+            "line": 46,
+            "name": "setEmail",
+            "parameter_count": 1,
+            "parameters": [
+              "String email"
+            ],
+            "parent_class": "User",
+            "return_type": "void",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 48,
+              "start_column": 5,
+              "start_line": 46
+            },
+            "visibility": "public"
+          },
+          {
+            "annotations": [
+              "GetMapping"
+            ],
+            "annotations_raw": [
+              "@GetMapping"
+            ],
+            "complexity_estimate": 1.2,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+            "line": 26,
+            "name": "listUsers",
+            "parameter_count": 0,
+            "parameters": [],
+            "parent_class": "UserController",
+            "return_type": "List<User>",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 29,
+              "start_column": 5,
+              "start_line": 26
+            },
+            "visibility": "public"
+          },
+          {
+            "annotations": [
+              "GetMapping"
+            ],
+            "annotations_raw": [
+              "@GetMapping(\"/{id}\")"
+            ],
+            "complexity_estimate": 1.3,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+            "line": 31,
+            "name": "getUser",
+            "parameter_count": 0,
+            "parameters": [],
+            "parent_class": "UserController",
+            "return_type": "ResponseEntity<User>",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 36,
+              "start_column": 5,
+              "start_line": 31
+            },
+            "visibility": "package-private"
+          },
+          {
+            "annotations": [
+              "PostMapping"
+            ],
+            "annotations_raw": [
+              "@PostMapping"
+            ],
+            "complexity_estimate": 1.5,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+            "line": 38,
+            "name": "createUser",
+            "parameter_count": 1,
+            "parameters": [
+              "@RequestBody User user"
+            ],
+            "parent_class": "UserController",
+            "return_type": "ResponseEntity<User>",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 42,
+              "start_column": 5,
+              "start_line": 38
+            },
+            "visibility": "public"
+          },
+          {
+            "annotations": [
+              "PutMapping"
+            ],
+            "annotations_raw": [
+              "@PutMapping(\"/{id}\")"
+            ],
+            "complexity_estimate": 1.3,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+            "line": 44,
+            "name": "updateUser",
+            "parameter_count": 0,
+            "parameters": [],
+            "parent_class": "UserController",
+            "return_type": "ResponseEntity<User>",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 49,
+              "start_column": 5,
+              "start_line": 44
+            },
+            "visibility": "package-private"
+          },
+          {
+            "annotations": [
+              "DeleteMapping"
+            ],
+            "annotations_raw": [
+              "@DeleteMapping(\"/{id}\")"
+            ],
+            "complexity_estimate": 1.3,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+            "line": 51,
+            "name": "deleteUser",
+            "parameter_count": 0,
+            "parameters": [],
+            "parent_class": "UserController",
+            "return_type": "ResponseEntity<Void>",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 57,
+              "start_column": 5,
+              "start_line": 51
+            },
+            "visibility": "package-private"
+          },
+          {
+            "annotations": [],
+            "annotations_raw": [],
+            "complexity_estimate": 1.4,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserRepository.java",
+            "line": 12,
+            "name": "findByNameContainingIgnoreCase",
+            "parameter_count": 1,
+            "parameters": [
+              "String name"
+            ],
+            "parent_class": "UserRepository",
+            "return_type": "List<User>",
+            "source_span": {
+              "end_column": 60,
+              "end_line": 12,
+              "start_column": 5,
+              "start_line": 12
+            },
+            "visibility": "package-private"
+          },
+          {
+            "annotations": [],
+            "annotations_raw": [],
+            "complexity_estimate": 1.4,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserRepository.java",
+            "line": 14,
+            "name": "findByEmail",
+            "parameter_count": 1,
+            "parameters": [
+              "String email"
+            ],
+            "parent_class": "UserRepository",
+            "return_type": "Optional<User>",
+            "source_span": {
+              "end_column": 46,
+              "end_line": 14,
+              "start_column": 5,
+              "start_line": 14
+            },
+            "visibility": "package-private"
+          },
+          {
+            "annotations": [],
+            "annotations_raw": [],
+            "complexity_estimate": 1.0,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+            "line": 17,
+            "name": "findAll",
+            "parameter_count": 0,
+            "parameters": [],
+            "parent_class": "UserService",
+            "return_type": "List<User>",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 19,
+              "start_column": 5,
+              "start_line": 17
+            },
+            "visibility": "public"
+          },
+          {
+            "annotations": [],
+            "annotations_raw": [],
+            "complexity_estimate": 1.3,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+            "line": 21,
+            "name": "findById",
+            "parameter_count": 1,
+            "parameters": [
+              "Long id"
+            ],
+            "parent_class": "UserService",
+            "return_type": "Optional<User>",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 23,
+              "start_column": 5,
+              "start_line": 21
+            },
+            "visibility": "public"
+          },
+          {
+            "annotations": [],
+            "annotations_raw": [],
+            "complexity_estimate": 1.3,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+            "line": 25,
+            "name": "create",
+            "parameter_count": 1,
+            "parameters": [
+              "User user"
+            ],
+            "parent_class": "UserService",
+            "return_type": "User",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 27,
+              "start_column": 5,
+              "start_line": 25
+            },
+            "visibility": "public"
+          },
+          {
+            "annotations": [],
+            "annotations_raw": [],
+            "complexity_estimate": 1.6,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+            "line": 29,
+            "name": "update",
+            "parameter_count": 2,
+            "parameters": [
+              "Long id",
+              "User updated"
+            ],
+            "parent_class": "UserService",
+            "return_type": "Optional<User>",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 35,
+              "start_column": 5,
+              "start_line": 29
+            },
+            "visibility": "public"
+          },
+          {
+            "annotations": [],
+            "annotations_raw": [],
+            "complexity_estimate": 1.3,
+            "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+            "line": 37,
+            "name": "delete",
+            "parameter_count": 1,
+            "parameters": [
+              "Long id"
+            ],
+            "parent_class": "UserService",
+            "return_type": "boolean",
+            "source_span": {
+              "end_column": 6,
+              "end_line": 43,
+              "start_column": 5,
+              "start_line": 37
+            },
+            "visibility": "public"
+          }
+        ]
+      },
+      "dependencies": [
+        {
+          "from": "SpringBasicApplication",
+          "kind": "import",
+          "to": "org.springframework.boot.SpringApplication"
+        },
+        {
+          "from": "SpringBasicApplication",
+          "kind": "import",
+          "to": "org.springframework.boot.autoconfigure.SpringBootApplication"
+        },
+        {
+          "from": "User",
+          "kind": "import",
+          "to": "jakarta.persistence.Entity"
+        },
+        {
+          "from": "User",
+          "kind": "import",
+          "to": "jakarta.persistence.GeneratedValue"
+        },
+        {
+          "from": "User",
+          "kind": "import",
+          "to": "jakarta.persistence.GenerationType"
+        },
+        {
+          "from": "User",
+          "kind": "import",
+          "to": "jakarta.persistence.Id"
+        },
+        {
+          "from": "UserController",
+          "kind": "import",
+          "to": "java.util.List"
+        },
+        {
+          "from": "UserController",
+          "kind": "import",
+          "to": "org.springframework.http.HttpStatus"
+        },
+        {
+          "from": "UserController",
+          "kind": "import",
+          "to": "org.springframework.http.ResponseEntity"
+        },
+        {
+          "from": "UserController",
+          "kind": "import",
+          "to": "org.springframework.web.bind.annotation.DeleteMapping"
+        },
+        {
+          "from": "UserController",
+          "kind": "import",
+          "to": "org.springframework.web.bind.annotation.GetMapping"
+        },
+        {
+          "from": "UserController",
+          "kind": "import",
+          "to": "org.springframework.web.bind.annotation.PathVariable"
+        },
+        {
+          "from": "UserController",
+          "kind": "import",
+          "to": "org.springframework.web.bind.annotation.PostMapping"
+        },
+        {
+          "from": "UserController",
+          "kind": "import",
+          "to": "org.springframework.web.bind.annotation.PutMapping"
+        },
+        {
+          "from": "UserController",
+          "kind": "import",
+          "to": "org.springframework.web.bind.annotation.RequestBody"
+        },
+        {
+          "from": "UserController",
+          "kind": "import",
+          "to": "org.springframework.web.bind.annotation.RequestMapping"
+        },
+        {
+          "from": "UserController",
+          "kind": "import",
+          "to": "org.springframework.web.bind.annotation.RestController"
+        },
+        {
+          "from": "UserRepository",
+          "kind": "import",
+          "to": "java.util.List"
+        },
+        {
+          "from": "UserRepository",
+          "kind": "import",
+          "to": "java.util.Optional"
+        },
+        {
+          "from": "UserRepository",
+          "kind": "import",
+          "to": "org.springframework.data.jpa.repository.JpaRepository"
+        },
+        {
+          "from": "UserRepository",
+          "kind": "import",
+          "to": "org.springframework.stereotype.Repository"
+        },
+        {
+          "from": "UserRepository",
+          "kind": "inheritance",
+          "to": "JpaRepository<User"
+        },
+        {
+          "from": "UserRepository",
+          "kind": "inheritance",
+          "to": "Long>"
+        },
+        {
+          "from": "UserService",
+          "kind": "import",
+          "to": "java.util.List"
+        },
+        {
+          "from": "UserService",
+          "kind": "import",
+          "to": "java.util.Optional"
+        },
+        {
+          "from": "UserService",
+          "kind": "import",
+          "to": "org.springframework.stereotype.Service"
+        }
+      ],
+      "endpoints": [
+        {
+          "controller": "UserController",
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+          "line": 31,
+          "method": "GET",
+          "route": "/{id}"
+        },
+        {
+          "controller": "UserController",
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+          "line": 44,
+          "method": "PUT",
+          "route": "/{id}"
+        },
+        {
+          "controller": "UserController",
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+          "line": 51,
+          "method": "DELETE",
+          "route": "/{id}"
+        }
+      ],
+      "fields": [
+        {
+          "class_name": "User",
+          "end_column": 21,
+          "end_line": 13,
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+          "line": 13,
+          "name": "id",
+          "start_column": 5,
+          "start_line": 11,
+          "type": "Long",
+          "visibility": "private"
+        },
+        {
+          "class_name": "User",
+          "end_column": 25,
+          "end_line": 15,
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+          "line": 15,
+          "name": "name",
+          "start_column": 5,
+          "start_line": 15,
+          "type": "String",
+          "visibility": "private"
+        },
+        {
+          "class_name": "User",
+          "end_column": 26,
+          "end_line": 16,
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+          "line": 16,
+          "name": "email",
+          "start_column": 5,
+          "start_line": 16,
+          "type": "String",
+          "visibility": "private"
+        },
+        {
+          "class_name": "UserController",
+          "end_column": 43,
+          "end_line": 20,
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+          "line": 20,
+          "name": "userService",
+          "start_column": 5,
+          "start_line": 20,
+          "type": "UserService",
+          "visibility": "private"
+        },
+        {
+          "class_name": "UserService",
+          "end_column": 49,
+          "end_line": 11,
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+          "line": 11,
+          "name": "userRepository",
+          "start_column": 5,
+          "start_line": 11,
+          "type": "UserRepository",
+          "visibility": "private"
+        }
+      ],
+      "imports": [],
+      "language": "",
+      "methods": [
+        {
+          "annotations": [],
+          "annotations_raw": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\SpringBasicApplication.java",
+          "line": 9,
+          "module": "SpringBasicApplication",
+          "name": "main",
+          "package": "com.example",
+          "parameters": [
+            "String[] args"
+          ],
+          "parent_class": "SpringBasicApplication",
+          "return_type": "void",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 11,
+            "start_column": 5,
+            "start_line": 9
+          },
+          "visibility": "public"
+        },
+        {
+          "annotations": [],
+          "annotations_raw": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+          "line": 26,
+          "module": "User",
+          "name": "getId",
+          "package": "com.example",
+          "parameters": [],
+          "parent_class": "User",
+          "return_type": "Long",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 28,
+            "start_column": 5,
+            "start_line": 26
+          },
+          "visibility": "public"
+        },
+        {
+          "annotations": [],
+          "annotations_raw": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+          "line": 30,
+          "module": "User",
+          "name": "setId",
+          "package": "com.example",
+          "parameters": [
+            "Long id"
+          ],
+          "parent_class": "User",
+          "return_type": "void",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 32,
+            "start_column": 5,
+            "start_line": 30
+          },
+          "visibility": "public"
+        },
+        {
+          "annotations": [],
+          "annotations_raw": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+          "line": 34,
+          "module": "User",
+          "name": "getName",
+          "package": "com.example",
+          "parameters": [],
+          "parent_class": "User",
+          "return_type": "String",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 36,
+            "start_column": 5,
+            "start_line": 34
+          },
+          "visibility": "public"
+        },
+        {
+          "annotations": [],
+          "annotations_raw": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+          "line": 38,
+          "module": "User",
+          "name": "setName",
+          "package": "com.example",
+          "parameters": [
+            "String name"
+          ],
+          "parent_class": "User",
+          "return_type": "void",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 40,
+            "start_column": 5,
+            "start_line": 38
+          },
+          "visibility": "public"
+        },
+        {
+          "annotations": [],
+          "annotations_raw": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+          "line": 42,
+          "module": "User",
+          "name": "getEmail",
+          "package": "com.example",
+          "parameters": [],
+          "parent_class": "User",
+          "return_type": "String",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 44,
+            "start_column": 5,
+            "start_line": 42
+          },
+          "visibility": "public"
+        },
+        {
+          "annotations": [],
+          "annotations_raw": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+          "line": 46,
+          "module": "User",
+          "name": "setEmail",
+          "package": "com.example",
+          "parameters": [
+            "String email"
+          ],
+          "parent_class": "User",
+          "return_type": "void",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 48,
+            "start_column": 5,
+            "start_line": 46
+          },
+          "visibility": "public"
+        },
+        {
+          "annotations": [
+            "GetMapping"
+          ],
+          "annotations_raw": [
+            "@GetMapping"
+          ],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+          "line": 26,
+          "module": "UserController",
+          "name": "listUsers",
+          "package": "com.example",
+          "parameters": [],
+          "parent_class": "UserController",
+          "return_type": "List<User>",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 29,
+            "start_column": 5,
+            "start_line": 26
+          },
+          "visibility": "public"
+        },
+        {
+          "annotations": [
+            "GetMapping"
+          ],
+          "annotations_raw": [
+            "@GetMapping(\"/{id}\")"
+          ],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+          "line": 31,
+          "module": "UserController",
+          "name": "getUser",
+          "package": "com.example",
+          "parameters": [],
+          "parent_class": "UserController",
+          "return_type": "ResponseEntity<User>",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 36,
+            "start_column": 5,
+            "start_line": 31
+          },
+          "visibility": "package-private"
+        },
+        {
+          "annotations": [
+            "PostMapping"
+          ],
+          "annotations_raw": [
+            "@PostMapping"
+          ],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+          "line": 38,
+          "module": "UserController",
+          "name": "createUser",
+          "package": "com.example",
+          "parameters": [
+            "@RequestBody User user"
+          ],
+          "parent_class": "UserController",
+          "return_type": "ResponseEntity<User>",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 42,
+            "start_column": 5,
+            "start_line": 38
+          },
+          "visibility": "public"
+        },
+        {
+          "annotations": [
+            "PutMapping"
+          ],
+          "annotations_raw": [
+            "@PutMapping(\"/{id}\")"
+          ],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+          "line": 44,
+          "module": "UserController",
+          "name": "updateUser",
+          "package": "com.example",
+          "parameters": [],
+          "parent_class": "UserController",
+          "return_type": "ResponseEntity<User>",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 49,
+            "start_column": 5,
+            "start_line": 44
+          },
+          "visibility": "package-private"
+        },
+        {
+          "annotations": [
+            "DeleteMapping"
+          ],
+          "annotations_raw": [
+            "@DeleteMapping(\"/{id}\")"
+          ],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+          "line": 51,
+          "module": "UserController",
+          "name": "deleteUser",
+          "package": "com.example",
+          "parameters": [],
+          "parent_class": "UserController",
+          "return_type": "ResponseEntity<Void>",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 57,
+            "start_column": 5,
+            "start_line": 51
+          },
+          "visibility": "package-private"
+        },
+        {
+          "annotations": [],
+          "annotations_raw": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserRepository.java",
+          "line": 12,
+          "module": "UserRepository",
+          "name": "findByNameContainingIgnoreCase",
+          "package": "com.example",
+          "parameters": [
+            "String name"
+          ],
+          "parent_class": "UserRepository",
+          "return_type": "List<User>",
+          "source_span": {
+            "end_column": 60,
+            "end_line": 12,
+            "start_column": 5,
+            "start_line": 12
+          },
+          "visibility": "package-private"
+        },
+        {
+          "annotations": [],
+          "annotations_raw": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserRepository.java",
+          "line": 14,
+          "module": "UserRepository",
+          "name": "findByEmail",
+          "package": "com.example",
+          "parameters": [
+            "String email"
+          ],
+          "parent_class": "UserRepository",
+          "return_type": "Optional<User>",
+          "source_span": {
+            "end_column": 46,
+            "end_line": 14,
+            "start_column": 5,
+            "start_line": 14
+          },
+          "visibility": "package-private"
+        },
+        {
+          "annotations": [],
+          "annotations_raw": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+          "line": 17,
+          "module": "UserService",
+          "name": "findAll",
+          "package": "com.example",
+          "parameters": [],
+          "parent_class": "UserService",
+          "return_type": "List<User>",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 19,
+            "start_column": 5,
+            "start_line": 17
+          },
+          "visibility": "public"
+        },
+        {
+          "annotations": [],
+          "annotations_raw": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+          "line": 21,
+          "module": "UserService",
+          "name": "findById",
+          "package": "com.example",
+          "parameters": [
+            "Long id"
+          ],
+          "parent_class": "UserService",
+          "return_type": "Optional<User>",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 23,
+            "start_column": 5,
+            "start_line": 21
+          },
+          "visibility": "public"
+        },
+        {
+          "annotations": [],
+          "annotations_raw": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+          "line": 25,
+          "module": "UserService",
+          "name": "create",
+          "package": "com.example",
+          "parameters": [
+            "User user"
+          ],
+          "parent_class": "UserService",
+          "return_type": "User",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 27,
+            "start_column": 5,
+            "start_line": 25
+          },
+          "visibility": "public"
+        },
+        {
+          "annotations": [],
+          "annotations_raw": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+          "line": 29,
+          "module": "UserService",
+          "name": "update",
+          "package": "com.example",
+          "parameters": [
+            "Long id",
+            "User updated"
+          ],
+          "parent_class": "UserService",
+          "return_type": "Optional<User>",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 35,
+            "start_column": 5,
+            "start_line": 29
+          },
+          "visibility": "public"
+        },
+        {
+          "annotations": [],
+          "annotations_raw": [],
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+          "line": 37,
+          "module": "UserService",
+          "name": "delete",
+          "package": "com.example",
+          "parameters": [
+            "Long id"
+          ],
+          "parent_class": "UserService",
+          "return_type": "boolean",
+          "source_span": {
+            "end_column": 6,
+            "end_line": 43,
+            "start_column": 5,
+            "start_line": 37
+          },
+          "visibility": "public"
+        }
+      ],
+      "module": "",
+      "modules": [
+        {
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\SpringBasicApplication.java",
+          "name": "SpringBasicApplication",
+          "package": "com.example"
+        },
+        {
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+          "name": "User",
+          "package": "com.example"
+        },
+        {
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+          "name": "UserController",
+          "package": "com.example"
+        },
+        {
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserRepository.java",
+          "name": "UserRepository",
+          "package": "com.example"
+        },
+        {
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+          "name": "UserService",
+          "package": "com.example"
+        }
+      ],
+      "package": "",
+      "packages": [
+        {
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\SpringBasicApplication.java",
+          "name": "com.example"
+        },
+        {
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\User.java",
+          "name": "com.example"
+        },
+        {
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserController.java",
+          "name": "com.example"
+        },
+        {
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserRepository.java",
+          "name": "com.example"
+        },
+        {
+          "file": "examples\\spring-basic\\src\\main\\java\\com\\example\\UserService.java",
+          "name": "com.example"
+        }
+      ]
+    }
   },
   "timing": {
-    "analyzer": 0.0009582999628037214,
-    "detector": 0.0205337000079453,
-    "model": 0.7079308000393212,
-    "parser": 0.08612590003758669,
-    "scanner": 0.08493419992737472,
-    "total": 0.9005040000192821
+    "analyzer": 0.0038515000051120296,
+    "detector": 0.0061113999981898814,
+    "model": 0.12132949999795528,
+    "parser": 0.008002199996553827,
+    "scanner": 0.026460699999006465,
+    "total": 0.18193450000399025
   }
 }

@@ -439,6 +439,18 @@ def _report_body(model: dict[str, Any]) -> str:  # NOSONAR
         _metric_card("Confianza", f"{confidence}%", "Puntuación heurística agregada"),
     ]
 
+    methodology_rows = [
+        ["1. Escaneo", "Se identifican archivos y extensiones soportadas."],
+        ["2. Parsing", "Se extraen clases, métodos, relaciones y endpoints."],
+        ["3. Normalización", "El modelo canónico agrega contratos, trazabilidad y métricas."],
+        ["4. Síntesis", "Los exportadores construyen la vista ejecutiva, técnica y visual."],
+    ]
+    executive_conclusions = [
+        "El sistema sigue el patrón controlador -> servicio -> repositorio en la mayoría de los flujos detectados.",
+        "Los insights y el score señalan qué revisar primero antes de profundizar en el código.",
+        "La trazabilidad conserva el vínculo entre el documento y el origen analizado.",
+    ]
+
     architecture_summary = summary.get("architecture", {}) or {}
     score = architecture_summary.get("score", {}) or {}
     insights = architecture_summary.get("insights", []) or []
@@ -507,8 +519,10 @@ def _report_body(model: dict[str, Any]) -> str:  # NOSONAR
         '<a href="#stack">Pila tecnológica</a>',
         '<a href="#arquitectura">Arquitectura</a>',
         '<a href="#comunicacion">Comunicación</a>',
+        '<a href="#metodologia">Metodología</a>',
         '<a href="#entidades">Entidades</a>',
         '<a href="#endpoints">Catálogo de endpoints</a>',
+        '<a href="#conclusiones">Conclusiones ejecutivas</a>',
         '<a href="#onboarding">Onboarding</a>',
         '<a href="#trazabilidad">Trazabilidad</a>',
         '</nav>',
@@ -569,6 +583,12 @@ def _report_body(model: dict[str, Any]) -> str:  # NOSONAR
             "resumen",
         ),
         _section(
+            "Metodología",
+            "Cómo se construye y se interpreta este informe desde el análisis estático.",
+            _render_table(["Fase", "Descripción"], methodology_rows),
+            "metodologia",
+        ),
+        _section(
             "Comunicación",
             summary["communications"]["summary"],
             DIAGRAM_GRID_OPEN
@@ -612,6 +632,12 @@ def _report_body(model: dict[str, Any]) -> str:  # NOSONAR
             "Recomendaciones concretas para continuar el análisis sin perder trazabilidad.",
             _summary_list(summary["next_steps"]),
             "proximos-pasos",
+        ),
+        _section(
+            "Conclusiones ejecutivas",
+            "Lectura breve para cerrar la auditoría y decidir el siguiente movimiento.",
+            '<ul>' + ''.join(f'<li>{escape(item)}</li>' for item in executive_conclusions) + '</ul>',
+            "conclusiones",
         ),
         _section(
             "Glosario",

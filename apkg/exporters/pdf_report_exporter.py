@@ -31,6 +31,7 @@ PAGE_TITLE = "Informe visual de onboarding APKG"
 NOT_CAPTURED = "No capturado"
 NO_METHODS_DETECTED = "Sin métodos detectados"
 DISTINCT_METHOD_LABEL = "Método"
+SIGNAL_LABEL = "Señal"
 DARK = colors.HexColor(THEME.text)
 MID = colors.HexColor(THEME.text_muted)
 LIGHT = colors.HexColor(THEME.text_muted)
@@ -517,6 +518,23 @@ def _intro_story(overview: dict[str, Any]) -> list[Any]:
     ]
 
 
+def _methodology_story() -> list[Any]:
+    return [
+        *_heading("Metodología", "Cómo se construye y se interpreta este informe desde el análisis estático.", level=0),
+        _table(
+            ["Fase", "Descripción"],
+            [
+                ["1. Escaneo", "Se identifican archivos y extensiones soportadas."],
+                ["2. Parsing", "Se extraen clases, métodos, relaciones y endpoints."],
+                ["3. Normalización", "El modelo canónico agrega contratos, trazabilidad y métricas."],
+                ["4. Síntesis", "Los exportadores construyen la vista ejecutiva, técnica y visual."],
+            ],
+            [40 * mm, 134 * mm],
+        ),
+        Spacer(1, 8),
+    ]
+
+
 def _executive_summary_story(overview: dict[str, Any], communications: dict[str, Any]) -> list[Any]:
     return [
         *_heading("Resumen ejecutivo", "Lectura de una sola pasada para decidir dónde profundizar primero.", level=0),
@@ -576,7 +594,7 @@ def _score_story(architecture: dict[str, Any]) -> list[Any]:
     return [
         *_heading("Score arquitectónico", "Una lectura compacta de salud estructural, acoplamiento y complejidad.", level=0),
         _table(
-            ["Señal", "Valor"],
+            [SIGNAL_LABEL, "Valor"],
             [
                 ["Overall", _text(score.get("overall"), "—")],
                 ["Severity", _text(score.get("severity"), "—")],
@@ -622,6 +640,29 @@ def _communication_story(communications: dict[str, Any]) -> list[Any]:
         ),
         Spacer(1, 6),
         *_bullet_list(communications["request_lifecycle"]),
+        Spacer(1, 8),
+    ]
+
+
+def _conclusions_story(overview: dict[str, Any], architecture: dict[str, Any]) -> list[Any]:
+    score = architecture.get("score", {}) or {}
+    return [
+        *_heading("Conclusiones ejecutivas", "Lectura breve para cerrar la auditoría y decidir el siguiente movimiento.", level=0),
+        _table(
+            [SIGNAL_LABEL, "Lectura rápida"],
+            [
+                ["Patrón dominante", overview["takeaways"][0]],
+                ["Salud estructural", f"Score { _text(score.get('overall'), '—') } con foco en { _text(score.get('severity'), '—') }."],
+                ["Siguiente lectura", overview["takeaways"][1]],
+            ],
+            [48 * mm, 129 * mm],
+        ),
+        Spacer(1, 4),
+        *_bullet_list([
+            "El sistema sigue el patrón controlador -> servicio -> repositorio en los flujos detectados.",
+            "Los insights y el score señalan qué revisar primero antes de profundizar en el código.",
+            "La trazabilidad conserva el vínculo entre el documento y el origen analizado.",
+        ]),
         Spacer(1, 8),
     ]
 
@@ -752,12 +793,14 @@ def _build_story(summary: dict[str, Any]) -> list[Any]:
     story.extend(_executive_summary_story(overview, communications))
     story.extend(_intro_story(overview))
     story.extend(_map_story(document_map))
+    story.extend(_methodology_story())
     story.extend(_architecture_story(architecture))
     story.extend(_score_story(architecture))
     story.extend(_insights_story(architecture))
     story.extend(_communication_story(communications))
     story.extend(_entities_story(entities))
     story.extend(_catalog_story(communications))
+    story.extend(_conclusions_story(overview, architecture))
     story.extend(_glossary_story(summary))
     story.extend(_traceability_story(traceability))
     story.extend(_risks_story(risks))

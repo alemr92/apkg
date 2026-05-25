@@ -76,8 +76,10 @@ docs/
 │   ├── comparison_report.json # Optional comparison against a baseline output
 │   └── comparison_summary.md # Optional human-readable comparison summary
 └── documentation/
-	├── REPORT.html        # Visual onboarding report
-	└── REPORT.pdf         # Final printable onboarding document
+	├── REPORT.html           # Visual onboarding report
+	├── REPORT.pdf            # Final printable onboarding document
+	├── index.html            # Self-contained static dashboard
+	└── APKG_DASHBOARD.html   # Same dashboard under a stable filename
 ```
 
 To compare a new run against a baseline and persist `analysis/comparison_report.json` and `analysis/comparison_summary.md`:
@@ -101,6 +103,7 @@ The dashboard reuses the generated analysis model and gives you an app-like way 
 It also includes a dependency graph and sidebar filters so you can focus on specific entity types, names or method-heavy classes.
 The graph groups nodes by layer and colors calls and dependencies differently, which makes cross-layer movement easier to spot.
 If you select a baseline output, the dashboard also shows metric deltas and persists `analysis/comparison_report.json` and `analysis/comparison_summary.md` next to the other artifacts.
+The static HTML dashboard is written as a single file, so you can open `documentation/APKG_DASHBOARD.html` directly from disk without a local server.
 
 ## Documentation
 

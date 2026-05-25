@@ -324,6 +324,138 @@ Estado: completada.
 
 Cierre: las tareas 146 a 155 ya están implementadas; esta fase deja los contratos profundos de clase y método listos para alimentar el grafo arquitectónico de la siguiente etapa.
 
+## Siguiente paso. Inspiración visual y design system APKG
+
+Objetivo: antes de seguir con la Fase 18 original, consolidar referencias visuales reales y un design system mínimo para que el dashboard y el PDF se construyan sobre patrones ya probados, no sobre una interfaz inventada desde cero.
+
+### Fuentes de inspiración recomendadas
+
+#### Dashboards open source
+
+- [Streamlit Gallery](https://streamlit.io/gallery?utm_source=chatgpt.com)
+- [Awesome Streamlit](https://github.com/MarcSkovMadsen/awesome-streamlit?utm_source=chatgpt.com)
+
+Patrones a copiar:
+
+- estructura general del dashboard,
+- spacing y jerarquía visual,
+- distribución de cards y KPIs,
+- navegación y filtros,
+- gráficas y paneles de detalle.
+
+#### Productos reales como referencia
+
+- SonarQube para score, deuda técnica, smells, overview e issues,
+- Datadog para layout, métricas, paneles y navegación lateral,
+- Grafana para densidad visual, panels y tono técnico,
+- Neo4j Bloom para grafos, relaciones y exploración arquitectónica.
+
+#### Templates UI modernos
+
+- [AdminLTE](https://adminlte.io/themes/v3/?utm_source=chatgpt.com)
+- [Tabler](https://tabler.io/?utm_source=chatgpt.com)
+- [Flowbite Dashboard Templates](https://flowbite.com/templates/?utm_source=chatgpt.com)
+
+Uso recomendado:
+
+- AdminLTE para layout clásico de dashboard,
+- Tabler para una estética minimalista, técnica y moderna,
+- Flowbite para un acabado SaaS más contemporáneo.
+
+#### Grafos y arquitectura
+
+- [Cytoscape.js Examples](https://js.cytoscape.org/?utm_source=chatgpt.com#demos)
+
+Útil para:
+
+- dependency graphs,
+- network layouts,
+- clustering,
+- highlighting,
+- navegación drill-down.
+
+#### PDF profesional
+
+La referencia correcta no es “exportar un dashboard a PDF”, sino una salida con apariencia de auditoría técnica o consultoría enterprise.
+
+Inspiraciones:
+
+- SonarQube reports,
+- [AWS Well-Architected Framework](https://aws.amazon.com/architecture/well-architected/?utm_source=chatgpt.com),
+- informes tipo McKinsey, Deloitte o Accenture.
+
+### Design system APKG
+
+Definir primero un sistema visual común para no diseñar pantalla por pantalla.
+
+#### Colores
+
+- background,
+- surface,
+- primary,
+- warning,
+- danger,
+- success.
+
+#### Componentes reutilizables
+
+- KPI cards,
+- graph cards,
+- entity detail panel,
+- risk badges,
+- architecture score,
+- dependency tables.
+
+#### Layout fijo
+
+```text
+Sidebar
+Topbar
+Main workspace
+Detail panel
+```
+
+#### Superficies visuales que queremos construir
+
+- Overview ejecutivo con la foto global, KPIs y estado del análisis.
+- Inventario agrupado por controladores, servicios, repositorios, DTOs, endpoints y comunicaciones.
+- Grafo exploratorio para llamadas, dependencias y navegación drill-down.
+- Panel de detalle para clase, método, endpoint o riesgo seleccionado.
+- Tablas densas para lectura técnica rápida y comparación con baseline.
+
+#### Tecnología recomendada por superficie
+
+Dashboard:
+
+- Streamlit,
+- Plotly,
+- componente Streamlit personalizado si hace falta una experiencia de grafo más rica,
+- Cytoscape.js como referencia para ese componente de grafo.
+
+PDF:
+
+- HTML template,
+- Tailwind CSS,
+- WeasyPrint.
+
+#### Regla de diseño
+
+- Tabler y Flowbite se usan como referencia visual, no como dependencia obligatoria.
+- La implementación real debe copiar sus patrones de densidad, jerarquía y tarjetas, no reinventarlos.
+- Si el grafo necesita más interacción, se reserva una integración dedicada con Cytoscape.js en vez de forzar Plotly.
+
+### Recomendación operativa
+
+Dedicar 2-3 días solo a:
+
+- inspiración visual,
+- UX,
+- estructura,
+- navegación,
+- componentes.
+
+Con ese bloque resuelto, retomar la Fase 18 original con una base visual mucho más sólida.
+
 ## Fase 18. Motor de grafos arquitectónicos
 
 Objetivo: construir un grafo real de arquitectura a partir de imports, llamadas, herencia y dependencias semánticas.

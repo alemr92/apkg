@@ -1,0 +1,25 @@
+import { create } from 'zustand';
+
+const DEFAULT_FILTERS = {
+  query: '',
+  type: 'all',
+  httpMethod: 'all',
+};
+
+export const useDashboardStore = create((set) => ({
+  theme: 'light',
+  locale: 'es',
+  drawerOpen: false,
+  activeSection: 'home',
+  filters: DEFAULT_FILTERS,
+  selectedComponent: null,
+  selectedMethod: null,
+  setTheme: (theme) => set({ theme }),
+  setLocale: (locale) => set({ locale }),
+  toggleTheme: () => set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
+  setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
+  setActiveSection: (activeSection) => set({ activeSection }),
+  setFilters: (patch) => set((state) => ({ filters: typeof patch === 'function' ? patch(state.filters) : { ...state.filters, ...patch } })),
+  setSelectedComponent: (selectedComponent) => set({ selectedComponent }),
+  setSelectedMethod: (selectedMethod) => set({ selectedMethod }),
+}));

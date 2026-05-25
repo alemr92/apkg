@@ -115,10 +115,12 @@ def test_export_html_report_contains_visual_sections() -> None:
     assert "<html" in html.lower()
     assert "Informe visual APKG" in html
     assert "Resumen ejecutivo" in html
+    assert "Metodología" in html
     assert "Arquitectura" in html
     assert "Score arquitectónico" in html
     assert "Insights" in html
     assert "Riesgos y límites" in html
+    assert "Conclusiones ejecutivas" in html
     assert "Próximos pasos" in html
     assert "Pila tecnológica" in html
     assert "cdn.jsdelivr.net" not in html

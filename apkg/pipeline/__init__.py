@@ -1,6 +1,10 @@
 from __future__ import annotations
 
 import json
+import os
+import re
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any, Callable
 
@@ -23,6 +27,7 @@ from .pipeline import Pipeline, PipelineError, ProgressCallback
 
 ANALYSIS_DIRNAME = "analysis"
 DOCUMENTATION_DIRNAME = "documentation"
+APKG_DASHBOARD_ARTIFACT = "APKG_DASHBOARD.html"
 
 
 def _analysis_dir(output_dir: Path) -> Path:
@@ -31,6 +36,10 @@ def _analysis_dir(output_dir: Path) -> Path:
 
 def _documentation_dir(output_dir: Path) -> Path:
     return Path(output_dir) / DOCUMENTATION_DIRNAME
+
+
+def _dashboard_ui_dir() -> Path:
+    return Path(__file__).resolve().parents[2] / "dashboard-ui"
 
 
 def _export_artifacts(model: dict[str, Any], output_dir: Path) -> None:
@@ -51,6 +60,105 @@ def _export_artifacts(model: dict[str, Any], output_dir: Path) -> None:
 
     (documentation_dir / "REPORT.html").write_text(HTMLReportExporter().export(model), encoding="utf-8")
     (documentation_dir / "REPORT.pdf").write_bytes(PDFReportExporter().export(model))
+
+
+def _build_dashboard_ui(output_dir: Path, progress: ProgressCallback = None) -> None:
+    output_dir = Path(output_dir).resolve()
+    ui_dir = _dashboard_ui_dir()
+    package_json = ui_dir / "package.json"
+    if not package_json.is_file():
+        return
+
+    npm = shutil.which("npm")
+    if npm is None:
+        if progress is not None:
+            progress("Dashboard UI build skipped: npm is not available in PATH.")
+        return
+
+    analysis_dir = _analysis_dir(output_dir)
+    documentation_dir = _documentation_dir(output_dir)
+    documentation_dir.mkdir(parents=True, exist_ok=True)
+
+    env = os.environ.copy()
+    env["APKG_MODEL_PATH"] = str((analysis_dir / "model.json").resolve())
+    env["APKG_DASHBOARD_OUT_DIR"] = str(documentation_dir.resolve())
+
+    if progress is not None:
+        progress("Building static dashboard UI...")
+
+    try:
+        subprocess.run([npm, "run", "build"], cwd=ui_dir, env=env, check=True)
+    except (subprocess.CalledProcessError, OSError) as error:
+        if progress is not None:
+            progress(f"Dashboard UI build skipped: {error}")
+        return
+
+    index_html = documentation_dir / "index.html"
+    dashboard_html = documentation_dir / APKG_DASHBOARD_ARTIFACT
+    if index_html.is_file():
+        self_contained_html = _inline_dashboard_assets(index_html)
+        index_html.write_text(self_contained_html, encoding="utf-8")
+        dashboard_html.write_text(self_contained_html, encoding="utf-8")
+        _copy_dashboard_chunk_assets(documentation_dir)
+        if progress is not None:
+            progress(f"Static dashboard written to {dashboard_html} (single-file, open directly in browser)")
+
+
+def _inline_dashboard_assets(index_html: Path) -> str:
+    html = index_html.read_text(encoding="utf-8")
+    asset_root = index_html.parent
+
+    def _read_asset(reference: str) -> str | None:
+        if reference.startswith(("http://", "https://", "data:")):
+            return None
+        asset_path = (asset_root / reference).resolve()
+        if not asset_path.is_file():
+            return None
+        return asset_path.read_text(encoding="utf-8")
+
+    def _escape_inline_content(content: str) -> str:
+        return content.replace("</script", "<\\/script").replace("</style", "<\\/style")
+
+    def _replace_stylesheet(match: re.Match[str]) -> str:
+        reference = match.group("href")
+        asset = _read_asset(reference)
+        if asset is None:
+            return match.group(0)
+        return f"<style>\n{_escape_inline_content(asset)}\n</style>"
+
+    def _replace_module_script(match: re.Match[str]) -> str:
+        reference = match.group("src")
+        asset = _read_asset(reference)
+        if asset is None:
+            return match.group(0)
+        return f"<script type=\"module\">\n{_escape_inline_content(asset)}\n</script>"
+
+    html = re.sub(
+        r'<link\b[^>]*\brel=["\']stylesheet["\'][^>]*\bhref=["\'](?P<href>[^"\']+)["\'][^>]*>',
+        _replace_stylesheet,
+        html,
+        flags=re.IGNORECASE,
+    )
+    html = re.sub(
+        r'<script\b[^>]*\btype=["\']module["\'][^>]*\bsrc=["\'](?P<src>[^"\']+)["\'][^>]*>\s*</script>',
+        _replace_module_script,
+        html,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    return html
+
+
+def _copy_dashboard_chunk_assets(documentation_dir: Path) -> None:
+    assets_dir = documentation_dir / "assets"
+    if not assets_dir.is_dir():
+        return
+
+    for asset_path in assets_dir.glob("*.js"):
+        target_path = documentation_dir / asset_path.name
+        try:
+            shutil.copy2(asset_path, target_path)
+        except OSError:
+            continue
 
 
 def _flatten_entity_rows(model: dict[str, Any]) -> list[dict[str, Any]]:
@@ -232,6 +340,7 @@ def run_analyze(
     result["metrics"] = metrics
 
     _export_artifacts(model, output_dir)
+    _build_dashboard_ui(out, progress=progress)
     return model
 
 
