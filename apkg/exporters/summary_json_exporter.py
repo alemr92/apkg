@@ -114,6 +114,11 @@ GLOSSARY = [
 ]
 
 HEAVY_CLASS_METHOD_THRESHOLD = 6
+FAT_CONTROLLER_METHOD_THRESHOLD = 5
+FAT_SERVICE_METHOD_THRESHOLD = 8
+GOD_CLASS_METHOD_THRESHOLD = 12
+INSTABILITY_THRESHOLD = 0.75
+INSTABILITY_MIN_EFFERENT = 3
 LAYER_ISSUE_TOPIC = "Capas mal definidas"
 LAYER_ACCESS_TOPIC = "Acceso directo a persistencia"
 DTO_OUTGOING_TOPIC = "DTO con dependencias salientes"
@@ -769,7 +774,14 @@ def _architecture_graph(model: dict[str, Any], inventory: dict[str, list[dict[st
     }
 
 
-def _architecture_score(architecture: dict[str, Any], layer_health: dict[str, Any], context_health: dict[str, Any], module_dependencies: dict[str, Any], heavy_classes: list[dict[str, Any]]) -> dict[str, Any]:
+def _architecture_score(
+    architecture: dict[str, Any],
+    layer_health: dict[str, Any],
+    context_health: dict[str, Any],
+    module_dependencies: dict[str, Any],
+    heavy_classes: list[dict[str, Any]],
+    unstable_entities: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     total_nodes = int(architecture.get("node_total", 0) or 0)
     total_edges = int(architecture.get("edge_total", 0) or 0)
     density = float(architecture.get("density", 0.0) or 0.0)
@@ -778,12 +790,14 @@ def _architecture_score(architecture: dict[str, Any], layer_health: dict[str, An
     context_issues = int(context_health.get("issue_count", 0) or 0)
     module_issues = int(module_dependencies.get("issue_count", 0) or 0)
     heavy_count = len(heavy_classes)
+    instability_count = len(unstable_entities or [])
 
     coupling_score = max(0.0, 100.0 - (density * 120.0) - (cycle_count * 12.0) - (module_issues * 7.0))
     modularity_score = max(0.0, 100.0 - (module_issues * 15.0) - (context_issues * 8.0))
     complexity_score = max(0.0, 100.0 - (heavy_count * 8.0) - (layer_issues * 5.0))
     layering_score = max(0.0, 100.0 - (layer_issues * 14.0))
-    overall = round((coupling_score + modularity_score + complexity_score + layering_score) / 4.0)
+    instability_score = max(0.0, 100.0 - (instability_count * 6.0))
+    overall = round((coupling_score + modularity_score + complexity_score + layering_score + instability_score) / 5.0)
     if overall >= 85:
         severity = "sana"
     elif overall >= 70:
@@ -801,6 +815,7 @@ def _architecture_score(architecture: dict[str, Any], layer_health: dict[str, An
             "modularity": round(modularity_score),
             "complexity": round(complexity_score),
             "layering": round(layering_score),
+            "instability": round(instability_score),
         },
         "signals": {
             "nodes": total_nodes,
@@ -811,11 +826,20 @@ def _architecture_score(architecture: dict[str, Any], layer_health: dict[str, An
             "context_issues": context_issues,
             "module_issues": module_issues,
             "heavy_classes": heavy_count,
+            "unstable_entities": instability_count,
         },
     }
 
 
-def _architecture_insights(architecture: dict[str, Any], score: dict[str, Any], layer_health: dict[str, Any], context_health: dict[str, Any], module_dependencies: dict[str, Any], heavy_classes: list[dict[str, Any]]) -> list[dict[str, str]]:
+def _architecture_insights(
+    architecture: dict[str, Any],
+    score: dict[str, Any],
+    layer_health: dict[str, Any],
+    context_health: dict[str, Any],
+    module_dependencies: dict[str, Any],
+    heavy_classes: list[dict[str, Any]],
+    unstable_entities: list[dict[str, Any]] | None = None,
+) -> list[dict[str, str]]:
     insights: list[dict[str, str]] = []
     central_nodes = architecture.get("central_nodes", []) or []
     if central_nodes:
@@ -825,7 +849,11 @@ def _architecture_insights(architecture: dict[str, Any], score: dict[str, Any], 
         insights.append({"kind": "riesgo", "subject": "ciclos", "message": f"Se observan {architecture.get('cycle_count', 0)} ciclo(s) en el grafo; el acoplamiento circular puede crecer rápido."})
     if heavy_classes:
         top = heavy_classes[0]
-        insights.append({"kind": "riesgo", "subject": top.get("name", "Desconocida"), "message": f"{top.get('name', 'Desconocida')} concentra {top.get('method_count', 0)} métodos; conviene dividir responsabilidades."})
+        smell_label = top.get("smell", "heavy_class").replace("_", " ")
+        insights.append({"kind": "riesgo", "subject": top.get("name", "Desconocida"), "message": f"{top.get('name', 'Desconocida')} ({smell_label}) concentra {top.get('method_count', 0)} métodos; conviene dividir responsabilidades."})
+    if unstable_entities:
+        top_unstable = unstable_entities[0]
+        insights.append({"kind": "riesgo", "subject": top_unstable.get("name", "Desconocida"), "message": f"{top_unstable.get('name', 'Desconocida')} tiene inestabilidad {top_unstable.get('instability', 0):.0%}; depende de {top_unstable.get('efferent', 0)} clase(s) y puede romperse ante cambios."})
     if module_dependencies.get("issue_count"):
         insights.append({"kind": "riesgo", "subject": "módulos", "message": f"Hay {module_dependencies.get('issue_count', 0)} señal(es) de dependencia entre módulos; revisa fronteras y dependencias cruzadas."})
     if layer_health.get("issue_count"):
@@ -835,7 +863,7 @@ def _architecture_insights(architecture: dict[str, Any], score: dict[str, Any], 
     if score.get("overall", 0) >= 80:
         insights.append({"kind": "recomendación", "subject": "base sólida", "message": "La arquitectura está relativamente estable; el siguiente paso útil es aumentar trazabilidad entre módulos y dependencias críticas."})
     else:
-        insights.append({"kind": "recomendación", "subject": "prioridad", "message": "Prioriza reducir ciclos, acoplamiento y clases pesadas antes de ampliar funcionalidad."})
+        insights.append({"kind": "recomendación", "subject": "prioridad", "message": "Prioriza reducir ciclos, inestabilidad y clases pesadas antes de ampliar funcionalidad."})
     return insights
 
 
@@ -958,6 +986,25 @@ def _layer_health(model: dict[str, Any], inventory: dict[str, list[dict[str, Any
     }
 
 
+def _classify_smell(kind: str, method_count: int) -> str:
+    """Return smell type for a heavy class based on its layer and method count."""
+    if method_count >= GOD_CLASS_METHOD_THRESHOLD:
+        return "god_class"
+    if kind == "controllers":
+        return "fat_controller"
+    if kind == "services":
+        return "fat_service"
+    return "heavy_class"
+
+
+def _classify_severity(method_count: int) -> str:
+    if method_count >= GOD_CLASS_METHOD_THRESHOLD:
+        return "crítica"
+    if method_count >= HEAVY_CLASS_METHOD_THRESHOLD + 4:
+        return "alta"
+    return "moderada"
+
+
 def _heavy_classes(model: dict[str, Any]) -> list[dict[str, Any]]:
     inventory = _entity_inventory(model)
     heavy: list[dict[str, Any]] = []
@@ -966,18 +1013,76 @@ def _heavy_classes(model: dict[str, Any]) -> list[dict[str, Any]]:
             method_count = len(_as_list(item.get("methods", [])))
             if method_count < HEAVY_CLASS_METHOD_THRESHOLD:
                 continue
+            smell = _classify_smell(kind, method_count)
+            severity = _classify_severity(method_count)
             heavy.append(
                 {
                     "kind": kind,
+                    "smell": smell,
+                    "severity": severity,
                     "name": item.get("name", "Desconocido"),
                     "method_count": method_count,
                     "role": item.get("role", "Desconocido"),
                     "summary": item.get("summary", ""),
-                    "why_it_matters": f"Tiene {method_count} método(s), así que merece revisión para evitar concentración de responsabilidades.",
+                    "why_it_matters": f"Tiene {method_count} método(s) ({smell.replace('_', ' ')}); conviene revisar si concentra demasiadas responsabilidades.",
                 }
             )
     heavy.sort(key=lambda item: (item["method_count"], item["name"]), reverse=True)
     return heavy
+
+
+def _compute_instability(nodes: list[dict[str, Any]], edges: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Compute instability = efferent / (efferent + afferent) per node.
+    Flag nodes with instability >= INSTABILITY_THRESHOLD and efferent >= INSTABILITY_MIN_EFFERENT.
+    """
+    node_names = {str(n.get("name", "")).strip() for n in nodes if str(n.get("name", "")).strip()}
+    efferent: dict[str, int] = {n: 0 for n in node_names}
+    afferent: dict[str, int] = {n: 0 for n in node_names}
+    for edge in edges:
+        s = _text(edge.get("from"), "").strip()
+        t = _text(edge.get("to"), "").strip()
+        if s == t or edge.get("kind") == "external":
+            continue
+        if s in node_names:
+            efferent[s] = efferent.get(s, 0) + 1
+        if t in node_names:
+            afferent[t] = afferent.get(t, 0) + 1
+    unstable: list[dict[str, Any]] = []
+    for name in node_names:
+        e = efferent.get(name, 0)
+        a = afferent.get(name, 0)
+        total = e + a
+        if total == 0 or e < INSTABILITY_MIN_EFFERENT:
+            continue
+        inst = e / total
+        if inst >= INSTABILITY_THRESHOLD:
+            unstable.append(
+                {
+                    "name": name,
+                    "instability": round(inst, 2),
+                    "efferent": e,
+                    "afferent": a,
+                    "why_it_matters": f"Depende de {e} clase(s) y solo {a} dependen de ella; cambios en sus dependencias pueden romperla.",
+                }
+            )
+    unstable.sort(key=lambda x: (x["instability"], x["efferent"], x["name"]), reverse=True)
+    return unstable[:10]
+
+
+def _architecture_smells(heavy_classes: list[dict[str, Any]], unstable_entities: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate all architectural smells into a structured report."""
+    fat_controllers = [h for h in heavy_classes if h["smell"] == "fat_controller"]
+    fat_services = [h for h in heavy_classes if h["smell"] == "fat_service"]
+    god_classes = [h for h in heavy_classes if h["smell"] == "god_class"]
+    other_heavy = [h for h in heavy_classes if h["smell"] == "heavy_class"]
+    return {
+        "fat_controllers": fat_controllers,
+        "fat_services": fat_services,
+        "god_classes": god_classes,
+        "other_heavy": other_heavy,
+        "unstable_entities": unstable_entities,
+        "total": len(fat_controllers) + len(fat_services) + len(god_classes) + len(other_heavy) + len(unstable_entities),
+    }
 
 
 def _overview(model: dict[str, Any]) -> dict[str, Any]:
@@ -1042,8 +1147,10 @@ def _architecture_summary(model: dict[str, Any]) -> dict[str, Any]:
     context_health = _context_boundary_health(model, inventory)
     module_dependencies = _module_dependencies(model, inventory)
     heavy_classes = _heavy_classes(model)
-    score = _architecture_score(graph, layer_health, context_health, module_dependencies, heavy_classes)
-    insights = _architecture_insights(graph, score, layer_health, context_health, module_dependencies, heavy_classes)
+    unstable_entities = _compute_instability(graph.get("nodes", []), graph.get("edges", []))
+    smells = _architecture_smells(heavy_classes, unstable_entities)
+    score = _architecture_score(graph, layer_health, context_health, module_dependencies, heavy_classes, unstable_entities)
+    insights = _architecture_insights(graph, score, layer_health, context_health, module_dependencies, heavy_classes, unstable_entities)
 
     return {
         "style": "layered-controller-service-repository",
@@ -1075,6 +1182,7 @@ def _architecture_summary(model: dict[str, Any]) -> dict[str, Any]:
         },
         "hotspots": graph.get("hotspots", []),
         "heavy_classes": heavy_classes,
+        "smells": smells,
     }
 
 

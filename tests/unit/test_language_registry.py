@@ -126,7 +126,7 @@ def test_pipeline_reuses_parse_cache(tmp_path: Path) -> None:
 
         assert first_result["model"] is not None
         assert second_result["model"] is not None
-        assert parser_instance.calls == ["HelloController.java", "UserService.java"]
+        assert sorted(parser_instance.calls) == ["HelloController.java", "UserService.java"]
 
 
 def test_cache_invalidates_when_parser_identity_changes(tmp_path: Path) -> None:

@@ -31,17 +31,123 @@ export async function loadAnalysisModel({ analysisUrl = '/analysis/model.json', 
   return response.json();
 }
 
+function _inferHttpMethod(methodName) {
+  const n = methodName.toLowerCase();
+  if (/^(get|find|list|fetch|search|retrieve|read|query|load)/.test(n)) return 'GET';
+  if (/^(create|add|post|insert|save|register|new|publish|send)/.test(n)) return 'POST';
+  if (/^(update|put|set|modify|edit|change|replace)/.test(n)) return 'PUT';
+  if (/^(delete|remove|purge|clear|drop)/.test(n)) return 'DELETE';
+  return null;
+}
+
+function _normalizeEntity(entity, allCalls, allEntityNames) {
+  const annotations = entity.annotations || [];
+  // Best single annotation for display; fall back to type-based default
+  const _annotationFallbacks = { controller: '@Controller', service: '@Service', repository: '@Repository', dto: 'DTO' };
+  const annotation = annotations.length > 0 ? annotations[0] : (_annotationFallbacks[entity.type] || entity.type);
+
+  // Extract base path from @RequestMapping (e.g. @RequestMapping("/api/v1")
+  let basePath = '';
+  const mappingAnn = annotations.find((a) => a && a.includes('RequestMapping'));
+  if (mappingAnn) {
+    const m = mappingAnn.match(/["'](\/[^"']*)["']/);
+    if (m) basePath = m[1];
+  }
+
+  const transactional = annotations.some((a) => a && a.toLowerCase().includes('transactional'));
+
+  // Impl/Interface detection
+  const isImpl = /Impl$/i.test(entity.name);
+  const interfaceName = isImpl ? entity.name.replace(/Impl$/i, '') : null;
+  const interfaceExists = interfaceName != null && allEntityNames.has(interfaceName);
+
+  // Build profile lookup
+  const profileMap = Object.fromEntries((entity.method_profiles || []).map((p) => [p.name, p]));
+
+  // Enrich methods from string[] to object[]
+  const methods = (entity.methods || []).map((nameOrObj) => {
+    if (typeof nameOrObj === 'object' && nameOrObj !== null) return nameOrObj;
+    const name = nameOrObj;
+    const profile = profileMap[name] || {};
+    return {
+      name,
+      description: profile.intent || '',
+      explanation: profile.explanation || '',
+      score: profile.score || 0.5,
+      httpMethod: _inferHttpMethod(name),
+      signature: `${entity.name}.${name}()`,
+      returnType: 'void',
+      params: [],
+      annotations: [],
+      calls: [],
+    };
+  });
+
+  // Infer DTO fields from getter method names (getName → { name: 'name', type: '?' })
+  const fields = entity.type === 'dto'
+    ? [...new Map(
+        (entity.methods || [])
+          .filter((n) => typeof n === 'string' && /^(get|is)[A-Z]/.test(n))
+          .map((n) => {
+            const raw = n.replace(/^(get|is)/, '');
+            const fieldName = raw.charAt(0).toLowerCase() + raw.slice(1);
+            return [fieldName, { name: fieldName, type: '?' }];
+          }),
+      ).values()]
+    : (entity.fields || []);
+
+  // Dependencies and usedBy from relations.calls
+  const entityName = entity.name;
+  const dependencies = [...new Set(allCalls.filter((c) => c.from === entityName).map((c) => c.to))];
+  const usedBy = [...new Set(allCalls.filter((c) => c.to === entityName).map((c) => c.from))];
+
+  // Confidence as 0-100 integer
+  const rawConf = entity.confidence;
+  const confidence = rawConf != null ? (rawConf <= 1 ? Math.round(rawConf * 100) : Math.round(rawConf)) : 0;
+
+  const isGenerated = typeof entity.file === 'string' && entity.file.includes('generated-sources');
+
+  return {
+    ...entity,
+    annotation,
+    basePath,
+    transactional,
+    isImpl,
+    interfaceName,
+    interfaceExists,
+    methods,
+    fields,
+    dependencies,
+    usedBy,
+    usedIn: usedBy,
+    confidence,
+    isGenerated,
+  };
+}
+
 export function normalizeAnalysisModel(input) {
   const model = input || {};
   const entities = model.entities || {};
+  const calls = (model.relations || {}).calls || [];
+  // Collect all entity names for Impl→Interface resolution
+  const allEntityNames = new Set(
+    [
+      ...(entities.controllers || []),
+      ...(entities.services || []),
+      ...(entities.repositories || []),
+      ...(entities.dtos || []),
+    ].map((e) => e.name).filter(Boolean),
+  );
+  const norm = (list) => (list || []).map((e) => _normalizeEntity(e, calls, allEntityNames));
   return {
-    project_name: model.project_name || 'APKG Dashboard',
+    project_name: (model.metadata || {}).project_name || model.project_name || 'APKG Dashboard',
     statistics: model.statistics || {},
+    metadata: model.metadata || {},
     entities: {
-      controllers: entities.controllers || [],
-      services: entities.services || [],
-      repositories: entities.repositories || [],
-      dtos: entities.dtos || [],
+      controllers: norm(entities.controllers),
+      services: norm(entities.services),
+      repositories: norm(entities.repositories),
+      dtos: norm(entities.dtos),
     },
     relations: model.relations || { calls: [], dependencies: [] },
   };

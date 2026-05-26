@@ -490,6 +490,10 @@ Objetivo: convertir métricas estructurales en un score legible y en smells dete
 
 Definición de terminado: APKG puede resumir la calidad arquitectónica con puntuaciones y alertas comprensibles.
 
+Estado: completada.
+
+Cierre: las tareas 166 a 175 ya están implementadas. El score arquitectónico incluye cinco subescores (coupling, modularity, complexity, layering, instability). Los smells se categorizan en fat_controller, fat_service, god_class, heavy_class e unstable_entities. La sección `architecture.smells` del SUMMARY.json lista todos los smells detectados con severidad y explicación. La función `_compute_instability` identifica entidades con alta dependencia efferent. Tests 145/145 pasando.
+
 ## Fase 20. Motor de insights
 
 Objetivo: pasar de mostrar datos a explicar hallazgos y sugerencias accionables.

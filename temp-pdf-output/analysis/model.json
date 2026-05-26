@@ -390,7 +390,7 @@
     ]
   },
   "metadata": {
-    "analysis_duration_seconds": 0.21029520000593038,
+    "analysis_duration_seconds": 0.1351074999984121,
     "apkg_version": "1.0.0",
     "detection": {
       "build_tool": {
@@ -420,9 +420,9 @@
       "entities_hash": "4c4adea696c2e1ffb76ecb68bd95ee3d22e93176acebb749cca45cc895c3d080",
       "repo_hash": "c0c437107eb20af77cde7127722b5cdae7f1eb4c02fc2a23ce756caef3b66d9e"
     },
-    "generated_at": "2026-05-25T15:29:36.608937+00:00",
-    "generation_time": "0.21s",
-    "generation_time_seconds": 0.21029520000593038,
+    "generated_at": "2026-05-25T15:58:20.545452+00:00",
+    "generation_time": "0.14s",
+    "generation_time_seconds": 0.1351074999984121,
     "performance": {
       "architecture": {
         "central_nodes": [
@@ -463,14 +463,14 @@
         "entities_hash": "4c4adea696c2e1ffb76ecb68bd95ee3d22e93176acebb749cca45cc895c3d080",
         "repo_hash": "c0c437107eb20af77cde7127722b5cdae7f1eb4c02fc2a23ce756caef3b66d9e"
       },
-      "throughput_files_per_second": 23.78,
+      "throughput_files_per_second": 37.01,
       "timing": {
-        "analyzer": 0.0005275000003166497,
-        "detector": 0.008247900004789699,
-        "model": 0.156400300002133,
-        "parser": 0.011493999998492654,
-        "scanner": 0.031084500005817972,
-        "total": 0.21029520000593038
+        "analyzer": 0.00011709999671438709,
+        "detector": 0.007130500001949258,
+        "model": 0.11150239999551559,
+        "parser": 0.00756810000166297,
+        "scanner": 0.007405500000459142,
+        "total": 0.1351074999984121
       }
     },
     "project_name": "spring-basic",

@@ -207,18 +207,27 @@ function ServicesSection({ filtered, onOpenMethod }) {
         }))}
       />
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        {filtered.map((service) => (
-          <ExpandableCard key={service.name} title={service.name} subtitle={`${service.annotation} · ${service.transactional ? 'Transactional' : 'Non-transactional'}`}>
-            <DetailList label="Archivo" value={service.file} />
-            <DetailList label="Dependencias inyectadas" value={joinList(service.dependencies)} />
-            <DetailList label="Usado por" value={joinList(service.usedBy)} />
-            <div className="mt-4 space-y-3">
-              {asArray(service.methods).map((method) => (
-                <MethodPanel key={method.name} method={method} onOpen={() => onOpenMethod(method)} />
-              ))}
-            </div>
-          </ExpandableCard>
-        ))}
+        {filtered.map((service) => {
+          const implLabel = service.isImpl
+            ? `impl. ${service.interfaceName}${service.interfaceExists ? ' ✓' : ''}`
+            : service.annotation;
+          const txLabel = service.transactional ? 'Transactional' : 'Non-transactional';
+          return (
+            <ExpandableCard key={service.name} title={service.name} subtitle={`${implLabel} · ${txLabel}`}>
+              <DetailList label="Archivo" value={service.file} />
+              {service.isImpl && (
+                <DetailList label="Implementa" value={service.interfaceName + (service.interfaceExists ? ' (en el modelo)' : ' (interfaz no detectada)')} />
+              )}
+              <DetailList label="Dependencias inyectadas" value={joinList(service.dependencies)} />
+              <DetailList label="Usado por" value={joinList(service.usedBy)} />
+              <div className="mt-4 space-y-3">
+                {asArray(service.methods).map((method) => (
+                  <MethodPanel key={method.name} method={method} onOpen={() => onOpenMethod(method)} />
+                ))}
+              </div>
+            </ExpandableCard>
+          );
+        })}
       </div>
     </Panel>
   );

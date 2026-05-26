@@ -1217,7 +1217,7 @@
     "Sigue los archivos y las líneas del inventario de entidades para verificar el comportamiento en el código."
   ],
   "overview": {
-    "analysis_duration": "0.21s",
+    "analysis_duration": "0.14s",
     "analysis_scope": "Análisis estático determinista de una base de código Java/Spring.",
     "build_tool": "Maven",
     "code_lines": 178,
@@ -1255,7 +1255,7 @@
   "traceability": {
     "apkg_version": "1.0.0",
     "fidelity": "Cada entidad conserva su archivo fuente y su línea cuando está disponible.",
-    "generated_at": "2026-05-25T15:29:36.608937+00:00",
+    "generated_at": "2026-05-25T15:58:20.545452+00:00",
     "notes": [
       "Este JSON está pensado tanto para personas como para automatizaciones posteriores.",
       "Úsalo como entrada compacta antes de abrir el PDF o el HTML completo."

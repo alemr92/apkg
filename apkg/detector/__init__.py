@@ -70,6 +70,51 @@ def _has_spring_boot_markers(path: Path) -> bool:
     return "org.springframework.boot" in txt or "spring-boot" in txt
 
 
+def _read_build_files(root: Path) -> str:
+    """Concatenate text of all known build/config descriptor files under root."""
+    paths = [
+        root / "pom.xml",
+        root / "build.gradle",
+        root / "build.gradle.kts",
+    ]
+    # Also scan all pom.xml in sub-modules (multi-module projects)
+    try:
+        for sub_pom in root.rglob("pom.xml"):
+            if sub_pom not in paths:
+                paths.append(sub_pom)
+    except OSError:
+        pass
+    parts: list[str] = []
+    for p in paths:
+        if p.is_file():
+            try:
+                parts.append(p.read_text(encoding="utf-8", errors="ignore"))
+            except OSError:
+                pass
+    return " ".join(parts).lower()
+
+
+# (name, list-of-keywords-to-search-in-build-files, human-purpose)
+_EXTRA_TECH: list[tuple[str, list[str], str]] = [
+    ("Apache Kafka",       ["kafka", "spring-kafka"],                             "Mensajería / streaming de eventos"),
+    ("Azure",              ["azure", "com.azure", "azure-spring"],                "Servicios cloud Microsoft Azure"),
+    ("AWS SDK",            ["aws-sdk", "amazonaws", "spring-cloud-aws"],          "Servicios cloud Amazon Web Services"),
+    ("GCP",               ["google-cloud", "com.google.cloud"],                   "Servicios cloud Google Cloud Platform"),
+    ("RabbitMQ",          ["rabbitmq", "spring-amqp", "spring-rabbit"],           "Mensajería AMQP"),
+    ("ActiveMQ",          ["activemq"],                                           "Mensajería JMS"),
+    ("Redis",             ["redis", "spring-data-redis", "jedis", "lettuce-core"],"Caché distribuida"),
+    ("Elasticsearch",     ["elasticsearch"],                                      "Motor de búsqueda / analítica"),
+    ("MongoDB",           ["mongodb", "spring-data-mongodb"],                    "Base de datos documental"),
+    ("PostgreSQL",        ["postgresql"],                                         "Base de datos relacional"),
+    ("MySQL",             ["mysql"],                                              "Base de datos relacional"),
+    ("OpenAPI Generator", ["openapi-generator", "swagger-codegen"],              "Generación de clientes/DTOs desde spec"),
+    ("Spring Security",   ["spring-security", "starter-security"],               "Autenticación y autorización"),
+    ("Flyway",            ["flyway"],                                             "Migraciones de base de datos"),
+    ("Liquibase",         ["liquibase"],                                          "Migraciones de base de datos"),
+    ("Spring Actuator",   ["actuator"],                                           "Métricas y health-checks"),
+]
+
+
 def _detect_frameworks(root: Path) -> list[dict]:
     frameworks: list[dict] = []
     pom = root / "pom.xml"
@@ -77,6 +122,10 @@ def _detect_frameworks(root: Path) -> list[dict]:
     gradle_kts = root / "build.gradle.kts"
     if _has_spring_boot_markers(pom) or _has_spring_boot_markers(gradle) or _has_spring_boot_markers(gradle_kts):
         frameworks.append({"name": "Spring Boot", "confidence": _confidence(True)})
+    build_text = _read_build_files(root)
+    for name, keywords, purpose in _EXTRA_TECH:
+        if any(kw in build_text for kw in keywords):
+            frameworks.append({"name": name, "confidence": _confidence(True), "purpose": purpose})
     return frameworks
 
 

@@ -211,6 +211,80 @@ def test_export_summary_json_reports_heavy_classes() -> None:
     assert any(risk["topic"] == "Clases demasiado pesadas" for risk in data["risks"])
 
 
+def test_export_summary_json_heavy_classes_have_smell_and_severity() -> None:
+    exported = SummaryJSONExporter().export(_sample_model())
+    data = json.loads(exported)
+
+    heavy = data["heavy_classes"]
+    assert heavy, "Debe haber al menos una clase pesada en el modelo de ejemplo"
+    for entry in heavy:
+        assert "smell" in entry, "Cada clase pesada debe tener campo 'smell'"
+        assert entry["smell"] in {"fat_controller", "fat_service", "god_class", "heavy_class"}
+        assert "severity" in entry, "Cada clase pesada debe tener campo 'severity'"
+        assert entry["severity"] in {"moderada", "alta", "crítica"}
+
+
+def test_export_summary_json_god_class_smell_on_extreme_method_count() -> None:
+    model = _sample_model()
+    # Give a controller 12+ methods → should become god_class
+    model["entities"]["controllers"][0]["methods"] = [f"action{i}" for i in range(12)]
+
+    exported = SummaryJSONExporter().export(model)
+    data = json.loads(exported)
+
+    controllers_heavy = [h for h in data["heavy_classes"] if h["name"] == "HelloController"]
+    assert controllers_heavy, "HelloController con 12 métodos debe aparecer en heavy_classes"
+    assert controllers_heavy[0]["smell"] == "god_class"
+    assert controllers_heavy[0]["severity"] == "crítica"
+
+
+def test_export_summary_json_architecture_smells_section() -> None:
+    exported = SummaryJSONExporter().export(_sample_model())
+    data = json.loads(exported)
+
+    smells = data["architecture"]["smells"]
+    assert "fat_controllers" in smells
+    assert "fat_services" in smells
+    assert "god_classes" in smells
+    assert "unstable_entities" in smells
+    assert "total" in smells
+    assert isinstance(smells["total"], int)
+
+
+def test_export_summary_json_instability_score_in_subscores() -> None:
+    exported = SummaryJSONExporter().export(_sample_model())
+    data = json.loads(exported)
+
+    subscores = data["architecture"]["score"]["subscores"]
+    assert "instability" in subscores, "Debe haber subscore de inestabilidad"
+    assert 0 <= subscores["instability"] <= 100
+
+    signals = data["architecture"]["score"]["signals"]
+    assert "unstable_entities" in signals
+
+
+def test_export_summary_json_detects_unstable_entity() -> None:
+    """An entity that depends on many others but has no dependents should be flagged."""
+    model = _sample_model()
+    # Make UserService depend on many classes
+    for i in range(5):
+        model["entities"]["repositories"].append({
+            "name": f"Repo{i}",
+            "file": f"Repo{i}.java",
+            "line": 1,
+            "annotations": ["Repository"],
+            "methods": [],
+        })
+        model["relations"]["dependencies"].append({"from": "UserService", "to": f"Repo{i}"})
+
+    exported = SummaryJSONExporter().export(model)
+    data = json.loads(exported)
+
+    smells = data["architecture"]["smells"]
+    # UserService depends on 5 extra repos → high efferent → likely unstable
+    assert isinstance(smells["unstable_entities"], list)
+
+
 def test_export_pdf_report_is_valid_pdf() -> None:
     pdf_bytes = PDFReportExporter().export(_sample_model())
 

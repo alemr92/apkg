@@ -99,6 +99,9 @@ def _build_dashboard_ui(output_dir: Path, progress: ProgressCallback = None) -> 
         self_contained_html = _inline_dashboard_assets(index_html)
         index_html.write_text(self_contained_html, encoding="utf-8")
         dashboard_html.write_text(self_contained_html, encoding="utf-8")
+        # Sobreescribe REPORT.html con el dashboard nuevo (reemplaza el HTML antiguo)
+        report_html = documentation_dir / "REPORT.html"
+        report_html.write_text(self_contained_html, encoding="utf-8")
         _copy_dashboard_chunk_assets(documentation_dir)
         if progress is not None:
             progress(f"Static dashboard written to {dashboard_html} (single-file, open directly in browser)")
