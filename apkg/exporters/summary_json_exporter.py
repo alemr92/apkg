@@ -738,12 +738,63 @@ def _graph_central_nodes(nodes: list[dict[str, Any]], edges: list[dict[str, Any]
     return ranked[:5]
 
 
+def _find_shortest_path(nodes: list[dict[str, Any]], edges: list[dict[str, str]], source: str, target: str) -> list[str] | None:
+    """BFS para encontrar el camino más corto entre source y target."""
+    from collections import deque
+    
+    node_names = {node["name"] for node in nodes}
+    adj = {node["name"]: [] for node in nodes}
+    for edge in edges:
+        from_node = edge.get("from", "")
+        to_node = edge.get("to", "")
+        # Only add edge if both nodes exist
+        if from_node in node_names and to_node in node_names:
+            adj[from_node].append(to_node)
+    
+    if source not in adj or target not in adj:
+        return None
+    
+    queue = deque([(source, [source])])
+    visited = {source}
+    
+    while queue:
+        current, path = queue.popleft()
+        if current == target:
+            return path
+        for neighbor in adj.get(current, []):
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append((neighbor, path + [neighbor]))
+    return None
+
+
+def _compute_critical_paths(nodes: list[dict[str, Any]], edges: list[dict[str, str]], inventory: dict[str, list[dict[str, Any]]]) -> list[dict[str, Any]]:
+    """Calcula caminos críticos entre controllers y repositories para trazado de impacto."""
+    controllers = [c["name"] for c in inventory.get("controllers", [])]
+    repositories = [r["name"] for r in inventory.get("repositories", [])]
+    paths = []
+    
+    for ctrl in controllers[:3]:  # Top 3 controllers
+        for repo in repositories[:2]:  # Top 2 repos
+            path = _find_shortest_path(nodes, edges, ctrl, repo)
+            if path and len(path) > 1:
+                paths.append({
+                    "source": ctrl,
+                    "target": repo,
+                    "path": path,
+                    "length": len(path) - 1,
+                    "hops": " → ".join(path),
+                })
+    return paths[:5]  # Limit to 5 critical paths
+
+
 def _architecture_graph(model: dict[str, Any], inventory: dict[str, list[dict[str, Any]]] | None = None) -> dict[str, Any]:
     inventory = inventory or _entity_inventory(model)
     nodes = _class_nodes_from_universal(model)
     edges = _graph_edges_from_universal(model)
     cycles = _graph_cycles(nodes, edges)
     central_nodes = _graph_central_nodes(nodes, edges)
+    critical_paths = _compute_critical_paths(nodes, edges, inventory)
     total_nodes = len(nodes)
     total_edges = len(edges)
     density = (total_edges / (total_nodes * max(total_nodes - 1, 1))) if total_nodes else 0.0
@@ -763,6 +814,7 @@ def _architecture_graph(model: dict[str, Any], inventory: dict[str, list[dict[st
         "cycle_count": len(cycles),
         "cycles": cycles,
         "central_nodes": central_nodes,
+        "critical_paths": critical_paths,
         "hotspots": hotspots,
         "nodes": nodes,
         "edges": edges,
@@ -1112,11 +1164,18 @@ _INTENT_PREFIXES: list[tuple[str, str]] = [
 def _infer_entity_intent(kind: str, item: dict[str, Any]) -> dict[str, Any]:
     methods = [str(m).strip() for m in _as_list(item.get("methods", [])) if str(m).strip()]
     scores: dict[str, int] = {}
+    matched_methods = 0
     for method in methods:
         lower = method.lower()
+        method_matched = False
         for prefix, label in _INTENT_PREFIXES:
             if lower.startswith(prefix):
                 scores[label] = scores.get(label, 0) + 1
+                method_matched = True
+        if method_matched:
+            matched_methods += 1
+
+    annotations = [str(a).strip() for a in _as_list(item.get("annotations", [])) if str(a).strip()]
 
     role_hint = {
         "controllers": "entrada HTTP y coordinación de casos de uso",
@@ -1128,14 +1187,36 @@ def _infer_entity_intent(kind: str, item: dict[str, Any]) -> dict[str, Any]:
 
     top = sorted(scores.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
     responsibilities = [label for label, _ in top[:3]]
+    inferred_from_prefixes = bool(responsibilities)
     if not responsibilities:
         responsibilities = [role_hint]
+
+    method_ratio = (matched_methods / len(methods)) if methods else 0.0
+    confidence = 0.30
+    confidence += min(0.45, method_ratio * 0.45)
+    confidence += 0.15 if annotations else 0.0
+    confidence += 0.10 if inferred_from_prefixes else 0.0
+    confidence = max(0.0, min(1.0, confidence))
+
+    signal_reasons = [
+        f"{matched_methods}/{len(methods)} método(s) con prefijo semántico" if methods else "sin métodos detectados",
+        f"{len(annotations)} anotación(es) de clase" if annotations else "sin anotaciones de clase",
+        "inferencia por prefijos de método" if inferred_from_prefixes else "fallback por rol de capa",
+    ]
 
     intent = f"{_text(item.get('name'), 'Entidad')} se orienta a {responsibilities[0]}."
     return {
         "intent": intent,
         "responsibilities": responsibilities,
         "method_count": len(methods),
+        "semantic_confidence": round(confidence, 2),
+        "semantic_signals": {
+            "matched_methods": matched_methods,
+            "total_methods": len(methods),
+            "annotation_count": len(annotations),
+            "inferred_from_prefixes": inferred_from_prefixes,
+            "reasons": signal_reasons,
+        },
     }
 
 
@@ -1147,28 +1228,114 @@ def _insight_engine_payload(
     heavy_classes: list[dict[str, Any]],
     unstable_entities: list[dict[str, Any]],
 ) -> dict[str, Any]:
+    """
+    Genera recomendaciones priorizadas con impacto estimado y reglas narrativas
+    explícitas de antipatrones críticos.
+    """
     recommendations: list[dict[str, Any]] = []
+    antipattern_rules: list[dict[str, Any]] = []
 
+    # Priorización por severidad e impacto
+    overall = int(score.get("overall") or 0)
+    layer_issues = int(layer_health.get("issue_count", 0) or 0)
+    
+    # Regla 1: Controller → Repository directo (violación de capas)
+    if layer_issues > 0 and layer_health.get("violations"):
+        for violation in (layer_health.get("violations") or [])[:3]:
+            if isinstance(violation, dict):
+                antipattern_rules.append({
+                    "pattern": "layer_violation",
+                    "severity": "crítica",
+                    "rule": "Controller no debe llamar Repository directamente",
+                    "instance": f"{violation.get('from', '?')} → {violation.get('to', '?')}",
+                    "why": "Rompe la separación de responsabilidades y hace el controlador no reutilizable",
+                    "fix": "Introduce un Service intermedio que orqueste la lógica de negocio",
+                    "estimated_effort": "2-4 horas por controlador",
+                })
+
+    # Regla 2: Fat Controller / Fat Service (concentración excesiva)
     if heavy_classes:
-        target = heavy_classes[0]
-        recommendations.append(
-            {
-                "priority": "alta",
-                "topic": "dividir clase pesada",
-                "subject": target.get("name", "Desconocida"),
-                "action": "Extraer responsabilidades en servicios o colaboradores más pequeños por caso de uso.",
-            }
-        )
+        for heavy in heavy_classes[:2]:
+            smell = heavy.get("smell", "heavy_class")
+            severity = heavy.get("severity", "media")
+            name = heavy.get("name", "Desconocida")
+            method_count = heavy.get("method_count", 0)
+            
+            if smell == "fat_controller":
+                antipattern_rules.append({
+                    "pattern": "fat_controller",
+                    "severity": severity,
+                    "rule": "Controller con más de 8 métodos concentra demasiada lógica",
+                    "instance": f"{name} ({method_count} métodos)",
+                    "why": "Alta superficie de fallo, difícil de testear, múltiples motivos de cambio",
+                    "fix": "Dividir por subdominio o caso de uso en controllers especializados",
+                    "estimated_effort": "4-8 horas (refactor + tests)",
+                })
+            elif smell == "fat_service":
+                antipattern_rules.append({
+                    "pattern": "fat_service",
+                    "severity": severity,
+                    "rule": "Service con más de 10 métodos orquesta demasiadas responsabilidades",
+                    "instance": f"{name} ({method_count} métodos)",
+                    "why": "Viola SRP, cambios en un caso de uso afectan a otros",
+                    "fix": "Extraer por bounded context o caso de uso en servicios focalizados",
+                    "estimated_effort": "6-12 horas (reestructuración + validación)",
+                })
+
+    # Regla 3: Inestabilidad alta (dependencias excesivas salientes)
     if unstable_entities:
-        target = unstable_entities[0]
-        recommendations.append(
-            {
-                "priority": "alta",
-                "topic": "reducir inestabilidad",
-                "subject": target.get("name", "Desconocida"),
-                "action": "Introducir una interfaz/puerto para desacoplar dependencias salientes y estabilizar cambios.",
-            }
-        )
+        for unstable in unstable_entities[:2]:
+            name = unstable.get("name", "Desconocida")
+            instability = float(unstable.get("instability") or 0)
+            efferent = int(unstable.get("efferent", 0) or 0)
+            
+            if instability > 0.7 and efferent > 4:
+                antipattern_rules.append({
+                    "pattern": "unstable_entity",
+                    "severity": "alta",
+                    "rule": "Entidad con inestabilidad >70% y 4+ dependencias salientes",
+                    "instance": f"{name} (I={instability:.0%}, efferent={efferent})",
+                    "why": "Cambios en dependencias externas provocan cascada de cambios aquí",
+                    "fix": "Introducir abstracción/puerto para invertir dependencias y estabilizar",
+                    "estimated_effort": "3-6 horas (interfaz + adaptadores)",
+                })
+
+    # Recomendaciones priorizadas por impacto
+    if overall < 70:
+        # Score bajo → priorizar arquitectura primero
+        if layer_issues > 0:
+            recommendations.append({
+                "priority": "crítica",
+                "impact": "alto",
+                "topic": "corregir violaciones de capa",
+                "action": f"Resolver {layer_issues} violación(es) de arquitectura antes de añadir features.",
+                "estimated_effort": f"{layer_issues * 2}-{layer_issues * 4} horas",
+                "order": 1,
+            })
+    
+    if heavy_classes:
+        top_heavy = heavy_classes[0]
+        recommendations.append({
+            "priority": "alta" if top_heavy.get("severity") == "crítica" else "media",
+            "impact": "medio-alto",
+            "topic": "dividir clase pesada",
+            "subject": top_heavy.get("name", "Desconocida"),
+            "action": f"Extraer responsabilidades en colaboradores especializados (actualmente {top_heavy.get('method_count', '?')} métodos).",
+            "estimated_effort": "4-8 horas",
+            "order": 2 if overall < 70 else 1,
+        })
+    
+    if unstable_entities:
+        top_unstable = unstable_entities[0]
+        recommendations.append({
+            "priority": "alta",
+            "impact": "alto",
+            "topic": "reducir inestabilidad",
+            "subject": top_unstable.get("name", "Desconocida"),
+            "action": f"Introducir abstracción para desacoplar {top_unstable.get('efferent', '?')} dependencia(s) saliente(s).",
+            "estimated_effort": "3-6 horas",
+            "order": 3,
+        })
     if layer_health.get("issue_count", 0):
         recommendations.append(
             {
@@ -1199,10 +1366,18 @@ def _insight_engine_payload(
 
     overall = int(score.get("overall", 0) or 0)
     health = "sólida" if overall >= 80 else "moderada" if overall >= 60 else "riesgosa"
+    
+    # Ordenar recomendaciones por prioridad y order
+    priority_order = {"crítica": 0, "alta": 1, "media": 2, "baja": 3}
+    recommendations.sort(key=lambda r: (priority_order.get(r.get("priority", "baja"), 3), r.get("order", 99)))
+    
     return {
         "health": health,
         "overall": overall,
         "recommendations": recommendations,
+        "antipattern_rules": antipattern_rules,
+        "rule_count": len(antipattern_rules),
+        "recommendation_count": len(recommendations),
     }
 
 
@@ -1260,6 +1435,8 @@ def _entity_level_insights(
                     "intent": semantic["intent"],
                     "responsibilities": semantic["responsibilities"],
                     "method_count": semantic["method_count"],
+                    "semantic_confidence": semantic["semantic_confidence"],
+                    "semantic_signals": semantic["semantic_signals"],
                     "finding_count": len(findings),
                     "findings": findings,
                 })

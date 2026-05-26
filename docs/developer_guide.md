@@ -420,6 +420,29 @@ mmd = MermaidExporter().export(model)
 - **Input:** full `model` dict (may include `endpoints`)
 - **Called by:** `apkg.pipeline.run_analyze()`
 
+#### PDF Mermaid Rendering (mmdc + fallback)
+
+The PDF exporter uses this priority when embedding Mermaid diagrams:
+
+1. `mmdc` local (offline-friendly)
+2. `mermaid.ink` remote render
+3. textual Mermaid fallback (PDF generation continues)
+
+Install `mmdc` for local/CI environments:
+
+```bash
+npm install -g @mermaid-js/mermaid-cli
+mmdc -h
+```
+
+Recommended CI check:
+
+```bash
+which mmdc || where mmdc
+```
+
+If `mmdc` is unavailable, APKG still generates `REPORT.pdf` using remote render or textual fallback.
+
 ---
 
 ### Errors Module

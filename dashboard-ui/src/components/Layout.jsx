@@ -118,6 +118,7 @@ function Sidebar({ model, summary, activeSection, onChangeSection, onNavigate })
   const focusModule = useDashboardStore((state) => state.focusModule);
   const setFocusModule = useDashboardStore((state) => state.setFocusModule);
   const copy = getUICopy(locale);
+  
   const sections = [
     { id: 'home', label: copy.nav.dashboard, icon: ViewColumnsIcon },
     { id: 'architecture', label: copy.nav.architecture, icon: CpuChipIcon },
@@ -127,77 +128,157 @@ function Sidebar({ model, summary, activeSection, onChangeSection, onNavigate })
     { id: 'dtos', label: copy.nav.dtos, icon: ChartBarIcon },
   ];
 
+  const handleNavClick = (id) => {
+    onChangeSection(id);
+    onNavigate?.();
+    // Scroll suave a la sección
+    setTimeout(() => {
+      const element = document.getElementById(id);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 100);
+  };
+
+  // Estadísticas del proyecto
+  const stats = model?.statistics || {};
+  const projectName = model?.metadata?.project_name || 'APKG Analysis';
+  const totalEntities = 
+    (model?.entities?.controllers?.length || 0) +
+    (model?.entities?.services?.length || 0) +
+    (model?.entities?.repositories?.length || 0) +
+    (model?.entities?.dtos?.length || 0);
+
   return (
-    <div className="flex h-full flex-col text-slate-100 backdrop-blur">
-      <div className="border-b border-white/10 px-5 py-5">
-        <div className="app-brand">
-          <div className="app-brand-mark">
-            <ChartBarIcon className="h-6 w-6" />
+    <div className="flex h-full flex-col backdrop-blur">
+      {/* Header con logo mejorado */}
+      <div className="border-b border-slate-200 bg-gradient-to-br from-indigo-500 to-purple-600 px-6 py-6 dark:border-slate-800">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20 shadow-lg backdrop-blur">
+            <ChartBarIcon className="h-7 w-7 text-white" />
           </div>
           <div>
-            <p className="app-brand-title">APKG Studio</p>
-            <p className="app-brand-subtitle">Tabler-style Java analysis dashboard</p>
+            <h1 className="text-lg font-bold text-white">APKG Studio</h1>
+            <p className="text-xs text-indigo-100">Architecture Intelligence</p>
           </div>
         </div>
       </div>
 
-      <nav className="flex-1 overflow-y-auto space-y-1 p-4">
-        {sections.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            onClick={() => {
-              onChangeSection(id);
-              onNavigate?.();
-            }}
-            className={`app-nav-button ${activeSection === id ? 'app-nav-button--active' : 'app-nav-button--idle'}`}
-          >
-            <Icon className="h-5 w-5" />
-            <span>{label}</span>
-          </button>
-        ))}
+      {/* Stats cards */}
+      <div className="space-y-2 border-b border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+        <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {locale === 'es' ? 'Proyecto' : 'Project'}
+        </div>
+        <div className="text-sm font-medium text-slate-900 dark:text-slate-100">
+          {projectName}
+        </div>
+        <div className="grid grid-cols-2 gap-2 pt-2">
+          <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-800">
+            <div className="text-xs text-slate-500 dark:text-slate-400">
+              {locale === 'es' ? 'Entidades' : 'Entities'}
+            </div>
+            <div className="text-xl font-bold text-indigo-600 dark:text-indigo-400">
+              {totalEntities}
+            </div>
+          </div>
+          <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-800">
+            <div className="text-xs text-slate-500 dark:text-slate-400">
+              {locale === 'es' ? 'Confianza' : 'Confidence'}
+            </div>
+            <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
+              {stats.confidence ?? 0}%
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Navegación principal */}
+      <nav className="flex-1 overflow-y-auto p-4">
+        <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          {locale === 'es' ? 'Navegación' : 'Navigation'}
+        </div>
+        <div className="space-y-1">
+          {sections.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => handleNavClick(id)}
+              className={`app-nav-button w-full ${activeSection === id ? 'app-nav-button--active' : 'app-nav-button--idle'}`}
+            >
+              <Icon className="h-5 w-5" />
+              <span className="flex-1 text-left">{label}</span>
+              {activeSection === id && (
+                <div className="h-2 w-2 rounded-full bg-indigo-600 dark:bg-indigo-400"></div>
+              )}
+            </button>
+          ))}
+        </div>
 
         {/* Focus Mode — module filter */}
         {summary?.moduleMap?.length > 0 && (
-          <div className="mt-4 border-t border-white/10 pt-4">
-            <div className="mb-2 flex items-center justify-between px-1">
+          <div className="mt-6 space-y-3">
+            <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <FunnelIcon className="h-3.5 w-3.5 text-sky-300" />
-                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-200">Focus Mode</span>
+                <FunnelIcon className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Focus Mode
+                </span>
               </div>
               {focusModule && (
-                <button onClick={() => setFocusModule(null)} className="flex items-center gap-1 text-xs text-slate-400 hover:text-white transition">
-                  <XMarkIcon className="h-3.5 w-3.5" />Limpiar
+                <button
+                  onClick={() => setFocusModule(null)}
+                  className="flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                >
+                  <XMarkIcon className="h-3.5 w-3.5" />
+                  {locale === 'es' ? 'Limpiar' : 'Clear'}
                 </button>
               )}
             </div>
-            {summary.moduleMap.map((mod) => {
-              const label = mod.module.split('.').pop() || mod.module;
-              const isActive = focusModule === mod.module;
-              return (
-                <button
-                  key={mod.module}
-                  onClick={() => setFocusModule(isActive ? null : mod.module)}
-                  title={mod.module}
-                  className={`app-nav-button w-full text-left ${isActive ? 'app-nav-button--active' : 'app-nav-button--idle'}`}
-                >
-                  <span className="truncate text-sm">{label}</span>
-                  <span className="ml-auto shrink-0 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px]">{mod.entityCount}</span>
-                </button>
-              );
-            })}
+            <div className="space-y-1">
+              {summary.moduleMap.map((mod) => {
+                const label = mod.module.split('.').slice(-2).join('.') || mod.module;
+                const isActive = focusModule === mod.module;
+                return (
+                  <button
+                    key={mod.module}
+                    onClick={() => setFocusModule(isActive ? null : mod.module)}
+                    title={mod.module}
+                    className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm transition ${
+                      isActive
+                        ? 'bg-indigo-50 font-medium text-indigo-900 dark:bg-indigo-950/30 dark:text-indigo-200'
+                        : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="flex-1 truncate text-left">{label}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                      isActive
+                        ? 'bg-indigo-200 text-indigo-900 dark:bg-indigo-800 dark:text-indigo-100'
+                        : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+                    }`}>
+                      {mod.entityCount}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </nav>
 
-      <div className="border-t border-white/10 p-4">
-        <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-slate-100 shadow-sm">
-          <p className="text-xs uppercase tracking-[0.22em] text-sky-200">{copy.projectLabel}</p>
-          <p className="mt-1 text-sm font-semibold">{model.project_name}</p>
-          <p className="mt-1 text-xs text-slate-300">{model.statistics?.total_files ?? 0} files detected</p>
-          <p className="mt-2 text-xs leading-5 text-slate-300">{copy.projectHint}</p>
-          <div className="mt-3 flex items-center gap-2 text-xs font-semibold">
-            <span className="rounded-full bg-sky-500/15 px-2.5 py-1 text-sky-200">ES</span>
-            <span className="text-slate-400">{locale === 'es' ? 'Predeterminado' : 'Default'}</span>
+      {/* Footer con metadata */}
+      <div className="border-t border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+        <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-100 dark:bg-indigo-950">
+              <ChartBarIcon className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">APKG v1.1.0</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {model?.statistics?.total_files ?? 0} {locale === 'es' ? 'archivos' : 'files'}
+              </p>
+            </div>
           </div>
         </div>
       </div>

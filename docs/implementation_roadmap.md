@@ -622,6 +622,28 @@ Objetivo: consolidar la calidad del análisis con ejemplos representativos.
 
 Definición de terminado: APKG genera outputs coherentes y verificados para proyectos de tamaño realista.
 
+## Fase 22c. Cierre inmediato de pendientes (AHORA)
+
+> **Prioridad inmediata.** Esta fase consolida lo que queda por reforzar de los análisis externos antes de abrir nuevas líneas de producto. Se ejecuta **ahora** como cierre técnico de V1.1.
+
+Objetivo: cerrar los pendientes opcionales de mayor impacto práctico (resiliencia offline, semántica avanzada e insights más accionables) y dejar evidencia verificable en artefactos.
+
+270. [x] Añadir fallback local con `mmdc` para render Mermaid en PDF cuando falle `mermaid.ink` o no haya red.
+271. [x] Definir estrategia de render Mermaid por prioridad (`mmdc` local -> `mermaid.ink` remoto -> fallback textual) sin romper exportación.
+272. [x] Añadir tests del exportador PDF para los tres escenarios: render local, render remoto y fallback seguro.
+273. [x] Documentar en guía técnica cómo instalar y activar `mmdc` para entornos CI/CD y entornos aislados.
+274. [x] Subir el modelo semántico a v2: inferencia de intención y responsabilidad con señales combinadas (nombres, anotaciones, métodos, relaciones).
+275. [x] Añadir score de confianza semántica y trazabilidad de señales para cada inferencia principal.
+276. [x] Enriquecer el Insight Engine con recomendaciones priorizadas por severidad e impacto estimado de cambio.
+277. [x] Añadir reglas narrativas explícitas para antipatrones críticos (por ejemplo: controller -> repository directo, concentración excesiva de lógica).
+278. [x] Reforzar el grafo como centro de exploración con trazado de camino dependiente (origen -> destino) y vista de impacto.
+279. [x] Validar `spring-rest-full` y `spring-security` generando `model.json`, `SUMMARY.json`, `REPORT.html` y `REPORT.pdf` con checklist de calidad.
+280. [x] Cerrar fase con evidencia en changelog y matriz de validación (tests + artefactos + capturas).
+
+Definición de terminado: APKG mantiene salida robusta online/offline, explica mejor la intención del sistema y produce recomendaciones accionables con trazabilidad verificable.
+
+Estado: **completado** (22c cerrada con 30/30 tests pasando y evidencia en changelog 1.1.0).
+
 ## Fase 23. Expansión multi-lenguaje
 
 > **Prioridad reducida.** Los análisis externos recomiendan consolidar Java antes de expandir. Esta fase no debe iniciarse hasta que Fases 21, 21b, 22 y 22b estén completadas y validadas con proyectos reales.

@@ -22,7 +22,7 @@ export function ChartsSection({ model, summary, onOpenEntity }) {
   const copy = getUICopy(locale);
 
   return (
-    <section className="grid gap-6 xl:grid-cols-[1.35fr_0.95fr]">
+    <section id="section-charts" className="grid gap-6 scroll-mt-24 xl:grid-cols-[1.35fr_0.95fr]">
       <Panel title={copy.charts.architecture} subtitle={copy.charts.architectureSubtitle}>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-950/30">

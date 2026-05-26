@@ -6,6 +6,9 @@ from dataclasses import dataclass
 from io import BytesIO
 import os
 import re
+import shutil
+import subprocess
+import tempfile
 from typing import Any
 from pathlib import Path
 from urllib.request import urlopen
@@ -900,10 +903,15 @@ def _entity_insight_story(insight: dict[str, Any]) -> list[Any]:
         return []
     rows = [[_text(f.get("kind"), "—").upper(), _text(f.get("message"), "")] for f in findings]
     responsibilities = ", ".join(str(r) for r in _as_list(insight.get("responsibilities", []))[:4]) or "No inferidas"
+    confidence = f"{float(insight.get('semantic_confidence') or 0) * 100:.0f}%"
+    signals = insight.get("semantic_signals", {}) or {}
+    signal_reasons = "; ".join(str(r) for r in _as_list(signals.get("reasons", []))[:2]) or "Sin trazabilidad"
     semantic = _key_value_table(
         [
             ["Intención inferida", _text(insight.get("intent"), "No inferida")],
             ["Responsabilidades", responsibilities],
+            ["Confianza semántica", confidence],
+            ["Trazabilidad", signal_reasons],
             ["Métodos detectados", str(insight.get("method_count", "—"))],
         ],
         [34 * mm, 136 * mm],
@@ -935,6 +943,33 @@ def _insights_story(architecture: dict[str, Any]) -> list[Any]:
     ]
 
     engine = architecture.get("insight_engine", {}) or {}
+    
+    # Reglas narrativas de antipatrones críticos
+    antipattern_rules = _as_list(engine.get("antipattern_rules", []))
+    if antipattern_rules:
+        story.extend(
+            [
+                Spacer(1, 6),
+                *_heading("Reglas de antipatrón detectadas", "Patrones críticos que requieren atención inmediata.", level=1),
+            ]
+        )
+        for rule in antipattern_rules:
+            if not isinstance(rule, dict):
+                continue
+            story.append(
+                _key_value_table([
+                    ["Patrón", _text(rule.get("pattern"), "—")],
+                    ["Severidad", _text(rule.get("severity"), "—").upper()],
+                    ["Regla", _text(rule.get("rule"), "—")],
+                    ["Instancia", _text(rule.get("instance"), "—")],
+                    ["Por qué importa", _text(rule.get("why"), "—")],
+                    ["Cómo corregir", _text(rule.get("fix"), "—")],
+                    ["Esfuerzo estimado", _text(rule.get("estimated_effort"), "—")],
+                ], [40 * mm, 130 * mm])
+            )
+            story.append(Spacer(1, 4))
+    
+    # Recomendaciones priorizadas
     recs = _as_list(engine.get("recommendations", []))
     if recs:
         story.extend(
@@ -942,18 +977,19 @@ def _insights_story(architecture: dict[str, Any]) -> list[Any]:
                 Spacer(1, 4),
                 *_heading("Insight engine (acciones priorizadas)", "Prioriza estas acciones para reducir riesgo arquitectónico.", level=1),
                 _table(
-                    ["Prioridad", "Tema", "Sujeto", "Acción recomendada"],
+                    ["Prioridad", "Impacto", "Tema", "Acción recomendada", "Esfuerzo"],
                     [
                         [
                             _text(r.get("priority"), "—").upper(),
+                            _text(r.get("impact"), "—"),
                             _text(r.get("topic"), "—"),
-                            _text(r.get("subject"), "—"),
                             _text(r.get("action"), "—"),
+                            _text(r.get("estimated_effort"), "—"),
                         ]
                         for r in recs
                         if isinstance(r, dict)
                     ],
-                    [22 * mm, 32 * mm, 36 * mm, 80 * mm],
+                    [20 * mm, 18 * mm, 28 * mm, 72 * mm, 32 * mm],
                 ),
             ]
         )
@@ -1894,7 +1930,7 @@ def _architecture_mermaid_story(model: dict[str, Any]) -> list[Any]:
     if not mermaid:
         return []
 
-    png_bytes = _render_mermaid_png(mermaid)
+    png_bytes, render_source = _render_mermaid_png(mermaid)
     if not png_bytes:
         return [
             Paragraph("Diagrama de arquitectura (Mermaid)", STYLES["subsection"]),
@@ -1902,6 +1938,7 @@ def _architecture_mermaid_story(model: dict[str, Any]) -> list[Any]:
                 "No fue posible renderizar la imagen del diagrama en este entorno; se mantiene el resto del informe.",
                 STYLES["note"],
             ),
+            *_code_block(mermaid, "Fallback textual del diagrama Mermaid", max_lines=70, lang="text"),
         ]
 
     image = Image(BytesIO(png_bytes))
@@ -1914,6 +1951,10 @@ def _architecture_mermaid_story(model: dict[str, Any]) -> list[Any]:
 
     return [
         Paragraph("Diagrama de arquitectura (Mermaid)", STYLES["subsection"]),
+        Paragraph(
+            f"Renderizado con: {render_source}.",
+            STYLES["note"],
+        ),
         image,
     ]
 
@@ -1994,10 +2035,55 @@ def _build_architecture_mermaid(model: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def _render_mermaid_png(mermaid_source: str) -> bytes | None:
+def _render_mermaid_png(mermaid_source: str) -> tuple[bytes | None, str]:
+    """Render strategy: mmdc local -> mermaid.ink remoto -> fallback textual.
+
+    Returns:
+      (png_bytes, source_label)
+      - source_label: "mmdc", "mermaid.ink" o "fallback"
+    """
     if not mermaid_source.strip():
+        return None, "fallback"
+
+    local_png = _render_mermaid_png_with_mmdc(mermaid_source)
+    if local_png:
+        return local_png, "mmdc"
+
+    remote_png = _render_mermaid_png_with_mermaid_ink(mermaid_source)
+    if remote_png:
+        return remote_png, "mermaid.ink"
+
+    return None, "fallback"
+
+
+def _render_mermaid_png_with_mmdc(mermaid_source: str) -> bytes | None:
+    mmdc = shutil.which("mmdc")
+    if not mmdc:
         return None
 
+    try:
+        with tempfile.TemporaryDirectory(prefix="apkg_mermaid_") as tmp:
+            in_path = Path(tmp) / "diagram.mmd"
+            out_path = Path(tmp) / "diagram.png"
+            in_path.write_text(mermaid_source, encoding="utf-8")
+            result = subprocess.run(
+                [mmdc, "-i", str(in_path), "-o", str(out_path), "-b", "transparent"],
+                capture_output=True,
+                text=True,
+                timeout=20,
+                check=False,
+            )
+            if result.returncode != 0 or not out_path.is_file():
+                return None
+            data = out_path.read_bytes()
+            if data.startswith(b"\x89PNG"):
+                return data
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return None
+
+
+def _render_mermaid_png_with_mermaid_ink(mermaid_source: str) -> bytes | None:
     payload = base64.urlsafe_b64encode(mermaid_source.encode("utf-8")).decode("ascii").rstrip("=")
     url = f"https://mermaid.ink/img/{payload}"
     try:

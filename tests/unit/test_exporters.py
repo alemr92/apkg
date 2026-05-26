@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 
 import pytest
+import apkg.exporters.pdf_report_exporter as pdf_exporter
 
 from apkg.exporters import HTMLReportExporter, JSONExporter, MarkdownExporter, PDFReportExporter, SummaryJSONExporter
 from apkg.model.model_builder import MODEL_SCHEMA_V1
@@ -342,11 +343,54 @@ def test_export_summary_json_findings_differentiate_kind() -> None:
     assert "recomendación" in kinds, "Debe haber al menos una recomendación en insights"
 
 
+def test_export_summary_json_entity_insights_include_semantic_traceability() -> None:
+    exported = SummaryJSONExporter().export(_sample_model())
+    data = json.loads(exported)
+
+    entity_insights = data["architecture"]["entity_insights"]
+    assert entity_insights, "Debe existir al menos un insight por entidad"
+    first = entity_insights[0]
+    assert "semantic_confidence" in first
+    assert 0.0 <= float(first["semantic_confidence"]) <= 1.0
+    assert "semantic_signals" in first
+    assert isinstance(first["semantic_signals"].get("reasons", []), list)
+
+
 def test_export_pdf_report_is_valid_pdf() -> None:
     pdf_bytes = PDFReportExporter().export(_sample_model())
 
     assert pdf_bytes.startswith(b"%PDF")
     assert len(pdf_bytes) > 1000
+
+
+def test_mermaid_render_prefers_mmdc(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(pdf_exporter, "_render_mermaid_png_with_mmdc", lambda _src: b"\x89PNG_mmdc")
+    monkeypatch.setattr(pdf_exporter, "_render_mermaid_png_with_mermaid_ink", lambda _src: b"\x89PNG_remote")
+
+    data, source = pdf_exporter._render_mermaid_png("flowchart LR\nA-->B")
+
+    assert source == "mmdc"
+    assert data == b"\x89PNG_mmdc"
+
+
+def test_mermaid_render_uses_remote_when_no_mmdc(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(pdf_exporter, "_render_mermaid_png_with_mmdc", lambda _src: None)
+    monkeypatch.setattr(pdf_exporter, "_render_mermaid_png_with_mermaid_ink", lambda _src: b"\x89PNG_remote")
+
+    data, source = pdf_exporter._render_mermaid_png("flowchart LR\nA-->B")
+
+    assert source == "mermaid.ink"
+    assert data == b"\x89PNG_remote"
+
+
+def test_mermaid_render_fallback_when_all_fail(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(pdf_exporter, "_render_mermaid_png_with_mmdc", lambda _src: None)
+    monkeypatch.setattr(pdf_exporter, "_render_mermaid_png_with_mermaid_ink", lambda _src: None)
+
+    data, source = pdf_exporter._render_mermaid_png("flowchart LR\nA-->B")
+
+    assert data is None
+    assert source == "fallback"
 
 
 def test_export_json_valid_schema() -> None:

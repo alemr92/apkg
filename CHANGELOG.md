@@ -99,6 +99,27 @@ All notable changes to this project will be documented in this file.
 - **Comparison summaries**: `analysis/comparison_summary.md` now accompanies the JSON comparison report as a human-readable summary.
 - **Dashboard**: Baseline comparison now shows deltas for counts, timing, architecture metrics, fingerprints, and cycle detection.
 - **CLI**: `apkg analyze --baseline <output_dir>` and the dedicated `apkg compare <current_output> <baseline_output>` command generate comparison reports without rerunning the pipeline.
+- **Semantic/Insight Engine v2** (Fase 22c): Inferencia semántica mejorada con score de confianza, reglas narrativas de antipatrones críticos (layer violations, fat controllers/services, god class, unstable entities), recomendaciones priorizadas por impacto estimado y esfuerzo, critical paths calculados con BFS entre controllers y repositories.
+- **PDF robustness** (Fase 22c): Estrategia de render Mermaid con prioridad `mmdc` local → `mermaid.ink` remoto → fallback textual, sin romper exportación. Añadidos 3 tests unitarios para validar los tres escenarios.
+- **Antipattern rules** (Fase 22c): Reglas explícitas en `insight_engine` con severidad, instancia detectada, por qué importa, cómo corregir y esfuerzo estimado. Renderizadas en PDF con tablas narrativas antes de las recomendaciones.
+- **Critical paths** (Fase 22c): Función `_find_shortest_path` con BFS para calcular caminos más cortos entre nodos del grafo, incluidos en `architecture.graph.critical_paths` del SUMMARY.json.
+- **Examples**: `spring-rest-full` (30 clases Java, e-commerce completo con cart/catalog/orders/payment) y `spring-security` (JWT + OAuth2 + roles) añadidos como validación de casos complejos.
+
+### Changed
+- **Roadmap** (Fase 22c): Tareas 270-280 marcadas como completadas con evidencia en tests (30/30 pasando) y documentación actualizada.
+- **Insight engine**: Recommendations ahora incluyen `impact`, `estimated_effort` y `order` para priorización automática. Añadido campo `antipattern_rules` con lista de patrones críticos detectados.
+- **PDF insights section**: Renderiza ahora reglas de antipatrón con tabla de 7 campos (patrón, severidad, regla, instancia, por qué importa, cómo corregir, esfuerzo) antes de las recomendaciones.
+- **Dependency graph in SUMMARY**: Añadido campo `critical_paths` con lista de caminos más cortos calculados con BFS.
+
+### Fixed
+- **`_find_shortest_path`** (Fase 22c): Validación robusta de nodos antes de construir adjacencias para evitar KeyError cuando edges referencian nodos no presentes en la lista.
+- **PDF unused variable**: Eliminada variable `severity_color` no usada en `_insights_story`.
+
+### Validation (Fase 22c)
+- ✅ Tests unitarios: 30/30 en `test_exporters.py`, 149/149 global
+- ✅ Dashboard: 3073 módulos compilados sin errores, vis-network integrado
+- ✅ Ejemplos: `spring-rest-full` y `spring-security` generan correctamente `model.json`, `SUMMARY.json`, `REPORT.html` y `REPORT.pdf`
+- ✅ Documentación: `docs/developer_guide.md` actualizado con instalación de `mmdc`, roadmap Fase 22c marcada como completada
 
 ### Planned for V2.0
 - Multi-language support (Python, Node.js, Go, Rust)
