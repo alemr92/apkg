@@ -14,6 +14,7 @@ from apkg.errors import ErrorCode, ErrorCollector, write_error_report
 from apkg.model import ModelBuilder
 from apkg.parsers import LanguageRegistry
 from apkg.scanner import Scanner
+from apkg.enrichment.enricher import enrich_model
 
 
 class PipelineError(Exception):
@@ -349,6 +350,16 @@ class Pipeline:
             collector.add_error(ErrorCode.MODEL_001, str(e), step="model")
             model = None
         timing["model"] = time.perf_counter() - t0
+        
+        # Architecture Enrichment → add graph analysis, smells, scores, insights
+        if model is not None:
+            t0 = time.perf_counter()
+            prog("Enriching with architecture analysis...")
+            try:
+                model = enrich_model(model)
+            except Exception as e:
+                collector.add_error(ErrorCode.MODEL_001, f"Enrichment failed: {str(e)}", step="enrichment")
+            timing["enrichment"] = time.perf_counter() - t0
 
         timing["total"] = time.perf_counter() - t_total
         prog("Done.")

@@ -1,0 +1,18 @@
+{
+  "errors": [
+    {
+      "code": "SCAN_001",
+      "entity": null,
+      "file": "examples\\spring-basic",
+      "line": null,
+      "message": "Repository path does not exist: examples\\spring-basic",
+      "step": "scanner",
+      "suggestion": "Verify the repository path exists and is readable."
+    }
+  ],
+  "model": null,
+  "timing": {
+    "scanner": 7.089998689480126e-05,
+    "total": 0.00018649999401532114
+  }
+}

@@ -7793,7 +7793,7 @@ export const apkgSummary = {
     "Sigue los archivos y las líneas del inventario de entidades para verificar el comportamiento en el código."
   ],
   "overview": {
-    "analysis_duration": "1.10s",
+    "analysis_duration": "0.38s",
     "analysis_scope": "Análisis estático determinista de una base de código Java/Spring.",
     "build_tool": "Maven",
     "code_lines": 1481,
@@ -7844,7 +7844,7 @@ export const apkgSummary = {
   "traceability": {
     "apkg_version": "1.1.0",
     "fidelity": "Cada entidad conserva su archivo fuente y su línea cuando está disponible.",
-    "generated_at": "2026-05-26T12:13:02.124079+00:00",
+    "generated_at": "2026-05-26T15:14:09.528088+00:00",
     "notes": [
       "Este JSON está pensado tanto para personas como para automatizaciones posteriores.",
       "Úsalo como entrada compacta antes de abrir el PDF o el HTML completo."

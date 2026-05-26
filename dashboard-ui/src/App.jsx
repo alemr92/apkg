@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { mockModel } from './data/mockModel';
 import { apkgModel } from './generated/apkg-model';
 import { apkgSummary } from './generated/apkg-summary';
+import { apkgComparison } from './generated/apkg-comparison';
 import { loadAnalysisModel, normalizeAnalysisModel } from './lib/analysis';
 import { normalizeSummary } from './lib/summary';
 import { useDashboardStore } from './state/dashboardStore';
@@ -11,6 +12,7 @@ import { DashboardHome } from './components/DashboardHome';
 import { DashboardSections } from './components/DashboardSections';
 import { ChartsSection } from './components/ChartsSection';
 import { ArchitectureSection } from './components/ArchitectureSection';
+import { ComparisonSection } from './components/ComparisonSection';
 import { MethodDetailModal } from './components/MethodDetailModal';
 import { EntityDetailModal } from './components/EntityDetailModal';
 
@@ -25,6 +27,7 @@ function DashboardShell() {
   const setSelectedComponent = useDashboardStore((state) => state.setSelectedComponent);
   const [model, setModel] = useState(normalizeAnalysisModel(mockModel));
   const summary = useMemo(() => normalizeSummary(apkgSummary), []);
+  const comparison = useMemo(() => apkgComparison, []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -58,13 +61,14 @@ function DashboardShell() {
     });
   }, [activeSection]);
 
-  const sectionIds = useMemo(() => ['home', 'architecture', 'controllers', 'services', 'repositories', 'dtos'], []);
+  const sectionIds = useMemo(() => ['home', 'architecture', 'comparison', 'controllers', 'services', 'repositories', 'dtos'], []);
 
   return (
     <Layout model={model} summary={summary} loading={loading} error={error} sectionIds={sectionIds} theme={theme}>
-      <DashboardHome model={model} />
+      <DashboardHome model={model} summary={summary} />
       <ChartsSection model={model} summary={summary} onOpenEntity={setSelectedComponent} />
-      <ArchitectureSection summary={summary} />
+      <ArchitectureSection model={model} summary={summary} onOpenEntity={setSelectedComponent} />
+      {comparison && <ComparisonSection comparison={comparison} />}
       <DashboardSections model={model} summary={summary} onOpenEntity={setSelectedComponent} />
       {selectedMethod ? <MethodDetailModal method={selectedMethod} onClose={() => setSelectedMethod(null)} /> : null}
       {selectedComponent ? <EntityDetailModal key={selectedComponent.name} entity={selectedComponent} model={model} summary={summary} onClose={() => setSelectedComponent(null)} /> : null}

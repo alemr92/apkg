@@ -6,42 +6,89 @@ export function normalizeSummary(raw) {
   if (!raw || typeof raw !== 'object') return null;
 
   const arch = raw.architecture || {};
-  const score = arch.score || {};
-  const smells = arch.smells || {};
-  const insights = Array.isArray(arch.insights) ? arch.insights : [];
+  
+  // Check for enriched analysis data (new format with architecture_analysis)
+  const hasEnriched = arch.has_enriched_analysis === true;
+  
+  // Use enriched data if available, otherwise fallback to old format
+  const score = hasEnriched ? arch.score || {} : (arch.score || {});
+  const smells = hasEnriched ? (arch.smells_new || {}) : (arch.smells || {});
+  const insightsData = hasEnriched ? (arch.insights_new || {}) : {};
+  const insights = hasEnriched 
+    ? (insightsData.all || []) 
+    : (Array.isArray(arch.insights) ? arch.insights : []);
+  
   const entityInsights = Array.isArray(arch.entity_insights) ? arch.entity_insights : [];
   const layerNarrative = Array.isArray(arch.layer_narrative) ? arch.layer_narrative : [];
-  const hotspots = Array.isArray(arch.hotspots) ? arch.hotspots : [];
+  const hotspots = hasEnriched 
+    ? (arch.graph?.hotspots || []).map(name => ({ name, why_it_matters: 'Nodo con alta centralidad en el grafo' }))
+    : (Array.isArray(arch.hotspots) ? arch.hotspots : []);
   const heavyClasses = Array.isArray(arch.heavy_classes) ? arch.heavy_classes : [];
-  const graph = arch.graph || {};
+  const graph = hasEnriched ? (arch.graph || {}) : (arch.graph || {});
   const moduleMap = Array.isArray(arch.module_map) ? arch.module_map : [];
   const contextMap = Array.isArray(arch.context_map) ? arch.context_map : [];
   const risks = Array.isArray(raw.risks) ? raw.risks : [];
 
   return {
     projectName: (raw.overview || {}).project_name || '',
+    hasEnrichedAnalysis: hasEnriched,
 
     score: {
       overall: typeof score.overall === 'number' ? score.overall : 0,
-      severity: score.severity || 'desconocida',
-      subscores: score.subscores || {},
+      severity: score.severity || score.health_status || 'desconocida',
+      grade: score.grade || '—',
+      subscores: hasEnriched ? (score.dimensions || {}) : (score.subscores || {}),
       signals: score.signals || {},
+      dimensions: hasEnriched ? (score.dimensions || {}) : {},
     },
 
     smells: {
-      fatControllers: Array.isArray(smells.fat_controllers) ? smells.fat_controllers : [],
-      fatServices: Array.isArray(smells.fat_services) ? smells.fat_services : [],
-      godClasses: Array.isArray(smells.god_classes) ? smells.god_classes : [],
-      otherHeavy: Array.isArray(smells.other_heavy) ? smells.other_heavy : [],
-      unstableEntities: Array.isArray(smells.unstable_entities) ? smells.unstable_entities : [],
-      total: typeof smells.total === 'number' ? smells.total : 0,
+      fatControllers: hasEnriched 
+        ? (smells.detected || []).filter(s => s.type === 'fat_controller')
+        : (Array.isArray(smells.fat_controllers) ? smells.fat_controllers : []),
+      fatServices: hasEnriched
+        ? (smells.detected || []).filter(s => s.type === 'fat_service')
+        : (Array.isArray(smells.fat_services) ? smells.fat_services : []),
+      godClasses: hasEnriched
+        ? (smells.detected || []).filter(s => s.type === 'god_class')
+        : (Array.isArray(smells.god_classes) ? smells.god_classes : []),
+      otherHeavy: hasEnriched
+        ? (smells.detected || []).filter(s => s.type === 'high_complexity')
+        : (Array.isArray(smells.other_heavy) ? smells.other_heavy : []),
+      unstableEntities: hasEnriched
+        ? (smells.detected || []).filter(s => s.type === 'excessive_dependencies')
+        : (Array.isArray(smells.unstable_entities) ? smells.unstable_entities : []),
+      layerViolations: hasEnriched
+        ? (smells.detected || []).filter(s => s.type === 'layer_violation')
+        : [],
+      allDetected: hasEnriched ? (smells.detected || []) : [],
+      total: hasEnriched ? (smells.total || 0) : (typeof smells.total === 'number' ? smells.total : 0),
+      bySeverity: hasEnriched ? (smells.by_severity || {}) : {},
     },
 
-    insights: insights.map((i) => ({
-      kind: i.kind || 'hallazgo',
-      subject: i.subject || '',
-      message: i.message || '',
-    })),
+    insights: hasEnriched 
+      ? insights.map((i) => ({
+          kind: i.type || 'observation',
+          subject: i.subject || i.title || '',
+          message: i.message || i.description || '',
+          priority: i.priority || 'low',
+          category: i.category || '',
+          confidence: i.confidence || 0,
+          recommendation: i.recommendation || '',
+          affectedEntities: i.affected_entities || [],
+        }))
+      : insights.map((i) => ({
+          kind: i.kind || 'hallazgo',
+          subject: i.subject || '',
+          message: i.message || '',
+        })),
+    
+    insightsSummary: hasEnriched ? {
+      total: insightsData.summary?.total || 0,
+      byType: insightsData.summary?.by_type || {},
+      byPriority: insightsData.summary?.by_priority || {},
+      topInsights: insightsData.top || [],
+    } : null,
 
     entityInsights: entityInsights.map((e) => ({
       name: e.name || '',
@@ -61,16 +108,13 @@ export function normalizeSummary(raw) {
 
     hotspots: hotspots.map((h) => ({
       name: h.name || '',
-      whyItMatters: h.why_it_matters || '',
+      whyItMatters: h.why_it_matters || h.whyItMatters || '',
     })),
 
     heavyClasses: heavyClasses.map((h) => ({
       name: h.name || '',
       kind: h.kind || '',
       smell: h.smell || '',
-      severity: h.severity || '',
-      methodCount: typeof h.method_count === 'number' ? h.method_count : 0,
-      whyItMatters: h.why_it_matters || '',
     })),
 
     risks: risks.map((r) => ({
@@ -79,11 +123,22 @@ export function normalizeSummary(raw) {
     })),
 
     graph: {
-      nodeTotal: typeof graph.node_total === 'number' ? graph.node_total : 0,
-      edgeTotal: typeof graph.edge_total === 'number' ? graph.edge_total : 0,
+      nodeTotal: hasEnriched 
+        ? (graph.num_nodes || 0)
+        : (typeof graph.node_total === 'number' ? graph.node_total : 0),
+      edgeTotal: hasEnriched
+        ? (graph.num_edges || 0)
+        : (typeof graph.edge_total === 'number' ? graph.edge_total : 0),
       density: typeof graph.density === 'number' ? graph.density : 0,
-      hasCycles: Boolean(graph.has_cycles),
-      cycleCount: typeof graph.cycle_count === 'number' ? graph.cycle_count : 0,
+      hasCycles: hasEnriched 
+        ? (graph.num_cycles > 0)
+        : Boolean(graph.has_cycles),
+      cycleCount: hasEnriched
+        ? (graph.num_cycles || 0)
+        : (typeof graph.cycle_count === 'number' ? graph.cycle_count : 0),
+      cycles: hasEnriched ? (graph.cycles || []) : [],
+      isolatedNodes: hasEnriched ? (graph.isolated_nodes || []) : [],
+      clusters: hasEnriched ? (graph.clusters || []) : [],
       centralNodes: Array.isArray(graph.central_nodes)
         ? graph.central_nodes.map((n) => ({
             name: n.name || '',

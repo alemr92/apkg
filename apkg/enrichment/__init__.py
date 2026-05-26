@@ -1,0 +1,1 @@
+"""Architecture enrichment module."""

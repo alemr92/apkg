@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagramas Mermaid - spring-rest-full</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .header h1 {
+            color: #1e293b;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #334155;
+        }
+        
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+        
+        .diagram-nav {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .diagram-tab {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: #64748b;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        
+        .diagram-tab:hover {
+            background: #f8fafc;
+            color: #334155;
+        }
+        
+        .diagram-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .diagram-container {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            min-height: 500px;
+            display: none;
+        }
+        
+        .diagram-container.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .diagram-title {
+            color: #1e293b;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .diagram-description {
+            color: #64748b;
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            padding: 2rem 0;
+        }
+        
+        .theme-dark {
+            background: #0f172a;
+        }
+        
+        .theme-dark .header,
+        .theme-dark .diagram-container,
+        .theme-dark .diagram-nav {
+            background: #1e293b;
+        }
+        
+        .theme-dark .header h1,
+        .theme-dark .diagram-title {
+            color: #f1f5f9;
+        }
+        
+        .theme-dark .header p,
+        .theme-dark .diagram-description {
+            color: #94a3b8;
+        }
+        
+        .theme-dark .diagram-tab {
+            color: #94a3b8;
+        }
+        
+        .theme-dark .diagram-tab:hover {
+            background: #334155;
+            color: #f1f5f9;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #64748b;
+        }
+        
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Diagramas de Arquitectura</h1>
+            <p><strong>spring-rest-full</strong> • Generado el fecha desconocida</p>
+            <div class="controls">
+                <button class="btn btn-primary" onclick="toggleTheme()">🌓 Cambiar Tema</button>
+                <button class="btn btn-secondary" onclick="zoomIn()">🔍 Zoom In</button>
+                <button class="btn btn-secondary" onclick="zoomOut()">🔍 Zoom Out</button>
+                <button class="btn btn-secondary" onclick="resetZoom()">↺ Reset</button>
+            </div>
+        </div>
+        
+        <div class="diagram-nav">
+            <button class="diagram-tab active" onclick="showDiagram('architecture')">Arquitectura General</button>
+            <button class="diagram-tab " onclick="showDiagram('dataflow')">Flujo de Datos</button>
+        </div>
+
+        <div id="architecture" class="diagram-container active">
+            <h2 class="diagram-title">Arquitectura General</h2>
+            <p class="diagram-description">Vista general de la arquitectura del sistema por capas</p>
+            <div class="mermaid">
+graph TB
+    subgraph Presentation["🌐 Presentation Layer"]
+        Admin[Admin]
+        Auth[Auth]
+        Cart[Cart]
+        Catalog[Catalog]
+        Checkout[Checkout]
+        more_ctrl["... +1 más"]
+    end
+    subgraph Business["💼 Business Layer"]
+        Admin[Admin]
+        Auth[Auth]
+        Token[Token]
+        Cart[Cart]
+        Catalog[Catalog]
+        more_svc["... +4 más"]
+    end
+    subgraph Data["🗄️ Data Layer"]
+        Account[Account]
+        Product[Product]
+        Category[Category]
+        Order[Order]
+    end
+    Presentation --> Business
+    Business --> Data
+    classDef presentation fill:#e0f2fe,stroke:#0284c7,stroke-width:2px
+    classDef business fill:#dbeafe,stroke:#3b82f6,stroke-width:2px
+    classDef data fill:#e0e7ff,stroke:#6366f1,stroke-width:2px
+            </div>
+        </div>
+        
+        <div id="dataflow" class="diagram-container ">
+            <h2 class="diagram-title">Flujo de Datos</h2>
+            <p class="diagram-description">Flujo de información a través de las capas del sistema</p>
+            <div class="mermaid">
+sequenceDiagram
+    participant Client
+    participant Controller
+    participant Service
+    participant Repository
+    participant Database
+
+    Client->>Controller: HTTP Request
+    Controller->>Service: Invoke Business Logic
+    Service->>Repository: Data Access
+    Repository->>Database: Query/Update
+    Database-->>Repository: Result
+    Repository-->>Service: Entity
+    Service-->>Controller: DTO
+    Controller-->>Client: HTTP Response
+            </div>
+        </div>
+        
+    </div>
+    
+    <script>
+        // Inicializar Mermaid
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            securityLevel: 'loose',
+            themeVariables: {
+                primaryColor: '#dbeafe',
+                primaryTextColor: '#1e293b',
+                primaryBorderColor: '#3b82f6',
+                lineColor: '#64748b',
+                secondaryColor: '#f0abfc',
+                tertiaryColor: '#d1fae5'
+            }
+        });
+        
+        let currentZoom = 1;
+        let isDarkTheme = false;
+        
+        function showDiagram(id) {
+            // Ocultar todos los diagramas
+            document.querySelectorAll('.diagram-container').forEach(container => {
+                container.classList.remove('active');
+            });
+            
+            // Desactivar todos los tabs
+            document.querySelectorAll('.diagram-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar el diagrama seleccionado
+            document.getElementById(id).classList.add('active');
+            
+            // Activar el tab correspondiente
+            event.target.classList.add('active');
+        }
+        
+        function toggleTheme() {
+            isDarkTheme = !isDarkTheme;
+            document.body.classList.toggle('theme-dark');
+            
+            // Reinicializar Mermaid con el nuevo tema
+            mermaid.initialize({ 
+                startOnLoad: true,
+                theme: isDarkTheme ? 'dark' : 'default',
+                securityLevel: 'loose'
+            });
+            
+            // Recargar diagramas
+            location.reload();
+        }
+        
+        function zoomIn() {
+            currentZoom += 0.1;
+            applyZoom();
+        }
+        
+        function zoomOut() {
+            currentZoom = Math.max(0.5, currentZoom - 0.1);
+            applyZoom();
+        }
+        
+        function resetZoom() {
+            currentZoom = 1;
+            applyZoom();
+        }
+        
+        function applyZoom() {
+            document.querySelectorAll('.mermaid').forEach(mermaid => {
+                mermaid.style.transform = `scale(${currentZoom})`;
+                mermaid.style.transformOrigin = 'top center';
+            });
+        }
+    </script>
+</body>
+</html>

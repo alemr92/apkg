@@ -5,3 +5,5 @@ jsonschema
 reportlab
 streamlit
 plotly
+networkx
+radon

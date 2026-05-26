@@ -14,6 +14,7 @@ import {
   ArrowsRightLeftIcon,
   CpuChipIcon,
   XMarkIcon,
+  ArrowPathIcon,
 } from '@heroicons/react/24/outline';
 import { useDashboardStore } from '../state/dashboardStore';
 import { getUICopy } from '../lib/uiCopy';
@@ -122,6 +123,7 @@ function Sidebar({ model, summary, activeSection, onChangeSection, onNavigate })
   const sections = [
     { id: 'home', label: copy.nav.dashboard, icon: ViewColumnsIcon },
     { id: 'architecture', label: copy.nav.architecture, icon: CpuChipIcon },
+    { id: 'comparison', label: 'Comparación', icon: ArrowPathIcon },
     { id: 'controllers', label: copy.nav.controllers, icon: CodeBracketIcon },
     { id: 'services', label: copy.nav.services, icon: CircleStackIcon },
     { id: 'repositories', label: copy.nav.repositories, icon: ArrowsRightLeftIcon },
@@ -303,6 +305,8 @@ function breadcrumbLabel(section, copy) {
   switch (section) {
     case 'architecture':
       return copy.nav.architecture;
+    case 'comparison':
+      return 'Comparación';
     case 'controllers':
       return copy.nav.controllers;
     case 'services':

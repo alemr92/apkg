@@ -6,6 +6,8 @@ from pathlib import Path
 from typing import Any
 
 from apkg.errors import ErrorCode, ErrorCollector
+from apkg.complexity.method_complexity_analyzer import MethodComplexityAnalyzer
+from apkg.analyzer.call_graph_extractor import CallGraphExtractor
 
 
 def _get_java_language():
@@ -202,6 +204,26 @@ def _extract_fields(source: bytes, class_node: Any, class_name: str, file_path: 
     return fields
 
 
+def _extract_method_calls(method_source: str) -> list[str]:
+    """
+    Extract method calls from method source code.
+    Simple regex-based extraction for Java method calls.
+    """
+    calls = []
+    # Pattern for method calls: identifier followed by (
+    pattern = r'\b([a-zA-Z_][a-zA-Z0-9_]*)\s*\('
+    matches = re.finditer(pattern, method_source)
+    
+    for match in matches:
+        method_name = match.group(1)
+        # Filter out common keywords that aren't method calls
+        if method_name not in ('if', 'for', 'while', 'switch', 'catch', 'synchronized'):
+            if method_name not in calls:
+                calls.append(method_name)
+    
+    return calls
+
+
 @dataclass(frozen=True, slots=True)
 class JavaParser:
     def parse_file(self, path: str | Path) -> dict[str, Any]:
@@ -262,6 +284,7 @@ class JavaParser:
         all_fields: list[dict[str, Any]] = []
         all_dependencies: list[dict[str, Any]] = []
         all_endpoints: list[dict[str, Any]] = []
+        all_call_graphs: list[dict[str, Any]] = []  # Call graph data
 
         for node in _walk(tree.root_node):
             if node.type not in ("class_declaration", "interface_declaration"):
@@ -329,6 +352,19 @@ class JavaParser:
                     )
                     method_text = _node_text(src_bytes, child)
                     method_header = method_text.split("{", 1)[0]
+                    
+                    # Extract method body for complexity analysis
+                    method_body = ""
+                    if "{" in method_text and "}" in method_text:
+                        method_body = method_text.split("{", 1)[1].rsplit("}", 1)[0]
+                    
+                    # Calculate complexity using AST-based analyzer
+                    complexity_analyzer = MethodComplexityAnalyzer()
+                    complexity_metrics = complexity_analyzer.analyze(child, src_bytes)
+                    
+                    # Extract method calls
+                    method_calls = _extract_method_calls(method_body)
+                    
                     return_type_node = child.child_by_field_name("type")
                     return_type = _node_text(src_bytes, return_type_node).strip() if return_type_node is not None else _extract_return_type(method_header, method_name)
                     parameters = _extract_parameters(method_header, method_name)
@@ -350,6 +386,17 @@ class JavaParser:
                         "parameters": parameters,
                         "source_span": method_span,
                         "parent_class": type_name,
+                        "complexity": {
+                            "cyclomatic_complexity": complexity_metrics.cyclomatic_complexity,
+                            "cognitive_complexity": complexity_metrics.cognitive_complexity,
+                            "nesting_depth": complexity_metrics.nesting_depth,
+                            "decision_points": complexity_metrics.decision_points,
+                            "risk_level": complexity_metrics.risk_level,
+                            "is_complex": complexity_metrics.is_complex,
+                            "is_critical": complexity_metrics.is_critical
+                        },
+                        "method_calls": method_calls,
+                        "num_method_calls": len(method_calls)
                     }
                     if method_annotations:
                         for annotation in method_annotations:
@@ -379,6 +426,35 @@ class JavaParser:
                     methods_for_class.append(method_dict)
                     all_methods.append(method_dict)
 
+            # Extract call graph for this class
+            try:
+                call_graph_extractor = CallGraphExtractor()
+                calls_from_class = call_graph_extractor.extract_calls_from_class(
+                    node, src_bytes, type_name, package_name
+                )
+                
+                if calls_from_class:
+                    # Add call graph info to class
+                    type_dict["call_graph"] = {
+                        "total_calls": len(calls_from_class),
+                        "calls": [
+                            {
+                                "caller_method": c.caller_method,
+                                "callee": c.callee,
+                                "call_type": c.call_type,
+                                "line": c.line,
+                                "qualifier": c.qualifier
+                            }
+                            for c in calls_from_class
+                        ]
+                    }
+                    
+                    # Add to global call graph list
+                    all_call_graphs.extend(calls_from_class)
+            except Exception:
+                # Si falla la extracción del call graph, continuar sin ella
+                pass
+
             classes.append(type_dict)
 
         universal = {
@@ -393,6 +469,18 @@ class JavaParser:
             "modules": ([{"name": module_name, "file": source_file, "package": package_name}] if module_name else []),
             "endpoints": all_endpoints,
             "dependencies": all_dependencies,
+            "call_graph": {
+                "total_calls": len(all_call_graphs),
+                "calls": [
+                    {
+                        "caller": f"{c.caller_class}.{c.caller_method}",
+                        "callee": c.callee,
+                        "call_type": c.call_type,
+                        "line": c.line
+                    }
+                    for c in all_call_graphs
+                ]
+            } if all_call_graphs else None
         }
 
-        return {"classes": classes, "methods": all_methods, "annotations": all_annotations, "universal": universal}
+        return {"classes": classes, "methods": all_methods, "annotations": all_annotations, "universal": universal, "call_graph_data": all_call_graphs}

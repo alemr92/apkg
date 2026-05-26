@@ -1,11 +1,189 @@
-import React from 'react';
-import { ArrowDownTrayIcon, ChartBarIcon } from '@heroicons/react/24/outline';
+import React, { useEffect, useState } from 'react';
+import { ArrowDownTrayIcon, ChartBarIcon, FireIcon, BoltIcon, ExclamationTriangleIcon, CubeTransparentIcon } from '@heroicons/react/24/outline';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, BarChart, Bar, CartesianGrid, XAxis, YAxis, LineChart, Line, AreaChart, Area } from 'recharts';
 import { useDashboardStore } from '../state/dashboardStore';
 import { getUICopy } from '../lib/uiCopy';
 import { MermaidDiagram } from './MermaidDiagram';
 
 const COLORS = ['#4f46e5', '#fbbf24', '#10b981'];
+
+// ─── Hero Section Component ───────────────────────────────────────────────────
+
+function HeroSection({ summary }) {
+  const [animate, setAnimate] = useState(false);
+  
+  useEffect(() => {
+    // Trigger animation after mount
+    const timer = setTimeout(() => setAnimate(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!summary) {
+    return null;
+  }
+
+  const score = summary.score || {};
+  const graph = summary.graph || {};
+  const smells = summary.smells || {};
+  const hotspots = summary.hotspots || [];
+  const dimensions = score.dimensions || {};
+  
+  const scoreValue = typeof score.overall === 'number' ? score.overall : 0;
+  const grade = score.grade || '—';
+  const healthStatus = score.severity || score.health_status || 'desconocida';
+  
+  // Color coding by score
+  const getScoreColor = (value) => {
+    if (value >= 85) return { bg: 'from-emerald-500 to-teal-500', text: 'text-emerald-600 dark:text-emerald-400', ring: 'ring-emerald-500/30' };
+    if (value >= 70) return { bg: 'from-blue-500 to-indigo-500', text: 'text-blue-600 dark:text-blue-400', ring: 'ring-blue-500/30' };
+    if (value >= 55) return { bg: 'from-amber-500 to-orange-500', text: 'text-amber-600 dark:text-amber-400', ring: 'ring-amber-500/30' };
+    return { bg: 'from-red-500 to-rose-500', text: 'text-red-600 dark:text-red-400', ring: 'ring-red-500/30' };
+  };
+  
+  const scoreColors = getScoreColor(scoreValue);
+  
+  const heroMetrics = [
+    { 
+      label: 'Hotspots', 
+      value: hotspots.length || 0, 
+      icon: FireIcon, 
+      color: 'from-amber-500 to-orange-500',
+      bgLight: 'bg-amber-50 dark:bg-amber-950/20',
+      textColor: 'text-amber-600 dark:text-amber-400',
+      description: 'Componentes críticos'
+    },
+    { 
+      label: 'Ciclos', 
+      value: graph.cycleCount || 0, 
+      icon: BoltIcon, 
+      color: 'from-red-500 to-rose-500',
+      bgLight: 'bg-red-50 dark:bg-red-950/20',
+      textColor: 'text-red-600 dark:text-red-400',
+      description: 'Dependencias circulares'
+    },
+    { 
+      label: 'Smells', 
+      value: smells.total || 0, 
+      icon: ExclamationTriangleIcon, 
+      color: 'from-orange-500 to-amber-500',
+      bgLight: 'bg-orange-50 dark:bg-orange-950/20',
+      textColor: 'text-orange-600 dark:text-orange-400',
+      description: 'Smells detectados'
+    },
+    { 
+      label: 'Dimensiones', 
+      value: Object.keys(dimensions).length || 0, 
+      icon: CubeTransparentIcon, 
+      color: 'from-indigo-500 to-purple-500',
+      bgLight: 'bg-indigo-50 dark:bg-indigo-950/20',
+      textColor: 'text-indigo-600 dark:text-indigo-400',
+      description: 'Aspectos analizados'
+    },
+  ];
+
+  return (
+    <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100 dark:border-slate-800 dark:from-slate-900 dark:to-slate-950">
+      {/* Background decoration */}
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-purple-500/5 to-pink-500/5 dark:from-blue-500/10 dark:via-purple-500/10 dark:to-pink-500/10" />
+      <div className="absolute -right-24 -top-24 h-64 w-64 rounded-full bg-gradient-to-br from-blue-400/20 to-purple-400/20 blur-3xl" />
+      <div className="absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-gradient-to-br from-pink-400/20 to-orange-400/20 blur-3xl" />
+      
+      <div className="relative px-8 py-12 md:px-12 md:py-16">
+        <div className="grid gap-8 lg:grid-cols-[auto_1fr] lg:gap-12">
+          {/* Left: Score Circle */}
+          <div className="flex flex-col items-center justify-center space-y-4">
+            <div className={`transition-all duration-1000 ${animate ? 'scale-100 opacity-100' : 'scale-75 opacity-0'}`}>
+              <div className={`relative flex h-48 w-48 items-center justify-center rounded-full bg-gradient-to-br ${scoreColors.bg} p-1 shadow-2xl ring-8 ${scoreColors.ring}`}>
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-white dark:bg-slate-900">
+                  <div className="text-center">
+                    <div className={`text-5xl font-black ${scoreColors.text}`}>
+                      {scoreValue.toFixed(0)}
+                    </div>
+                    <div className="mt-1 text-sm font-semibold text-slate-500 dark:text-slate-400">
+                      / 100
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="text-center">
+              <div className={`inline-flex items-center gap-2 rounded-full bg-white px-6 py-2 shadow-lg ring-1 ring-slate-900/5 dark:bg-slate-800 dark:ring-white/10 ${animate ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'} transition-all delay-300 duration-700`}>
+                <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">Grade</span>
+                <span className={`text-2xl font-black ${scoreColors.text}`}>{grade}</span>
+              </div>
+              <div className={`mt-3 text-sm font-medium ${scoreColors.text} ${animate ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'} transition-all delay-500 duration-700`}>
+                {healthStatus}
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Content */}
+          <div className="space-y-6">
+            <div className={`space-y-3 ${animate ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'} transition-all delay-200 duration-700`}>
+              <h1 className="text-4xl font-black tracking-tight text-slate-900 dark:text-white md:text-5xl">
+                Architecture Intelligence
+              </h1>
+              <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-300">
+                Análisis profundo de tu arquitectura Java con detección automática de patrones,
+                smells, hotspots y recomendaciones priorizadas.
+              </p>
+            </div>
+
+            {/* Metrics Grid */}
+            <div className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-4 ${animate ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'} transition-all delay-400 duration-700`}>
+              {heroMetrics.map((metric, idx) => {
+                const Icon = metric.icon;
+                return (
+                  <div
+                    key={metric.label}
+                    className={`group rounded-2xl ${metric.bgLight} border border-slate-200/50 p-4 backdrop-blur-sm transition-all hover:scale-105 hover:shadow-lg dark:border-slate-700/50`}
+                    style={{ transitionDelay: `${400 + idx * 100}ms` }}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className={`rounded-lg bg-gradient-to-br ${metric.color} p-2 shadow-lg`}>
+                        <Icon className="h-5 w-5 text-white" />
+                      </div>
+                      <div className={`text-right text-3xl font-black ${metric.textColor}`}>
+                        {metric.value}
+                      </div>
+                    </div>
+                    <div className="mt-3">
+                      <div className="text-sm font-bold text-slate-900 dark:text-white">
+                        {metric.label}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                        {metric.description}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* CTA Buttons */}
+            <div className={`flex flex-wrap gap-3 ${animate ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'} transition-all delay-700 duration-700`}>
+              <a
+                href="#architecture"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg transition-all hover:scale-105 hover:shadow-xl"
+              >
+                <CubeTransparentIcon className="h-5 w-5" />
+                Ver Análisis Completo
+              </a>
+              <a
+                href="../documentation/AUDIT_REPORT.pdf"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:scale-105 hover:shadow-md dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                <ArrowDownTrayIcon className="h-5 w-5" />
+                Descargar Reporte
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function Panel({ title, subtitle, children }) {
   return (
@@ -32,7 +210,7 @@ function StatCard({ label, value, hint, accent }) {
   );
 }
 
-export function DashboardHome({ model }) {
+export function DashboardHome({ model, summary }) {
   const setSelectedMethod = useDashboardStore((state) => state.setSelectedMethod);
   const locale = useDashboardStore((state) => state.locale);
   const copy = getUICopy(locale);
@@ -46,6 +224,9 @@ export function DashboardHome({ model }) {
 
   return (
     <section id="home" className="space-y-6 scroll-mt-24">
+      {/* Hero Section */}
+      <HeroSection summary={summary} />
+
       <div className="app-page-header">
         <div className="space-y-2">
           <span className="app-page-kicker">

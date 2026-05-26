@@ -11,13 +11,18 @@ from typing import Any, Callable
 from apkg.exporters import (
     ArchitectureExporter,
     ComponentsExporter,
+    ConfluenceExporter,
     DataFlowExporter,
     EndpointsExporter,
     HTMLReportExporter,
     JSONExporter,
     MarkdownExporter,
-    PDFReportExporter,
     MermaidExporter,
+    MermaidStandaloneExporter,
+    OpenAPIExporter,
+    PDFAuditReportExporter,
+    PDFReportExporter,
+    PDFTechnicalReportExporter,
     SummaryJSONExporter,
 )
 from apkg.fingerprint import FingerprintCalculator
@@ -59,7 +64,30 @@ def _export_artifacts(model: dict[str, Any], output_dir: Path) -> None:
     (analysis_dir / "SUMMARY.json").write_text(SummaryJSONExporter().export(model), encoding="utf-8")
 
     (documentation_dir / "REPORT.html").write_text(HTMLReportExporter().export(model), encoding="utf-8")
+    
+    # Generate 3 PDF reports:
+    # 1. Complete report (legacy compatibility)
     (documentation_dir / "REPORT.pdf").write_bytes(PDFReportExporter().export(model))
+    # 2. Audit report (executive, architecture health)
+    (documentation_dir / "AUDIT_REPORT.pdf").write_bytes(PDFAuditReportExporter().export(model))
+    # 3. Technical report (developer onboarding)
+    (documentation_dir / "TECHNICAL_REPORT.pdf").write_bytes(PDFTechnicalReportExporter().export(model))
+    
+    # FASE 3: Additional exporters for external integrations
+    # 4. Confluence format (for Atlassian Confluence integration)
+    (documentation_dir / "CONFLUENCE.html").write_text(ConfluenceExporter().export(model), encoding="utf-8")
+    # 5. Mermaid standalone viewer (interactive diagrams)
+    (documentation_dir / "DIAGRAMS.html").write_text(MermaidStandaloneExporter().export(model), encoding="utf-8")
+    # 6. OpenAPI 3.0 specification (for Swagger/Postman integration)
+    (documentation_dir / "openapi.json").write_text(OpenAPIExporter().export(model), encoding="utf-8")
+    
+    # FASE 3: Additional exporters
+    # 4. Confluence format (for Atlassian integration)
+    (documentation_dir / "CONFLUENCE.html").write_text(ConfluenceExporter().export(model), encoding="utf-8")
+    # 5. Mermaid standalone viewer (interactive diagrams)
+    (documentation_dir / "DIAGRAMS.html").write_text(MermaidStandaloneExporter().export(model), encoding="utf-8")
+    # 6. OpenAPI 3.0 specification (for API documentation)
+    (documentation_dir / "openapi.json").write_text(OpenAPIExporter().export(model), encoding="utf-8")
 
 
 def _build_dashboard_ui(output_dir: Path, progress: ProgressCallback = None) -> None:

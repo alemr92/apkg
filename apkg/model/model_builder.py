@@ -6,6 +6,22 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from apkg.confidence import ConfidenceScorer
+from apkg.complexity.complexity_calculator import analyze_class_complexity
+
+try:
+    from apkg.analyzer.call_graph_builder import CallGraphBuilder, build_call_graph
+    from apkg.analyzer.call_graph_extractor import MethodCall
+    from apkg.analyzer.graph_analyzer import GraphAnalyzer, analyze_graph
+    from apkg.analyzer.architecture_validator import ArchitectureValidator, validate_architecture
+    from apkg.analyzer.coupling_analyzer import CouplingAnalyzer, analyze_coupling_from_calls
+    from apkg.analyzer.cohesion_analyzer import CohesionAnalyzer, analyze_cohesion_from_parser_output
+    HAS_CALL_GRAPH = True
+    HAS_GRAPH_ANALYSIS = True
+    HAS_COUPLING_ANALYSIS = True
+except ImportError:
+    HAS_CALL_GRAPH = False
+    HAS_GRAPH_ANALYSIS = False
+    HAS_COUPLING_ANALYSIS = False
 
 
 ENTITY_METADATA = {
@@ -238,6 +254,23 @@ def _estimate_method_complexity(method: Mapping[str, Any]) -> float:
 def _method_contract(method: Mapping[str, Any]) -> dict[str, Any]:
     parameters = _as_list(method.get("parameters", []))
     span = method.get("source_span", {})
+    
+    # Get real complexity if available, otherwise estimate
+    complexity_info = method.get("complexity", {})
+    if isinstance(complexity_info, Mapping) and complexity_info:
+        complexity_data = dict(complexity_info)
+    else:
+        # Fallback to estimate
+        complexity_data = {
+            "cyclomatic_complexity": 1,
+            "cognitive_complexity": 0,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "complexity_level": "low",
+            "risk_score": 0.0
+        }
+    
     contract = {
         "name": _text(method.get("name"), "Desconocido"),
         "file": _text(method.get("file"), ""),
@@ -250,7 +283,10 @@ def _method_contract(method: Mapping[str, Any]) -> dict[str, Any]:
         "annotations": [str(annotation) for annotation in _as_list(method.get("annotations", []))],
         "annotations_raw": [str(annotation) for annotation in _as_list(method.get("annotations_raw", []))],
         "source_span": _source_range(span if isinstance(span, Mapping) else None),
+        "complexity": complexity_data,
         "complexity_estimate": _estimate_method_complexity(method),
+        "method_calls": list(method.get("method_calls", [])),
+        "num_method_calls": int(method.get("num_method_calls", 0))
     }
     return contract
 
@@ -259,6 +295,13 @@ def _class_contract(class_item: Mapping[str, Any]) -> dict[str, Any]:
     fields = _ensure_list_of_dicts(class_item.get("fields", []))
     methods = _ensure_list_of_dicts(class_item.get("methods", []))
     span = class_item.get("source_span", {})
+    
+    # Process methods and calculate class complexity
+    method_contracts = [_method_contract(method) for method in methods]
+    
+    # Calculate aggregate complexity from methods
+    complexity = analyze_class_complexity(method_contracts)
+    
     contract = {
         "name": _text(class_item.get("name"), "Desconocido"),
         "kind": _text(class_item.get("kind"), "component"),
@@ -275,9 +318,13 @@ def _class_contract(class_item: Mapping[str, Any]) -> dict[str, Any]:
         "method_count": len(methods),
         "source_span": _source_range(span if isinstance(span, Mapping) else None),
         "fields": fields,
-        "methods": [_method_contract(method) for method in methods],
+        "methods": method_contracts,
+        "complexity": complexity
     }
+    
+    # Keep estimate for backwards compatibility
     contract["complexity_estimate"] = round(min(5.0, 1.0 + (0.4 * contract["field_count"]) + (0.5 * contract["method_count"])), 2)
+    
     return contract
 
 
@@ -482,6 +529,76 @@ class ModelBuilder:
         universal = _normalize_universal_section(parser_output, entities_in)
         universal["contracts"] = _universal_contracts(universal)
 
+        # Build call graph analysis if available
+        call_graph_analysis = None
+        if HAS_CALL_GRAPH and parser_output and "call_graph_data" in parser_output:
+            try:
+                call_graph_data = parser_output["call_graph_data"]
+                if call_graph_data and isinstance(call_graph_data, list):
+                    # Convert to MethodCall objects if they're dicts
+                    method_calls = []
+                    for call_data in call_graph_data:
+                        if hasattr(call_data, "caller_class"):
+                            # Already a MethodCall object
+                            method_calls.append(call_data)
+                        elif isinstance(call_data, dict):
+                            # Create MethodCall from dict (for compatibility)
+                            method_calls.append(MethodCall(
+                                caller_class=call_data.get("caller_class", ""),
+                                caller_method=call_data.get("caller_method", ""),
+                                callee=call_data.get("callee", ""),
+                                call_type=call_data.get("call_type", "external"),
+                                line=call_data.get("line", 0),
+                                qualifier=call_data.get("qualifier")
+                            ))
+                    
+                    if method_calls:
+                        builder = build_call_graph(method_calls)
+                        call_graph_analysis = {
+                            "metrics": builder.get_metrics(),
+                            "cycles": builder.find_cycles(),
+                            "strongly_connected_components": builder.get_strongly_connected_components()
+                        }
+                        
+                        # Advanced graph analysis with NetworkX
+                        if HAS_GRAPH_ANALYSIS:
+                            try:
+                                # Analyze graph structure
+                                graph_analysis = analyze_graph(builder.graph)
+                                call_graph_analysis["graph_analysis"] = {
+                                    "global_metrics": graph_analysis.get("metrics", {}),
+                                    "hotspots": graph_analysis.get("hotspots", []),
+                                    "communities": graph_analysis.get("communities", []),
+                                    "centrality_summary": self._summarize_centrality(graph_analysis.get("centrality", {}))
+                                }
+                                
+                                # Validate architecture
+                                arch_validation = validate_architecture(builder.graph)
+                                call_graph_analysis["architecture_validation"] = {
+                                    "violations": arch_validation.get("violations", []),
+                                    "summary": arch_validation.get("summary", {})
+                                }
+                                
+                                # Coupling analysis
+                                if HAS_COUPLING_ANALYSIS and call_graph_data:
+                                    coupling_analysis = analyze_coupling_from_calls(call_graph_data)
+                                    call_graph_analysis["coupling_analysis"] = coupling_analysis
+                            except Exception:
+                                # Si falla el análisis avanzado, continuar sin él
+                                pass
+            except Exception:
+                # Si falla el análisis del call graph, continuar sin él
+                pass
+        
+        # Cohesion analysis (independent from call graph)
+        cohesion_analysis = None
+        if HAS_COUPLING_ANALYSIS and parser_output:
+            try:
+                cohesion_analysis = analyze_cohesion_from_parser_output(parser_output)
+            except Exception:
+                # Si falla el análisis de cohesión, continuar sin él
+                pass
+
         model = {
             "schema_version": "1.0",
             "metadata": merged_metadata,
@@ -495,10 +612,48 @@ class ModelBuilder:
             "relations": {"calls": calls, "dependencies": dependencies},
             "universal": universal,
         }
+        
+        # Add call graph analysis to model if available
+        if call_graph_analysis:
+            model["call_graph"] = call_graph_analysis
+        
+        # Add cohesion analysis to model if available
+        if cohesion_analysis:
+            model["cohesion_analysis"] = cohesion_analysis
 
         self._validate(model)
         return model
 
+    def _summarize_centrality(self, centrality_data: dict[str, dict[str, float]]) -> dict[str, Any]:
+        """Crea un resumen de las métricas de centralidad."""
+        if not centrality_data:
+            return {}
+        
+        # Top 10 por PageRank
+        by_pagerank = sorted(
+            centrality_data.items(),
+            key=lambda x: x[1].get("pagerank", 0.0),
+            reverse=True
+        )[:10]
+        
+        # Top 10 por Betweenness
+        by_betweenness = sorted(
+            centrality_data.items(),
+            key=lambda x: x[1].get("betweenness_centrality", 0.0),
+            reverse=True
+        )[:10]
+        
+        return {
+            "top_by_pagerank": [
+                {"node": node, "score": metrics.get("pagerank", 0.0)}
+                for node, metrics in by_pagerank
+            ],
+            "top_by_betweenness": [
+                {"node": node, "score": metrics.get("betweenness_centrality", 0.0)}
+                for node, metrics in by_betweenness
+            ]
+        }
+    
     def _validate(self, model: dict[str, Any]) -> None:
         """Validate the model against the embedded JSON Schema."""
         from jsonschema import Draft202012Validator  # type: ignore

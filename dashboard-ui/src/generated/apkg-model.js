@@ -1,4 +1,516 @@
 export const apkgModel = {
+  "architecture_analysis": {
+    "graph": {
+      "average_degree": 0.5294117647058824,
+      "clusters": [],
+      "cycles": [],
+      "density": 0.008021390374331552,
+      "hotspots": [
+        {
+          "betweenness_centrality": 0.002840909090909091,
+          "degree_centrality": 0.15151515151515152,
+          "in_degree": 1,
+          "name": "OrderService",
+          "out_degree": 4,
+          "score": 0.0771780303030303,
+          "type": "class"
+        },
+        {
+          "betweenness_centrality": 0.0,
+          "degree_centrality": 0.09090909090909091,
+          "in_degree": 0,
+          "name": "AdminService",
+          "out_degree": 3,
+          "score": 0.045454545454545456,
+          "type": "class"
+        },
+        {
+          "betweenness_centrality": 0.0,
+          "degree_centrality": 0.09090909090909091,
+          "in_degree": 3,
+          "name": "AuditService",
+          "out_degree": 0,
+          "score": 0.045454545454545456,
+          "type": "class"
+        },
+        {
+          "betweenness_centrality": 0.000946969696969697,
+          "degree_centrality": 0.06060606060606061,
+          "in_degree": 1,
+          "name": "CartService",
+          "out_degree": 1,
+          "score": 0.030776515151515152,
+          "type": "class"
+        },
+        {
+          "betweenness_centrality": 0.0,
+          "degree_centrality": 0.06060606060606061,
+          "in_degree": 2,
+          "name": "CatalogService",
+          "out_degree": 0,
+          "score": 0.030303030303030304,
+          "type": "class"
+        },
+        {
+          "betweenness_centrality": 0.0,
+          "degree_centrality": 0.06060606060606061,
+          "in_degree": 1,
+          "name": "PaymentService",
+          "out_degree": 1,
+          "score": 0.030303030303030304,
+          "type": "class"
+        },
+        {
+          "betweenness_centrality": 0.0,
+          "degree_centrality": 0.030303030303030304,
+          "in_degree": 1,
+          "name": "EmailService",
+          "out_degree": 0,
+          "score": 0.015151515151515152,
+          "type": "class"
+        },
+        {
+          "betweenness_centrality": 0.0,
+          "degree_centrality": 0.0,
+          "in_degree": 0,
+          "name": "AdminController",
+          "out_degree": 0,
+          "score": 0.0,
+          "type": "class"
+        },
+        {
+          "betweenness_centrality": 0.0,
+          "degree_centrality": 0.0,
+          "in_degree": 0,
+          "name": "Account",
+          "out_degree": 0,
+          "score": 0.0,
+          "type": "class"
+        },
+        {
+          "betweenness_centrality": 0.0,
+          "degree_centrality": 0.0,
+          "in_degree": 0,
+          "name": "AccountRepository",
+          "out_degree": 0,
+          "score": 0.0,
+          "type": "interface"
+        }
+      ],
+      "isolated_nodes": [
+        "AdminController",
+        "Account",
+        "AccountRepository",
+        "AuthController",
+        "AuthException",
+        "AuthService",
+        "TokenService",
+        "CartController",
+        "CatalogController",
+        "ProductDTO",
+        "CategoryDTO",
+        "Category",
+        "Product",
+        "ProductImage",
+        "ProductRepository",
+        "CategoryRepository",
+        "CheckoutController",
+        "Order",
+        "OrderDTO",
+        "OrderLineDTO",
+        "OrderStatsDTO",
+        "CheckoutRequest",
+        "OrderLine",
+        "OrderRepository",
+        "PaymentController",
+        "PaymentStatusDTO",
+        "SpringRestFullApplication"
+      ],
+      "num_cycles": 0,
+      "num_edges": 9,
+      "num_nodes": 34
+    },
+    "insights": {
+      "all": [
+        {
+          "affected_entities": [],
+          "category": "quality",
+          "confidence": 0.9,
+          "description": "Se detectaron 1 instancias de 'excessive_dependencies'. Esto requiere atención.",
+          "evidence": {
+            "count": 1,
+            "smell_type": "excessive_dependencies"
+          },
+          "priority": "high",
+          "title": "Smell arquitectónico prevalente: excessive_dependencies",
+          "type": "risk"
+        },
+        {
+          "affected_entities": [
+            "OrderService"
+          ],
+          "category": "architecture",
+          "confidence": 0.88,
+          "description": "OrderService es un punto central del sistema (centralidad: 0.15). Cambios aquí pueden tener alto impacto.",
+          "evidence": {
+            "betweenness_centrality": 0.002840909090909091,
+            "degree_centrality": 0.15151515151515152,
+            "in_degree": 1,
+            "name": "OrderService",
+            "out_degree": 4,
+            "score": 0.0771780303030303,
+            "type": "class"
+          },
+          "priority": "medium",
+          "title": "Hotspot arquitectónico detectado",
+          "type": "observation"
+        },
+        {
+          "affected_entities": [
+            "OrderService"
+          ],
+          "category": "coupling",
+          "confidence": 0.85,
+          "description": "1 componente(s) tienen más de 10 dependencias. Ejemplos: OrderService.",
+          "evidence": {
+            "count": 1
+          },
+          "priority": "medium",
+          "title": "Componentes fuertemente acoplados",
+          "type": "risk"
+        },
+        {
+          "affected_entities": [
+            "OrderService",
+            "AdminService",
+            "AuditService",
+            "CartService",
+            "CatalogService"
+          ],
+          "category": "architecture",
+          "confidence": 0.8,
+          "description": "Se detectaron 10 hotspots. Sistema tiene varios puntos de alta centralidad.",
+          "evidence": {
+            "hotspot_count": 10
+          },
+          "priority": "medium",
+          "title": "Múltiples puntos críticos",
+          "type": "risk"
+        },
+        {
+          "affected_entities": [],
+          "category": "overall",
+          "confidence": 0.95,
+          "description": "El sistema tiene buena salud arquitectónica: Excelente.",
+          "evidence": {
+            "grade": "B",
+            "score": 86.0
+          },
+          "priority": "low",
+          "title": "Arquitectura saludable (Score: 86.0/100, Grado: B)",
+          "type": "strength"
+        },
+        {
+          "affected_entities": [],
+          "category": "dependencies",
+          "confidence": 0.95,
+          "description": "No se detectaron ciclos en el grafo de dependencias.",
+          "evidence": {},
+          "priority": "low",
+          "title": "Sin dependencias circulares",
+          "type": "strength"
+        },
+        {
+          "affected_entities": [],
+          "category": "complexity",
+          "confidence": 0.9,
+          "description": "La complejidad promedio es 0.0, lo cual indica código simple y mantenible.",
+          "evidence": {
+            "average_complexity": 0.0
+          },
+          "priority": "low",
+          "title": "Complejidad bien controlada",
+          "type": "strength"
+        },
+        {
+          "affected_entities": [],
+          "category": "coupling",
+          "confidence": 0.9,
+          "description": "El sistema mantiene bajo acoplamiento (grado promedio 0.5). Esto facilita cambios y testing.",
+          "evidence": {
+            "average_degree": 0.5294117647058824
+          },
+          "priority": "low",
+          "title": "Bajo acoplamiento",
+          "type": "strength"
+        },
+        {
+          "affected_entities": [
+            "AdminController",
+            "Account",
+            "AccountRepository",
+            "AuthController",
+            "AuthException"
+          ],
+          "category": "modularity",
+          "confidence": 0.75,
+          "description": "27 componente(s) no tienen dependencias. Verificar si están integrados correctamente.",
+          "evidence": {
+            "isolated_count": 27
+          },
+          "priority": "low",
+          "title": "Componentes aislados detectados",
+          "type": "observation"
+        },
+        {
+          "affected_entities": [],
+          "category": "layering",
+          "confidence": 0.7,
+          "description": "No se detectaron: service, controller, repository. Verificar si es intencional o falta análisis.",
+          "evidence": {
+            "missing_layers": [
+              "service",
+              "controller",
+              "repository"
+            ]
+          },
+          "priority": "low",
+          "title": "Capas faltantes",
+          "type": "observation"
+        }
+      ],
+      "summary": {
+        "by_category": {
+          "architecture": 2,
+          "complexity": 1,
+          "coupling": 2,
+          "dependencies": 1,
+          "layering": 1,
+          "modularity": 1,
+          "overall": 1,
+          "quality": 1
+        },
+        "by_priority": {
+          "high": 1,
+          "low": 6,
+          "medium": 3
+        },
+        "by_type": {
+          "observation": 3,
+          "risk": 3,
+          "strength": 4
+        },
+        "critical_count": 0,
+        "risk_count": 3,
+        "strength_count": 4,
+        "total_insights": 10
+      },
+      "top_insights": [
+        {
+          "affected_entities": [],
+          "category": "quality",
+          "confidence": 0.9,
+          "description": "Se detectaron 1 instancias de 'excessive_dependencies'. Esto requiere atención.",
+          "evidence": {
+            "count": 1,
+            "smell_type": "excessive_dependencies"
+          },
+          "priority": "high",
+          "title": "Smell arquitectónico prevalente: excessive_dependencies",
+          "type": "risk"
+        },
+        {
+          "affected_entities": [
+            "OrderService"
+          ],
+          "category": "architecture",
+          "confidence": 0.88,
+          "description": "OrderService es un punto central del sistema (centralidad: 0.15). Cambios aquí pueden tener alto impacto.",
+          "evidence": {
+            "betweenness_centrality": 0.002840909090909091,
+            "degree_centrality": 0.15151515151515152,
+            "in_degree": 1,
+            "name": "OrderService",
+            "out_degree": 4,
+            "score": 0.0771780303030303,
+            "type": "class"
+          },
+          "priority": "medium",
+          "title": "Hotspot arquitectónico detectado",
+          "type": "observation"
+        },
+        {
+          "affected_entities": [
+            "OrderService"
+          ],
+          "category": "coupling",
+          "confidence": 0.85,
+          "description": "1 componente(s) tienen más de 10 dependencias. Ejemplos: OrderService.",
+          "evidence": {
+            "count": 1
+          },
+          "priority": "medium",
+          "title": "Componentes fuertemente acoplados",
+          "type": "risk"
+        },
+        {
+          "affected_entities": [
+            "OrderService",
+            "AdminService",
+            "AuditService",
+            "CartService",
+            "CatalogService"
+          ],
+          "category": "architecture",
+          "confidence": 0.8,
+          "description": "Se detectaron 10 hotspots. Sistema tiene varios puntos de alta centralidad.",
+          "evidence": {
+            "hotspot_count": 10
+          },
+          "priority": "medium",
+          "title": "Múltiples puntos críticos",
+          "type": "risk"
+        },
+        {
+          "affected_entities": [],
+          "category": "overall",
+          "confidence": 0.95,
+          "description": "El sistema tiene buena salud arquitectónica: Excelente.",
+          "evidence": {
+            "grade": "B",
+            "score": 86.0
+          },
+          "priority": "low",
+          "title": "Arquitectura saludable (Score: 86.0/100, Grado: B)",
+          "type": "strength"
+        },
+        {
+          "affected_entities": [],
+          "category": "dependencies",
+          "confidence": 0.95,
+          "description": "No se detectaron ciclos en el grafo de dependencias.",
+          "evidence": {},
+          "priority": "low",
+          "title": "Sin dependencias circulares",
+          "type": "strength"
+        },
+        {
+          "affected_entities": [],
+          "category": "complexity",
+          "confidence": 0.9,
+          "description": "La complejidad promedio es 0.0, lo cual indica código simple y mantenible.",
+          "evidence": {
+            "average_complexity": 0.0
+          },
+          "priority": "low",
+          "title": "Complejidad bien controlada",
+          "type": "strength"
+        },
+        {
+          "affected_entities": [],
+          "category": "coupling",
+          "confidence": 0.9,
+          "description": "El sistema mantiene bajo acoplamiento (grado promedio 0.5). Esto facilita cambios y testing.",
+          "evidence": {
+            "average_degree": 0.5294117647058824
+          },
+          "priority": "low",
+          "title": "Bajo acoplamiento",
+          "type": "strength"
+        },
+        {
+          "affected_entities": [
+            "AdminController",
+            "Account",
+            "AccountRepository",
+            "AuthController",
+            "AuthException"
+          ],
+          "category": "modularity",
+          "confidence": 0.75,
+          "description": "27 componente(s) no tienen dependencias. Verificar si están integrados correctamente.",
+          "evidence": {
+            "isolated_count": 27
+          },
+          "priority": "low",
+          "title": "Componentes aislados detectados",
+          "type": "observation"
+        },
+        {
+          "affected_entities": [],
+          "category": "layering",
+          "confidence": 0.7,
+          "description": "No se detectaron: service, controller, repository. Verificar si es intencional o falta análisis.",
+          "evidence": {
+            "missing_layers": [
+              "service",
+              "controller",
+              "repository"
+            ]
+          },
+          "priority": "low",
+          "title": "Capas faltantes",
+          "type": "observation"
+        }
+      ]
+    },
+    "recommendations": [
+      "¡Excelente arquitectura! Mantener las buenas prácticas."
+    ],
+    "score": {
+      "dimensions": {
+        "complexity": 100.0,
+        "coupling": 99.5,
+        "layering": 85.0,
+        "maintainability": 80.0,
+        "modularity": 70.4
+      },
+      "grade": "B",
+      "health_status": "Excelente",
+      "overall": 86.0
+    },
+    "smells": {
+      "detected": [
+        {
+          "confidence": 0.55,
+          "description": "Clase con 11 dependencias. Alto acoplamiento.",
+          "entity": "OrderService",
+          "evidence": {
+            "dependencies": [
+              "com.example.full.cart.CartService",
+              "com.example.full.payment.PaymentService",
+              "com.example.full.shared.AuditService",
+              "com.example.full.shared.EmailService",
+              "org.springframework.stereotype.Service",
+              "org.springframework.transaction.annotation.Transactional",
+              "java.math.BigDecimal",
+              "java.time.LocalDateTime",
+              "java.util.List",
+              "java.util.Optional"
+            ],
+            "num_dependencies": 11
+          },
+          "recommendation": "Reducir acoplamiento. Considerar inyección de dependencias o patrón Facade.",
+          "severity": "medium",
+          "type": "excessive_dependencies"
+        }
+      ],
+      "summary": {
+        "affected_entities": 1,
+        "by_severity": {
+          "critical": 0,
+          "high": 0,
+          "low": 0,
+          "medium": 1
+        },
+        "by_type": {
+          "excessive_dependencies": 1
+        },
+        "critical_smells": [],
+        "total_smells": 1
+      }
+    }
+  },
   "endpoints": [
     {
       "controller": "AdminController",
@@ -3798,7 +4310,7 @@ export const apkgModel = {
     ]
   },
   "metadata": {
-    "analysis_duration_seconds": 1.0960902000078931,
+    "analysis_duration_seconds": 0.37605880000046454,
     "apkg_version": "1.1.0",
     "detection": {
       "build_tool": {
@@ -3833,9 +4345,9 @@ export const apkgModel = {
       "entities_hash": "9e4f12e37e57256c63082b5df520f9bfbab9fbe2e90d4473d73a2e07a6843fb8",
       "repo_hash": "4fb72cca2a482d966124146edd5dd2cd0d2af595b3211fa2c65ae26a0c40dc73"
     },
-    "generated_at": "2026-05-26T12:13:02.124079+00:00",
-    "generation_time": "1.10s",
-    "generation_time_seconds": 1.0960902000078931,
+    "generated_at": "2026-05-26T15:14:09.528088+00:00",
+    "generation_time": "0.38s",
+    "generation_time_seconds": 0.37605880000046454,
     "performance": {
       "architecture": {
         "central_nodes": [
@@ -3888,14 +4400,15 @@ export const apkgModel = {
         "entities_hash": "9e4f12e37e57256c63082b5df520f9bfbab9fbe2e90d4473d73a2e07a6843fb8",
         "repo_hash": "4fb72cca2a482d966124146edd5dd2cd0d2af595b3211fa2c65ae26a0c40dc73"
       },
-      "throughput_files_per_second": 27.37,
+      "throughput_files_per_second": 79.77,
       "timing": {
-        "analyzer": 0.000899200007552281,
-        "detector": 0.022691399994073436,
-        "model": 0.2986308999825269,
-        "parser": 0.6476250999839976,
-        "scanner": 0.02915940000093542,
-        "total": 1.0960902000078931
+        "analyzer": 0.0009549999958835542,
+        "detector": 0.01822669999091886,
+        "enrichment": 0.006035600003087893,
+        "model": 0.12613050002255477,
+        "parser": 0.20656719998805784,
+        "scanner": 0.018025900004431605,
+        "total": 0.37605880000046454
       }
     },
     "project_name": "spring-rest-full",
@@ -3983,10 +4496,24 @@ export const apkgModel = {
             "annotations_raw": [
               "@GetMapping(\"/stats\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
             "line": 20,
+            "method_calls": [
+              "ok",
+              "getDashboardStats"
+            ],
             "module": "AdminController",
             "name": "getDashboardStats",
+            "num_method_calls": 2,
             "package": "com.example.full.admin",
             "parameters": [],
             "parent_class": "AdminController",
@@ -4006,10 +4533,24 @@ export const apkgModel = {
             "annotations_raw": [
               "@GetMapping(\"/health\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
             "line": 25,
+            "method_calls": [
+              "ok",
+              "getSystemHealth"
+            ],
             "module": "AdminController",
             "name": "getHealth",
+            "num_method_calls": 2,
             "package": "com.example.full.admin",
             "parameters": [],
             "parent_class": "AdminController",
@@ -4029,10 +4570,25 @@ export const apkgModel = {
             "annotations_raw": [
               "@GetMapping(\"/audit\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
             "line": 30,
+            "method_calls": [
+              "ok",
+              "getAuditLog",
+              "min"
+            ],
             "module": "AdminController",
             "name": "getAuditLog",
+            "num_method_calls": 3,
             "package": "com.example.full.admin",
             "parameters": [
               "@RequestParam(defaultValue = \"50\") int limit"
@@ -4054,10 +4610,25 @@ export const apkgModel = {
             "annotations_raw": [
               "@PostMapping(\"/orders/{id}/status\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 2,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 1,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.07666666666666667
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
             "line": 36,
+            "method_calls": [
+              "forceOrderStatus",
+              "ok",
+              "of"
+            ],
             "module": "AdminController",
             "name": "forceOrderStatus",
+            "num_method_calls": 3,
             "package": "com.example.full.admin",
             "parameters": [],
             "parent_class": "AdminController",
@@ -4077,10 +4648,24 @@ export const apkgModel = {
             "annotations_raw": [
               "@DeleteMapping(\"/catalog/cache\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 1,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 1,
+              "risk_score": 0.043333333333333335
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
             "line": 44,
+            "method_calls": [
+              "noContent",
+              "build"
+            ],
             "module": "AdminController",
             "name": "clearCatalogCache",
+            "num_method_calls": 2,
             "package": "com.example.full.admin",
             "parameters": [],
             "parent_class": "AdminController",
@@ -4180,10 +4765,26 @@ export const apkgModel = {
             "annotations_raw": [
               "@Cacheable(\"admin-stats\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
             "line": 29,
+            "method_calls": [
+              "getStats",
+              "getSummary",
+              "of",
+              "count"
+            ],
             "module": "AdminService",
             "name": "getDashboardStats",
+            "num_method_calls": 4,
             "package": "com.example.full.admin",
             "parameters": [],
             "parent_class": "AdminService",
@@ -4199,10 +4800,28 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
             "line": 40,
+            "method_calls": [
+              "getRuntime",
+              "totalMemory",
+              "freeMemory",
+              "of",
+              "maxMemory",
+              "availableProcessors"
+            ],
             "module": "AdminService",
             "name": "getSystemHealth",
+            "num_method_calls": 6,
             "package": "com.example.full.admin",
             "parameters": [],
             "parent_class": "AdminService",
@@ -4218,10 +4837,23 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
             "line": 51,
+            "method_calls": [
+              "getRecent"
+            ],
             "module": "AdminService",
             "name": "getAuditLog",
+            "num_method_calls": 1,
             "package": "com.example.full.admin",
             "parameters": [
               "int limit"
@@ -4349,10 +4981,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
             "line": 22,
+            "method_calls": [],
             "module": "Account",
             "name": "getId",
+            "num_method_calls": 0,
             "package": "com.example.full.auth",
             "parameters": [],
             "parent_class": "Account",
@@ -4368,10 +5011,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
             "line": 23,
+            "method_calls": [],
             "module": "Account",
             "name": "getEmail",
+            "num_method_calls": 0,
             "package": "com.example.full.auth",
             "parameters": [],
             "parent_class": "Account",
@@ -4387,10 +5041,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
             "line": 24,
+            "method_calls": [],
             "module": "Account",
             "name": "getPasswordHash",
+            "num_method_calls": 0,
             "package": "com.example.full.auth",
             "parameters": [],
             "parent_class": "Account",
@@ -4406,10 +5071,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
             "line": 25,
+            "method_calls": [],
             "module": "Account",
             "name": "setPasswordHash",
+            "num_method_calls": 0,
             "package": "com.example.full.auth",
             "parameters": [
               "String h"
@@ -4427,10 +5103,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
             "line": 26,
+            "method_calls": [],
             "module": "Account",
             "name": "getRole",
+            "num_method_calls": 0,
             "package": "com.example.full.auth",
             "parameters": [],
             "parent_class": "Account",
@@ -4446,10 +5133,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
             "line": 27,
+            "method_calls": [],
             "module": "Account",
             "name": "getLastLogin",
+            "num_method_calls": 0,
             "package": "com.example.full.auth",
             "parameters": [],
             "parent_class": "Account",
@@ -4465,10 +5163,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
             "line": 28,
+            "method_calls": [],
             "module": "Account",
             "name": "setLastLogin",
+            "num_method_calls": 0,
             "package": "com.example.full.auth",
             "parameters": [
               "LocalDateTime t"
@@ -4486,10 +5195,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
             "line": 29,
+            "method_calls": [],
             "module": "Account",
             "name": "getCreatedAt",
+            "num_method_calls": 0,
             "package": "com.example.full.auth",
             "parameters": [],
             "parent_class": "Account",
@@ -4547,10 +5267,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
             "line": 9,
+            "method_calls": [],
             "module": "AccountRepository",
             "name": "findByEmail",
+            "num_method_calls": 0,
             "package": "com.example.full.auth",
             "parameters": [
               "String email"
@@ -4568,10 +5299,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
             "line": 10,
+            "method_calls": [],
             "module": "AccountRepository",
             "name": "existsByEmail",
+            "num_method_calls": 0,
             "package": "com.example.full.auth",
             "parameters": [
               "String email"
@@ -4643,10 +5385,24 @@ export const apkgModel = {
             "annotations_raw": [
               "@PostMapping(\"/login\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
             "line": 16,
+            "method_calls": [
+              "ok",
+              "login"
+            ],
             "module": "AuthController",
             "name": "login",
+            "num_method_calls": 2,
             "package": "com.example.full.auth",
             "parameters": [
               "@RequestBody LoginRequest request"
@@ -4668,10 +5424,25 @@ export const apkgModel = {
             "annotations_raw": [
               "@PostMapping(\"/register\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
             "line": 21,
+            "method_calls": [
+              "status",
+              "body",
+              "register"
+            ],
             "module": "AuthController",
             "name": "register",
+            "num_method_calls": 3,
             "package": "com.example.full.auth",
             "parameters": [
               "@RequestBody RegisterRequest request"
@@ -4693,10 +5464,28 @@ export const apkgModel = {
             "annotations_raw": [
               "@GetMapping(\"/me\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
             "line": 26,
+            "method_calls": [
+              "validateToken",
+              "replace",
+              "map",
+              "orElse",
+              "status",
+              "build"
+            ],
             "module": "AuthController",
             "name": "me",
+            "num_method_calls": 6,
             "package": "com.example.full.auth",
             "parameters": [
               "@RequestHeader(\"Authorization\") String token"
@@ -4718,10 +5507,27 @@ export const apkgModel = {
             "annotations_raw": [
               "@PutMapping(\"/password\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
             "line": 33,
+            "method_calls": [
+              "changePassword",
+              "getOldPassword",
+              "getNewPassword",
+              "noContent",
+              "build"
+            ],
             "module": "AuthController",
             "name": "changePassword",
+            "num_method_calls": 5,
             "package": "com.example.full.auth",
             "parameters": [
               "@RequestAttribute Long accountId",
@@ -4850,10 +5656,36 @@ export const apkgModel = {
             "annotations_raw": [
               "@Transactional"
             ],
+            "complexity": {
+              "cognitive_complexity": 3,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 1,
+              "num_branches": 1,
+              "num_loops": 0,
+              "risk_score": 0.10333333333333333
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
             "line": 23,
+            "method_calls": [
+              "findByEmail",
+              "getEmail",
+              "orElseThrow",
+              "AuthException",
+              "matches",
+              "getPassword",
+              "getPasswordHash",
+              "setLastLogin",
+              "now",
+              "save",
+              "generate",
+              "getId",
+              "getRole",
+              "AuthResponse"
+            ],
             "module": "AuthService",
             "name": "login",
+            "num_method_calls": 14,
             "package": "com.example.full.auth",
             "parameters": [
               "LoginRequest request"
@@ -4875,10 +5707,33 @@ export const apkgModel = {
             "annotations_raw": [
               "@Transactional"
             ],
+            "complexity": {
+              "cognitive_complexity": 3,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 1,
+              "num_branches": 1,
+              "num_loops": 0,
+              "risk_score": 0.10333333333333333
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
             "line": 36,
+            "method_calls": [
+              "existsByEmail",
+              "getEmail",
+              "AuthException",
+              "Account",
+              "encode",
+              "getPassword",
+              "save",
+              "generate",
+              "getId",
+              "getRole",
+              "AuthResponse"
+            ],
             "module": "AuthService",
             "name": "register",
+            "num_method_calls": 11,
             "package": "com.example.full.auth",
             "parameters": [
               "RegisterRequest request"
@@ -4896,10 +5751,28 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
             "line": 51,
+            "method_calls": [
+              "validate",
+              "flatMap",
+              "findById",
+              "parseLong",
+              "getSubject",
+              "map"
+            ],
             "module": "AuthService",
             "name": "validateToken",
+            "num_method_calls": 6,
             "package": "com.example.full.auth",
             "parameters": [
               "String token"
@@ -4921,10 +5794,30 @@ export const apkgModel = {
             "annotations_raw": [
               "@Transactional"
             ],
+            "complexity": {
+              "cognitive_complexity": 3,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 1,
+              "num_branches": 1,
+              "num_loops": 0,
+              "risk_score": 0.10333333333333333
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
             "line": 57,
+            "method_calls": [
+              "findById",
+              "orElseThrow",
+              "AuthException",
+              "matches",
+              "getPasswordHash",
+              "setPasswordHash",
+              "encode",
+              "save"
+            ],
             "module": "AuthService",
             "name": "changePassword",
+            "num_method_calls": 8,
             "package": "com.example.full.auth",
             "parameters": [
               "Long accountId",
@@ -5012,10 +5905,32 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
             "line": 16,
+            "method_calls": [
+              "builder",
+              "setSubject",
+              "valueOf",
+              "claim",
+              "setIssuedAt",
+              "Date",
+              "setExpiration",
+              "currentTimeMillis",
+              "signWith",
+              "compact"
+            ],
             "module": "TokenService",
             "name": "generate",
+            "num_method_calls": 10,
             "package": "com.example.full.auth",
             "parameters": [
               "Long userId",
@@ -5034,10 +5949,29 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 3,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 1,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.10333333333333333
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
             "line": 26,
+            "method_calls": [
+              "parserBuilder",
+              "setSigningKey",
+              "build",
+              "parseClaimsJws",
+              "getBody",
+              "of",
+              "empty"
+            ],
             "module": "TokenService",
             "name": "validate",
+            "num_method_calls": 7,
             "package": "com.example.full.auth",
             "parameters": [
               "String token"
@@ -5111,10 +6045,24 @@ export const apkgModel = {
             "annotations_raw": [
               "@GetMapping"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
             "line": 18,
+            "method_calls": [
+              "ok",
+              "getCart"
+            ],
             "module": "CartController",
             "name": "getCart",
+            "num_method_calls": 2,
             "package": "com.example.full.cart",
             "parameters": [
               "@RequestAttribute Long userId"
@@ -5136,10 +6084,29 @@ export const apkgModel = {
             "annotations_raw": [
               "@PostMapping(\"/items\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
             "line": 23,
+            "method_calls": [
+              "valueOf",
+              "get",
+              "toString",
+              "parseInt",
+              "getOrDefault",
+              "ok",
+              "addItem"
+            ],
             "module": "CartController",
             "name": "addItem",
+            "num_method_calls": 7,
             "package": "com.example.full.cart",
             "parameters": [
               "@RequestAttribute Long userId",
@@ -5163,10 +6130,24 @@ export const apkgModel = {
             "annotations_raw": [
               "@DeleteMapping(\"/items/{productId}\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 2,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 1,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.07666666666666667
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
             "line": 31,
+            "method_calls": [
+              "removeItem",
+              "ok"
+            ],
             "module": "CartController",
             "name": "removeItem",
+            "num_method_calls": 2,
             "package": "com.example.full.cart",
             "parameters": [],
             "parent_class": "CartController",
@@ -5186,10 +6167,25 @@ export const apkgModel = {
             "annotations_raw": [
               "@DeleteMapping"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
             "line": 37,
+            "method_calls": [
+              "clearCart",
+              "noContent",
+              "build"
+            ],
             "module": "CartController",
             "name": "clearCart",
+            "num_method_calls": 3,
             "package": "com.example.full.cart",
             "parameters": [
               "@RequestAttribute Long userId"
@@ -5301,10 +6297,26 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.03333333333333333
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
             "line": 29,
+            "method_calls": [
+              "opsForList",
+              "range",
+              "buildCartDTO",
+              "emptyList"
+            ],
             "module": "CartService",
             "name": "getCart",
+            "num_method_calls": 4,
             "package": "com.example.full.cart",
             "parameters": [
               "Long userId"
@@ -5322,10 +6334,47 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 4,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 4,
+              "nesting_depth": 1,
+              "num_branches": 3,
+              "num_loops": 0,
+              "risk_score": 0.14666666666666667
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
             "line": 35,
+            "method_calls": [
+              "findById",
+              "orElseThrow",
+              "IllegalArgumentException",
+              "opsForList",
+              "range",
+              "stream",
+              "filter",
+              "productId",
+              "equals",
+              "findFirst",
+              "isPresent",
+              "map",
+              "CartItem",
+              "name",
+              "price",
+              "quantity",
+              "collect",
+              "toList",
+              "add",
+              "getName",
+              "getPrice",
+              "delete",
+              "rightPushAll",
+              "expire",
+              "buildCartDTO"
+            ],
             "module": "CartService",
             "name": "addItem",
+            "num_method_calls": 25,
             "package": "com.example.full.cart",
             "parameters": [
               "Long userId",
@@ -5345,10 +6394,36 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 4,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 3,
+              "nesting_depth": 1,
+              "num_branches": 2,
+              "num_loops": 0,
+              "risk_score": 0.13
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
             "line": 56,
+            "method_calls": [
+              "opsForList",
+              "range",
+              "buildCartDTO",
+              "emptyList",
+              "stream",
+              "filter",
+              "productId",
+              "equals",
+              "collect",
+              "toList",
+              "delete",
+              "isEmpty",
+              "rightPushAll",
+              "expire"
+            ],
             "module": "CartService",
             "name": "removeItem",
+            "num_method_calls": 14,
             "package": "com.example.full.cart",
             "parameters": [
               "Long userId",
@@ -5367,10 +6442,23 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
             "line": 69,
+            "method_calls": [
+              "delete"
+            ],
             "module": "CartService",
             "name": "clearCart",
+            "num_method_calls": 1,
             "package": "com.example.full.cart",
             "parameters": [
               "Long userId"
@@ -5388,10 +6476,32 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
             "line": 73,
+            "method_calls": [
+              "stream",
+              "map",
+              "price",
+              "multiply",
+              "valueOf",
+              "quantity",
+              "reduce",
+              "mapToInt",
+              "sum",
+              "CartDTO"
+            ],
             "module": "CartService",
             "name": "buildCartDTO",
+            "num_method_calls": 10,
             "package": "com.example.full.cart",
             "parameters": [
               "List<CartItem> items"
@@ -5465,10 +6575,25 @@ export const apkgModel = {
             "annotations_raw": [
               "@GetMapping(\"/products\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 2,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 3,
+              "nesting_depth": 0,
+              "num_branches": 2,
+              "num_loops": 0,
+              "risk_score": 0.07
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
             "line": 17,
+            "method_calls": [
+              "search",
+              "findByCategory",
+              "findAll"
+            ],
             "module": "CatalogController",
             "name": "listProducts",
+            "num_method_calls": 3,
             "package": "com.example.full.catalog",
             "parameters": [
               "@RequestParam(required = false) String q",
@@ -5491,10 +6616,28 @@ export const apkgModel = {
             "annotations_raw": [
               "@GetMapping(\"/products/{id}\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 2,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 1,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.07666666666666667
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
             "line": 25,
+            "method_calls": [
+              "getProduct",
+              "findById",
+              "map",
+              "orElse",
+              "notFound",
+              "build"
+            ],
             "module": "CatalogController",
             "name": "getProduct",
+            "num_method_calls": 6,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CatalogController",
@@ -5514,10 +6657,28 @@ export const apkgModel = {
             "annotations_raw": [
               "@GetMapping(\"/products/sku/{sku}\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 2,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 1,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.07666666666666667
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
             "line": 31,
+            "method_calls": [
+              "getProductBySku",
+              "findBySku",
+              "map",
+              "orElse",
+              "notFound",
+              "build"
+            ],
             "module": "CatalogController",
             "name": "getProductBySku",
+            "num_method_calls": 6,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CatalogController",
@@ -5537,10 +6698,23 @@ export const apkgModel = {
             "annotations_raw": [
               "@GetMapping(\"/categories\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
             "line": 37,
+            "method_calls": [
+              "findAllCategories"
+            ],
             "module": "CatalogController",
             "name": "listCategories",
+            "num_method_calls": 1,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CatalogController",
@@ -5560,10 +6734,25 @@ export const apkgModel = {
             "annotations_raw": [
               "@PostMapping(\"/products\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
             "line": 42,
+            "method_calls": [
+              "status",
+              "body",
+              "create"
+            ],
             "module": "CatalogController",
             "name": "create",
+            "num_method_calls": 3,
             "package": "com.example.full.catalog",
             "parameters": [
               "@RequestBody ProductDTO dto"
@@ -5585,10 +6774,27 @@ export const apkgModel = {
             "annotations_raw": [
               "@PutMapping(\"/products/{id}\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 2,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 1,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.07666666666666667
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
             "line": 47,
+            "method_calls": [
+              "update",
+              "map",
+              "orElse",
+              "notFound",
+              "build"
+            ],
             "module": "CatalogController",
             "name": "update",
+            "num_method_calls": 5,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CatalogController",
@@ -5608,10 +6814,26 @@ export const apkgModel = {
             "annotations_raw": [
               "@DeleteMapping(\"/products/{id}\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 2,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 1,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.09333333333333334
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
             "line": 53,
+            "method_calls": [
+              "deactivate",
+              "noContent",
+              "build",
+              "notFound"
+            ],
             "module": "CatalogController",
             "name": "deactivate",
+            "num_method_calls": 4,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CatalogController",
@@ -5769,10 +6991,37 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 1,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 0,
+              "num_branches": 1,
+              "num_loops": 0,
+              "risk_score": 0.043333333333333335
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 15,
+            "method_calls": [
+              "ProductDTO",
+              "getId",
+              "getSku",
+              "getName",
+              "getDescription",
+              "getPrice",
+              "getStock",
+              "isActive",
+              "getCategory",
+              "getImages",
+              "stream",
+              "map",
+              "getUrl",
+              "collect",
+              "toList"
+            ],
             "module": "CatalogDTOs",
             "name": "from",
+            "num_method_calls": 15,
             "package": "com.example.full.catalog",
             "parameters": [
               "Product p"
@@ -5790,10 +7039,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 24,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "getId",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -5809,10 +7069,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 25,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "getSku",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -5828,10 +7099,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 26,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "setSku",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String s"
@@ -5849,10 +7131,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 27,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "getName",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -5868,10 +7161,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 28,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "setName",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String n"
@@ -5889,10 +7193,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 29,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "getDescription",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -5908,10 +7223,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 30,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "setDescription",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String d"
@@ -5929,10 +7255,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 31,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "getPrice",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -5948,10 +7285,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 32,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "setPrice",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "BigDecimal p"
@@ -5969,10 +7317,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 33,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "getStock",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -5988,10 +7347,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 34,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "setStock",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "Integer s"
@@ -6009,10 +7379,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 35,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "isActive",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -6028,10 +7409,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 36,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "getCategoryId",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -6047,10 +7439,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 37,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "setCategoryId",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "Long c"
@@ -6068,10 +7471,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 38,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "getImageUrls",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -6181,10 +7595,29 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.03333333333333333
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 46,
+            "method_calls": [
+              "CategoryDTO",
+              "getId",
+              "getName",
+              "getSlug",
+              "getDescription",
+              "getProducts",
+              "size"
+            ],
             "module": "CatalogDTOs",
             "name": "from",
+            "num_method_calls": 7,
             "package": "com.example.full.catalog",
             "parameters": [
               "Category c"
@@ -6202,10 +7635,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 53,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "getId",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CategoryDTO",
@@ -6221,10 +7665,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 54,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "getName",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CategoryDTO",
@@ -6240,10 +7695,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 55,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "getSlug",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CategoryDTO",
@@ -6259,10 +7725,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 56,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "getDescription",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CategoryDTO",
@@ -6278,10 +7755,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "line": 57,
+            "method_calls": [],
             "module": "CatalogDTOs",
             "name": "getProductCount",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CategoryDTO",
@@ -6363,10 +7851,27 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
             "line": 21,
+            "method_calls": [
+              "findByActiveTrueAndStockGreaterThan",
+              "stream",
+              "map",
+              "collect",
+              "toList"
+            ],
             "module": "CatalogService",
             "name": "findAll",
+            "num_method_calls": 5,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CatalogService",
@@ -6382,10 +7887,24 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
             "line": 26,
+            "method_calls": [
+              "findById",
+              "map"
+            ],
             "module": "CatalogService",
             "name": "findById",
+            "num_method_calls": 2,
             "package": "com.example.full.catalog",
             "parameters": [
               "Long id"
@@ -6403,10 +7922,24 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
             "line": 30,
+            "method_calls": [
+              "findBySku",
+              "map"
+            ],
             "module": "CatalogService",
             "name": "findBySku",
+            "num_method_calls": 2,
             "package": "com.example.full.catalog",
             "parameters": [
               "String sku"
@@ -6424,10 +7957,27 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
             "line": 34,
+            "method_calls": [
+              "search",
+              "stream",
+              "map",
+              "collect",
+              "toList"
+            ],
             "module": "CatalogService",
             "name": "search",
+            "num_method_calls": 5,
             "package": "com.example.full.catalog",
             "parameters": [
               "String query"
@@ -6445,10 +7995,27 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
             "line": 38,
+            "method_calls": [
+              "findByCategoryIdAndActiveTrue",
+              "stream",
+              "map",
+              "collect",
+              "toList"
+            ],
             "module": "CatalogService",
             "name": "findByCategory",
+            "num_method_calls": 5,
             "package": "com.example.full.catalog",
             "parameters": [
               "Long categoryId"
@@ -6466,10 +8033,27 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
             "line": 43,
+            "method_calls": [
+              "findAll",
+              "stream",
+              "map",
+              "collect",
+              "toList"
+            ],
             "module": "CatalogService",
             "name": "findAllCategories",
+            "num_method_calls": 5,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CatalogService",
@@ -6489,10 +8073,40 @@ export const apkgModel = {
             "annotations_raw": [
               "@Transactional"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.03333333333333333
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
             "line": 47,
+            "method_calls": [
+              "findById",
+              "getCategoryId",
+              "orElseThrow",
+              "IllegalArgumentException",
+              "Product",
+              "setSku",
+              "getSku",
+              "setName",
+              "getName",
+              "setDescription",
+              "getDescription",
+              "setPrice",
+              "getPrice",
+              "setStock",
+              "getStock",
+              "setCategory",
+              "from",
+              "save"
+            ],
             "module": "CatalogService",
             "name": "create",
+            "num_method_calls": 18,
             "package": "com.example.full.catalog",
             "parameters": [
               "ProductDTO dto"
@@ -6514,10 +8128,34 @@ export const apkgModel = {
             "annotations_raw": [
               "@Transactional"
             ],
+            "complexity": {
+              "cognitive_complexity": 6,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 5,
+              "nesting_depth": 1,
+              "num_branches": 4,
+              "num_loops": 0,
+              "risk_score": 0.18333333333333332
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
             "line": 61,
+            "method_calls": [
+              "findById",
+              "map",
+              "getName",
+              "setName",
+              "getDescription",
+              "setDescription",
+              "getPrice",
+              "setPrice",
+              "getStock",
+              "setStock",
+              "from",
+              "save"
+            ],
             "module": "CatalogService",
             "name": "update",
+            "num_method_calls": 12,
             "package": "com.example.full.catalog",
             "parameters": [
               "Long id",
@@ -6540,10 +8178,27 @@ export const apkgModel = {
             "annotations_raw": [
               "@Transactional"
             ],
+            "complexity": {
+              "cognitive_complexity": 2,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 1,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.07666666666666667
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
             "line": 72,
+            "method_calls": [
+              "findById",
+              "map",
+              "setActive",
+              "save",
+              "orElse"
+            ],
             "module": "CatalogService",
             "name": "deactivate",
+            "num_method_calls": 5,
             "package": "com.example.full.catalog",
             "parameters": [
               "Long id"
@@ -6561,10 +8216,26 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
             "line": 81,
+            "method_calls": [
+              "count",
+              "findByActiveTrueAndStockGreaterThan",
+              "size",
+              "of"
+            ],
             "module": "CatalogService",
             "name": "getSummary",
+            "num_method_calls": 4,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CatalogService",
@@ -6682,10 +8353,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 20,
+            "method_calls": [],
             "module": "Category",
             "name": "getId",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Category",
@@ -6701,10 +8383,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 21,
+            "method_calls": [],
             "module": "Category",
             "name": "getName",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Category",
@@ -6720,10 +8413,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 22,
+            "method_calls": [],
             "module": "Category",
             "name": "getSlug",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Category",
@@ -6739,10 +8443,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 23,
+            "method_calls": [],
             "module": "Category",
             "name": "getDescription",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Category",
@@ -6758,10 +8473,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 24,
+            "method_calls": [],
             "module": "Category",
             "name": "getProducts",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Category",
@@ -6927,10 +8653,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 40,
+            "method_calls": [],
             "module": "Category",
             "name": "getId",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -6946,10 +8683,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 41,
+            "method_calls": [],
             "module": "Category",
             "name": "getSku",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -6965,10 +8713,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 42,
+            "method_calls": [],
             "module": "Category",
             "name": "setSku",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String sku"
@@ -6986,10 +8745,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 43,
+            "method_calls": [],
             "module": "Category",
             "name": "getName",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7005,10 +8775,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 44,
+            "method_calls": [],
             "module": "Category",
             "name": "setName",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String n"
@@ -7026,10 +8807,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 45,
+            "method_calls": [],
             "module": "Category",
             "name": "getDescription",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7045,10 +8837,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 46,
+            "method_calls": [],
             "module": "Category",
             "name": "setDescription",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String d"
@@ -7066,10 +8869,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 47,
+            "method_calls": [],
             "module": "Category",
             "name": "getPrice",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7085,10 +8899,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 48,
+            "method_calls": [],
             "module": "Category",
             "name": "setPrice",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "BigDecimal p"
@@ -7106,10 +8931,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 49,
+            "method_calls": [],
             "module": "Category",
             "name": "getStock",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7125,10 +8961,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 50,
+            "method_calls": [],
             "module": "Category",
             "name": "setStock",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "Integer s"
@@ -7146,10 +8993,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 51,
+            "method_calls": [],
             "module": "Category",
             "name": "isActive",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7165,10 +9023,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 52,
+            "method_calls": [],
             "module": "Category",
             "name": "setActive",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "boolean a"
@@ -7186,10 +9055,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 53,
+            "method_calls": [],
             "module": "Category",
             "name": "getCategory",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7205,10 +9085,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 54,
+            "method_calls": [],
             "module": "Category",
             "name": "setCategory",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "Category c"
@@ -7226,10 +9117,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 55,
+            "method_calls": [],
             "module": "Category",
             "name": "getImages",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7335,10 +9237,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 66,
+            "method_calls": [],
             "module": "Category",
             "name": "getId",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductImage",
@@ -7354,10 +9267,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 67,
+            "method_calls": [],
             "module": "Category",
             "name": "getProduct",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductImage",
@@ -7373,10 +9297,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 68,
+            "method_calls": [],
             "module": "Category",
             "name": "getUrl",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductImage",
@@ -7392,10 +9327,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
             "line": 69,
+            "method_calls": [],
             "module": "Category",
             "name": "isPrimary",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductImage",
@@ -7573,10 +9519,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 40,
+            "method_calls": [],
             "module": "Product",
             "name": "getId",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7592,10 +9549,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 41,
+            "method_calls": [],
             "module": "Product",
             "name": "getName",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7611,10 +9579,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 42,
+            "method_calls": [],
             "module": "Product",
             "name": "setName",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String name"
@@ -7632,10 +9611,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 43,
+            "method_calls": [],
             "module": "Product",
             "name": "getDescription",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7651,10 +9641,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 44,
+            "method_calls": [],
             "module": "Product",
             "name": "setDescription",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String d"
@@ -7672,10 +9673,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 45,
+            "method_calls": [],
             "module": "Product",
             "name": "getPrice",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7691,10 +9703,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 46,
+            "method_calls": [],
             "module": "Product",
             "name": "setPrice",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "BigDecimal price"
@@ -7712,10 +9735,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 47,
+            "method_calls": [],
             "module": "Product",
             "name": "getStock",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7731,10 +9765,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 48,
+            "method_calls": [],
             "module": "Product",
             "name": "setStock",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "Integer stock"
@@ -7752,10 +9797,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 49,
+            "method_calls": [],
             "module": "Product",
             "name": "getCategory",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7771,10 +9827,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 50,
+            "method_calls": [],
             "module": "Product",
             "name": "setCategory",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "Category category"
@@ -7792,10 +9859,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 51,
+            "method_calls": [],
             "module": "Product",
             "name": "isActive",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7811,10 +9889,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 52,
+            "method_calls": [],
             "module": "Product",
             "name": "setActive",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "boolean active"
@@ -7832,10 +9921,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 53,
+            "method_calls": [],
             "module": "Product",
             "name": "getImageUrl",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7851,10 +9951,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 54,
+            "method_calls": [],
             "module": "Product",
             "name": "setImageUrl",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String imageUrl"
@@ -7872,10 +9983,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 55,
+            "method_calls": [],
             "module": "Product",
             "name": "getAverageRating",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7891,10 +10013,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 56,
+            "method_calls": [],
             "module": "Product",
             "name": "setAverageRating",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "Double r"
@@ -7912,10 +10045,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 57,
+            "method_calls": [],
             "module": "Product",
             "name": "getReviewCount",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "Product",
@@ -7931,10 +10075,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
             "line": 58,
+            "method_calls": [],
             "module": "Product",
             "name": "setReviewCount",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "Integer rc"
@@ -8094,10 +10249,37 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 1,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 0,
+              "num_branches": 1,
+              "num_loops": 0,
+              "risk_score": 0.043333333333333335
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 15,
+            "method_calls": [
+              "ProductDTO",
+              "getId",
+              "getSku",
+              "getName",
+              "getDescription",
+              "getPrice",
+              "getStock",
+              "isActive",
+              "getCategory",
+              "getImages",
+              "stream",
+              "map",
+              "getUrl",
+              "collect",
+              "toList"
+            ],
             "module": "ProductDTO",
             "name": "from",
+            "num_method_calls": 15,
             "package": "com.example.full.catalog",
             "parameters": [
               "Product p"
@@ -8115,10 +10297,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 24,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "getId",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -8134,10 +10327,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 25,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "getSku",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -8153,10 +10357,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 26,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "setSku",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String s"
@@ -8174,10 +10389,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 27,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "getName",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -8193,10 +10419,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 28,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "setName",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String n"
@@ -8214,10 +10451,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 29,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "getDescription",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -8233,10 +10481,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 30,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "setDescription",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String d"
@@ -8254,10 +10513,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 31,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "getPrice",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -8273,10 +10543,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 32,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "setPrice",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "BigDecimal p"
@@ -8294,10 +10575,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 33,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "getStock",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -8313,10 +10605,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 34,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "setStock",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "Integer s"
@@ -8334,10 +10637,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 35,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "isActive",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -8353,10 +10667,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 36,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "getCategoryId",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -8372,10 +10697,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 37,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "setCategoryId",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "Long c"
@@ -8393,10 +10729,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 38,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "getImageUrls",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "ProductDTO",
@@ -8506,10 +10853,29 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.03333333333333333
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 46,
+            "method_calls": [
+              "CategoryDTO",
+              "getId",
+              "getName",
+              "getSlug",
+              "getDescription",
+              "getProducts",
+              "size"
+            ],
             "module": "ProductDTO",
             "name": "from",
+            "num_method_calls": 7,
             "package": "com.example.full.catalog",
             "parameters": [
               "Category c"
@@ -8527,10 +10893,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 53,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "getId",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CategoryDTO",
@@ -8546,10 +10923,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 54,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "getName",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CategoryDTO",
@@ -8565,10 +10953,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 55,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "getSlug",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CategoryDTO",
@@ -8584,10 +10983,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 56,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "getDescription",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CategoryDTO",
@@ -8603,10 +11013,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "line": 57,
+            "method_calls": [],
             "module": "ProductDTO",
             "name": "getProductCount",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [],
             "parent_class": "CategoryDTO",
@@ -8668,10 +11089,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
             "line": 11,
+            "method_calls": [],
             "module": "ProductRepository",
             "name": "findBySku",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String sku"
@@ -8689,10 +11121,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
             "line": 12,
+            "method_calls": [],
             "module": "ProductRepository",
             "name": "findByCategoryIdAndActiveTrue",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "Long categoryId"
@@ -8710,10 +11153,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
             "line": 13,
+            "method_calls": [],
             "module": "ProductRepository",
             "name": "findByActiveTrueAndStockGreaterThan",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "int minStock"
@@ -8735,10 +11189,21 @@ export const apkgModel = {
             "annotations_raw": [
               "@Query(\"SELECT p FROM Product p WHERE LOWER(p.name) LIKE LOWER(CONCAT('%',:q,'%')) AND p.active = true\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
             "line": 15,
+            "method_calls": [],
             "module": "ProductRepository",
             "name": "search",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String q"
@@ -8802,10 +11267,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
             "line": 21,
+            "method_calls": [],
             "module": "ProductRepository",
             "name": "findBySlug",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String slug"
@@ -8823,10 +11299,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
             "line": 22,
+            "method_calls": [],
             "module": "ProductRepository",
             "name": "existsByName",
+            "num_method_calls": 0,
             "package": "com.example.full.catalog",
             "parameters": [
               "String name"
@@ -8908,10 +11395,24 @@ export const apkgModel = {
             "annotations_raw": [
               "@GetMapping"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
             "line": 22,
+            "method_calls": [
+              "extractAccountId",
+              "findByAccount"
+            ],
             "module": "CheckoutController",
             "name": "myOrders",
+            "num_method_calls": 2,
             "package": "com.example.full.orders",
             "parameters": [
               "@AuthenticationPrincipal UserDetails user"
@@ -8933,10 +11434,28 @@ export const apkgModel = {
             "annotations_raw": [
               "@GetMapping(\"/{id}\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 2,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 1,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.07666666666666667
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
             "line": 28,
+            "method_calls": [
+              "getOrder",
+              "findById",
+              "map",
+              "orElse",
+              "notFound",
+              "build"
+            ],
             "module": "CheckoutController",
             "name": "getOrder",
+            "num_method_calls": 6,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "CheckoutController",
@@ -8956,10 +11475,30 @@ export const apkgModel = {
             "annotations_raw": [
               "@PostMapping(\"/checkout\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 4,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 3,
+              "nesting_depth": 1,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.13
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
             "line": 36,
+            "method_calls": [
+              "extractAccountId",
+              "checkout",
+              "getUsername",
+              "status",
+              "body",
+              "of",
+              "getMessage",
+              "badRequest"
+            ],
             "module": "CheckoutController",
             "name": "checkout",
+            "num_method_calls": 8,
             "package": "com.example.full.orders",
             "parameters": [
               "@RequestBody CheckoutRequest req",
@@ -8982,10 +11521,34 @@ export const apkgModel = {
             "annotations_raw": [
               "@DeleteMapping(\"/{id}/cancel\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 6,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 3,
+              "nesting_depth": 2,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.19
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
             "line": 50,
+            "method_calls": [
+              "cancelOrder",
+              "extractAccountId",
+              "cancel",
+              "map",
+              "ok",
+              "orElse",
+              "notFound",
+              "build",
+              "status",
+              "body",
+              "of",
+              "getMessage"
+            ],
             "module": "CheckoutController",
             "name": "cancelOrder",
+            "num_method_calls": 12,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "CheckoutController",
@@ -9001,10 +11564,25 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
             "line": 65,
+            "method_calls": [
+              "parseLong",
+              "getUsername",
+              "replaceAll"
+            ],
             "module": "CheckoutController",
             "name": "extractAccountId",
+            "num_method_calls": 3,
             "package": "com.example.full.orders",
             "parameters": [
               "UserDetails user"
@@ -9234,10 +11812,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 46,
+            "method_calls": [],
             "module": "Order",
             "name": "getId",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "Order",
@@ -9253,10 +11842,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 47,
+            "method_calls": [],
             "module": "Order",
             "name": "getAccountId",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "Order",
@@ -9272,10 +11872,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 48,
+            "method_calls": [],
             "module": "Order",
             "name": "setAccountId",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "Long a"
@@ -9293,10 +11904,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 49,
+            "method_calls": [],
             "module": "Order",
             "name": "getCustomerEmail",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "Order",
@@ -9312,10 +11934,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 50,
+            "method_calls": [],
             "module": "Order",
             "name": "setCustomerEmail",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "String e"
@@ -9333,10 +11966,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 51,
+            "method_calls": [],
             "module": "Order",
             "name": "getStatus",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "Order",
@@ -9352,10 +11996,23 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 52,
+            "method_calls": [
+              "now"
+            ],
             "module": "Order",
             "name": "setStatus",
+            "num_method_calls": 1,
             "package": "com.example.full.orders",
             "parameters": [
               "Status s"
@@ -9373,10 +12030,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 53,
+            "method_calls": [],
             "module": "Order",
             "name": "getSubtotal",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "Order",
@@ -9392,10 +12060,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 54,
+            "method_calls": [],
             "module": "Order",
             "name": "setSubtotal",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "BigDecimal s"
@@ -9413,10 +12092,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 55,
+            "method_calls": [],
             "module": "Order",
             "name": "getTaxAmount",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "Order",
@@ -9432,10 +12122,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 56,
+            "method_calls": [],
             "module": "Order",
             "name": "setTaxAmount",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "BigDecimal t"
@@ -9453,10 +12154,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 57,
+            "method_calls": [],
             "module": "Order",
             "name": "getShippingCost",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "Order",
@@ -9472,10 +12184,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 58,
+            "method_calls": [],
             "module": "Order",
             "name": "setShippingCost",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "BigDecimal sc"
@@ -9493,10 +12216,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 59,
+            "method_calls": [],
             "module": "Order",
             "name": "getTotal",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "Order",
@@ -9512,10 +12246,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 60,
+            "method_calls": [],
             "module": "Order",
             "name": "setTotal",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "BigDecimal t"
@@ -9533,10 +12278,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 61,
+            "method_calls": [],
             "module": "Order",
             "name": "getShippingAddress",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "Order",
@@ -9552,10 +12308,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 62,
+            "method_calls": [],
             "module": "Order",
             "name": "setShippingAddress",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "String a"
@@ -9573,10 +12340,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 63,
+            "method_calls": [],
             "module": "Order",
             "name": "getTrackingNumber",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "Order",
@@ -9592,10 +12370,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 64,
+            "method_calls": [],
             "module": "Order",
             "name": "setTrackingNumber",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "String t"
@@ -9613,10 +12402,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 65,
+            "method_calls": [],
             "module": "Order",
             "name": "getCreatedAt",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "Order",
@@ -9632,10 +12432,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 66,
+            "method_calls": [],
             "module": "Order",
             "name": "getPaidAt",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "Order",
@@ -9651,10 +12462,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 67,
+            "method_calls": [],
             "module": "Order",
             "name": "setPaidAt",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "LocalDateTime p"
@@ -9672,10 +12494,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
             "line": 68,
+            "method_calls": [],
             "module": "Order",
             "name": "getLines",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "Order",
@@ -9883,10 +12716,41 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 23,
+            "method_calls": [
+              "OrderDTO",
+              "getId",
+              "getAccountId",
+              "getCustomerEmail",
+              "getStatus",
+              "name",
+              "getSubtotal",
+              "getTaxAmount",
+              "getShippingCost",
+              "getTotal",
+              "getShippingAddress",
+              "getTrackingNumber",
+              "getCreatedAt",
+              "getPaidAt",
+              "getLines",
+              "stream",
+              "map",
+              "collect",
+              "toList"
+            ],
             "module": "OrderDTO",
             "name": "from",
+            "num_method_calls": 19,
             "package": "com.example.full.orders",
             "parameters": [
               "Order o"
@@ -9904,10 +12768,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 42,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getId",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderDTO",
@@ -9923,10 +12798,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 43,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getStatus",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderDTO",
@@ -9942,10 +12828,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 44,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getTotal",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderDTO",
@@ -9961,10 +12858,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 45,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getLines",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderDTO",
@@ -10076,10 +12984,28 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 55,
+            "method_calls": [
+              "OrderLineDTO",
+              "getProductId",
+              "getProductName",
+              "getQuantity",
+              "getUnitPrice",
+              "getLineTotal"
+            ],
             "module": "OrderDTO",
             "name": "from",
+            "num_method_calls": 6,
             "package": "com.example.full.orders",
             "parameters": [
               "OrderLine l"
@@ -10097,10 +13023,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 65,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getProductId",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderLineDTO",
@@ -10116,10 +13053,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 66,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getProductName",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderLineDTO",
@@ -10135,10 +13083,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 67,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getQuantity",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderLineDTO",
@@ -10154,10 +13113,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 68,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getUnitPrice",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderLineDTO",
@@ -10173,10 +13143,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 69,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getLineTotal",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderLineDTO",
@@ -10288,10 +13269,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 84,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getTotal",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderStatsDTO",
@@ -10307,10 +13299,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 85,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getPending",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderStatsDTO",
@@ -10326,10 +13329,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 86,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getPaid",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderStatsDTO",
@@ -10345,10 +13359,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 87,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getShipped",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderStatsDTO",
@@ -10364,10 +13389,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 88,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getDelivered",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderStatsDTO",
@@ -10443,10 +13479,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 95,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getShippingAddress",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "CheckoutRequest",
@@ -10462,10 +13509,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 96,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "setShippingAddress",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "String a"
@@ -10483,10 +13541,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 97,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "getPaymentToken",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "CheckoutRequest",
@@ -10502,10 +13571,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "line": 98,
+            "method_calls": [],
             "module": "OrderDTO",
             "name": "setPaymentToken",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "String t"
@@ -10657,10 +13737,25 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.03333333333333333
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 27,
+            "method_calls": [
+              "multiply",
+              "valueOf",
+              "subtract"
+            ],
             "module": "OrderLine",
             "name": "getLineTotal",
+            "num_method_calls": 3,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderLine",
@@ -10676,10 +13771,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 32,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "getId",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderLine",
@@ -10695,10 +13801,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 33,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "getOrder",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderLine",
@@ -10714,10 +13831,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 34,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "setOrder",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "Order o"
@@ -10735,10 +13863,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 35,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "getProductId",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderLine",
@@ -10754,10 +13893,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 36,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "setProductId",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "Long p"
@@ -10775,10 +13925,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 37,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "getProductName",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderLine",
@@ -10794,10 +13955,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 38,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "setProductName",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "String n"
@@ -10815,10 +13987,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 39,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "getProductSku",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderLine",
@@ -10834,10 +14017,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 40,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "setProductSku",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "String s"
@@ -10855,10 +14049,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 41,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "getQuantity",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderLine",
@@ -10874,10 +14079,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 42,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "setQuantity",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "Integer q"
@@ -10895,10 +14111,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 43,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "getUnitPrice",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderLine",
@@ -10914,10 +14141,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 44,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "setUnitPrice",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "BigDecimal p"
@@ -10935,10 +14173,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 45,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "getDiscount",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderLine",
@@ -10954,10 +14203,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
             "line": 46,
+            "method_calls": [],
             "module": "OrderLine",
             "name": "setDiscount",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "BigDecimal d"
@@ -11021,10 +14281,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
             "line": 12,
+            "method_calls": [],
             "module": "OrderRepository",
             "name": "findByAccountId",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "Long accountId"
@@ -11042,10 +14313,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
             "line": 13,
+            "method_calls": [],
             "module": "OrderRepository",
             "name": "findByStatus",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "Order.Status status"
@@ -11063,10 +14345,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
             "line": 14,
+            "method_calls": [],
             "module": "OrderRepository",
             "name": "findByCustomerEmail",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "String email"
@@ -11088,10 +14381,21 @@ export const apkgModel = {
             "annotations_raw": [
               "@Query(\"SELECT o FROM Order o WHERE o.createdAt BETWEEN :from AND :to\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
             "line": 16,
+            "method_calls": [],
             "module": "OrderRepository",
             "name": "findByDateRange",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "LocalDateTime from",
@@ -11114,10 +14418,21 @@ export const apkgModel = {
             "annotations_raw": [
               "@Query(\"SELECT COUNT(o) FROM Order o WHERE o.status = :status\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
             "line": 19,
+            "method_calls": [],
             "module": "OrderRepository",
             "name": "countByStatus",
+            "num_method_calls": 0,
             "package": "com.example.full.orders",
             "parameters": [
               "Order.Status status"
@@ -11249,10 +14564,27 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
             "line": 35,
+            "method_calls": [
+              "findByAccountId",
+              "stream",
+              "map",
+              "collect",
+              "toList"
+            ],
             "module": "OrderService",
             "name": "findByAccount",
+            "num_method_calls": 5,
             "package": "com.example.full.orders",
             "parameters": [
               "Long accountId"
@@ -11270,10 +14602,24 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
             "line": 40,
+            "method_calls": [
+              "findById",
+              "map"
+            ],
             "module": "OrderService",
             "name": "findById",
+            "num_method_calls": 2,
             "package": "com.example.full.orders",
             "parameters": [
               "Long id"
@@ -11291,10 +14637,28 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
             "line": 44,
+            "method_calls": [
+              "findByStatus",
+              "valueOf",
+              "stream",
+              "map",
+              "collect",
+              "toList"
+            ],
             "module": "OrderService",
             "name": "findByStatus",
+            "num_method_calls": 6,
             "package": "com.example.full.orders",
             "parameters": [
               "String status"
@@ -11316,10 +14680,63 @@ export const apkgModel = {
             "annotations_raw": [
               "@Transactional"
             ],
+            "complexity": {
+              "cognitive_complexity": 5,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 5,
+              "nesting_depth": 1,
+              "num_branches": 2,
+              "num_loops": 1,
+              "risk_score": 0.17333333333333334
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
             "line": 49,
+            "method_calls": [
+              "getCart",
+              "items",
+              "isEmpty",
+              "IllegalStateException",
+              "Order",
+              "setAccountId",
+              "setCustomerEmail",
+              "setShippingAddress",
+              "getShippingAddress",
+              "OrderLine",
+              "setOrder",
+              "setProductId",
+              "productId",
+              "setProductName",
+              "name",
+              "setQuantity",
+              "quantity",
+              "setUnitPrice",
+              "price",
+              "getLines",
+              "add",
+              "getLineTotal",
+              "multiply",
+              "valueOf",
+              "compareTo",
+              "setSubtotal",
+              "setTaxAmount",
+              "setShippingCost",
+              "setTotal",
+              "save",
+              "record",
+              "getId",
+              "processPayment",
+              "getTotal",
+              "getPaymentToken",
+              "setStatus",
+              "setPaidAt",
+              "now",
+              "clearCart",
+              "sendOrderConfirmation",
+              "from"
+            ],
             "module": "OrderService",
             "name": "checkout",
+            "num_method_calls": 41,
             "package": "com.example.full.orders",
             "parameters": [
               "CheckoutRequest req",
@@ -11343,10 +14760,38 @@ export const apkgModel = {
             "annotations_raw": [
               "@Transactional"
             ],
+            "complexity": {
+              "cognitive_complexity": 7,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 5,
+              "nesting_depth": 2,
+              "num_branches": 3,
+              "num_loops": 0,
+              "risk_score": 0.23333333333333334
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
             "line": 96,
+            "method_calls": [
+              "findById",
+              "map",
+              "getAccountId",
+              "equals",
+              "SecurityException",
+              "getStatus",
+              "IllegalStateException",
+              "setStatus",
+              "save",
+              "refund",
+              "getId",
+              "getTotal",
+              "sendOrderCancellation",
+              "getCustomerEmail",
+              "record",
+              "from"
+            ],
             "module": "OrderService",
             "name": "cancel",
+            "num_method_calls": 16,
             "package": "com.example.full.orders",
             "parameters": [
               "Long id",
@@ -11369,10 +14814,34 @@ export const apkgModel = {
             "annotations_raw": [
               "@Transactional"
             ],
+            "complexity": {
+              "cognitive_complexity": 5,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 2,
+              "num_branches": 1,
+              "num_loops": 0,
+              "risk_score": 0.16333333333333333
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
             "line": 116,
+            "method_calls": [
+              "findById",
+              "map",
+              "setStatus",
+              "valueOf",
+              "save",
+              "name",
+              "equals",
+              "sendShipmentNotification",
+              "getCustomerEmail",
+              "getId",
+              "getTrackingNumber",
+              "from"
+            ],
             "module": "OrderService",
             "name": "updateStatus",
+            "num_method_calls": 12,
             "package": "com.example.full.orders",
             "parameters": [
               "Long id",
@@ -11391,10 +14860,25 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
             "line": 128,
+            "method_calls": [
+              "countByStatus",
+              "count",
+              "OrderStatsDTO"
+            ],
             "module": "OrderService",
             "name": "getStats",
+            "num_method_calls": 3,
             "package": "com.example.full.orders",
             "parameters": [],
             "parent_class": "OrderService",
@@ -11468,10 +14952,24 @@ export const apkgModel = {
             "annotations_raw": [
               "@GetMapping(\"/{orderId}/status\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 2,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 1,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.07666666666666667
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
             "line": 23,
+            "method_calls": [
+              "getStatus",
+              "ok"
+            ],
             "module": "PaymentController",
             "name": "getStatus",
+            "num_method_calls": 2,
             "package": "com.example.full.payment",
             "parameters": [],
             "parent_class": "PaymentController",
@@ -11491,10 +14989,29 @@ export const apkgModel = {
             "annotations_raw": [
               "@PostMapping(\"/{orderId}/process\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 2,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 2,
+              "nesting_depth": 1,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.09333333333333334
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
             "line": 28,
+            "method_calls": [
+              "processPayment",
+              "get",
+              "BigDecimal",
+              "valueOf",
+              "getOrDefault",
+              "ok",
+              "of"
+            ],
             "module": "PaymentController",
             "name": "processPayment",
+            "num_method_calls": 7,
             "package": "com.example.full.payment",
             "parameters": [],
             "parent_class": "PaymentController",
@@ -11514,10 +15031,28 @@ export const apkgModel = {
             "annotations_raw": [
               "@PostMapping(\"/{orderId}/refund\")"
             ],
+            "complexity": {
+              "cognitive_complexity": 2,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 1,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.07666666666666667
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
             "line": 42,
+            "method_calls": [
+              "refund",
+              "BigDecimal",
+              "valueOf",
+              "getOrDefault",
+              "ok",
+              "of"
+            ],
             "module": "PaymentController",
             "name": "refund",
+            "num_method_calls": 6,
             "package": "com.example.full.payment",
             "parameters": [],
             "parent_class": "PaymentController",
@@ -11597,10 +15132,26 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 3,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 3,
+              "nesting_depth": 1,
+              "num_branches": 2,
+              "num_loops": 0,
+              "risk_score": 0.12000000000000001
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
             "line": 23,
+            "method_calls": [
+              "isBlank",
+              "info",
+              "format",
+              "record"
+            ],
             "module": "PaymentService",
             "name": "processPayment",
+            "num_method_calls": 4,
             "package": "com.example.full.payment",
             "parameters": [
               "Long orderId",
@@ -11620,10 +15171,25 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
             "line": 35,
+            "method_calls": [
+              "info",
+              "format",
+              "record"
+            ],
             "module": "PaymentService",
             "name": "refund",
+            "num_method_calls": 3,
             "package": "com.example.full.payment",
             "parameters": [
               "Long orderId",
@@ -11642,10 +15208,23 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
             "line": 40,
+            "method_calls": [
+              "PaymentStatusDTO"
+            ],
             "module": "PaymentService",
             "name": "getStatus",
+            "num_method_calls": 1,
             "package": "com.example.full.payment",
             "parameters": [
               "Long orderId"
@@ -11725,10 +15304,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
             "line": 14,
+            "method_calls": [],
             "module": "PaymentStatusDTO",
             "name": "getOrderId",
+            "num_method_calls": 0,
             "package": "com.example.full.payment",
             "parameters": [],
             "parent_class": "PaymentStatusDTO",
@@ -11744,10 +15334,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
             "line": 15,
+            "method_calls": [],
             "module": "PaymentStatusDTO",
             "name": "getStatus",
+            "num_method_calls": 0,
             "package": "com.example.full.payment",
             "parameters": [],
             "parent_class": "PaymentStatusDTO",
@@ -11763,10 +15364,21 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
             "line": 16,
+            "method_calls": [],
             "module": "PaymentStatusDTO",
             "name": "getErrorMessage",
+            "num_method_calls": 0,
             "package": "com.example.full.payment",
             "parameters": [],
             "parent_class": "PaymentStatusDTO",
@@ -11850,10 +15462,27 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
             "line": 21,
+            "method_calls": [
+              "AuditEntry",
+              "now",
+              "add",
+              "info",
+              "format"
+            ],
             "module": "AuditService",
             "name": "record",
+            "num_method_calls": 5,
             "package": "com.example.full.shared",
             "parameters": [
               "String event",
@@ -11873,10 +15502,25 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
             "line": 27,
+            "method_calls": [
+              "max",
+              "size",
+              "subList"
+            ],
             "module": "AuditService",
             "name": "getRecent",
+            "num_method_calls": 3,
             "package": "com.example.full.shared",
             "parameters": [
               "int limit"
@@ -11894,10 +15538,23 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
             "line": 32,
+            "method_calls": [
+              "size"
+            ],
             "module": "AuditService",
             "name": "count",
+            "num_method_calls": 1,
             "package": "com.example.full.shared",
             "parameters": [],
             "parent_class": "AuditService",
@@ -11963,10 +15620,24 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
             "line": 17,
+            "method_calls": [
+              "info",
+              "format"
+            ],
             "module": "EmailService",
             "name": "sendOrderConfirmation",
+            "num_method_calls": 2,
             "package": "com.example.full.shared",
             "parameters": [
               "String to",
@@ -11986,10 +15657,24 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
             "line": 21,
+            "method_calls": [
+              "info",
+              "format"
+            ],
             "module": "EmailService",
             "name": "sendOrderCancellation",
+            "num_method_calls": 2,
             "package": "com.example.full.shared",
             "parameters": [
               "String to",
@@ -12008,10 +15693,24 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
             "line": 25,
+            "method_calls": [
+              "info",
+              "format"
+            ],
             "module": "EmailService",
             "name": "sendShipmentNotification",
+            "num_method_calls": 2,
             "package": "com.example.full.shared",
             "parameters": [
               "String to",
@@ -12031,10 +15730,24 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
             "line": 29,
+            "method_calls": [
+              "info",
+              "format"
+            ],
             "module": "EmailService",
             "name": "sendWelcome",
+            "num_method_calls": 2,
             "package": "com.example.full.shared",
             "parameters": [
               "String to",
@@ -12053,10 +15766,24 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
             "line": 33,
+            "method_calls": [
+              "info",
+              "format"
+            ],
             "module": "EmailService",
             "name": "sendPasswordReset",
+            "num_method_calls": 2,
             "package": "com.example.full.shared",
             "parameters": [
               "String to",
@@ -12114,10 +15841,23 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
+            "complexity": {
+              "cognitive_complexity": 0,
+              "complexity_level": "low",
+              "cyclomatic_complexity": 1,
+              "nesting_depth": 0,
+              "num_branches": 0,
+              "num_loops": 0,
+              "risk_score": 0.016666666666666666
+            },
             "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\SpringRestFullApplication.java",
             "line": 10,
+            "method_calls": [
+              "run"
+            ],
             "module": "SpringRestFullApplication",
             "name": "main",
+            "num_method_calls": 1,
             "package": "com.example.full",
             "parameters": [
               "String[] args"
@@ -12149,6 +15889,18 @@ export const apkgModel = {
     "contracts": {
       "classes": [
         {
+          "complexity": {
+            "average_complexity": 1.2,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 5,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 2,
+            "total_complexity": 6
+          },
           "complexity_estimate": 3.9,
           "dependencies": [
             "org.springframework.http.ResponseEntity",
@@ -12191,10 +15943,24 @@ export const apkgModel = {
               "annotations_raw": [
                 "@GetMapping(\"/stats\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.2,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
               "line": 20,
+              "method_calls": [
+                "ok",
+                "getDashboardStats"
+              ],
               "name": "getDashboardStats",
+              "num_method_calls": 2,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "AdminController",
@@ -12214,10 +15980,24 @@ export const apkgModel = {
               "annotations_raw": [
                 "@GetMapping(\"/health\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.2,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
               "line": 25,
+              "method_calls": [
+                "ok",
+                "getSystemHealth"
+              ],
               "name": "getHealth",
+              "num_method_calls": 2,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "AdminController",
@@ -12237,10 +16017,25 @@ export const apkgModel = {
               "annotations_raw": [
                 "@GetMapping(\"/audit\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.5,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
               "line": 30,
+              "method_calls": [
+                "ok",
+                "getAuditLog",
+                "min"
+              ],
               "name": "getAuditLog",
+              "num_method_calls": 3,
               "parameter_count": 1,
               "parameters": [
                 "@RequestParam(defaultValue = \"50\") int limit"
@@ -12262,10 +16057,25 @@ export const apkgModel = {
               "annotations_raw": [
                 "@PostMapping(\"/orders/{id}/status\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 2,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 1,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.07666666666666667
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
               "line": 36,
+              "method_calls": [
+                "forceOrderStatus",
+                "ok",
+                "of"
+              ],
               "name": "forceOrderStatus",
+              "num_method_calls": 3,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "AdminController",
@@ -12285,10 +16095,24 @@ export const apkgModel = {
               "annotations_raw": [
                 "@DeleteMapping(\"/catalog/cache\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 1,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 1,
+                "risk_score": 0.043333333333333335
+              },
               "complexity_estimate": 1.2,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
               "line": 44,
+              "method_calls": [
+                "noContent",
+                "build"
+              ],
               "name": "clearCatalogCache",
+              "num_method_calls": 2,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "AdminController",
@@ -12314,6 +16138,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 3,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 3
+          },
           "complexity_estimate": 3.7,
           "dependencies": [
             "com.example.full.catalog.CatalogService",
@@ -12384,10 +16220,26 @@ export const apkgModel = {
               "annotations_raw": [
                 "@Cacheable(\"admin-stats\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.2,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
               "line": 29,
+              "method_calls": [
+                "getStats",
+                "getSummary",
+                "of",
+                "count"
+              ],
               "name": "getDashboardStats",
+              "num_method_calls": 4,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "AdminService",
@@ -12403,10 +16255,28 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
               "line": 40,
+              "method_calls": [
+                "getRuntime",
+                "totalMemory",
+                "freeMemory",
+                "of",
+                "maxMemory",
+                "availableProcessors"
+              ],
               "name": "getSystemHealth",
+              "num_method_calls": 6,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "AdminService",
@@ -12422,10 +16292,23 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
               "line": 51,
+              "method_calls": [
+                "getRecent"
+              ],
               "name": "getAuditLog",
+              "num_method_calls": 1,
               "parameter_count": 1,
               "parameters": [
                 "int limit"
@@ -12453,6 +16336,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 8,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 8
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "jakarta.persistence.*",
@@ -12547,10 +16442,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
               "line": 22,
+              "method_calls": [],
               "name": "getId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Account",
@@ -12566,10 +16472,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
               "line": 23,
+              "method_calls": [],
               "name": "getEmail",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Account",
@@ -12585,10 +16502,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
               "line": 24,
+              "method_calls": [],
               "name": "getPasswordHash",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Account",
@@ -12604,10 +16532,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
               "line": 25,
+              "method_calls": [],
               "name": "setPasswordHash",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String h"
@@ -12625,10 +16564,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
               "line": 26,
+              "method_calls": [],
               "name": "getRole",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Account",
@@ -12644,10 +16594,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
               "line": 27,
+              "method_calls": [],
               "name": "getLastLogin",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Account",
@@ -12663,10 +16624,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
               "line": 28,
+              "method_calls": [],
               "name": "setLastLogin",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "LocalDateTime t"
@@ -12684,10 +16656,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
               "line": 29,
+              "method_calls": [],
               "name": "getCreatedAt",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Account",
@@ -12713,6 +16696,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 2,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 2
+          },
           "complexity_estimate": 2.0,
           "dependencies": [
             "org.springframework.data.jpa.repository.JpaRepository",
@@ -12741,10 +16736,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
               "line": 9,
+              "method_calls": [],
               "name": "findByEmail",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String email"
@@ -12762,10 +16768,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
               "line": 10,
+              "method_calls": [],
               "name": "existsByEmail",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String email"
@@ -12793,6 +16810,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 4,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 4
+          },
           "complexity_estimate": 3.4,
           "dependencies": [
             "org.springframework.http.ResponseEntity",
@@ -12831,10 +16860,24 @@ export const apkgModel = {
               "annotations_raw": [
                 "@PostMapping(\"/login\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.5,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
               "line": 16,
+              "method_calls": [
+                "ok",
+                "login"
+              ],
               "name": "login",
+              "num_method_calls": 2,
               "parameter_count": 1,
               "parameters": [
                 "@RequestBody LoginRequest request"
@@ -12856,10 +16899,25 @@ export const apkgModel = {
               "annotations_raw": [
                 "@PostMapping(\"/register\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.5,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
               "line": 21,
+              "method_calls": [
+                "status",
+                "body",
+                "register"
+              ],
               "name": "register",
+              "num_method_calls": 3,
               "parameter_count": 1,
               "parameters": [
                 "@RequestBody RegisterRequest request"
@@ -12881,10 +16939,28 @@ export const apkgModel = {
               "annotations_raw": [
                 "@GetMapping(\"/me\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.5,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
               "line": 26,
+              "method_calls": [
+                "validateToken",
+                "replace",
+                "map",
+                "orElse",
+                "status",
+                "build"
+              ],
               "name": "me",
+              "num_method_calls": 6,
               "parameter_count": 1,
               "parameters": [
                 "@RequestHeader(\"Authorization\") String token"
@@ -12906,10 +16982,27 @@ export const apkgModel = {
               "annotations_raw": [
                 "@PutMapping(\"/password\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.8,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
               "line": 33,
+              "method_calls": [
+                "changePassword",
+                "getOldPassword",
+                "getNewPassword",
+                "noContent",
+                "build"
+              ],
               "name": "changePassword",
+              "num_method_calls": 5,
               "parameter_count": 2,
               "parameters": [
                 "@RequestAttribute Long accountId",
@@ -12938,6 +17031,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 0,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 0,
+            "total_complexity": 0
+          },
           "complexity_estimate": 1.0,
           "dependencies": [
             "RuntimeException"
@@ -12966,6 +17071,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.75,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 4,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 2,
+            "total_complexity": 7
+          },
           "complexity_estimate": 4.2,
           "dependencies": [
             "org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder",
@@ -13034,10 +17151,36 @@ export const apkgModel = {
               "annotations_raw": [
                 "@Transactional"
               ],
+              "complexity": {
+                "cognitive_complexity": 3,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 1,
+                "num_branches": 1,
+                "num_loops": 0,
+                "risk_score": 0.10333333333333333
+              },
               "complexity_estimate": 1.5,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
               "line": 23,
+              "method_calls": [
+                "findByEmail",
+                "getEmail",
+                "orElseThrow",
+                "AuthException",
+                "matches",
+                "getPassword",
+                "getPasswordHash",
+                "setLastLogin",
+                "now",
+                "save",
+                "generate",
+                "getId",
+                "getRole",
+                "AuthResponse"
+              ],
               "name": "login",
+              "num_method_calls": 14,
               "parameter_count": 1,
               "parameters": [
                 "LoginRequest request"
@@ -13059,10 +17202,33 @@ export const apkgModel = {
               "annotations_raw": [
                 "@Transactional"
               ],
+              "complexity": {
+                "cognitive_complexity": 3,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 1,
+                "num_branches": 1,
+                "num_loops": 0,
+                "risk_score": 0.10333333333333333
+              },
               "complexity_estimate": 1.5,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
               "line": 36,
+              "method_calls": [
+                "existsByEmail",
+                "getEmail",
+                "AuthException",
+                "Account",
+                "encode",
+                "getPassword",
+                "save",
+                "generate",
+                "getId",
+                "getRole",
+                "AuthResponse"
+              ],
               "name": "register",
+              "num_method_calls": 11,
               "parameter_count": 1,
               "parameters": [
                 "RegisterRequest request"
@@ -13080,10 +17246,28 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
               "line": 51,
+              "method_calls": [
+                "validate",
+                "flatMap",
+                "findById",
+                "parseLong",
+                "getSubject",
+                "map"
+              ],
               "name": "validateToken",
+              "num_method_calls": 6,
               "parameter_count": 1,
               "parameters": [
                 "String token"
@@ -13105,10 +17289,30 @@ export const apkgModel = {
               "annotations_raw": [
                 "@Transactional"
               ],
+              "complexity": {
+                "cognitive_complexity": 3,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 1,
+                "num_branches": 1,
+                "num_loops": 0,
+                "risk_score": 0.10333333333333333
+              },
               "complexity_estimate": 2.1,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
               "line": 57,
+              "method_calls": [
+                "findById",
+                "orElseThrow",
+                "AuthException",
+                "matches",
+                "getPasswordHash",
+                "setPasswordHash",
+                "encode",
+                "save"
+              ],
               "name": "changePassword",
+              "num_method_calls": 8,
               "parameter_count": 3,
               "parameters": [
                 "Long accountId",
@@ -13138,6 +17342,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.5,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 2,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 2,
+            "total_complexity": 3
+          },
           "complexity_estimate": 2.8,
           "dependencies": [
             "io.jsonwebtoken.*",
@@ -13192,10 +17408,32 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.6,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
               "line": 16,
+              "method_calls": [
+                "builder",
+                "setSubject",
+                "valueOf",
+                "claim",
+                "setIssuedAt",
+                "Date",
+                "setExpiration",
+                "currentTimeMillis",
+                "signWith",
+                "compact"
+              ],
               "name": "generate",
+              "num_method_calls": 10,
               "parameter_count": 2,
               "parameters": [
                 "Long userId",
@@ -13214,10 +17452,29 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 3,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 1,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.10333333333333333
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
               "line": 26,
+              "method_calls": [
+                "parserBuilder",
+                "setSigningKey",
+                "build",
+                "parseClaimsJws",
+                "getBody",
+                "of",
+                "empty"
+              ],
               "name": "validate",
+              "num_method_calls": 7,
               "parameter_count": 1,
               "parameters": [
                 "String token"
@@ -13245,6 +17502,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 4,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 4
+          },
           "complexity_estimate": 3.4,
           "dependencies": [
             "org.springframework.http.ResponseEntity",
@@ -13285,10 +17554,24 @@ export const apkgModel = {
               "annotations_raw": [
                 "@GetMapping"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.5,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
               "line": 18,
+              "method_calls": [
+                "ok",
+                "getCart"
+              ],
               "name": "getCart",
+              "num_method_calls": 2,
               "parameter_count": 1,
               "parameters": [
                 "@RequestAttribute Long userId"
@@ -13310,10 +17593,29 @@ export const apkgModel = {
               "annotations_raw": [
                 "@PostMapping(\"/items\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 2.1,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
               "line": 23,
+              "method_calls": [
+                "valueOf",
+                "get",
+                "toString",
+                "parseInt",
+                "getOrDefault",
+                "ok",
+                "addItem"
+              ],
               "name": "addItem",
+              "num_method_calls": 7,
               "parameter_count": 3,
               "parameters": [
                 "@RequestAttribute Long userId",
@@ -13337,10 +17639,24 @@ export const apkgModel = {
               "annotations_raw": [
                 "@DeleteMapping(\"/items/{productId}\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 2,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 1,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.07666666666666667
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
               "line": 31,
+              "method_calls": [
+                "removeItem",
+                "ok"
+              ],
               "name": "removeItem",
+              "num_method_calls": 2,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CartController",
@@ -13360,10 +17676,25 @@ export const apkgModel = {
               "annotations_raw": [
                 "@DeleteMapping"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.5,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
               "line": 37,
+              "method_calls": [
+                "clearCart",
+                "noContent",
+                "build"
+              ],
               "name": "clearCart",
+              "num_method_calls": 3,
               "parameter_count": 1,
               "parameters": [
                 "@RequestAttribute Long userId"
@@ -13391,6 +17722,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 2.2,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 5,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 4,
+            "total_complexity": 11
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "com.example.full.catalog.CatalogService",
@@ -13471,10 +17814,26 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.03333333333333333
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
               "line": 29,
+              "method_calls": [
+                "opsForList",
+                "range",
+                "buildCartDTO",
+                "emptyList"
+              ],
               "name": "getCart",
+              "num_method_calls": 4,
               "parameter_count": 1,
               "parameters": [
                 "Long userId"
@@ -13492,10 +17851,47 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 4,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 4,
+                "nesting_depth": 1,
+                "num_branches": 3,
+                "num_loops": 0,
+                "risk_score": 0.14666666666666667
+              },
               "complexity_estimate": 1.9,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
               "line": 35,
+              "method_calls": [
+                "findById",
+                "orElseThrow",
+                "IllegalArgumentException",
+                "opsForList",
+                "range",
+                "stream",
+                "filter",
+                "productId",
+                "equals",
+                "findFirst",
+                "isPresent",
+                "map",
+                "CartItem",
+                "name",
+                "price",
+                "quantity",
+                "collect",
+                "toList",
+                "add",
+                "getName",
+                "getPrice",
+                "delete",
+                "rightPushAll",
+                "expire",
+                "buildCartDTO"
+              ],
               "name": "addItem",
+              "num_method_calls": 25,
               "parameter_count": 3,
               "parameters": [
                 "Long userId",
@@ -13515,10 +17911,36 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 4,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 3,
+                "nesting_depth": 1,
+                "num_branches": 2,
+                "num_loops": 0,
+                "risk_score": 0.13
+              },
               "complexity_estimate": 1.6,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
               "line": 56,
+              "method_calls": [
+                "opsForList",
+                "range",
+                "buildCartDTO",
+                "emptyList",
+                "stream",
+                "filter",
+                "productId",
+                "equals",
+                "collect",
+                "toList",
+                "delete",
+                "isEmpty",
+                "rightPushAll",
+                "expire"
+              ],
               "name": "removeItem",
+              "num_method_calls": 14,
               "parameter_count": 2,
               "parameters": [
                 "Long userId",
@@ -13537,10 +17959,23 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
               "line": 69,
+              "method_calls": [
+                "delete"
+              ],
               "name": "clearCart",
+              "num_method_calls": 1,
               "parameter_count": 1,
               "parameters": [
                 "Long userId"
@@ -13558,10 +17993,32 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
               "line": 73,
+              "method_calls": [
+                "stream",
+                "map",
+                "price",
+                "multiply",
+                "valueOf",
+                "quantity",
+                "reduce",
+                "mapToInt",
+                "sum",
+                "CartDTO"
+              ],
               "name": "buildCartDTO",
+              "num_method_calls": 10,
               "parameter_count": 1,
               "parameters": [
                 "List<CartItem> items"
@@ -13589,6 +18046,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.4285714285714286,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 7,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 3,
+            "total_complexity": 10
+          },
           "complexity_estimate": 4.9,
           "dependencies": [
             "org.springframework.http.ResponseEntity",
@@ -13629,10 +18098,25 @@ export const apkgModel = {
               "annotations_raw": [
                 "@GetMapping(\"/products\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 2,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 3,
+                "nesting_depth": 0,
+                "num_branches": 2,
+                "num_loops": 0,
+                "risk_score": 0.07
+              },
               "complexity_estimate": 1.8,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
               "line": 17,
+              "method_calls": [
+                "search",
+                "findByCategory",
+                "findAll"
+              ],
               "name": "listProducts",
+              "num_method_calls": 3,
               "parameter_count": 2,
               "parameters": [
                 "@RequestParam(required = false) String q",
@@ -13655,10 +18139,28 @@ export const apkgModel = {
               "annotations_raw": [
                 "@GetMapping(\"/products/{id}\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 2,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 1,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.07666666666666667
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
               "line": 25,
+              "method_calls": [
+                "getProduct",
+                "findById",
+                "map",
+                "orElse",
+                "notFound",
+                "build"
+              ],
               "name": "getProduct",
+              "num_method_calls": 6,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CatalogController",
@@ -13678,10 +18180,28 @@ export const apkgModel = {
               "annotations_raw": [
                 "@GetMapping(\"/products/sku/{sku}\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 2,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 1,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.07666666666666667
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
               "line": 31,
+              "method_calls": [
+                "getProductBySku",
+                "findBySku",
+                "map",
+                "orElse",
+                "notFound",
+                "build"
+              ],
               "name": "getProductBySku",
+              "num_method_calls": 6,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CatalogController",
@@ -13701,10 +18221,23 @@ export const apkgModel = {
               "annotations_raw": [
                 "@GetMapping(\"/categories\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.2,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
               "line": 37,
+              "method_calls": [
+                "findAllCategories"
+              ],
               "name": "listCategories",
+              "num_method_calls": 1,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CatalogController",
@@ -13724,10 +18257,25 @@ export const apkgModel = {
               "annotations_raw": [
                 "@PostMapping(\"/products\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.5,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
               "line": 42,
+              "method_calls": [
+                "status",
+                "body",
+                "create"
+              ],
               "name": "create",
+              "num_method_calls": 3,
               "parameter_count": 1,
               "parameters": [
                 "@RequestBody ProductDTO dto"
@@ -13749,10 +18297,27 @@ export const apkgModel = {
               "annotations_raw": [
                 "@PutMapping(\"/products/{id}\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 2,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 1,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.07666666666666667
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
               "line": 47,
+              "method_calls": [
+                "update",
+                "map",
+                "orElse",
+                "notFound",
+                "build"
+              ],
               "name": "update",
+              "num_method_calls": 5,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CatalogController",
@@ -13772,10 +18337,26 @@ export const apkgModel = {
               "annotations_raw": [
                 "@DeleteMapping(\"/products/{id}\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 2,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 1,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.09333333333333334
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
               "line": 53,
+              "method_calls": [
+                "deactivate",
+                "noContent",
+                "build",
+                "notFound"
+              ],
               "name": "deactivate",
+              "num_method_calls": 4,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CatalogController",
@@ -13801,6 +18382,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0625,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 16,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 2,
+            "total_complexity": 17
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "java.math.BigDecimal",
@@ -13933,10 +18526,37 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 1,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 0,
+                "num_branches": 1,
+                "num_loops": 0,
+                "risk_score": 0.043333333333333335
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 15,
+              "method_calls": [
+                "ProductDTO",
+                "getId",
+                "getSku",
+                "getName",
+                "getDescription",
+                "getPrice",
+                "getStock",
+                "isActive",
+                "getCategory",
+                "getImages",
+                "stream",
+                "map",
+                "getUrl",
+                "collect",
+                "toList"
+              ],
               "name": "from",
+              "num_method_calls": 15,
               "parameter_count": 1,
               "parameters": [
                 "Product p"
@@ -13954,10 +18574,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 24,
+              "method_calls": [],
               "name": "getId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -13973,10 +18604,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 25,
+              "method_calls": [],
               "name": "getSku",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -13992,10 +18634,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 26,
+              "method_calls": [],
               "name": "setSku",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String s"
@@ -14013,10 +18666,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 27,
+              "method_calls": [],
               "name": "getName",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -14032,10 +18696,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 28,
+              "method_calls": [],
               "name": "setName",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String n"
@@ -14053,10 +18728,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 29,
+              "method_calls": [],
               "name": "getDescription",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -14072,10 +18758,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 30,
+              "method_calls": [],
               "name": "setDescription",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String d"
@@ -14093,10 +18790,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 31,
+              "method_calls": [],
               "name": "getPrice",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -14112,10 +18820,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 32,
+              "method_calls": [],
               "name": "setPrice",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "BigDecimal p"
@@ -14133,10 +18852,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 33,
+              "method_calls": [],
               "name": "getStock",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -14152,10 +18882,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 34,
+              "method_calls": [],
               "name": "setStock",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Integer s"
@@ -14173,10 +18914,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 35,
+              "method_calls": [],
               "name": "isActive",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -14192,10 +18944,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 36,
+              "method_calls": [],
               "name": "getCategoryId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -14211,10 +18974,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 37,
+              "method_calls": [],
               "name": "setCategoryId",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Long c"
@@ -14232,10 +19006,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 38,
+              "method_calls": [],
               "name": "getImageUrls",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -14261,6 +19046,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.1666666666666667,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 6,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 2,
+            "total_complexity": 7
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "java.math.BigDecimal",
@@ -14345,10 +19142,29 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.03333333333333333
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 46,
+              "method_calls": [
+                "CategoryDTO",
+                "getId",
+                "getName",
+                "getSlug",
+                "getDescription",
+                "getProducts",
+                "size"
+              ],
               "name": "from",
+              "num_method_calls": 7,
               "parameter_count": 1,
               "parameters": [
                 "Category c"
@@ -14366,10 +19182,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 53,
+              "method_calls": [],
               "name": "getId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CategoryDTO",
@@ -14385,10 +19212,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 54,
+              "method_calls": [],
               "name": "getName",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CategoryDTO",
@@ -14404,10 +19242,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 55,
+              "method_calls": [],
               "name": "getSlug",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CategoryDTO",
@@ -14423,10 +19272,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 56,
+              "method_calls": [],
               "name": "getDescription",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CategoryDTO",
@@ -14442,10 +19302,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "line": 57,
+              "method_calls": [],
               "name": "getProductCount",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CategoryDTO",
@@ -14471,6 +19342,18 @@ export const apkgModel = {
           "visibility": "package-private"
         },
         {
+          "complexity": {
+            "average_complexity": 1.5,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 10,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 5,
+            "total_complexity": 15
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "org.springframework.stereotype.Service",
@@ -14523,10 +19406,27 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
               "line": 21,
+              "method_calls": [
+                "findByActiveTrueAndStockGreaterThan",
+                "stream",
+                "map",
+                "collect",
+                "toList"
+              ],
               "name": "findAll",
+              "num_method_calls": 5,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CatalogService",
@@ -14542,10 +19442,24 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
               "line": 26,
+              "method_calls": [
+                "findById",
+                "map"
+              ],
               "name": "findById",
+              "num_method_calls": 2,
               "parameter_count": 1,
               "parameters": [
                 "Long id"
@@ -14563,10 +19477,24 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
               "line": 30,
+              "method_calls": [
+                "findBySku",
+                "map"
+              ],
               "name": "findBySku",
+              "num_method_calls": 2,
               "parameter_count": 1,
               "parameters": [
                 "String sku"
@@ -14584,10 +19512,27 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
               "line": 34,
+              "method_calls": [
+                "search",
+                "stream",
+                "map",
+                "collect",
+                "toList"
+              ],
               "name": "search",
+              "num_method_calls": 5,
               "parameter_count": 1,
               "parameters": [
                 "String query"
@@ -14605,10 +19550,27 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
               "line": 38,
+              "method_calls": [
+                "findByCategoryIdAndActiveTrue",
+                "stream",
+                "map",
+                "collect",
+                "toList"
+              ],
               "name": "findByCategory",
+              "num_method_calls": 5,
               "parameter_count": 1,
               "parameters": [
                 "Long categoryId"
@@ -14626,10 +19588,27 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
               "line": 43,
+              "method_calls": [
+                "findAll",
+                "stream",
+                "map",
+                "collect",
+                "toList"
+              ],
               "name": "findAllCategories",
+              "num_method_calls": 5,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CatalogService",
@@ -14649,10 +19628,40 @@ export const apkgModel = {
               "annotations_raw": [
                 "@Transactional"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.03333333333333333
+              },
               "complexity_estimate": 1.5,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
               "line": 47,
+              "method_calls": [
+                "findById",
+                "getCategoryId",
+                "orElseThrow",
+                "IllegalArgumentException",
+                "Product",
+                "setSku",
+                "getSku",
+                "setName",
+                "getName",
+                "setDescription",
+                "getDescription",
+                "setPrice",
+                "getPrice",
+                "setStock",
+                "getStock",
+                "setCategory",
+                "from",
+                "save"
+              ],
               "name": "create",
+              "num_method_calls": 18,
               "parameter_count": 1,
               "parameters": [
                 "ProductDTO dto"
@@ -14674,10 +19683,34 @@ export const apkgModel = {
               "annotations_raw": [
                 "@Transactional"
               ],
+              "complexity": {
+                "cognitive_complexity": 6,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 5,
+                "nesting_depth": 1,
+                "num_branches": 4,
+                "num_loops": 0,
+                "risk_score": 0.18333333333333332
+              },
               "complexity_estimate": 1.8,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
               "line": 61,
+              "method_calls": [
+                "findById",
+                "map",
+                "getName",
+                "setName",
+                "getDescription",
+                "setDescription",
+                "getPrice",
+                "setPrice",
+                "getStock",
+                "setStock",
+                "from",
+                "save"
+              ],
               "name": "update",
+              "num_method_calls": 12,
               "parameter_count": 2,
               "parameters": [
                 "Long id",
@@ -14700,10 +19733,27 @@ export const apkgModel = {
               "annotations_raw": [
                 "@Transactional"
               ],
+              "complexity": {
+                "cognitive_complexity": 2,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 1,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.07666666666666667
+              },
               "complexity_estimate": 1.5,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
               "line": 72,
+              "method_calls": [
+                "findById",
+                "map",
+                "setActive",
+                "save",
+                "orElse"
+              ],
               "name": "deactivate",
+              "num_method_calls": 5,
               "parameter_count": 1,
               "parameters": [
                 "Long id"
@@ -14721,10 +19771,26 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
               "line": 81,
+              "method_calls": [
+                "count",
+                "findByActiveTrueAndStockGreaterThan",
+                "size",
+                "of"
+              ],
               "name": "getSummary",
+              "num_method_calls": 4,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CatalogService",
@@ -14750,6 +19816,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 5,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 5
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "jakarta.persistence.*",
@@ -14836,10 +19914,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 20,
+              "method_calls": [],
               "name": "getId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Category",
@@ -14855,10 +19944,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 21,
+              "method_calls": [],
               "name": "getName",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Category",
@@ -14874,10 +19974,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 22,
+              "method_calls": [],
               "name": "getSlug",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Category",
@@ -14893,10 +20004,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 23,
+              "method_calls": [],
               "name": "getDescription",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Category",
@@ -14912,10 +20034,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 24,
+              "method_calls": [],
               "name": "getProducts",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Category",
@@ -14941,6 +20074,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 16,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 16
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "jakarta.persistence.*",
@@ -15075,10 +20220,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 40,
+              "method_calls": [],
               "name": "getId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15094,10 +20250,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 41,
+              "method_calls": [],
               "name": "getSku",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15113,10 +20280,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 42,
+              "method_calls": [],
               "name": "setSku",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String sku"
@@ -15134,10 +20312,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 43,
+              "method_calls": [],
               "name": "getName",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15153,10 +20342,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 44,
+              "method_calls": [],
               "name": "setName",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String n"
@@ -15174,10 +20374,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 45,
+              "method_calls": [],
               "name": "getDescription",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15193,10 +20404,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 46,
+              "method_calls": [],
               "name": "setDescription",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String d"
@@ -15214,10 +20436,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 47,
+              "method_calls": [],
               "name": "getPrice",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15233,10 +20466,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 48,
+              "method_calls": [],
               "name": "setPrice",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "BigDecimal p"
@@ -15254,10 +20498,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 49,
+              "method_calls": [],
               "name": "getStock",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15273,10 +20528,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 50,
+              "method_calls": [],
               "name": "setStock",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Integer s"
@@ -15294,10 +20560,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 51,
+              "method_calls": [],
               "name": "isActive",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15313,10 +20590,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 52,
+              "method_calls": [],
               "name": "setActive",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "boolean a"
@@ -15334,10 +20622,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 53,
+              "method_calls": [],
               "name": "getCategory",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15353,10 +20652,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 54,
+              "method_calls": [],
               "name": "setCategory",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Category c"
@@ -15374,10 +20684,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 55,
+              "method_calls": [],
               "name": "getImages",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15403,6 +20724,18 @@ export const apkgModel = {
           "visibility": "package-private"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 4,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 4
+          },
           "complexity_estimate": 4.6,
           "dependencies": [
             "jakarta.persistence.*",
@@ -15477,10 +20810,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 66,
+              "method_calls": [],
               "name": "getId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductImage",
@@ -15496,10 +20840,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 67,
+              "method_calls": [],
               "name": "getProduct",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductImage",
@@ -15515,10 +20870,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 68,
+              "method_calls": [],
               "name": "getUrl",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductImage",
@@ -15534,10 +20900,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
               "line": 69,
+              "method_calls": [],
               "name": "isPrimary",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductImage",
@@ -15563,6 +20940,18 @@ export const apkgModel = {
           "visibility": "package-private"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 19,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 19
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "jakarta.persistence.*",
@@ -15709,10 +21098,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 40,
+              "method_calls": [],
               "name": "getId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15728,10 +21128,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 41,
+              "method_calls": [],
               "name": "getName",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15747,10 +21158,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 42,
+              "method_calls": [],
               "name": "setName",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String name"
@@ -15768,10 +21190,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 43,
+              "method_calls": [],
               "name": "getDescription",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15787,10 +21220,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 44,
+              "method_calls": [],
               "name": "setDescription",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String d"
@@ -15808,10 +21252,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 45,
+              "method_calls": [],
               "name": "getPrice",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15827,10 +21282,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 46,
+              "method_calls": [],
               "name": "setPrice",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "BigDecimal price"
@@ -15848,10 +21314,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 47,
+              "method_calls": [],
               "name": "getStock",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15867,10 +21344,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 48,
+              "method_calls": [],
               "name": "setStock",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Integer stock"
@@ -15888,10 +21376,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 49,
+              "method_calls": [],
               "name": "getCategory",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15907,10 +21406,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 50,
+              "method_calls": [],
               "name": "setCategory",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Category category"
@@ -15928,10 +21438,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 51,
+              "method_calls": [],
               "name": "isActive",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15947,10 +21468,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 52,
+              "method_calls": [],
               "name": "setActive",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "boolean active"
@@ -15968,10 +21500,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 53,
+              "method_calls": [],
               "name": "getImageUrl",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -15987,10 +21530,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 54,
+              "method_calls": [],
               "name": "setImageUrl",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String imageUrl"
@@ -16008,10 +21562,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 55,
+              "method_calls": [],
               "name": "getAverageRating",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -16027,10 +21592,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 56,
+              "method_calls": [],
               "name": "setAverageRating",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Double r"
@@ -16048,10 +21624,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 57,
+              "method_calls": [],
               "name": "getReviewCount",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Product",
@@ -16067,10 +21654,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
               "line": 58,
+              "method_calls": [],
               "name": "setReviewCount",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Integer rc"
@@ -16098,6 +21696,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0625,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 16,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 2,
+            "total_complexity": 17
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "java.math.BigDecimal",
@@ -16230,10 +21840,37 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 1,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 0,
+                "num_branches": 1,
+                "num_loops": 0,
+                "risk_score": 0.043333333333333335
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 15,
+              "method_calls": [
+                "ProductDTO",
+                "getId",
+                "getSku",
+                "getName",
+                "getDescription",
+                "getPrice",
+                "getStock",
+                "isActive",
+                "getCategory",
+                "getImages",
+                "stream",
+                "map",
+                "getUrl",
+                "collect",
+                "toList"
+              ],
               "name": "from",
+              "num_method_calls": 15,
               "parameter_count": 1,
               "parameters": [
                 "Product p"
@@ -16251,10 +21888,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 24,
+              "method_calls": [],
               "name": "getId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -16270,10 +21918,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 25,
+              "method_calls": [],
               "name": "getSku",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -16289,10 +21948,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 26,
+              "method_calls": [],
               "name": "setSku",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String s"
@@ -16310,10 +21980,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 27,
+              "method_calls": [],
               "name": "getName",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -16329,10 +22010,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 28,
+              "method_calls": [],
               "name": "setName",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String n"
@@ -16350,10 +22042,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 29,
+              "method_calls": [],
               "name": "getDescription",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -16369,10 +22072,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 30,
+              "method_calls": [],
               "name": "setDescription",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String d"
@@ -16390,10 +22104,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 31,
+              "method_calls": [],
               "name": "getPrice",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -16409,10 +22134,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 32,
+              "method_calls": [],
               "name": "setPrice",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "BigDecimal p"
@@ -16430,10 +22166,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 33,
+              "method_calls": [],
               "name": "getStock",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -16449,10 +22196,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 34,
+              "method_calls": [],
               "name": "setStock",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Integer s"
@@ -16470,10 +22228,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 35,
+              "method_calls": [],
               "name": "isActive",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -16489,10 +22258,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 36,
+              "method_calls": [],
               "name": "getCategoryId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -16508,10 +22288,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 37,
+              "method_calls": [],
               "name": "setCategoryId",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Long c"
@@ -16529,10 +22320,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 38,
+              "method_calls": [],
               "name": "getImageUrls",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "ProductDTO",
@@ -16558,6 +22360,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.1666666666666667,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 6,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 2,
+            "total_complexity": 7
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "java.math.BigDecimal",
@@ -16642,10 +22456,29 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.03333333333333333
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 46,
+              "method_calls": [
+                "CategoryDTO",
+                "getId",
+                "getName",
+                "getSlug",
+                "getDescription",
+                "getProducts",
+                "size"
+              ],
               "name": "from",
+              "num_method_calls": 7,
               "parameter_count": 1,
               "parameters": [
                 "Category c"
@@ -16663,10 +22496,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 53,
+              "method_calls": [],
               "name": "getId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CategoryDTO",
@@ -16682,10 +22526,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 54,
+              "method_calls": [],
               "name": "getName",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CategoryDTO",
@@ -16701,10 +22556,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 55,
+              "method_calls": [],
               "name": "getSlug",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CategoryDTO",
@@ -16720,10 +22586,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 56,
+              "method_calls": [],
               "name": "getDescription",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CategoryDTO",
@@ -16739,10 +22616,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "line": 57,
+              "method_calls": [],
               "name": "getProductCount",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CategoryDTO",
@@ -16768,6 +22656,18 @@ export const apkgModel = {
           "visibility": "package-private"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 4,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 4
+          },
           "complexity_estimate": 3.0,
           "dependencies": [
             "org.springframework.data.jpa.repository.JpaRepository",
@@ -16800,10 +22700,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
               "line": 11,
+              "method_calls": [],
               "name": "findBySku",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String sku"
@@ -16821,10 +22732,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
               "line": 12,
+              "method_calls": [],
               "name": "findByCategoryIdAndActiveTrue",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Long categoryId"
@@ -16842,10 +22764,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
               "line": 13,
+              "method_calls": [],
               "name": "findByActiveTrueAndStockGreaterThan",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "int minStock"
@@ -16867,10 +22800,21 @@ export const apkgModel = {
               "annotations_raw": [
                 "@Query(\"SELECT p FROM Product p WHERE LOWER(p.name) LIKE LOWER(CONCAT('%',:q,'%')) AND p.active = true\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.6,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
               "line": 15,
+              "method_calls": [],
               "name": "search",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String q"
@@ -16898,6 +22842,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 2,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 2
+          },
           "complexity_estimate": 2.0,
           "dependencies": [
             "org.springframework.data.jpa.repository.JpaRepository",
@@ -16930,10 +22886,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
               "line": 21,
+              "method_calls": [],
               "name": "findBySlug",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String slug"
@@ -16951,10 +22918,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
               "line": 22,
+              "method_calls": [],
               "name": "existsByName",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String name"
@@ -16982,6 +22960,18 @@ export const apkgModel = {
           "visibility": "package-private"
         },
         {
+          "complexity": {
+            "average_complexity": 1.8,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 5,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 3,
+            "total_complexity": 9
+          },
           "complexity_estimate": 3.9,
           "dependencies": [
             "org.springframework.http.HttpStatus",
@@ -17030,10 +23020,24 @@ export const apkgModel = {
               "annotations_raw": [
                 "@GetMapping"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.5,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
               "line": 22,
+              "method_calls": [
+                "extractAccountId",
+                "findByAccount"
+              ],
               "name": "myOrders",
+              "num_method_calls": 2,
               "parameter_count": 1,
               "parameters": [
                 "@AuthenticationPrincipal UserDetails user"
@@ -17055,10 +23059,28 @@ export const apkgModel = {
               "annotations_raw": [
                 "@GetMapping(\"/{id}\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 2,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 1,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.07666666666666667
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
               "line": 28,
+              "method_calls": [
+                "getOrder",
+                "findById",
+                "map",
+                "orElse",
+                "notFound",
+                "build"
+              ],
               "name": "getOrder",
+              "num_method_calls": 6,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CheckoutController",
@@ -17078,10 +23100,30 @@ export const apkgModel = {
               "annotations_raw": [
                 "@PostMapping(\"/checkout\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 4,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 3,
+                "nesting_depth": 1,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.13
+              },
               "complexity_estimate": 1.8,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
               "line": 36,
+              "method_calls": [
+                "extractAccountId",
+                "checkout",
+                "getUsername",
+                "status",
+                "body",
+                "of",
+                "getMessage",
+                "badRequest"
+              ],
               "name": "checkout",
+              "num_method_calls": 8,
               "parameter_count": 2,
               "parameters": [
                 "@RequestBody CheckoutRequest req",
@@ -17104,10 +23146,34 @@ export const apkgModel = {
               "annotations_raw": [
                 "@DeleteMapping(\"/{id}/cancel\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 6,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 3,
+                "nesting_depth": 2,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.19
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
               "line": 50,
+              "method_calls": [
+                "cancelOrder",
+                "extractAccountId",
+                "cancel",
+                "map",
+                "ok",
+                "orElse",
+                "notFound",
+                "build",
+                "status",
+                "body",
+                "of",
+                "getMessage"
+              ],
               "name": "cancelOrder",
+              "num_method_calls": 12,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CheckoutController",
@@ -17123,10 +23189,25 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
               "line": 65,
+              "method_calls": [
+                "parseLong",
+                "getUsername",
+                "replaceAll"
+              ],
               "name": "extractAccountId",
+              "num_method_calls": 3,
               "parameter_count": 1,
               "parameters": [
                 "UserDetails user"
@@ -17154,6 +23235,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 23,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 23
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "jakarta.persistence.*",
@@ -17350,10 +23443,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 46,
+              "method_calls": [],
               "name": "getId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Order",
@@ -17369,10 +23473,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 47,
+              "method_calls": [],
               "name": "getAccountId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Order",
@@ -17388,10 +23503,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 48,
+              "method_calls": [],
               "name": "setAccountId",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Long a"
@@ -17409,10 +23535,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 49,
+              "method_calls": [],
               "name": "getCustomerEmail",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Order",
@@ -17428,10 +23565,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 50,
+              "method_calls": [],
               "name": "setCustomerEmail",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String e"
@@ -17449,10 +23597,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 51,
+              "method_calls": [],
               "name": "getStatus",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Order",
@@ -17468,10 +23627,23 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 52,
+              "method_calls": [
+                "now"
+              ],
               "name": "setStatus",
+              "num_method_calls": 1,
               "parameter_count": 1,
               "parameters": [
                 "Status s"
@@ -17489,10 +23661,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 53,
+              "method_calls": [],
               "name": "getSubtotal",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Order",
@@ -17508,10 +23691,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 54,
+              "method_calls": [],
               "name": "setSubtotal",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "BigDecimal s"
@@ -17529,10 +23723,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 55,
+              "method_calls": [],
               "name": "getTaxAmount",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Order",
@@ -17548,10 +23753,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 56,
+              "method_calls": [],
               "name": "setTaxAmount",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "BigDecimal t"
@@ -17569,10 +23785,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 57,
+              "method_calls": [],
               "name": "getShippingCost",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Order",
@@ -17588,10 +23815,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 58,
+              "method_calls": [],
               "name": "setShippingCost",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "BigDecimal sc"
@@ -17609,10 +23847,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 59,
+              "method_calls": [],
               "name": "getTotal",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Order",
@@ -17628,10 +23877,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 60,
+              "method_calls": [],
               "name": "setTotal",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "BigDecimal t"
@@ -17649,10 +23909,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 61,
+              "method_calls": [],
               "name": "getShippingAddress",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Order",
@@ -17668,10 +23939,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 62,
+              "method_calls": [],
               "name": "setShippingAddress",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String a"
@@ -17689,10 +23971,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 63,
+              "method_calls": [],
               "name": "getTrackingNumber",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Order",
@@ -17708,10 +24001,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 64,
+              "method_calls": [],
               "name": "setTrackingNumber",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String t"
@@ -17729,10 +24033,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 65,
+              "method_calls": [],
               "name": "getCreatedAt",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Order",
@@ -17748,10 +24063,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 66,
+              "method_calls": [],
               "name": "getPaidAt",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Order",
@@ -17767,10 +24093,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 67,
+              "method_calls": [],
               "name": "setPaidAt",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "LocalDateTime p"
@@ -17788,10 +24125,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
               "line": 68,
+              "method_calls": [],
               "name": "getLines",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "Order",
@@ -17817,6 +24165,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 5,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 5
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "java.math.BigDecimal",
@@ -17999,10 +24359,41 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 23,
+              "method_calls": [
+                "OrderDTO",
+                "getId",
+                "getAccountId",
+                "getCustomerEmail",
+                "getStatus",
+                "name",
+                "getSubtotal",
+                "getTaxAmount",
+                "getShippingCost",
+                "getTotal",
+                "getShippingAddress",
+                "getTrackingNumber",
+                "getCreatedAt",
+                "getPaidAt",
+                "getLines",
+                "stream",
+                "map",
+                "collect",
+                "toList"
+              ],
               "name": "from",
+              "num_method_calls": 19,
               "parameter_count": 1,
               "parameters": [
                 "Order o"
@@ -18020,10 +24411,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 42,
+              "method_calls": [],
               "name": "getId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderDTO",
@@ -18039,10 +24441,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 43,
+              "method_calls": [],
               "name": "getStatus",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderDTO",
@@ -18058,10 +24471,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 44,
+              "method_calls": [],
               "name": "getTotal",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderDTO",
@@ -18077,10 +24501,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 45,
+              "method_calls": [],
               "name": "getLines",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderDTO",
@@ -18106,6 +24541,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 6,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 6
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "java.math.BigDecimal",
@@ -18192,10 +24639,28 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 55,
+              "method_calls": [
+                "OrderLineDTO",
+                "getProductId",
+                "getProductName",
+                "getQuantity",
+                "getUnitPrice",
+                "getLineTotal"
+              ],
               "name": "from",
+              "num_method_calls": 6,
               "parameter_count": 1,
               "parameters": [
                 "OrderLine l"
@@ -18213,10 +24678,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 65,
+              "method_calls": [],
               "name": "getProductId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderLineDTO",
@@ -18232,10 +24708,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 66,
+              "method_calls": [],
               "name": "getProductName",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderLineDTO",
@@ -18251,10 +24738,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 67,
+              "method_calls": [],
               "name": "getQuantity",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderLineDTO",
@@ -18270,10 +24768,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 68,
+              "method_calls": [],
               "name": "getUnitPrice",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderLineDTO",
@@ -18289,10 +24798,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 69,
+              "method_calls": [],
               "name": "getLineTotal",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderLineDTO",
@@ -18318,6 +24838,18 @@ export const apkgModel = {
           "visibility": "package-private"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 5,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 5
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "java.math.BigDecimal",
@@ -18404,10 +24936,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 84,
+              "method_calls": [],
               "name": "getTotal",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderStatsDTO",
@@ -18423,10 +24966,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 85,
+              "method_calls": [],
               "name": "getPending",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderStatsDTO",
@@ -18442,10 +24996,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 86,
+              "method_calls": [],
               "name": "getPaid",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderStatsDTO",
@@ -18461,10 +25026,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 87,
+              "method_calls": [],
               "name": "getShipped",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderStatsDTO",
@@ -18480,10 +25056,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 88,
+              "method_calls": [],
               "name": "getDelivered",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderStatsDTO",
@@ -18509,6 +25096,18 @@ export const apkgModel = {
           "visibility": "package-private"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 4,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 4
+          },
           "complexity_estimate": 3.8,
           "dependencies": [
             "java.math.BigDecimal",
@@ -18559,10 +25158,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 95,
+              "method_calls": [],
               "name": "getShippingAddress",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CheckoutRequest",
@@ -18578,10 +25188,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 96,
+              "method_calls": [],
               "name": "setShippingAddress",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String a"
@@ -18599,10 +25220,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 97,
+              "method_calls": [],
               "name": "getPaymentToken",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "CheckoutRequest",
@@ -18618,10 +25250,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "line": 98,
+              "method_calls": [],
               "name": "setPaymentToken",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String t"
@@ -18649,6 +25292,18 @@ export const apkgModel = {
           "visibility": "package-private"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0625,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 16,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 2,
+            "total_complexity": 17
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "jakarta.persistence.*",
@@ -18767,10 +25422,25 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.03333333333333333
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 27,
+              "method_calls": [
+                "multiply",
+                "valueOf",
+                "subtract"
+              ],
               "name": "getLineTotal",
+              "num_method_calls": 3,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderLine",
@@ -18786,10 +25456,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 32,
+              "method_calls": [],
               "name": "getId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderLine",
@@ -18805,10 +25486,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 33,
+              "method_calls": [],
               "name": "getOrder",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderLine",
@@ -18824,10 +25516,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 34,
+              "method_calls": [],
               "name": "setOrder",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Order o"
@@ -18845,10 +25548,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 35,
+              "method_calls": [],
               "name": "getProductId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderLine",
@@ -18864,10 +25578,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 36,
+              "method_calls": [],
               "name": "setProductId",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Long p"
@@ -18885,10 +25610,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 37,
+              "method_calls": [],
               "name": "getProductName",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderLine",
@@ -18904,10 +25640,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 38,
+              "method_calls": [],
               "name": "setProductName",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String n"
@@ -18925,10 +25672,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 39,
+              "method_calls": [],
               "name": "getProductSku",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderLine",
@@ -18944,10 +25702,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 40,
+              "method_calls": [],
               "name": "setProductSku",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String s"
@@ -18965,10 +25734,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 41,
+              "method_calls": [],
               "name": "getQuantity",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderLine",
@@ -18984,10 +25764,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 42,
+              "method_calls": [],
               "name": "setQuantity",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Integer q"
@@ -19005,10 +25796,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 43,
+              "method_calls": [],
               "name": "getUnitPrice",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderLine",
@@ -19024,10 +25826,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 44,
+              "method_calls": [],
               "name": "setUnitPrice",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "BigDecimal p"
@@ -19045,10 +25858,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 45,
+              "method_calls": [],
               "name": "getDiscount",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderLine",
@@ -19064,10 +25888,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
               "line": 46,
+              "method_calls": [],
               "name": "setDiscount",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "BigDecimal d"
@@ -19095,6 +25930,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 5,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 5
+          },
           "complexity_estimate": 3.5,
           "dependencies": [
             "org.springframework.data.jpa.repository.JpaRepository",
@@ -19127,10 +25974,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
               "line": 12,
+              "method_calls": [],
               "name": "findByAccountId",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Long accountId"
@@ -19148,10 +26006,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
               "line": 13,
+              "method_calls": [],
               "name": "findByStatus",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Order.Status status"
@@ -19169,10 +26038,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.4,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
               "line": 14,
+              "method_calls": [],
               "name": "findByCustomerEmail",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "String email"
@@ -19194,10 +26074,21 @@ export const apkgModel = {
               "annotations_raw": [
                 "@Query(\"SELECT o FROM Order o WHERE o.createdAt BETWEEN :from AND :to\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.9,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
               "line": 16,
+              "method_calls": [],
               "name": "findByDateRange",
+              "num_method_calls": 0,
               "parameter_count": 2,
               "parameters": [
                 "LocalDateTime from",
@@ -19220,10 +26111,21 @@ export const apkgModel = {
               "annotations_raw": [
                 "@Query(\"SELECT COUNT(o) FROM Order o WHERE o.status = :status\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.6,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
               "line": 19,
+              "method_calls": [],
               "name": "countByStatus",
+              "num_method_calls": 0,
               "parameter_count": 1,
               "parameters": [
                 "Order.Status status"
@@ -19251,6 +26153,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 2.2857142857142856,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 7,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 5,
+            "total_complexity": 16
+          },
           "complexity_estimate": 5.0,
           "dependencies": [
             "com.example.full.cart.CartService",
@@ -19351,10 +26265,27 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
               "line": 35,
+              "method_calls": [
+                "findByAccountId",
+                "stream",
+                "map",
+                "collect",
+                "toList"
+              ],
               "name": "findByAccount",
+              "num_method_calls": 5,
               "parameter_count": 1,
               "parameters": [
                 "Long accountId"
@@ -19372,10 +26303,24 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
               "line": 40,
+              "method_calls": [
+                "findById",
+                "map"
+              ],
               "name": "findById",
+              "num_method_calls": 2,
               "parameter_count": 1,
               "parameters": [
                 "Long id"
@@ -19393,10 +26338,28 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
               "line": 44,
+              "method_calls": [
+                "findByStatus",
+                "valueOf",
+                "stream",
+                "map",
+                "collect",
+                "toList"
+              ],
               "name": "findByStatus",
+              "num_method_calls": 6,
               "parameter_count": 1,
               "parameters": [
                 "String status"
@@ -19418,10 +26381,63 @@ export const apkgModel = {
               "annotations_raw": [
                 "@Transactional"
               ],
+              "complexity": {
+                "cognitive_complexity": 5,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 5,
+                "nesting_depth": 1,
+                "num_branches": 2,
+                "num_loops": 1,
+                "risk_score": 0.17333333333333334
+              },
               "complexity_estimate": 2.1,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
               "line": 49,
+              "method_calls": [
+                "getCart",
+                "items",
+                "isEmpty",
+                "IllegalStateException",
+                "Order",
+                "setAccountId",
+                "setCustomerEmail",
+                "setShippingAddress",
+                "getShippingAddress",
+                "OrderLine",
+                "setOrder",
+                "setProductId",
+                "productId",
+                "setProductName",
+                "name",
+                "setQuantity",
+                "quantity",
+                "setUnitPrice",
+                "price",
+                "getLines",
+                "add",
+                "getLineTotal",
+                "multiply",
+                "valueOf",
+                "compareTo",
+                "setSubtotal",
+                "setTaxAmount",
+                "setShippingCost",
+                "setTotal",
+                "save",
+                "record",
+                "getId",
+                "processPayment",
+                "getTotal",
+                "getPaymentToken",
+                "setStatus",
+                "setPaidAt",
+                "now",
+                "clearCart",
+                "sendOrderConfirmation",
+                "from"
+              ],
               "name": "checkout",
+              "num_method_calls": 41,
               "parameter_count": 3,
               "parameters": [
                 "CheckoutRequest req",
@@ -19445,10 +26461,38 @@ export const apkgModel = {
               "annotations_raw": [
                 "@Transactional"
               ],
+              "complexity": {
+                "cognitive_complexity": 7,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 5,
+                "nesting_depth": 2,
+                "num_branches": 3,
+                "num_loops": 0,
+                "risk_score": 0.23333333333333334
+              },
               "complexity_estimate": 1.8,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
               "line": 96,
+              "method_calls": [
+                "findById",
+                "map",
+                "getAccountId",
+                "equals",
+                "SecurityException",
+                "getStatus",
+                "IllegalStateException",
+                "setStatus",
+                "save",
+                "refund",
+                "getId",
+                "getTotal",
+                "sendOrderCancellation",
+                "getCustomerEmail",
+                "record",
+                "from"
+              ],
               "name": "cancel",
+              "num_method_calls": 16,
               "parameter_count": 2,
               "parameters": [
                 "Long id",
@@ -19471,10 +26515,34 @@ export const apkgModel = {
               "annotations_raw": [
                 "@Transactional"
               ],
+              "complexity": {
+                "cognitive_complexity": 5,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 2,
+                "num_branches": 1,
+                "num_loops": 0,
+                "risk_score": 0.16333333333333333
+              },
               "complexity_estimate": 1.8,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
               "line": 116,
+              "method_calls": [
+                "findById",
+                "map",
+                "setStatus",
+                "valueOf",
+                "save",
+                "name",
+                "equals",
+                "sendShipmentNotification",
+                "getCustomerEmail",
+                "getId",
+                "getTrackingNumber",
+                "from"
+              ],
               "name": "updateStatus",
+              "num_method_calls": 12,
               "parameter_count": 2,
               "parameters": [
                 "Long id",
@@ -19493,10 +26561,25 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
               "line": 128,
+              "method_calls": [
+                "countByStatus",
+                "count",
+                "OrderStatsDTO"
+              ],
               "name": "getStats",
+              "num_method_calls": 3,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "OrderService",
@@ -19522,6 +26605,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.3333333333333333,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 3,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 2,
+            "total_complexity": 4
+          },
           "complexity_estimate": 2.9,
           "dependencies": [
             "org.springframework.http.ResponseEntity",
@@ -19564,10 +26659,24 @@ export const apkgModel = {
               "annotations_raw": [
                 "@GetMapping(\"/{orderId}/status\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 2,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 1,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.07666666666666667
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
               "line": 23,
+              "method_calls": [
+                "getStatus",
+                "ok"
+              ],
               "name": "getStatus",
+              "num_method_calls": 2,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "PaymentController",
@@ -19587,10 +26696,29 @@ export const apkgModel = {
               "annotations_raw": [
                 "@PostMapping(\"/{orderId}/process\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 2,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 2,
+                "nesting_depth": 1,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.09333333333333334
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
               "line": 28,
+              "method_calls": [
+                "processPayment",
+                "get",
+                "BigDecimal",
+                "valueOf",
+                "getOrDefault",
+                "ok",
+                "of"
+              ],
               "name": "processPayment",
+              "num_method_calls": 7,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "PaymentController",
@@ -19610,10 +26738,28 @@ export const apkgModel = {
               "annotations_raw": [
                 "@PostMapping(\"/{orderId}/refund\")"
               ],
+              "complexity": {
+                "cognitive_complexity": 2,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 1,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.07666666666666667
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
               "line": 42,
+              "method_calls": [
+                "refund",
+                "BigDecimal",
+                "valueOf",
+                "getOrDefault",
+                "ok",
+                "of"
+              ],
               "name": "refund",
+              "num_method_calls": 6,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "PaymentController",
@@ -19639,6 +26785,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.6666666666666667,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 3,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 3,
+            "total_complexity": 5
+          },
           "complexity_estimate": 3.3,
           "dependencies": [
             "com.example.full.shared.AuditService",
@@ -19689,10 +26847,26 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 3,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 3,
+                "nesting_depth": 1,
+                "num_branches": 2,
+                "num_loops": 0,
+                "risk_score": 0.12000000000000001
+              },
               "complexity_estimate": 1.9,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
               "line": 23,
+              "method_calls": [
+                "isBlank",
+                "info",
+                "format",
+                "record"
+              ],
               "name": "processPayment",
+              "num_method_calls": 4,
               "parameter_count": 3,
               "parameters": [
                 "Long orderId",
@@ -19712,10 +26886,25 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.6,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
               "line": 35,
+              "method_calls": [
+                "info",
+                "format",
+                "record"
+              ],
               "name": "refund",
+              "num_method_calls": 3,
               "parameter_count": 2,
               "parameters": [
                 "Long orderId",
@@ -19734,10 +26923,23 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
               "line": 40,
+              "method_calls": [
+                "PaymentStatusDTO"
+              ],
               "name": "getStatus",
+              "num_method_calls": 1,
               "parameter_count": 1,
               "parameters": [
                 "Long orderId"
@@ -19765,6 +26967,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 3,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 3
+          },
           "complexity_estimate": 3.7,
           "dependencies": [],
           "extends": [],
@@ -19817,10 +27031,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
               "line": 14,
+              "method_calls": [],
               "name": "getOrderId",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "PaymentStatusDTO",
@@ -19836,10 +27061,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
               "line": 15,
+              "method_calls": [],
               "name": "getStatus",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "PaymentStatusDTO",
@@ -19855,10 +27091,21 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
               "line": 16,
+              "method_calls": [],
               "name": "getErrorMessage",
+              "num_method_calls": 0,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "PaymentStatusDTO",
@@ -19884,6 +27131,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 3,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 3
+          },
           "complexity_estimate": 3.3,
           "dependencies": [
             "org.springframework.stereotype.Service",
@@ -19938,10 +27197,27 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.9,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
               "line": 21,
+              "method_calls": [
+                "AuditEntry",
+                "now",
+                "add",
+                "info",
+                "format"
+              ],
               "name": "record",
+              "num_method_calls": 5,
               "parameter_count": 3,
               "parameters": [
                 "String event",
@@ -19961,10 +27237,25 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
               "line": 27,
+              "method_calls": [
+                "max",
+                "size",
+                "subList"
+              ],
               "name": "getRecent",
+              "num_method_calls": 3,
               "parameter_count": 1,
               "parameters": [
                 "int limit"
@@ -19982,10 +27273,23 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.0,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
               "line": 32,
+              "method_calls": [
+                "size"
+              ],
               "name": "count",
+              "num_method_calls": 1,
               "parameter_count": 0,
               "parameters": [],
               "parent_class": "AuditService",
@@ -20011,6 +27315,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 5,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 5
+          },
           "complexity_estimate": 3.9,
           "dependencies": [
             "org.springframework.stereotype.Service",
@@ -20047,10 +27363,24 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.9,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
               "line": 17,
+              "method_calls": [
+                "info",
+                "format"
+              ],
               "name": "sendOrderConfirmation",
+              "num_method_calls": 2,
               "parameter_count": 3,
               "parameters": [
                 "String to",
@@ -20070,10 +27400,24 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.6,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
               "line": 21,
+              "method_calls": [
+                "info",
+                "format"
+              ],
               "name": "sendOrderCancellation",
+              "num_method_calls": 2,
               "parameter_count": 2,
               "parameters": [
                 "String to",
@@ -20092,10 +27436,24 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.9,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
               "line": 25,
+              "method_calls": [
+                "info",
+                "format"
+              ],
               "name": "sendShipmentNotification",
+              "num_method_calls": 2,
               "parameter_count": 3,
               "parameters": [
                 "String to",
@@ -20115,10 +27473,24 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.6,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
               "line": 29,
+              "method_calls": [
+                "info",
+                "format"
+              ],
               "name": "sendWelcome",
+              "num_method_calls": 2,
               "parameter_count": 2,
               "parameters": [
                 "String to",
@@ -20137,10 +27509,24 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.6,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
               "line": 33,
+              "method_calls": [
+                "info",
+                "format"
+              ],
               "name": "sendPasswordReset",
+              "num_method_calls": 2,
               "parameter_count": 2,
               "parameters": [
                 "String to",
@@ -20169,6 +27555,18 @@ export const apkgModel = {
           "visibility": "public"
         },
         {
+          "complexity": {
+            "average_complexity": 1.0,
+            "complex_methods_count": 0,
+            "complexity_distribution": {
+              "high": 0,
+              "low": 1,
+              "medium": 0,
+              "very_high": 0
+            },
+            "max_complexity": 1,
+            "total_complexity": 1
+          },
           "complexity_estimate": 1.5,
           "dependencies": [
             "org.springframework.boot.SpringApplication",
@@ -20192,10 +27590,23 @@ export const apkgModel = {
             {
               "annotations": [],
               "annotations_raw": [],
+              "complexity": {
+                "cognitive_complexity": 0,
+                "complexity_level": "low",
+                "cyclomatic_complexity": 1,
+                "nesting_depth": 0,
+                "num_branches": 0,
+                "num_loops": 0,
+                "risk_score": 0.016666666666666666
+              },
               "complexity_estimate": 1.3,
               "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\SpringRestFullApplication.java",
               "line": 10,
+              "method_calls": [
+                "run"
+              ],
               "name": "main",
+              "num_method_calls": 1,
               "parameter_count": 1,
               "parameters": [
                 "String[] args"
@@ -21937,10 +29348,24 @@ export const apkgModel = {
           "annotations_raw": [
             "@GetMapping(\"/stats\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.2,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
           "line": 20,
+          "method_calls": [
+            "ok",
+            "getDashboardStats"
+          ],
           "name": "getDashboardStats",
+          "num_method_calls": 2,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "AdminController",
@@ -21960,10 +29385,24 @@ export const apkgModel = {
           "annotations_raw": [
             "@GetMapping(\"/health\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.2,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
           "line": 25,
+          "method_calls": [
+            "ok",
+            "getSystemHealth"
+          ],
           "name": "getHealth",
+          "num_method_calls": 2,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "AdminController",
@@ -21983,10 +29422,25 @@ export const apkgModel = {
           "annotations_raw": [
             "@GetMapping(\"/audit\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.5,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
           "line": 30,
+          "method_calls": [
+            "ok",
+            "getAuditLog",
+            "min"
+          ],
           "name": "getAuditLog",
+          "num_method_calls": 3,
           "parameter_count": 1,
           "parameters": [
             "@RequestParam(defaultValue = \"50\") int limit"
@@ -22008,10 +29462,25 @@ export const apkgModel = {
           "annotations_raw": [
             "@PostMapping(\"/orders/{id}/status\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 2,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 1,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.07666666666666667
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
           "line": 36,
+          "method_calls": [
+            "forceOrderStatus",
+            "ok",
+            "of"
+          ],
           "name": "forceOrderStatus",
+          "num_method_calls": 3,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "AdminController",
@@ -22031,10 +29500,24 @@ export const apkgModel = {
           "annotations_raw": [
             "@DeleteMapping(\"/catalog/cache\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 1,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 1,
+            "risk_score": 0.043333333333333335
+          },
           "complexity_estimate": 1.2,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
           "line": 44,
+          "method_calls": [
+            "noContent",
+            "build"
+          ],
           "name": "clearCatalogCache",
+          "num_method_calls": 2,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "AdminController",
@@ -22054,10 +29537,26 @@ export const apkgModel = {
           "annotations_raw": [
             "@Cacheable(\"admin-stats\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.2,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
           "line": 29,
+          "method_calls": [
+            "getStats",
+            "getSummary",
+            "of",
+            "count"
+          ],
           "name": "getDashboardStats",
+          "num_method_calls": 4,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "AdminService",
@@ -22073,10 +29572,28 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
           "line": 40,
+          "method_calls": [
+            "getRuntime",
+            "totalMemory",
+            "freeMemory",
+            "of",
+            "maxMemory",
+            "availableProcessors"
+          ],
           "name": "getSystemHealth",
+          "num_method_calls": 6,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "AdminService",
@@ -22092,10 +29609,23 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
           "line": 51,
+          "method_calls": [
+            "getRecent"
+          ],
           "name": "getAuditLog",
+          "num_method_calls": 1,
           "parameter_count": 1,
           "parameters": [
             "int limit"
@@ -22113,10 +29643,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
           "line": 22,
+          "method_calls": [],
           "name": "getId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Account",
@@ -22132,10 +29673,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
           "line": 23,
+          "method_calls": [],
           "name": "getEmail",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Account",
@@ -22151,10 +29703,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
           "line": 24,
+          "method_calls": [],
           "name": "getPasswordHash",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Account",
@@ -22170,10 +29733,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
           "line": 25,
+          "method_calls": [],
           "name": "setPasswordHash",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String h"
@@ -22191,10 +29765,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
           "line": 26,
+          "method_calls": [],
           "name": "getRole",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Account",
@@ -22210,10 +29795,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
           "line": 27,
+          "method_calls": [],
           "name": "getLastLogin",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Account",
@@ -22229,10 +29825,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
           "line": 28,
+          "method_calls": [],
           "name": "setLastLogin",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "LocalDateTime t"
@@ -22250,10 +29857,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
           "line": 29,
+          "method_calls": [],
           "name": "getCreatedAt",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Account",
@@ -22269,10 +29887,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
           "line": 9,
+          "method_calls": [],
           "name": "findByEmail",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String email"
@@ -22290,10 +29919,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
           "line": 10,
+          "method_calls": [],
           "name": "existsByEmail",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String email"
@@ -22315,10 +29955,24 @@ export const apkgModel = {
           "annotations_raw": [
             "@PostMapping(\"/login\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.5,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
           "line": 16,
+          "method_calls": [
+            "ok",
+            "login"
+          ],
           "name": "login",
+          "num_method_calls": 2,
           "parameter_count": 1,
           "parameters": [
             "@RequestBody LoginRequest request"
@@ -22340,10 +29994,25 @@ export const apkgModel = {
           "annotations_raw": [
             "@PostMapping(\"/register\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.5,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
           "line": 21,
+          "method_calls": [
+            "status",
+            "body",
+            "register"
+          ],
           "name": "register",
+          "num_method_calls": 3,
           "parameter_count": 1,
           "parameters": [
             "@RequestBody RegisterRequest request"
@@ -22365,10 +30034,28 @@ export const apkgModel = {
           "annotations_raw": [
             "@GetMapping(\"/me\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.5,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
           "line": 26,
+          "method_calls": [
+            "validateToken",
+            "replace",
+            "map",
+            "orElse",
+            "status",
+            "build"
+          ],
           "name": "me",
+          "num_method_calls": 6,
           "parameter_count": 1,
           "parameters": [
             "@RequestHeader(\"Authorization\") String token"
@@ -22390,10 +30077,27 @@ export const apkgModel = {
           "annotations_raw": [
             "@PutMapping(\"/password\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.8,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
           "line": 33,
+          "method_calls": [
+            "changePassword",
+            "getOldPassword",
+            "getNewPassword",
+            "noContent",
+            "build"
+          ],
           "name": "changePassword",
+          "num_method_calls": 5,
           "parameter_count": 2,
           "parameters": [
             "@RequestAttribute Long accountId",
@@ -22416,10 +30120,36 @@ export const apkgModel = {
           "annotations_raw": [
             "@Transactional"
           ],
+          "complexity": {
+            "cognitive_complexity": 3,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 1,
+            "num_branches": 1,
+            "num_loops": 0,
+            "risk_score": 0.10333333333333333
+          },
           "complexity_estimate": 1.5,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
           "line": 23,
+          "method_calls": [
+            "findByEmail",
+            "getEmail",
+            "orElseThrow",
+            "AuthException",
+            "matches",
+            "getPassword",
+            "getPasswordHash",
+            "setLastLogin",
+            "now",
+            "save",
+            "generate",
+            "getId",
+            "getRole",
+            "AuthResponse"
+          ],
           "name": "login",
+          "num_method_calls": 14,
           "parameter_count": 1,
           "parameters": [
             "LoginRequest request"
@@ -22441,10 +30171,33 @@ export const apkgModel = {
           "annotations_raw": [
             "@Transactional"
           ],
+          "complexity": {
+            "cognitive_complexity": 3,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 1,
+            "num_branches": 1,
+            "num_loops": 0,
+            "risk_score": 0.10333333333333333
+          },
           "complexity_estimate": 1.5,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
           "line": 36,
+          "method_calls": [
+            "existsByEmail",
+            "getEmail",
+            "AuthException",
+            "Account",
+            "encode",
+            "getPassword",
+            "save",
+            "generate",
+            "getId",
+            "getRole",
+            "AuthResponse"
+          ],
           "name": "register",
+          "num_method_calls": 11,
           "parameter_count": 1,
           "parameters": [
             "RegisterRequest request"
@@ -22462,10 +30215,28 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
           "line": 51,
+          "method_calls": [
+            "validate",
+            "flatMap",
+            "findById",
+            "parseLong",
+            "getSubject",
+            "map"
+          ],
           "name": "validateToken",
+          "num_method_calls": 6,
           "parameter_count": 1,
           "parameters": [
             "String token"
@@ -22487,10 +30258,30 @@ export const apkgModel = {
           "annotations_raw": [
             "@Transactional"
           ],
+          "complexity": {
+            "cognitive_complexity": 3,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 1,
+            "num_branches": 1,
+            "num_loops": 0,
+            "risk_score": 0.10333333333333333
+          },
           "complexity_estimate": 2.1,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
           "line": 57,
+          "method_calls": [
+            "findById",
+            "orElseThrow",
+            "AuthException",
+            "matches",
+            "getPasswordHash",
+            "setPasswordHash",
+            "encode",
+            "save"
+          ],
           "name": "changePassword",
+          "num_method_calls": 8,
           "parameter_count": 3,
           "parameters": [
             "Long accountId",
@@ -22510,10 +30301,32 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.6,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
           "line": 16,
+          "method_calls": [
+            "builder",
+            "setSubject",
+            "valueOf",
+            "claim",
+            "setIssuedAt",
+            "Date",
+            "setExpiration",
+            "currentTimeMillis",
+            "signWith",
+            "compact"
+          ],
           "name": "generate",
+          "num_method_calls": 10,
           "parameter_count": 2,
           "parameters": [
             "Long userId",
@@ -22532,10 +30345,29 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 3,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 1,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.10333333333333333
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
           "line": 26,
+          "method_calls": [
+            "parserBuilder",
+            "setSigningKey",
+            "build",
+            "parseClaimsJws",
+            "getBody",
+            "of",
+            "empty"
+          ],
           "name": "validate",
+          "num_method_calls": 7,
           "parameter_count": 1,
           "parameters": [
             "String token"
@@ -22557,10 +30389,24 @@ export const apkgModel = {
           "annotations_raw": [
             "@GetMapping"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.5,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
           "line": 18,
+          "method_calls": [
+            "ok",
+            "getCart"
+          ],
           "name": "getCart",
+          "num_method_calls": 2,
           "parameter_count": 1,
           "parameters": [
             "@RequestAttribute Long userId"
@@ -22582,10 +30428,29 @@ export const apkgModel = {
           "annotations_raw": [
             "@PostMapping(\"/items\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 2.1,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
           "line": 23,
+          "method_calls": [
+            "valueOf",
+            "get",
+            "toString",
+            "parseInt",
+            "getOrDefault",
+            "ok",
+            "addItem"
+          ],
           "name": "addItem",
+          "num_method_calls": 7,
           "parameter_count": 3,
           "parameters": [
             "@RequestAttribute Long userId",
@@ -22609,10 +30474,24 @@ export const apkgModel = {
           "annotations_raw": [
             "@DeleteMapping(\"/items/{productId}\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 2,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 1,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.07666666666666667
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
           "line": 31,
+          "method_calls": [
+            "removeItem",
+            "ok"
+          ],
           "name": "removeItem",
+          "num_method_calls": 2,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CartController",
@@ -22632,10 +30511,25 @@ export const apkgModel = {
           "annotations_raw": [
             "@DeleteMapping"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.5,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
           "line": 37,
+          "method_calls": [
+            "clearCart",
+            "noContent",
+            "build"
+          ],
           "name": "clearCart",
+          "num_method_calls": 3,
           "parameter_count": 1,
           "parameters": [
             "@RequestAttribute Long userId"
@@ -22653,10 +30547,26 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.03333333333333333
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
           "line": 29,
+          "method_calls": [
+            "opsForList",
+            "range",
+            "buildCartDTO",
+            "emptyList"
+          ],
           "name": "getCart",
+          "num_method_calls": 4,
           "parameter_count": 1,
           "parameters": [
             "Long userId"
@@ -22674,10 +30584,47 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 4,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 4,
+            "nesting_depth": 1,
+            "num_branches": 3,
+            "num_loops": 0,
+            "risk_score": 0.14666666666666667
+          },
           "complexity_estimate": 1.9,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
           "line": 35,
+          "method_calls": [
+            "findById",
+            "orElseThrow",
+            "IllegalArgumentException",
+            "opsForList",
+            "range",
+            "stream",
+            "filter",
+            "productId",
+            "equals",
+            "findFirst",
+            "isPresent",
+            "map",
+            "CartItem",
+            "name",
+            "price",
+            "quantity",
+            "collect",
+            "toList",
+            "add",
+            "getName",
+            "getPrice",
+            "delete",
+            "rightPushAll",
+            "expire",
+            "buildCartDTO"
+          ],
           "name": "addItem",
+          "num_method_calls": 25,
           "parameter_count": 3,
           "parameters": [
             "Long userId",
@@ -22697,10 +30644,36 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 4,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 3,
+            "nesting_depth": 1,
+            "num_branches": 2,
+            "num_loops": 0,
+            "risk_score": 0.13
+          },
           "complexity_estimate": 1.6,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
           "line": 56,
+          "method_calls": [
+            "opsForList",
+            "range",
+            "buildCartDTO",
+            "emptyList",
+            "stream",
+            "filter",
+            "productId",
+            "equals",
+            "collect",
+            "toList",
+            "delete",
+            "isEmpty",
+            "rightPushAll",
+            "expire"
+          ],
           "name": "removeItem",
+          "num_method_calls": 14,
           "parameter_count": 2,
           "parameters": [
             "Long userId",
@@ -22719,10 +30692,23 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
           "line": 69,
+          "method_calls": [
+            "delete"
+          ],
           "name": "clearCart",
+          "num_method_calls": 1,
           "parameter_count": 1,
           "parameters": [
             "Long userId"
@@ -22740,10 +30726,32 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
           "line": 73,
+          "method_calls": [
+            "stream",
+            "map",
+            "price",
+            "multiply",
+            "valueOf",
+            "quantity",
+            "reduce",
+            "mapToInt",
+            "sum",
+            "CartDTO"
+          ],
           "name": "buildCartDTO",
+          "num_method_calls": 10,
           "parameter_count": 1,
           "parameters": [
             "List<CartItem> items"
@@ -22765,10 +30773,25 @@ export const apkgModel = {
           "annotations_raw": [
             "@GetMapping(\"/products\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 2,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 3,
+            "nesting_depth": 0,
+            "num_branches": 2,
+            "num_loops": 0,
+            "risk_score": 0.07
+          },
           "complexity_estimate": 1.8,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
           "line": 17,
+          "method_calls": [
+            "search",
+            "findByCategory",
+            "findAll"
+          ],
           "name": "listProducts",
+          "num_method_calls": 3,
           "parameter_count": 2,
           "parameters": [
             "@RequestParam(required = false) String q",
@@ -22791,10 +30814,28 @@ export const apkgModel = {
           "annotations_raw": [
             "@GetMapping(\"/products/{id}\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 2,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 1,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.07666666666666667
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
           "line": 25,
+          "method_calls": [
+            "getProduct",
+            "findById",
+            "map",
+            "orElse",
+            "notFound",
+            "build"
+          ],
           "name": "getProduct",
+          "num_method_calls": 6,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CatalogController",
@@ -22814,10 +30855,28 @@ export const apkgModel = {
           "annotations_raw": [
             "@GetMapping(\"/products/sku/{sku}\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 2,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 1,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.07666666666666667
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
           "line": 31,
+          "method_calls": [
+            "getProductBySku",
+            "findBySku",
+            "map",
+            "orElse",
+            "notFound",
+            "build"
+          ],
           "name": "getProductBySku",
+          "num_method_calls": 6,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CatalogController",
@@ -22837,10 +30896,23 @@ export const apkgModel = {
           "annotations_raw": [
             "@GetMapping(\"/categories\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.2,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
           "line": 37,
+          "method_calls": [
+            "findAllCategories"
+          ],
           "name": "listCategories",
+          "num_method_calls": 1,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CatalogController",
@@ -22860,10 +30932,25 @@ export const apkgModel = {
           "annotations_raw": [
             "@PostMapping(\"/products\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.5,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
           "line": 42,
+          "method_calls": [
+            "status",
+            "body",
+            "create"
+          ],
           "name": "create",
+          "num_method_calls": 3,
           "parameter_count": 1,
           "parameters": [
             "@RequestBody ProductDTO dto"
@@ -22885,10 +30972,27 @@ export const apkgModel = {
           "annotations_raw": [
             "@PutMapping(\"/products/{id}\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 2,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 1,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.07666666666666667
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
           "line": 47,
+          "method_calls": [
+            "update",
+            "map",
+            "orElse",
+            "notFound",
+            "build"
+          ],
           "name": "update",
+          "num_method_calls": 5,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CatalogController",
@@ -22908,10 +31012,26 @@ export const apkgModel = {
           "annotations_raw": [
             "@DeleteMapping(\"/products/{id}\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 2,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 1,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.09333333333333334
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
           "line": 53,
+          "method_calls": [
+            "deactivate",
+            "noContent",
+            "build",
+            "notFound"
+          ],
           "name": "deactivate",
+          "num_method_calls": 4,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CatalogController",
@@ -22927,10 +31047,37 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 1,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 0,
+            "num_branches": 1,
+            "num_loops": 0,
+            "risk_score": 0.043333333333333335
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 15,
+          "method_calls": [
+            "ProductDTO",
+            "getId",
+            "getSku",
+            "getName",
+            "getDescription",
+            "getPrice",
+            "getStock",
+            "isActive",
+            "getCategory",
+            "getImages",
+            "stream",
+            "map",
+            "getUrl",
+            "collect",
+            "toList"
+          ],
           "name": "from",
+          "num_method_calls": 15,
           "parameter_count": 1,
           "parameters": [
             "Product p"
@@ -22948,10 +31095,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 24,
+          "method_calls": [],
           "name": "getId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -22967,10 +31125,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 25,
+          "method_calls": [],
           "name": "getSku",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -22986,10 +31155,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 26,
+          "method_calls": [],
           "name": "setSku",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String s"
@@ -23007,10 +31187,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 27,
+          "method_calls": [],
           "name": "getName",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -23026,10 +31217,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 28,
+          "method_calls": [],
           "name": "setName",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String n"
@@ -23047,10 +31249,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 29,
+          "method_calls": [],
           "name": "getDescription",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -23066,10 +31279,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 30,
+          "method_calls": [],
           "name": "setDescription",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String d"
@@ -23087,10 +31311,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 31,
+          "method_calls": [],
           "name": "getPrice",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -23106,10 +31341,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 32,
+          "method_calls": [],
           "name": "setPrice",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "BigDecimal p"
@@ -23127,10 +31373,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 33,
+          "method_calls": [],
           "name": "getStock",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -23146,10 +31403,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 34,
+          "method_calls": [],
           "name": "setStock",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Integer s"
@@ -23167,10 +31435,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 35,
+          "method_calls": [],
           "name": "isActive",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -23186,10 +31465,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 36,
+          "method_calls": [],
           "name": "getCategoryId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -23205,10 +31495,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 37,
+          "method_calls": [],
           "name": "setCategoryId",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Long c"
@@ -23226,10 +31527,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 38,
+          "method_calls": [],
           "name": "getImageUrls",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -23245,10 +31557,29 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.03333333333333333
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 46,
+          "method_calls": [
+            "CategoryDTO",
+            "getId",
+            "getName",
+            "getSlug",
+            "getDescription",
+            "getProducts",
+            "size"
+          ],
           "name": "from",
+          "num_method_calls": 7,
           "parameter_count": 1,
           "parameters": [
             "Category c"
@@ -23266,10 +31597,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 53,
+          "method_calls": [],
           "name": "getId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CategoryDTO",
@@ -23285,10 +31627,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 54,
+          "method_calls": [],
           "name": "getName",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CategoryDTO",
@@ -23304,10 +31657,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 55,
+          "method_calls": [],
           "name": "getSlug",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CategoryDTO",
@@ -23323,10 +31687,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 56,
+          "method_calls": [],
           "name": "getDescription",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CategoryDTO",
@@ -23342,10 +31717,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 57,
+          "method_calls": [],
           "name": "getProductCount",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CategoryDTO",
@@ -23361,10 +31747,27 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
           "line": 21,
+          "method_calls": [
+            "findByActiveTrueAndStockGreaterThan",
+            "stream",
+            "map",
+            "collect",
+            "toList"
+          ],
           "name": "findAll",
+          "num_method_calls": 5,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CatalogService",
@@ -23380,10 +31783,24 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
           "line": 26,
+          "method_calls": [
+            "findById",
+            "map"
+          ],
           "name": "findById",
+          "num_method_calls": 2,
           "parameter_count": 1,
           "parameters": [
             "Long id"
@@ -23401,10 +31818,24 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
           "line": 30,
+          "method_calls": [
+            "findBySku",
+            "map"
+          ],
           "name": "findBySku",
+          "num_method_calls": 2,
           "parameter_count": 1,
           "parameters": [
             "String sku"
@@ -23422,10 +31853,27 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
           "line": 34,
+          "method_calls": [
+            "search",
+            "stream",
+            "map",
+            "collect",
+            "toList"
+          ],
           "name": "search",
+          "num_method_calls": 5,
           "parameter_count": 1,
           "parameters": [
             "String query"
@@ -23443,10 +31891,27 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
           "line": 38,
+          "method_calls": [
+            "findByCategoryIdAndActiveTrue",
+            "stream",
+            "map",
+            "collect",
+            "toList"
+          ],
           "name": "findByCategory",
+          "num_method_calls": 5,
           "parameter_count": 1,
           "parameters": [
             "Long categoryId"
@@ -23464,10 +31929,27 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
           "line": 43,
+          "method_calls": [
+            "findAll",
+            "stream",
+            "map",
+            "collect",
+            "toList"
+          ],
           "name": "findAllCategories",
+          "num_method_calls": 5,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CatalogService",
@@ -23487,10 +31969,40 @@ export const apkgModel = {
           "annotations_raw": [
             "@Transactional"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.03333333333333333
+          },
           "complexity_estimate": 1.5,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
           "line": 47,
+          "method_calls": [
+            "findById",
+            "getCategoryId",
+            "orElseThrow",
+            "IllegalArgumentException",
+            "Product",
+            "setSku",
+            "getSku",
+            "setName",
+            "getName",
+            "setDescription",
+            "getDescription",
+            "setPrice",
+            "getPrice",
+            "setStock",
+            "getStock",
+            "setCategory",
+            "from",
+            "save"
+          ],
           "name": "create",
+          "num_method_calls": 18,
           "parameter_count": 1,
           "parameters": [
             "ProductDTO dto"
@@ -23512,10 +32024,34 @@ export const apkgModel = {
           "annotations_raw": [
             "@Transactional"
           ],
+          "complexity": {
+            "cognitive_complexity": 6,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 5,
+            "nesting_depth": 1,
+            "num_branches": 4,
+            "num_loops": 0,
+            "risk_score": 0.18333333333333332
+          },
           "complexity_estimate": 1.8,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
           "line": 61,
+          "method_calls": [
+            "findById",
+            "map",
+            "getName",
+            "setName",
+            "getDescription",
+            "setDescription",
+            "getPrice",
+            "setPrice",
+            "getStock",
+            "setStock",
+            "from",
+            "save"
+          ],
           "name": "update",
+          "num_method_calls": 12,
           "parameter_count": 2,
           "parameters": [
             "Long id",
@@ -23538,10 +32074,27 @@ export const apkgModel = {
           "annotations_raw": [
             "@Transactional"
           ],
+          "complexity": {
+            "cognitive_complexity": 2,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 1,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.07666666666666667
+          },
           "complexity_estimate": 1.5,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
           "line": 72,
+          "method_calls": [
+            "findById",
+            "map",
+            "setActive",
+            "save",
+            "orElse"
+          ],
           "name": "deactivate",
+          "num_method_calls": 5,
           "parameter_count": 1,
           "parameters": [
             "Long id"
@@ -23559,10 +32112,26 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
           "line": 81,
+          "method_calls": [
+            "count",
+            "findByActiveTrueAndStockGreaterThan",
+            "size",
+            "of"
+          ],
           "name": "getSummary",
+          "num_method_calls": 4,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CatalogService",
@@ -23578,10 +32147,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 20,
+          "method_calls": [],
           "name": "getId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Category",
@@ -23597,10 +32177,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 21,
+          "method_calls": [],
           "name": "getName",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Category",
@@ -23616,10 +32207,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 22,
+          "method_calls": [],
           "name": "getSlug",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Category",
@@ -23635,10 +32237,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 23,
+          "method_calls": [],
           "name": "getDescription",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Category",
@@ -23654,10 +32267,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 24,
+          "method_calls": [],
           "name": "getProducts",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Category",
@@ -23673,10 +32297,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 40,
+          "method_calls": [],
           "name": "getId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -23692,10 +32327,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 41,
+          "method_calls": [],
           "name": "getSku",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -23711,10 +32357,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 42,
+          "method_calls": [],
           "name": "setSku",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String sku"
@@ -23732,10 +32389,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 43,
+          "method_calls": [],
           "name": "getName",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -23751,10 +32419,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 44,
+          "method_calls": [],
           "name": "setName",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String n"
@@ -23772,10 +32451,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 45,
+          "method_calls": [],
           "name": "getDescription",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -23791,10 +32481,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 46,
+          "method_calls": [],
           "name": "setDescription",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String d"
@@ -23812,10 +32513,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 47,
+          "method_calls": [],
           "name": "getPrice",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -23831,10 +32543,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 48,
+          "method_calls": [],
           "name": "setPrice",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "BigDecimal p"
@@ -23852,10 +32575,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 49,
+          "method_calls": [],
           "name": "getStock",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -23871,10 +32605,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 50,
+          "method_calls": [],
           "name": "setStock",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Integer s"
@@ -23892,10 +32637,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 51,
+          "method_calls": [],
           "name": "isActive",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -23911,10 +32667,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 52,
+          "method_calls": [],
           "name": "setActive",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "boolean a"
@@ -23932,10 +32699,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 53,
+          "method_calls": [],
           "name": "getCategory",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -23951,10 +32729,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 54,
+          "method_calls": [],
           "name": "setCategory",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Category c"
@@ -23972,10 +32761,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 55,
+          "method_calls": [],
           "name": "getImages",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -23991,10 +32791,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 66,
+          "method_calls": [],
           "name": "getId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductImage",
@@ -24010,10 +32821,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 67,
+          "method_calls": [],
           "name": "getProduct",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductImage",
@@ -24029,10 +32851,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 68,
+          "method_calls": [],
           "name": "getUrl",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductImage",
@@ -24048,10 +32881,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
           "line": 69,
+          "method_calls": [],
           "name": "isPrimary",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductImage",
@@ -24067,10 +32911,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 40,
+          "method_calls": [],
           "name": "getId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -24086,10 +32941,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 41,
+          "method_calls": [],
           "name": "getName",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -24105,10 +32971,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 42,
+          "method_calls": [],
           "name": "setName",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String name"
@@ -24126,10 +33003,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 43,
+          "method_calls": [],
           "name": "getDescription",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -24145,10 +33033,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 44,
+          "method_calls": [],
           "name": "setDescription",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String d"
@@ -24166,10 +33065,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 45,
+          "method_calls": [],
           "name": "getPrice",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -24185,10 +33095,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 46,
+          "method_calls": [],
           "name": "setPrice",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "BigDecimal price"
@@ -24206,10 +33127,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 47,
+          "method_calls": [],
           "name": "getStock",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -24225,10 +33157,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 48,
+          "method_calls": [],
           "name": "setStock",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Integer stock"
@@ -24246,10 +33189,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 49,
+          "method_calls": [],
           "name": "getCategory",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -24265,10 +33219,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 50,
+          "method_calls": [],
           "name": "setCategory",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Category category"
@@ -24286,10 +33251,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 51,
+          "method_calls": [],
           "name": "isActive",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -24305,10 +33281,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 52,
+          "method_calls": [],
           "name": "setActive",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "boolean active"
@@ -24326,10 +33313,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 53,
+          "method_calls": [],
           "name": "getImageUrl",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -24345,10 +33343,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 54,
+          "method_calls": [],
           "name": "setImageUrl",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String imageUrl"
@@ -24366,10 +33375,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 55,
+          "method_calls": [],
           "name": "getAverageRating",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -24385,10 +33405,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 56,
+          "method_calls": [],
           "name": "setAverageRating",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Double r"
@@ -24406,10 +33437,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 57,
+          "method_calls": [],
           "name": "getReviewCount",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Product",
@@ -24425,10 +33467,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
           "line": 58,
+          "method_calls": [],
           "name": "setReviewCount",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Integer rc"
@@ -24446,10 +33499,37 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 1,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 0,
+            "num_branches": 1,
+            "num_loops": 0,
+            "risk_score": 0.043333333333333335
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 15,
+          "method_calls": [
+            "ProductDTO",
+            "getId",
+            "getSku",
+            "getName",
+            "getDescription",
+            "getPrice",
+            "getStock",
+            "isActive",
+            "getCategory",
+            "getImages",
+            "stream",
+            "map",
+            "getUrl",
+            "collect",
+            "toList"
+          ],
           "name": "from",
+          "num_method_calls": 15,
           "parameter_count": 1,
           "parameters": [
             "Product p"
@@ -24467,10 +33547,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 24,
+          "method_calls": [],
           "name": "getId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -24486,10 +33577,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 25,
+          "method_calls": [],
           "name": "getSku",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -24505,10 +33607,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 26,
+          "method_calls": [],
           "name": "setSku",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String s"
@@ -24526,10 +33639,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 27,
+          "method_calls": [],
           "name": "getName",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -24545,10 +33669,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 28,
+          "method_calls": [],
           "name": "setName",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String n"
@@ -24566,10 +33701,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 29,
+          "method_calls": [],
           "name": "getDescription",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -24585,10 +33731,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 30,
+          "method_calls": [],
           "name": "setDescription",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String d"
@@ -24606,10 +33763,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 31,
+          "method_calls": [],
           "name": "getPrice",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -24625,10 +33793,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 32,
+          "method_calls": [],
           "name": "setPrice",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "BigDecimal p"
@@ -24646,10 +33825,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 33,
+          "method_calls": [],
           "name": "getStock",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -24665,10 +33855,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 34,
+          "method_calls": [],
           "name": "setStock",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Integer s"
@@ -24686,10 +33887,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 35,
+          "method_calls": [],
           "name": "isActive",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -24705,10 +33917,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 36,
+          "method_calls": [],
           "name": "getCategoryId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -24724,10 +33947,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 37,
+          "method_calls": [],
           "name": "setCategoryId",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Long c"
@@ -24745,10 +33979,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 38,
+          "method_calls": [],
           "name": "getImageUrls",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "ProductDTO",
@@ -24764,10 +34009,29 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.03333333333333333
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 46,
+          "method_calls": [
+            "CategoryDTO",
+            "getId",
+            "getName",
+            "getSlug",
+            "getDescription",
+            "getProducts",
+            "size"
+          ],
           "name": "from",
+          "num_method_calls": 7,
           "parameter_count": 1,
           "parameters": [
             "Category c"
@@ -24785,10 +34049,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 53,
+          "method_calls": [],
           "name": "getId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CategoryDTO",
@@ -24804,10 +34079,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 54,
+          "method_calls": [],
           "name": "getName",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CategoryDTO",
@@ -24823,10 +34109,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 55,
+          "method_calls": [],
           "name": "getSlug",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CategoryDTO",
@@ -24842,10 +34139,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 56,
+          "method_calls": [],
           "name": "getDescription",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CategoryDTO",
@@ -24861,10 +34169,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 57,
+          "method_calls": [],
           "name": "getProductCount",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CategoryDTO",
@@ -24880,10 +34199,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
           "line": 11,
+          "method_calls": [],
           "name": "findBySku",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String sku"
@@ -24901,10 +34231,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
           "line": 12,
+          "method_calls": [],
           "name": "findByCategoryIdAndActiveTrue",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Long categoryId"
@@ -24922,10 +34263,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
           "line": 13,
+          "method_calls": [],
           "name": "findByActiveTrueAndStockGreaterThan",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "int minStock"
@@ -24947,10 +34299,21 @@ export const apkgModel = {
           "annotations_raw": [
             "@Query(\"SELECT p FROM Product p WHERE LOWER(p.name) LIKE LOWER(CONCAT('%',:q,'%')) AND p.active = true\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.6,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
           "line": 15,
+          "method_calls": [],
           "name": "search",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String q"
@@ -24968,10 +34331,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
           "line": 21,
+          "method_calls": [],
           "name": "findBySlug",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String slug"
@@ -24989,10 +34363,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
           "line": 22,
+          "method_calls": [],
           "name": "existsByName",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String name"
@@ -25014,10 +34399,24 @@ export const apkgModel = {
           "annotations_raw": [
             "@GetMapping"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.5,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
           "line": 22,
+          "method_calls": [
+            "extractAccountId",
+            "findByAccount"
+          ],
           "name": "myOrders",
+          "num_method_calls": 2,
           "parameter_count": 1,
           "parameters": [
             "@AuthenticationPrincipal UserDetails user"
@@ -25039,10 +34438,28 @@ export const apkgModel = {
           "annotations_raw": [
             "@GetMapping(\"/{id}\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 2,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 1,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.07666666666666667
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
           "line": 28,
+          "method_calls": [
+            "getOrder",
+            "findById",
+            "map",
+            "orElse",
+            "notFound",
+            "build"
+          ],
           "name": "getOrder",
+          "num_method_calls": 6,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CheckoutController",
@@ -25062,10 +34479,30 @@ export const apkgModel = {
           "annotations_raw": [
             "@PostMapping(\"/checkout\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 4,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 3,
+            "nesting_depth": 1,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.13
+          },
           "complexity_estimate": 1.8,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
           "line": 36,
+          "method_calls": [
+            "extractAccountId",
+            "checkout",
+            "getUsername",
+            "status",
+            "body",
+            "of",
+            "getMessage",
+            "badRequest"
+          ],
           "name": "checkout",
+          "num_method_calls": 8,
           "parameter_count": 2,
           "parameters": [
             "@RequestBody CheckoutRequest req",
@@ -25088,10 +34525,34 @@ export const apkgModel = {
           "annotations_raw": [
             "@DeleteMapping(\"/{id}/cancel\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 6,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 3,
+            "nesting_depth": 2,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.19
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
           "line": 50,
+          "method_calls": [
+            "cancelOrder",
+            "extractAccountId",
+            "cancel",
+            "map",
+            "ok",
+            "orElse",
+            "notFound",
+            "build",
+            "status",
+            "body",
+            "of",
+            "getMessage"
+          ],
           "name": "cancelOrder",
+          "num_method_calls": 12,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CheckoutController",
@@ -25107,10 +34568,25 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
           "line": 65,
+          "method_calls": [
+            "parseLong",
+            "getUsername",
+            "replaceAll"
+          ],
           "name": "extractAccountId",
+          "num_method_calls": 3,
           "parameter_count": 1,
           "parameters": [
             "UserDetails user"
@@ -25128,10 +34604,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 46,
+          "method_calls": [],
           "name": "getId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Order",
@@ -25147,10 +34634,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 47,
+          "method_calls": [],
           "name": "getAccountId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Order",
@@ -25166,10 +34664,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 48,
+          "method_calls": [],
           "name": "setAccountId",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Long a"
@@ -25187,10 +34696,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 49,
+          "method_calls": [],
           "name": "getCustomerEmail",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Order",
@@ -25206,10 +34726,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 50,
+          "method_calls": [],
           "name": "setCustomerEmail",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String e"
@@ -25227,10 +34758,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 51,
+          "method_calls": [],
           "name": "getStatus",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Order",
@@ -25246,10 +34788,23 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 52,
+          "method_calls": [
+            "now"
+          ],
           "name": "setStatus",
+          "num_method_calls": 1,
           "parameter_count": 1,
           "parameters": [
             "Status s"
@@ -25267,10 +34822,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 53,
+          "method_calls": [],
           "name": "getSubtotal",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Order",
@@ -25286,10 +34852,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 54,
+          "method_calls": [],
           "name": "setSubtotal",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "BigDecimal s"
@@ -25307,10 +34884,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 55,
+          "method_calls": [],
           "name": "getTaxAmount",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Order",
@@ -25326,10 +34914,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 56,
+          "method_calls": [],
           "name": "setTaxAmount",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "BigDecimal t"
@@ -25347,10 +34946,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 57,
+          "method_calls": [],
           "name": "getShippingCost",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Order",
@@ -25366,10 +34976,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 58,
+          "method_calls": [],
           "name": "setShippingCost",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "BigDecimal sc"
@@ -25387,10 +35008,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 59,
+          "method_calls": [],
           "name": "getTotal",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Order",
@@ -25406,10 +35038,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 60,
+          "method_calls": [],
           "name": "setTotal",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "BigDecimal t"
@@ -25427,10 +35070,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 61,
+          "method_calls": [],
           "name": "getShippingAddress",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Order",
@@ -25446,10 +35100,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 62,
+          "method_calls": [],
           "name": "setShippingAddress",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String a"
@@ -25467,10 +35132,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 63,
+          "method_calls": [],
           "name": "getTrackingNumber",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Order",
@@ -25486,10 +35162,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 64,
+          "method_calls": [],
           "name": "setTrackingNumber",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String t"
@@ -25507,10 +35194,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 65,
+          "method_calls": [],
           "name": "getCreatedAt",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Order",
@@ -25526,10 +35224,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 66,
+          "method_calls": [],
           "name": "getPaidAt",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Order",
@@ -25545,10 +35254,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 67,
+          "method_calls": [],
           "name": "setPaidAt",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "LocalDateTime p"
@@ -25566,10 +35286,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
           "line": 68,
+          "method_calls": [],
           "name": "getLines",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "Order",
@@ -25585,10 +35316,41 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 23,
+          "method_calls": [
+            "OrderDTO",
+            "getId",
+            "getAccountId",
+            "getCustomerEmail",
+            "getStatus",
+            "name",
+            "getSubtotal",
+            "getTaxAmount",
+            "getShippingCost",
+            "getTotal",
+            "getShippingAddress",
+            "getTrackingNumber",
+            "getCreatedAt",
+            "getPaidAt",
+            "getLines",
+            "stream",
+            "map",
+            "collect",
+            "toList"
+          ],
           "name": "from",
+          "num_method_calls": 19,
           "parameter_count": 1,
           "parameters": [
             "Order o"
@@ -25606,10 +35368,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 42,
+          "method_calls": [],
           "name": "getId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderDTO",
@@ -25625,10 +35398,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 43,
+          "method_calls": [],
           "name": "getStatus",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderDTO",
@@ -25644,10 +35428,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 44,
+          "method_calls": [],
           "name": "getTotal",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderDTO",
@@ -25663,10 +35458,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 45,
+          "method_calls": [],
           "name": "getLines",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderDTO",
@@ -25682,10 +35488,28 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 55,
+          "method_calls": [
+            "OrderLineDTO",
+            "getProductId",
+            "getProductName",
+            "getQuantity",
+            "getUnitPrice",
+            "getLineTotal"
+          ],
           "name": "from",
+          "num_method_calls": 6,
           "parameter_count": 1,
           "parameters": [
             "OrderLine l"
@@ -25703,10 +35527,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 65,
+          "method_calls": [],
           "name": "getProductId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderLineDTO",
@@ -25722,10 +35557,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 66,
+          "method_calls": [],
           "name": "getProductName",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderLineDTO",
@@ -25741,10 +35587,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 67,
+          "method_calls": [],
           "name": "getQuantity",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderLineDTO",
@@ -25760,10 +35617,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 68,
+          "method_calls": [],
           "name": "getUnitPrice",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderLineDTO",
@@ -25779,10 +35647,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 69,
+          "method_calls": [],
           "name": "getLineTotal",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderLineDTO",
@@ -25798,10 +35677,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 84,
+          "method_calls": [],
           "name": "getTotal",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderStatsDTO",
@@ -25817,10 +35707,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 85,
+          "method_calls": [],
           "name": "getPending",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderStatsDTO",
@@ -25836,10 +35737,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 86,
+          "method_calls": [],
           "name": "getPaid",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderStatsDTO",
@@ -25855,10 +35767,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 87,
+          "method_calls": [],
           "name": "getShipped",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderStatsDTO",
@@ -25874,10 +35797,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 88,
+          "method_calls": [],
           "name": "getDelivered",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderStatsDTO",
@@ -25893,10 +35827,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 95,
+          "method_calls": [],
           "name": "getShippingAddress",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CheckoutRequest",
@@ -25912,10 +35857,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 96,
+          "method_calls": [],
           "name": "setShippingAddress",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String a"
@@ -25933,10 +35889,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 97,
+          "method_calls": [],
           "name": "getPaymentToken",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "CheckoutRequest",
@@ -25952,10 +35919,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 98,
+          "method_calls": [],
           "name": "setPaymentToken",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String t"
@@ -25973,10 +35951,25 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.03333333333333333
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 27,
+          "method_calls": [
+            "multiply",
+            "valueOf",
+            "subtract"
+          ],
           "name": "getLineTotal",
+          "num_method_calls": 3,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderLine",
@@ -25992,10 +35985,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 32,
+          "method_calls": [],
           "name": "getId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderLine",
@@ -26011,10 +36015,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 33,
+          "method_calls": [],
           "name": "getOrder",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderLine",
@@ -26030,10 +36045,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 34,
+          "method_calls": [],
           "name": "setOrder",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Order o"
@@ -26051,10 +36077,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 35,
+          "method_calls": [],
           "name": "getProductId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderLine",
@@ -26070,10 +36107,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 36,
+          "method_calls": [],
           "name": "setProductId",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Long p"
@@ -26091,10 +36139,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 37,
+          "method_calls": [],
           "name": "getProductName",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderLine",
@@ -26110,10 +36169,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 38,
+          "method_calls": [],
           "name": "setProductName",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String n"
@@ -26131,10 +36201,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 39,
+          "method_calls": [],
           "name": "getProductSku",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderLine",
@@ -26150,10 +36231,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 40,
+          "method_calls": [],
           "name": "setProductSku",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String s"
@@ -26171,10 +36263,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 41,
+          "method_calls": [],
           "name": "getQuantity",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderLine",
@@ -26190,10 +36293,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 42,
+          "method_calls": [],
           "name": "setQuantity",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Integer q"
@@ -26211,10 +36325,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 43,
+          "method_calls": [],
           "name": "getUnitPrice",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderLine",
@@ -26230,10 +36355,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 44,
+          "method_calls": [],
           "name": "setUnitPrice",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "BigDecimal p"
@@ -26251,10 +36387,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 45,
+          "method_calls": [],
           "name": "getDiscount",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderLine",
@@ -26270,10 +36417,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
           "line": 46,
+          "method_calls": [],
           "name": "setDiscount",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "BigDecimal d"
@@ -26291,10 +36449,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
           "line": 12,
+          "method_calls": [],
           "name": "findByAccountId",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Long accountId"
@@ -26312,10 +36481,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
           "line": 13,
+          "method_calls": [],
           "name": "findByStatus",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Order.Status status"
@@ -26333,10 +36513,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.4,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
           "line": 14,
+          "method_calls": [],
           "name": "findByCustomerEmail",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "String email"
@@ -26358,10 +36549,21 @@ export const apkgModel = {
           "annotations_raw": [
             "@Query(\"SELECT o FROM Order o WHERE o.createdAt BETWEEN :from AND :to\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.9,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
           "line": 16,
+          "method_calls": [],
           "name": "findByDateRange",
+          "num_method_calls": 0,
           "parameter_count": 2,
           "parameters": [
             "LocalDateTime from",
@@ -26384,10 +36586,21 @@ export const apkgModel = {
           "annotations_raw": [
             "@Query(\"SELECT COUNT(o) FROM Order o WHERE o.status = :status\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.6,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
           "line": 19,
+          "method_calls": [],
           "name": "countByStatus",
+          "num_method_calls": 0,
           "parameter_count": 1,
           "parameters": [
             "Order.Status status"
@@ -26405,10 +36618,27 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
           "line": 35,
+          "method_calls": [
+            "findByAccountId",
+            "stream",
+            "map",
+            "collect",
+            "toList"
+          ],
           "name": "findByAccount",
+          "num_method_calls": 5,
           "parameter_count": 1,
           "parameters": [
             "Long accountId"
@@ -26426,10 +36656,24 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
           "line": 40,
+          "method_calls": [
+            "findById",
+            "map"
+          ],
           "name": "findById",
+          "num_method_calls": 2,
           "parameter_count": 1,
           "parameters": [
             "Long id"
@@ -26447,10 +36691,28 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
           "line": 44,
+          "method_calls": [
+            "findByStatus",
+            "valueOf",
+            "stream",
+            "map",
+            "collect",
+            "toList"
+          ],
           "name": "findByStatus",
+          "num_method_calls": 6,
           "parameter_count": 1,
           "parameters": [
             "String status"
@@ -26472,10 +36734,63 @@ export const apkgModel = {
           "annotations_raw": [
             "@Transactional"
           ],
+          "complexity": {
+            "cognitive_complexity": 5,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 5,
+            "nesting_depth": 1,
+            "num_branches": 2,
+            "num_loops": 1,
+            "risk_score": 0.17333333333333334
+          },
           "complexity_estimate": 2.1,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
           "line": 49,
+          "method_calls": [
+            "getCart",
+            "items",
+            "isEmpty",
+            "IllegalStateException",
+            "Order",
+            "setAccountId",
+            "setCustomerEmail",
+            "setShippingAddress",
+            "getShippingAddress",
+            "OrderLine",
+            "setOrder",
+            "setProductId",
+            "productId",
+            "setProductName",
+            "name",
+            "setQuantity",
+            "quantity",
+            "setUnitPrice",
+            "price",
+            "getLines",
+            "add",
+            "getLineTotal",
+            "multiply",
+            "valueOf",
+            "compareTo",
+            "setSubtotal",
+            "setTaxAmount",
+            "setShippingCost",
+            "setTotal",
+            "save",
+            "record",
+            "getId",
+            "processPayment",
+            "getTotal",
+            "getPaymentToken",
+            "setStatus",
+            "setPaidAt",
+            "now",
+            "clearCart",
+            "sendOrderConfirmation",
+            "from"
+          ],
           "name": "checkout",
+          "num_method_calls": 41,
           "parameter_count": 3,
           "parameters": [
             "CheckoutRequest req",
@@ -26499,10 +36814,38 @@ export const apkgModel = {
           "annotations_raw": [
             "@Transactional"
           ],
+          "complexity": {
+            "cognitive_complexity": 7,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 5,
+            "nesting_depth": 2,
+            "num_branches": 3,
+            "num_loops": 0,
+            "risk_score": 0.23333333333333334
+          },
           "complexity_estimate": 1.8,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
           "line": 96,
+          "method_calls": [
+            "findById",
+            "map",
+            "getAccountId",
+            "equals",
+            "SecurityException",
+            "getStatus",
+            "IllegalStateException",
+            "setStatus",
+            "save",
+            "refund",
+            "getId",
+            "getTotal",
+            "sendOrderCancellation",
+            "getCustomerEmail",
+            "record",
+            "from"
+          ],
           "name": "cancel",
+          "num_method_calls": 16,
           "parameter_count": 2,
           "parameters": [
             "Long id",
@@ -26525,10 +36868,34 @@ export const apkgModel = {
           "annotations_raw": [
             "@Transactional"
           ],
+          "complexity": {
+            "cognitive_complexity": 5,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 2,
+            "num_branches": 1,
+            "num_loops": 0,
+            "risk_score": 0.16333333333333333
+          },
           "complexity_estimate": 1.8,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
           "line": 116,
+          "method_calls": [
+            "findById",
+            "map",
+            "setStatus",
+            "valueOf",
+            "save",
+            "name",
+            "equals",
+            "sendShipmentNotification",
+            "getCustomerEmail",
+            "getId",
+            "getTrackingNumber",
+            "from"
+          ],
           "name": "updateStatus",
+          "num_method_calls": 12,
           "parameter_count": 2,
           "parameters": [
             "Long id",
@@ -26547,10 +36914,25 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
           "line": 128,
+          "method_calls": [
+            "countByStatus",
+            "count",
+            "OrderStatsDTO"
+          ],
           "name": "getStats",
+          "num_method_calls": 3,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "OrderService",
@@ -26570,10 +36952,24 @@ export const apkgModel = {
           "annotations_raw": [
             "@GetMapping(\"/{orderId}/status\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 2,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 1,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.07666666666666667
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
           "line": 23,
+          "method_calls": [
+            "getStatus",
+            "ok"
+          ],
           "name": "getStatus",
+          "num_method_calls": 2,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "PaymentController",
@@ -26593,10 +36989,29 @@ export const apkgModel = {
           "annotations_raw": [
             "@PostMapping(\"/{orderId}/process\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 2,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 2,
+            "nesting_depth": 1,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.09333333333333334
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
           "line": 28,
+          "method_calls": [
+            "processPayment",
+            "get",
+            "BigDecimal",
+            "valueOf",
+            "getOrDefault",
+            "ok",
+            "of"
+          ],
           "name": "processPayment",
+          "num_method_calls": 7,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "PaymentController",
@@ -26616,10 +37031,28 @@ export const apkgModel = {
           "annotations_raw": [
             "@PostMapping(\"/{orderId}/refund\")"
           ],
+          "complexity": {
+            "cognitive_complexity": 2,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 1,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.07666666666666667
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
           "line": 42,
+          "method_calls": [
+            "refund",
+            "BigDecimal",
+            "valueOf",
+            "getOrDefault",
+            "ok",
+            "of"
+          ],
           "name": "refund",
+          "num_method_calls": 6,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "PaymentController",
@@ -26635,10 +37068,26 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 3,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 3,
+            "nesting_depth": 1,
+            "num_branches": 2,
+            "num_loops": 0,
+            "risk_score": 0.12000000000000001
+          },
           "complexity_estimate": 1.9,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
           "line": 23,
+          "method_calls": [
+            "isBlank",
+            "info",
+            "format",
+            "record"
+          ],
           "name": "processPayment",
+          "num_method_calls": 4,
           "parameter_count": 3,
           "parameters": [
             "Long orderId",
@@ -26658,10 +37107,25 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.6,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
           "line": 35,
+          "method_calls": [
+            "info",
+            "format",
+            "record"
+          ],
           "name": "refund",
+          "num_method_calls": 3,
           "parameter_count": 2,
           "parameters": [
             "Long orderId",
@@ -26680,10 +37144,23 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
           "line": 40,
+          "method_calls": [
+            "PaymentStatusDTO"
+          ],
           "name": "getStatus",
+          "num_method_calls": 1,
           "parameter_count": 1,
           "parameters": [
             "Long orderId"
@@ -26701,10 +37178,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
           "line": 14,
+          "method_calls": [],
           "name": "getOrderId",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "PaymentStatusDTO",
@@ -26720,10 +37208,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
           "line": 15,
+          "method_calls": [],
           "name": "getStatus",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "PaymentStatusDTO",
@@ -26739,10 +37238,21 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
           "line": 16,
+          "method_calls": [],
           "name": "getErrorMessage",
+          "num_method_calls": 0,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "PaymentStatusDTO",
@@ -26758,10 +37268,27 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.9,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
           "line": 21,
+          "method_calls": [
+            "AuditEntry",
+            "now",
+            "add",
+            "info",
+            "format"
+          ],
           "name": "record",
+          "num_method_calls": 5,
           "parameter_count": 3,
           "parameters": [
             "String event",
@@ -26781,10 +37308,25 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
           "line": 27,
+          "method_calls": [
+            "max",
+            "size",
+            "subList"
+          ],
           "name": "getRecent",
+          "num_method_calls": 3,
           "parameter_count": 1,
           "parameters": [
             "int limit"
@@ -26802,10 +37344,23 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
           "line": 32,
+          "method_calls": [
+            "size"
+          ],
           "name": "count",
+          "num_method_calls": 1,
           "parameter_count": 0,
           "parameters": [],
           "parent_class": "AuditService",
@@ -26821,10 +37376,24 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.9,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
           "line": 17,
+          "method_calls": [
+            "info",
+            "format"
+          ],
           "name": "sendOrderConfirmation",
+          "num_method_calls": 2,
           "parameter_count": 3,
           "parameters": [
             "String to",
@@ -26844,10 +37413,24 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.6,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
           "line": 21,
+          "method_calls": [
+            "info",
+            "format"
+          ],
           "name": "sendOrderCancellation",
+          "num_method_calls": 2,
           "parameter_count": 2,
           "parameters": [
             "String to",
@@ -26866,10 +37449,24 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.9,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
           "line": 25,
+          "method_calls": [
+            "info",
+            "format"
+          ],
           "name": "sendShipmentNotification",
+          "num_method_calls": 2,
           "parameter_count": 3,
           "parameters": [
             "String to",
@@ -26889,10 +37486,24 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.6,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
           "line": 29,
+          "method_calls": [
+            "info",
+            "format"
+          ],
           "name": "sendWelcome",
+          "num_method_calls": 2,
           "parameter_count": 2,
           "parameters": [
             "String to",
@@ -26911,10 +37522,24 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.6,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
           "line": 33,
+          "method_calls": [
+            "info",
+            "format"
+          ],
           "name": "sendPasswordReset",
+          "num_method_calls": 2,
           "parameter_count": 2,
           "parameters": [
             "String to",
@@ -26933,10 +37558,23 @@ export const apkgModel = {
         {
           "annotations": [],
           "annotations_raw": [],
+          "complexity": {
+            "cognitive_complexity": 0,
+            "complexity_level": "low",
+            "cyclomatic_complexity": 1,
+            "nesting_depth": 0,
+            "num_branches": 0,
+            "num_loops": 0,
+            "risk_score": 0.016666666666666666
+          },
           "complexity_estimate": 1.3,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\SpringRestFullApplication.java",
           "line": 10,
+          "method_calls": [
+            "run"
+          ],
           "name": "main",
+          "num_method_calls": 1,
           "parameter_count": 1,
           "parameters": [
             "String[] args"
@@ -29586,10 +40224,24 @@ export const apkgModel = {
         "annotations_raw": [
           "@GetMapping(\"/stats\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
         "line": 20,
+        "method_calls": [
+          "ok",
+          "getDashboardStats"
+        ],
         "module": "AdminController",
         "name": "getDashboardStats",
+        "num_method_calls": 2,
         "package": "com.example.full.admin",
         "parameters": [],
         "parent_class": "AdminController",
@@ -29609,10 +40261,24 @@ export const apkgModel = {
         "annotations_raw": [
           "@GetMapping(\"/health\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
         "line": 25,
+        "method_calls": [
+          "ok",
+          "getSystemHealth"
+        ],
         "module": "AdminController",
         "name": "getHealth",
+        "num_method_calls": 2,
         "package": "com.example.full.admin",
         "parameters": [],
         "parent_class": "AdminController",
@@ -29632,10 +40298,25 @@ export const apkgModel = {
         "annotations_raw": [
           "@GetMapping(\"/audit\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
         "line": 30,
+        "method_calls": [
+          "ok",
+          "getAuditLog",
+          "min"
+        ],
         "module": "AdminController",
         "name": "getAuditLog",
+        "num_method_calls": 3,
         "package": "com.example.full.admin",
         "parameters": [
           "@RequestParam(defaultValue = \"50\") int limit"
@@ -29657,10 +40338,25 @@ export const apkgModel = {
         "annotations_raw": [
           "@PostMapping(\"/orders/{id}/status\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 2,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 1,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.07666666666666667
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
         "line": 36,
+        "method_calls": [
+          "forceOrderStatus",
+          "ok",
+          "of"
+        ],
         "module": "AdminController",
         "name": "forceOrderStatus",
+        "num_method_calls": 3,
         "package": "com.example.full.admin",
         "parameters": [],
         "parent_class": "AdminController",
@@ -29680,10 +40376,24 @@ export const apkgModel = {
         "annotations_raw": [
           "@DeleteMapping(\"/catalog/cache\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 1,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 1,
+          "risk_score": 0.043333333333333335
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
         "line": 44,
+        "method_calls": [
+          "noContent",
+          "build"
+        ],
         "module": "AdminController",
         "name": "clearCatalogCache",
+        "num_method_calls": 2,
         "package": "com.example.full.admin",
         "parameters": [],
         "parent_class": "AdminController",
@@ -29703,10 +40413,26 @@ export const apkgModel = {
         "annotations_raw": [
           "@Cacheable(\"admin-stats\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
         "line": 29,
+        "method_calls": [
+          "getStats",
+          "getSummary",
+          "of",
+          "count"
+        ],
         "module": "AdminService",
         "name": "getDashboardStats",
+        "num_method_calls": 4,
         "package": "com.example.full.admin",
         "parameters": [],
         "parent_class": "AdminService",
@@ -29722,10 +40448,28 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
         "line": 40,
+        "method_calls": [
+          "getRuntime",
+          "totalMemory",
+          "freeMemory",
+          "of",
+          "maxMemory",
+          "availableProcessors"
+        ],
         "module": "AdminService",
         "name": "getSystemHealth",
+        "num_method_calls": 6,
         "package": "com.example.full.admin",
         "parameters": [],
         "parent_class": "AdminService",
@@ -29741,10 +40485,23 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
         "line": 51,
+        "method_calls": [
+          "getRecent"
+        ],
         "module": "AdminService",
         "name": "getAuditLog",
+        "num_method_calls": 1,
         "package": "com.example.full.admin",
         "parameters": [
           "int limit"
@@ -29762,10 +40519,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
         "line": 22,
+        "method_calls": [],
         "module": "Account",
         "name": "getId",
+        "num_method_calls": 0,
         "package": "com.example.full.auth",
         "parameters": [],
         "parent_class": "Account",
@@ -29781,10 +40549,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
         "line": 23,
+        "method_calls": [],
         "module": "Account",
         "name": "getEmail",
+        "num_method_calls": 0,
         "package": "com.example.full.auth",
         "parameters": [],
         "parent_class": "Account",
@@ -29800,10 +40579,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
         "line": 24,
+        "method_calls": [],
         "module": "Account",
         "name": "getPasswordHash",
+        "num_method_calls": 0,
         "package": "com.example.full.auth",
         "parameters": [],
         "parent_class": "Account",
@@ -29819,10 +40609,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
         "line": 25,
+        "method_calls": [],
         "module": "Account",
         "name": "setPasswordHash",
+        "num_method_calls": 0,
         "package": "com.example.full.auth",
         "parameters": [
           "String h"
@@ -29840,10 +40641,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
         "line": 26,
+        "method_calls": [],
         "module": "Account",
         "name": "getRole",
+        "num_method_calls": 0,
         "package": "com.example.full.auth",
         "parameters": [],
         "parent_class": "Account",
@@ -29859,10 +40671,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
         "line": 27,
+        "method_calls": [],
         "module": "Account",
         "name": "getLastLogin",
+        "num_method_calls": 0,
         "package": "com.example.full.auth",
         "parameters": [],
         "parent_class": "Account",
@@ -29878,10 +40701,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
         "line": 28,
+        "method_calls": [],
         "module": "Account",
         "name": "setLastLogin",
+        "num_method_calls": 0,
         "package": "com.example.full.auth",
         "parameters": [
           "LocalDateTime t"
@@ -29899,10 +40733,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
         "line": 29,
+        "method_calls": [],
         "module": "Account",
         "name": "getCreatedAt",
+        "num_method_calls": 0,
         "package": "com.example.full.auth",
         "parameters": [],
         "parent_class": "Account",
@@ -29918,10 +40763,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
         "line": 9,
+        "method_calls": [],
         "module": "AccountRepository",
         "name": "findByEmail",
+        "num_method_calls": 0,
         "package": "com.example.full.auth",
         "parameters": [
           "String email"
@@ -29939,10 +40795,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
         "line": 10,
+        "method_calls": [],
         "module": "AccountRepository",
         "name": "existsByEmail",
+        "num_method_calls": 0,
         "package": "com.example.full.auth",
         "parameters": [
           "String email"
@@ -29964,10 +40831,24 @@ export const apkgModel = {
         "annotations_raw": [
           "@PostMapping(\"/login\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
         "line": 16,
+        "method_calls": [
+          "ok",
+          "login"
+        ],
         "module": "AuthController",
         "name": "login",
+        "num_method_calls": 2,
         "package": "com.example.full.auth",
         "parameters": [
           "@RequestBody LoginRequest request"
@@ -29989,10 +40870,25 @@ export const apkgModel = {
         "annotations_raw": [
           "@PostMapping(\"/register\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
         "line": 21,
+        "method_calls": [
+          "status",
+          "body",
+          "register"
+        ],
         "module": "AuthController",
         "name": "register",
+        "num_method_calls": 3,
         "package": "com.example.full.auth",
         "parameters": [
           "@RequestBody RegisterRequest request"
@@ -30014,10 +40910,28 @@ export const apkgModel = {
         "annotations_raw": [
           "@GetMapping(\"/me\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
         "line": 26,
+        "method_calls": [
+          "validateToken",
+          "replace",
+          "map",
+          "orElse",
+          "status",
+          "build"
+        ],
         "module": "AuthController",
         "name": "me",
+        "num_method_calls": 6,
         "package": "com.example.full.auth",
         "parameters": [
           "@RequestHeader(\"Authorization\") String token"
@@ -30039,10 +40953,27 @@ export const apkgModel = {
         "annotations_raw": [
           "@PutMapping(\"/password\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
         "line": 33,
+        "method_calls": [
+          "changePassword",
+          "getOldPassword",
+          "getNewPassword",
+          "noContent",
+          "build"
+        ],
         "module": "AuthController",
         "name": "changePassword",
+        "num_method_calls": 5,
         "package": "com.example.full.auth",
         "parameters": [
           "@RequestAttribute Long accountId",
@@ -30065,10 +40996,36 @@ export const apkgModel = {
         "annotations_raw": [
           "@Transactional"
         ],
+        "complexity": {
+          "cognitive_complexity": 3,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 1,
+          "num_branches": 1,
+          "num_loops": 0,
+          "risk_score": 0.10333333333333333
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
         "line": 23,
+        "method_calls": [
+          "findByEmail",
+          "getEmail",
+          "orElseThrow",
+          "AuthException",
+          "matches",
+          "getPassword",
+          "getPasswordHash",
+          "setLastLogin",
+          "now",
+          "save",
+          "generate",
+          "getId",
+          "getRole",
+          "AuthResponse"
+        ],
         "module": "AuthService",
         "name": "login",
+        "num_method_calls": 14,
         "package": "com.example.full.auth",
         "parameters": [
           "LoginRequest request"
@@ -30090,10 +41047,33 @@ export const apkgModel = {
         "annotations_raw": [
           "@Transactional"
         ],
+        "complexity": {
+          "cognitive_complexity": 3,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 1,
+          "num_branches": 1,
+          "num_loops": 0,
+          "risk_score": 0.10333333333333333
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
         "line": 36,
+        "method_calls": [
+          "existsByEmail",
+          "getEmail",
+          "AuthException",
+          "Account",
+          "encode",
+          "getPassword",
+          "save",
+          "generate",
+          "getId",
+          "getRole",
+          "AuthResponse"
+        ],
         "module": "AuthService",
         "name": "register",
+        "num_method_calls": 11,
         "package": "com.example.full.auth",
         "parameters": [
           "RegisterRequest request"
@@ -30111,10 +41091,28 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
         "line": 51,
+        "method_calls": [
+          "validate",
+          "flatMap",
+          "findById",
+          "parseLong",
+          "getSubject",
+          "map"
+        ],
         "module": "AuthService",
         "name": "validateToken",
+        "num_method_calls": 6,
         "package": "com.example.full.auth",
         "parameters": [
           "String token"
@@ -30136,10 +41134,30 @@ export const apkgModel = {
         "annotations_raw": [
           "@Transactional"
         ],
+        "complexity": {
+          "cognitive_complexity": 3,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 1,
+          "num_branches": 1,
+          "num_loops": 0,
+          "risk_score": 0.10333333333333333
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
         "line": 57,
+        "method_calls": [
+          "findById",
+          "orElseThrow",
+          "AuthException",
+          "matches",
+          "getPasswordHash",
+          "setPasswordHash",
+          "encode",
+          "save"
+        ],
         "module": "AuthService",
         "name": "changePassword",
+        "num_method_calls": 8,
         "package": "com.example.full.auth",
         "parameters": [
           "Long accountId",
@@ -30159,10 +41177,32 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
         "line": 16,
+        "method_calls": [
+          "builder",
+          "setSubject",
+          "valueOf",
+          "claim",
+          "setIssuedAt",
+          "Date",
+          "setExpiration",
+          "currentTimeMillis",
+          "signWith",
+          "compact"
+        ],
         "module": "TokenService",
         "name": "generate",
+        "num_method_calls": 10,
         "package": "com.example.full.auth",
         "parameters": [
           "Long userId",
@@ -30181,10 +41221,29 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 3,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 1,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.10333333333333333
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
         "line": 26,
+        "method_calls": [
+          "parserBuilder",
+          "setSigningKey",
+          "build",
+          "parseClaimsJws",
+          "getBody",
+          "of",
+          "empty"
+        ],
         "module": "TokenService",
         "name": "validate",
+        "num_method_calls": 7,
         "package": "com.example.full.auth",
         "parameters": [
           "String token"
@@ -30206,10 +41265,24 @@ export const apkgModel = {
         "annotations_raw": [
           "@GetMapping"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
         "line": 18,
+        "method_calls": [
+          "ok",
+          "getCart"
+        ],
         "module": "CartController",
         "name": "getCart",
+        "num_method_calls": 2,
         "package": "com.example.full.cart",
         "parameters": [
           "@RequestAttribute Long userId"
@@ -30231,10 +41304,29 @@ export const apkgModel = {
         "annotations_raw": [
           "@PostMapping(\"/items\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
         "line": 23,
+        "method_calls": [
+          "valueOf",
+          "get",
+          "toString",
+          "parseInt",
+          "getOrDefault",
+          "ok",
+          "addItem"
+        ],
         "module": "CartController",
         "name": "addItem",
+        "num_method_calls": 7,
         "package": "com.example.full.cart",
         "parameters": [
           "@RequestAttribute Long userId",
@@ -30258,10 +41350,24 @@ export const apkgModel = {
         "annotations_raw": [
           "@DeleteMapping(\"/items/{productId}\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 2,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 1,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.07666666666666667
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
         "line": 31,
+        "method_calls": [
+          "removeItem",
+          "ok"
+        ],
         "module": "CartController",
         "name": "removeItem",
+        "num_method_calls": 2,
         "package": "com.example.full.cart",
         "parameters": [],
         "parent_class": "CartController",
@@ -30281,10 +41387,25 @@ export const apkgModel = {
         "annotations_raw": [
           "@DeleteMapping"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
         "line": 37,
+        "method_calls": [
+          "clearCart",
+          "noContent",
+          "build"
+        ],
         "module": "CartController",
         "name": "clearCart",
+        "num_method_calls": 3,
         "package": "com.example.full.cart",
         "parameters": [
           "@RequestAttribute Long userId"
@@ -30302,10 +41423,26 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.03333333333333333
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
         "line": 29,
+        "method_calls": [
+          "opsForList",
+          "range",
+          "buildCartDTO",
+          "emptyList"
+        ],
         "module": "CartService",
         "name": "getCart",
+        "num_method_calls": 4,
         "package": "com.example.full.cart",
         "parameters": [
           "Long userId"
@@ -30323,10 +41460,47 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 4,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 4,
+          "nesting_depth": 1,
+          "num_branches": 3,
+          "num_loops": 0,
+          "risk_score": 0.14666666666666667
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
         "line": 35,
+        "method_calls": [
+          "findById",
+          "orElseThrow",
+          "IllegalArgumentException",
+          "opsForList",
+          "range",
+          "stream",
+          "filter",
+          "productId",
+          "equals",
+          "findFirst",
+          "isPresent",
+          "map",
+          "CartItem",
+          "name",
+          "price",
+          "quantity",
+          "collect",
+          "toList",
+          "add",
+          "getName",
+          "getPrice",
+          "delete",
+          "rightPushAll",
+          "expire",
+          "buildCartDTO"
+        ],
         "module": "CartService",
         "name": "addItem",
+        "num_method_calls": 25,
         "package": "com.example.full.cart",
         "parameters": [
           "Long userId",
@@ -30346,10 +41520,36 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 4,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 3,
+          "nesting_depth": 1,
+          "num_branches": 2,
+          "num_loops": 0,
+          "risk_score": 0.13
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
         "line": 56,
+        "method_calls": [
+          "opsForList",
+          "range",
+          "buildCartDTO",
+          "emptyList",
+          "stream",
+          "filter",
+          "productId",
+          "equals",
+          "collect",
+          "toList",
+          "delete",
+          "isEmpty",
+          "rightPushAll",
+          "expire"
+        ],
         "module": "CartService",
         "name": "removeItem",
+        "num_method_calls": 14,
         "package": "com.example.full.cart",
         "parameters": [
           "Long userId",
@@ -30368,10 +41568,23 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
         "line": 69,
+        "method_calls": [
+          "delete"
+        ],
         "module": "CartService",
         "name": "clearCart",
+        "num_method_calls": 1,
         "package": "com.example.full.cart",
         "parameters": [
           "Long userId"
@@ -30389,10 +41602,32 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
         "line": 73,
+        "method_calls": [
+          "stream",
+          "map",
+          "price",
+          "multiply",
+          "valueOf",
+          "quantity",
+          "reduce",
+          "mapToInt",
+          "sum",
+          "CartDTO"
+        ],
         "module": "CartService",
         "name": "buildCartDTO",
+        "num_method_calls": 10,
         "package": "com.example.full.cart",
         "parameters": [
           "List<CartItem> items"
@@ -30414,10 +41649,25 @@ export const apkgModel = {
         "annotations_raw": [
           "@GetMapping(\"/products\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 2,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 3,
+          "nesting_depth": 0,
+          "num_branches": 2,
+          "num_loops": 0,
+          "risk_score": 0.07
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
         "line": 17,
+        "method_calls": [
+          "search",
+          "findByCategory",
+          "findAll"
+        ],
         "module": "CatalogController",
         "name": "listProducts",
+        "num_method_calls": 3,
         "package": "com.example.full.catalog",
         "parameters": [
           "@RequestParam(required = false) String q",
@@ -30440,10 +41690,28 @@ export const apkgModel = {
         "annotations_raw": [
           "@GetMapping(\"/products/{id}\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 2,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 1,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.07666666666666667
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
         "line": 25,
+        "method_calls": [
+          "getProduct",
+          "findById",
+          "map",
+          "orElse",
+          "notFound",
+          "build"
+        ],
         "module": "CatalogController",
         "name": "getProduct",
+        "num_method_calls": 6,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CatalogController",
@@ -30463,10 +41731,28 @@ export const apkgModel = {
         "annotations_raw": [
           "@GetMapping(\"/products/sku/{sku}\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 2,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 1,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.07666666666666667
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
         "line": 31,
+        "method_calls": [
+          "getProductBySku",
+          "findBySku",
+          "map",
+          "orElse",
+          "notFound",
+          "build"
+        ],
         "module": "CatalogController",
         "name": "getProductBySku",
+        "num_method_calls": 6,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CatalogController",
@@ -30486,10 +41772,23 @@ export const apkgModel = {
         "annotations_raw": [
           "@GetMapping(\"/categories\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
         "line": 37,
+        "method_calls": [
+          "findAllCategories"
+        ],
         "module": "CatalogController",
         "name": "listCategories",
+        "num_method_calls": 1,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CatalogController",
@@ -30509,10 +41808,25 @@ export const apkgModel = {
         "annotations_raw": [
           "@PostMapping(\"/products\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
         "line": 42,
+        "method_calls": [
+          "status",
+          "body",
+          "create"
+        ],
         "module": "CatalogController",
         "name": "create",
+        "num_method_calls": 3,
         "package": "com.example.full.catalog",
         "parameters": [
           "@RequestBody ProductDTO dto"
@@ -30534,10 +41848,27 @@ export const apkgModel = {
         "annotations_raw": [
           "@PutMapping(\"/products/{id}\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 2,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 1,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.07666666666666667
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
         "line": 47,
+        "method_calls": [
+          "update",
+          "map",
+          "orElse",
+          "notFound",
+          "build"
+        ],
         "module": "CatalogController",
         "name": "update",
+        "num_method_calls": 5,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CatalogController",
@@ -30557,10 +41888,26 @@ export const apkgModel = {
         "annotations_raw": [
           "@DeleteMapping(\"/products/{id}\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 2,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 1,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.09333333333333334
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
         "line": 53,
+        "method_calls": [
+          "deactivate",
+          "noContent",
+          "build",
+          "notFound"
+        ],
         "module": "CatalogController",
         "name": "deactivate",
+        "num_method_calls": 4,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CatalogController",
@@ -30576,10 +41923,37 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 1,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 0,
+          "num_branches": 1,
+          "num_loops": 0,
+          "risk_score": 0.043333333333333335
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 15,
+        "method_calls": [
+          "ProductDTO",
+          "getId",
+          "getSku",
+          "getName",
+          "getDescription",
+          "getPrice",
+          "getStock",
+          "isActive",
+          "getCategory",
+          "getImages",
+          "stream",
+          "map",
+          "getUrl",
+          "collect",
+          "toList"
+        ],
         "module": "CatalogDTOs",
         "name": "from",
+        "num_method_calls": 15,
         "package": "com.example.full.catalog",
         "parameters": [
           "Product p"
@@ -30597,10 +41971,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 24,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "getId",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -30616,10 +42001,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 25,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "getSku",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -30635,10 +42031,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 26,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "setSku",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String s"
@@ -30656,10 +42063,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 27,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "getName",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -30675,10 +42093,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 28,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "setName",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String n"
@@ -30696,10 +42125,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 29,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "getDescription",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -30715,10 +42155,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 30,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "setDescription",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String d"
@@ -30736,10 +42187,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 31,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "getPrice",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -30755,10 +42217,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 32,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "setPrice",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "BigDecimal p"
@@ -30776,10 +42249,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 33,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "getStock",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -30795,10 +42279,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 34,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "setStock",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "Integer s"
@@ -30816,10 +42311,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 35,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "isActive",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -30835,10 +42341,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 36,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "getCategoryId",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -30854,10 +42371,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 37,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "setCategoryId",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "Long c"
@@ -30875,10 +42403,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 38,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "getImageUrls",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -30894,10 +42433,29 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.03333333333333333
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 46,
+        "method_calls": [
+          "CategoryDTO",
+          "getId",
+          "getName",
+          "getSlug",
+          "getDescription",
+          "getProducts",
+          "size"
+        ],
         "module": "CatalogDTOs",
         "name": "from",
+        "num_method_calls": 7,
         "package": "com.example.full.catalog",
         "parameters": [
           "Category c"
@@ -30915,10 +42473,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 53,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "getId",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CategoryDTO",
@@ -30934,10 +42503,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 54,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "getName",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CategoryDTO",
@@ -30953,10 +42533,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 55,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "getSlug",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CategoryDTO",
@@ -30972,10 +42563,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 56,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "getDescription",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CategoryDTO",
@@ -30991,10 +42593,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
         "line": 57,
+        "method_calls": [],
         "module": "CatalogDTOs",
         "name": "getProductCount",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CategoryDTO",
@@ -31010,10 +42623,27 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
         "line": 21,
+        "method_calls": [
+          "findByActiveTrueAndStockGreaterThan",
+          "stream",
+          "map",
+          "collect",
+          "toList"
+        ],
         "module": "CatalogService",
         "name": "findAll",
+        "num_method_calls": 5,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CatalogService",
@@ -31029,10 +42659,24 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
         "line": 26,
+        "method_calls": [
+          "findById",
+          "map"
+        ],
         "module": "CatalogService",
         "name": "findById",
+        "num_method_calls": 2,
         "package": "com.example.full.catalog",
         "parameters": [
           "Long id"
@@ -31050,10 +42694,24 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
         "line": 30,
+        "method_calls": [
+          "findBySku",
+          "map"
+        ],
         "module": "CatalogService",
         "name": "findBySku",
+        "num_method_calls": 2,
         "package": "com.example.full.catalog",
         "parameters": [
           "String sku"
@@ -31071,10 +42729,27 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
         "line": 34,
+        "method_calls": [
+          "search",
+          "stream",
+          "map",
+          "collect",
+          "toList"
+        ],
         "module": "CatalogService",
         "name": "search",
+        "num_method_calls": 5,
         "package": "com.example.full.catalog",
         "parameters": [
           "String query"
@@ -31092,10 +42767,27 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
         "line": 38,
+        "method_calls": [
+          "findByCategoryIdAndActiveTrue",
+          "stream",
+          "map",
+          "collect",
+          "toList"
+        ],
         "module": "CatalogService",
         "name": "findByCategory",
+        "num_method_calls": 5,
         "package": "com.example.full.catalog",
         "parameters": [
           "Long categoryId"
@@ -31113,10 +42805,27 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
         "line": 43,
+        "method_calls": [
+          "findAll",
+          "stream",
+          "map",
+          "collect",
+          "toList"
+        ],
         "module": "CatalogService",
         "name": "findAllCategories",
+        "num_method_calls": 5,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CatalogService",
@@ -31136,10 +42845,40 @@ export const apkgModel = {
         "annotations_raw": [
           "@Transactional"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.03333333333333333
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
         "line": 47,
+        "method_calls": [
+          "findById",
+          "getCategoryId",
+          "orElseThrow",
+          "IllegalArgumentException",
+          "Product",
+          "setSku",
+          "getSku",
+          "setName",
+          "getName",
+          "setDescription",
+          "getDescription",
+          "setPrice",
+          "getPrice",
+          "setStock",
+          "getStock",
+          "setCategory",
+          "from",
+          "save"
+        ],
         "module": "CatalogService",
         "name": "create",
+        "num_method_calls": 18,
         "package": "com.example.full.catalog",
         "parameters": [
           "ProductDTO dto"
@@ -31161,10 +42900,34 @@ export const apkgModel = {
         "annotations_raw": [
           "@Transactional"
         ],
+        "complexity": {
+          "cognitive_complexity": 6,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 5,
+          "nesting_depth": 1,
+          "num_branches": 4,
+          "num_loops": 0,
+          "risk_score": 0.18333333333333332
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
         "line": 61,
+        "method_calls": [
+          "findById",
+          "map",
+          "getName",
+          "setName",
+          "getDescription",
+          "setDescription",
+          "getPrice",
+          "setPrice",
+          "getStock",
+          "setStock",
+          "from",
+          "save"
+        ],
         "module": "CatalogService",
         "name": "update",
+        "num_method_calls": 12,
         "package": "com.example.full.catalog",
         "parameters": [
           "Long id",
@@ -31187,10 +42950,27 @@ export const apkgModel = {
         "annotations_raw": [
           "@Transactional"
         ],
+        "complexity": {
+          "cognitive_complexity": 2,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 1,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.07666666666666667
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
         "line": 72,
+        "method_calls": [
+          "findById",
+          "map",
+          "setActive",
+          "save",
+          "orElse"
+        ],
         "module": "CatalogService",
         "name": "deactivate",
+        "num_method_calls": 5,
         "package": "com.example.full.catalog",
         "parameters": [
           "Long id"
@@ -31208,10 +42988,26 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
         "line": 81,
+        "method_calls": [
+          "count",
+          "findByActiveTrueAndStockGreaterThan",
+          "size",
+          "of"
+        ],
         "module": "CatalogService",
         "name": "getSummary",
+        "num_method_calls": 4,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CatalogService",
@@ -31227,10 +43023,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 20,
+        "method_calls": [],
         "module": "Category",
         "name": "getId",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Category",
@@ -31246,10 +43053,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 21,
+        "method_calls": [],
         "module": "Category",
         "name": "getName",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Category",
@@ -31265,10 +43083,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 22,
+        "method_calls": [],
         "module": "Category",
         "name": "getSlug",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Category",
@@ -31284,10 +43113,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 23,
+        "method_calls": [],
         "module": "Category",
         "name": "getDescription",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Category",
@@ -31303,10 +43143,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 24,
+        "method_calls": [],
         "module": "Category",
         "name": "getProducts",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Category",
@@ -31322,10 +43173,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 40,
+        "method_calls": [],
         "module": "Category",
         "name": "getId",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31341,10 +43203,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 41,
+        "method_calls": [],
         "module": "Category",
         "name": "getSku",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31360,10 +43233,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 42,
+        "method_calls": [],
         "module": "Category",
         "name": "setSku",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String sku"
@@ -31381,10 +43265,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 43,
+        "method_calls": [],
         "module": "Category",
         "name": "getName",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31400,10 +43295,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 44,
+        "method_calls": [],
         "module": "Category",
         "name": "setName",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String n"
@@ -31421,10 +43327,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 45,
+        "method_calls": [],
         "module": "Category",
         "name": "getDescription",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31440,10 +43357,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 46,
+        "method_calls": [],
         "module": "Category",
         "name": "setDescription",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String d"
@@ -31461,10 +43389,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 47,
+        "method_calls": [],
         "module": "Category",
         "name": "getPrice",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31480,10 +43419,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 48,
+        "method_calls": [],
         "module": "Category",
         "name": "setPrice",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "BigDecimal p"
@@ -31501,10 +43451,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 49,
+        "method_calls": [],
         "module": "Category",
         "name": "getStock",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31520,10 +43481,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 50,
+        "method_calls": [],
         "module": "Category",
         "name": "setStock",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "Integer s"
@@ -31541,10 +43513,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 51,
+        "method_calls": [],
         "module": "Category",
         "name": "isActive",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31560,10 +43543,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 52,
+        "method_calls": [],
         "module": "Category",
         "name": "setActive",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "boolean a"
@@ -31581,10 +43575,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 53,
+        "method_calls": [],
         "module": "Category",
         "name": "getCategory",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31600,10 +43605,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 54,
+        "method_calls": [],
         "module": "Category",
         "name": "setCategory",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "Category c"
@@ -31621,10 +43637,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 55,
+        "method_calls": [],
         "module": "Category",
         "name": "getImages",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31640,10 +43667,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 66,
+        "method_calls": [],
         "module": "Category",
         "name": "getId",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductImage",
@@ -31659,10 +43697,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 67,
+        "method_calls": [],
         "module": "Category",
         "name": "getProduct",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductImage",
@@ -31678,10 +43727,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 68,
+        "method_calls": [],
         "module": "Category",
         "name": "getUrl",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductImage",
@@ -31697,10 +43757,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
         "line": 69,
+        "method_calls": [],
         "module": "Category",
         "name": "isPrimary",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductImage",
@@ -31716,10 +43787,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 40,
+        "method_calls": [],
         "module": "Product",
         "name": "getId",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31735,10 +43817,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 41,
+        "method_calls": [],
         "module": "Product",
         "name": "getName",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31754,10 +43847,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 42,
+        "method_calls": [],
         "module": "Product",
         "name": "setName",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String name"
@@ -31775,10 +43879,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 43,
+        "method_calls": [],
         "module": "Product",
         "name": "getDescription",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31794,10 +43909,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 44,
+        "method_calls": [],
         "module": "Product",
         "name": "setDescription",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String d"
@@ -31815,10 +43941,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 45,
+        "method_calls": [],
         "module": "Product",
         "name": "getPrice",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31834,10 +43971,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 46,
+        "method_calls": [],
         "module": "Product",
         "name": "setPrice",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "BigDecimal price"
@@ -31855,10 +44003,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 47,
+        "method_calls": [],
         "module": "Product",
         "name": "getStock",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31874,10 +44033,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 48,
+        "method_calls": [],
         "module": "Product",
         "name": "setStock",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "Integer stock"
@@ -31895,10 +44065,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 49,
+        "method_calls": [],
         "module": "Product",
         "name": "getCategory",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31914,10 +44095,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 50,
+        "method_calls": [],
         "module": "Product",
         "name": "setCategory",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "Category category"
@@ -31935,10 +44127,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 51,
+        "method_calls": [],
         "module": "Product",
         "name": "isActive",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31954,10 +44157,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 52,
+        "method_calls": [],
         "module": "Product",
         "name": "setActive",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "boolean active"
@@ -31975,10 +44189,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 53,
+        "method_calls": [],
         "module": "Product",
         "name": "getImageUrl",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -31994,10 +44219,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 54,
+        "method_calls": [],
         "module": "Product",
         "name": "setImageUrl",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String imageUrl"
@@ -32015,10 +44251,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 55,
+        "method_calls": [],
         "module": "Product",
         "name": "getAverageRating",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -32034,10 +44281,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 56,
+        "method_calls": [],
         "module": "Product",
         "name": "setAverageRating",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "Double r"
@@ -32055,10 +44313,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 57,
+        "method_calls": [],
         "module": "Product",
         "name": "getReviewCount",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "Product",
@@ -32074,10 +44343,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
         "line": 58,
+        "method_calls": [],
         "module": "Product",
         "name": "setReviewCount",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "Integer rc"
@@ -32095,10 +44375,37 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 1,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 0,
+          "num_branches": 1,
+          "num_loops": 0,
+          "risk_score": 0.043333333333333335
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 15,
+        "method_calls": [
+          "ProductDTO",
+          "getId",
+          "getSku",
+          "getName",
+          "getDescription",
+          "getPrice",
+          "getStock",
+          "isActive",
+          "getCategory",
+          "getImages",
+          "stream",
+          "map",
+          "getUrl",
+          "collect",
+          "toList"
+        ],
         "module": "ProductDTO",
         "name": "from",
+        "num_method_calls": 15,
         "package": "com.example.full.catalog",
         "parameters": [
           "Product p"
@@ -32116,10 +44423,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 24,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "getId",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -32135,10 +44453,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 25,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "getSku",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -32154,10 +44483,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 26,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "setSku",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String s"
@@ -32175,10 +44515,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 27,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "getName",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -32194,10 +44545,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 28,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "setName",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String n"
@@ -32215,10 +44577,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 29,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "getDescription",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -32234,10 +44607,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 30,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "setDescription",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String d"
@@ -32255,10 +44639,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 31,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "getPrice",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -32274,10 +44669,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 32,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "setPrice",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "BigDecimal p"
@@ -32295,10 +44701,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 33,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "getStock",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -32314,10 +44731,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 34,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "setStock",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "Integer s"
@@ -32335,10 +44763,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 35,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "isActive",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -32354,10 +44793,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 36,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "getCategoryId",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -32373,10 +44823,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 37,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "setCategoryId",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "Long c"
@@ -32394,10 +44855,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 38,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "getImageUrls",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "ProductDTO",
@@ -32413,10 +44885,29 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.03333333333333333
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 46,
+        "method_calls": [
+          "CategoryDTO",
+          "getId",
+          "getName",
+          "getSlug",
+          "getDescription",
+          "getProducts",
+          "size"
+        ],
         "module": "ProductDTO",
         "name": "from",
+        "num_method_calls": 7,
         "package": "com.example.full.catalog",
         "parameters": [
           "Category c"
@@ -32434,10 +44925,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 53,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "getId",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CategoryDTO",
@@ -32453,10 +44955,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 54,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "getName",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CategoryDTO",
@@ -32472,10 +44985,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 55,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "getSlug",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CategoryDTO",
@@ -32491,10 +45015,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 56,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "getDescription",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CategoryDTO",
@@ -32510,10 +45045,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
         "line": 57,
+        "method_calls": [],
         "module": "ProductDTO",
         "name": "getProductCount",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [],
         "parent_class": "CategoryDTO",
@@ -32529,10 +45075,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
         "line": 11,
+        "method_calls": [],
         "module": "ProductRepository",
         "name": "findBySku",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String sku"
@@ -32550,10 +45107,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
         "line": 12,
+        "method_calls": [],
         "module": "ProductRepository",
         "name": "findByCategoryIdAndActiveTrue",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "Long categoryId"
@@ -32571,10 +45139,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
         "line": 13,
+        "method_calls": [],
         "module": "ProductRepository",
         "name": "findByActiveTrueAndStockGreaterThan",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "int minStock"
@@ -32596,10 +45175,21 @@ export const apkgModel = {
         "annotations_raw": [
           "@Query(\"SELECT p FROM Product p WHERE LOWER(p.name) LIKE LOWER(CONCAT('%',:q,'%')) AND p.active = true\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
         "line": 15,
+        "method_calls": [],
         "module": "ProductRepository",
         "name": "search",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String q"
@@ -32617,10 +45207,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
         "line": 21,
+        "method_calls": [],
         "module": "ProductRepository",
         "name": "findBySlug",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String slug"
@@ -32638,10 +45239,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
         "line": 22,
+        "method_calls": [],
         "module": "ProductRepository",
         "name": "existsByName",
+        "num_method_calls": 0,
         "package": "com.example.full.catalog",
         "parameters": [
           "String name"
@@ -32663,10 +45275,24 @@ export const apkgModel = {
         "annotations_raw": [
           "@GetMapping"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
         "line": 22,
+        "method_calls": [
+          "extractAccountId",
+          "findByAccount"
+        ],
         "module": "CheckoutController",
         "name": "myOrders",
+        "num_method_calls": 2,
         "package": "com.example.full.orders",
         "parameters": [
           "@AuthenticationPrincipal UserDetails user"
@@ -32688,10 +45314,28 @@ export const apkgModel = {
         "annotations_raw": [
           "@GetMapping(\"/{id}\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 2,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 1,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.07666666666666667
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
         "line": 28,
+        "method_calls": [
+          "getOrder",
+          "findById",
+          "map",
+          "orElse",
+          "notFound",
+          "build"
+        ],
         "module": "CheckoutController",
         "name": "getOrder",
+        "num_method_calls": 6,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "CheckoutController",
@@ -32711,10 +45355,30 @@ export const apkgModel = {
         "annotations_raw": [
           "@PostMapping(\"/checkout\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 4,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 3,
+          "nesting_depth": 1,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.13
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
         "line": 36,
+        "method_calls": [
+          "extractAccountId",
+          "checkout",
+          "getUsername",
+          "status",
+          "body",
+          "of",
+          "getMessage",
+          "badRequest"
+        ],
         "module": "CheckoutController",
         "name": "checkout",
+        "num_method_calls": 8,
         "package": "com.example.full.orders",
         "parameters": [
           "@RequestBody CheckoutRequest req",
@@ -32737,10 +45401,34 @@ export const apkgModel = {
         "annotations_raw": [
           "@DeleteMapping(\"/{id}/cancel\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 6,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 3,
+          "nesting_depth": 2,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.19
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
         "line": 50,
+        "method_calls": [
+          "cancelOrder",
+          "extractAccountId",
+          "cancel",
+          "map",
+          "ok",
+          "orElse",
+          "notFound",
+          "build",
+          "status",
+          "body",
+          "of",
+          "getMessage"
+        ],
         "module": "CheckoutController",
         "name": "cancelOrder",
+        "num_method_calls": 12,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "CheckoutController",
@@ -32756,10 +45444,25 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
         "line": 65,
+        "method_calls": [
+          "parseLong",
+          "getUsername",
+          "replaceAll"
+        ],
         "module": "CheckoutController",
         "name": "extractAccountId",
+        "num_method_calls": 3,
         "package": "com.example.full.orders",
         "parameters": [
           "UserDetails user"
@@ -32777,10 +45480,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 46,
+        "method_calls": [],
         "module": "Order",
         "name": "getId",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "Order",
@@ -32796,10 +45510,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 47,
+        "method_calls": [],
         "module": "Order",
         "name": "getAccountId",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "Order",
@@ -32815,10 +45540,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 48,
+        "method_calls": [],
         "module": "Order",
         "name": "setAccountId",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "Long a"
@@ -32836,10 +45572,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 49,
+        "method_calls": [],
         "module": "Order",
         "name": "getCustomerEmail",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "Order",
@@ -32855,10 +45602,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 50,
+        "method_calls": [],
         "module": "Order",
         "name": "setCustomerEmail",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "String e"
@@ -32876,10 +45634,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 51,
+        "method_calls": [],
         "module": "Order",
         "name": "getStatus",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "Order",
@@ -32895,10 +45664,23 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 52,
+        "method_calls": [
+          "now"
+        ],
         "module": "Order",
         "name": "setStatus",
+        "num_method_calls": 1,
         "package": "com.example.full.orders",
         "parameters": [
           "Status s"
@@ -32916,10 +45698,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 53,
+        "method_calls": [],
         "module": "Order",
         "name": "getSubtotal",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "Order",
@@ -32935,10 +45728,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 54,
+        "method_calls": [],
         "module": "Order",
         "name": "setSubtotal",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "BigDecimal s"
@@ -32956,10 +45760,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 55,
+        "method_calls": [],
         "module": "Order",
         "name": "getTaxAmount",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "Order",
@@ -32975,10 +45790,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 56,
+        "method_calls": [],
         "module": "Order",
         "name": "setTaxAmount",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "BigDecimal t"
@@ -32996,10 +45822,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 57,
+        "method_calls": [],
         "module": "Order",
         "name": "getShippingCost",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "Order",
@@ -33015,10 +45852,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 58,
+        "method_calls": [],
         "module": "Order",
         "name": "setShippingCost",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "BigDecimal sc"
@@ -33036,10 +45884,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 59,
+        "method_calls": [],
         "module": "Order",
         "name": "getTotal",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "Order",
@@ -33055,10 +45914,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 60,
+        "method_calls": [],
         "module": "Order",
         "name": "setTotal",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "BigDecimal t"
@@ -33076,10 +45946,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 61,
+        "method_calls": [],
         "module": "Order",
         "name": "getShippingAddress",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "Order",
@@ -33095,10 +45976,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 62,
+        "method_calls": [],
         "module": "Order",
         "name": "setShippingAddress",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "String a"
@@ -33116,10 +46008,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 63,
+        "method_calls": [],
         "module": "Order",
         "name": "getTrackingNumber",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "Order",
@@ -33135,10 +46038,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 64,
+        "method_calls": [],
         "module": "Order",
         "name": "setTrackingNumber",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "String t"
@@ -33156,10 +46070,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 65,
+        "method_calls": [],
         "module": "Order",
         "name": "getCreatedAt",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "Order",
@@ -33175,10 +46100,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 66,
+        "method_calls": [],
         "module": "Order",
         "name": "getPaidAt",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "Order",
@@ -33194,10 +46130,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 67,
+        "method_calls": [],
         "module": "Order",
         "name": "setPaidAt",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "LocalDateTime p"
@@ -33215,10 +46162,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
         "line": 68,
+        "method_calls": [],
         "module": "Order",
         "name": "getLines",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "Order",
@@ -33234,10 +46192,41 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 23,
+        "method_calls": [
+          "OrderDTO",
+          "getId",
+          "getAccountId",
+          "getCustomerEmail",
+          "getStatus",
+          "name",
+          "getSubtotal",
+          "getTaxAmount",
+          "getShippingCost",
+          "getTotal",
+          "getShippingAddress",
+          "getTrackingNumber",
+          "getCreatedAt",
+          "getPaidAt",
+          "getLines",
+          "stream",
+          "map",
+          "collect",
+          "toList"
+        ],
         "module": "OrderDTO",
         "name": "from",
+        "num_method_calls": 19,
         "package": "com.example.full.orders",
         "parameters": [
           "Order o"
@@ -33255,10 +46244,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 42,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getId",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderDTO",
@@ -33274,10 +46274,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 43,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getStatus",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderDTO",
@@ -33293,10 +46304,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 44,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getTotal",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderDTO",
@@ -33312,10 +46334,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 45,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getLines",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderDTO",
@@ -33331,10 +46364,28 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 55,
+        "method_calls": [
+          "OrderLineDTO",
+          "getProductId",
+          "getProductName",
+          "getQuantity",
+          "getUnitPrice",
+          "getLineTotal"
+        ],
         "module": "OrderDTO",
         "name": "from",
+        "num_method_calls": 6,
         "package": "com.example.full.orders",
         "parameters": [
           "OrderLine l"
@@ -33352,10 +46403,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 65,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getProductId",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderLineDTO",
@@ -33371,10 +46433,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 66,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getProductName",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderLineDTO",
@@ -33390,10 +46463,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 67,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getQuantity",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderLineDTO",
@@ -33409,10 +46493,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 68,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getUnitPrice",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderLineDTO",
@@ -33428,10 +46523,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 69,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getLineTotal",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderLineDTO",
@@ -33447,10 +46553,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 84,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getTotal",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderStatsDTO",
@@ -33466,10 +46583,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 85,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getPending",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderStatsDTO",
@@ -33485,10 +46613,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 86,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getPaid",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderStatsDTO",
@@ -33504,10 +46643,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 87,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getShipped",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderStatsDTO",
@@ -33523,10 +46673,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 88,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getDelivered",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderStatsDTO",
@@ -33542,10 +46703,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 95,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getShippingAddress",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "CheckoutRequest",
@@ -33561,10 +46733,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 96,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "setShippingAddress",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "String a"
@@ -33582,10 +46765,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 97,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "getPaymentToken",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "CheckoutRequest",
@@ -33601,10 +46795,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
         "line": 98,
+        "method_calls": [],
         "module": "OrderDTO",
         "name": "setPaymentToken",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "String t"
@@ -33622,10 +46827,25 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.03333333333333333
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 27,
+        "method_calls": [
+          "multiply",
+          "valueOf",
+          "subtract"
+        ],
         "module": "OrderLine",
         "name": "getLineTotal",
+        "num_method_calls": 3,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderLine",
@@ -33641,10 +46861,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 32,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "getId",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderLine",
@@ -33660,10 +46891,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 33,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "getOrder",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderLine",
@@ -33679,10 +46921,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 34,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "setOrder",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "Order o"
@@ -33700,10 +46953,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 35,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "getProductId",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderLine",
@@ -33719,10 +46983,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 36,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "setProductId",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "Long p"
@@ -33740,10 +47015,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 37,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "getProductName",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderLine",
@@ -33759,10 +47045,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 38,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "setProductName",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "String n"
@@ -33780,10 +47077,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 39,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "getProductSku",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderLine",
@@ -33799,10 +47107,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 40,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "setProductSku",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "String s"
@@ -33820,10 +47139,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 41,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "getQuantity",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderLine",
@@ -33839,10 +47169,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 42,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "setQuantity",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "Integer q"
@@ -33860,10 +47201,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 43,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "getUnitPrice",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderLine",
@@ -33879,10 +47231,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 44,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "setUnitPrice",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "BigDecimal p"
@@ -33900,10 +47263,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 45,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "getDiscount",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderLine",
@@ -33919,10 +47293,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
         "line": 46,
+        "method_calls": [],
         "module": "OrderLine",
         "name": "setDiscount",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "BigDecimal d"
@@ -33940,10 +47325,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
         "line": 12,
+        "method_calls": [],
         "module": "OrderRepository",
         "name": "findByAccountId",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "Long accountId"
@@ -33961,10 +47357,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
         "line": 13,
+        "method_calls": [],
         "module": "OrderRepository",
         "name": "findByStatus",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "Order.Status status"
@@ -33982,10 +47389,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
         "line": 14,
+        "method_calls": [],
         "module": "OrderRepository",
         "name": "findByCustomerEmail",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "String email"
@@ -34007,10 +47425,21 @@ export const apkgModel = {
         "annotations_raw": [
           "@Query(\"SELECT o FROM Order o WHERE o.createdAt BETWEEN :from AND :to\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
         "line": 16,
+        "method_calls": [],
         "module": "OrderRepository",
         "name": "findByDateRange",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "LocalDateTime from",
@@ -34033,10 +47462,21 @@ export const apkgModel = {
         "annotations_raw": [
           "@Query(\"SELECT COUNT(o) FROM Order o WHERE o.status = :status\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
         "line": 19,
+        "method_calls": [],
         "module": "OrderRepository",
         "name": "countByStatus",
+        "num_method_calls": 0,
         "package": "com.example.full.orders",
         "parameters": [
           "Order.Status status"
@@ -34054,10 +47494,27 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
         "line": 35,
+        "method_calls": [
+          "findByAccountId",
+          "stream",
+          "map",
+          "collect",
+          "toList"
+        ],
         "module": "OrderService",
         "name": "findByAccount",
+        "num_method_calls": 5,
         "package": "com.example.full.orders",
         "parameters": [
           "Long accountId"
@@ -34075,10 +47532,24 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
         "line": 40,
+        "method_calls": [
+          "findById",
+          "map"
+        ],
         "module": "OrderService",
         "name": "findById",
+        "num_method_calls": 2,
         "package": "com.example.full.orders",
         "parameters": [
           "Long id"
@@ -34096,10 +47567,28 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
         "line": 44,
+        "method_calls": [
+          "findByStatus",
+          "valueOf",
+          "stream",
+          "map",
+          "collect",
+          "toList"
+        ],
         "module": "OrderService",
         "name": "findByStatus",
+        "num_method_calls": 6,
         "package": "com.example.full.orders",
         "parameters": [
           "String status"
@@ -34121,10 +47610,63 @@ export const apkgModel = {
         "annotations_raw": [
           "@Transactional"
         ],
+        "complexity": {
+          "cognitive_complexity": 5,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 5,
+          "nesting_depth": 1,
+          "num_branches": 2,
+          "num_loops": 1,
+          "risk_score": 0.17333333333333334
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
         "line": 49,
+        "method_calls": [
+          "getCart",
+          "items",
+          "isEmpty",
+          "IllegalStateException",
+          "Order",
+          "setAccountId",
+          "setCustomerEmail",
+          "setShippingAddress",
+          "getShippingAddress",
+          "OrderLine",
+          "setOrder",
+          "setProductId",
+          "productId",
+          "setProductName",
+          "name",
+          "setQuantity",
+          "quantity",
+          "setUnitPrice",
+          "price",
+          "getLines",
+          "add",
+          "getLineTotal",
+          "multiply",
+          "valueOf",
+          "compareTo",
+          "setSubtotal",
+          "setTaxAmount",
+          "setShippingCost",
+          "setTotal",
+          "save",
+          "record",
+          "getId",
+          "processPayment",
+          "getTotal",
+          "getPaymentToken",
+          "setStatus",
+          "setPaidAt",
+          "now",
+          "clearCart",
+          "sendOrderConfirmation",
+          "from"
+        ],
         "module": "OrderService",
         "name": "checkout",
+        "num_method_calls": 41,
         "package": "com.example.full.orders",
         "parameters": [
           "CheckoutRequest req",
@@ -34148,10 +47690,38 @@ export const apkgModel = {
         "annotations_raw": [
           "@Transactional"
         ],
+        "complexity": {
+          "cognitive_complexity": 7,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 5,
+          "nesting_depth": 2,
+          "num_branches": 3,
+          "num_loops": 0,
+          "risk_score": 0.23333333333333334
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
         "line": 96,
+        "method_calls": [
+          "findById",
+          "map",
+          "getAccountId",
+          "equals",
+          "SecurityException",
+          "getStatus",
+          "IllegalStateException",
+          "setStatus",
+          "save",
+          "refund",
+          "getId",
+          "getTotal",
+          "sendOrderCancellation",
+          "getCustomerEmail",
+          "record",
+          "from"
+        ],
         "module": "OrderService",
         "name": "cancel",
+        "num_method_calls": 16,
         "package": "com.example.full.orders",
         "parameters": [
           "Long id",
@@ -34174,10 +47744,34 @@ export const apkgModel = {
         "annotations_raw": [
           "@Transactional"
         ],
+        "complexity": {
+          "cognitive_complexity": 5,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 2,
+          "num_branches": 1,
+          "num_loops": 0,
+          "risk_score": 0.16333333333333333
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
         "line": 116,
+        "method_calls": [
+          "findById",
+          "map",
+          "setStatus",
+          "valueOf",
+          "save",
+          "name",
+          "equals",
+          "sendShipmentNotification",
+          "getCustomerEmail",
+          "getId",
+          "getTrackingNumber",
+          "from"
+        ],
         "module": "OrderService",
         "name": "updateStatus",
+        "num_method_calls": 12,
         "package": "com.example.full.orders",
         "parameters": [
           "Long id",
@@ -34196,10 +47790,25 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
         "line": 128,
+        "method_calls": [
+          "countByStatus",
+          "count",
+          "OrderStatsDTO"
+        ],
         "module": "OrderService",
         "name": "getStats",
+        "num_method_calls": 3,
         "package": "com.example.full.orders",
         "parameters": [],
         "parent_class": "OrderService",
@@ -34219,10 +47828,24 @@ export const apkgModel = {
         "annotations_raw": [
           "@GetMapping(\"/{orderId}/status\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 2,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 1,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.07666666666666667
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
         "line": 23,
+        "method_calls": [
+          "getStatus",
+          "ok"
+        ],
         "module": "PaymentController",
         "name": "getStatus",
+        "num_method_calls": 2,
         "package": "com.example.full.payment",
         "parameters": [],
         "parent_class": "PaymentController",
@@ -34242,10 +47865,29 @@ export const apkgModel = {
         "annotations_raw": [
           "@PostMapping(\"/{orderId}/process\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 2,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 2,
+          "nesting_depth": 1,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.09333333333333334
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
         "line": 28,
+        "method_calls": [
+          "processPayment",
+          "get",
+          "BigDecimal",
+          "valueOf",
+          "getOrDefault",
+          "ok",
+          "of"
+        ],
         "module": "PaymentController",
         "name": "processPayment",
+        "num_method_calls": 7,
         "package": "com.example.full.payment",
         "parameters": [],
         "parent_class": "PaymentController",
@@ -34265,10 +47907,28 @@ export const apkgModel = {
         "annotations_raw": [
           "@PostMapping(\"/{orderId}/refund\")"
         ],
+        "complexity": {
+          "cognitive_complexity": 2,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 1,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.07666666666666667
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
         "line": 42,
+        "method_calls": [
+          "refund",
+          "BigDecimal",
+          "valueOf",
+          "getOrDefault",
+          "ok",
+          "of"
+        ],
         "module": "PaymentController",
         "name": "refund",
+        "num_method_calls": 6,
         "package": "com.example.full.payment",
         "parameters": [],
         "parent_class": "PaymentController",
@@ -34284,10 +47944,26 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 3,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 3,
+          "nesting_depth": 1,
+          "num_branches": 2,
+          "num_loops": 0,
+          "risk_score": 0.12000000000000001
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
         "line": 23,
+        "method_calls": [
+          "isBlank",
+          "info",
+          "format",
+          "record"
+        ],
         "module": "PaymentService",
         "name": "processPayment",
+        "num_method_calls": 4,
         "package": "com.example.full.payment",
         "parameters": [
           "Long orderId",
@@ -34307,10 +47983,25 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
         "line": 35,
+        "method_calls": [
+          "info",
+          "format",
+          "record"
+        ],
         "module": "PaymentService",
         "name": "refund",
+        "num_method_calls": 3,
         "package": "com.example.full.payment",
         "parameters": [
           "Long orderId",
@@ -34329,10 +48020,23 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
         "line": 40,
+        "method_calls": [
+          "PaymentStatusDTO"
+        ],
         "module": "PaymentService",
         "name": "getStatus",
+        "num_method_calls": 1,
         "package": "com.example.full.payment",
         "parameters": [
           "Long orderId"
@@ -34350,10 +48054,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
         "line": 14,
+        "method_calls": [],
         "module": "PaymentStatusDTO",
         "name": "getOrderId",
+        "num_method_calls": 0,
         "package": "com.example.full.payment",
         "parameters": [],
         "parent_class": "PaymentStatusDTO",
@@ -34369,10 +48084,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
         "line": 15,
+        "method_calls": [],
         "module": "PaymentStatusDTO",
         "name": "getStatus",
+        "num_method_calls": 0,
         "package": "com.example.full.payment",
         "parameters": [],
         "parent_class": "PaymentStatusDTO",
@@ -34388,10 +48114,21 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
         "line": 16,
+        "method_calls": [],
         "module": "PaymentStatusDTO",
         "name": "getErrorMessage",
+        "num_method_calls": 0,
         "package": "com.example.full.payment",
         "parameters": [],
         "parent_class": "PaymentStatusDTO",
@@ -34407,10 +48144,27 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
         "line": 21,
+        "method_calls": [
+          "AuditEntry",
+          "now",
+          "add",
+          "info",
+          "format"
+        ],
         "module": "AuditService",
         "name": "record",
+        "num_method_calls": 5,
         "package": "com.example.full.shared",
         "parameters": [
           "String event",
@@ -34430,10 +48184,25 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
         "line": 27,
+        "method_calls": [
+          "max",
+          "size",
+          "subList"
+        ],
         "module": "AuditService",
         "name": "getRecent",
+        "num_method_calls": 3,
         "package": "com.example.full.shared",
         "parameters": [
           "int limit"
@@ -34451,10 +48220,23 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
         "line": 32,
+        "method_calls": [
+          "size"
+        ],
         "module": "AuditService",
         "name": "count",
+        "num_method_calls": 1,
         "package": "com.example.full.shared",
         "parameters": [],
         "parent_class": "AuditService",
@@ -34470,10 +48252,24 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
         "line": 17,
+        "method_calls": [
+          "info",
+          "format"
+        ],
         "module": "EmailService",
         "name": "sendOrderConfirmation",
+        "num_method_calls": 2,
         "package": "com.example.full.shared",
         "parameters": [
           "String to",
@@ -34493,10 +48289,24 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
         "line": 21,
+        "method_calls": [
+          "info",
+          "format"
+        ],
         "module": "EmailService",
         "name": "sendOrderCancellation",
+        "num_method_calls": 2,
         "package": "com.example.full.shared",
         "parameters": [
           "String to",
@@ -34515,10 +48325,24 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
         "line": 25,
+        "method_calls": [
+          "info",
+          "format"
+        ],
         "module": "EmailService",
         "name": "sendShipmentNotification",
+        "num_method_calls": 2,
         "package": "com.example.full.shared",
         "parameters": [
           "String to",
@@ -34538,10 +48362,24 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
         "line": 29,
+        "method_calls": [
+          "info",
+          "format"
+        ],
         "module": "EmailService",
         "name": "sendWelcome",
+        "num_method_calls": 2,
         "package": "com.example.full.shared",
         "parameters": [
           "String to",
@@ -34560,10 +48398,24 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
         "line": 33,
+        "method_calls": [
+          "info",
+          "format"
+        ],
         "module": "EmailService",
         "name": "sendPasswordReset",
+        "num_method_calls": 2,
         "package": "com.example.full.shared",
         "parameters": [
           "String to",
@@ -34582,10 +48434,23 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
+        "complexity": {
+          "cognitive_complexity": 0,
+          "complexity_level": "low",
+          "cyclomatic_complexity": 1,
+          "nesting_depth": 0,
+          "num_branches": 0,
+          "num_loops": 0,
+          "risk_score": 0.016666666666666666
+        },
         "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\SpringRestFullApplication.java",
         "line": 10,
+        "method_calls": [
+          "run"
+        ],
         "module": "SpringRestFullApplication",
         "name": "main",
+        "num_method_calls": 1,
         "package": "com.example.full",
         "parameters": [
           "String[] args"

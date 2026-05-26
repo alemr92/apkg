@@ -1,0 +1,53 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "spring-rest-full API",
+    "version": "1.0.0",
+    "description": "Especificación OpenAPI generada automáticamente por APKG el . Esta especificación ha sido inferida del análisis estático del código fuente.",
+    "contact": {
+      "name": "APKG - Architecture Intelligence",
+      "url": "https://github.com/your-org/apkg"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Servidor de desarrollo (inferido)"
+    },
+    {
+      "url": "https://api.example.com",
+      "description": "Servidor de producción (ejemplo)"
+    }
+  ],
+  "paths": {},
+  "components": {
+    "schemas": {},
+    "securitySchemes": {}
+  },
+  "tags": [
+    {
+      "name": "Admin",
+      "description": "Operaciones del controller AdminController"
+    },
+    {
+      "name": "Auth",
+      "description": "Operaciones del controller AuthController"
+    },
+    {
+      "name": "Cart",
+      "description": "Operaciones del controller CartController"
+    },
+    {
+      "name": "Catalog",
+      "description": "Operaciones del controller CatalogController"
+    },
+    {
+      "name": "Checkout",
+      "description": "Operaciones del controller CheckoutController"
+    },
+    {
+      "name": "Payment",
+      "description": "Operaciones del controller PaymentController"
+    }
+  ]
+}

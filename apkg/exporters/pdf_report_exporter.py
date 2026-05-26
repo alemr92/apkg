@@ -48,6 +48,7 @@ from apkg import __version__ as APKG_VERSION
 from apkg.ui import THEME
 
 from .summary_json_exporter import SummaryJSONExporter
+from .pdf_enrichment_helper import enrich_pdf_with_architecture_analysis
 
 
 # ─── Pygments token → color (light background) ───────────────────────────────
@@ -119,7 +120,25 @@ ROSE_S  = colors.HexColor(THEME.danger)      # #e11d48
 
 
 def _summary(model: dict[str, Any]) -> dict[str, Any]:
-    return json.loads(SummaryJSONExporter().export(model))
+    summary = json.loads(SummaryJSONExporter().export(model))
+    
+    # Enrich with architecture_analysis if available
+    if "architecture_analysis" in model:
+        arch_analysis = enrich_pdf_with_architecture_analysis(model)
+        if arch_analysis:
+            # Merge architecture_analysis data into summary
+            if "architecture" not in summary:
+                summary["architecture"] = {}
+            
+            # Update score with new data
+            summary["architecture"]["score"] = arch_analysis.get("score", {})
+            summary["architecture"]["graph"] = arch_analysis.get("graph", {})
+            summary["architecture"]["smells_new"] = arch_analysis.get("smells", {})
+            summary["architecture"]["insights_new"] = arch_analysis.get("insights", {})
+            summary["architecture"]["recommendations"] = arch_analysis.get("recommendations", [])
+            summary["architecture"]["has_enriched_analysis"] = True
+    
+    return summary
 
 
 def _escape(value: Any) -> str:
@@ -614,7 +633,7 @@ def _entity_detail_block(item: dict[str, Any], kind_label: str) -> list[Any]:
     return details
 
 
-def _cover_story(overview: dict[str, Any], traceability: dict[str, Any]) -> list[Any]:
+def _cover_story(overview: dict[str, Any], traceability: dict[str, Any], architecture: dict[str, Any] = None) -> list[Any]:
     # Banda de color en la parte superior de la portada
     header = Table(
         [[Paragraph(f"<b>APKG v{_escape(traceability['apkg_version'])}</b> · Análisis de proyecto", STYLES["table_header"])]],
@@ -627,7 +646,8 @@ def _cover_story(overview: dict[str, Any], traceability: dict[str, Any]) -> list
         ("TOPPADDING", (0, 0), (-1, -1), 9),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
     ]))
-    return [
+    
+    story = [
         header,
         Spacer(1, 10),
         Paragraph(_escape(PAGE_TITLE), STYLES["cover_subtitle"]),
@@ -647,6 +667,39 @@ def _cover_story(overview: dict[str, Any], traceability: dict[str, Any]) -> list
             ("Herramienta de build", overview["build_tool"], AMBER),
         ]),
         Spacer(1, 8),
+    ]
+    
+    # Add architecture score if available
+    arch = architecture or {}
+    if arch.get("has_enriched_analysis"):
+        score = arch.get("score", {})
+        overall = score.get("overall", 0)
+        grade = score.get("grade", "F")
+        health = score.get("health_status", "Desconocido")
+        
+        def _score_color(s: int) -> colors.Color:
+            if s >= 85:
+                return GREEN
+            elif s >= 70:
+                return TEAL
+            elif s >= 55:
+                return AMBER
+            else:
+                return ROSE
+        
+        story.extend([
+            Spacer(1, 4),
+            Paragraph("<b>📊 ARCHITECTURE HEALTH SCORE</b>", STYLES["subsection"]),
+            Spacer(1, 3),
+            _metric_cards([
+                ("Score Global", f"{overall}/100", f"Grado: {grade}", _score_color(int(overall))),
+                ("Estado", health, "Salud arquitectónica", _score_color(int(overall))),
+            ]),
+            Spacer(1, 4),
+        ])
+    
+    # Original metrics
+    story.extend([
         _metric_cards([
             ("Archivos Java", str(overview["java_files"]), "Archivos analizados", BLUE),
             ("Líneas de código", str(overview["code_lines"]), "Estimación total", GREEN),
@@ -657,7 +710,9 @@ def _cover_story(overview: dict[str, Any], traceability: dict[str, Any]) -> list
         Paragraph(_escape(overview["analysis_scope"]), STYLES["body"]),
         HRFlowable(width="100%", color=CARD, thickness=0.8),
         PageBreak(),
-    ]
+    ])
+    
+    return story
 
 
 def _toc_story(toc: TableOfContents) -> list[Any]:
@@ -695,22 +750,73 @@ def _methodology_story() -> list[Any]:
     ]
 
 
-def _executive_summary_story(overview: dict[str, Any], communications: dict[str, Any]) -> list[Any]:
-    return [
+def _executive_summary_story(overview: dict[str, Any], communications: dict[str, Any], architecture: dict[str, Any] = None) -> list[Any]:
+    story = [
         *_heading("Resumen ejecutivo", "Lectura de una sola pasada para decidir dónde profundizar primero.", level=0),
         Paragraph(_escape(overview["summary"]), STYLES["body"]),
         Spacer(1, 4),
-        _table(
-            ["Señal", "Lectura rápida"],
-            [
-                ["Entrada principal", overview["takeaways"][0]],
-                ["Flujo dominante", communications["summary"]],
-                ["Criterio de lectura", overview["takeaways"][1]],
-            ],
-            [48 * mm, 129 * mm],
-        ),
-        Spacer(1, 8),
     ]
+    
+    # Add architecture health summary if available
+    arch = architecture or {}
+    if arch.get("has_enriched_analysis"):
+        score = arch.get("score", {})
+        overall = score.get("overall", 0)
+        grade = score.get("grade", "F")
+        health = score.get("health_status", "Desconocido")
+        
+        smells = arch.get("smells_new", {})
+        total_smells = smells.get("total", 0)
+        critical_smells = smells.get("critical_count", 0)
+        
+        insights_data = arch.get("insights_new", {})
+        summary_insights = insights_data.get("summary", {})
+        risks_count = summary_insights.get("by_type", {}).get("risk", 0)
+        
+        story.extend([
+            _table(
+                ["Señal", "Lectura rápida"],
+                [
+                    ["Score Arquitectónico", f"{overall}/100 (Grado {grade}) - {health}"],
+                    ["Smells Detectados", f"{total_smells} total ({critical_smells} críticos)" if total_smells > 0 else "✅ Sin smells detectados"],
+                    ["Riesgos Identificados", f"{risks_count} riesgos arquitectónicos" if risks_count > 0 else "✅ Sin riesgos identificados"],
+                    ["Flujo dominante", communications["summary"]],
+                ],
+                [48 * mm, 129 * mm],
+            ),
+            Spacer(1, 6),
+        ])
+        
+        # Add top insights
+        top_insights = insights_data.get("top", [])[:3]  # Top 3
+        if top_insights:
+            story.extend([
+                Paragraph("<b>Top Insights</b>", STYLES["subsection"]),
+                Spacer(1, 3),
+            ])
+            for insight in top_insights:
+                priority = insight.get("priority", "low").upper()
+                title = insight.get("title", "")
+                desc = insight.get("description", "")[:120] + "..."
+                story.append(Paragraph(f"• <b>[{priority}]</b> {_escape(title)}: {_escape(desc)}", STYLES["body"]))
+                story.append(Spacer(1, 2))
+            story.append(Spacer(1, 4))
+    else:
+        # Original table
+        story.extend([
+            _table(
+                ["Señal", "Lectura rápida"],
+                [
+                    ["Entrada principal", overview["takeaways"][0]],
+                    ["Flujo dominante", communications["summary"]],
+                    ["Criterio de lectura", overview["takeaways"][1]],
+                ],
+                [48 * mm, 129 * mm],
+            ),
+            Spacer(1, 8),
+        ])
+    
+    return story
 
 
 def _map_story(document_map: list[dict[str, Any]]) -> list[Any]:
@@ -783,6 +889,71 @@ _SMELL_DESCRIPTIONS: dict[str, tuple[str, str]] = {
 
 
 def _score_story(architecture: dict[str, Any]) -> list[Any]:
+    # Check if we have enriched analysis
+    if architecture.get("has_enriched_analysis"):
+        score_data = architecture.get("score", {})
+        overall = int(score_data.get("overall", 0))
+        grade = score_data.get("grade", "F")
+        health = score_data.get("health_status", "Desconocido")
+        dimensions = score_data.get("dimensions", {})
+        signals = score_data.get("signals", {})
+        
+        def _sc(v: int) -> colors.Color:
+            if v >= 85:
+                return GREEN
+            elif v >= 70:
+                return TEAL
+            elif v >= 55:
+                return AMBER
+            else:
+                return ROSE
+        
+        def _sl(v: int) -> str:
+            if v >= 85:
+                return "Excelente"
+            elif v >= 70:
+                return "Bueno"
+            elif v >= 55:
+                return "Aceptable"
+            else:
+                return "Crítico"
+        
+        return [
+            *_heading("Score arquitectónico", f"Evaluación objetiva de calidad: {overall}/100 (Grado {grade}) - {health}", level=0),
+            _metric_cards([
+                ("Score global", f"{overall}/100", f"Grado: {grade}", _sc(overall)),
+                ("Estado", health, "Salud general", _sc(overall)),
+            ]),
+            Spacer(1, 4),
+            Paragraph("<b>Dimensiones evaluadas</b>", STYLES["subsection"]),
+            Spacer(1, 3),
+            _metric_cards([
+                ("Maintainability", f"{int(dimensions.get('maintainability', 0))}/100", _sl(int(dimensions.get('maintainability', 0))), _sc(int(dimensions.get('maintainability', 0)))),
+                ("Modularity", f"{int(dimensions.get('modularity', 0))}/100", _sl(int(dimensions.get('modularity', 0))), _sc(int(dimensions.get('modularity', 0)))),
+                ("Complexity", f"{int(dimensions.get('complexity', 0))}/100", _sl(int(dimensions.get('complexity', 0))), _sc(int(dimensions.get('complexity', 0)))),
+            ]),
+            Spacer(1, 4),
+            _metric_cards([
+                ("Layering", f"{int(dimensions.get('layering', 0))}/100", _sl(int(dimensions.get('layering', 0))), _sc(int(dimensions.get('layering', 0)))),
+                ("Coupling", f"{int(dimensions.get('coupling', 0))}/100", _sl(int(dimensions.get('coupling', 0))), _sc(int(dimensions.get('coupling', 0)))),
+            ]),
+            Spacer(1, 6),
+            _table(
+                ["Señal de diagnóstico", "Valor"],
+                [
+                    ["Nodos analizados", str(signals.get("nodes", "—"))],
+                    ["Relaciones detectadas", str(signals.get("edges", "—"))],
+                    ["Densidad del grafo", f"{float(signals.get('density', 0)):.3f}"],
+                    ["Ciclos detectados", str(signals.get("cycles", 0))],
+                    ["Hotspots arquitectónicos", str(signals.get("hotspots", 0))],
+                    ["Nodos aislados", str(signals.get("isolated", 0))],
+                ],
+                [60 * mm, 110 * mm],
+            ),
+            Spacer(1, 8),
+        ]
+    
+    # Fallback to original format
     score = architecture.get("score", {}) or {}
     subscores = score.get("subscores", {}) or {}
     signals = score.get("signals", {}) or {}
@@ -830,6 +1001,89 @@ def _score_story(architecture: dict[str, Any]) -> list[Any]:
 
 
 def _smells_story(architecture: dict[str, Any]) -> list[Any]:
+    # Check if we have enriched analysis with new smells
+    if architecture.get("has_enriched_analysis"):
+        smells_data = architecture.get("smells_new", {})
+        total = smells_data.get("total", 0)
+        detected = smells_data.get("detected", [])
+        
+        if total == 0:
+            return [
+                *_heading("Antipatrones arquitectónicos", "✅ Sin antipatrones detectados en este análisis.", level=0),
+                Paragraph(
+                    "No se detectaron smells arquitectónicos significativos. El código muestra una distribución saludable de responsabilidades.",
+                    STYLES["body"],
+                ),
+                Spacer(1, 8),
+            ]
+        
+        story: list[Any] = [
+            *_heading(
+                "Antipatrones arquitectónicos",
+                f"{total} antipatrón(es) detectado(s). Revisa cada smell señalado antes de introducir nuevos cambios.",
+                level=0,
+            ),
+        ]
+        
+        # Group by severity
+        by_severity = {}
+        for smell in detected:
+            sev = smell.get("severity", "low")
+            if sev not in by_severity:
+                by_severity[sev] = []
+            by_severity[sev].append(smell)
+        
+        # Show smells by severity (critical first)
+        for severity in ["critical", "high", "medium", "low"]:
+            smells_list = by_severity.get(severity, [])
+            if not smells_list:
+                continue
+            
+            severity_label = {
+                "critical": "🔴 CRÍTICO",
+                "high": "🟠 ALTO",
+                "medium": "🟡 MEDIO",
+                "low": "🟢 BAJO"
+            }.get(severity, severity.upper())
+            
+            story.extend(_heading(f"Severidad {severity_label}", "", level=1))
+            
+            for smell in smells_list[:10]:  # Max 10 per severity
+                smell_type = smell.get("type", "unknown")
+                entity = smell.get("entity", "")
+                description = smell.get("description", "")
+                recommendation = smell.get("recommendation", "")
+                confidence = smell.get("confidence", 0.0)
+                
+                # Translate smell types to Spanish
+                type_labels = {
+                    "god_class": "God Class",
+                    "fat_controller": "Fat Controller",
+                    "fat_service": "Fat Service",
+                    "high_complexity": "Alta Complejidad",
+                    "excessive_dependencies": "Dependencias Excesivas",
+                    "layer_violation": "Violación de Capas"
+                }
+                
+                type_label = type_labels.get(smell_type, smell_type)
+                
+                story.append(_key_value_table([
+                    ["Tipo", type_label],
+                    ["Entidad afectada", entity],
+                    ["Descripción", description],
+                    ["Recomendación", recommendation],
+                    ["Confianza", f"{confidence * 100:.0f}%"],
+                ], [40 * mm, 130 * mm]))
+                story.append(Spacer(1, 4))
+            
+            if len(smells_list) > 10:
+                story.append(Paragraph(f"<i>... y {len(smells_list) - 10} smell(s) más de esta severidad.</i>", STYLES["note"]))
+                story.append(Spacer(1, 4))
+        
+        story.append(Spacer(1, 8))
+        return story
+    
+    # Fallback to original format
     smells = architecture.get("smells", {}) or {}
     total = int(smells.get("total") or 0)
     if total == 0:
@@ -928,6 +1182,102 @@ def _entity_insight_story(insight: dict[str, Any]) -> list[Any]:
 
 
 def _insights_story(architecture: dict[str, Any]) -> list[Any]:
+    # Check if we have enriched analysis with new insights
+    if architecture.get("has_enriched_analysis"):
+        insights_data = architecture.get("insights_new", {})
+        all_insights = insights_data.get("all", [])
+        top_insights = insights_data.get("top", [])
+        summary = insights_data.get("summary", {})
+        
+        if not all_insights:
+            story: list[Any] = [
+                *_heading("Insights", "Hallazgos y recomendaciones derivadas del grafo y del score.", level=0),
+                Paragraph("No se generaron insights adicionales.", STYLES["body"]),
+                Spacer(1, 8),
+            ]
+            return story
+        
+        total = summary.get("total", 0)
+        by_type = summary.get("by_type", {})
+        by_priority = summary.get("by_priority", {})
+        
+        story: list[Any] = [
+            *_heading(
+                "Insights",
+                f"{total} insight(s) automático(s) detectado(s). Lectura de riesgos, observaciones y puntos fuertes.",
+                level=0,
+            ),
+        ]
+        
+        # Summary table
+        story.append(_table(
+            ["Métrica", "Valor"],
+            [
+                ["Total insights", str(total)],
+                ["Riesgos", str(by_type.get("risk", 0))],
+                ["Observaciones", str(by_type.get("observation", 0))],
+                ["Recomendaciones", str(by_type.get("recommendation", 0))],
+                ["Puntos fuertes", str(by_type.get("strength", 0))],
+                ["Prioridad alta", str(by_priority.get("high", 0))],
+                ["Prioridad media", str(by_priority.get("medium", 0))],
+            ],
+            [60 * mm, 110 * mm],
+        ))
+        story.append(Spacer(1, 6))
+        
+        # Show top insights
+        story.extend(_heading("Top Insights (priorizados)", "", level=1))
+        story.append(Paragraph("Los siguientes insights fueron identificados como prioritarios basados en su impacto y confianza.", STYLES["note"]))
+        story.append(Spacer(1, 4))
+        
+        for i, insight in enumerate(top_insights[:10], 1):
+            insight_type = insight.get("type", "observation")
+            priority = insight.get("priority", "low")
+            category = insight.get("category", "")
+            title = insight.get("title", "")
+            description = insight.get("description", "")
+            recommendation = insight.get("recommendation", "")
+            confidence = insight.get("confidence", 0.0)
+            affected = ", ".join(insight.get("affected_entities", [])[:5])
+            
+            # Icons and labels
+            type_icons = {
+                "risk": "⚠️",
+                "observation": "ℹ️",
+                "recommendation": "💡",
+                "strength": "✅"
+            }
+            
+            priority_labels = {
+                "high": "🔴 ALTA",
+                "medium": "🟡 MEDIA",
+                "low": "🟢 BAJA"
+            }
+            
+            icon = type_icons.get(insight_type, "•")
+            priority_label = priority_labels.get(priority, priority.upper())
+            
+            story.append(Paragraph(f"<b>{icon} Insight #{i} - {_escape(title)}</b>", STYLES["subsection"]))
+            story.append(Spacer(1, 2))
+            story.append(_key_value_table([
+                ["Tipo", insight_type.upper()],
+                ["Prioridad", priority_label],
+                ["Categoría", category],
+                ["Descripción", description],
+                ["Recomendación", recommendation or "—"],
+                ["Confianza", f"{confidence * 100:.0f}%"],
+                ["Entidades afectadas", affected or "—"],
+            ], [45 * mm, 125 * mm]))
+            story.append(Spacer(1, 6))
+        
+        if len(top_insights) > 10:
+            story.append(Paragraph(f"<i>... y {len(top_insights) - 10} insight(s) más disponibles en el análisis completo.</i>", STYLES["note"]))
+            story.append(Spacer(1, 4))
+        
+        story.append(Spacer(1, 8))
+        return story
+    
+    # Fallback to original format
     insights = architecture.get("insights", []) or []
     story: list[Any] = [
         *_heading("Insights", "Hallazgos y recomendaciones derivadas del grafo y del score.", level=0),
@@ -2633,9 +2983,9 @@ def _build_story(model: dict[str, Any], summary: dict[str, Any]) -> list[Any]:
     legend = summary["visual_legend"]
 
     story: list[Any] = []
-    story.extend(_cover_story(overview, traceability))
+    story.extend(_cover_story(overview, traceability, architecture))
     story.extend(_toc_story(summary["toc"]))
-    story.extend(_executive_summary_story(overview, communications))
+    story.extend(_executive_summary_story(overview, communications, architecture))
     story.extend(_intro_story(overview))
     story.extend(_map_story(document_map))
     story.extend(_methodology_story())

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useDashboardStore } from '../state/dashboardStore';
 import { getUICopy } from '../lib/uiCopy';
+import { ComplexityDistributionChart, ConfidenceTrendChart, MethodDistributionChart, LayeredArchitectureHealth } from './EnhancedDetailPanels';
 
 function asArray(value) {
   return Array.isArray(value) ? value : [];
@@ -180,20 +181,27 @@ export function DashboardSections({ model, summary, onOpenEntity }) {
             <button onClick={() => setFocusModule(null)} className="ml-auto text-xs text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-200 transition">× Limpiar</button>
           </div>
         )}
-        {visibleSection.includes('controllers') ? <div id="controllers" className="scroll-mt-24"><ControllersSection model={model} filtered={filtered.controllers} onOpenMethod={setSelectedMethod} onOpenEntity={onOpenEntity} /></div> : null}
-        {visibleSection.includes('services') ? <div id="services" className="scroll-mt-24"><ServicesSection model={model} filtered={filtered.services} onOpenMethod={setSelectedMethod} onOpenEntity={onOpenEntity} /></div> : null}
-        {visibleSection.includes('repositories') ? <div id="repositories" className="scroll-mt-24"><RepositoriesSection model={model} filtered={filtered.repositories} onOpenEntity={onOpenEntity} /></div> : null}
+        {visibleSection.includes('controllers') ? <div id="controllers" className="scroll-mt-24"><ControllersSection model={model} filtered={filtered.controllers} summary={summary} onOpenMethod={setSelectedMethod} onOpenEntity={onOpenEntity} /></div> : null}
+        {visibleSection.includes('services') ? <div id="services" className="scroll-mt-24"><ServicesSection model={model} filtered={filtered.services} summary={summary} onOpenMethod={setSelectedMethod} onOpenEntity={onOpenEntity} /></div> : null}
+        {visibleSection.includes('repositories') ? <div id="repositories" className="scroll-mt-24"><RepositoriesSection model={model} filtered={filtered.repositories} summary={summary} onOpenEntity={onOpenEntity} /></div> : null}
         {visibleSection.includes('dtos') ? <div id="dtos" className="scroll-mt-24"><DTOsSection model={model} filtered={filtered.dtos} onOpenEntity={onOpenEntity} /></div> : null}
       </div>
     </section>
   );
 }
 
-function ControllersSection({ filtered, onOpenMethod, onOpenEntity }) {
+function ControllersSection({ filtered, summary, onOpenMethod, onOpenEntity }) {
   const locale = useDashboardStore((state) => state.locale);
   const copy = getUICopy(locale);
   return (
-    <Panel title={copy.nav.controllers} subtitle={copy.sections.controllers}>
+    <>
+      {/* Advanced Charts */}
+      <div className="mb-6 grid gap-6 xl:grid-cols-2">
+        <ComplexityDistributionChart entities={filtered} title="Complejidad de Controllers" />
+        <ConfidenceTrendChart entities={filtered} title="Confianza en Controllers" />
+      </div>
+
+      <Panel title={copy.nav.controllers} subtitle={copy.sections.controllers}>
       <ComponentTable
         headers={['Nombre', 'Métodos', 'Endpoints', 'Confianza']}
         rows={filtered.map((controller) => ({
@@ -216,14 +224,22 @@ function ControllersSection({ filtered, onOpenMethod, onOpenEntity }) {
         ))}
       </div>
     </Panel>
+    </>
   );
 }
 
-function ServicesSection({ filtered, onOpenMethod, onOpenEntity }) {
+function ServicesSection({ filtered, summary, onOpenMethod, onOpenEntity }) {
   const locale = useDashboardStore((state) => state.locale);
   const copy = getUICopy(locale);
   return (
-    <Panel title={copy.nav.services} subtitle={copy.sections.services}>
+    <>
+      {/* Advanced Charts */}
+      <div className="mb-6 grid gap-6 xl:grid-cols-2">
+        <ComplexityDistributionChart entities={filtered} title="Complejidad de Services" />
+        <ConfidenceTrendChart entities={filtered} title="Confianza en Services" />
+      </div>
+
+      <Panel title={copy.nav.services} subtitle={copy.sections.services}>
       <ComponentTable
         headers={['Nombre', 'Métodos', 'Dependencias', 'Usado por']}
         rows={filtered.map((service) => ({
@@ -255,14 +271,21 @@ function ServicesSection({ filtered, onOpenMethod, onOpenEntity }) {
         })}
       </div>
     </Panel>
+    </>
   );
 }
 
-function RepositoriesSection({ filtered, onOpenEntity }) {
+function RepositoriesSection({ filtered, summary, onOpenEntity }) {
   const locale = useDashboardStore((state) => state.locale);
   const copy = getUICopy(locale);
   return (
-    <Panel title={copy.nav.repositories} subtitle={copy.sections.repositories}>
+    <>
+      {/* Advanced Charts */}
+      <div className="mb-6">
+        <ComplexityDistributionChart entities={filtered} title="Complejidad de Repositories" />
+      </div>
+
+      <Panel title={copy.nav.repositories} subtitle={copy.sections.repositories}>
       <ComponentTable headers={['Nombre', 'Entity', 'Custom Methods']} rows={filtered.map((repo) => ({ cells: [repo.name, repo.entity, joinList(repo.customMethods)], onClick: () => onOpenEntity?.(repo) }))} />
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {filtered.map((repo) => (
@@ -276,6 +299,7 @@ function RepositoriesSection({ filtered, onOpenEntity }) {
         ))}
       </div>
     </Panel>
+    </>
   );
 }
 

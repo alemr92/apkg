@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Any, Iterable
 
 from apkg.errors import ErrorCode, ErrorCollector
+from apkg.complexity.complexity_calculator import analyze_class_complexity
 
 
 @dataclass(frozen=True, slots=True)
