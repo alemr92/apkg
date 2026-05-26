@@ -12,7 +12,7 @@ def _sample_model(tmp_path: Path) -> dict:
     return {
         "metadata": {
             "generated_at": "2026-05-21T00:00:00+00:00",
-            "apkg_version": "1.0.0",
+            "apkg_version": "1.1.0",
             "project_name": "demo-app",
             "project_path": str(tmp_path),
         },
@@ -91,7 +91,7 @@ def _sample_summary() -> dict:
         "risks": [{"topic": "Límites", "detail": "Parte heurística"}],
         "heavy_classes": [{"kind": "services", "name": "DemoService", "method_count": 8, "role": "Capa de orquestación del negocio", "summary": "demo", "why_it_matters": "demo"}],
         "next_steps": ["Abrir REPORT.html"],
-        "traceability": {"apkg_version": "1.0.0", "generated_at": "2026-05-21T00:00:00+00:00", "source_model": "model.json", "notes": ["Usar para onboarding"]},
+        "traceability": {"apkg_version": "1.1.0", "generated_at": "2026-05-21T00:00:00+00:00", "source_model": "model.json", "notes": ["Usar para onboarding"]},
         "visual_legend": [{"color": "azul", "meaning": "Controladores"}],
     }
 

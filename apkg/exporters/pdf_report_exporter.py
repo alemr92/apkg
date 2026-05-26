@@ -1,12 +1,22 @@
 from __future__ import annotations
 
 import json
+import base64
 from dataclasses import dataclass
 from io import BytesIO
 import os
 import re
 from typing import Any
 from pathlib import Path
+from urllib.request import urlopen
+
+try:
+    from pygments import lex as _pygments_lex
+    from pygments.lexers import get_lexer_by_name as _get_lexer
+    from pygments.token import Token as _Token
+    _PYGMENTS_OK = True
+except ImportError:
+    _PYGMENTS_OK = False
 
 from reportlab.graphics.charts.barcharts import VerticalBarChart
 from reportlab.graphics.charts.piecharts import Pie
@@ -18,6 +28,7 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
     HRFlowable,
+    Image,
     KeepTogether,
     PageBreak,
     Paragraph,
@@ -34,6 +45,39 @@ from apkg import __version__ as APKG_VERSION
 from apkg.ui import THEME
 
 from .summary_json_exporter import SummaryJSONExporter
+
+
+# ─── Pygments token → color (light background) ───────────────────────────────
+
+_TOKEN_COLORS: dict[Any, str] = {}
+if _PYGMENTS_OK:
+    _TOKEN_COLORS = {
+        _Token.Keyword:              "#2563eb",
+        _Token.Keyword.Declaration:  "#2563eb",
+        _Token.Keyword.Namespace:    "#7c3aed",
+        _Token.Keyword.Type:         "#2563eb",
+        _Token.Name.Class:           "#7c3aed",
+        _Token.Name.Decorator:       "#d97706",
+        _Token.Name.Builtin:         "#7c3aed",
+        _Token.Name.Function:        "#0f766e",
+        _Token.String:               "#16a34a",
+        _Token.String.Doc:           "#64748b",
+        _Token.Comment:              "#64748b",
+        _Token.Comment.Single:       "#64748b",
+        _Token.Comment.Multiline:    "#64748b",
+        _Token.Literal.Number:       "#0891b2",
+        _Token.Literal.Number.Integer: "#0891b2",
+        _Token.Literal.Number.Float: "#0891b2",
+        _Token.Operator:             "#374151",
+        _Token.Punctuation:          "#374151",
+    }
+
+
+def _tok_color(ttype: Any) -> str | None:
+    for tt, clr in _TOKEN_COLORS.items():
+        if ttype is tt or ttype in tt:
+            return clr
+    return None
 
 
 PAGE_TITLE = "Informe visual de onboarding APKG"
@@ -701,30 +745,183 @@ def _architecture_story(architecture: dict[str, Any]) -> list[Any]:
     ]
 
 
+_SMELL_DESCRIPTIONS: dict[str, tuple[str, str]] = {
+    "fat_controller": (
+        "Fat Controller",
+        "Controlador con demasiada lógica propia. Señal: más de 8–10 métodos. "
+        "Riesgo: difícil de mantener y de testear. "
+        "Acción: mover la lógica a servicios especializados.",
+    ),
+    "fat_service": (
+        "Fat Service",
+        "Servicio demasiado grande que mezcla múltiples responsabilidades. "
+        "Riesgo: múltiples motivos de cambio, alta superficie de fallo. "
+        "Acción: dividir por caso de uso o subdomain.",
+    ),
+    "god_class": (
+        "God Class",
+        "Clase con responsabilidades excesivas que viola el principio SRP. "
+        "Riesgo: alto acoplamiento, bajo testability, cambios costosos. "
+        "Acción: extraer colaboradores y redistribuir lógica.",
+    ),
+    "heavy_class": (
+        "Clase pesada",
+        "Clase con más métodos de lo esperado para su capa. "
+        "Riesgo: complejidad cognitiva elevada. "
+        "Acción: revisar si helpers o métodos auxiliares pueden moverse.",
+    ),
+    "unstable": (
+        "Entidad inestable",
+        "Depende de muchas entidades externas y pocas dependen de ella. "
+        "Riesgo: cambios externos generan cascada de cambios aquí. "
+        "Acción: introducir interfaz o abstracción para estabilizar las dependencias.",
+    ),
+}
+
+
 def _score_story(architecture: dict[str, Any]) -> list[Any]:
     score = architecture.get("score", {}) or {}
     subscores = score.get("subscores", {}) or {}
+    signals = score.get("signals", {}) or {}
+    overall = int(score.get("overall") or 0)
+    severity = str(score.get("severity") or "—")
+
+    def _sc(v: int) -> colors.Color:
+        return GREEN if v >= 80 else (AMBER if v >= 55 else ROSE)
+
+    def _sl(v: int) -> str:
+        return "Bueno" if v >= 80 else ("Moderado" if v >= 55 else "Crítico")
+
+    def _sv(key: str) -> int:
+        return int(subscores.get(key) or 0)
+
     return [
         *_heading("Score arquitectónico", "Una lectura compacta de salud estructural, acoplamiento y complejidad.", level=0),
+        _metric_cards([
+            ("Score global", str(overall), severity.upper(), _sc(overall)),
+            ("Acoplamiento", str(_sv("coupling")), _sl(_sv("coupling")), _sc(_sv("coupling"))),
+            ("Modularidad", str(_sv("modularity")), _sl(_sv("modularity")), _sc(_sv("modularity"))),
+        ]),
+        Spacer(1, 4),
+        _metric_cards([
+            ("Complejidad", str(_sv("complexity")), _sl(_sv("complexity")), _sc(_sv("complexity"))),
+            ("Capas", str(_sv("layering")), _sl(_sv("layering")), _sc(_sv("layering"))),
+            ("Inestabilidad", str(_sv("instability")), _sl(_sv("instability")), _sc(_sv("instability"))),
+        ]),
+        Spacer(1, 6),
         _table(
-            [SIGNAL_LABEL, "Valor"],
+            ["Señal de diagnóstico", "Valor"],
             [
-                ["Global", _text(score.get("overall"), "—")],
-                ["Severidad", _text(score.get("severity"), "—")],
-                ["Acoplamiento", _text(subscores.get("coupling"), "—")],
-                ["Modularidad", _text(subscores.get("modularity"), "—")],
-                ["Complejidad", _text(subscores.get("complexity"), "—")],
-                ["Capas", _text(subscores.get("layering"), "—")],
+                ["Nodos analizados", str(signals.get("nodes") or "—")],
+                ["Relaciones detectadas", str(signals.get("edges") or "—")],
+                ["Densidad del grafo", f"{float(signals.get('density') or 0):.3f}"],
+                ["Ciclos detectados", str(signals.get("cycles") or 0)],
+                ["Incidencias de capa", str(signals.get("layer_issues") or 0)],
+                ["Clases pesadas", str(signals.get("heavy_classes") or 0)],
+                ["Entidades inestables", str(signals.get("unstable_entities") or 0)],
             ],
-            [35 * mm, 140 * mm],
+            [60 * mm, 110 * mm],
         ),
         Spacer(1, 8),
     ]
 
 
+def _smells_story(architecture: dict[str, Any]) -> list[Any]:
+    smells = architecture.get("smells", {}) or {}
+    total = int(smells.get("total") or 0)
+    if total == 0:
+        return [
+            *_heading("Antipatrones arquitectónicos", "Sin antipatrones detectados en este análisis.", level=0),
+            Paragraph(
+                "No se detectaron smells arquitectónicos significativos. El código muestra una distribución saludable de responsabilidades.",
+                STYLES["body"],
+            ),
+            Spacer(1, 8),
+        ]
+
+    story: list[Any] = [
+        *_heading(
+            "Antipatrones arquitectónicos",
+            f"{total} antipatrón(es) detectado(s). Revisa cada clase señalada antes de introducir nuevos cambios.",
+            level=0,
+        ),
+    ]
+
+    smell_groups: list[tuple[str, str]] = [
+        ("fat_controllers", "fat_controller"),
+        ("fat_services", "fat_service"),
+        ("god_classes", "god_class"),
+        ("other_heavy", "heavy_class"),
+    ]
+    for key, smell_type in smell_groups:
+        items = smells.get(key, []) or []
+        if not items:
+            continue
+        label, description = _SMELL_DESCRIPTIONS[smell_type]
+        story.extend(_heading(label, "", level=1))
+        story.append(Paragraph(description, STYLES["note"]))
+        story.append(Spacer(1, 4))
+        rows = [
+            [
+                _text(item.get("name"), "—"),
+                str(item.get("method_count", "—")),
+                _text(item.get("severity", "—")),
+                _text(item.get("layer", "—")),
+            ]
+            for item in items
+        ]
+        story.append(_table(["Clase", "Métodos", "Severidad", "Capa"], rows, [62 * mm, 20 * mm, 30 * mm, 58 * mm]))
+        story.append(Spacer(1, 6))
+
+    unstable = smells.get("unstable_entities", []) or []
+    if unstable:
+        label, description = _SMELL_DESCRIPTIONS["unstable"]
+        story.extend(_heading(label, "", level=1))
+        story.append(Paragraph(description, STYLES["note"]))
+        story.append(Spacer(1, 4))
+        rows = [
+            [
+                _text(u.get("name"), "—"),
+                f"{float(u.get('instability') or 0):.0%}",
+                str(u.get("efferent", "—")),
+                str(u.get("afferent", "—")),
+            ]
+            for u in unstable[:20]
+        ]
+        story.append(_table(["Clase", "Inestabilidad", "Deps. salientes", "Deps. entrantes"], rows, [62 * mm, 30 * mm, 30 * mm, 30 * mm]))
+        story.append(Spacer(1, 8))
+
+    return story
+
+
+def _entity_insight_story(insight: dict[str, Any]) -> list[Any]:
+    findings = insight.get("findings", []) or []
+    if not findings:
+        return []
+    rows = [[_text(f.get("kind"), "—").upper(), _text(f.get("message"), "")] for f in findings]
+    responsibilities = ", ".join(str(r) for r in _as_list(insight.get("responsibilities", []))[:4]) or "No inferidas"
+    semantic = _key_value_table(
+        [
+            ["Intención inferida", _text(insight.get("intent"), "No inferida")],
+            ["Responsabilidades", responsibilities],
+            ["Métodos detectados", str(insight.get("method_count", "—"))],
+        ],
+        [34 * mm, 136 * mm],
+    )
+    return [
+        Spacer(1, 4),
+        *_heading("Lectura semántica", "", level=2),
+        semantic,
+        Spacer(1, 4),
+        *_heading("Hallazgos de calidad", "", level=2),
+        _table(["Tipo", "Análisis y acción recomendada"], rows, [22 * mm, 146 * mm]),
+        Spacer(1, 4),
+    ]
+
+
 def _insights_story(architecture: dict[str, Any]) -> list[Any]:
     insights = architecture.get("insights", []) or []
-    return [
+    story: list[Any] = [
         *_heading("Insights", "Hallazgos y recomendaciones derivadas del grafo y del score.", level=0),
         *(
             _bullet_list([
@@ -735,8 +932,34 @@ def _insights_story(architecture: dict[str, Any]) -> list[Any]:
             if insights
             else [Paragraph("No se generaron insights adicionales.", STYLES["body"])]
         ),
-        Spacer(1, 8),
     ]
+
+    engine = architecture.get("insight_engine", {}) or {}
+    recs = _as_list(engine.get("recommendations", []))
+    if recs:
+        story.extend(
+            [
+                Spacer(1, 4),
+                *_heading("Insight engine (acciones priorizadas)", "Prioriza estas acciones para reducir riesgo arquitectónico.", level=1),
+                _table(
+                    ["Prioridad", "Tema", "Sujeto", "Acción recomendada"],
+                    [
+                        [
+                            _text(r.get("priority"), "—").upper(),
+                            _text(r.get("topic"), "—"),
+                            _text(r.get("subject"), "—"),
+                            _text(r.get("action"), "—"),
+                        ]
+                        for r in recs
+                        if isinstance(r, dict)
+                    ],
+                    [22 * mm, 32 * mm, 36 * mm, 80 * mm],
+                ),
+            ]
+        )
+
+    story.append(Spacer(1, 8))
+    return story
 
 
 def _communication_story(communications: dict[str, Any]) -> list[Any]:
@@ -1140,29 +1363,83 @@ def _method_related_names(model: dict[str, Any], entity_name: str) -> list[str]:
     return [item for item in related if item]
 
 
-def _code_block(code: str, title: str, max_lines: int = 45) -> list[Any]:
-    """Bloque de código con fondo claro. Trunca a max_lines para evitar tablas demasiado altas."""
+def _code_block(code: str, title: str, max_lines: int = 45, lang: str = "java") -> list[Any]:
+    """Bloque de código con syntax highlighting (Pygments) y fondo claro.
+    Trunca a max_lines para evitar tablas demasiado altas.
+    Si Pygments no está disponible, usa Preformatted como fallback."""
     lines = code.splitlines()
     extra = 0
     if len(lines) > max_lines:
         extra = len(lines) - max_lines
         lines = lines[:max_lines]
     display = "\n".join(lines)
-    items: list[Any] = [
+
+    _code_tbl_style = TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
+        ("BOX", (0, 0), (-1, -1), 0.6, CARD),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("TOPPADDING", (0, 0), (-1, 0), 6),
+        ("TOPPADDING", (0, 1), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -2), 0),
+        ("BOTTOMPADDING", (0, -1), (-1, -1), 6),
+    ])
+
+    if _PYGMENTS_OK:
+        try:
+            lexer = _get_lexer(lang)
+            # Build per-line markup lists: [[(color|None, text), ...], ...]
+            line_buf: list[list[tuple[str | None, str]]] = [[]]
+            for ttype, value in _pygments_lex(display, lexer):
+                clr = _tok_color(ttype)
+                segs = value.split("\n")
+                for i, seg in enumerate(segs):
+                    if seg:
+                        line_buf[-1].append((clr, seg))
+                    if i < len(segs) - 1:
+                        line_buf.append([])
+
+            # Convert each line to a ReportLab Paragraph with markup
+            code_style = STYLES["code"]
+            rows: list[list[Any]] = []
+            for lparts in line_buf:
+                parts_xml: list[str] = []
+                for clr, txt in lparts:
+                    escaped = txt.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+                    nbsp = escaped.replace(" ", "&#160;")
+                    if clr:
+                        parts_xml.append(f'<font color="{clr}">{nbsp}</font>')
+                    else:
+                        parts_xml.append(nbsp)
+                markup = "".join(parts_xml) or "&#160;"
+                rows.append([Paragraph(markup, code_style)])
+
+            if rows:
+                items: list[Any] = [
+                    Paragraph(_escape(title), STYLES["subsection"]),
+                    Table(rows, colWidths=[170 * mm], style=_code_tbl_style),
+                ]
+                if extra:
+                    items.append(Paragraph(f"\u2026 {extra} l\u00edneas m\u00e1s (ver c\u00f3digo fuente completo)", STYLES["note"]))
+                items.append(Spacer(1, 5))
+                return items
+        except Exception:
+            pass  # fall through to plain-text
+
+    # ── Fallback: plain Preformatted ──────────────────────────────────────────
+    items = [
         Paragraph(_escape(title), STYLES["subsection"]),
         Table(
             [[Preformatted(display, STYLES["code"])]],
             colWidths=[170 * mm],
-            style=TableStyle(
-                [
-                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
-                    ("BOX", (0, 0), (-1, -1), 0.6, CARD),
-                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
-                    ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-                    ("TOPPADDING", (0, 0), (-1, -1), 8),
-                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-                ]
-            ),
+            style=TableStyle([
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
+                ("BOX", (0, 0), (-1, -1), 0.6, CARD),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ]),
         ),
     ]
     if extra:
@@ -1476,10 +1753,12 @@ def _entity_overview_endpoints_story(meta: dict[str, Any]) -> list[Any]:
     return [Spacer(1, 4), Paragraph("Endpoints", STYLES["subsection"]), _table(["HTTP", "Ruta", "Descripción"], endpoint_rows, [22 * mm, 54 * mm, 94 * mm])]
 
 
-def _entity_overview_page(model: dict[str, Any], entity: dict[str, Any], kind: str, title_prefix: str) -> list[Any]:
+def _entity_overview_page(model: dict[str, Any], entity: dict[str, Any], kind: str, title_prefix: str, entity_insight: dict[str, Any] | None = None) -> list[Any]:
     meta = _entity_overview_meta(model, entity, kind)
     story: list[Any] = [PageBreak()]
     story.extend(_entity_overview_header_story(meta, entity, kind, title_prefix))
+    if entity_insight:
+        story.extend(_entity_insight_story(entity_insight))
     story.extend(_entity_overview_details_story(meta, entity))
     story.extend(_entity_overview_methods_story(meta))
     if kind == "controllers":
@@ -1487,7 +1766,7 @@ def _entity_overview_page(model: dict[str, Any], entity: dict[str, Any], kind: s
     return story
 
 
-def _entity_group_story(model: dict[str, Any], summary_items: list[dict[str, Any]], kind: str, title: str) -> list[Any]:
+def _entity_group_story(model: dict[str, Any], summary_items: list[dict[str, Any]], kind: str, title: str, entity_insights: list[dict[str, Any]] | None = None) -> list[Any]:
     # Separate generated-source entities from hand-written ones
     hand_written = [i for i in summary_items if "generated-sources" not in _text(i.get("file"), "") and "target" not in _text(i.get("file"), "").replace("\\", "/").split("/")]
     generated = [i for i in summary_items if i not in hand_written]
@@ -1497,6 +1776,9 @@ def _entity_group_story(model: dict[str, Any], summary_items: list[dict[str, Any
 
     display_items = hand_written if hand_written else summary_items
     note = f"{len(generated)} entidades adicionales generadas automáticamente (OpenAPI/target) excluidas del detalle." if generated else ""
+
+    # Build insight lookup by entity name
+    insights_by_name: dict[str, dict[str, Any]] = {i["name"]: i for i in (entity_insights or []) if isinstance(i, dict) and i.get("name")}
 
     story: list[Any] = [*_heading(title, f"Detalle de {len(display_items)} elemento(s) detectado(s). {note}".strip(), level=0)]
     story.append(_table(["Nombre", "Archivo", "Línea", "Métodos", "Confianza"], [[
@@ -1508,7 +1790,8 @@ def _entity_group_story(model: dict[str, Any], summary_items: list[dict[str, Any
     ] for item in display_items], [42 * mm, 44 * mm, 16 * mm, 52 * mm, 16 * mm]))
     story.append(Spacer(1, 5))
     for item in display_items:
-        story.extend(_entity_overview_page(model, item, kind, title.rstrip("s")))
+        ei = insights_by_name.get(_text(item.get("name"), ""))
+        story.extend(_entity_overview_page(model, item, kind, title.rstrip("s"), ei))
         for method in _synthetic_methods(item)[:6]:
             story.extend(_method_page(model, item, method))
     return story
@@ -1593,10 +1876,138 @@ def _charts_story(model: dict[str, Any]) -> list[Any]:
     entities = model["entities"]
     return [
         *_heading("Gráficos y visualizaciones", "Los gráficos resumen densidad, distribución y confianza de lectura.", level=0),
+        *_architecture_mermaid_story(model),
+        Spacer(1, 5),
         *_pie_chart(entities),
         Spacer(1, 6),
         *_bar_chart(model),
     ]
+
+
+def _architecture_mermaid_story(model: dict[str, Any]) -> list[Any]:
+    """Renderiza el grafo de llamadas como Mermaid->PNG para embeber en PDF.
+
+    Si el servicio externo no está disponible o no hay grafo suficiente,
+    usa un fallback textual para no bloquear la generación del PDF.
+    """
+    mermaid = _build_architecture_mermaid(model)
+    if not mermaid:
+        return []
+
+    png_bytes = _render_mermaid_png(mermaid)
+    if not png_bytes:
+        return [
+            Paragraph("Diagrama de arquitectura (Mermaid)", STYLES["subsection"]),
+            Paragraph(
+                "No fue posible renderizar la imagen del diagrama en este entorno; se mantiene el resto del informe.",
+                STYLES["note"],
+            ),
+        ]
+
+    image = Image(BytesIO(png_bytes))
+    max_width = 170 * mm
+    max_height = 95 * mm
+    scale = min(max_width / float(image.imageWidth), max_height / float(image.imageHeight))
+    image.drawWidth = float(image.imageWidth) * scale
+    image.drawHeight = float(image.imageHeight) * scale
+    image.hAlign = "LEFT"
+
+    return [
+        Paragraph("Diagrama de arquitectura (Mermaid)", STYLES["subsection"]),
+        image,
+    ]
+
+
+def _build_architecture_mermaid(model: dict[str, Any]) -> str:
+    calls = [c for c in _as_list(model.get("relations", {}).get("calls", [])) if isinstance(c, dict)]
+    if not calls:
+        return ""
+
+    layer_of: dict[str, str] = {}
+    for item in _as_list(model.get("entities", {}).get("controllers", [])):
+        if isinstance(item, dict):
+            layer_of[_text(item.get("name"), "")] = "ctrl"
+    for item in _as_list(model.get("entities", {}).get("services", [])):
+        if isinstance(item, dict):
+            layer_of[_text(item.get("name"), "")] = "svc"
+    for item in _as_list(model.get("entities", {}).get("repositories", [])):
+        if isinstance(item, dict):
+            layer_of[_text(item.get("name"), "")] = "repo"
+
+    degree: dict[str, int] = {}
+    for call in calls:
+        src = _text(call.get("from"), "")
+        dst = _text(call.get("to"), "")
+        if not src or not dst:
+            continue
+        if src not in layer_of or dst not in layer_of:
+            continue
+        degree[src] = degree.get(src, 0) + 1
+        degree[dst] = degree.get(dst, 0) + 1
+    if not degree:
+        return ""
+
+    top_nodes = {
+        name
+        for name, _ in sorted(degree.items(), key=lambda kv: kv[1], reverse=True)[:20]
+    }
+
+    seen: set[str] = set()
+    edges: list[tuple[str, str]] = []
+    for call in calls:
+        src = _text(call.get("from"), "")
+        dst = _text(call.get("to"), "")
+        if src not in top_nodes or dst not in top_nodes:
+            continue
+        key = f"{src}->{dst}"
+        if key in seen:
+            continue
+        seen.add(key)
+        edges.append((src, dst))
+        if len(edges) >= 30:
+            break
+    if not edges:
+        return ""
+
+    used_nodes: set[str] = set()
+    for src, dst in edges:
+        used_nodes.add(src)
+        used_nodes.add(dst)
+
+    def _node_id(name: str) -> str:
+        return "n" + re.sub(r"\W", "_", name)
+
+    lines = ["flowchart LR"]
+    for node in sorted(used_nodes):
+        layer = layer_of.get(node, "svc")
+        label = _short_label(node, limit=24)
+        node_id = _node_id(node)
+        if layer == "repo":
+            lines.append(f"  {node_id}[({label})]:::{layer}")
+        else:
+            lines.append(f"  {node_id}[{label}]:::{layer}")
+    for src, dst in edges:
+        lines.append(f"  {_node_id(src)} --> {_node_id(dst)}")
+    lines.append("  classDef ctrl fill:#3b82f6,stroke:#1d4ed8,color:#fff")
+    lines.append("  classDef svc fill:#8b5cf6,stroke:#6d28d9,color:#fff")
+    lines.append("  classDef repo fill:#10b981,stroke:#047857,color:#fff")
+    return "\n".join(lines)
+
+
+def _render_mermaid_png(mermaid_source: str) -> bytes | None:
+    if not mermaid_source.strip():
+        return None
+
+    payload = base64.urlsafe_b64encode(mermaid_source.encode("utf-8")).decode("ascii").rstrip("=")
+    url = f"https://mermaid.ink/img/{payload}"
+    try:
+        with urlopen(url, timeout=8) as response:
+            data = response.read()
+        if data.startswith(b"\x89PNG"):
+            return data
+    except OSError:
+        return None
+    return None
 
 
 def _configuration_story(model: dict[str, Any]) -> list[Any]:
@@ -2145,14 +2556,16 @@ def _build_story(model: dict[str, Any], summary: dict[str, Any]) -> list[Any]:
     story.extend(_architecture_overview_story(summary))
     story.extend(_architecture_story(architecture))
     story.extend(_score_story(architecture))
+    story.extend(_smells_story(architecture))
     story.extend(_insights_story(architecture))
     story.extend(_charts_story(model))
     story.extend(_communication_story(communications))
     story.extend(_entities_story(entities))
-    story.extend(_entity_group_story(model, entities.get("controllers", []), "controllers", "Controladores"))
-    story.extend(_entity_group_story(model, entities.get("services", []), "services", "Servicios"))
-    story.extend(_entity_group_story(model, entities.get("repositories", []), "repositories", "Repositorios"))
-    story.extend(_entity_group_story(model, entities.get("dtos", []), "dtos", "DTOs"))
+    entity_insights = architecture.get("entity_insights", []) or []
+    story.extend(_entity_group_story(model, entities.get("controllers", []), "controllers", "Controladores", entity_insights))
+    story.extend(_entity_group_story(model, entities.get("services", []), "services", "Servicios", entity_insights))
+    story.extend(_entity_group_story(model, entities.get("repositories", []), "repositories", "Repositorios", entity_insights))
+    story.extend(_entity_group_story(model, entities.get("dtos", []), "dtos", "DTOs", entity_insights))
     story.extend(_data_models_story(model, summary))
     story.extend(_exception_handling_story(model))
     # Eventos (si el an\u00e1lisis los detect\u00f3)

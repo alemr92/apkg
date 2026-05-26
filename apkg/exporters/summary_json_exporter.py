@@ -1085,6 +1085,235 @@ def _architecture_smells(heavy_classes: list[dict[str, Any]], unstable_entities:
     }
 
 
+_INTENT_PREFIXES: list[tuple[str, str]] = [
+    ("auth", "autenticación y autorización"),
+    ("login", "autenticación y autorización"),
+    ("token", "autenticación y autorización"),
+    ("register", "registro y alta de usuarios"),
+    ("create", "alta de recursos"),
+    ("save", "persistencia de cambios"),
+    ("update", "actualización de estado y datos"),
+    ("delete", "eliminación y limpieza"),
+    ("remove", "eliminación y limpieza"),
+    ("find", "consulta y búsqueda"),
+    ("get", "consulta y lectura"),
+    ("list", "listado de recursos"),
+    ("search", "búsqueda filtrada"),
+    ("validate", "validación de reglas"),
+    ("check", "validación de reglas"),
+    ("process", "orquestación de flujo"),
+    ("handle", "orquestación de flujo"),
+    ("publish", "eventos e integración"),
+    ("notify", "eventos e integración"),
+    ("send", "eventos e integración"),
+]
+
+
+def _infer_entity_intent(kind: str, item: dict[str, Any]) -> dict[str, Any]:
+    methods = [str(m).strip() for m in _as_list(item.get("methods", [])) if str(m).strip()]
+    scores: dict[str, int] = {}
+    for method in methods:
+        lower = method.lower()
+        for prefix, label in _INTENT_PREFIXES:
+            if lower.startswith(prefix):
+                scores[label] = scores.get(label, 0) + 1
+
+    role_hint = {
+        "controllers": "entrada HTTP y coordinación de casos de uso",
+        "services": "reglas de negocio y orquestación",
+        "repositories": "persistencia y acceso a datos",
+        "dtos": "transporte de datos entre capas",
+        "events": "integración y comunicación asíncrona",
+    }.get(kind, "responsabilidad técnica de soporte")
+
+    top = sorted(scores.items(), key=lambda kv: (kv[1], kv[0]), reverse=True)
+    responsibilities = [label for label, _ in top[:3]]
+    if not responsibilities:
+        responsibilities = [role_hint]
+
+    intent = f"{_text(item.get('name'), 'Entidad')} se orienta a {responsibilities[0]}."
+    return {
+        "intent": intent,
+        "responsibilities": responsibilities,
+        "method_count": len(methods),
+    }
+
+
+def _insight_engine_payload(
+    score: dict[str, Any],
+    layer_health: dict[str, Any],
+    context_health: dict[str, Any],
+    module_dependencies: dict[str, Any],
+    heavy_classes: list[dict[str, Any]],
+    unstable_entities: list[dict[str, Any]],
+) -> dict[str, Any]:
+    recommendations: list[dict[str, Any]] = []
+
+    if heavy_classes:
+        target = heavy_classes[0]
+        recommendations.append(
+            {
+                "priority": "alta",
+                "topic": "dividir clase pesada",
+                "subject": target.get("name", "Desconocida"),
+                "action": "Extraer responsabilidades en servicios o colaboradores más pequeños por caso de uso.",
+            }
+        )
+    if unstable_entities:
+        target = unstable_entities[0]
+        recommendations.append(
+            {
+                "priority": "alta",
+                "topic": "reducir inestabilidad",
+                "subject": target.get("name", "Desconocida"),
+                "action": "Introducir una interfaz/puerto para desacoplar dependencias salientes y estabilizar cambios.",
+            }
+        )
+    if layer_health.get("issue_count", 0):
+        recommendations.append(
+            {
+                "priority": "media",
+                "topic": "alinear capas",
+                "subject": "arquitectura por capas",
+                "action": "Eliminar accesos directos controlador->repositorio y asegurar delegación controlador->servicio->repositorio.",
+            }
+        )
+    if context_health.get("issue_count", 0) or module_dependencies.get("issue_count", 0):
+        recommendations.append(
+            {
+                "priority": "media",
+                "topic": "limitar fronteras de contexto",
+                "subject": "módulos y contextos",
+                "action": "Reducir dependencias cruzadas y encapsular integraciones entre bounded contexts.",
+            }
+        )
+    if not recommendations:
+        recommendations.append(
+            {
+                "priority": "baja",
+                "topic": "endurecer calidad continua",
+                "subject": "base estable",
+                "action": "Mantener la arquitectura y añadir reglas automáticas para evitar regresiones de acoplamiento.",
+            }
+        )
+
+    overall = int(score.get("overall", 0) or 0)
+    health = "sólida" if overall >= 80 else "moderada" if overall >= 60 else "riesgosa"
+    return {
+        "health": health,
+        "overall": overall,
+        "recommendations": recommendations,
+    }
+
+
+def _entity_level_insights(
+    model: dict[str, Any],
+    heavy_classes: list[dict[str, Any]] | None = None,
+    unstable_entities: list[dict[str, Any]] | None = None,
+    central_nodes: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Generate per-entity actionable insights based on graph and smell metrics."""
+    inventory = _entity_inventory(model)
+    if heavy_classes is None:
+        heavy_classes = _heavy_classes(model)
+    if unstable_entities is None:
+        nodes = _class_nodes_from_universal(model)
+        edges = _graph_edges_from_universal(model)
+        unstable_entities = _compute_instability(nodes, edges)
+    central_nodes = central_nodes or []
+
+    heavy_by_name = {h["name"]: h for h in heavy_classes}
+    unstable_by_name = {u["name"]: u for u in unstable_entities}
+    central_by_name = {c["name"]: c for c in central_nodes}
+
+    results: list[dict[str, Any]] = []
+    for kind, items in inventory.items():
+        for item in items:
+            name = _text(item.get("name"), "").strip()
+            if not name:
+                continue
+            findings: list[dict[str, str]] = []
+            if name in heavy_by_name:
+                h = heavy_by_name[name]
+                smell_label = h["smell"].replace("_", " ")
+                findings.append({
+                    "kind": "riesgo",
+                    "message": f"Tiene {h['method_count']} métodos ({smell_label}; severidad: {h['severity']}). Considera dividir en clases más especializadas.",
+                })
+            if name in unstable_by_name:
+                u = unstable_by_name[name]
+                findings.append({
+                    "kind": "riesgo",
+                    "message": f"Inestabilidad {u['instability']:.0%}: depende de {u['efferent']} clase(s) y solo {u['afferent']} dependen de ella. Introduce una abstracción para reducir el acoplamiento.",
+                })
+            if name in central_by_name:
+                c = central_by_name[name]
+                findings.append({
+                    "kind": "hallazgo",
+                    "message": f"Nodo central con {c['degree']} conexión(es) ({c['incoming']} entrantes, {c['outgoing']} salientes). Revisa si concentra demasiado y necesita una fachada.",
+                })
+            if findings:
+                semantic = _infer_entity_intent(kind, item)
+                results.append({
+                    "name": name,
+                    "kind": kind,
+                    "intent": semantic["intent"],
+                    "responsibilities": semantic["responsibilities"],
+                    "method_count": semantic["method_count"],
+                    "finding_count": len(findings),
+                    "findings": findings,
+                })
+    results.sort(key=lambda x: (x["finding_count"], x["name"]), reverse=True)
+    return results
+
+
+def _layer_narrative(
+    layer_health: dict[str, Any],
+    inventory: dict[str, list[dict[str, Any]]],
+) -> list[dict[str, Any]]:
+    """Generate human-readable narrative for each architectural layer."""
+    issues = layer_health.get("issues") or []
+    ctrl_issues = [i for i in issues if "controller" in i.get("detail", "").lower() or "controlador" in i.get("detail", "").lower()]
+    repo_issues = [i for i in issues if "repositorio" in i.get("detail", "").lower() or "repository" in i.get("detail", "").lower()]
+    dto_issues = [i for i in issues if "dto" in i.get("detail", "").lower()]
+
+    ctrl_count = len(inventory.get("controllers", []))
+    svc_count = len(inventory.get("services", []))
+    repo_count = len(inventory.get("repositories", []))
+    dto_count = len(inventory.get("dtos", []))
+
+    ctrl_note = " Se detectaron accesos directos a repositorios que violan la separación de capas." if ctrl_issues else " Delega correctamente en servicios."
+    repo_note = " Se detectaron dependencias hacia capas superiores que complican la separación." if repo_issues else " Flujo correcto desde servicios."
+    dto_note = " Algunos DTOs tienen dependencias hacia otras capas." if dto_issues else " Los DTOs se mantienen como contratos de transporte."
+
+    return [
+        {
+            "layer": "Controladores",
+            "count": ctrl_count,
+            "summary": f"{ctrl_count} controlador(es) gestionan la entrada HTTP.{ctrl_note}",
+            "issue_count": len(ctrl_issues),
+        },
+        {
+            "layer": "Servicios",
+            "count": svc_count,
+            "summary": f"{svc_count} servicio(s) concentran la lógica de negocio. Es la capa con más responsabilidad y la que más conviene revisar en clases pesadas.",
+            "issue_count": 0,
+        },
+        {
+            "layer": "Repositorios",
+            "count": repo_count,
+            "summary": f"{repo_count} repositorio(s) gestionan el borde de persistencia.{repo_note}",
+            "issue_count": len(repo_issues),
+        },
+        {
+            "layer": "DTOs",
+            "count": dto_count,
+            "summary": f"{dto_count} DTO(s) definen los contratos de transporte.{dto_note}",
+            "issue_count": len(dto_issues),
+        },
+    ]
+
+
 def _overview(model: dict[str, Any]) -> dict[str, Any]:
     metadata = model.get("metadata", {}) or {}
     detection = _detection_metadata(model)
@@ -1151,6 +1380,9 @@ def _architecture_summary(model: dict[str, Any]) -> dict[str, Any]:
     smells = _architecture_smells(heavy_classes, unstable_entities)
     score = _architecture_score(graph, layer_health, context_health, module_dependencies, heavy_classes, unstable_entities)
     insights = _architecture_insights(graph, score, layer_health, context_health, module_dependencies, heavy_classes, unstable_entities)
+    entity_insights = _entity_level_insights(model, heavy_classes, unstable_entities, graph.get("central_nodes", []))
+    insight_engine = _insight_engine_payload(score, layer_health, context_health, module_dependencies, heavy_classes, unstable_entities)
+    layer_narrative = _layer_narrative(layer_health, inventory)
 
     return {
         "style": "layered-controller-service-repository",
@@ -1163,6 +1395,9 @@ def _architecture_summary(model: dict[str, Any]) -> dict[str, Any]:
         "graph": graph,
         "score": score,
         "insights": insights,
+        "insight_engine": insight_engine,
+        "entity_insights": entity_insights,
+        "layer_narrative": layer_narrative,
         "layers": layers,
         "main_flow": [
             "Cliente -> Controlador",

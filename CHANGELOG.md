@@ -51,6 +51,28 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-05-26
+
+### Added
+- **Dashboard UX overhaul**: Focus Mode, richer architecture panels, drill-down exploration from entities, and a graph-first navigation flow.
+- **Interactive dependency graph**: new clickable dependency graph component integrated into dashboard charts.
+- **Entity Detail modal**: full contextual modal with findings, methods, dependencies, and in-modal navigation between related entities.
+- **Architecture intelligence in UI**: score, smells, hotspots, layer narrative, and entity findings surfaced from `SUMMARY.json`.
+- **PDF report enhancements**: richer score presentation, explicit smells section, and entity-level findings integrated into the onboarding narrative.
+- **Semantic and insight engine (v1)**: intent/responsibility inference and prioritized architecture recommendations included in summary payloads.
+- **Examples expansion**: new medium/full/security Spring examples to improve real-world onboarding and validation scenarios.
+
+### Changed
+- **Packaging metadata**: project version updated to `1.1.0` and Python package version aligned.
+- **Dependencies**: added missing runtime deps for analysis/reporting (`reportlab`, `tree-sitter`, `Pygments`) and PDF extras (`weasyprint`, `Pillow`).
+- **Dashboard data pipeline**: dashboard build now consumes both model and summary artifacts for architecture-level visualization.
+- **Focus-aware visualization**: architecture graph and dashboard sections now honor module focus context.
+
+### Fixed
+- **Version consistency**: unit tests and version assertions updated to avoid `1.0.0` hardcoded mismatches.
+- **Entity navigation coherence**: dependency chips now support contextual navigation when the referenced entity exists in the model.
+- **PDF robustness**: improved fallbacks in enriched report sections to keep generation resilient when optional visual artifacts are unavailable.
+
 ### Phase 8 kickoff
 - Roadmap updated to start V2 planning after the completed architectural-analysis phase.
 - Next focus areas: multi-language support, async processing, incremental caching, a remote service layer, and multi-repository analysis.

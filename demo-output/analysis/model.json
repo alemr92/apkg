@@ -1304,8 +1304,8 @@
     ]
   },
   "metadata": {
-    "analysis_duration_seconds": 3.6726023000082932,
-    "apkg_version": "1.0.0",
+    "analysis_duration_seconds": 4.480288399994606,
+    "apkg_version": "1.1.0",
     "detection": {
       "build_tool": null,
       "frameworks": [
@@ -1347,9 +1347,9 @@
       "entities_hash": "90a719bd4a2b3d282601280b72023f735c4345c60ae923d8dcc0b527e72ca3b7",
       "repo_hash": "09fc56fa5a9d2381b1963fbcd9e424fe53c48a67ffb90dbf492c23a344aa7d1c"
     },
-    "generated_at": "2026-05-25T19:00:11.754492+00:00",
-    "generation_time": "3.67s",
-    "generation_time_seconds": 3.6726023000082932,
+    "generated_at": "2026-05-26T11:24:13.736552+00:00",
+    "generation_time": "4.48s",
+    "generation_time_seconds": 4.480288399994606,
     "performance": {
       "architecture": {
         "central_nodes": [
@@ -1402,14 +1402,14 @@
         "entities_hash": "90a719bd4a2b3d282601280b72023f735c4345c60ae923d8dcc0b527e72ca3b7",
         "repo_hash": "09fc56fa5a9d2381b1963fbcd9e424fe53c48a67ffb90dbf492c23a344aa7d1c"
       },
-      "throughput_files_per_second": 21.51,
+      "throughput_files_per_second": 17.63,
       "timing": {
-        "analyzer": 0.0009781999979168177,
-        "detector": 1.1465656000073068,
-        "model": 0.28913659999670926,
-        "parser": 0.605711500000325,
-        "scanner": 1.532064300001366,
-        "total": 3.6726023000082932
+        "analyzer": 0.0015337000077124685,
+        "detector": 1.149948400008725,
+        "model": 0.22904079998261295,
+        "parser": 0.7016419999999925,
+        "scanner": 2.3044602000154555,
+        "total": 4.480288399994606
       }
     },
     "project_name": "mic-iopfbacl",

@@ -226,6 +226,79 @@
         "summary": "code.api-rest.inditex.iopfbacl.apirest.controller agrupa 1 entidad(es) y combina controllers."
       }
     ],
+    "entity_insights": [
+      {
+        "finding_count": 2,
+        "findings": [
+          {
+            "kind": "riesgo",
+            "message": "Inestabilidad 100%: depende de 19 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
+          },
+          {
+            "kind": "hallazgo",
+            "message": "Nodo central con 19 conexión(es) (0 entrantes, 19 salientes). Revisa si concentra demasiado y necesita una fachada."
+          }
+        ],
+        "kind": "services",
+        "name": "RouteServiceImpl"
+      },
+      {
+        "finding_count": 2,
+        "findings": [
+          {
+            "kind": "riesgo",
+            "message": "Tiene 6 métodos (fat service; severidad: moderada). Considera dividir en clases más especializadas."
+          },
+          {
+            "kind": "riesgo",
+            "message": "Inestabilidad 100%: depende de 15 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
+          }
+        ],
+        "kind": "services",
+        "name": "PropertiesServiceImpl"
+      },
+      {
+        "finding_count": 2,
+        "findings": [
+          {
+            "kind": "riesgo",
+            "message": "Tiene 16 métodos (god class; severidad: crítica). Considera dividir en clases más especializadas."
+          },
+          {
+            "kind": "riesgo",
+            "message": "Inestabilidad 100%: depende de 15 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
+          }
+        ],
+        "kind": "dtos",
+        "name": "ErrorResponseDTO"
+      },
+      {
+        "finding_count": 2,
+        "findings": [
+          {
+            "kind": "riesgo",
+            "message": "Inestabilidad 100%: depende de 17 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
+          },
+          {
+            "kind": "hallazgo",
+            "message": "Nodo central con 17 conexión(es) (0 entrantes, 17 salientes). Revisa si concentra demasiado y necesita una fachada."
+          }
+        ],
+        "kind": "services",
+        "name": "AzureServiceImpl"
+      },
+      {
+        "finding_count": 1,
+        "findings": [
+          {
+            "kind": "riesgo",
+            "message": "Tiene 7 métodos (heavy class; severidad: moderada). Considera dividir en clases más especializadas."
+          }
+        ],
+        "kind": "dtos",
+        "name": "AdditionalDataDTO"
+      }
+    ],
     "graph": {
       "central_nodes": [
         {
@@ -6540,24 +6613,30 @@
         "method_count": 16,
         "name": "ErrorResponseDTO",
         "role": "Contrato de datos",
+        "severity": "crítica",
+        "smell": "god_class",
         "summary": "ErrorResponseDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "why_it_matters": "Tiene 16 método(s), así que merece revisión para evitar concentración de responsabilidades."
+        "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
       },
       {
         "kind": "dtos",
         "method_count": 7,
         "name": "AdditionalDataDTO",
         "role": "Contrato de datos",
+        "severity": "moderada",
+        "smell": "heavy_class",
         "summary": "AdditionalDataDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "why_it_matters": "Tiene 7 método(s), así que merece revisión para evitar concentración de responsabilidades."
+        "why_it_matters": "Tiene 7 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
       },
       {
         "kind": "services",
         "method_count": 6,
         "name": "PropertiesServiceImpl",
         "role": "Capa de orquestación del negocio",
+        "severity": "moderada",
+        "smell": "fat_service",
         "summary": "PropertiesServiceImpl es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "why_it_matters": "Tiene 6 método(s), así que merece revisión para evitar concentración de responsabilidades."
+        "why_it_matters": "Tiene 6 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
       }
     ],
     "hotspots": [
@@ -6582,8 +6661,13 @@
       },
       {
         "kind": "riesgo",
-        "message": "ErrorResponseDTO concentra 16 métodos; conviene dividir responsabilidades.",
+        "message": "ErrorResponseDTO (god class) concentra 16 métodos; conviene dividir responsabilidades.",
         "subject": "ErrorResponseDTO"
+      },
+      {
+        "kind": "riesgo",
+        "message": "Builder tiene inestabilidad 100%; depende de 53 clase(s) y puede romperse ante cambios.",
+        "subject": "Builder"
       },
       {
         "kind": "riesgo",
@@ -6597,8 +6681,8 @@
       },
       {
         "kind": "recomendación",
-        "message": "La arquitectura está relativamente estable; el siguiente paso útil es aumentar trazabilidad entre módulos y dependencias críticas.",
-        "subject": "base sólida"
+        "message": "Prioriza reducir ciclos, inestabilidad y clases pesadas antes de ampliar funcionalidad.",
+        "subject": "prioridad"
       }
     ],
     "layer_health": {
@@ -6620,6 +6704,32 @@
       "service_to_repository": [],
       "status": "alerta"
     },
+    "layer_narrative": [
+      {
+        "count": 1,
+        "issue_count": 1,
+        "layer": "Controladores",
+        "summary": "1 controlador(es) gestionan la entrada HTTP. Se detectaron accesos directos a repositorios que violan la separación de capas."
+      },
+      {
+        "count": 5,
+        "issue_count": 0,
+        "layer": "Servicios",
+        "summary": "5 servicio(s) concentran la lógica de negocio. Es la capa con más responsabilidad y la que más conviene revisar en clases pesadas."
+      },
+      {
+        "count": 0,
+        "issue_count": 1,
+        "layer": "Repositorios",
+        "summary": "0 repositorio(s) gestionan el borde de persistencia. Se detectaron dependencias hacia capas superiores que complican la separación."
+      },
+      {
+        "count": 3,
+        "issue_count": 0,
+        "layer": "DTOs",
+        "summary": "3 DTO(s) definen los contratos de transporte. Los DTOs se mantienen como contratos de transporte."
+      }
+    ],
     "layers": [
       {
         "name": "Cliente",
@@ -6809,7 +6919,7 @@
       ]
     },
     "score": {
-      "overall": 81,
+      "overall": 73,
       "severity": "moderada",
       "signals": {
         "context_issues": 1,
@@ -6819,14 +6929,128 @@
         "heavy_classes": 3,
         "layer_issues": 2,
         "module_issues": 0,
-        "nodes": 139
+        "nodes": 139,
+        "unstable_entities": 10
       },
       "subscores": {
         "complexity": 66,
         "coupling": 94,
+        "instability": 40,
         "layering": 72,
         "modularity": 92
       }
+    },
+    "smells": {
+      "fat_controllers": [],
+      "fat_services": [
+        {
+          "kind": "services",
+          "method_count": 6,
+          "name": "PropertiesServiceImpl",
+          "role": "Capa de orquestación del negocio",
+          "severity": "moderada",
+          "smell": "fat_service",
+          "summary": "PropertiesServiceImpl es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
+          "why_it_matters": "Tiene 6 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
+        }
+      ],
+      "god_classes": [
+        {
+          "kind": "dtos",
+          "method_count": 16,
+          "name": "ErrorResponseDTO",
+          "role": "Contrato de datos",
+          "severity": "crítica",
+          "smell": "god_class",
+          "summary": "ErrorResponseDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+          "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
+        }
+      ],
+      "other_heavy": [
+        {
+          "kind": "dtos",
+          "method_count": 7,
+          "name": "AdditionalDataDTO",
+          "role": "Contrato de datos",
+          "severity": "moderada",
+          "smell": "heavy_class",
+          "summary": "AdditionalDataDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+          "why_it_matters": "Tiene 7 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
+        }
+      ],
+      "total": 13,
+      "unstable_entities": [
+        {
+          "afferent": 0,
+          "efferent": 53,
+          "instability": 1.0,
+          "name": "Builder",
+          "why_it_matters": "Depende de 53 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
+        },
+        {
+          "afferent": 0,
+          "efferent": 22,
+          "instability": 1.0,
+          "name": "RouteServiceTest",
+          "why_it_matters": "Depende de 22 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
+        },
+        {
+          "afferent": 0,
+          "efferent": 19,
+          "instability": 1.0,
+          "name": "RouteServiceImpl",
+          "why_it_matters": "Depende de 19 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
+        },
+        {
+          "afferent": 0,
+          "efferent": 18,
+          "instability": 1.0,
+          "name": "JmsConfiguration",
+          "why_it_matters": "Depende de 18 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
+        },
+        {
+          "afferent": 0,
+          "efferent": 17,
+          "instability": 1.0,
+          "name": "AzureServiceImpl",
+          "why_it_matters": "Depende de 17 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
+        },
+        {
+          "afferent": 0,
+          "efferent": 15,
+          "instability": 1.0,
+          "name": "PropertiesServiceTest",
+          "why_it_matters": "Depende de 15 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
+        },
+        {
+          "afferent": 0,
+          "efferent": 15,
+          "instability": 1.0,
+          "name": "PropertiesServiceImpl",
+          "why_it_matters": "Depende de 15 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
+        },
+        {
+          "afferent": 0,
+          "efferent": 15,
+          "instability": 1.0,
+          "name": "MqQueueListenerTest",
+          "why_it_matters": "Depende de 15 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
+        },
+        {
+          "afferent": 0,
+          "efferent": 15,
+          "instability": 1.0,
+          "name": "ErrorResponseDTO",
+          "why_it_matters": "Depende de 15 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
+        },
+        {
+          "afferent": 0,
+          "efferent": 14,
+          "instability": 1.0,
+          "name": "MqQueueListener",
+          "why_it_matters": "Depende de 14 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
+        }
+      ]
     },
     "style": "layered-controller-service-repository",
     "summary": "La aplicación sigue un flujo por capas: las peticiones HTTP entran por controladores, la lógica vive en servicios y la persistencia se aisla tras repositorios.",
@@ -8250,24 +8474,30 @@
       "method_count": 16,
       "name": "ErrorResponseDTO",
       "role": "Contrato de datos",
+      "severity": "crítica",
+      "smell": "god_class",
       "summary": "ErrorResponseDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-      "why_it_matters": "Tiene 16 método(s), así que merece revisión para evitar concentración de responsabilidades."
+      "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
     },
     {
       "kind": "dtos",
       "method_count": 7,
       "name": "AdditionalDataDTO",
       "role": "Contrato de datos",
+      "severity": "moderada",
+      "smell": "heavy_class",
       "summary": "AdditionalDataDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-      "why_it_matters": "Tiene 7 método(s), así que merece revisión para evitar concentración de responsabilidades."
+      "why_it_matters": "Tiene 7 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
     },
     {
       "kind": "services",
       "method_count": 6,
       "name": "PropertiesServiceImpl",
       "role": "Capa de orquestación del negocio",
+      "severity": "moderada",
+      "smell": "fat_service",
       "summary": "PropertiesServiceImpl es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-      "why_it_matters": "Tiene 6 método(s), así que merece revisión para evitar concentración de responsabilidades."
+      "why_it_matters": "Tiene 6 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
     }
   ],
   "next_steps": [
@@ -8277,7 +8507,7 @@
     "Sigue los archivos y las líneas del inventario de entidades para verificar el comportamiento en el código."
   ],
   "overview": {
-    "analysis_duration": "3.67s",
+    "analysis_duration": "4.48s",
     "analysis_scope": "Análisis estático determinista de una base de código Java/Spring.",
     "build_tool": "Desconocido",
     "code_lines": 25592,
@@ -8338,9 +8568,9 @@
   ],
   "schema_version": "1.0",
   "traceability": {
-    "apkg_version": "1.0.0",
+    "apkg_version": "1.1.0",
     "fidelity": "Cada entidad conserva su archivo fuente y su línea cuando está disponible.",
-    "generated_at": "2026-05-25T19:00:11.754492+00:00",
+    "generated_at": "2026-05-26T11:24:13.736552+00:00",
     "notes": [
       "Este JSON está pensado tanto para personas como para automatizaciones posteriores.",
       "Úsalo como entrada compacta antes de abrir el PDF o el HTML completo."

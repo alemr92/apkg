@@ -2,7 +2,7 @@ import React from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, BarChart, Bar, CartesianGrid, XAxis, YAxis, LineChart, Line, AreaChart, Area, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from 'recharts';
 import { useDashboardStore } from '../state/dashboardStore';
 import { getUICopy } from '../lib/uiCopy';
-import { MermaidDiagram } from './MermaidDiagram';
+import { DependencyGraph } from './DependencyGraph';
 
 function Panel({ title, subtitle, children }) {
   return (
@@ -16,8 +16,9 @@ function Panel({ title, subtitle, children }) {
   );
 }
 
-export function ChartsSection({ model }) {
+export function ChartsSection({ model, summary, onOpenEntity }) {
   const locale = useDashboardStore((state) => state.locale);
+  const focusModule = useDashboardStore((state) => state.focusModule);
   const copy = getUICopy(locale);
 
   return (
@@ -74,17 +75,45 @@ export function ChartsSection({ model }) {
         </Panel>
 
         <Panel title={copy.charts.dependency} subtitle={copy.charts.dependencySubtitle}>
-          <MermaidDiagram
-            definition={`flowchart LR
-  UserController[UserController] --> UserService[UserService]
-  UserService --> UserRepository[UserRepository]
-  UserController --> UserDTO[UserDTO]
-  UserService --> UserDTO`}
-            className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-950/30"
-          />
-      <p className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-xs leading-5 text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200">
-        {copy.charts.dependencyNote}
-      </p>
+          {(() => {
+            const stats = graphStats(model);
+            const shortModule = focusModule ? focusModule.split('.').slice(-2).join('.') : null;
+            return (
+              <>
+                <div className="mb-3 flex flex-wrap items-center gap-3">
+                  <span className="flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-300">
+                    <span className="h-2 w-2 rounded-sm bg-blue-500"></span>Controller
+                  </span>
+                  <span className="flex items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-700 dark:border-violet-800 dark:bg-violet-950/30 dark:text-violet-300">
+                    <span className="h-2 w-2 rounded-sm bg-violet-500"></span>Service
+                  </span>
+                  <span className="flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500"></span>Repository
+                  </span>
+                  {focusModule && (
+                    <span className="flex items-center gap-1.5 rounded-full border border-indigo-300 bg-indigo-100 px-2.5 py-1 text-xs font-semibold text-indigo-800 dark:border-indigo-700 dark:bg-indigo-950/50 dark:text-indigo-200">
+                      Focus: {shortModule}
+                    </span>
+                  )}
+                  <span className="ml-auto text-xs text-slate-400">
+                    {stats.nodes} entidades · {stats.edges} relaciones
+                    {onOpenEntity && <span className="ml-2 text-indigo-400">· click para detalle</span>}
+                  </span>
+                </div>
+                <DependencyGraph
+                  model={model}
+                  focusModule={focusModule}
+                  summary={summary}
+                  onOpenEntity={onOpenEntity}
+                />
+                <p className="mt-3 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-xs leading-5 text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200">
+                  {focusModule
+                    ? `Vista filtrada: módulo "${shortModule}" y sus vecinos directos.`
+                    : `Mostrando hasta 18 nodos más conectados de ${stats.nodes} entidades y ${stats.edges} relaciones. Haz clic en un nodo para ver su detalle.`}
+                </p>
+              </>
+            );
+          })()}
         </Panel>
       </div>
     </section>
@@ -98,6 +127,97 @@ function MiniStat({ label, value }) {
       <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white">{value ?? '—'}</p>
     </div>
   );
+}
+
+// ─── Dynamic dependency graph ────────────────────────────────────────────────
+
+function buildDependencyMermaid(model, focusModule, summary) {
+  const calls = (model?.relations?.calls || []);
+  if (calls.length === 0) return null;
+
+  // Map entity names to layer
+  const layerOf = {};
+  for (const e of (model.entities?.controllers || [])) layerOf[e.name] = 'ctrl';
+  for (const e of (model.entities?.services || [])) layerOf[e.name] = 'svc';
+  for (const e of (model.entities?.repositories || [])) layerOf[e.name] = 'repo';
+
+  // Focus mode: restrict to module entities + direct neighbors
+  let allowedNodes = null;
+  if (focusModule && summary?.moduleMap?.length) {
+    const mod = summary.moduleMap.find((m) => m.module === focusModule);
+    if (mod?.entities?.length) {
+      allowedNodes = new Set(mod.entities.map((e) => e.name));
+      for (const c of calls) {
+        if (allowedNodes.has(c.from) && layerOf[c.to]) allowedNodes.add(c.to);
+        if (allowedNodes.has(c.to) && layerOf[c.from]) allowedNodes.add(c.from);
+      }
+    }
+  }
+
+  // Compute degree for non-DTO nodes (within focus if active)
+  const degree = {};
+  for (const c of calls) {
+    if (!layerOf[c.from] || !layerOf[c.to]) continue;
+    if (allowedNodes && (!allowedNodes.has(c.from) || !allowedNodes.has(c.to))) continue;
+    degree[c.from] = (degree[c.from] || 0) + 1;
+    degree[c.to] = (degree[c.to] || 0) + 1;
+  }
+  if (Object.keys(degree).length === 0) return null;
+
+  // Top nodes (more when focused, since set is already small)
+  const maxNodes = allowedNodes ? Math.min(24, allowedNodes.size + 4) : 16;
+  const topNodes = new Set(
+    Object.entries(degree)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, maxNodes)
+      .map(([name]) => name),
+  );
+
+  // Edges between top nodes (dedup, max 22)
+  const seen = new Set();
+  const edges = [];
+  for (const c of calls) {
+    if (!topNodes.has(c.from) || !topNodes.has(c.to)) continue;
+    const key = `${c.from}\u2192${c.to}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    edges.push(c);
+    if (edges.length >= 22) break;
+  }
+  if (edges.length === 0) return null;
+
+  const usedNodes = new Set();
+  edges.forEach((e) => { usedNodes.add(e.from); usedNodes.add(e.to); });
+
+  // Prefix with 'n' to avoid Mermaid keyword collisions
+  const toId = (name) => `n${name.replace(/[^a-zA-Z0-9_]/g, '_')}`;
+
+  const lines = ['flowchart LR'];
+  for (const name of usedNodes) {
+    const layer = layerOf[name] || 'svc';
+    const id = toId(name);
+    const label = name.length > 20 ? `${name.slice(0, 18)}..` : name;
+    if (layer === 'repo') {
+      lines.push(`  ${id}[(${label})]:::repo`);
+    } else {
+      lines.push(`  ${id}[${label}]:::${layer}`);
+    }
+  }
+  edges.forEach((e) => lines.push(`  ${toId(e.from)} --> ${toId(e.to)}`));
+  lines.push('  classDef ctrl fill:#3b82f6,stroke:#1d4ed8,color:#fff');
+  lines.push('  classDef svc fill:#8b5cf6,stroke:#6d28d9,color:#fff');
+  lines.push('  classDef repo fill:#10b981,stroke:#047857,color:#fff');
+  return lines.join('\n');
+}
+
+function graphStats(model) {
+  const ctrl = (model.entities?.controllers || []).length;
+  const svc = (model.entities?.services || []).length;
+  const repo = (model.entities?.repositories || []).length;
+  return {
+    nodes: ctrl + svc + repo,
+    edges: (model.relations?.calls || []).length,
+  };
 }
 
 function trendData(model) {

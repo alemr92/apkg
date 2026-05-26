@@ -2,13 +2,17 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { mockModel } from './data/mockModel';
 import { apkgModel } from './generated/apkg-model';
+import { apkgSummary } from './generated/apkg-summary';
 import { loadAnalysisModel, normalizeAnalysisModel } from './lib/analysis';
+import { normalizeSummary } from './lib/summary';
 import { useDashboardStore } from './state/dashboardStore';
 import { Layout } from './components/Layout';
 import { DashboardHome } from './components/DashboardHome';
 import { DashboardSections } from './components/DashboardSections';
 import { ChartsSection } from './components/ChartsSection';
+import { ArchitectureSection } from './components/ArchitectureSection';
 import { MethodDetailModal } from './components/MethodDetailModal';
+import { EntityDetailModal } from './components/EntityDetailModal';
 
 const queryClient = new QueryClient();
 
@@ -17,7 +21,10 @@ function DashboardShell() {
   const activeSection = useDashboardStore((state) => state.activeSection);
   const selectedMethod = useDashboardStore((state) => state.selectedMethod);
   const setSelectedMethod = useDashboardStore((state) => state.setSelectedMethod);
+  const selectedComponent = useDashboardStore((state) => state.selectedComponent);
+  const setSelectedComponent = useDashboardStore((state) => state.setSelectedComponent);
   const [model, setModel] = useState(normalizeAnalysisModel(mockModel));
+  const summary = useMemo(() => normalizeSummary(apkgSummary), []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -51,14 +58,16 @@ function DashboardShell() {
     });
   }, [activeSection]);
 
-  const sectionIds = useMemo(() => ['home', 'controllers', 'services', 'repositories', 'dtos'], []);
+  const sectionIds = useMemo(() => ['home', 'architecture', 'controllers', 'services', 'repositories', 'dtos'], []);
 
   return (
-    <Layout model={model} loading={loading} error={error} sectionIds={sectionIds} theme={theme}>
+    <Layout model={model} summary={summary} loading={loading} error={error} sectionIds={sectionIds} theme={theme}>
       <DashboardHome model={model} />
-      <ChartsSection model={model} />
-      <DashboardSections model={model} />
+      <ChartsSection model={model} summary={summary} onOpenEntity={setSelectedComponent} />
+      <ArchitectureSection summary={summary} />
+      <DashboardSections model={model} summary={summary} onOpenEntity={setSelectedComponent} />
       {selectedMethod ? <MethodDetailModal method={selectedMethod} onClose={() => setSelectedMethod(null)} /> : null}
+      {selectedComponent ? <EntityDetailModal key={selectedComponent.name} entity={selectedComponent} model={model} summary={summary} onClose={() => setSelectedComponent(null)} /> : null}
     </Layout>
   );
 }

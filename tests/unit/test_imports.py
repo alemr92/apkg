@@ -4,7 +4,7 @@ from apkg.exporters import ComponentsExporter
 
 def test_imports():
     """Test that apkg can be imported"""
-    assert apkg.__version__ == "1.0.0"
+    assert apkg.__version__ == "1.1.0"
 
 def test_version_format():
     """Test version format"""

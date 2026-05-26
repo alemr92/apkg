@@ -6,7 +6,7 @@ from apkg.exporters import DataFlowExporter
 def _sample_model() -> dict:
     return {
         "schema_version": "1.0",
-        "metadata": {"generated_at": "2026-05-21T00:00:00Z", "apkg_version": "1.0.0"},
+        "metadata": {"generated_at": "2026-05-21T00:00:00Z", "apkg_version": "1.1.0"},
         "entities": {
             "controllers": [{"name": "AuthController", "file": "AuthController.java", "line": 1}],
             "services": [{"name": "UserService", "file": "UserService.java", "line": 1}],

@@ -1,2 +1,2 @@
-﻿"""APKG - AI Project Knowledge Generator v1.0"""
-__version__ = "1.0.0"
+﻿"""APKG - AI Project Knowledge Generator v1.1"""
+__version__ = "1.1.0"

@@ -162,8 +162,8 @@ export const apkgModel = {
     ]
   },
   "metadata": {
-    "analysis_duration_seconds": 0.01328990000183694,
-    "apkg_version": "1.0.0",
+    "analysis_duration_seconds": 0.020834599999943748,
+    "apkg_version": "1.1.0",
     "detection": {
       "build_tool": {
         "confidence": 0.95,
@@ -190,11 +190,11 @@ export const apkgModel = {
     "fingerprints": {
       "endpoints_hash": "3a9576276ce76fc8caa68f8e281244c8c87a17d436cc22e38c3213da680a6218",
       "entities_hash": "aec4faa975889dc77106a04e6210acd9ad1b2473f9549427866fdb17a11b7250",
-      "repo_hash": "f798d252f8cdc71f3996f6e8ed002e1e0eb2425787bd08600fbf6f48871e46fb"
+      "repo_hash": "e33f0102abb3e51921023e8ba6d5aba6293c3a6acbef3a2ff8cf445e3bb4e490"
     },
-    "generated_at": "2026-05-25T19:09:09.844505+00:00",
-    "generation_time": "0.01s",
-    "generation_time_seconds": 0.01328990000183694,
+    "generated_at": "2026-05-26T11:40:23.932368+00:00",
+    "generation_time": "0.02s",
+    "generation_time_seconds": 0.020834599999943748,
     "performance": {
       "architecture": {
         "central_nodes": [
@@ -227,20 +227,20 @@ export const apkgModel = {
       "fingerprints": {
         "endpoints_hash": "3a9576276ce76fc8caa68f8e281244c8c87a17d436cc22e38c3213da680a6218",
         "entities_hash": "aec4faa975889dc77106a04e6210acd9ad1b2473f9549427866fdb17a11b7250",
-        "repo_hash": "f798d252f8cdc71f3996f6e8ed002e1e0eb2425787bd08600fbf6f48871e46fb"
+        "repo_hash": "e33f0102abb3e51921023e8ba6d5aba6293c3a6acbef3a2ff8cf445e3bb4e490"
       },
-      "throughput_files_per_second": 150.49,
+      "throughput_files_per_second": 95.99,
       "timing": {
-        "analyzer": 6.160000339150429e-05,
-        "detector": 0.0040250000020023435,
-        "model": 0.00046720000682398677,
-        "parser": 0.006523500007460825,
-        "scanner": 0.002100600002449937,
-        "total": 0.01328990000183694
+        "analyzer": 7.320000440813601e-05,
+        "detector": 0.007682299998123199,
+        "model": 0.0006466000049840659,
+        "parser": 0.009466199990129098,
+        "scanner": 0.002788799989502877,
+        "total": 0.020834599999943748
       }
     },
     "project_name": "demo",
-    "project_path": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo"
+    "project_path": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo"
   },
   "relations": {
     "calls": [],
@@ -262,7 +262,7 @@ export const apkgModel = {
         ],
         "extends": [],
         "fields": [],
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
         "implements": [],
         "imports": [
           "org.springframework.web.bind.annotation.RestController",
@@ -278,7 +278,7 @@ export const apkgModel = {
             "annotations_raw": [
               "@GetMapping(\"/hello\")"
             ],
-            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
+            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
             "line": 6,
             "module": "HelloController",
             "name": "hello",
@@ -319,7 +319,7 @@ export const apkgModel = {
         ],
         "extends": [],
         "fields": [],
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
         "implements": [],
         "imports": [
           "org.springframework.stereotype.Service"
@@ -330,7 +330,7 @@ export const apkgModel = {
           {
             "annotations": [],
             "annotations_raw": [],
-            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
+            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
             "line": 5,
             "module": "UserService",
             "name": "getUser",
@@ -371,7 +371,7 @@ export const apkgModel = {
           "extends": [],
           "field_count": 0,
           "fields": [],
-          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
+          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
           "implements": [],
           "imports": [
             "org.springframework.web.bind.annotation.RestController",
@@ -389,7 +389,7 @@ export const apkgModel = {
                 "@GetMapping(\"/hello\")"
               ],
               "complexity_estimate": 1.2,
-              "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
+              "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
               "line": 6,
               "name": "hello",
               "parameter_count": 0,
@@ -424,7 +424,7 @@ export const apkgModel = {
           "extends": [],
           "field_count": 0,
           "fields": [],
-          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
+          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
           "implements": [],
           "imports": [
             "org.springframework.stereotype.Service"
@@ -437,7 +437,7 @@ export const apkgModel = {
               "annotations": [],
               "annotations_raw": [],
               "complexity_estimate": 1.0,
-              "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
+              "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
               "line": 5,
               "name": "getUser",
               "parameter_count": 0,
@@ -475,7 +475,7 @@ export const apkgModel = {
             "@GetMapping(\"/hello\")"
           ],
           "complexity_estimate": 1.2,
-          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
+          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
           "line": 6,
           "name": "hello",
           "parameter_count": 0,
@@ -494,7 +494,7 @@ export const apkgModel = {
           "annotations": [],
           "annotations_raw": [],
           "complexity_estimate": 1.0,
-          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
+          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
           "line": 5,
           "name": "getUser",
           "parameter_count": 0,
@@ -531,7 +531,7 @@ export const apkgModel = {
     "endpoints": [
       {
         "controller": "HelloController",
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
         "line": 6,
         "method": "GET",
         "route": "/hello"
@@ -548,7 +548,7 @@ export const apkgModel = {
         "annotations_raw": [
           "@GetMapping(\"/hello\")"
         ],
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
         "line": 6,
         "module": "HelloController",
         "name": "hello",
@@ -567,7 +567,7 @@ export const apkgModel = {
       {
         "annotations": [],
         "annotations_raw": [],
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
         "line": 5,
         "module": "UserService",
         "name": "getUser",
@@ -587,12 +587,12 @@ export const apkgModel = {
     "module": "",
     "modules": [
       {
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
         "name": "HelloController",
         "package": ""
       },
       {
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-268\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-280\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
         "name": "UserService",
         "package": ""
       }

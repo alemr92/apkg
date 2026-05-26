@@ -14,6 +14,7 @@ export const useDashboardStore = create((set) => ({
   filters: DEFAULT_FILTERS,
   selectedComponent: null,
   selectedMethod: null,
+  focusModule: null,
   setTheme: (theme) => set({ theme }),
   setLocale: (locale) => set({ locale }),
   toggleTheme: () => set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
@@ -22,4 +23,5 @@ export const useDashboardStore = create((set) => ({
   setFilters: (patch) => set((state) => ({ filters: typeof patch === 'function' ? patch(state.filters) : { ...state.filters, ...patch } })),
   setSelectedComponent: (selectedComponent) => set({ selectedComponent }),
   setSelectedMethod: (selectedMethod) => set({ selectedMethod }),
+  setFocusModule: (focusModule) => set({ focusModule }),
 }));

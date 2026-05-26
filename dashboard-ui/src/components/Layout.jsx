@@ -6,11 +6,14 @@ import {
   ChartBarIcon,
   CircleStackIcon,
   CodeBracketIcon,
+  FunnelIcon,
   MagnifyingGlassIcon,
   MoonIcon,
   SunIcon,
   ViewColumnsIcon,
   ArrowsRightLeftIcon,
+  CpuChipIcon,
+  XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { useDashboardStore } from '../state/dashboardStore';
 import { getUICopy } from '../lib/uiCopy';
@@ -30,7 +33,7 @@ const palette = {
   },
 };
 
-export function Layout({ model, loading, error, children }) {
+export function Layout({ model, summary, loading, error, children }) {
   const theme = useDashboardStore((state) => state.theme);
   const locale = useDashboardStore((state) => state.locale);
   const setLocale = useDashboardStore((state) => state.setLocale);
@@ -46,7 +49,7 @@ export function Layout({ model, loading, error, children }) {
   return (
     <div className="app-shell font-sans">
       <aside className={`app-sidebar fixed inset-y-0 left-0 z-30 w-72 shadow-sm transition-transform md:translate-x-0 ${drawerOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
-        <Sidebar model={model} activeSection={activeSection} onChangeSection={setActiveSection} onNavigate={() => setDrawerOpen(false)} />
+        <Sidebar model={model} summary={summary} activeSection={activeSection} onChangeSection={setActiveSection} onNavigate={() => setDrawerOpen(false)} />
       </aside>
 
       <div className="md:pl-72">
@@ -110,11 +113,14 @@ export function Layout({ model, loading, error, children }) {
   );
 }
 
-function Sidebar({ model, activeSection, onChangeSection, onNavigate }) {
+function Sidebar({ model, summary, activeSection, onChangeSection, onNavigate }) {
   const locale = useDashboardStore((state) => state.locale);
+  const focusModule = useDashboardStore((state) => state.focusModule);
+  const setFocusModule = useDashboardStore((state) => state.setFocusModule);
   const copy = getUICopy(locale);
   const sections = [
     { id: 'home', label: copy.nav.dashboard, icon: ViewColumnsIcon },
+    { id: 'architecture', label: copy.nav.architecture, icon: CpuChipIcon },
     { id: 'controllers', label: copy.nav.controllers, icon: CodeBracketIcon },
     { id: 'services', label: copy.nav.services, icon: CircleStackIcon },
     { id: 'repositories', label: copy.nav.repositories, icon: ArrowsRightLeftIcon },
@@ -135,7 +141,7 @@ function Sidebar({ model, activeSection, onChangeSection, onNavigate }) {
         </div>
       </div>
 
-      <nav className="flex-1 space-y-1 p-4">
+      <nav className="flex-1 overflow-y-auto space-y-1 p-4">
         {sections.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -149,6 +155,38 @@ function Sidebar({ model, activeSection, onChangeSection, onNavigate }) {
             <span>{label}</span>
           </button>
         ))}
+
+        {/* Focus Mode — module filter */}
+        {summary?.moduleMap?.length > 0 && (
+          <div className="mt-4 border-t border-white/10 pt-4">
+            <div className="mb-2 flex items-center justify-between px-1">
+              <div className="flex items-center gap-2">
+                <FunnelIcon className="h-3.5 w-3.5 text-sky-300" />
+                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-200">Focus Mode</span>
+              </div>
+              {focusModule && (
+                <button onClick={() => setFocusModule(null)} className="flex items-center gap-1 text-xs text-slate-400 hover:text-white transition">
+                  <XMarkIcon className="h-3.5 w-3.5" />Limpiar
+                </button>
+              )}
+            </div>
+            {summary.moduleMap.map((mod) => {
+              const label = mod.module.split('.').pop() || mod.module;
+              const isActive = focusModule === mod.module;
+              return (
+                <button
+                  key={mod.module}
+                  onClick={() => setFocusModule(isActive ? null : mod.module)}
+                  title={mod.module}
+                  className={`app-nav-button w-full text-left ${isActive ? 'app-nav-button--active' : 'app-nav-button--idle'}`}
+                >
+                  <span className="truncate text-sm">{label}</span>
+                  <span className="ml-auto shrink-0 rounded-full bg-white/10 px-1.5 py-0.5 text-[10px]">{mod.entityCount}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </nav>
 
       <div className="border-t border-white/10 p-4">
@@ -182,6 +220,8 @@ function InfoBanner({ type, title, message }) {
 
 function breadcrumbLabel(section, copy) {
   switch (section) {
+    case 'architecture':
+      return copy.nav.architecture;
     case 'controllers':
       return copy.nav.controllers;
     case 'services':

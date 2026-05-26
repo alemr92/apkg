@@ -3,15 +3,24 @@ import path from 'node:path';
 
 const modelPath = process.env.APKG_MODEL_PATH;
 const generatedPath = path.resolve('src/generated/apkg-model.js');
+const summaryGeneratedPath = path.resolve('src/generated/apkg-summary.js');
 
 if (!modelPath) {
   await mkdir(path.dirname(generatedPath), { recursive: true });
   await writeFile(generatedPath, 'export const apkgModel = null;\n', 'utf8');
+  await writeFile(summaryGeneratedPath, 'export const apkgSummary = null;\n', 'utf8');
   process.exit(0);
 }
 
 const rawModel = await readFile(modelPath, 'utf8');
-const serialized = `export const apkgModel = ${rawModel.trim()};\n`;
-
 await mkdir(path.dirname(generatedPath), { recursive: true });
-await writeFile(generatedPath, serialized, 'utf8');
+await writeFile(generatedPath, `export const apkgModel = ${rawModel.trim()};\n`, 'utf8');
+
+// Also embed SUMMARY.json from the same directory as model.json
+const summaryPath = path.join(path.dirname(modelPath), 'SUMMARY.json');
+try {
+  const rawSummary = await readFile(summaryPath, 'utf8');
+  await writeFile(summaryGeneratedPath, `export const apkgSummary = ${rawSummary.trim()};\n`, 'utf8');
+} catch {
+  await writeFile(summaryGeneratedPath, 'export const apkgSummary = null;\n', 'utf8');
+}

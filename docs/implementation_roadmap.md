@@ -511,54 +511,133 @@ Objetivo: pasar de mostrar datos a explicar hallazgos y sugerencias accionables.
 
 Definición de terminado: APKG no solo lista entidades, también explica qué significan y qué conviene cambiar.
 
-## Fase 21. Rediseño del dashboard
+Estado: completada.
 
-Objetivo: convertir el dashboard en una interfaz de producto, con navegación clara y apariencia de plataforma.
+Cierre: las tareas 176 a 185 ya están implementadas. Se añadieron `_entity_level_insights()` con findings por clase (riesgo de smell, inestabilidad, nodo central) y `_layer_narrative()` con narrativa humana por capa. SUMMARY.json expone `architecture.entity_insights` y `architecture.layer_narrative`. Tests de determinismo de narrativa y de estructura de secciones: 149/149 pasando.
 
-186. Diseñar un design system visual único para dashboard, HTML y PDF.
-187. Crear layout con sidebar persistente, hero y tabs principales.
-188. Separar vistas de overview, arquitectura, clases, endpoints, riesgos y documentación.
-189. Añadir drill-down desde clase a método y desde método a relaciones.
-190. Mejorar filtros y búsqueda global.
-191. Integrar el grafo con foco, resaltado y navegación contextual.
-192. Mostrar score, riesgos e insights de forma destacada.
-193. Hacer la experiencia responsive y más parecida a un SaaS.
-194. Añadir estados vacíos, loading y selección de baseline más claros.
-195. Validar el dashboard con ejemplos reales y datos de prueba.
+## Análisis crítico externo — 10 prioridades de experiencia (mayo 2026)
 
-Definición de terminado: el dashboard se percibe como una plataforma de exploración arquitectónica y no como un visor técnico.
+> Los siguientes puntos emergen de análisis externos independientes (mayo 2026). Son las críticas más fuertes sobre el estado actual de APKG y representan tareas pendientes de **prioridad máxima** que deben resolverse antes de escalar el sistema a V2.
+
+1. **El dashboard aún parece una demo, no un producto.** Pasar de visor técnico a producto arquitectónico al estilo SonarQube, Datadog, Neo4j Bloom o Grafana. Menos contadores, más exploración, navegación y contexto.
+2. **Falta exploración real.** El usuario debe *navegar* la arquitectura, no solo consumir datos. El flujo ideal: `PaymentController → createPayment() → PaymentService → StripeGateway → Database`. Ese drill-down todavía no existe.
+3. **El PDF sigue siendo demasiado "export".** Debe explicar el sistema, guiar onboarding, narrar responsabilidades e interpretar riesgos. Cada clase necesita: RESPONSABILIDAD, RELACIONES, MÉTODOS IMPORTANTES, RIESGOS, COMPLEJIDAD.
+4. **El modelo semántico es pobre.** El sistema detecta estructura pero no entiende intención. `UserService` debería inferirse como "Servicio principal de gestión de usuarios. Responsable de: autenticación, registro, recuperación de credenciales."
+5. **Falta un Insight Engine real.** APKG muestra datos pero no concluye. Debería generar: "Alta concentración de lógica en OrderService.", "Controller accediendo directamente a repositorio.", "Se recomienda introducir capa de aplicación."
+6. **El grafo no es el centro del sistema.** Debería serlo. Actualmente es una visualización adicional. Necesita: centralidad, clustering, bounded contexts, hotspots, dependency tracing, ciclos, propagation.
+7. **El roadmap está demasiado orientado a features, no a experiencia.** Falta una fase entera de UX/Product Stabilization exclusivamente dedicada a: navegación, coherencia visual, consistencia de lenguaje, velocidad y legibilidad.
+8. **Multi-lenguaje es prematuro.** No acelerar hasta tener Java full con semántica rica, flows, graphs, insights y PDFs serios. Multiplicar complejidad demasiado pronto es un error.
+9. **Falta Focus Mode.** Ver SOLO un módulo, bounded context o flujo: módulo de pagos, contexto de usuarios, flujo login, dependencias críticas.
+10. **El problema más importante**: APKG analiza "cosas" pero no "sistemas". El salto es pasar de inventario técnico a modelo mental navegable del software.
+
+---
+
+## Fase 21. Rediseño del dashboard — Inteligencia visible
+
+> **Prioridad elevada.** Los análisis externos coinciden: APKG todavía muestra datos pero no navega sistemas. El dashboard debe convertirse en una plataforma de exploración, no en un visor. Una V1 hermosa con pocos features supera a una V2 densa con muchos. Consolidar Java antes de expandir lenguajes.
+
+Objetivo: convertir el dashboard en una interfaz de producto donde el análisis arquitectónico es navegable, comprensible y accionable.
+
+186. Exponer SUMMARY.json en el build del dashboard (junto a model.json) para acceder a score, smells, insights, entity_insights y layer_narrative.
+187. Crear sección de Inteligencia Arquitectónica con score global, subpuntuaciones, smells detectados y narrativa por capa.
+188. Mostrar hallazgos por entidad: qué entidades tienen smells, inestabilidad o son nodos centrales críticos.
+189. Visualizar insights arquitectónicos (hallazgo / riesgo / recomendación) con iconografía diferenciada.
+190. Añadir drill-down desde clase a método y desde método a las entidades que dependen de ella.
+191. Implementar Focus Mode: filtrar toda la vista por módulo o bounded context detectado automáticamente.
+192. Generar la red de dependencias de forma dinámica desde los datos reales del modelo (no estática).
+193. Añadir modal de detalle por entidad: methods, findings, confidence_breakdown, relaciones y smells.
+194. Implementar búsqueda global en tiempo real que cubra clases, métodos y rutas en todas las secciones.
+195. Validar con el proyecto demo real (demo-output) que score, smells, insights y layer narrative se leen sin ambigüedad.
+
+Definición de terminado: el dashboard expone toda la inteligencia generada en las Fases 18-20 de forma visible, navegable y comprensible para alguien que no conoce el código.
+
+Estado: en progreso.
 
 ## Fase 22. Auditoría PDF y HTML
 
 Objetivo: convertir los reportes en una auditoría arquitectónica con narrativa, contexto y recomendaciones.
 
-196. Reestructurar el PDF alrededor de executive summary, arquitectura, clases, métodos, riesgos y recomendaciones.
-197. Incluir explicaciones por clase y por método.
-198. Añadir tablas y diagramas con jerarquía visual consistente.
-199. Incluir score, smells e insights en el documento.
-200. Añadir metodología y límites de análisis para contexto.
-201. Mejorar el HTML como informe navegable y no solo exportación.
-202. Mantener coherencia textual entre dashboard, HTML y PDF.
-203. Añadir glosario y llamada a la acción para onboarding.
-204. Validar que el informe se lee de arriba abajo como una auditoría.
-205. Añadir tests de secciones y estabilidad de salida.
+196. Reestructurar el PDF con: portada, tabla de contenidos, resumen ejecutivo, arquitectura, análisis por capa, entidades críticas, riesgos y recomendaciones.
+197. Añadir sección por entidad con: responsabilidad inferida, métodos clave, dependencias, smells detectados y score de confianza.
+198. Incluir score arquitectónico global y subpuntuaciones con explicación de qué significa cada una.
+199. Embedir el diagrama Mermaid de arquitectura en el PDF (convertido a imagen o tabla de texto).
+200. Añadir tabla de contenidos al inicio con referencias a secciones por número de página.
+201. Añadir sección de riesgos consolidada con severidad, entidades afectadas y recomendación concreta.
+202. Resaltar visualmente los smells (fat_controller, fat_service, god_class, unstable_entity) con color y badge.
+203. Mantener coherencia narrativa entre dashboard, HTML y PDF: mismas métricas, mismo vocabulario.
+204. Añadir metodología y límites de análisis al final del documento para contexto del lector.
+205. Añadir tests de secciones del PDF: verificar que el PDF contiene portada, tabla de contenidos y al menos una sección por entidad crítica.
 
 Definición de terminado: los reportes parecen una auditoría arquitectónica formal y no un dump de información.
 
+## Fase 21b. Estabilización UX y producto
+
+> **Prioridad elevada.** Recomendada por análisis externos antes de añadir más features. Una plataforma coherente y pulida genera más confianza que una con muchas secciones inconsistentes.
+
+Objetivo: hacer que todas las vistas del dashboard comuniquen con coherencia visual y que el producto resista proyectos reales de tamaño medio.
+
+206. Auditar consistencia visual entre secciones: tipografía, colores, iconos, densidad y espaciado.
+207. Garantizar que estados vacíos (sin smells, sin repositorios, sin endpoints) muestran mensajes útiles.
+208. Garantizar experiencia responsive en pantallas de 1280px, 1440px y 1920px.
+209. Validar rendimiento con modelos de 100+ entidades (profiling básico del render).
+210. Añadir smoke tests de dashboard: montar el componente raíz con modelo vacío, modelo mínimo y modelo complejo.
+211. Revisar que la búsqueda global filtra correctamente en todas las secciones a la vez.
+212. Añadir transiciones CSS suaves entre secciones al navegar por el sidebar.
+213. Revisar y completar todas las traducciones ES/EN para las nuevas secciones añadidas en Fase 21.
+214. Añadir tooltips o popovers explicativos en score, smells y métricas de instabilidad.
+215. Documentar las decisiones de diseño del dashboard (qué muestra cada métrica y por qué).
+
+Definición de terminado: cualquier persona técnica puede usar el dashboard durante 5 minutos sin confusión, vacíos inexplicados ni inconsistencias visuales.
+
+## Fase 21c. El salto: de inventario a sistema navegable
+
+> **Prioridad máxima.** Esta fase no es incremental. Es la reestructuración de la experiencia para que APKG parezca un producto arquitectónico, no una demo técnica. Inspiración: SonarQube (score/issues), Datadog (layout/paneles), Neo4j Bloom (grafo/exploración), Grafana (densidad/tono técnico). No añadir features hasta que esta fase esté completa.
+
+Objetivo: que el usuario pueda formarse un modelo mental del sistema en 5 minutos sin leer código.
+
+260. Hacer del grafo de dependencias el núcleo visual del dashboard: posición central, generado dinámicamente desde `model.relations`, nodos coloreados por capa (azul=controller, morado=service, verde=repo).
+261. Implementar modal de entidad completo: clic en nodo o fila de tabla abre panel con responsabilidad inferida, métodos, dependencias, smells activos y confianza.
+262. Añadir drill-down de dependencias: desde el modal de entidad, ver qué clases llama esta entidad y cuáles la usan, con navegación entre modales.
+263. Implementar Focus Mode completo: selector de módulo o bounded context en sidebar filtra el grafo y todas las secciones simultáneamente; botón de limpieza visible.
+264. Añadir "responsabilidad" visible en cada entidad del modal: lo primero que se lee es qué hace la clase, no solo su nombre.
+265. Hacer que la búsqueda global resalte nodos en el grafo y filtre resultados en todas las secciones a la vez.
+266. Añadir storytelling de flujo: dado un controller, mostrar el camino completo desde el endpoint hasta la base de datos.
+267. Separar visualmente "Explorador" (grafo + detalle al hacer clic) de "Inventario" (tablas densas) como dos modos distintos con navegación propia.
+268. Añadir mapa de módulos como vista alternativa al grafo: cada módulo como bloque con contexto, recuento de entidades y badge de smells.
+269. Validar la experiencia completa con el proyecto demo: un usuario nuevo debe poder identificar controladores, servicios principales, dependencias críticas y smells activos en menos de 5 minutos.
+
+Definición de terminado: alguien que no conoce el código puede formarse un modelo mental del sistema en 5 minutos usando solo el dashboard.
+
+## Fase 22b. Ejemplos y validación real
+
+> Antes de continuar con nuevas features, validar con proyectos reales de tamaño medio (20-80 clases) que todos los outputs son correctos, legibles y útiles.
+
+Objetivo: consolidar la calidad del análisis con ejemplos representativos.
+
+216. Añadir ejemplo spring-medium con 20-30 clases, repositorios, DTOs y al menos un smell detectable.
+217. Añadir ejemplo spring-full con 50-80 clases, múltiples módulos y bounded contexts reales.
+218. Validar que SUMMARY.json, model.json, PDF y dashboard son correctos para cada ejemplo.
+219. Añadir golden outputs actualizados para los nuevos ejemplos.
+220. Documentar los ejemplos en README.md con instrucciones de cómo usarlos como referencia.
+
+Definición de terminado: APKG genera outputs coherentes y verificados para proyectos de tamaño realista.
+
 ## Fase 23. Expansión multi-lenguaje
+
+> **Prioridad reducida.** Los análisis externos recomiendan consolidar Java antes de expandir. Esta fase no debe iniciarse hasta que Fases 21, 21b, 22 y 22b estén completadas y validadas con proyectos reales.
 
 Objetivo: ampliar APKG a más lenguajes sin romper el contrato semántico universal.
 
-206. Formalizar la abstracción BaseParser y los contratos de plugin.
-207. Completar el soporte Python como baseline no-Java.
-208. Añadir el siguiente lenguaje priorizado por coste/beneficio.
-209. Mantener el registry y el scanner totalmente basados en extensiones y capacidades.
-210. Normalizar el resultado de cada parser al modelo universal.
-211. Añadir tests y golden samples por lenguaje.
-212. Mantener Java como baseline estable mientras se amplía el soporte.
-213. Documentar patrones soportados por lenguaje.
-214. Evitar que cada nuevo parser añada lógica específica al core.
-215. Preparar la superficie para plugins de comunidad.
+221. Formalizar la abstracción BaseParser y los contratos de plugin.
+222. Completar el soporte Python como baseline no-Java.
+223. Añadir el siguiente lenguaje priorizado por coste/beneficio.
+224. Mantener el registry y el scanner totalmente basados en extensiones y capacidades.
+225. Normalizar el resultado de cada parser al modelo universal.
+226. Añadir tests y golden samples por lenguaje.
+227. Mantener Java como baseline estable mientras se amplía el soporte.
+228. Documentar patrones soportados por lenguaje.
+229. Evitar que cada nuevo parser añada lógica específica al core.
+230. Preparar la superficie para plugins de comunidad.
 
 Definición de terminado: añadir un nuevo lenguaje no requiere cambiar la orquestación central ni los reportes principales.
 
@@ -566,16 +645,16 @@ Definición de terminado: añadir un nuevo lenguaje no requiere cambiar la orque
 
 Objetivo: exponer APKG como servicio consumible por otras herramientas y pipelines.
 
-216. Definir una API HTTP basada en los contratos existentes de request/response.
-217. Añadir ejecución asíncrona con estado de trabajo y recuperación de resultados.
-218. Unificar contratos CLI/API para evitar duplicación.
-219. Añadir persistencia opcional de jobs y artefactos si hace falta.
-220. Mantener el comportamiento batch y el orden determinista.
-221. Diseñar reglas de validación y límites de uso.
-222. Añadir pruebas de integración para flujos remotos.
-223. Preparar hooks para CI y automatización.
-224. Exponer métricas útiles para observabilidad.
-225. Documentar la capa de orquestación como producto.
+231. Definir una API HTTP basada en los contratos existentes de request/response.
+232. Añadir ejecución asíncrona con estado de trabajo y recuperación de resultados.
+233. Unificar contratos CLI/API para evitar duplicación.
+234. Añadir persistencia opcional de jobs y artefactos si hace falta.
+235. Mantener el comportamiento batch y el orden determinista.
+236. Diseñar reglas de validación y límites de uso.
+237. Añadir pruebas de integración para flujos remotos.
+238. Preparar hooks para CI y automatización.
+239. Exponer métricas útiles para observabilidad.
+240. Documentar la capa de orquestación como producto.
 
 Definición de terminado: APKG puede ejecutarse como servicio interno o remoto sin cambiar el núcleo del análisis.
 
@@ -583,22 +662,23 @@ Definición de terminado: APKG puede ejecutarse como servicio interno o remoto s
 
 Objetivo: comparar versiones, detectar deriva arquitectónica y establecer reglas de control.
 
-226. Comparar ejecuciones y versiones para detectar evolución estructural.
-227. Mostrar cambios de complejidad, acoplamiento y smells entre baselines.
-228. Detectar tendencias de deterioro o mejora en el tiempo.
-229. Añadir reglas de gobernanza y umbrales de CI.
-230. Mostrar diffs de arquitectura con contexto legible.
-231. Conservar trazabilidad de cambios por ejecución.
-232. Añadir tests de comparación estable.
-233. Preparar reportes para auditoría histórica.
-234. Exponer señales de riesgo para equipos y pipelines.
-235. Mantener la comparación como parte central del valor del producto.
+241. Comparar ejecuciones y versiones para detectar evolución estructural.
+242. Mostrar cambios de complejidad, acoplamiento y smells entre baselines.
+243. Detectar tendencias de deterioro o mejora en el tiempo.
+244. Añadir reglas de gobernanza y umbrales de CI.
+245. Mostrar diffs de arquitectura con contexto legible.
+246. Conservar trazabilidad de cambios por ejecución.
+247. Añadir tests de comparación estable.
+248. Preparar reportes para auditoría histórica.
+249. Exponer señales de riesgo para equipos y pipelines.
+250. Mantener la comparación como parte central del valor del producto.
 
 Definición de terminado: APKG puede usarse de forma recurrente para vigilar la evolución arquitectónica y bloquear regresiones.
 
 ## Fase 26. LLM opcional y ecosistema extensible
 
 Objetivo: añadir inteligencia opcional y sistema de extensiones sin mezclarlo con el core determinista.
+
 
 236. Definir integración LLM como capa opcional y no obligatoria.
 237. Separar prompts, plantillas y límites de uso del núcleo de análisis.

@@ -132,14 +132,33 @@ function MethodPanel({ method, onOpen }) {
   );
 }
 
-export function DashboardSections({ model }) {
+function filterByFocusModule(entities, focusModule, summary) {
+  if (!focusModule || !summary?.moduleMap?.length) return entities;
+  const mod = summary.moduleMap.find((m) => m.module === focusModule);
+  if (!mod || !mod.entities.length) return entities;
+  const names = new Set(mod.entities.map((e) => e.name));
+  return entities.filter((e) => names.has(e.name));
+}
+
+export function DashboardSections({ model, summary, onOpenEntity }) {
+  const focusModule = useDashboardStore((state) => state.focusModule);
+  const setFocusModule = useDashboardStore((state) => state.setFocusModule);
   const activeSection = useDashboardStore((state) => state.activeSection);
   const filters = useDashboardStore((state) => state.filters);
   const setSelectedMethod = useDashboardStore((state) => state.setSelectedMethod);
   const locale = useDashboardStore((state) => state.locale);
   const copy = getUICopy(locale);
 
-  const filtered = useMemo(() => filterComponents(model, filters), [model, filters]);
+  const filtered = useMemo(() => {
+    const base = filterComponents(model, filters);
+    if (!focusModule || !summary) return base;
+    return {
+      controllers: filterByFocusModule(base.controllers, focusModule, summary),
+      services: filterByFocusModule(base.services, focusModule, summary),
+      repositories: filterByFocusModule(base.repositories, focusModule, summary),
+      dtos: filterByFocusModule(base.dtos, focusModule, summary),
+    };
+  }, [model, filters, focusModule, summary]);
   const visibleSection = activeSection === 'home' ? ['controllers', 'services', 'repositories', 'dtos'] : [activeSection];
 
   return (
@@ -155,16 +174,22 @@ export function DashboardSections({ model }) {
 
       <div className="space-y-6">
         <SectionToolbar />
-        {visibleSection.includes('controllers') ? <div id="controllers" className="scroll-mt-24"><ControllersSection model={model} filtered={filtered.controllers} onOpenMethod={setSelectedMethod} /></div> : null}
-        {visibleSection.includes('services') ? <div id="services" className="scroll-mt-24"><ServicesSection model={model} filtered={filtered.services} onOpenMethod={setSelectedMethod} /></div> : null}
-        {visibleSection.includes('repositories') ? <div id="repositories" className="scroll-mt-24"><RepositoriesSection model={model} filtered={filtered.repositories} /></div> : null}
-        {visibleSection.includes('dtos') ? <div id="dtos" className="scroll-mt-24"><DTOsSection model={model} filtered={filtered.dtos} /></div> : null}
+        {focusModule && (
+          <div className="flex items-center gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm dark:border-indigo-800 dark:bg-indigo-950/30">
+            <span className="font-semibold text-indigo-700 dark:text-indigo-300">Focus: {focusModule.split('.').pop()}</span>
+            <button onClick={() => setFocusModule(null)} className="ml-auto text-xs text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-200 transition">× Limpiar</button>
+          </div>
+        )}
+        {visibleSection.includes('controllers') ? <div id="controllers" className="scroll-mt-24"><ControllersSection model={model} filtered={filtered.controllers} onOpenMethod={setSelectedMethod} onOpenEntity={onOpenEntity} /></div> : null}
+        {visibleSection.includes('services') ? <div id="services" className="scroll-mt-24"><ServicesSection model={model} filtered={filtered.services} onOpenMethod={setSelectedMethod} onOpenEntity={onOpenEntity} /></div> : null}
+        {visibleSection.includes('repositories') ? <div id="repositories" className="scroll-mt-24"><RepositoriesSection model={model} filtered={filtered.repositories} onOpenEntity={onOpenEntity} /></div> : null}
+        {visibleSection.includes('dtos') ? <div id="dtos" className="scroll-mt-24"><DTOsSection model={model} filtered={filtered.dtos} onOpenEntity={onOpenEntity} /></div> : null}
       </div>
     </section>
   );
 }
 
-function ControllersSection({ filtered, onOpenMethod }) {
+function ControllersSection({ filtered, onOpenMethod, onOpenEntity }) {
   const locale = useDashboardStore((state) => state.locale);
   const copy = getUICopy(locale);
   return (
@@ -173,7 +198,7 @@ function ControllersSection({ filtered, onOpenMethod }) {
         headers={['Nombre', 'Métodos', 'Endpoints', 'Confianza']}
         rows={filtered.map((controller) => ({
           cells: [controller.name, listLength(controller.methods), asArray(controller.methods).filter((method) => method.httpMethod).length, <ConfidenceBadge key={controller.name} value={controller.confidence} />],
-          onClick: () => onOpenMethod(asArray(controller.methods)[0] || null),
+          onClick: () => onOpenEntity ? onOpenEntity(controller) : onOpenMethod(asArray(controller.methods)[0] || null),
         }))}
       />
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -194,7 +219,7 @@ function ControllersSection({ filtered, onOpenMethod }) {
   );
 }
 
-function ServicesSection({ filtered, onOpenMethod }) {
+function ServicesSection({ filtered, onOpenMethod, onOpenEntity }) {
   const locale = useDashboardStore((state) => state.locale);
   const copy = getUICopy(locale);
   return (
@@ -203,7 +228,7 @@ function ServicesSection({ filtered, onOpenMethod }) {
         headers={['Nombre', 'Métodos', 'Dependencias', 'Usado por']}
         rows={filtered.map((service) => ({
           cells: [service.name, listLength(service.methods), listLength(service.dependencies), joinList(service.usedBy)],
-          onClick: () => onOpenMethod(asArray(service.methods)[0] || null),
+          onClick: () => onOpenEntity ? onOpenEntity(service) : onOpenMethod(asArray(service.methods)[0] || null),
         }))}
       />
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -233,12 +258,12 @@ function ServicesSection({ filtered, onOpenMethod }) {
   );
 }
 
-function RepositoriesSection({ filtered }) {
+function RepositoriesSection({ filtered, onOpenEntity }) {
   const locale = useDashboardStore((state) => state.locale);
   const copy = getUICopy(locale);
   return (
     <Panel title={copy.nav.repositories} subtitle={copy.sections.repositories}>
-      <ComponentTable headers={['Nombre', 'Entity', 'Custom Methods']} rows={filtered.map((repo) => ({ cells: [repo.name, repo.entity, joinList(repo.customMethods)] }))} />
+      <ComponentTable headers={['Nombre', 'Entity', 'Custom Methods']} rows={filtered.map((repo) => ({ cells: [repo.name, repo.entity, joinList(repo.customMethods)], onClick: () => onOpenEntity?.(repo) }))} />
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {filtered.map((repo) => (
           <ExpandableCard key={repo.name} title={repo.name} subtitle={`${repo.annotation} · ${repo.entity}`}>
@@ -254,12 +279,12 @@ function RepositoriesSection({ filtered }) {
   );
 }
 
-function DTOsSection({ filtered }) {
+function DTOsSection({ filtered, onOpenEntity }) {
   const locale = useDashboardStore((state) => state.locale);
   const copy = getUICopy(locale);
   return (
     <Panel title={copy.nav.dtos} subtitle={copy.sections.dtos}>
-      <ComponentTable headers={['Nombre', 'Campos', 'Usado en']} rows={filtered.map((dto) => ({ cells: [dto.name, listLength(dto.fields), joinList(dto.usedIn)] }))} />
+      <ComponentTable headers={['Nombre', 'Campos', 'Usado en']} rows={filtered.map((dto) => ({ cells: [dto.name, listLength(dto.fields), joinList(dto.usedIn)], onClick: () => onOpenEntity?.(dto) }))} />
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         {filtered.map((dto) => (
           <ExpandableCard key={dto.name} title={dto.name} subtitle={`${dto.file} · line ${dto.line}`}>
