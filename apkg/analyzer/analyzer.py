@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Iterable
 
 from apkg.errors import ErrorCode, ErrorCollector
@@ -15,6 +15,7 @@ class Entity:
     line: int
     methods: list[Any]
     annotations: list[str]
+    fields: list[Any] = field(default_factory=list)  # Add fields support with default factory
 
 
 def _as_list(x) -> list:
@@ -128,6 +129,7 @@ class Analyzer:
                         line=line,
                         methods=_method_names(methods),
                         annotations=annotations,
+                        fields=_as_list(c.get("fields", [])),
                     )
                 )
             elif st == "service":
@@ -140,6 +142,7 @@ class Analyzer:
                         line=line,
                         methods=_method_names(methods),
                         annotations=annotations,
+                        fields=_as_list(c.get("fields", [])),
                     )
                 )
             elif st == "repository":
@@ -152,6 +155,7 @@ class Analyzer:
                         line=line,
                         methods=_method_names(methods),
                         annotations=annotations,
+                        fields=_as_list(c.get("fields", [])),
                     )
                 )
             elif _is_dto(name):
@@ -163,6 +167,7 @@ class Analyzer:
                         line=line,
                         methods=_method_names(methods),
                         annotations=annotations,
+                        fields=_as_list(c.get("fields", [])),
                     )
                 )
             elif _is_event(name):
@@ -175,6 +180,7 @@ class Analyzer:
                         line=line,
                         methods=_method_names(methods),
                         annotations=annotations,
+                        fields=_as_list(c.get("fields", [])),
                     )
                 )
 
@@ -208,6 +214,7 @@ class Analyzer:
                         line=int(c.get("line") or 0),
                         methods=[{"from": c.get("name"), "to": s.get("name")}],
                         annotations=[],
+                        fields=[],
                     )
                 )
 
@@ -225,6 +232,7 @@ class Analyzer:
                         line=int(s.get("line") or 0),
                         methods=[{"from": s.get("name"), "to": r.get("name")}],
                         annotations=[],
+                        fields=[],
                     )
                 )
 
@@ -262,6 +270,7 @@ class Analyzer:
                         line=int(c.get("line") or 0),
                         methods=[m.get("name")] if m.get("name") else [],
                         annotations=[],
+                        fields=[],
                     )
                 )
 

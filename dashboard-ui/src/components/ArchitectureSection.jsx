@@ -589,6 +589,23 @@ function InsightsPanel({ insights, insightsSummary }) {
                   
                   <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">{insight.message}</p>
                   
+                  {/* Auto-generate recommendations for specific topics */}
+                  {!insight.recommendation && insight.topic === 'Contextos mal delimitados' && (
+                    <div className="rounded-lg border border-amber-100 bg-amber-50 p-3 dark:border-amber-900/40 dark:bg-amber-950/30">
+                      <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">💡 Qué significa esto:</p>
+                      <p className="mt-1 text-xs leading-relaxed text-amber-800 dark:text-amber-300">
+                        "Contexto mal delimitado" indica que un componente puede estar mezclando responsabilidades o interactuando con capas que no le corresponden (ej: un Controller accediendo directamente a un Repository sin pasar por un Service). Esto aumenta el acoplamiento y dificulta el mantenimiento.
+                      </p>
+                      <p className="mt-2 text-xs font-semibold text-amber-900 dark:text-amber-200">🔧 Qué hacer:</p>
+                      <ul className="mt-1 text-xs leading-relaxed text-amber-800 dark:text-amber-300 list-disc list-inside space-y-1">
+                        <li>Revisa las dependencias del componente señalado</li>
+                        <li>Asegúrate de que cada capa solo hable con la capa inmediatamente inferior</li>
+                        <li>Usa servicios como intermediarios entre controllers y repositories</li>
+                        <li>Verifica que los DTOs no contengan lógica de negocio</li>
+                      </ul>
+                    </div>
+                  )}
+                  
                   {insight.recommendation && (
                     <div className="rounded-lg border border-indigo-100 bg-indigo-50 p-3 dark:border-indigo-900/40 dark:bg-indigo-950/30">
                       <p className="text-xs font-semibold text-indigo-900 dark:text-indigo-200">💡 Recomendación:</p>

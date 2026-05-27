@@ -42,12 +42,22 @@ function HeroSection({ summary }) {
   
   const scoreColors = getScoreColor(scoreValue);
   
+  const setActiveSection = useDashboardStore((state) => state.setActiveSection);
+  
+  const scrollToRisks = () => {
+    setActiveSection('risks');
+    setTimeout(() => {
+      document.getElementById('risks')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  };
+  
   const heroMetrics = [
     { 
       label: 'Hotspots', 
       value: hotspots.length || 0, 
       icon: FireIcon, 
       color: 'from-amber-500 to-orange-500',
+      onClick: scrollToRisks,
       bgLight: 'bg-amber-50 dark:bg-amber-950/20',
       textColor: 'text-amber-600 dark:text-amber-400',
       description: 'Componentes críticos'
@@ -312,8 +322,8 @@ export function DashboardHome({ model, summary }) {
           </ResponsiveContainer>
           <p className="mt-4 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200">
             {locale === 'es'
-              ? 'La línea muestra la confianza del análisis por entidad. Cuanto más baja, más prudencia conviene al interpretar ese resultado.'
-              : 'The line shows the analysis confidence per entity. The lower it is, the more cautious you should be when reading that result.'}
+              ? 'Mide qué tan seguro está el análisis de haber clasificado correctamente cada componente. Valores cercanos a 70% indican ambigüedad (sin anotaciones claras). Valores sobre 90% indican detección precisa. Usa esta métrica para validar componentes con confianza baja manualmente.'
+              : 'Measures how confident the analysis is about correctly classifying each component. Values near 70% indicate ambiguity (no clear annotations). Values above 90% indicate precise detection. Use this metric to manually validate low-confidence components.'}
           </p>
         </Panel>
       </div>

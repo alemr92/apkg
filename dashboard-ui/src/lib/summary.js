@@ -39,7 +39,7 @@ export function normalizeSummary(raw) {
       grade: score.grade || '—',
       subscores: hasEnriched ? (score.dimensions || {}) : (score.subscores || {}),
       signals: score.signals || {},
-      dimensions: hasEnriched ? (score.dimensions || {}) : {},
+      dimensions: hasEnriched ? (score.dimensions || {}) : (score.subscores || {}),
     },
 
     smells: {

@@ -15,6 +15,8 @@ import {
   CpuChipIcon,
   XMarkIcon,
   ArrowPathIcon,
+  ExclamationTriangleIcon,
+  ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
 import { useDashboardStore } from '../state/dashboardStore';
 import { getUICopy } from '../lib/uiCopy';
@@ -122,6 +124,8 @@ function Sidebar({ model, summary, activeSection, onChangeSection, onNavigate })
   
   const sections = [
     { id: 'home', label: copy.nav.dashboard, icon: ViewColumnsIcon },
+    { id: 'risks', label: 'Riesgos & Smells', icon: ExclamationTriangleIcon },
+    { id: 'score', label: 'Health Score', icon: ShieldCheckIcon },
     { id: 'architecture', label: copy.nav.architecture, icon: CpuChipIcon },
     { id: 'comparison', label: 'Comparación', icon: ArrowPathIcon },
     { id: 'controllers', label: copy.nav.controllers, icon: CodeBracketIcon },
@@ -197,7 +201,7 @@ function Sidebar({ model, summary, activeSection, onChangeSection, onNavigate })
       </div>
 
       {/* Navegación principal */}
-      <nav className="flex-1 overflow-y-auto p-4">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden p-4">
         <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           {locale === 'es' ? 'Navegación' : 'Navigation'}
         </div>

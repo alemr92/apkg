@@ -1,5 +1,8 @@
 import React, { useRef, useEffect, useCallback, useState } from 'react';
 import { Network } from 'vis-network';
+import { useDashboardStore } from '../state/dashboardStore';
+import { FocusModePanel, FocusModeToggle } from './FocusModePanel';
+import { GraphControls, AdvancedFilters, ExportModal } from './GraphControls';
 
 // ─── Enhanced Color Palette ──────────────────────────────────────────────────
 const LAYER = {
@@ -63,7 +66,7 @@ function getNodeComplexity(entity) {
   return 0;
 }
 
-function buildEnhancedGraphData(model, summary, filters = {}) {
+function buildEnhancedGraphData(model, summary, filters = {}, focusModule = null) {
   const calls = model?.relations?.calls || [];
   const layerOf = {};
   
@@ -90,31 +93,88 @@ function buildEnhancedGraphData(model, summary, filters = {}) {
   // Apply filters
   let nodesToShow = Object.keys(degree);
   
-  if (filters.search) {
-    const searchLower = filters.search.toLowerCase();
-    nodesToShow = nodesToShow.filter(name => name.toLowerCase().includes(searchLower));
+  // FOCUS MODE: If focusModule is set, only show that node + direct dependencies
+  if (focusModule && layerOf[focusModule]) {
+    const directDeps = new Set([focusModule]);
+    
+    // Add outgoing dependencies
+    calls.forEach(call => {
+      if (call.from === focusModule && layerOf[call.to]) {
+        directDeps.add(call.to);
+      }
+    });
+    
+    // Add incoming dependencies
+    calls.forEach(call => {
+      if (call.to === focusModule && layerOf[call.from]) {
+        directDeps.add(call.from);
+      }
+    });
+    
+    nodesToShow = Array.from(directDeps);
+  } else {
+    // Normal filters when not in focus mode
+    if (filters.search) {
+      const searchLower = filters.search.toLowerCase();
+      nodesToShow = nodesToShow.filter(name => name.toLowerCase().includes(searchLower));
+    }
+    
+    if (filters.layer && filters.layer !== 'all') {
+      nodesToShow = nodesToShow.filter(name => layerOf[name] === filters.layer);
+    }
+  
+    if (filters.showHotspotsOnly && !focusModule) {
+      nodesToShow = nodesToShow.filter(name => isHotspot(hotspots, name));
+    }
+    
+    if (filters.showCyclesOnly && !focusModule) {
+      nodesToShow = nodesToShow.filter(name => isInCycle(cycles, name));
+    }
+    
+    if (filters.showSmellsOnly && !focusModule) {
+      nodesToShow = nodesToShow.filter(name => 
+        findSmellsForEntity(smells, name).length > 0
+      );
+    }
   }
   
-  if (filters.layer && filters.layer !== 'all') {
-    nodesToShow = nodesToShow.filter(name => layerOf[name] === filters.layer);
-  }
-  
-  if (filters.showHotspotsOnly) {
-    nodesToShow = nodesToShow.filter(name => isHotspot(hotspots, name));
-  }
-  
-  if (filters.showCyclesOnly) {
-    nodesToShow = nodesToShow.filter(name => isInCycle(cycles, name));
-  }
-  
-  if (filters.showSmellsOnly) {
-    nodesToShow = nodesToShow.filter(name => 
-      findSmellsForEntity(smells, name).length > 0
-    );
+  // Advanced filters (except in focus mode)
+  if (!focusModule) {
+    // Complexity filter
+    if (filters.complexityMin !== undefined || filters.complexityMax !== undefined) {
+      nodesToShow = nodesToShow.filter(name => {
+        const entity = findEntityByName(model, name);
+        const complexity = getNodeComplexity(entity);
+        const min = filters.complexityMin || 0;
+        const max = filters.complexityMax || 100;
+        return complexity >= min && complexity <= max;
+      });
+    }
+    
+    // Dependencies filter
+    if (filters.depsMin !== undefined && filters.depsMin > 0) {
+      nodesToShow = nodesToShow.filter(name => {
+        const deps = degree[name] || 0;
+        return deps >= filters.depsMin;
+      });
+    }
+    
+    // Hide isolated nodes
+    if (filters.hideIsolated) {
+      nodesToShow = nodesToShow.filter(name => {
+        const deps = degree[name] || 0;
+        return deps > 0;
+      });
+    }
+    
+    // Hide DTOs
+    if (filters.hideDTOs) {
+      nodesToShow = nodesToShow.filter(name => layerOf[name] !== 'dto');
+    }
   }
 
-  // Limit nodes
-  const maxNodes = 50;
+  // Limit nodes (except in focus mode)
+  const maxNodes = focusModule ? 100 : 50;
   const topNodes = new Set(
     nodesToShow
       .sort((a, b) => (degree[b] || 0) - (degree[a] || 0))
@@ -159,6 +219,14 @@ function buildEnhancedGraphData(model, summary, filters = {}) {
     let borderColor = palette.border;
     let borderWidth = 1.5;
     
+    // Focus mode: highlight the focused node
+    const isFocused = focusModule && name === focusModule;
+    if (isFocused) {
+      borderColor = '#6366f1'; // Indigo
+      borderWidth = 4;
+      bgColor = '#eef2ff'; // Light indigo
+    }
+    
     // Hotspot: amber glow
     if (isHot) {
       borderColor = HOTSPOT_GLOW;
@@ -190,9 +258,9 @@ function buildEnhancedGraphData(model, summary, filters = {}) {
       },
       font: { 
         color: palette.font, 
-        size: isHot ? 12 : 11, 
+        size: isFocused ? 13 : (isHot ? 12 : 11), 
         face: 'ui-monospace, monospace',
-        bold: isHot || inCycle,
+        bold: isFocused || isHot || inCycle,
       },
       borderWidth: borderWidth,
       margin: { top: 6, bottom: 6, left: 8, right: 8 },
@@ -299,6 +367,9 @@ export function EnhancedDependencyGraph({ model, summary, onOpenEntity }) {
   const containerRef = useRef(null);
   const networkRef = useRef(null);
   
+  const focusModule = useDashboardStore((state) => state.focusModule);
+  const setFocusModule = useDashboardStore((state) => state.setFocusModule);
+  
   const [filters, setFilters] = useState({
     search: '',
     layer: 'all',
@@ -306,11 +377,22 @@ export function EnhancedDependencyGraph({ model, summary, onOpenEntity }) {
     showHotspotsOnly: false,
     showCyclesOnly: false,
     showSmellsOnly: false,
+    // Advanced filters
+    complexityMin: 0,
+    complexityMax: 100,
+    depsMin: 0,
+    hideIsolated: false,
+    hideDTOs: false,
+    showLabels: true,
   });
+  
+  const [advancedFiltersExpanded, setAdvancedFiltersExpanded] = useState(false);
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [showMinimap, setShowMinimap] = useState(false);
 
   const getData = useCallback(
-    () => buildEnhancedGraphData(model, summary, filters),
-    [model, summary, filters],
+    () => buildEnhancedGraphData(model, summary, filters, focusModule),
+    [model, summary, filters, focusModule],
   );
 
   useEffect(() => {
@@ -330,12 +412,19 @@ export function EnhancedDependencyGraph({ model, summary, onOpenEntity }) {
       getVisOptions(filters.layout)
     );
 
-    // Click on node → open EntityDetailModal
+    // Click on node → open EntityDetailModal or set focus in focus mode
     network.on('click', (params) => {
-      if (params.nodes.length > 0 && onOpenEntity) {
+      if (params.nodes.length > 0) {
         const name = params.nodes[0];
-        const entity = findEntityByName(model, name);
-        if (entity) onOpenEntity(entity);
+        
+        // If in focus mode, clicking a node changes the focus
+        if (focusModule) {
+          setFocusModule(name);
+        } else if (onOpenEntity) {
+          // Otherwise, open the entity detail modal
+          const entity = findEntityByName(model, name);
+          if (entity) onOpenEntity(entity);
+        }
       }
     });
 
@@ -352,9 +441,88 @@ export function EnhancedDependencyGraph({ model, summary, onOpenEntity }) {
       network.destroy();
       networkRef.current = null;
     };
-  }, [getData, model, onOpenEntity, filters.layout]);
+  }, [getData, model, onOpenEntity, filters.layout, focusModule, setFocusModule]);
 
   const { nodes, stats } = getData();
+  
+  // Graph control handlers
+  const handleZoomIn = () => {
+    if (networkRef.current) {
+      const scale = networkRef.current.getScale();
+      networkRef.current.moveTo({ scale: scale * 1.2 });
+    }
+  };
+  
+  const handleZoomOut = () => {
+    if (networkRef.current) {
+      const scale = networkRef.current.getScale();
+      networkRef.current.moveTo({ scale: scale * 0.8 });
+    }
+  };
+  
+  const handleFitView = () => {
+    if (networkRef.current) {
+      networkRef.current.fit({ animation: true });
+    }
+  };
+  
+  const handleResetView = () => {
+    if (networkRef.current) {
+      networkRef.current.moveTo({ scale: 1, position: { x: 0, y: 0 }, animation: true });
+    }
+  };
+  
+  const handleExport = (format) => {
+    if (!containerRef.current || !networkRef.current) return;
+    
+    const canvas = containerRef.current.querySelector('canvas');
+    if (!canvas) return;
+    
+    if (format === 'png') {
+      // Export as PNG
+      canvas.toBlob((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `dependency-graph-${Date.now()}.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    } else if (format === 'svg') {
+      // For SVG, we'd need to use a library like canvas2svg
+      // For now, just use PNG
+      alert('Exportación SVG próximamente. Usando PNG por ahora.');
+      handleExport('png');
+    }
+  };
+  
+  const handleToggleFocusMode = () => {
+    if (focusModule) {
+      setFocusModule(null);
+    } else {
+      // When activating focus mode, select the first node with most connections
+      const firstNode = nodes[0];
+      if (firstNode) {
+        setFocusModule(firstNode.id);
+      }
+    }
+  };
+  
+  const handleNavigateToEntity = (entityName) => {
+    setFocusModule(entityName);
+  };
+  
+  const handleResetAdvancedFilters = () => {
+    setFilters(f => ({
+      ...f,
+      complexityMin: 0,
+      complexityMax: 100,
+      depsMin: 0,
+      hideIsolated: false,
+      hideDTOs: false,
+      showLabels: true,
+    }));
+  };
 
   if (nodes.length === 0) {
     return (
@@ -367,137 +535,216 @@ export function EnhancedDependencyGraph({ model, summary, onOpenEntity }) {
   }
 
   return (
-    <div className="space-y-3">
-      {/* Control Panel */}
-      <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/30 p-3 space-y-3">
-        {/* Search and Stats */}
-        <div className="flex items-center gap-3">
-          <input
-            type="text"
-            placeholder="🔍 Buscar nodo..."
-            value={filters.search}
-            onChange={(e) => setFilters(f => ({ ...f, search: e.target.value }))}
-            className="flex-1 px-3 py-1.5 text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+    <div className="grid gap-6 lg:grid-cols-[1fr_350px]">
+      {/* Main Graph Area */}
+      <div className="space-y-3">
+        {/* Control Panel */}
+        <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-900/30 p-3 space-y-3">
+          {/* Search and Stats */}
+          <div className="flex items-center gap-3">
+            <input
+              type="text"
+              placeholder="🔍 Buscar nodo..."
+              value={filters.search}
+              onChange={(e) => setFilters(f => ({ ...f, search: e.target.value }))}
+              disabled={!!focusModule}
+              className="flex-1 px-3 py-1.5 text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+            />
+            <FocusModeToggle isActive={!!focusModule} onToggle={handleToggleFocusMode} />
+            <div className="flex gap-2 text-xs">
+              <span className="px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-900 dark:text-amber-300">
+                🔥 {stats.hotspots} hotspots
+              </span>
+              <span className="px-2 py-1 rounded bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-300">
+                🔴 {stats.cycles} ciclos
+              </span>
+              <span className="px-2 py-1 rounded bg-orange-100 dark:bg-orange-900/30 text-orange-900 dark:text-orange-300">
+                ⚠️ {stats.smells} smells
+              </span>
+            </div>
+          </div>
+
+          {/* Filters - disabled in focus mode */}
+          {!focusModule && (
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Layer Filter */}
+              <select
+                value={filters.layer}
+                onChange={(e) => setFilters(f => ({ ...f, layer: e.target.value }))}
+                className="px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+              >
+                <option value="all">🎯 Todas las capas</option>
+                <option value="ctrl">🎨 Controllers</option>
+                <option value="svc">⚙️ Services</option>
+                <option value="repo">💾 Repositories</option>
+                <option value="dto">📦 DTOs</option>
+              </select>
+
+              {/* Layout Switcher */}
+              <select
+                value={filters.layout}
+                onChange={(e) => setFilters(f => ({ ...f, layout: e.target.value }))}
+                className="px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+              >
+                <option value="hierarchical">📊 Jerárquico</option>
+                <option value="force">🌐 Force-directed</option>
+              </select>
+
+              {/* Toggle Filters */}
+              <button
+                onClick={() => setFilters(f => ({ ...f, showHotspotsOnly: !f.showHotspotsOnly }))}
+                className={`px-3 py-1.5 text-xs rounded-md border ${
+                  filters.showHotspotsOnly
+                    ? 'bg-amber-500 text-white border-amber-600'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600'
+                }`}
+              >
+                🔥 Solo Hotspots
+              </button>
+              
+              <button
+                onClick={() => setFilters(f => ({ ...f, showCyclesOnly: !f.showCyclesOnly }))}
+                className={`px-3 py-1.5 text-xs rounded-md border ${
+                  filters.showCyclesOnly
+                    ? 'bg-red-500 text-white border-red-600'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600'
+                }`}
+              >
+                🔴 Solo Ciclos
+              </button>
+              
+              <button
+                onClick={() => setFilters(f => ({ ...f, showSmellsOnly: !f.showSmellsOnly }))}
+                className={`px-3 py-1.5 text-xs rounded-md border ${
+                  filters.showSmellsOnly
+                    ? 'bg-orange-500 text-white border-orange-600'
+                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600'
+                }`}
+              >
+                ⚠️ Solo Smells
+              </button>
+
+              <button
+                onClick={() => setFilters({
+                  search: '',
+                  layer: 'all',
+                  layout: 'hierarchical',
+                  showHotspotsOnly: false,
+                  showCyclesOnly: false,
+                  showSmellsOnly: false,
+                  complexityMin: 0,
+                  complexityMax: 100,
+                  depsMin: 0,
+                  hideIsolated: false,
+                  hideDTOs: false,
+                  showLabels: true,
+                })}
+                className="ml-auto px-3 py-1.5 text-xs rounded-md bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600"
+              >
+                🔄 Reset
+              </button>
+            </div>
+          )}
+          
+          {/* Advanced Filters */}
+          {/* Legend */}
+          <div className="flex flex-wrap gap-3 text-xs border-t border-slate-200 dark:border-slate-700 pt-3 mt-3">
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-3 rounded border-2" style={{ borderColor: HOTSPOT_GLOW, backgroundColor: '#fef3c7' }}></div>
+              <span className="text-slate-600 dark:text-slate-400">Hotspot (alta centralidad)</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-3 rounded border-2" style={{ borderColor: CYCLE_COLOR, backgroundColor: '#fee2e2' }}></div>
+              <span className="text-slate-600 dark:text-slate-400">En ciclo (dep. circular)</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <div className="w-8 h-0.5" style={{ backgroundColor: CYCLE_COLOR }}></div>
+              <span className="text-slate-600 dark:text-slate-400">Arista de ciclo</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-3 rounded" style={{ backgroundColor: '#fee2e2' }}></div>
+              <span className="text-slate-600 dark:text-slate-400">Con smell crítico</span>
+            </div>
+            {focusModule && (
+              <div className="flex items-center gap-1.5">
+                <div className="w-3 h-3 rounded border-2" style={{ borderColor: '#6366f1', backgroundColor: '#eef2ff', borderWidth: 3 }}></div>
+                <span className="text-slate-600 dark:text-slate-400">Entidad enfocada</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Advanced Filters - Outside legend to avoid overflow */}
+        {!focusModule && (
+          <div className="mt-4">
+            <AdvancedFilters
+              filters={filters}
+              onFilterChange={setFilters}
+              onReset={handleResetAdvancedFilters}
+              isExpanded={advancedFiltersExpanded}
+              onToggle={() => setAdvancedFiltersExpanded(!advancedFiltersExpanded)}
+            />
+          </div>
+        )}
+
+        {/* Graph Container with Controls */}
+        <div className="relative">
+          <div
+            ref={containerRef}
+            className="rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950/20"
+            style={{ height: 520, width: '100%' }}
           />
-          <div className="flex gap-2 text-xs">
-            <span className="px-2 py-1 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-900 dark:text-amber-300">
-              🔥 {stats.hotspots} hotspots
-            </span>
-            <span className="px-2 py-1 rounded bg-red-100 dark:bg-red-900/30 text-red-900 dark:text-red-300">
-              🔴 {stats.cycles} ciclos
-            </span>
-            <span className="px-2 py-1 rounded bg-orange-100 dark:bg-orange-900/30 text-orange-900 dark:text-orange-300">
-              ⚠️ {stats.smells} smells
-            </span>
+          
+          {/* Floating Graph Controls */}
+          <div className="absolute right-4 top-4">
+            <GraphControls
+              onZoomIn={handleZoomIn}
+              onZoomOut={handleZoomOut}
+              onFit={handleFitView}
+              onReset={handleResetView}
+              onExport={() => setShowExportModal(true)}
+              onToggleMinimap={() => setShowMinimap(!showMinimap)}
+              showMinimap={showMinimap}
+            />
           </div>
+          
+          {/* Minimap (if enabled) */}
+          {showMinimap && (
+            <div className="absolute bottom-4 right-4 h-32 w-48 rounded-lg border-2 border-indigo-500 bg-white/90 shadow-xl backdrop-blur-sm dark:bg-slate-900/90">
+              <div className="flex h-full items-center justify-center text-xs text-slate-500">
+                <span>Minimap próximamente</span>
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Filters */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Layer Filter */}
-          <select
-            value={filters.layer}
-            onChange={(e) => setFilters(f => ({ ...f, layer: e.target.value }))}
-            className="px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
-          >
-            <option value="all">🎯 Todas las capas</option>
-            <option value="ctrl">🎨 Controllers</option>
-            <option value="svc">⚙️ Services</option>
-            <option value="repo">💾 Repositories</option>
-            <option value="dto">📦 DTOs</option>
-          </select>
-
-          {/* Layout Switcher */}
-          <select
-            value={filters.layout}
-            onChange={(e) => setFilters(f => ({ ...f, layout: e.target.value }))}
-            className="px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
-          >
-            <option value="hierarchical">📊 Jerárquico</option>
-            <option value="force">🌐 Force-directed</option>
-          </select>
-
-          {/* Toggle Filters */}
-          <button
-            onClick={() => setFilters(f => ({ ...f, showHotspotsOnly: !f.showHotspotsOnly }))}
-            className={`px-3 py-1.5 text-xs rounded-md border ${
-              filters.showHotspotsOnly
-                ? 'bg-amber-500 text-white border-amber-600'
-                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600'
-            }`}
-          >
-            🔥 Solo Hotspots
-          </button>
-          
-          <button
-            onClick={() => setFilters(f => ({ ...f, showCyclesOnly: !f.showCyclesOnly }))}
-            className={`px-3 py-1.5 text-xs rounded-md border ${
-              filters.showCyclesOnly
-                ? 'bg-red-500 text-white border-red-600'
-                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600'
-            }`}
-          >
-            🔴 Solo Ciclos
-          </button>
-          
-          <button
-            onClick={() => setFilters(f => ({ ...f, showSmellsOnly: !f.showSmellsOnly }))}
-            className={`px-3 py-1.5 text-xs rounded-md border ${
-              filters.showSmellsOnly
-                ? 'bg-orange-500 text-white border-orange-600'
-                : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600'
-            }`}
-          >
-            ⚠️ Solo Smells
-          </button>
-
-          <button
-            onClick={() => setFilters({
-              search: '',
-              layer: 'all',
-              layout: 'hierarchical',
-              showHotspotsOnly: false,
-              showCyclesOnly: false,
-              showSmellsOnly: false,
-            })}
-            className="ml-auto px-3 py-1.5 text-xs rounded-md bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600"
-          >
-            🔄 Reset
-          </button>
-        </div>
-
-        {/* Legend */}
-        <div className="flex flex-wrap gap-3 text-xs border-t border-slate-200 dark:border-slate-700 pt-3">
-          <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded border-2" style={{ borderColor: HOTSPOT_GLOW, backgroundColor: '#fef3c7' }}></div>
-            <span className="text-slate-600 dark:text-slate-400">Hotspot (alta centralidad)</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded border-2" style={{ borderColor: CYCLE_COLOR, backgroundColor: '#fee2e2' }}></div>
-            <span className="text-slate-600 dark:text-slate-400">En ciclo (dep. circular)</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <div className="w-8 h-0.5" style={{ backgroundColor: CYCLE_COLOR }}></div>
-            <span className="text-slate-600 dark:text-slate-400">Arista de ciclo</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded" style={{ backgroundColor: '#fee2e2' }}></div>
-            <span className="text-slate-600 dark:text-slate-400">Con smell crítico</span>
-          </div>
+        {/* Showing X nodes */}
+        <div className="text-xs text-slate-500 dark:text-slate-400 text-center">
+          {focusModule ? (
+            <>Mostrando {nodes.length} nodos relacionados con <strong>{focusModule}</strong> • Click en un nodo para cambiar el foco</>
+          ) : (
+            <>Mostrando {nodes.length} nodos • Click en un nodo para ver detalles • Usa la rueda del ratón para zoom</>
+          )}
         </div>
       </div>
-
-      {/* Graph Container */}
-      <div
-        ref={containerRef}
-        className="rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-950/20"
-        style={{ height: 520, width: '100%' }}
-      />
-
-      {/* Showing X nodes */}
-      <div className="text-xs text-slate-500 dark:text-slate-400 text-center">
-        Mostrando {nodes.length} nodos • Click en un nodo para ver detalles • Usa la rueda del ratón para zoom
-      </div>
-    </div>
+      
+      {/* Focus Mode Panel */}
+      {focusModule && (
+        <aside className="h-full max-h-[800px] overflow-hidden">
+          <FocusModePanel
+            focusedEntity={focusModule}
+            model={model}
+            summary={summary}
+            onNavigate={handleNavigateToEntity}
+            onClose={() => setFocusModule(null)}
+          />
+        </aside>
+      )}      
+      {/* Export Modal */}
+      <ExportModal
+        isOpen={showExportModal}
+        onClose={() => setShowExportModal(false)}
+        onExport={handleExport}
+      />    </div>
   );
 }

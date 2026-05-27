@@ -339,12 +339,40 @@ export const apkgSummary = {
     ],
     "entity_insights": [
       {
-        "finding_count": 3,
+        "finding_count": 2,
         "findings": [
           {
             "kind": "riesgo",
-            "message": "Tiene 7 métodos (fat service; severidad: moderada). Considera dividir en clases más especializadas."
+            "message": "Inestabilidad 100%: depende de 9 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
           },
+          {
+            "kind": "hallazgo",
+            "message": "Nodo central con 9 conexión(es) (0 entrantes, 9 salientes). Revisa si concentra demasiado y necesita una fachada."
+          }
+        ],
+        "intent": "ProductRepository se orienta a persistencia y acceso a datos.",
+        "kind": "repositories",
+        "method_count": 0,
+        "name": "ProductRepository",
+        "responsibilities": [
+          "persistencia y acceso a datos"
+        ],
+        "semantic_confidence": 0.3,
+        "semantic_signals": {
+          "annotation_count": 0,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
+          "reasons": [
+            "sin métodos detectados",
+            "sin anotaciones de clase",
+            "fallback por rol de capa"
+          ],
+          "total_methods": 0
+        }
+      },
+      {
+        "finding_count": 2,
+        "findings": [
           {
             "kind": "riesgo",
             "message": "Inestabilidad 100%: depende de 12 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
@@ -354,26 +382,24 @@ export const apkgSummary = {
             "message": "Nodo central con 12 conexión(es) (0 entrantes, 12 salientes). Revisa si concentra demasiado y necesita una fachada."
           }
         ],
-        "intent": "OrderService se orienta a consulta y búsqueda.",
+        "intent": "OrderService se orienta a reglas de negocio y orquestación.",
         "kind": "services",
-        "method_count": 7,
+        "method_count": 0,
         "name": "OrderService",
         "responsibilities": [
-          "consulta y búsqueda",
-          "validación de reglas",
-          "consulta y lectura"
+          "reglas de negocio y orquestación"
         ],
-        "semantic_confidence": 0.79,
+        "semantic_confidence": 0.3,
         "semantic_signals": {
           "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 6,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
           "reasons": [
-            "6/7 método(s) con prefijo semántico",
+            "sin métodos detectados",
             "sin anotaciones de clase",
-            "inferencia por prefijos de método"
+            "fallback por rol de capa"
           ],
-          "total_methods": 7
+          "total_methods": 0
         }
       },
       {
@@ -388,57 +414,24 @@ export const apkgSummary = {
             "message": "Nodo central con 9 conexión(es) (0 entrantes, 9 salientes). Revisa si concentra demasiado y necesita una fachada."
           }
         ],
-        "intent": "ProductRepository se orienta a consulta y búsqueda.",
+        "intent": "CategoryRepository se orienta a persistencia y acceso a datos.",
         "kind": "repositories",
-        "method_count": 4,
-        "name": "ProductRepository",
-        "responsibilities": [
-          "consulta y búsqueda",
-          "búsqueda filtrada"
-        ],
-        "semantic_confidence": 0.85,
-        "semantic_signals": {
-          "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 4,
-          "reasons": [
-            "4/4 método(s) con prefijo semántico",
-            "sin anotaciones de clase",
-            "inferencia por prefijos de método"
-          ],
-          "total_methods": 4
-        }
-      },
-      {
-        "finding_count": 2,
-        "findings": [
-          {
-            "kind": "riesgo",
-            "message": "Inestabilidad 100%: depende de 9 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
-          },
-          {
-            "kind": "hallazgo",
-            "message": "Nodo central con 9 conexión(es) (0 entrantes, 9 salientes). Revisa si concentra demasiado y necesita una fachada."
-          }
-        ],
-        "intent": "CategoryRepository se orienta a consulta y búsqueda.",
-        "kind": "repositories",
-        "method_count": 2,
+        "method_count": 0,
         "name": "CategoryRepository",
         "responsibilities": [
-          "consulta y búsqueda"
+          "persistencia y acceso a datos"
         ],
-        "semantic_confidence": 0.62,
+        "semantic_confidence": 0.3,
         "semantic_signals": {
           "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 1,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
           "reasons": [
-            "1/2 método(s) con prefijo semántico",
+            "sin métodos detectados",
             "sin anotaciones de clase",
-            "inferencia por prefijos de método"
+            "fallback por rol de capa"
           ],
-          "total_methods": 2
+          "total_methods": 0
         }
       },
       {
@@ -449,80 +442,24 @@ export const apkgSummary = {
             "message": "Inestabilidad 100%: depende de 6 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
           }
         ],
-        "intent": "TokenService se orienta a validación de reglas.",
+        "intent": "TokenService se orienta a reglas de negocio y orquestación.",
         "kind": "services",
-        "method_count": 2,
+        "method_count": 0,
         "name": "TokenService",
         "responsibilities": [
-          "validación de reglas"
+          "reglas de negocio y orquestación"
         ],
-        "semantic_confidence": 0.62,
+        "semantic_confidence": 0.3,
         "semantic_signals": {
           "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 1,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
           "reasons": [
-            "1/2 método(s) con prefijo semántico",
+            "sin métodos detectados",
             "sin anotaciones de clase",
-            "inferencia por prefijos de método"
+            "fallback por rol de capa"
           ],
-          "total_methods": 2
-        }
-      },
-      {
-        "finding_count": 1,
-        "findings": [
-          {
-            "kind": "riesgo",
-            "message": "Tiene 16 métodos (god class; severidad: crítica). Considera dividir en clases más especializadas."
-          }
-        ],
-        "intent": "ProductDTO se orienta a consulta y lectura.",
-        "kind": "dtos",
-        "method_count": 16,
-        "name": "ProductDTO",
-        "responsibilities": [
-          "consulta y lectura"
-        ],
-        "semantic_confidence": 0.62,
-        "semantic_signals": {
-          "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 8,
-          "reasons": [
-            "8/16 método(s) con prefijo semántico",
-            "sin anotaciones de clase",
-            "inferencia por prefijos de método"
-          ],
-          "total_methods": 16
-        }
-      },
-      {
-        "finding_count": 1,
-        "findings": [
-          {
-            "kind": "riesgo",
-            "message": "Tiene 16 métodos (god class; severidad: crítica). Considera dividir en clases más especializadas."
-          }
-        ],
-        "intent": "ProductDTO se orienta a consulta y lectura.",
-        "kind": "dtos",
-        "method_count": 16,
-        "name": "ProductDTO",
-        "responsibilities": [
-          "consulta y lectura"
-        ],
-        "semantic_confidence": 0.62,
-        "semantic_signals": {
-          "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 8,
-          "reasons": [
-            "8/16 método(s) con prefijo semántico",
-            "sin anotaciones de clase",
-            "inferencia por prefijos de método"
-          ],
-          "total_methods": 16
+          "total_methods": 0
         }
       },
       {
@@ -533,25 +470,24 @@ export const apkgSummary = {
             "message": "Inestabilidad 100%: depende de 5 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
           }
         ],
-        "intent": "PaymentController se orienta a orquestación de flujo.",
+        "intent": "PaymentController se orienta a entrada HTTP y coordinación de casos de uso.",
         "kind": "controllers",
-        "method_count": 3,
+        "method_count": 0,
         "name": "PaymentController",
         "responsibilities": [
-          "orquestación de flujo",
-          "consulta y lectura"
+          "entrada HTTP y coordinación de casos de uso"
         ],
-        "semantic_confidence": 0.7,
+        "semantic_confidence": 0.3,
         "semantic_signals": {
           "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 2,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
           "reasons": [
-            "2/3 método(s) con prefijo semántico",
+            "sin métodos detectados",
             "sin anotaciones de clase",
-            "inferencia por prefijos de método"
+            "fallback por rol de capa"
           ],
-          "total_methods": 3
+          "total_methods": 0
         }
       },
       {
@@ -562,52 +498,24 @@ export const apkgSummary = {
             "message": "Nodo central con 10 conexión(es) (1 entrantes, 9 salientes). Revisa si concentra demasiado y necesita una fachada."
           }
         ],
-        "intent": "OrderRepository se orienta a consulta y búsqueda.",
+        "intent": "OrderRepository se orienta a persistencia y acceso a datos.",
         "kind": "repositories",
-        "method_count": 5,
+        "method_count": 0,
         "name": "OrderRepository",
         "responsibilities": [
-          "consulta y búsqueda"
+          "persistencia y acceso a datos"
         ],
-        "semantic_confidence": 0.76,
+        "semantic_confidence": 0.3,
         "semantic_signals": {
           "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 4,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
           "reasons": [
-            "4/5 método(s) con prefijo semántico",
+            "sin métodos detectados",
             "sin anotaciones de clase",
-            "inferencia por prefijos de método"
+            "fallback por rol de capa"
           ],
-          "total_methods": 5
-        }
-      },
-      {
-        "finding_count": 1,
-        "findings": [
-          {
-            "kind": "riesgo",
-            "message": "Tiene 6 métodos (heavy class; severidad: moderada). Considera dividir en clases más especializadas."
-          }
-        ],
-        "intent": "OrderLineDTO se orienta a consulta y lectura.",
-        "kind": "dtos",
-        "method_count": 6,
-        "name": "OrderLineDTO",
-        "responsibilities": [
-          "consulta y lectura"
-        ],
-        "semantic_confidence": 0.78,
-        "semantic_signals": {
-          "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 5,
-          "reasons": [
-            "5/6 método(s) con prefijo semántico",
-            "sin anotaciones de clase",
-            "inferencia por prefijos de método"
-          ],
-          "total_methods": 6
+          "total_methods": 0
         }
       },
       {
@@ -618,141 +526,24 @@ export const apkgSummary = {
             "message": "Inestabilidad 100%: depende de 7 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
           }
         ],
-        "intent": "CheckoutController se orienta a validación de reglas.",
+        "intent": "CheckoutController se orienta a entrada HTTP y coordinación de casos de uso.",
         "kind": "controllers",
-        "method_count": 5,
+        "method_count": 0,
         "name": "CheckoutController",
         "responsibilities": [
-          "validación de reglas",
-          "consulta y lectura"
+          "entrada HTTP y coordinación de casos de uso"
         ],
-        "semantic_confidence": 0.58,
+        "semantic_confidence": 0.3,
         "semantic_signals": {
           "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 2,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
           "reasons": [
-            "2/5 método(s) con prefijo semántico",
+            "sin métodos detectados",
             "sin anotaciones de clase",
-            "inferencia por prefijos de método"
+            "fallback por rol de capa"
           ],
-          "total_methods": 5
-        }
-      },
-      {
-        "finding_count": 1,
-        "findings": [
-          {
-            "kind": "riesgo",
-            "message": "Tiene 6 métodos (heavy class; severidad: moderada). Considera dividir en clases más especializadas."
-          }
-        ],
-        "intent": "CategoryDTO se orienta a consulta y lectura.",
-        "kind": "dtos",
-        "method_count": 6,
-        "name": "CategoryDTO",
-        "responsibilities": [
-          "consulta y lectura"
-        ],
-        "semantic_confidence": 0.78,
-        "semantic_signals": {
-          "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 5,
-          "reasons": [
-            "5/6 método(s) con prefijo semántico",
-            "sin anotaciones de clase",
-            "inferencia por prefijos de método"
-          ],
-          "total_methods": 6
-        }
-      },
-      {
-        "finding_count": 1,
-        "findings": [
-          {
-            "kind": "riesgo",
-            "message": "Tiene 6 métodos (heavy class; severidad: moderada). Considera dividir en clases más especializadas."
-          }
-        ],
-        "intent": "CategoryDTO se orienta a consulta y lectura.",
-        "kind": "dtos",
-        "method_count": 6,
-        "name": "CategoryDTO",
-        "responsibilities": [
-          "consulta y lectura"
-        ],
-        "semantic_confidence": 0.78,
-        "semantic_signals": {
-          "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 5,
-          "reasons": [
-            "5/6 método(s) con prefijo semántico",
-            "sin anotaciones de clase",
-            "inferencia por prefijos de método"
-          ],
-          "total_methods": 6
-        }
-      },
-      {
-        "finding_count": 1,
-        "findings": [
-          {
-            "kind": "riesgo",
-            "message": "Tiene 10 métodos (fat service; severidad: alta). Considera dividir en clases más especializadas."
-          }
-        ],
-        "intent": "CatalogService se orienta a consulta y búsqueda.",
-        "kind": "services",
-        "method_count": 10,
-        "name": "CatalogService",
-        "responsibilities": [
-          "consulta y búsqueda",
-          "consulta y lectura",
-          "búsqueda filtrada"
-        ],
-        "semantic_confidence": 0.81,
-        "semantic_signals": {
-          "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 9,
-          "reasons": [
-            "9/10 método(s) con prefijo semántico",
-            "sin anotaciones de clase",
-            "inferencia por prefijos de método"
-          ],
-          "total_methods": 10
-        }
-      },
-      {
-        "finding_count": 1,
-        "findings": [
-          {
-            "kind": "riesgo",
-            "message": "Tiene 7 métodos (fat controller; severidad: moderada). Considera dividir en clases más especializadas."
-          }
-        ],
-        "intent": "CatalogController se orienta a listado de recursos.",
-        "kind": "controllers",
-        "method_count": 7,
-        "name": "CatalogController",
-        "responsibilities": [
-          "listado de recursos",
-          "consulta y lectura",
-          "alta de recursos"
-        ],
-        "semantic_confidence": 0.79,
-        "semantic_signals": {
-          "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 6,
-          "reasons": [
-            "6/7 método(s) con prefijo semántico",
-            "sin anotaciones de clase",
-            "inferencia por prefijos de método"
-          ],
-          "total_methods": 7
+          "total_methods": 0
         }
       },
       {
@@ -763,25 +554,24 @@ export const apkgSummary = {
             "message": "Nodo central con 8 conexión(es) (1 entrantes, 7 salientes). Revisa si concentra demasiado y necesita una fachada."
           }
         ],
-        "intent": "CartService se orienta a eliminación y limpieza.",
+        "intent": "CartService se orienta a reglas de negocio y orquestación.",
         "kind": "services",
-        "method_count": 5,
+        "method_count": 0,
         "name": "CartService",
         "responsibilities": [
-          "eliminación y limpieza",
-          "consulta y lectura"
+          "reglas de negocio y orquestación"
         ],
-        "semantic_confidence": 0.58,
+        "semantic_confidence": 0.3,
         "semantic_signals": {
           "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 2,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
           "reasons": [
-            "2/5 método(s) con prefijo semántico",
+            "sin métodos detectados",
             "sin anotaciones de clase",
-            "inferencia por prefijos de método"
+            "fallback por rol de capa"
           ],
-          "total_methods": 5
+          "total_methods": 0
         }
       },
       {
@@ -792,24 +582,24 @@ export const apkgSummary = {
             "message": "Inestabilidad 100%: depende de 6 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
           }
         ],
-        "intent": "AuditService se orienta a consulta y lectura.",
+        "intent": "AuditService se orienta a reglas de negocio y orquestación.",
         "kind": "services",
-        "method_count": 3,
+        "method_count": 0,
         "name": "AuditService",
         "responsibilities": [
-          "consulta y lectura"
+          "reglas de negocio y orquestación"
         ],
-        "semantic_confidence": 0.55,
+        "semantic_confidence": 0.3,
         "semantic_signals": {
           "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 1,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
           "reasons": [
-            "1/3 método(s) con prefijo semántico",
+            "sin métodos detectados",
             "sin anotaciones de clase",
-            "inferencia por prefijos de método"
+            "fallback por rol de capa"
           ],
-          "total_methods": 3
+          "total_methods": 0
         }
       },
       {
@@ -820,24 +610,24 @@ export const apkgSummary = {
             "message": "Inestabilidad 100%: depende de 5 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
           }
         ],
-        "intent": "AdminController se orienta a consulta y lectura.",
+        "intent": "AdminController se orienta a entrada HTTP y coordinación de casos de uso.",
         "kind": "controllers",
-        "method_count": 5,
+        "method_count": 0,
         "name": "AdminController",
         "responsibilities": [
-          "consulta y lectura"
+          "entrada HTTP y coordinación de casos de uso"
         ],
-        "semantic_confidence": 0.67,
+        "semantic_confidence": 0.3,
         "semantic_signals": {
           "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 3,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
           "reasons": [
-            "3/5 método(s) con prefijo semántico",
+            "sin métodos detectados",
             "sin anotaciones de clase",
-            "inferencia por prefijos de método"
+            "fallback por rol de capa"
           ],
-          "total_methods": 5
+          "total_methods": 0
         }
       },
       {
@@ -848,24 +638,24 @@ export const apkgSummary = {
             "message": "Inestabilidad 100%: depende de 7 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
           }
         ],
-        "intent": "AccountRepository se orienta a consulta y búsqueda.",
+        "intent": "AccountRepository se orienta a persistencia y acceso a datos.",
         "kind": "repositories",
-        "method_count": 2,
+        "method_count": 0,
         "name": "AccountRepository",
         "responsibilities": [
-          "consulta y búsqueda"
+          "persistencia y acceso a datos"
         ],
-        "semantic_confidence": 0.62,
+        "semantic_confidence": 0.3,
         "semantic_signals": {
           "annotation_count": 0,
-          "inferred_from_prefixes": true,
-          "matched_methods": 1,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
           "reasons": [
-            "1/2 método(s) con prefijo semántico",
+            "sin métodos detectados",
             "sin anotaciones de clase",
-            "inferencia por prefijos de método"
+            "fallback por rol de capa"
           ],
-          "total_methods": 2
+          "total_methods": 0
         }
       }
     ],
@@ -2656,88 +2446,7 @@ export const apkgSummary = {
         }
       ]
     },
-    "heavy_classes": [
-      {
-        "kind": "dtos",
-        "method_count": 16,
-        "name": "ProductDTO",
-        "role": "Contrato de datos",
-        "severity": "crítica",
-        "smell": "god_class",
-        "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
-      },
-      {
-        "kind": "dtos",
-        "method_count": 16,
-        "name": "ProductDTO",
-        "role": "Contrato de datos",
-        "severity": "crítica",
-        "smell": "god_class",
-        "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
-      },
-      {
-        "kind": "services",
-        "method_count": 10,
-        "name": "CatalogService",
-        "role": "Capa de orquestación del negocio",
-        "severity": "alta",
-        "smell": "fat_service",
-        "summary": "CatalogService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "why_it_matters": "Tiene 10 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
-      },
-      {
-        "kind": "services",
-        "method_count": 7,
-        "name": "OrderService",
-        "role": "Capa de orquestación del negocio",
-        "severity": "moderada",
-        "smell": "fat_service",
-        "summary": "OrderService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "why_it_matters": "Tiene 7 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
-      },
-      {
-        "kind": "controllers",
-        "method_count": 7,
-        "name": "CatalogController",
-        "role": "Punto de entrada HTTP",
-        "severity": "moderada",
-        "smell": "fat_controller",
-        "summary": "CatalogController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-        "why_it_matters": "Tiene 7 método(s) (fat controller); conviene revisar si concentra demasiadas responsabilidades."
-      },
-      {
-        "kind": "dtos",
-        "method_count": 6,
-        "name": "OrderLineDTO",
-        "role": "Contrato de datos",
-        "severity": "moderada",
-        "smell": "heavy_class",
-        "summary": "OrderLineDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
-      },
-      {
-        "kind": "dtos",
-        "method_count": 6,
-        "name": "CategoryDTO",
-        "role": "Contrato de datos",
-        "severity": "moderada",
-        "smell": "heavy_class",
-        "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
-      },
-      {
-        "kind": "dtos",
-        "method_count": 6,
-        "name": "CategoryDTO",
-        "role": "Contrato de datos",
-        "severity": "moderada",
-        "smell": "heavy_class",
-        "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
-      }
-    ],
+    "heavy_classes": [],
     "hotspots": [
       {
         "name": "OrderService",
@@ -2773,19 +2482,10 @@ export const apkgSummary = {
           "why": "Cambios en dependencias externas provocan cascada de cambios aquí"
         }
       ],
-      "health": "moderada",
-      "overall": 70,
-      "recommendation_count": 3,
+      "health": "sólida",
+      "overall": 83,
+      "recommendation_count": 2,
       "recommendations": [
-        {
-          "action": "Extraer responsabilidades en colaboradores especializados (actualmente 16 métodos).",
-          "estimated_effort": "4-8 horas",
-          "impact": "medio-alto",
-          "order": 1,
-          "priority": "alta",
-          "subject": "ProductDTO",
-          "topic": "dividir clase pesada"
-        },
         {
           "action": "Introducir abstracción para desacoplar 12 dependencia(s) saliente(s).",
           "estimated_effort": "3-6 horas",
@@ -2812,11 +2512,6 @@ export const apkgSummary = {
       },
       {
         "kind": "riesgo",
-        "message": "ProductDTO (god class) concentra 16 métodos; conviene dividir responsabilidades.",
-        "subject": "ProductDTO"
-      },
-      {
-        "kind": "riesgo",
         "message": "OrderService tiene inestabilidad 100%; depende de 12 clase(s) y puede romperse ante cambios.",
         "subject": "OrderService"
       },
@@ -2827,8 +2522,8 @@ export const apkgSummary = {
       },
       {
         "kind": "recomendación",
-        "message": "Prioriza reducir ciclos, inestabilidad y clases pesadas antes de ampliar funcionalidad.",
-        "subject": "prioridad"
+        "message": "La arquitectura está relativamente estable; el siguiente paso útil es aumentar trazabilidad entre módulos y dependencias críticas.",
+        "subject": "base sólida"
       }
     ],
     "layer_health": {
@@ -3170,21 +2865,21 @@ export const apkgSummary = {
       ]
     },
     "score": {
-      "overall": 70,
+      "overall": 83,
       "severity": "moderada",
       "signals": {
         "context_issues": 1,
         "cycles": 0,
         "density": 0.1569,
         "edges": 209,
-        "heavy_classes": 8,
+        "heavy_classes": 0,
         "layer_issues": 0,
         "module_issues": 0,
         "nodes": 37,
         "unstable_entities": 10
       },
       "subscores": {
-        "complexity": 36,
+        "complexity": 100,
         "coupling": 81,
         "instability": 40,
         "layering": 100,
@@ -3192,95 +2887,11 @@ export const apkgSummary = {
       }
     },
     "smells": {
-      "fat_controllers": [
-        {
-          "kind": "controllers",
-          "method_count": 7,
-          "name": "CatalogController",
-          "role": "Punto de entrada HTTP",
-          "severity": "moderada",
-          "smell": "fat_controller",
-          "summary": "CatalogController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-          "why_it_matters": "Tiene 7 método(s) (fat controller); conviene revisar si concentra demasiadas responsabilidades."
-        }
-      ],
-      "fat_services": [
-        {
-          "kind": "services",
-          "method_count": 10,
-          "name": "CatalogService",
-          "role": "Capa de orquestación del negocio",
-          "severity": "alta",
-          "smell": "fat_service",
-          "summary": "CatalogService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-          "why_it_matters": "Tiene 10 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
-        },
-        {
-          "kind": "services",
-          "method_count": 7,
-          "name": "OrderService",
-          "role": "Capa de orquestación del negocio",
-          "severity": "moderada",
-          "smell": "fat_service",
-          "summary": "OrderService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-          "why_it_matters": "Tiene 7 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
-        }
-      ],
-      "god_classes": [
-        {
-          "kind": "dtos",
-          "method_count": 16,
-          "name": "ProductDTO",
-          "role": "Contrato de datos",
-          "severity": "crítica",
-          "smell": "god_class",
-          "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-          "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
-        },
-        {
-          "kind": "dtos",
-          "method_count": 16,
-          "name": "ProductDTO",
-          "role": "Contrato de datos",
-          "severity": "crítica",
-          "smell": "god_class",
-          "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-          "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
-        }
-      ],
-      "other_heavy": [
-        {
-          "kind": "dtos",
-          "method_count": 6,
-          "name": "OrderLineDTO",
-          "role": "Contrato de datos",
-          "severity": "moderada",
-          "smell": "heavy_class",
-          "summary": "OrderLineDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-          "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
-        },
-        {
-          "kind": "dtos",
-          "method_count": 6,
-          "name": "CategoryDTO",
-          "role": "Contrato de datos",
-          "severity": "moderada",
-          "smell": "heavy_class",
-          "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-          "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
-        },
-        {
-          "kind": "dtos",
-          "method_count": 6,
-          "name": "CategoryDTO",
-          "role": "Contrato de datos",
-          "severity": "moderada",
-          "smell": "heavy_class",
-          "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-          "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
-        }
-      ],
-      "total": 18,
+      "fat_controllers": [],
+      "fat_services": [],
+      "god_classes": [],
+      "other_heavy": [],
+      "total": 10,
       "unstable_entities": [
         {
           "afferent": 0,
@@ -3876,95 +3487,19 @@ export const apkgSummary = {
           }
         ],
         "file": "src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
-        "importance_score": 0.95,
+        "importance_score": 0.55,
         "kind": "controllers",
         "line": 9,
-        "method_profiles": [
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getDashboardStats",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getHealth",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getAuditLog",
-            "score": 0.95
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "forceOrderStatus",
-            "score": 0.72
-          },
-          {
-            "explanation": "Suele eliminar datos o retirar una relación existente.",
-            "intent": "Eliminación",
-            "name": "clearCatalogCache",
-            "score": 0.92
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Eliminación": 1,
-            "Lectura / consulta": 3,
-            "Lógica de negocio": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getHealth",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getDashboardStats",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getAuditLog",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele eliminar datos o retirar una relación existente.",
-              "intent": "Eliminación",
-              "name": "clearCatalogCache",
-              "score": 0.92
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "forceOrderStatus",
-              "score": 0.72
-            }
-          ],
-          "top_methods": [
-            "getHealth",
-            "getDashboardStats",
-            "getAuditLog"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "getDashboardStats",
-          "getHealth",
-          "getAuditLog",
-          "forceOrderStatus",
-          "clearCatalogCache"
-        ],
+        "methods": [],
         "name": "AdminController",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
         "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
         "role": "Punto de entrada HTTP",
@@ -3973,11 +3508,7 @@ export const apkgSummary = {
           "line": 9
         },
         "summary": "AdminController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-        "top_methods": [
-          "getHealth",
-          "getDashboardStats",
-          "getAuditLog"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -4031,81 +3562,19 @@ export const apkgSummary = {
           }
         ],
         "file": "src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
-        "importance_score": 0.87,
+        "importance_score": 0.55,
         "kind": "controllers",
         "line": 6,
-        "method_profiles": [
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "login",
-            "score": 0.72
-          },
-          {
-            "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
-            "intent": "Alta / creación",
-            "name": "register",
-            "score": 0.93
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "me",
-            "score": 0.72
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "changePassword",
-            "score": 0.72
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Alta / creación": 1,
-            "Lógica de negocio": 3
-          },
-          "primary_intent": "Alta / creación",
-          "ranked_methods": [
-            {
-              "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
-              "intent": "Alta / creación",
-              "name": "register",
-              "score": 0.93
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "me",
-              "score": 0.72
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "login",
-              "score": 0.72
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "changePassword",
-              "score": 0.72
-            }
-          ],
-          "top_methods": [
-            "register",
-            "me",
-            "login"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "login",
-          "register",
-          "me",
-          "changePassword"
-        ],
+        "methods": [],
         "name": "AuthController",
-        "primary_intent": "Alta / creación",
+        "primary_intent": "Desconocido",
         "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
         "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
         "role": "Punto de entrada HTTP",
@@ -4114,11 +3583,7 @@ export const apkgSummary = {
           "line": 6
         },
         "summary": "AuthController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-        "top_methods": [
-          "register",
-          "me",
-          "login"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -4172,82 +3637,19 @@ export const apkgSummary = {
           }
         ],
         "file": "src\\main\\java\\com\\example\\full\\cart\\CartController.java",
-        "importance_score": 0.87,
+        "importance_score": 0.55,
         "kind": "controllers",
         "line": 8,
-        "method_profiles": [
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getCart",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
-            "intent": "Alta / creación",
-            "name": "addItem",
-            "score": 0.93
-          },
-          {
-            "explanation": "Suele eliminar datos o retirar una relación existente.",
-            "intent": "Eliminación",
-            "name": "removeItem",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele eliminar datos o retirar una relación existente.",
-            "intent": "Eliminación",
-            "name": "clearCart",
-            "score": 0.92
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Alta / creación": 1,
-            "Eliminación": 2,
-            "Lectura / consulta": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getCart",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
-              "intent": "Alta / creación",
-              "name": "addItem",
-              "score": 0.93
-            },
-            {
-              "explanation": "Suele eliminar datos o retirar una relación existente.",
-              "intent": "Eliminación",
-              "name": "removeItem",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele eliminar datos o retirar una relación existente.",
-              "intent": "Eliminación",
-              "name": "clearCart",
-              "score": 0.92
-            }
-          ],
-          "top_methods": [
-            "getCart",
-            "addItem",
-            "removeItem"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "getCart",
-          "addItem",
-          "removeItem",
-          "clearCart"
-        ],
+        "methods": [],
         "name": "CartController",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
         "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
         "role": "Punto de entrada HTTP",
@@ -4256,11 +3658,7 @@ export const apkgSummary = {
           "line": 8
         },
         "summary": "CartController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-        "top_methods": [
-          "getCart",
-          "addItem",
-          "removeItem"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -4329,122 +3727,19 @@ export const apkgSummary = {
           }
         ],
         "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
-        "importance_score": 0.98,
+        "importance_score": 0.55,
         "kind": "controllers",
         "line": 7,
-        "method_profiles": [
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "listProducts",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getProduct",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getProductBySku",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "listCategories",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
-            "intent": "Alta / creación",
-            "name": "create",
-            "score": 0.93
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "update",
-            "score": 0.92
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "deactivate",
-            "score": 0.72
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Actualización": 1,
-            "Alta / creación": 1,
-            "Lectura / consulta": 4,
-            "Lógica de negocio": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "listProducts",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "listCategories",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getProductBySku",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getProduct",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
-              "intent": "Alta / creación",
-              "name": "create",
-              "score": 0.93
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "update",
-              "score": 0.92
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "deactivate",
-              "score": 0.72
-            }
-          ],
-          "top_methods": [
-            "listProducts",
-            "listCategories",
-            "getProductBySku"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "listProducts",
-          "getProduct",
-          "getProductBySku",
-          "listCategories",
-          "create",
-          "update",
-          "deactivate"
-        ],
+        "methods": [],
         "name": "CatalogController",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
         "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
         "role": "Punto de entrada HTTP",
@@ -4453,11 +3748,7 @@ export const apkgSummary = {
           "line": 7
         },
         "summary": "CatalogController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-        "top_methods": [
-          "listProducts",
-          "listCategories",
-          "getProductBySku"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -4511,95 +3802,19 @@ export const apkgSummary = {
           }
         ],
         "file": "src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
-        "importance_score": 0.95,
+        "importance_score": 0.55,
         "kind": "controllers",
         "line": 12,
-        "method_profiles": [
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "myOrders",
-            "score": 0.72
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getOrder",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-            "intent": "Validación / decisión",
-            "name": "checkout",
-            "score": 0.9
-          },
-          {
-            "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-            "intent": "Validación / decisión",
-            "name": "cancelOrder",
-            "score": 0.9
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "extractAccountId",
-            "score": 0.72
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lectura / consulta": 1,
-            "Lógica de negocio": 2,
-            "Validación / decisión": 2
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getOrder",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-              "intent": "Validación / decisión",
-              "name": "checkout",
-              "score": 0.9
-            },
-            {
-              "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-              "intent": "Validación / decisión",
-              "name": "cancelOrder",
-              "score": 0.9
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "myOrders",
-              "score": 0.72
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "extractAccountId",
-              "score": 0.72
-            }
-          ],
-          "top_methods": [
-            "getOrder",
-            "checkout",
-            "cancelOrder"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "myOrders",
-          "getOrder",
-          "checkout",
-          "cancelOrder",
-          "extractAccountId"
-        ],
+        "methods": [],
         "name": "CheckoutController",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
         "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
         "role": "Punto de entrada HTTP",
@@ -4608,11 +3823,7 @@ export const apkgSummary = {
           "line": 12
         },
         "summary": "CheckoutController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-        "top_methods": [
-          "getOrder",
-          "checkout",
-          "cancelOrder"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -4661,69 +3872,19 @@ export const apkgSummary = {
           }
         ],
         "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
-        "importance_score": 0.79,
+        "importance_score": 0.55,
         "kind": "controllers",
         "line": 13,
-        "method_profiles": [
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getStatus",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele coordinar varias acciones o conectar piezas del sistema.",
-            "intent": "Integración / orquestación",
-            "name": "processPayment",
-            "score": 0.86
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "refund",
-            "score": 0.72
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Integración / orquestación": 1,
-            "Lectura / consulta": 1,
-            "Lógica de negocio": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getStatus",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele coordinar varias acciones o conectar piezas del sistema.",
-              "intent": "Integración / orquestación",
-              "name": "processPayment",
-              "score": 0.86
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "refund",
-              "score": 0.72
-            }
-          ],
-          "top_methods": [
-            "getStatus",
-            "processPayment",
-            "refund"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "getStatus",
-          "processPayment",
-          "refund"
-        ],
+        "methods": [],
         "name": "PaymentController",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
         "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
         "role": "Punto de entrada HTTP",
@@ -4732,11 +3893,7 @@ export const apkgSummary = {
           "line": 13
         },
         "summary": "PaymentController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-        "top_methods": [
-          "getStatus",
-          "processPayment",
-          "refund"
-        ]
+        "top_methods": []
       }
     ],
     "dtos": [
@@ -4769,239 +3926,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
-        "importance_score": 0.98,
+        "importance_score": 0.49,
         "kind": "dtos",
         "line": 7,
-        "method_profiles": [
-          {
-            "explanation": "Suele adaptar datos entre formatos o preparar un payload.",
-            "intent": "Transformación de datos",
-            "name": "from",
-            "score": 0.8
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getId",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getSku",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "setSku",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getName",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "setName",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getDescription",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "setDescription",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getPrice",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "setPrice",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getStock",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "setStock",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-            "intent": "Validación / decisión",
-            "name": "isActive",
-            "score": 0.9
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getCategoryId",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "setCategoryId",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getImageUrls",
-            "score": 0.95
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Actualización": 6,
-            "Lectura / consulta": 8,
-            "Transformación de datos": 1,
-            "Validación / decisión": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getStock",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getSku",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getPrice",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getName",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getImageUrls",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getId",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getDescription",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getCategoryId",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "setStock",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "setSku",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "setPrice",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "setName",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "setDescription",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "setCategoryId",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-              "intent": "Validación / decisión",
-              "name": "isActive",
-              "score": 0.9
-            },
-            {
-              "explanation": "Suele adaptar datos entre formatos o preparar un payload.",
-              "intent": "Transformación de datos",
-              "name": "from",
-              "score": 0.8
-            }
-          ],
-          "top_methods": [
-            "getStock",
-            "getSku",
-            "getPrice"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "from",
-          "getId",
-          "getSku",
-          "setSku",
-          "getName",
-          "setName",
-          "getDescription",
-          "setDescription",
-          "getPrice",
-          "setPrice",
-          "getStock",
-          "setStock",
-          "isActive",
-          "getCategoryId",
-          "setCategoryId",
-          "getImageUrls"
-        ],
+        "methods": [],
         "name": "ProductDTO",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
@@ -5010,11 +3947,7 @@ export const apkgSummary = {
           "line": 7
         },
         "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": [
-          "getStock",
-          "getSku",
-          "getPrice"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -5045,107 +3978,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
-        "importance_score": 0.97,
+        "importance_score": 0.49,
         "kind": "dtos",
         "line": 41,
-        "method_profiles": [
-          {
-            "explanation": "Suele adaptar datos entre formatos o preparar un payload.",
-            "intent": "Transformación de datos",
-            "name": "from",
-            "score": 0.8
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getId",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getName",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getSlug",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getDescription",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getProductCount",
-            "score": 0.95
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lectura / consulta": 5,
-            "Transformación de datos": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getSlug",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getProductCount",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getName",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getId",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getDescription",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele adaptar datos entre formatos o preparar un payload.",
-              "intent": "Transformación de datos",
-              "name": "from",
-              "score": 0.8
-            }
-          ],
-          "top_methods": [
-            "getSlug",
-            "getProductCount",
-            "getName"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "from",
-          "getId",
-          "getName",
-          "getSlug",
-          "getDescription",
-          "getProductCount"
-        ],
+        "methods": [],
         "name": "CategoryDTO",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
@@ -5154,11 +3999,7 @@ export const apkgSummary = {
           "line": 41
         },
         "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": [
-          "getSlug",
-          "getProductCount",
-          "getName"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -5189,239 +4030,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
-        "importance_score": 0.98,
+        "importance_score": 0.49,
         "kind": "dtos",
         "line": 7,
-        "method_profiles": [
-          {
-            "explanation": "Suele adaptar datos entre formatos o preparar un payload.",
-            "intent": "Transformación de datos",
-            "name": "from",
-            "score": 0.8
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getId",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getSku",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "setSku",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getName",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "setName",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getDescription",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "setDescription",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getPrice",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "setPrice",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getStock",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "setStock",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-            "intent": "Validación / decisión",
-            "name": "isActive",
-            "score": 0.9
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getCategoryId",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "setCategoryId",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getImageUrls",
-            "score": 0.95
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Actualización": 6,
-            "Lectura / consulta": 8,
-            "Transformación de datos": 1,
-            "Validación / decisión": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getStock",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getSku",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getPrice",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getName",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getImageUrls",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getId",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getDescription",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getCategoryId",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "setStock",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "setSku",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "setPrice",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "setName",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "setDescription",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "setCategoryId",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-              "intent": "Validación / decisión",
-              "name": "isActive",
-              "score": 0.9
-            },
-            {
-              "explanation": "Suele adaptar datos entre formatos o preparar un payload.",
-              "intent": "Transformación de datos",
-              "name": "from",
-              "score": 0.8
-            }
-          ],
-          "top_methods": [
-            "getStock",
-            "getSku",
-            "getPrice"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "from",
-          "getId",
-          "getSku",
-          "setSku",
-          "getName",
-          "setName",
-          "getDescription",
-          "setDescription",
-          "getPrice",
-          "setPrice",
-          "getStock",
-          "setStock",
-          "isActive",
-          "getCategoryId",
-          "setCategoryId",
-          "getImageUrls"
-        ],
+        "methods": [],
         "name": "ProductDTO",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
@@ -5430,11 +4051,7 @@ export const apkgSummary = {
           "line": 7
         },
         "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": [
-          "getStock",
-          "getSku",
-          "getPrice"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -5465,107 +4082,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
-        "importance_score": 0.97,
+        "importance_score": 0.49,
         "kind": "dtos",
         "line": 41,
-        "method_profiles": [
-          {
-            "explanation": "Suele adaptar datos entre formatos o preparar un payload.",
-            "intent": "Transformación de datos",
-            "name": "from",
-            "score": 0.8
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getId",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getName",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getSlug",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getDescription",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getProductCount",
-            "score": 0.95
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lectura / consulta": 5,
-            "Transformación de datos": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getSlug",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getProductCount",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getName",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getId",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getDescription",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele adaptar datos entre formatos o preparar un payload.",
-              "intent": "Transformación de datos",
-              "name": "from",
-              "score": 0.8
-            }
-          ],
-          "top_methods": [
-            "getSlug",
-            "getProductCount",
-            "getName"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "from",
-          "getId",
-          "getName",
-          "getSlug",
-          "getDescription",
-          "getProductCount"
-        ],
+        "methods": [],
         "name": "CategoryDTO",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
@@ -5574,11 +4103,7 @@ export const apkgSummary = {
           "line": 41
         },
         "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": [
-          "getSlug",
-          "getProductCount",
-          "getName"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -5609,94 +4134,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
-        "importance_score": 0.89,
+        "importance_score": 0.49,
         "kind": "dtos",
         "line": 8,
-        "method_profiles": [
-          {
-            "explanation": "Suele adaptar datos entre formatos o preparar un payload.",
-            "intent": "Transformación de datos",
-            "name": "from",
-            "score": 0.8
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getId",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getStatus",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getTotal",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getLines",
-            "score": 0.95
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lectura / consulta": 4,
-            "Transformación de datos": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getTotal",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getStatus",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getLines",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getId",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele adaptar datos entre formatos o preparar un payload.",
-              "intent": "Transformación de datos",
-              "name": "from",
-              "score": 0.8
-            }
-          ],
-          "top_methods": [
-            "getTotal",
-            "getStatus",
-            "getLines"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "from",
-          "getId",
-          "getStatus",
-          "getTotal",
-          "getLines"
-        ],
+        "methods": [],
         "name": "OrderDTO",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
@@ -5705,11 +4155,7 @@ export const apkgSummary = {
           "line": 8
         },
         "summary": "OrderDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": [
-          "getTotal",
-          "getStatus",
-          "getLines"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -5740,107 +4186,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
-        "importance_score": 0.97,
+        "importance_score": 0.49,
         "kind": "dtos",
         "line": 48,
-        "method_profiles": [
-          {
-            "explanation": "Suele adaptar datos entre formatos o preparar un payload.",
-            "intent": "Transformación de datos",
-            "name": "from",
-            "score": 0.8
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getProductId",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getProductName",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getQuantity",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getUnitPrice",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getLineTotal",
-            "score": 0.95
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lectura / consulta": 5,
-            "Transformación de datos": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getUnitPrice",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getQuantity",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getProductName",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getProductId",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getLineTotal",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele adaptar datos entre formatos o preparar un payload.",
-              "intent": "Transformación de datos",
-              "name": "from",
-              "score": 0.8
-            }
-          ],
-          "top_methods": [
-            "getUnitPrice",
-            "getQuantity",
-            "getProductName"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "from",
-          "getProductId",
-          "getProductName",
-          "getQuantity",
-          "getUnitPrice",
-          "getLineTotal"
-        ],
+        "methods": [],
         "name": "OrderLineDTO",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
@@ -5849,11 +4207,7 @@ export const apkgSummary = {
           "line": 48
         },
         "summary": "OrderLineDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": [
-          "getUnitPrice",
-          "getQuantity",
-          "getProductName"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -5884,93 +4238,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
-        "importance_score": 0.89,
+        "importance_score": 0.49,
         "kind": "dtos",
         "line": 72,
-        "method_profiles": [
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getTotal",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getPending",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getPaid",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getShipped",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getDelivered",
-            "score": 0.95
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lectura / consulta": 5
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getTotal",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getShipped",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getPending",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getPaid",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getDelivered",
-              "score": 0.95
-            }
-          ],
-          "top_methods": [
-            "getTotal",
-            "getShipped",
-            "getPending"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "getTotal",
-          "getPending",
-          "getPaid",
-          "getShipped",
-          "getDelivered"
-        ],
+        "methods": [],
         "name": "OrderStatsDTO",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
@@ -5979,11 +4259,7 @@ export const apkgSummary = {
           "line": 72
         },
         "summary": "OrderStatsDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": [
-          "getTotal",
-          "getShipped",
-          "getPending"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -6014,67 +4290,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
-        "importance_score": 0.73,
+        "importance_score": 0.49,
         "kind": "dtos",
         "line": 3,
-        "method_profiles": [
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getOrderId",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getStatus",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getErrorMessage",
-            "score": 0.95
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lectura / consulta": 3
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getStatus",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getOrderId",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getErrorMessage",
-              "score": 0.95
-            }
-          ],
-          "top_methods": [
-            "getStatus",
-            "getOrderId",
-            "getErrorMessage"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "getOrderId",
-          "getStatus",
-          "getErrorMessage"
-        ],
+        "methods": [],
         "name": "PaymentStatusDTO",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
@@ -6083,11 +4311,7 @@ export const apkgSummary = {
           "line": 3
         },
         "summary": "PaymentStatusDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": [
-          "getStatus",
-          "getOrderId",
-          "getErrorMessage"
-        ]
+        "top_methods": []
       }
     ],
     "events": [],
@@ -6121,54 +4345,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
-        "importance_score": 0.67,
+        "importance_score": 0.51,
         "kind": "repositories",
         "line": 7,
-        "method_profiles": [
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findByEmail",
-            "score": 0.95
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "existsByEmail",
-            "score": 0.72
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lectura / consulta": 1,
-            "Lógica de negocio": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findByEmail",
-              "score": 0.95
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "existsByEmail",
-              "score": 0.72
-            }
-          ],
-          "top_methods": [
-            "findByEmail",
-            "existsByEmail"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "findByEmail",
-          "existsByEmail"
-        ],
+        "methods": [],
         "name": "AccountRepository",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Los repositorios te ayudan a localizar dónde entra o sale la información de la base de datos.",
         "responsibility": "Encapsula el acceso a datos y a la persistencia.",
         "role": "Borde de persistencia",
@@ -6177,10 +4366,7 @@ export const apkgSummary = {
           "line": 7
         },
         "summary": "AccountRepository es borde de persistencia que encapsula el acceso a datos y a la persistencia.",
-        "top_methods": [
-          "findByEmail",
-          "existsByEmail"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -6211,80 +4397,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
-        "importance_score": 0.83,
+        "importance_score": 0.51,
         "kind": "repositories",
         "line": 9,
-        "method_profiles": [
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findBySku",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findByCategoryIdAndActiveTrue",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findByActiveTrueAndStockGreaterThan",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "search",
-            "score": 0.95
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lectura / consulta": 4
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "search",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findBySku",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findByCategoryIdAndActiveTrue",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findByActiveTrueAndStockGreaterThan",
-              "score": 0.95
-            }
-          ],
-          "top_methods": [
-            "search",
-            "findBySku",
-            "findByCategoryIdAndActiveTrue"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "findBySku",
-          "findByCategoryIdAndActiveTrue",
-          "findByActiveTrueAndStockGreaterThan",
-          "search"
-        ],
+        "methods": [],
         "name": "ProductRepository",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Los repositorios te ayudan a localizar dónde entra o sale la información de la base de datos.",
         "responsibility": "Encapsula el acceso a datos y a la persistencia.",
         "role": "Borde de persistencia",
@@ -6293,11 +4418,7 @@ export const apkgSummary = {
           "line": 9
         },
         "summary": "ProductRepository es borde de persistencia que encapsula el acceso a datos y a la persistencia.",
-        "top_methods": [
-          "search",
-          "findBySku",
-          "findByCategoryIdAndActiveTrue"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -6328,54 +4449,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
-        "importance_score": 0.67,
+        "importance_score": 0.51,
         "kind": "repositories",
         "line": 19,
-        "method_profiles": [
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findBySlug",
-            "score": 0.95
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "existsByName",
-            "score": 0.72
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lectura / consulta": 1,
-            "Lógica de negocio": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findBySlug",
-              "score": 0.95
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "existsByName",
-              "score": 0.72
-            }
-          ],
-          "top_methods": [
-            "findBySlug",
-            "existsByName"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "findBySlug",
-          "existsByName"
-        ],
+        "methods": [],
         "name": "CategoryRepository",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Los repositorios te ayudan a localizar dónde entra o sale la información de la base de datos.",
         "responsibility": "Encapsula el acceso a datos y a la persistencia.",
         "role": "Borde de persistencia",
@@ -6384,10 +4470,7 @@ export const apkgSummary = {
           "line": 19
         },
         "summary": "CategoryRepository es borde de persistencia que encapsula el acceso a datos y a la persistencia.",
-        "top_methods": [
-          "findBySlug",
-          "existsByName"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -6418,94 +4501,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
-        "importance_score": 0.91,
+        "importance_score": 0.51,
         "kind": "repositories",
         "line": 10,
-        "method_profiles": [
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findByAccountId",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findByStatus",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findByCustomerEmail",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findByDateRange",
-            "score": 0.95
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "countByStatus",
-            "score": 0.72
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lectura / consulta": 4,
-            "Lógica de negocio": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findByStatus",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findByDateRange",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findByCustomerEmail",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findByAccountId",
-              "score": 0.95
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "countByStatus",
-              "score": 0.72
-            }
-          ],
-          "top_methods": [
-            "findByStatus",
-            "findByDateRange",
-            "findByCustomerEmail"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "findByAccountId",
-          "findByStatus",
-          "findByCustomerEmail",
-          "findByDateRange",
-          "countByStatus"
-        ],
+        "methods": [],
         "name": "OrderRepository",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Los repositorios te ayudan a localizar dónde entra o sale la información de la base de datos.",
         "responsibility": "Encapsula el acceso a datos y a la persistencia.",
         "role": "Borde de persistencia",
@@ -6514,11 +4522,7 @@ export const apkgSummary = {
           "line": 10
         },
         "summary": "OrderRepository es borde de persistencia que encapsula el acceso a datos y a la persistencia.",
-        "top_methods": [
-          "findByStatus",
-          "findByDateRange",
-          "findByCustomerEmail"
-        ]
+        "top_methods": []
       }
     ],
     "services": [
@@ -6551,67 +4555,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
-        "importance_score": 0.77,
+        "importance_score": 0.53,
         "kind": "services",
         "line": 15,
-        "method_profiles": [
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getDashboardStats",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getSystemHealth",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getAuditLog",
-            "score": 0.95
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lectura / consulta": 3
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getSystemHealth",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getDashboardStats",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getAuditLog",
-              "score": 0.95
-            }
-          ],
-          "top_methods": [
-            "getSystemHealth",
-            "getDashboardStats",
-            "getAuditLog"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "getDashboardStats",
-          "getSystemHealth",
-          "getAuditLog"
-        ],
+        "methods": [],
         "name": "AdminService",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
@@ -6620,11 +4576,7 @@ export const apkgSummary = {
           "line": 15
         },
         "summary": "AdminService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": [
-          "getSystemHealth",
-          "getDashboardStats",
-          "getAuditLog"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -6655,82 +4607,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
-        "importance_score": 0.85,
+        "importance_score": 0.53,
         "kind": "services",
         "line": 10,
-        "method_profiles": [
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "login",
-            "score": 0.72
-          },
-          {
-            "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
-            "intent": "Alta / creación",
-            "name": "register",
-            "score": 0.93
-          },
-          {
-            "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-            "intent": "Validación / decisión",
-            "name": "validateToken",
-            "score": 0.9
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "changePassword",
-            "score": 0.72
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Alta / creación": 1,
-            "Lógica de negocio": 2,
-            "Validación / decisión": 1
-          },
-          "primary_intent": "Alta / creación",
-          "ranked_methods": [
-            {
-              "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
-              "intent": "Alta / creación",
-              "name": "register",
-              "score": 0.93
-            },
-            {
-              "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-              "intent": "Validación / decisión",
-              "name": "validateToken",
-              "score": 0.9
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "login",
-              "score": 0.72
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "changePassword",
-              "score": 0.72
-            }
-          ],
-          "top_methods": [
-            "register",
-            "validateToken",
-            "login"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "login",
-          "register",
-          "validateToken",
-          "changePassword"
-        ],
+        "methods": [],
         "name": "AuthService",
-        "primary_intent": "Alta / creación",
+        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
@@ -6739,11 +4628,7 @@ export const apkgSummary = {
           "line": 10
         },
         "summary": "AuthService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": [
-          "register",
-          "validateToken",
-          "login"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -6774,54 +4659,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
-        "importance_score": 0.69,
+        "importance_score": 0.53,
         "kind": "services",
         "line": 10,
-        "method_profiles": [
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "generate",
-            "score": 0.72
-          },
-          {
-            "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-            "intent": "Validación / decisión",
-            "name": "validate",
-            "score": 0.9
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lógica de negocio": 1,
-            "Validación / decisión": 1
-          },
-          "primary_intent": "Validación / decisión",
-          "ranked_methods": [
-            {
-              "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-              "intent": "Validación / decisión",
-              "name": "validate",
-              "score": 0.9
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "generate",
-              "score": 0.72
-            }
-          ],
-          "top_methods": [
-            "validate",
-            "generate"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "generate",
-          "validate"
-        ],
+        "methods": [],
         "name": "TokenService",
-        "primary_intent": "Validación / decisión",
+        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
@@ -6830,10 +4680,7 @@ export const apkgSummary = {
           "line": 10
         },
         "summary": "TokenService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": [
-          "validate",
-          "generate"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -6864,96 +4711,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\cart\\CartService.java",
-        "importance_score": 0.93,
+        "importance_score": 0.53,
         "kind": "services",
         "line": 15,
-        "method_profiles": [
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getCart",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
-            "intent": "Alta / creación",
-            "name": "addItem",
-            "score": 0.93
-          },
-          {
-            "explanation": "Suele eliminar datos o retirar una relación existente.",
-            "intent": "Eliminación",
-            "name": "removeItem",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele eliminar datos o retirar una relación existente.",
-            "intent": "Eliminación",
-            "name": "clearCart",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele adaptar datos entre formatos o preparar un payload.",
-            "intent": "Transformación de datos",
-            "name": "buildCartDTO",
-            "score": 0.8
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Alta / creación": 1,
-            "Eliminación": 2,
-            "Lectura / consulta": 1,
-            "Transformación de datos": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getCart",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
-              "intent": "Alta / creación",
-              "name": "addItem",
-              "score": 0.93
-            },
-            {
-              "explanation": "Suele eliminar datos o retirar una relación existente.",
-              "intent": "Eliminación",
-              "name": "removeItem",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele eliminar datos o retirar una relación existente.",
-              "intent": "Eliminación",
-              "name": "clearCart",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele adaptar datos entre formatos o preparar un payload.",
-              "intent": "Transformación de datos",
-              "name": "buildCartDTO",
-              "score": 0.8
-            }
-          ],
-          "top_methods": [
-            "getCart",
-            "addItem",
-            "removeItem"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "getCart",
-          "addItem",
-          "removeItem",
-          "clearCart",
-          "buildCartDTO"
-        ],
+        "methods": [],
         "name": "CartService",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
@@ -6962,11 +4732,7 @@ export const apkgSummary = {
           "line": 15
         },
         "summary": "CartService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": [
-          "getCart",
-          "addItem",
-          "removeItem"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -6997,161 +4763,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
-        "importance_score": 0.98,
+        "importance_score": 0.53,
         "kind": "services",
         "line": 10,
-        "method_profiles": [
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findAll",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findById",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findBySku",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "search",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findByCategory",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findAllCategories",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
-            "intent": "Alta / creación",
-            "name": "create",
-            "score": 0.93
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "update",
-            "score": 0.92
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "deactivate",
-            "score": 0.72
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getSummary",
-            "score": 0.95
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Actualización": 1,
-            "Alta / creación": 1,
-            "Lectura / consulta": 7,
-            "Lógica de negocio": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "search",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getSummary",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findBySku",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findById",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findByCategory",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findAllCategories",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findAll",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele crear nuevos datos o materializar un nuevo caso de uso.",
-              "intent": "Alta / creación",
-              "name": "create",
-              "score": 0.93
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "update",
-              "score": 0.92
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "deactivate",
-              "score": 0.72
-            }
-          ],
-          "top_methods": [
-            "search",
-            "getSummary",
-            "findBySku"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "findAll",
-          "findById",
-          "findBySku",
-          "search",
-          "findByCategory",
-          "findAllCategories",
-          "create",
-          "update",
-          "deactivate",
-          "getSummary"
-        ],
+        "methods": [],
         "name": "CatalogService",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
@@ -7160,11 +4784,7 @@ export const apkgSummary = {
           "line": 10
         },
         "summary": "CatalogService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": [
-          "search",
-          "getSummary",
-          "findBySku"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -7195,121 +4815,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
-        "importance_score": 0.98,
+        "importance_score": 0.53,
         "kind": "services",
         "line": 16,
-        "method_profiles": [
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findByAccount",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findById",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "findByStatus",
-            "score": 0.95
-          },
-          {
-            "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-            "intent": "Validación / decisión",
-            "name": "checkout",
-            "score": 0.9
-          },
-          {
-            "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-            "intent": "Validación / decisión",
-            "name": "cancel",
-            "score": 0.9
-          },
-          {
-            "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-            "intent": "Actualización",
-            "name": "updateStatus",
-            "score": 0.92
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getStats",
-            "score": 0.95
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Actualización": 1,
-            "Lectura / consulta": 4,
-            "Validación / decisión": 2
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getStats",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findByStatus",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findById",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "findByAccount",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele cambiar datos existentes o actualizar una representación.",
-              "intent": "Actualización",
-              "name": "updateStatus",
-              "score": 0.92
-            },
-            {
-              "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-              "intent": "Validación / decisión",
-              "name": "checkout",
-              "score": 0.9
-            },
-            {
-              "explanation": "Suele decidir si una condición se cumple antes de continuar.",
-              "intent": "Validación / decisión",
-              "name": "cancel",
-              "score": 0.9
-            }
-          ],
-          "top_methods": [
-            "getStats",
-            "findByStatus",
-            "findById"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "findByAccount",
-          "findById",
-          "findByStatus",
-          "checkout",
-          "cancel",
-          "updateStatus",
-          "getStats"
-        ],
+        "methods": [],
         "name": "OrderService",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
@@ -7318,11 +4836,7 @@ export const apkgSummary = {
           "line": 16
         },
         "summary": "OrderService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": [
-          "getStats",
-          "findByStatus",
-          "findById"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -7353,69 +4867,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
-        "importance_score": 0.77,
+        "importance_score": 0.53,
         "kind": "services",
         "line": 13,
-        "method_profiles": [
-          {
-            "explanation": "Suele coordinar varias acciones o conectar piezas del sistema.",
-            "intent": "Integración / orquestación",
-            "name": "processPayment",
-            "score": 0.86
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "refund",
-            "score": 0.72
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getStatus",
-            "score": 0.95
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Integración / orquestación": 1,
-            "Lectura / consulta": 1,
-            "Lógica de negocio": 1
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getStatus",
-              "score": 0.95
-            },
-            {
-              "explanation": "Suele coordinar varias acciones o conectar piezas del sistema.",
-              "intent": "Integración / orquestación",
-              "name": "processPayment",
-              "score": 0.86
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "refund",
-              "score": 0.72
-            }
-          ],
-          "top_methods": [
-            "getStatus",
-            "processPayment",
-            "refund"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "processPayment",
-          "refund",
-          "getStatus"
-        ],
+        "methods": [],
         "name": "PaymentService",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
@@ -7424,11 +4888,7 @@ export const apkgSummary = {
           "line": 13
         },
         "summary": "PaymentService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": [
-          "getStatus",
-          "processPayment",
-          "refund"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -7459,68 +4919,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
-        "importance_score": 0.77,
+        "importance_score": 0.53,
         "kind": "services",
         "line": 15,
-        "method_profiles": [
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "record",
-            "score": 0.72
-          },
-          {
-            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-            "intent": "Lectura / consulta",
-            "name": "getRecent",
-            "score": 0.95
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "count",
-            "score": 0.72
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lectura / consulta": 1,
-            "Lógica de negocio": 2
-          },
-          "primary_intent": "Lectura / consulta",
-          "ranked_methods": [
-            {
-              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
-              "intent": "Lectura / consulta",
-              "name": "getRecent",
-              "score": 0.95
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "record",
-              "score": 0.72
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "count",
-              "score": 0.72
-            }
-          ],
-          "top_methods": [
-            "getRecent",
-            "record",
-            "count"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "record",
-          "getRecent",
-          "count"
-        ],
+        "methods": [],
         "name": "AuditService",
-        "primary_intent": "Lectura / consulta",
+        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
@@ -7529,11 +4940,7 @@ export const apkgSummary = {
           "line": 15
         },
         "summary": "AuditService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": [
-          "getRecent",
-          "record",
-          "count"
-        ]
+        "top_methods": []
       },
       {
         "confidence": 0.5,
@@ -7564,93 +4971,19 @@ export const apkgSummary = {
         },
         "confidence_level": "baja",
         "file": "src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
-        "importance_score": 0.93,
+        "importance_score": 0.53,
         "kind": "services",
         "line": 12,
-        "method_profiles": [
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "sendOrderConfirmation",
-            "score": 0.72
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "sendOrderCancellation",
-            "score": 0.72
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "sendShipmentNotification",
-            "score": 0.72
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "sendWelcome",
-            "score": 0.72
-          },
-          {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "sendPasswordReset",
-            "score": 0.72
-          }
-        ],
+        "method_profiles": [],
         "method_summary": {
-          "intent_counts": {
-            "Lógica de negocio": 5
-          },
-          "primary_intent": "Lógica de negocio",
-          "ranked_methods": [
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "sendWelcome",
-              "score": 0.72
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "sendShipmentNotification",
-              "score": 0.72
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "sendPasswordReset",
-              "score": 0.72
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "sendOrderConfirmation",
-              "score": 0.72
-            },
-            {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "sendOrderCancellation",
-              "score": 0.72
-            }
-          ],
-          "top_methods": [
-            "sendWelcome",
-            "sendShipmentNotification",
-            "sendPasswordReset"
-          ]
+          "intent_counts": {},
+          "primary_intent": "Desconocido",
+          "ranked_methods": [],
+          "top_methods": []
         },
-        "methods": [
-          "sendOrderConfirmation",
-          "sendOrderCancellation",
-          "sendShipmentNotification",
-          "sendWelcome",
-          "sendPasswordReset"
-        ],
+        "methods": [],
         "name": "EmailService",
-        "primary_intent": "Lógica de negocio",
+        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
@@ -7659,11 +4992,7 @@ export const apkgSummary = {
           "line": 12
         },
         "summary": "EmailService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": [
-          "sendWelcome",
-          "sendShipmentNotification",
-          "sendPasswordReset"
-        ]
+        "top_methods": []
       }
     ]
   },
@@ -7704,88 +5033,7 @@ export const apkgSummary = {
       "why_it_matters": "Permite comparar resultados entre ejecuciones con confianza."
     }
   ],
-  "heavy_classes": [
-    {
-      "kind": "dtos",
-      "method_count": 16,
-      "name": "ProductDTO",
-      "role": "Contrato de datos",
-      "severity": "crítica",
-      "smell": "god_class",
-      "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-      "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
-    },
-    {
-      "kind": "dtos",
-      "method_count": 16,
-      "name": "ProductDTO",
-      "role": "Contrato de datos",
-      "severity": "crítica",
-      "smell": "god_class",
-      "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-      "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
-    },
-    {
-      "kind": "services",
-      "method_count": 10,
-      "name": "CatalogService",
-      "role": "Capa de orquestación del negocio",
-      "severity": "alta",
-      "smell": "fat_service",
-      "summary": "CatalogService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-      "why_it_matters": "Tiene 10 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
-    },
-    {
-      "kind": "services",
-      "method_count": 7,
-      "name": "OrderService",
-      "role": "Capa de orquestación del negocio",
-      "severity": "moderada",
-      "smell": "fat_service",
-      "summary": "OrderService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-      "why_it_matters": "Tiene 7 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
-    },
-    {
-      "kind": "controllers",
-      "method_count": 7,
-      "name": "CatalogController",
-      "role": "Punto de entrada HTTP",
-      "severity": "moderada",
-      "smell": "fat_controller",
-      "summary": "CatalogController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-      "why_it_matters": "Tiene 7 método(s) (fat controller); conviene revisar si concentra demasiadas responsabilidades."
-    },
-    {
-      "kind": "dtos",
-      "method_count": 6,
-      "name": "OrderLineDTO",
-      "role": "Contrato de datos",
-      "severity": "moderada",
-      "smell": "heavy_class",
-      "summary": "OrderLineDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-      "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
-    },
-    {
-      "kind": "dtos",
-      "method_count": 6,
-      "name": "CategoryDTO",
-      "role": "Contrato de datos",
-      "severity": "moderada",
-      "smell": "heavy_class",
-      "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-      "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
-    },
-    {
-      "kind": "dtos",
-      "method_count": 6,
-      "name": "CategoryDTO",
-      "role": "Contrato de datos",
-      "severity": "moderada",
-      "smell": "heavy_class",
-      "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-      "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
-    }
-  ],
+  "heavy_classes": [],
   "next_steps": [
     "Abre primero REPORT.html para obtener la historia visual para humanos.",
     "Usa SUMMARY.json cuando quieras un briefing compacto o cuando otra herramienta necesite un resumen estructurado.",
@@ -7793,7 +5041,7 @@ export const apkgSummary = {
     "Sigue los archivos y las líneas del inventario de entidades para verificar el comportamiento en el código."
   ],
   "overview": {
-    "analysis_duration": "0.38s",
+    "analysis_duration": "0.59s",
     "analysis_scope": "Análisis estático determinista de una base de código Java/Spring.",
     "build_tool": "Maven",
     "code_lines": 1481,
@@ -7828,10 +5076,6 @@ export const apkgSummary = {
       "topic": "Integraciones externas"
     },
     {
-      "detail": "Se detectaron 8 clase(s) con 6+ métodos; las más destacadas son: ProductDTO, ProductDTO, CatalogService.",
-      "topic": "Clases demasiado pesadas"
-    },
-    {
       "detail": "Se detectaron 1 señal(es) de desalineación de contextos. Ejemplo: Existen varios contextos detectados, pero no se observan relaciones entre ellos; conviene verificar si el split real es correcto. ",
       "topic": "Contextos mal delimitados"
     },
@@ -7844,7 +5088,7 @@ export const apkgSummary = {
   "traceability": {
     "apkg_version": "1.1.0",
     "fidelity": "Cada entidad conserva su archivo fuente y su línea cuando está disponible.",
-    "generated_at": "2026-05-26T15:14:09.528088+00:00",
+    "generated_at": "2026-05-27T09:30:22.731400+00:00",
     "notes": [
       "Este JSON está pensado tanto para personas como para automatizaciones posteriores.",
       "Úsalo como entrada compacta antes de abrir el PDF o el HTML completo."

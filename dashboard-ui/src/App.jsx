@@ -13,6 +13,8 @@ import { DashboardSections } from './components/DashboardSections';
 import { ChartsSection } from './components/ChartsSection';
 import { ArchitectureSection } from './components/ArchitectureSection';
 import { ComparisonSection } from './components/ComparisonSection';
+import { RisksPanel } from './components/RisksPanel';
+import { ArchitectureScorePanel } from './components/ArchitectureScorePanel';
 import { MethodDetailModal } from './components/MethodDetailModal';
 import { EntityDetailModal } from './components/EntityDetailModal';
 
@@ -61,11 +63,13 @@ function DashboardShell() {
     });
   }, [activeSection]);
 
-  const sectionIds = useMemo(() => ['home', 'architecture', 'comparison', 'controllers', 'services', 'repositories', 'dtos'], []);
+  const sectionIds = useMemo(() => ['home', 'risks', 'score', 'architecture', 'comparison', 'controllers', 'services', 'repositories', 'dtos'], []);
 
   return (
     <Layout model={model} summary={summary} loading={loading} error={error} sectionIds={sectionIds} theme={theme}>
       <DashboardHome model={model} summary={summary} />
+      <RisksPanel model={model} summary={summary} onOpenEntity={setSelectedComponent} />
+      <ArchitectureScorePanel model={model} summary={summary} />
       <ChartsSection model={model} summary={summary} onOpenEntity={setSelectedComponent} />
       <ArchitectureSection model={model} summary={summary} onOpenEntity={setSelectedComponent} />
       {comparison && <ComparisonSection comparison={comparison} />}

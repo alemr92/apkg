@@ -138,6 +138,27 @@ def _summary(model: dict[str, Any]) -> dict[str, Any]:
             summary["architecture"]["recommendations"] = arch_analysis.get("recommendations", [])
             summary["architecture"]["has_enriched_analysis"] = True
     
+    # Add technology stack to overview if available
+    if "technology_stack" in model:
+        try:
+            stack = model["technology_stack"]
+            frameworks = stack.get("frameworks", [])
+            libraries = stack.get("libraries", [])
+            
+            # Build summary text
+            stack_parts = []
+            if frameworks:
+                stack_parts.append(", ".join(frameworks[:3]))
+            if libraries and len(libraries) > 0:
+                stack_parts.append(f"+ {len(libraries)} libs")
+            
+            summary_text = " ".join(stack_parts) if stack_parts else "No detectado"
+            stack["summary"] = summary_text
+            
+            summary["overview"]["technology_stack"] = stack
+        except Exception:
+            pass
+    
     return summary
 
 
@@ -587,9 +608,41 @@ def _entity_detail_block(item: dict[str, Any], kind_label: str) -> list[Any]:
     methods = _entity_method_rows(item)
     method_profiles = _as_list(item.get("method_profiles", []))
     method_summary = item.get("method_summary", {}) or {}
-    details = [
-        Paragraph(_escape(item.get("summary", "")), STYLES["body"]),
-        Spacer(1, 3),
+    
+    # Get description if available (from DescriptionGenerator)
+    description = item.get("description", {}) or {}
+    has_description = bool(description)
+    
+    details = []
+    
+    # Add narrative summary if available
+    if has_description and description.get("summary"):
+        details.extend([
+            Paragraph("<b>Descripción</b>", STYLES["subsection"]),
+            Paragraph(_escape(description.get("summary", "")), STYLES["body"]),
+            Spacer(1, 4),
+        ])
+    else:
+        details.extend([
+            Paragraph(_escape(item.get("summary", "")), STYLES["body"]),
+            Spacer(1, 3),
+        ])
+    
+    # Add responsibilities if available
+    if has_description and description.get("responsibilities"):
+        responsibilities = description.get("responsibilities", [])
+        if responsibilities:
+            details.extend([
+                Paragraph("<b>Responsabilidades</b>", STYLES["subsection"]),
+                Spacer(1, 2),
+                *_bullet_list(responsibilities),
+                Spacer(1, 4),
+            ])
+    
+    # Basic information table
+    details.extend([
+        Paragraph("<b>Información General</b>", STYLES["subsection"]),
+        Spacer(1, 2),
         _key_value_table(
             [
                 ["Archivo", _text(source.get("file"), NOT_CAPTURED)],
@@ -602,9 +655,69 @@ def _entity_detail_block(item: dict[str, Any], kind_label: str) -> list[Any]:
             [36 * mm, 140 * mm],
         ),
         Spacer(1, 4),
+    ])
+    
+    # Add dependencies description if available
+    if has_description and description.get("dependencies_description"):
+        details.extend([
+            Paragraph("<b>Dependencias</b>", STYLES["subsection"]),
+            Paragraph(_escape(description.get("dependencies_description", "")), STYLES["body"]),
+            Spacer(1, 4),
+        ])
+    
+    # Add complexity assessment if available
+    if has_description and description.get("complexity_assessment"):
+        complexity = description.get("complexity_assessment", "")
+        complexity_color = ROSE if "Alta" in complexity else (AMBER if "Media" in complexity else GREEN)
+        details.extend([
+            Paragraph("<b>Complejidad</b>", STYLES["subsection"]),
+            _pill_table([("Evaluación", complexity, complexity_color)]),
+            Spacer(1, 4),
+        ])
+    
+    # Add risks if available
+    if has_description and description.get("risks"):
+        risks = description.get("risks", [])
+        if risks:
+            details.extend([
+                Paragraph("<b>Riesgos Identificados</b>", STYLES["subsection"]),
+                Spacer(1, 2),
+                *_bullet_list(risks),
+                Spacer(1, 4),
+            ])
+    
+    # Add recommendations if available
+    if has_description and description.get("recommendations"):
+        recommendations = description.get("recommendations", [])
+        if recommendations:
+            details.extend([
+                Paragraph("<b>Recomendaciones</b>", STYLES["subsection"]),
+                Spacer(1, 2),
+                *_bullet_list(recommendations),
+                Spacer(1, 4),
+            ])
+    
+    # Key methods with descriptions
+    if has_description and description.get("key_methods"):
+        key_methods = description.get("key_methods", [])
+        if key_methods:
+            details.extend([
+                Paragraph("<b>Métodos Clave</b>", STYLES["subsection"]),
+                Spacer(1, 2),
+            ])
+            for method_info in key_methods:
+                method_name = method_info.get("name", "")
+                method_desc = method_info.get("description", "")
+                details.append(Paragraph(f"• <b>{_escape(method_name)}</b>: {_escape(method_desc)}", STYLES["body"]))
+                details.append(Spacer(1, 2))
+            details.append(Spacer(1, 2))
+    
+    # All methods table
+    details.extend([
         Paragraph("Métodos detectados", STYLES["subsection"]),
         _method_table(method_profiles or methods),
-    ]
+    ])
+    
     primary_intent = _text(method_summary.get("primary_intent"), "")
     top_methods = _as_list(method_summary.get("top_methods", []))
     if primary_intent or top_methods:
@@ -773,13 +886,31 @@ def _executive_summary_story(overview: dict[str, Any], communications: dict[str,
         summary_insights = insights_data.get("summary", {})
         risks_count = summary_insights.get("by_type", {}).get("risk", 0)
         
+        # Get hotspots from graph data
+        graph = arch.get("graph", {})
+        hotspots = graph.get("hotspots", [])[:3]  # Top 3 hotspots
+        hotspots_text = ", ".join(hotspots) if hotspots else "Sin hotspots detectados"
+        
+        # Get stack info from overview
+        stack_info = overview.get("technology_stack", {})
+        frameworks = stack_info.get("frameworks", [])
+        stack_summary = stack_info.get("summary", "")
+        if not stack_summary and frameworks:
+            stack_summary = ", ".join(frameworks[:3])
+        if not stack_summary:
+            stack_summary = "No detectado"
+        
         story.extend([
+            Paragraph("<b>Vista rápida del sistema</b>", STYLES["subsection"]),
+            Spacer(1, 3),
             _table(
-                ["Señal", "Lectura rápida"],
+                ["Aspecto", "Estado"],
                 [
+                    ["Stack Tecnológico", stack_summary],
                     ["Score Arquitectónico", f"{overall}/100 (Grado {grade}) - {health}"],
                     ["Smells Detectados", f"{total_smells} total ({critical_smells} críticos)" if total_smells > 0 else "✅ Sin smells detectados"],
                     ["Riesgos Identificados", f"{risks_count} riesgos arquitectónicos" if risks_count > 0 else "✅ Sin riesgos identificados"],
+                    ["Hotspots de Complejidad", hotspots_text],
                     ["Flujo dominante", communications["summary"]],
                 ],
                 [48 * mm, 129 * mm],
@@ -791,14 +922,43 @@ def _executive_summary_story(overview: dict[str, Any], communications: dict[str,
         top_insights = insights_data.get("top", [])[:3]  # Top 3
         if top_insights:
             story.extend([
-                Paragraph("<b>Top Insights</b>", STYLES["subsection"]),
+                Paragraph("<b>Hallazgos Clave</b>", STYLES["subsection"]),
                 Spacer(1, 3),
             ])
             for insight in top_insights:
                 priority = insight.get("priority", "low").upper()
                 title = insight.get("title", "")
-                desc = insight.get("description", "")[:120] + "..."
+                desc = insight.get("description", "")
+                if len(desc) > 120:
+                    desc = desc[:120] + "..."
                 story.append(Paragraph(f"• <b>[{priority}]</b> {_escape(title)}: {_escape(desc)}", STYLES["body"]))
+                story.append(Spacer(1, 2))
+            story.append(Spacer(1, 4))
+        
+        # Add top recommendations
+        recommendations = arch.get("recommendations", [])[:5]  # Top 5
+        if recommendations:
+            story.extend([
+                Paragraph("<b>Recomendaciones Prioritarias</b>", STYLES["subsection"]),
+                Spacer(1, 3),
+            ])
+            for rec in recommendations:
+                # Handle both old and new recommendation formats
+                if isinstance(rec, dict):
+                    title = rec.get("title", rec.get("recommendation", ""))
+                    priority = rec.get("priority", "MEDIUM")
+                    category = rec.get("category", "")
+                    if isinstance(priority, str):
+                        priority_text = priority
+                    else:
+                        priority_text = priority.value if hasattr(priority, 'value') else str(priority)
+                else:
+                    title = str(rec)
+                    priority_text = "MEDIUM"
+                    category = ""
+                
+                cat_label = f" [{category}]" if category else ""
+                story.append(Paragraph(f"• <b>{priority_text}{cat_label}</b>: {_escape(title)}", STYLES["body"]))
                 story.append(Spacer(1, 2))
             story.append(Spacer(1, 4))
     else:
@@ -2101,14 +2261,82 @@ def _entity_overview_details_story(meta: dict[str, Any], entity: dict[str, Any])
     ]
     if impl_note:
         rows.insert(2, ["Implementa interfaz", impl_note])
-    return [
+    
+    story = [
         _key_value_table(rows, [34 * mm, 136 * mm]),
         Spacer(1, 4),
+    ]
+    
+    # Add enriched description if available
+    description = entity.get("description", {}) or {}
+    if description:
+        # Add description summary
+        if description.get("summary"):
+            story.extend([
+                Paragraph("<b>Descripción</b>", STYLES["subsection"]),
+                Paragraph(_escape(description.get("summary", "")), STYLES["body"]),
+                Spacer(1, 4),
+            ])
+        
+        # Add responsibilities
+        if description.get("responsibilities"):
+            responsibilities = description.get("responsibilities", [])
+            if responsibilities:
+                story.extend([
+                    Paragraph("<b>Responsabilidades</b>", STYLES["subsection"]),
+                    Spacer(1, 2),
+                    *_bullet_list(responsibilities[:5]),  # Top 5
+                    Spacer(1, 4),
+                ])
+        
+        # Add dependencies description
+        if description.get("dependencies_description"):
+            story.extend([
+                Paragraph("<b>Dependencias</b>", STYLES["subsection"]),
+                Paragraph(_escape(description.get("dependencies_description", "")), STYLES["body"]),
+                Spacer(1, 4),
+            ])
+        
+        # Add complexity assessment with color coding
+        if description.get("complexity_assessment"):
+            complexity = description.get("complexity_assessment", "")
+            complexity_color = ROSE if "Alta" in complexity else (AMBER if "Media" in complexity else GREEN)
+            story.extend([
+                Paragraph("<b>Evaluación de Complejidad</b>", STYLES["subsection"]),
+                _pill_table([("Complejidad", complexity, complexity_color)]),
+                Spacer(1, 4),
+            ])
+        
+        # Add risks if any
+        if description.get("risks"):
+            risks = description.get("risks", [])
+            if risks:
+                story.extend([
+                    Paragraph("<b>⚠️ Riesgos Identificados</b>", STYLES["subsection"]),
+                    Spacer(1, 2),
+                    *_bullet_list(risks),
+                    Spacer(1, 4),
+                ])
+        
+        # Add recommendations if any
+        if description.get("recommendations"):
+            recommendations = description.get("recommendations", [])
+            if recommendations:
+                story.extend([
+                    Paragraph("<b>💡 Recomendaciones</b>", STYLES["subsection"]),
+                    Spacer(1, 2),
+                    *_bullet_list(recommendations),
+                    Spacer(1, 4),
+                ])
+    
+    story.extend([
         Paragraph("Relaciones", STYLES["subsection"]),
         _flow_diagram([_text(entity.get("role"), "Entidad"), "Servicio/Repo", "Respuesta", "Usuarios"], [BLUE_S, GREEN_S, AMBER_S, TEAL_S]),
         Spacer(1, 4),
         *_code_block(_source_snippet(meta["source_path"], meta["source_line"]), f"Extracto fuente ({meta['source_path']}:{meta['source_line']})"),
-    ]
+    ])
+    
+    return story
 
 
 def _entity_overview_methods_story(meta: dict[str, Any]) -> list[Any]:
@@ -2256,6 +2484,230 @@ def _architecture_overview_story(summary: dict[str, Any]) -> list[Any]:
             "Estrategia de release: promover el mismo artefacto entre entornos.",
         ]),
     ]
+
+
+def _flows_story(model: dict[str, Any]) -> list[Any]:
+    """
+    Genera sección de análisis de flows entre capas.
+    
+    Muestra flujos de ejecución, violaciones de arquitectura,
+    y diagramas de secuencia para flujos críticos.
+    """
+    flow_analysis = model.get("flow_analysis")
+    if not flow_analysis:
+        return []
+    
+    story: list[Any] = []
+    
+    # Título de sección
+    story.append(_h2("Análisis de Flujos", bookmark="flows"))
+    story.append(Spacer(1, 6 * mm))
+    
+    # Introducción
+    intro_text = (
+        "Este análisis identifica los flujos de ejecución entre capas arquitectónicas "
+        "(Controller → Service → Repository) y detecta violaciones de separación de responsabilidades."
+    )
+    story.append(_p(intro_text))
+    story.append(Spacer(1, 4 * mm))
+    
+    # Resumen del análisis
+    summary = flow_analysis.get("summary", {})
+    total_flows = summary.get("total_flows", 0)
+    flows_with_violations = summary.get("flows_with_violations", 0)
+    total_violations = summary.get("total_violations", 0)
+    violation_rate = summary.get("violation_rate", 0)
+    complexity_distribution = summary.get("complexity_distribution", {})
+    
+    # Tabla de resumen
+    story.append(_h3("Resumen"))
+    story.append(Spacer(1, 3 * mm))
+    
+    summary_data = [
+        ["Métrica", "Valor"],
+        ["Total de flujos analizados", str(total_flows)],
+        ["Flujos con violaciones", str(flows_with_violations)],
+        ["Total de violaciones", str(total_violations)],
+        ["Tasa de violación", f"{violation_rate * 100:.1f}%"],
+        ["Flujos de complejidad alta", str(complexity_distribution.get("Alta", 0))],
+        ["Flujos de complejidad media", str(complexity_distribution.get("Media", 0))],
+        ["Flujos de complejidad baja", str(complexity_distribution.get("Baja", 0))],
+    ]
+    
+    summary_table = Table(summary_data, colWidths=[80 * mm, 60 * mm])
+    summary_table.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), BRAND),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("ALIGN", (0, 0), (-1, 0), "LEFT"),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 9),
+            ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+            ("TOPPADDING", (0, 0), (-1, 0), 8),
+            ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+            ("GRID", (0, 0), (-1, -1), 0.5, LIGHT),
+            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+            ("FONTSIZE", (0, 1), (-1, -1), 9),
+            ("ALIGN", (1, 1), (1, -1), "CENTER"),
+        ])
+    )
+    story.append(summary_table)
+    story.append(Spacer(1, 6 * mm))
+    
+    # Flujos críticos
+    critical_flows = flow_analysis.get("critical_flows", [])
+    if critical_flows:
+        story.append(_h3("Flujos Críticos"))
+        story.append(Spacer(1, 3 * mm))
+        
+        critical_intro = (
+            "Los siguientes flujos requieren atención especial por su complejidad "
+            "o por violar los principios de arquitectura en capas:"
+        )
+        story.append(_p(critical_intro))
+        story.append(Spacer(1, 4 * mm))
+        
+        for idx, flow_data in enumerate(critical_flows[:10], 1):
+            story.extend(_render_flow(flow_data, idx))
+            story.append(Spacer(1, 4 * mm))
+    
+    # Tipos de violaciones
+    violations_by_type = summary.get("violations_by_type", {})
+    if violations_by_type and any(count > 0 for count in violations_by_type.values()):
+        story.append(PageBreak())
+        story.append(_h3("Tipos de Violaciones Detectadas"))
+        story.append(Spacer(1, 3 * mm))
+        
+        violation_labels = {
+            "layer_skip": "Salto de capas (Controller → Repository directo)",
+            "reverse_call": "Llamadas inversas (capa superior → inferior)",
+            "wrong_order": "Orden incorrecto de invocaciones",
+            "other": "Otras violaciones"
+        }
+        
+        violations_data = [["Tipo de Violación", "Ocurrencias"]]
+        for vtype, count in violations_by_type.items():
+            if count > 0:
+                label = violation_labels.get(vtype, vtype)
+                violations_data.append([label, str(count)])
+        
+        if len(violations_data) > 1:
+            violations_table = Table(violations_data, colWidths=[120 * mm, 40 * mm])
+            violations_table.setStyle(
+                TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, 0), ROSE),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, 0), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 9),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+                    ("TOPPADDING", (0, 0), (-1, 0), 8),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 0.5, LIGHT),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 1), (-1, -1), 9),
+                    ("ALIGN", (1, 1), (1, -1), "CENTER"),
+                ])
+            )
+            story.append(violations_table)
+    
+    story.append(PageBreak())
+    return story
+
+
+def _render_flow(flow_data: dict[str, Any], index: int) -> list[Any]:
+    """Renderiza un flujo individual con su diagrama de secuencia."""
+    story: list[Any] = []
+    
+    name = flow_data.get("name", "Unknown")
+    entry_point = flow_data.get("entry_point", "")
+    steps = flow_data.get("steps", [])
+    violations = flow_data.get("violations", [])
+    complexity = flow_data.get("complexity", "Baja")
+    
+    # Título del flujo
+    flow_title = f"Flujo {index}: {name}"
+    story.append(_h4(flow_title))
+    story.append(Spacer(1, 2 * mm))
+    
+    # Entry point
+    if entry_point:
+        entry_text = f"<b>Entry Point:</b> {entry_point}"
+        story.append(_p(entry_text))
+        story.append(Spacer(1, 2 * mm))
+    
+    # Complejidad con color
+    complexity_colors = {"Alta": ROSE, "Media": AMBER, "Baja": GREEN}
+    complexity_color = complexity_colors.get(complexity, LIGHT)
+    
+    complexity_pill = Table(
+        [[f"Complejidad: {complexity}"]],
+        colWidths=[50 * mm]
+    )
+    complexity_pill.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), complexity_color),
+            ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
+            ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ])
+    )
+    story.append(complexity_pill)
+    story.append(Spacer(1, 3 * mm))
+    
+    # Diagrama de secuencia (simplificado con tabla)
+    if steps:
+        sequence_data = [["#", "Clase", "Método", "Capa"]]
+        for step in steps:
+            sequence_data.append([
+                str(step.get("order", 0) + 1),
+                _short_label(step.get("entity", ""), 30),
+                _short_label(step.get("method", ""), 30),
+                step.get("layer", "unknown")
+            ])
+        
+        sequence_table = Table(sequence_data, colWidths=[10 * mm, 50 * mm, 50 * mm, 30 * mm])
+        sequence_table.setStyle(
+            TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), BRAND),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("ALIGN", (0, 0), (-1, 0), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+                ("TOPPADDING", (0, 0), (-1, 0), 6),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+                ("GRID", (0, 0), (-1, -1), 0.5, LIGHT),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 1), (-1, -1), 8),
+                ("ALIGN", (0, 0), (0, -1), "CENTER"),
+            ])
+        )
+        story.append(sequence_table)
+        story.append(Spacer(1, 3 * mm))
+    
+    # Violaciones
+    if violations:
+        story.append(_p("<b>⚠️ Violaciones Detectadas:</b>"))
+        story.append(Spacer(1, 2 * mm))
+        
+        for violation in violations:
+            bullet = ListItem(
+                Paragraph(violation, _body_style()),
+                bulletColor=ROSE,
+                value=""
+            )
+            story.append(bullet)
+        
+        story.append(Spacer(1, 2 * mm))
+    
+    return story
 
 
 def _charts_story(model: dict[str, Any]) -> list[Any]:
@@ -2994,6 +3446,7 @@ def _build_story(model: dict[str, Any], summary: dict[str, Any]) -> list[Any]:
     story.extend(_score_story(architecture))
     story.extend(_smells_story(architecture))
     story.extend(_insights_story(architecture))
+    story.extend(_flows_story(model))
     story.extend(_charts_story(model))
     story.extend(_communication_story(communications))
     story.extend(_entities_story(entities))

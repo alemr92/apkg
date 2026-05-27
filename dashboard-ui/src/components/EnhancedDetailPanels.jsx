@@ -81,7 +81,7 @@ export function ConfidenceTrendChart({ entities, title = 'Tendencia de Confianza
     confidence: Math.round((entity.confidence || 0) * 100),
   }));
 
-  const avgConfidence = data.reduce((sum, d) => sum + d.confidence, 0) / data.length;
+  const avgConfidence = data.length > 0 ? (data.reduce((sum, d) => sum + d.confidence, 0) / data.length) : 0;
 
   return (
     <Panel icon={FlagIcon} title={title} subtitle="Nivel de confianza del análisis por entidad">

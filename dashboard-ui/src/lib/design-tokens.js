@@ -243,14 +243,15 @@ export function gradient(from, to, direction = 'to right') {
 }
 
 /**
- * Generate score CSS classes
+ * Generate score CSS classes (removed - Tailwind can't process dynamic classes)
+ * Use getScoreColor() directly and apply inline styles instead
  */
 export function scoreClasses(score) {
   const palette = getScoreColor(score);
   return {
-    gradient: `from-[${palette.from}] to-[${palette.to}]`,
-    text: `text-[${palette.text}]`,
-    bg: `bg-[${palette.bg}]`,
+    gradient: `linear-gradient(to right, ${palette.from}, ${palette.to})`,
+    text: palette.text,
+    bg: palette.bg,
   };
 }
 

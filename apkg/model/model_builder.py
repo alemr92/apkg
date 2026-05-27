@@ -15,13 +15,31 @@ try:
     from apkg.analyzer.architecture_validator import ArchitectureValidator, validate_architecture
     from apkg.analyzer.coupling_analyzer import CouplingAnalyzer, analyze_coupling_from_calls
     from apkg.analyzer.cohesion_analyzer import CohesionAnalyzer, analyze_cohesion_from_parser_output
+    from apkg.analyzer.flow_analyzer import FlowAnalyzer, analyze_flows
+    from apkg.smells.smell_engine import SmellEngine, detect_smells
+    from apkg.scoring.architecture_scorer import ArchitectureScorer, calculate_architecture_score
+    from apkg.insights.report_generator import ReportGenerator, generate_analysis_report
+    from apkg.enrichment.description_generator import DescriptionGenerator, enrich_with_descriptions
+    from apkg.enrichment.stack_detector import StackDetector, detect_stack
     HAS_CALL_GRAPH = True
     HAS_GRAPH_ANALYSIS = True
     HAS_COUPLING_ANALYSIS = True
+    HAS_FLOW_ANALYSIS = True
+    HAS_SMELL_DETECTION = True
+    HAS_SCORING = True
+    HAS_REPORT_GENERATION = True
+    HAS_DESCRIPTION_GENERATOR = True
+    HAS_STACK_DETECTOR = True
 except ImportError:
     HAS_CALL_GRAPH = False
     HAS_GRAPH_ANALYSIS = False
     HAS_COUPLING_ANALYSIS = False
+    HAS_FLOW_ANALYSIS = False
+    HAS_SMELL_DETECTION = False
+    HAS_SCORING = False
+    HAS_REPORT_GENERATION = False
+    HAS_DESCRIPTION_GENERATOR = False
+    HAS_STACK_DETECTOR = False
 
 
 ENTITY_METADATA = {
@@ -157,10 +175,34 @@ def _entity_importance_weight(kind: str) -> float:
 
 
 def _entity_to_dict(e) -> dict[str, Any]:
-    methods = list(e.methods)
+    # Convert methods to dictionaries if they're objects
+    methods_list = list(e.methods)
+    methods = []
+    for method in methods_list:
+        if hasattr(method, '__dict__'):
+            # It's a Method object, convert to dict
+            methods.append(vars(method))
+        elif isinstance(method, dict):
+            # Already a dict
+            methods.append(method)
+        else:
+            # It's something else (string?), skip or log
+            continue
+    
+    # Convert fields to dictionaries if they're objects
+    fields_list = list(getattr(e, 'fields', []) or [])
+    fields = []
+    for field in fields_list:
+        if hasattr(field, '__dict__'):
+            fields.append(vars(field))
+        elif isinstance(field, dict):
+            fields.append(field)
+        else:
+            continue
+    
     kind = str(getattr(e, "type", "") or "")
     meta = _entity_metadata(kind)
-    method_profiles = _method_profiles([str(method) for method in methods])
+    method_profiles = _method_profiles([str(method.get("name", method)) if isinstance(method, dict) else str(method) for method in methods])
     confidence = _confidence_payload(e)
     importance_score = round(min(0.98, 0.45 + (0.08 * len(method_profiles)) + _entity_importance_weight(kind)), 2)
     summary = f"{e.name} es {meta['role'].lower()} que {meta['responsibility'].lower()}"
@@ -174,6 +216,8 @@ def _entity_to_dict(e) -> dict[str, Any]:
         "file": e.file,
         "line": e.line,
         "methods": methods,
+        "fields": fields,
+        "field_count": len(fields),
         "annotations": list(e.annotations),
         "role": meta["role"],
         "responsibility": meta["responsibility"],
@@ -184,6 +228,8 @@ def _entity_to_dict(e) -> dict[str, Any]:
         "primary_intent": method_focus["primary_intent"],
         "top_methods": method_focus["top_methods"],
         "importance_score": importance_score,
+        "lines_of_code": getattr(e, "lines_of_code", len(methods) * 10),  # Estimate if not available
+        "num_methods": len(methods),
         **confidence,
     }
 
@@ -410,7 +456,7 @@ def _entity_to_universal_kind(kind: str) -> str:
 
 MODEL_SCHEMA_V1: dict[str, Any] = {
     "type": "object",
-    "additionalProperties": False,
+    "additionalProperties": True,  # Allow new analysis properties (smell_analysis, architecture_score, flow_analysis, etc.)
     "required": ["schema_version", "metadata", "entities", "relations"],
     "properties": {
         "schema_version": {"type": "string", "const": "1.0"},
@@ -620,6 +666,86 @@ class ModelBuilder:
         # Add cohesion analysis to model if available
         if cohesion_analysis:
             model["cohesion_analysis"] = cohesion_analysis
+        
+        # Smell detection (requires model to be built first)
+        smell_analysis = None
+        if HAS_SMELL_DETECTION:
+            try:
+                smell_analysis = detect_smells(model)
+            except Exception:
+                # Si falla la detección de smells, continuar sin ella
+                pass
+        
+        # Add smell analysis to model if available
+        if smell_analysis:
+            model["smell_analysis"] = smell_analysis
+        
+        # Flow analysis (requires call_graph to be available)
+        flow_analysis = None
+        if HAS_FLOW_ANALYSIS and call_graph_analysis:
+            try:
+                flows, flow_summary = analyze_flows(model)
+                flow_analysis = {
+                    "flows": [flow.to_dict() for flow in flows],
+                    "summary": flow_summary,
+                    "critical_flows": []
+                }
+                # Get critical flows (top 10)
+                analyzer = FlowAnalyzer()
+                analyzer.flows = flows
+                critical_flows = analyzer.get_critical_flows(limit=10)
+                flow_analysis["critical_flows"] = [flow.to_dict() for flow in critical_flows]
+            except Exception:
+                # Si falla el análisis de flows, continuar sin él
+                pass
+        
+        # Add flow analysis to model if available
+        if flow_analysis:
+            model["flow_analysis"] = flow_analysis
+        
+        # Architecture scoring (requires all analyses to be complete)
+        architecture_score = None
+        if HAS_SCORING:
+            try:
+                architecture_score = calculate_architecture_score(model)
+            except Exception:
+                # Si falla el scoring, continuar sin él
+                pass
+        
+        # Add architecture score to model if available
+        if architecture_score:
+            model["architecture_score"] = architecture_score
+        
+        # Generate analysis report (requires all analyses to be complete)
+        analysis_report = None
+        if HAS_REPORT_GENERATION:
+            try:
+                project_name = model.get("project_name", "Unknown Project")
+                analysis_report = generate_analysis_report(model, project_name)
+            except Exception:
+                # Si falla la generación del reporte, continuar sin él
+                pass
+        
+        # Add analysis report to model if available
+        if analysis_report:
+            model["analysis_report"] = analysis_report
+        
+        # Generate automatic descriptions (requires model to be complete)
+        if HAS_DESCRIPTION_GENERATOR:
+            try:
+                model = enrich_with_descriptions(model)
+            except Exception:
+                # Si falla la generación de descripciones, continuar sin ellas
+                pass
+        
+        # Detect technology stack (requires complete model)
+        if HAS_STACK_DETECTOR:
+            try:
+                stack = detect_stack(model)
+                model["technology_stack"] = stack.to_dict()
+            except Exception:
+                # Si falla la detección de stack, continuar sin ella
+                pass
 
         self._validate(model)
         return model
