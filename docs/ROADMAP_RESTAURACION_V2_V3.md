@@ -97,8 +97,10 @@ usa `alert()` como feedback principal.
 
 ### Fase 4 — Backend recuperado pendiente
 
-- [ ] Portar el resto de mejoras de `pipeline.py` (exportación agrupada, artefactos, cache/Git/Semgrep);
-      ya está restaurada la preferencia de endpoints universales para lenguajes no Java.
+- [x] Integrar cache, Git y Semgrep en `pipeline.py`, con flags para desactivarlos y compatibilidad
+      con el parse cache existente.
+- [ ] Portar la exportación agrupada y los artefactos restantes de `pipeline.py`; la preferencia de
+      endpoints universales para lenguajes no Java ya está restaurada.
 - [x] Portar `summary_json_exporter.py` y `insight_generator.py` con tests de regresión.
 - [x] Portar `python_parser.py`, `stack_detector.py`, `analyzer.py` y `architecture_scorer.py`
       preservando compatibilidad con los tests existentes.
@@ -177,9 +179,11 @@ Cada commit debe pasar, como mínimo, el test/build del área que toca. Los comm
 
 **Última validación:** 21 de octubre de 2026.
 
-- Backend: `1008 passed, 4 skipped` con `python -m pytest -q --disable-warnings`.
+- Backend: `1012 passed, 4 skipped` con `python -m pytest -q --disable-warnings`.
 - Frontend: build de Vite correcto (5.423 módulos; CSS ~137 KB; JS ~5,59 MB).
 - Rutas verificadas: hub, proyecto, 14 secciones, Integrations y `#/legacy`.
+- Backend de desarrollo activo en `http://127.0.0.1:4200`; `/api/health` responde `200`.
+- Playwright + Chromium instalados; auditoría y reporte técnico modernos generan PDF real.
 - Sin push al remoto.
 
 Commits funcionales de esta iteración:
@@ -194,6 +198,9 @@ Commits funcionales de esta iteración:
 8. `52c2a08` feat(enrichment): stack Python/TypeScript.
 9. `2a6096d` feat(analyzer): jerarquía, visibilidad y dependencias inyectadas.
 10. `a5ac0b5` feat(scoring): métricas por entidad con fallback legacy.
+11. `f124793` fix(export): campos clásicos en SUMMARY.json enriquecido.
+12. `bb24c69` docs: estado de la restauración.
+13. `fc2d26d` feat(pipeline): cache, Git y Semgrep integrados.
 
-Pendiente de mayor valor: integración del cache/Git/Semgrep en el pipeline, exportador PDF de onboarding,
+Pendiente de mayor valor: exportación agrupada/artefactos del pipeline, exportador PDF de onboarding,
 selector agrupado de exportación y una pasada de accesibilidad/responsive.
