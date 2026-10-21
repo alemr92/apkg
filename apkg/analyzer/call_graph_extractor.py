@@ -49,6 +49,17 @@ class MethodCall:
         """Retorna True si es una llamada interna (this.method)."""
         return self.call_type == "internal"
     
+    def to_dict(self) -> dict[str, Any]:
+        """Convierte a diccionario para serialización JSON."""
+        return {
+            "caller_class": self.caller_class,
+            "caller_method": self.caller_method,
+            "callee": self.callee,
+            "call_type": self.call_type,
+            "line": self.line,
+            "qualifier": self.qualifier
+        }
+    
     @property
     def is_dependency_injection(self) -> bool:
         """Retorna True si es una llamada a dependencia inyectada."""

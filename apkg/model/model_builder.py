@@ -21,6 +21,12 @@ try:
     from apkg.insights.report_generator import ReportGenerator, generate_analysis_report
     from apkg.enrichment.description_generator import DescriptionGenerator, enrich_with_descriptions
     from apkg.enrichment.stack_detector import StackDetector, detect_stack
+    from apkg.metrics.cohesion_calculator import CohesionCalculator
+    from apkg.metrics.coupling_calculator import CouplingCalculator
+    from apkg.semantic.description_generator import DescriptionGenerator as SemanticDescriptionGenerator
+    from apkg.semantic.responsibility_inferrer import ResponsibilityInferrer
+    from apkg.flows.sequence_analyzer import SequenceAnalyzer
+    from apkg.flows.request_tracer import RequestTracer
     HAS_CALL_GRAPH = True
     HAS_GRAPH_ANALYSIS = True
     HAS_COUPLING_ANALYSIS = True
@@ -30,6 +36,9 @@ try:
     HAS_REPORT_GENERATION = True
     HAS_DESCRIPTION_GENERATOR = True
     HAS_STACK_DETECTOR = True
+    HAS_ADVANCED_METRICS = True
+    HAS_SEMANTIC_ANALYSIS = True
+    HAS_SEQUENCE_ANALYSIS = True
 except ImportError:
     HAS_CALL_GRAPH = False
     HAS_GRAPH_ANALYSIS = False
@@ -40,6 +49,9 @@ except ImportError:
     HAS_REPORT_GENERATION = False
     HAS_DESCRIPTION_GENERATOR = False
     HAS_STACK_DETECTOR = False
+    HAS_ADVANCED_METRICS = False
+    HAS_SEMANTIC_ANALYSIS = False
+    HAS_SEQUENCE_ANALYSIS = False
 
 
 ENTITY_METADATA = {
@@ -239,18 +251,63 @@ def _legacy_entity_kind(entity: Any) -> str:
     return kind if kind in {"controller", "service", "repository", "dto", "event"} else "component"
 
 
-def _legacy_universal_class(entity: Any) -> dict[str, Any]:
+def _legacy_universal_class(entity: Any, all_classes: list[Any] = None, dependencies: list[dict] = None) -> dict[str, Any]:
     methods = [str(method) for method in getattr(entity, "methods", []) or [] if str(method).strip()]
     file_path = str(getattr(entity, "file", "") or "")
-    return {
-        "name": getattr(entity, "name", ""),
+    entity_name = getattr(entity, "name", "")
+    annotations = list(getattr(entity, "annotations", []) or [])
+    
+    # Prepare entity data for metric calculations
+    entity_data = {
+        "name": entity_name,
+        "kind": _legacy_entity_kind(entity),
+        "annotations": annotations,
+        "methods": [{"name": method_name} for method_name in methods],
+        "fields": list(getattr(entity, "fields", []) or []),
+    }
+    
+    # Calculate cohesion metrics if available
+    cohesion_metrics = None
+    if HAS_ADVANCED_METRICS:
+        try:
+            cohesion_metrics = CohesionCalculator.calculate_all(entity_data)
+        except Exception:
+            pass
+    
+    # Calculate coupling metrics if available
+    coupling_metrics = None
+    if HAS_ADVANCED_METRICS and all_classes and dependencies:
+        try:
+            coupling_metrics = CouplingCalculator.calculate_all(
+                entity_name, 
+                entity_data,
+                [{"name": getattr(c, "name", "")} for c in (all_classes or [])],
+                dependencies or []
+            )
+        except Exception:
+            pass
+    
+    # Generate semantic description if available
+    auto_description = None
+    auto_responsibilities = None
+    architectural_patterns = None
+    if HAS_SEMANTIC_ANALYSIS:
+        try:
+            auto_description = SemanticDescriptionGenerator.generate_class_description(entity_data)
+            auto_responsibilities = ResponsibilityInferrer.infer_class_responsibilities(entity_data)
+            architectural_patterns = ResponsibilityInferrer.detect_architectural_patterns(entity_data)
+        except Exception:
+            pass
+    
+    result = {
+        "name": entity_name,
         "kind": _legacy_entity_kind(entity),
         "file": file_path,
         "line": int(getattr(entity, "line", 0) or 0),
         "visibility": "public",
-        "methods": [{"name": method_name, "parent_class": getattr(entity, "name", ""), "file": file_path} for method_name in methods],
+        "methods": [{"name": method_name, "parent_class": entity_name, "file": file_path} for method_name in methods],
         "fields": [],
-        "annotations": list(getattr(entity, "annotations", []) or []),
+        "annotations": annotations,
         "imports": [],
         "dependencies": [],
         "package": "",
@@ -262,6 +319,24 @@ def _legacy_universal_class(entity: Any) -> dict[str, Any]:
             "end_column": 1,
         },
     }
+    
+    # Add cohesion metrics if calculated
+    if cohesion_metrics:
+        result["cohesion_metrics"] = cohesion_metrics.to_dict()
+    
+    # Add coupling metrics if calculated
+    if coupling_metrics:
+        result["coupling_metrics"] = coupling_metrics.to_dict()
+    
+    # Add semantic analysis if generated
+    if auto_description:
+        result["auto_description"] = auto_description
+    if auto_responsibilities:
+        result["auto_responsibilities"] = auto_responsibilities
+    if architectural_patterns:
+        result["architectural_patterns"] = architectural_patterns
+    
+    return result
 
 
 def _ensure_list_of_dicts(value: Any) -> list[dict[str, Any]]:
@@ -390,22 +465,57 @@ def _universal_contracts(universal: Mapping[str, Any]) -> dict[str, Any]:
 def _normalize_universal_section(parser_output: Mapping[str, Any] | None, entities_in: Iterable[Any]) -> dict[str, Any]:  # NOSONAR
     parser_output = parser_output or {}
     universal_source = parser_output.get("universal", {}) if isinstance(parser_output, Mapping) else {}
+    
+    # Convert entities_in to list if needed
+    entities_list = list(entities_in)
+    
+    # Prepare all_classes and dependencies for metric calculations
+    all_classes = [e for e in entities_list if getattr(e, "type", None) in {"controller", "service", "repository", "dto", "event"}]
+    dependencies = _ensure_list_of_dicts(universal_source.get("dependencies", [])) if isinstance(universal_source, Mapping) else []
+    
     if isinstance(universal_source, Mapping) and universal_source:
+        # Get classes from parser output
+        raw_classes = _ensure_list_of_dicts(universal_source.get("classes", []))
+        
+        # Enrich each class with advanced metrics
+        enriched_classes = []
+        for class_dict in raw_classes:
+            # Create an Entity-like object with necessary attributes for metrics calculation
+            class MockEntity:
+                def __init__(self, data: dict):
+                    self.name = data.get("name", "")
+                    self.type = "class"  # Generic type
+                    self.annotations = data.get("annotations", [])
+                    self.methods = data.get("methods", [])
+                    self.fields = data.get("fields", [])
+                    self.file = data.get("file", "")
+                    self.line = data.get("line", 0)
+                    
+                def __repr__(self):
+                    return f"MockEntity({self.name})"
+            
+            entity = MockEntity(class_dict)
+            # Call _legacy_universal_class to add metrics
+            enriched_class = _legacy_universal_class(entity, all_classes, dependencies)
+            # Merge with original class data (prefer enriched data)
+            merged_class = {**class_dict, **enriched_class}
+            enriched_classes.append(merged_class)
+        
         section = {
             "language": universal_source.get("language", ""),
             "package": universal_source.get("package", ""),
             "module": universal_source.get("module", ""),
             "imports": list(universal_source.get("imports", []) or []),
-            "classes": _ensure_list_of_dicts(universal_source.get("classes", [])),
+            "classes": enriched_classes,
             "methods": _ensure_list_of_dicts(universal_source.get("methods", [])),
             "fields": _ensure_list_of_dicts(universal_source.get("fields", [])),
             "packages": _ensure_list_of_dicts(universal_source.get("packages", [])),
             "modules": _ensure_list_of_dicts(universal_source.get("modules", [])),
             "endpoints": _ensure_list_of_dicts(universal_source.get("endpoints", [])),
-            "dependencies": _ensure_list_of_dicts(universal_source.get("dependencies", [])),
+            "dependencies": dependencies,
         }
     else:
-        classes = [_legacy_universal_class(entity) for entity in entities_in if getattr(entity, "type", None) in {"controller", "service", "repository", "dto", "event"}]
+        classes = [_legacy_universal_class(entity, all_classes, dependencies) for entity in entities_list if getattr(entity, "type", None) in {"controller", "service", "repository", "dto", "event"}]
         methods: list[dict[str, Any]] = []
         for class_item in classes:
             class_name = str(class_item.get("name", ""))
@@ -426,11 +536,11 @@ def _normalize_universal_section(parser_output: Mapping[str, Any] | None, entiti
             "packages": [],
             "modules": [],
             "endpoints": [],
-            "dependencies": [],
+            "dependencies": dependencies,
         }
 
     if not section["classes"]:
-        section["classes"] = [_legacy_universal_class(entity) for entity in entities_in if getattr(entity, "type", None) in {"controller", "service", "repository", "dto", "event"}]
+        section["classes"] = [_legacy_universal_class(entity, all_classes, dependencies) for entity in entities_list if getattr(entity, "type", None) in {"controller", "service", "repository", "dto", "event"}]
     if not section["methods"]:
         collected_methods: list[dict[str, Any]] = []
         for class_item in section["classes"]:
@@ -446,7 +556,7 @@ def _normalize_universal_section(parser_output: Mapping[str, Any] | None, entiti
     section.setdefault("packages", [])
     section.setdefault("modules", [])
     section.setdefault("endpoints", [])
-    section.setdefault("dependencies", [])
+    section.setdefault("dependencies", dependencies)
     return section
 
 
@@ -574,6 +684,60 @@ class ModelBuilder:
 
         universal = _normalize_universal_section(parser_output, entities_in)
         universal["contracts"] = _universal_contracts(universal)
+        
+        universal = _normalize_universal_section(parser_output, entities_in)
+        universal["contracts"] = _universal_contracts(universal)
+        
+        # Classify universal classes into controllers/services/repositories based on annotations
+        # This is needed when classes come from parser (not from analyzer entities)
+        if universal.get("classes"):
+            # Get all endpoints from universal
+            all_endpoints = universal.get("endpoints", [])
+            
+            # Clear lists to repopulate from universal (which has more complete data)
+            controllers_from_universal = []
+            services_from_universal = []
+            repositories_from_universal = []
+            dtos_from_universal = []
+            events_from_universal = []
+            
+            for cls in universal["classes"]:
+                annotations = cls.get("annotations", [])
+                cls_name = cls.get("name", "")
+                
+                # Determine type based on annotations or naming convention
+                is_controller = any(ann in ["RestController", "Controller"] for ann in annotations) or cls_name.endswith("Controller")
+                is_service = any(ann in ["Service"] for ann in annotations) or cls_name.endswith("Service")
+                is_repository = any(ann in ["Repository"] for ann in annotations) or cls_name.endswith("Repository")
+                is_dto = cls_name.endswith("DTO") or cls_name.endswith("Dto")
+                is_event = cls_name.endswith("Event")
+                
+                # For controllers, attach their endpoints
+                if is_controller:
+                    # Find endpoints for this controller
+                    controller_endpoints = [ep for ep in all_endpoints if ep.get("controller") == cls_name]
+                    cls["endpoints"] = controller_endpoints
+                    controllers_from_universal.append(cls)
+                elif is_service:
+                    services_from_universal.append(cls)
+                elif is_repository:
+                    repositories_from_universal.append(cls)
+                elif is_dto:
+                    dtos_from_universal.append(cls)
+                elif is_event:
+                    events_from_universal.append(cls)
+            
+            # Replace entity lists with universal-based lists (which have endpoints and metrics)
+            if controllers_from_universal:
+                controllers = controllers_from_universal
+            if services_from_universal:
+                services = services_from_universal  
+            if repositories_from_universal:
+                repositories = repositories_from_universal
+            if dtos_from_universal:
+                dtos = dtos_from_universal
+            if events_from_universal:
+                events = events_from_universal
 
         # Build call graph analysis if available
         call_graph_analysis = None
@@ -702,6 +866,87 @@ class ModelBuilder:
         # Add flow analysis to model if available
         if flow_analysis:
             model["flow_analysis"] = flow_analysis
+        
+        # Sequence diagram analysis for endpoints (requires flow_analysis)
+        sequence_diagrams = []
+        if HAS_SEQUENCE_ANALYSIS and call_graph_analysis:
+            try:
+                # Get endpoints from model
+                endpoints = []
+                for controller in controllers:
+                    controller_endpoints = controller.get("endpoints", [])
+                    if controller_endpoints:
+                        for endpoint in controller_endpoints:
+                            if isinstance(endpoint, dict):
+                                endpoint_copy = dict(endpoint)
+                                endpoint_copy["controller"] = controller.get("name", "")
+                                # Normalize endpoint structure (parser uses 'method'/'route', but analyzer expects 'http_method'/'path')
+                                if "method" in endpoint_copy and "http_method" not in endpoint_copy:
+                                    endpoint_copy["http_method"] = endpoint_copy["method"]
+                                if "route" in endpoint_copy and "path" not in endpoint_copy:
+                                    endpoint_copy["path"] = endpoint_copy["route"]
+                                endpoints.append(endpoint_copy)
+                
+                # Generate sequence diagram for each endpoint
+                for endpoint in endpoints[:20]:  # Limit to 20 to avoid performance issues
+                    try:
+                        sequence_diagram = SequenceAnalyzer.generate_endpoint_sequence(
+                            endpoint, 
+                            call_graph_analysis
+                        )
+                        sequence_diagrams.append({
+                            "endpoint": endpoint.get("path", "/"),
+                            "http_method": endpoint.get("http_method", "GET"),
+                            "mermaid": sequence_diagram.to_mermaid(),
+                            "participants": sequence_diagram.participants,
+                            "step_count": len(sequence_diagram.steps)
+                        })
+                    except Exception:
+                        # Si falla un diagrama individual, continuar con el siguiente
+                        pass
+            except Exception:
+                # Si falla el análisis de secuencias, continuar sin él
+                pass
+        
+        # Add sequence diagrams to model if available
+        if sequence_diagrams:
+            model["sequence_diagrams"] = sequence_diagrams
+        
+        # Request tracing analysis for endpoints
+        request_traces = []
+        if HAS_SEQUENCE_ANALYSIS:
+            try:
+                # Get endpoints from model
+                endpoints = []
+                for controller in controllers:
+                    controller_endpoints = controller.get("endpoints", [])
+                    if controller_endpoints:
+                        for endpoint in controller_endpoints:
+                            if isinstance(endpoint, dict):
+                                endpoint_copy = dict(endpoint)
+                                endpoint_copy["controller"] = controller.get("name", "")
+                                # Normalize endpoint structure
+                                if "method" in endpoint_copy and "http_method" not in endpoint_copy:
+                                    endpoint_copy["http_method"] = endpoint_copy["method"]
+                                if "route" in endpoint_copy and "path" not in endpoint_copy:
+                                    endpoint_copy["path"] = endpoint_copy["route"]
+                                endpoints.append(endpoint_copy)
+                
+                # Generate trace for each endpoint
+                for endpoint in endpoints[:20]:  # Limit to 20 to avoid performance issues
+                    try:
+                        trace = RequestTracer.trace_endpoint_request(endpoint, model)
+                        request_traces.append(trace.to_dict())
+                    except Exception:
+                        # Si falla un trace individual, continuar con el siguiente
+                        pass
+            except Exception:
+                # Si falla el tracing de requests, continuar sin él
+                pass
+        
+        # Add request traces to model if available
+        if request_traces:
+            model["request_traces"] = request_traces
         
         # Architecture scoring (requires all analyses to be complete)
         architecture_score = None

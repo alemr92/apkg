@@ -8,7 +8,7 @@ import { loadAnalysisModel, normalizeAnalysisModel } from './lib/analysis';
 import { normalizeSummary } from './lib/summary';
 import { useDashboardStore } from './state/dashboardStore';
 import { Layout } from './components/Layout';
-import { DashboardHome } from './components/DashboardHome';
+import { ModernHero } from './components/ModernHero';
 import { DashboardSections } from './components/DashboardSections';
 import { ChartsSection } from './components/ChartsSection';
 import { ArchitectureSection } from './components/ArchitectureSection';
@@ -17,6 +17,10 @@ import { RisksPanel } from './components/RisksPanel';
 import { ArchitectureScorePanel } from './components/ArchitectureScorePanel';
 import { MethodDetailModal } from './components/MethodDetailModal';
 import { EntityDetailModal } from './components/EntityDetailModal';
+import AdvancedMetricsPanel from './components/AdvancedMetricsPanel';
+import SequenceDiagramsPanel from './components/SequenceDiagramsPanel';
+import PerformanceHintsPanel from './components/PerformanceHintsPanel';
+import { FocusMode } from './components/ui';
 
 const queryClient = new QueryClient();
 
@@ -63,16 +67,34 @@ function DashboardShell() {
     });
   }, [activeSection]);
 
-  const sectionIds = useMemo(() => ['home', 'risks', 'score', 'architecture', 'comparison', 'controllers', 'services', 'repositories', 'dtos'], []);
+  const sectionIds = useMemo(() => ['home', 'risks', 'score', 'architecture', 'comparison', 'advanced-metrics', 'sequences', 'performance', 'controllers', 'services', 'repositories', 'dtos'], []);
 
   return (
     <Layout model={model} summary={summary} loading={loading} error={error} sectionIds={sectionIds} theme={theme}>
-      <DashboardHome model={model} summary={summary} />
+      {/* Focus Mode Filter (sticky toolbar) */}
+      <div className="sticky top-16 z-30 -mt-6 mb-6 flex justify-end">
+        <FocusMode model={model} />
+      </div>
+      
+      {/* Modern Hero Section with KPI Cards */}
+      <div id="home">
+        <ModernHero model={model} summary={summary} />
+      </div>
+      
       <RisksPanel model={model} summary={summary} onOpenEntity={setSelectedComponent} />
       <ArchitectureScorePanel model={model} summary={summary} />
       <ChartsSection model={model} summary={summary} onOpenEntity={setSelectedComponent} />
       <ArchitectureSection model={model} summary={summary} onOpenEntity={setSelectedComponent} />
       {comparison && <ComparisonSection comparison={comparison} />}
+      <div id="advanced-metrics">
+        <AdvancedMetricsPanel />
+      </div>
+      <div id="sequences">
+        <SequenceDiagramsPanel />
+      </div>
+      <div id="performance">
+        <PerformanceHintsPanel />
+      </div>
       <DashboardSections model={model} summary={summary} onOpenEntity={setSelectedComponent} />
       {selectedMethod ? <MethodDetailModal method={selectedMethod} onClose={() => setSelectedMethod(null)} /> : null}
       {selectedComponent ? <EntityDetailModal key={selectedComponent.name} entity={selectedComponent} model={model} summary={summary} onClose={() => setSelectedComponent(null)} /> : null}

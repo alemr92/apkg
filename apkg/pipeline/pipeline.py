@@ -91,7 +91,7 @@ def _parse_source_file(
     parser: Any,
     language_name: str,
     cache_entries: dict[str, dict[str, Any]],
-) -> tuple[str, str, list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
+) -> tuple[str, str, list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
     child_collector = ErrorCollector()
     try:
         rel_file = str(source_file.relative_to(project_path))
@@ -126,8 +126,11 @@ def _parse_source_file(
 
     universal = parsed.get("universal", {}) if isinstance(parsed, dict) else {}
     universal_payload = dict(universal) if isinstance(universal, dict) else {}
+    
+    # Extract call graph data for flow analysis
+    call_graph_data = parsed.get("call_graph_data", []) if isinstance(parsed, dict) else []
 
-    return cache_key, rel_file, file_classes, file_methods, [r.to_dict() for r in child_collector.reports], universal_payload, cache_entry
+    return cache_key, rel_file, file_classes, file_methods, [r.to_dict() for r in child_collector.reports], universal_payload, call_graph_data, cache_entry
 
 
 def _parse_source_batch(
@@ -138,7 +141,7 @@ def _parse_source_batch(
     language_name: str,
     parallelism: int,
     cache_entries: dict[str, dict[str, Any]],
-) -> list[tuple[str, list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]]:
+) -> list[tuple[str, str, list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], dict[str, Any], list[dict[str, Any]], dict[str, Any]]]:
     if parallelism > 1 and len(source_files) > 1:
         with ThreadPoolExecutor(max_workers=parallelism) as executor:
             return list(
@@ -190,6 +193,7 @@ def _parse_source_files(  # NOSONAR
     classes: list[dict[str, Any]] = []
     methods: list[dict[str, Any]] = []
     annotations: list[str] = []
+    call_graph_data: list[dict[str, Any]] = []
     universal: dict[str, Any] = {
         "classes": [],
         "methods": [],
@@ -205,10 +209,15 @@ def _parse_source_files(  # NOSONAR
             if value not in target:
                 target.append(value)
 
-    for cache_key, rel_file, file_classes, file_methods, error_dicts, file_universal, cache_entry in results:
+    for cache_key, rel_file, file_classes, file_methods, error_dicts, file_universal, file_call_graph, cache_entry in results:
         classes.extend(file_classes)
         methods.extend(file_methods)
         cache_entries[cache_key] = cache_entry
+        
+        # Aggregate call graph data
+        if isinstance(file_call_graph, list):
+            call_graph_data.extend(file_call_graph)
+        
         for error_dict in error_dicts:
             collector.add_error(
                 ErrorCode(error_dict["code"]),
@@ -231,7 +240,7 @@ def _parse_source_files(  # NOSONAR
                 if isinstance(annotation, str) and annotation not in annotations:
                     annotations.append(annotation)
 
-    return {"classes": classes, "methods": methods, "annotations": annotations, "universal": universal}, cache_entries
+    return {"classes": classes, "methods": methods, "annotations": annotations, "universal": universal, "call_graph_data": call_graph_data}, cache_entries
 
 
 def _legacy_errors(collector: ErrorCollector) -> list[dict[str, Any]]:

@@ -40,6 +40,7 @@ from reportlab.platypus import (
     Spacer,
     Table,
     TableStyle,
+    LongTable,
 )
 from reportlab.platypus.tableofcontents import TableOfContents
 
@@ -49,6 +50,7 @@ from apkg.ui import THEME
 
 from .summary_json_exporter import SummaryJSONExporter
 from .pdf_enrichment_helper import enrich_pdf_with_architecture_analysis
+from .pdf_advanced_metrics import render_advanced_metrics_section
 
 
 # ─── Pygments token → color (light background) ───────────────────────────────
@@ -392,11 +394,29 @@ def _key_value_table(rows: list[list[str]], widths: list[float]) -> Table:
     return table
 
 
-def _table(headers: list[str], rows: list[list[str]], col_widths: list[float] | None = None) -> Table:
+def _table(headers: list[str], rows: list[list[str]], col_widths: list[float] | None = None) -> Table | LongTable:
+    """Tabla genérica. Usa LongTable para tablas grandes (>15 filas) para división entre páginas."""
     data = [[Paragraph(_escape(header), STYLES["table_header"]) for header in headers]]
     for row in rows:
-        data.append([Paragraph(_escape(value), STYLES["small"]) for value in row])
-    table = Table(data, colWidths=col_widths)
+        # DEBUG: Verificar contenido de celdas que causan problemas
+        processed_row = []
+        for i, value in enumerate(row):
+            # Truncar strings muy largos (más de 500 caracteres)
+            value_str = str(value)
+            if len(value_str) > 500:
+                # String demasiado largo - truncar y advertir
+                value_str = value_str[:500] + f"... (truncated {len(value_str)-500} chars)"
+            processed_row.append(Paragraph(_escape(value_str), STYLES["small"]))
+        data.append(processed_row)
+    
+    # Usar LongTable para tablas grandes que pueden dividirse entre páginas
+    use_long_table = len(rows) > 15
+    
+    if use_long_table:
+        table = LongTable(data, colWidths=col_widths, repeatRows=1)
+    else:
+        table = Table(data, colWidths=col_widths)
+    
     table.setStyle(
         TableStyle(
             [
@@ -581,20 +601,50 @@ def _method_table(methods: list[Any]) -> Table:
     return _table([DISTINCT_METHOD_LABEL, "Intención probable"], rows, [62 * mm, 118 * mm])
 
 
-def _entity_overview_table(items: list[dict[str, Any]], kind_label: str) -> Table:
+def _entity_overview_table(items: list[dict[str, Any]], kind_label: str) -> Table | LongTable:
+    """Tabla overview de entidades. Usa LongTable si hay muchas entidades."""
     rows = []
     for item in items:
         source = item.get("source", {}) or {}
-        methods = ", ".join(item.get("methods", [])[:4]) if item.get("methods") else "Sin métodos"
+        # Limitar métodos mostrados a 4 para evitar celdas gigantes
+        all_methods = item.get("methods", [])
+        
+        # BUGFIX: Los nombres de métodos pueden venir como strings serializados de dicts
+        # Extraer el nombre real de cada método
+        method_names = []
+        for method in all_methods:
+            if isinstance(method, dict):
+                method_name = method.get("name", "")
+                # Si el nombre es un dict serializado como string, parsear
+                if isinstance(method_name, str) and method_name.startswith("{"):
+                    try:
+                        import ast
+                        method_dict = ast.literal_eval(method_name)
+                        method_name = method_dict.get("name", method_name)
+                    except:
+                        # Si falla el parseo, extraer el nombre con regex
+                        import re
+                        match = re.search(r"'name':\s*'([^']+)'", method_name)
+                        if match:
+                            method_name = match.group(1)
+                method_names.append(method_name)
+            elif isinstance(method, str):
+                method_names.append(method)
+        
+        methods_display = ", ".join(method_names[:4]) if method_names else "Sin métodos"
+        if len(method_names) > 4:
+            methods_display += f" (+{len(method_names) - 4} más)"
+        
         if kind_label == "controllers":
             endpoint_count = len(item.get("endpoints", []) or [])
-            methods = f"{methods} | {endpoint_count} endpoint(s)" if item.get("methods") else f"{endpoint_count} endpoint(s)"
+            methods_display = f"{methods_display} | {endpoint_count} endpoint(s)" if method_names else f"{endpoint_count} endpoint(s)"
+        
         rows.append(
             [
                 item.get("name", "Desconocido"),
                 _text(source.get("file"), NOT_CAPTURED),
                 _text(source.get("line"), "?"),
-                methods,
+                methods_display,
                 _text(item.get("confidence"), "0"),
             ]
         )
@@ -889,7 +939,8 @@ def _executive_summary_story(overview: dict[str, Any], communications: dict[str,
         # Get hotspots from graph data
         graph = arch.get("graph", {})
         hotspots = graph.get("hotspots", [])[:3]  # Top 3 hotspots
-        hotspots_text = ", ".join(hotspots) if hotspots else "Sin hotspots detectados"
+        hotspot_names = [h.get("name", "") if isinstance(h, dict) else str(h) for h in hotspots]
+        hotspots_text = ", ".join(hotspot_names) if hotspot_names else "Sin hotspots detectados"
         
         # Get stack info from overview
         stack_info = overview.get("technology_stack", {})
@@ -1559,7 +1610,9 @@ def _entity_story(group_title: str, items: list[dict[str, Any]], kind: str) -> l
         block = []
         block.extend(_heading(item.get("name", "Desconocido"), item.get("summary", ""), level=1))
         block.extend(_entity_detail_block(item, kind))
-        story.append(KeepTogether(block))
+        # NO usar KeepTogether para bloques de entidades grandes
+        # Permite que el contenido fluya naturalmente entre páginas
+        story.extend(block)
         story.append(Spacer(1, 6))
     story.append(Spacer(1, 4))
     return story
@@ -2500,7 +2553,7 @@ def _flows_story(model: dict[str, Any]) -> list[Any]:
     story: list[Any] = []
     
     # Título de sección
-    story.append(_h2("Análisis de Flujos", bookmark="flows"))
+    story.extend(_heading("Análisis de Flujos", "", level=1))
     story.append(Spacer(1, 6 * mm))
     
     # Introducción
@@ -2508,7 +2561,7 @@ def _flows_story(model: dict[str, Any]) -> list[Any]:
         "Este análisis identifica los flujos de ejecución entre capas arquitectónicas "
         "(Controller → Service → Repository) y detecta violaciones de separación de responsabilidades."
     )
-    story.append(_p(intro_text))
+    story.append(Paragraph(intro_text, STYLES["body"]))
     story.append(Spacer(1, 4 * mm))
     
     # Resumen del análisis
@@ -2520,7 +2573,7 @@ def _flows_story(model: dict[str, Any]) -> list[Any]:
     complexity_distribution = summary.get("complexity_distribution", {})
     
     # Tabla de resumen
-    story.append(_h3("Resumen"))
+    story.extend(_heading("Resumen", "", level=2))
     story.append(Spacer(1, 3 * mm))
     
     summary_data = [
@@ -2537,7 +2590,7 @@ def _flows_story(model: dict[str, Any]) -> list[Any]:
     summary_table = Table(summary_data, colWidths=[80 * mm, 60 * mm])
     summary_table.setStyle(
         TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), BRAND),
+            ("BACKGROUND", (0, 0), (-1, 0), BLUE_S),
             ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
             ("ALIGN", (0, 0), (-1, 0), "LEFT"),
             ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
@@ -2557,14 +2610,14 @@ def _flows_story(model: dict[str, Any]) -> list[Any]:
     # Flujos críticos
     critical_flows = flow_analysis.get("critical_flows", [])
     if critical_flows:
-        story.append(_h3("Flujos Críticos"))
+        story.extend(_heading("Flujos Críticos", "", level=2))
         story.append(Spacer(1, 3 * mm))
         
         critical_intro = (
             "Los siguientes flujos requieren atención especial por su complejidad "
             "o por violar los principios de arquitectura en capas:"
         )
-        story.append(_p(critical_intro))
+        story.append(Paragraph(critical_intro, STYLES["body"]))
         story.append(Spacer(1, 4 * mm))
         
         for idx, flow_data in enumerate(critical_flows[:10], 1):
@@ -2575,7 +2628,7 @@ def _flows_story(model: dict[str, Any]) -> list[Any]:
     violations_by_type = summary.get("violations_by_type", {})
     if violations_by_type and any(count > 0 for count in violations_by_type.values()):
         story.append(PageBreak())
-        story.append(_h3("Tipos de Violaciones Detectadas"))
+        story.extend(_heading("Tipos de Violaciones Detectadas", "", level=2))
         story.append(Spacer(1, 3 * mm))
         
         violation_labels = {
@@ -2627,13 +2680,13 @@ def _render_flow(flow_data: dict[str, Any], index: int) -> list[Any]:
     
     # Título del flujo
     flow_title = f"Flujo {index}: {name}"
-    story.append(_h4(flow_title))
+    story.extend(_heading(flow_title, "", level=3))
     story.append(Spacer(1, 2 * mm))
     
     # Entry point
     if entry_point:
         entry_text = f"<b>Entry Point:</b> {entry_point}"
-        story.append(_p(entry_text))
+        story.append(Paragraph(entry_text, STYLES["body"]))
         story.append(Spacer(1, 2 * mm))
     
     # Complejidad con color
@@ -2675,7 +2728,7 @@ def _render_flow(flow_data: dict[str, Any], index: int) -> list[Any]:
         sequence_table = Table(sequence_data, colWidths=[10 * mm, 50 * mm, 50 * mm, 30 * mm])
         sequence_table.setStyle(
             TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), BRAND),
+                ("BACKGROUND", (0, 0), (-1, 0), BLUE_S),
                 ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
                 ("ALIGN", (0, 0), (-1, 0), "LEFT"),
                 ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
@@ -2694,12 +2747,12 @@ def _render_flow(flow_data: dict[str, Any], index: int) -> list[Any]:
     
     # Violaciones
     if violations:
-        story.append(_p("<b>⚠️ Violaciones Detectadas:</b>"))
+        story.append(Paragraph("<b>⚠️ Violaciones Detectadas:</b>", STYLES["body"]))
         story.append(Spacer(1, 2 * mm))
         
         for violation in violations:
             bullet = ListItem(
-                Paragraph(violation, _body_style()),
+                Paragraph(violation, STYLES["body"]),
                 bulletColor=ROSE,
                 value=""
             )
@@ -3446,6 +3499,8 @@ def _build_story(model: dict[str, Any], summary: dict[str, Any]) -> list[Any]:
     story.extend(_score_story(architecture))
     story.extend(_smells_story(architecture))
     story.extend(_insights_story(architecture))
+    # Add advanced metrics section (cohesion/coupling)
+    story.extend(render_advanced_metrics_section(model))
     story.extend(_flows_story(model))
     story.extend(_charts_story(model))
     story.extend(_communication_story(communications))

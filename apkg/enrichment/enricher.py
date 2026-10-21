@@ -9,8 +9,10 @@ from typing import Any
 try:
     from apkg.graph.graph_engine import ArchitectureGraphEngine
     from apkg.smells.smell_detector import SmellDetector
-    from apkg.scoring.architecture_scorer import ArchitectureScoringEngine
+    from apkg.scoring.architecture_scorer import ArchitectureScorer  # Corregido
     from apkg.insights.insight_generator import InsightGenerator
+    from apkg.metrics.cohesion_calculator import CohesionCalculator
+    from apkg.metrics.coupling_calculator import CouplingCalculator
     HAS_ADVANCED_ANALYSIS = True
 except ImportError:
     HAS_ADVANCED_ANALYSIS = False
@@ -26,25 +28,87 @@ def _extract_entities_for_analysis(model: dict[str, Any]) -> list[dict[str, Any]
     Returns:
         List of entity dictionaries with name, type, methods, dependencies
     """
+    import ast
+    
     entities = []
     
     # Get universal section which has the most complete information
     universal = model.get("universal", {})
     classes = universal.get("classes", [])
+    all_methods = universal.get("methods", [])
+    
+    # Create a map of methods by (parent_class, name) for quick lookup
+    methods_map = {}
+    for method in all_methods:
+        parent = method.get("parent_class", "")
+        name = method.get("name", "")
+        key = (parent, name)
+        methods_map[key] = method
     
     for cls in classes:
+        class_name = cls.get("name", "")
+        
+        # Get full methods for this class
+        # Note: methods in classes may be Python dict repr strings stored in 'name' field
+        class_methods = []
+        methods_refs = cls.get("methods", [])
+        
+        for m_ref in methods_refs:
+            if isinstance(m_ref, dict):
+                # Check if 'name' contains a Python dict repr string
+                name_val = m_ref.get("name", "")
+                if isinstance(name_val, str) and name_val.startswith("{"):
+                    # It's a dict representation string, parse it with ast.literal_eval
+                    try:
+                        full_method = ast.literal_eval(name_val)
+                        class_methods.append(full_method)
+                        continue
+                    except (ValueError, SyntaxError):
+                        pass  # Fall through to other checks
+                
+                # Check if this is a wrapper with 'name' key containing full method dict
+                if 'name' in m_ref and isinstance(m_ref['name'], dict):
+                    # Wrapped format: {name: {full method}, description: ...}
+                    full_method = m_ref['name']
+                    class_methods.append(full_method)
+                elif 'complexity' in m_ref:
+                    # Already full method
+                    class_methods.append(m_ref)
+                elif isinstance(name_val, str) and name_val:
+                    # Simple string name, look up in methods_map
+                    key = (class_name, name_val)
+                    full_method = methods_map.get(key)
+                    if full_method:
+                        class_methods.append(full_method)
+        
+        # Calculate total complexity for the entity
+        total_complexity = sum(
+            m.get("complexity", {}).get("cyclomatic_complexity", 0)
+            for m in class_methods
+        )
+        avg_complexity = total_complexity / len(class_methods) if class_methods else 0
+        
+        # Determine entity type from kind and stereotype
+        kind = cls.get("kind", "component")
+        stereotype = cls.get("stereotype", "")
+        entity_type = stereotype.lower() if stereotype else kind
+        
         entity = {
-            "name": cls.get("name", ""),
-            "type": cls.get("kind", "component"),
+            "name": class_name,
+            "type": entity_type,  # Normalizado para SmellDetector
+            "kind": kind,
             "file": cls.get("file", ""),
             "line": cls.get("line", 0),
-            "methods": cls.get("methods", []),
+            "methods": class_methods,  # Use full methods with complexity
             "fields": cls.get("fields", []),
             "dependencies": cls.get("dependencies", []),
             "imports": cls.get("imports", []),
-            "complexity": cls.get("complexity", {}),
             "extends": cls.get("extends", []),
-            "implements": cls.get("implements", [])
+            "implements": cls.get("implements", []),
+            "complexity": {  # Agregado para SmellDetector
+                "total_complexity": total_complexity,
+                "average_complexity": avg_complexity
+            }
         }
         entities.append(entity)
     
@@ -81,17 +145,53 @@ def _serialize_insight(insight) -> dict[str, Any]:
 def _serialize_score(score) -> dict[str, Any]:
     """Convert ArchitectureScore dataclass to dict."""
     return {
-        "overall": score.overall,
-        "grade": score.grade,
-        "health_status": score.health_status,
+        "overall": score.overall_score,
+        "overall_score": score.overall_score,
+        "overall_grade": score.overall_grade,
+        "grade": score.overall_grade,
+        "health_status": _get_health_status(score.overall_score),
         "dimensions": {
-            "maintainability": score.maintainability,
-            "modularity": score.modularity,
-            "complexity": score.complexity,
-            "layering": score.layering,
-            "coupling": score.coupling
+            "maintainability": score.complexity_score.score,
+            "modularity": score.cohesion_score.score,
+            "complexity": score.complexity_score.score,
+            "layering": score.architecture_score.score,
+            "coupling": score.coupling_score.score
         }
     }
+
+
+def _get_health_status(score: float) -> str:
+    """Get health status from score."""
+    if score >= 80:
+        return "Excellent"
+    elif score >= 60:
+        return "Good"
+    elif score >= 40:
+        return "Needs Improvement"
+    else:
+        return "Critical"
+
+
+def _generate_improvements_from_score(score) -> list[str]:
+    """Generate improvement suggestions from architecture score."""
+    suggestions = []
+    
+    if score.complexity_score.score < 60:
+        suggestions.append("Reducir complejidad ciclomática en métodos complejos")
+    
+    if score.coupling_score.score < 60:
+        suggestions.append("Reducir acoplamiento entre clases")
+    
+    if score.cohesion_score.score < 60:
+        suggestions.append("Mejorar cohesión interna de clases")
+    
+    if score.smells_score.score < 60:
+        suggestions.append("Corregir code smells detectados")
+    
+    if score.architecture_score.score < 60:
+        suggestions.append("Resolver violaciones arquitectónicas")
+    
+    return suggestions
 
 
 def enrich_model(model: dict[str, Any]) -> dict[str, Any]:
@@ -139,6 +239,71 @@ def enrich_model(model: dict[str, Any]) -> dict[str, Any]:
             "average_degree": graph_metrics_obj.average_degree,
             "density": graph_metrics_obj.density
         }
+        
+        # === ENRICH INDIVIDUAL ENTITIES WITH GRAPH METRICS ===
+        # Add per-node metrics and cohesion/coupling to each entity
+        cohesion_calc = CohesionCalculator()
+        coupling_calc = CouplingCalculator()
+        
+        for entity in entities:
+            entity_name = entity.get("name", "")
+            if not entity_name:
+                continue
+            
+            # Graph metrics per node
+            try:
+                node_metrics = graph_engine.get_node_metrics(entity_name)
+                if node_metrics:
+                    entity["graph_metrics"] = {
+                        "in_degree": node_metrics.in_degree,
+                        "out_degree": node_metrics.out_degree,
+                        "degree_centrality": round(node_metrics.degree_centrality, 3),
+                        "betweenness_centrality": round(node_metrics.betweenness_centrality, 3),
+                        "closeness_centrality": round(node_metrics.closeness_centrality, 3),
+                        "clustering_coefficient": round(node_metrics.clustering_coefficient, 3),
+                        "is_hotspot": node_metrics.is_hotspot,
+                        "is_isolated": node_metrics.is_isolated
+                    }
+                    
+                    # Instability metric
+                    instability = graph_engine.calculate_instability(entity_name)
+                    entity["instability"] = round(instability, 3)
+            except Exception:
+                pass
+            
+            # Cohesion metrics
+            try:
+                lcom4 = cohesion_calc.calculate_lcom4(entity)
+                entity["cohesion_metrics"] = {
+                    "lcom4": lcom4,
+                    "interpretation": "low" if lcom4 <= 1 else "medium" if lcom4 <= 3 else "high"
+                }
+            except Exception:
+                pass
+            
+            # Coupling metrics
+            try:
+                # Build dependencies list for coupling calculation
+                all_dependencies = []
+                for dep in model.get("universal", {}).get("dependencies", []):
+                    all_dependencies.append(dep)
+                
+                fan_in, fan_out = coupling_calc.calculate_fan_metrics(
+                    entity_name,
+                    entities,
+                    all_dependencies
+                )
+                
+                instability_metric = coupling_calc.calculate_instability(fan_in, fan_out)
+                
+                entity["coupling_metrics"] = {
+                    "fan_in": fan_in,
+                    "fan_out": fan_out,
+                    "instability": round(instability_metric, 3),
+                    "stability_level": "stable" if instability_metric < 0.5 else "unstable"
+                }
+            except Exception:
+                pass
     except Exception as e:
         graph_metrics = {
             "num_nodes": len(entities),
@@ -170,10 +335,19 @@ def enrich_model(model: dict[str, Any]) -> dict[str, Any]:
     
     # === ARCHITECTURE SCORING ===
     try:
-        scorer = ArchitectureScoringEngine()
-        score_obj = scorer.calculate_score(entities, smells_obj if 'smells_obj' in locals() else [], graph_metrics)
+        scorer = ArchitectureScorer()
+        # Pasar el modelo completo con las entities enriquecidas
+        model_for_scoring = model.copy()
+        model_for_scoring["entities"] = {
+            "controllers": [e for e in entities if e.get("type") in ("controller", "restcontroller")],
+            "services": [e for e in entities if e.get("type") == "service"],
+            "repositories": [e for e in entities if e.get("type") == "repository"],
+            "dtos": [e for e in entities if e.get("type") in ("component", "dto")],
+        }
+        score_obj = scorer.calculate_score(model_for_scoring)
         score = _serialize_score(score_obj)
-        improvement_suggestions = scorer.get_improvement_suggestions(score_obj)
+        # Generate improvement suggestions from score
+        improvement_suggestions = _generate_improvements_from_score(score_obj)
     except Exception as e:
         score = {
             "overall": 0,
@@ -206,6 +380,7 @@ def enrich_model(model: dict[str, Any]) -> dict[str, Any]:
     
     # Add enrichment to model
     model["architecture_analysis"] = {
+        "entities": entities,  # Add enriched entities
         "graph": graph_metrics,
         "smells": {
             "detected": smells,
@@ -219,6 +394,27 @@ def enrich_model(model: dict[str, Any]) -> dict[str, Any]:
         },
         "recommendations": improvement_suggestions
     }
+    
+    # === UPDATE ENTITIES IN MODEL WITH ENRICHED METRICS ===
+    # Copy graph_metrics, instability, cohesion_metrics, coupling_metrics back to model classes
+    universal = model.get("universal", {})
+    classes = universal.get("classes", [])
+    
+    for cls in classes:
+        class_name = cls.get("name", "")
+        # Find matching entity
+        for entity in entities:
+            if entity.get("name") == class_name:
+                # Copy enriched metrics
+                if "graph_metrics" in entity:
+                    cls["graph_metrics"] = entity["graph_metrics"]
+                if "instability" in entity:
+                    cls["instability"] = entity["instability"]
+                if "cohesion_metrics" in entity:
+                    cls["cohesion_metrics"] = entity["cohesion_metrics"]
+                if "coupling_metrics" in entity:
+                    cls["coupling_metrics"] = entity["coupling_metrics"]
+                break
     
     return model
 

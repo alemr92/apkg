@@ -4,86 +4,86 @@ export const apkgSummary = {
       "context_count": 7,
       "contexts": [
         {
-          "context": "example.full.catalog",
+          "context": "examples.spring-rest-full.example.full.catalog",
           "dominant_kind": "controllers",
           "entity_count": 8,
-          "key": "example.full.catalog",
+          "key": "examples.spring-rest-full.example.full.catalog",
           "kinds": [
             "controllers",
             "dtos",
             "repositories",
             "services"
           ],
-          "summary": "example.full.catalog agrupa 8 entidad(es) y combina controllers, dtos, repositories, services."
+          "summary": "examples.spring-rest-full.example.full.catalog agrupa 8 entidad(es) y combina controllers, dtos, repositories, services."
         },
         {
-          "context": "example.full.orders",
+          "context": "examples.spring-rest-full.example.full.orders",
           "dominant_kind": "controllers",
           "entity_count": 6,
-          "key": "example.full.orders",
+          "key": "examples.spring-rest-full.example.full.orders",
           "kinds": [
             "controllers",
             "dtos",
             "repositories",
             "services"
           ],
-          "summary": "example.full.orders agrupa 6 entidad(es) y combina controllers, dtos, repositories, services."
+          "summary": "examples.spring-rest-full.example.full.orders agrupa 6 entidad(es) y combina controllers, dtos, repositories, services."
         },
         {
-          "context": "example.full.auth",
+          "context": "examples.spring-rest-full.example.full.auth",
           "dominant_kind": "controllers",
           "entity_count": 4,
-          "key": "example.full.auth",
+          "key": "examples.spring-rest-full.example.full.auth",
           "kinds": [
             "controllers",
             "repositories",
             "services"
           ],
-          "summary": "example.full.auth agrupa 4 entidad(es) y combina controllers, repositories, services."
+          "summary": "examples.spring-rest-full.example.full.auth agrupa 4 entidad(es) y combina controllers, repositories, services."
         },
         {
-          "context": "example.full.payment",
+          "context": "examples.spring-rest-full.example.full.payment",
           "dominant_kind": "controllers",
           "entity_count": 3,
-          "key": "example.full.payment",
+          "key": "examples.spring-rest-full.example.full.payment",
           "kinds": [
             "controllers",
             "dtos",
             "services"
           ],
-          "summary": "example.full.payment agrupa 3 entidad(es) y combina controllers, dtos, services."
+          "summary": "examples.spring-rest-full.example.full.payment agrupa 3 entidad(es) y combina controllers, dtos, services."
         },
         {
-          "context": "example.full.shared",
+          "context": "examples.spring-rest-full.example.full.shared",
           "dominant_kind": "services",
           "entity_count": 2,
-          "key": "example.full.shared",
+          "key": "examples.spring-rest-full.example.full.shared",
           "kinds": [
             "services"
           ],
-          "summary": "example.full.shared agrupa 2 entidad(es) y combina services."
+          "summary": "examples.spring-rest-full.example.full.shared agrupa 2 entidad(es) y combina services."
         },
         {
-          "context": "example.full.cart",
+          "context": "examples.spring-rest-full.example.full.cart",
           "dominant_kind": "controllers",
           "entity_count": 2,
-          "key": "example.full.cart",
+          "key": "examples.spring-rest-full.example.full.cart",
           "kinds": [
             "controllers",
             "services"
           ],
-          "summary": "example.full.cart agrupa 2 entidad(es) y combina controllers, services."
+          "summary": "examples.spring-rest-full.example.full.cart agrupa 2 entidad(es) y combina controllers, services."
         },
         {
-          "context": "example.full.admin",
+          "context": "examples.spring-rest-full.example.full.admin",
           "dominant_kind": "controllers",
           "entity_count": 2,
-          "key": "example.full.admin",
+          "key": "examples.spring-rest-full.example.full.admin",
           "kinds": [
             "controllers",
             "services"
           ],
-          "summary": "example.full.admin agrupa 2 entidad(es) y combina controllers, services."
+          "summary": "examples.spring-rest-full.example.full.admin agrupa 2 entidad(es) y combina controllers, services."
         }
       ],
       "cross_context_relations": [],
@@ -106,253 +106,249 @@ export const apkgSummary = {
     },
     "context_map": [
       {
-        "context": "example.full.catalog",
+        "context": "examples.spring-rest-full.example.full.catalog",
         "dominant_kind": "controllers",
         "entities": [
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
             "kind": "controllers",
             "name": "CatalogController"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "kind": "dtos",
             "name": "CategoryDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "kind": "dtos",
             "name": "CategoryDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "kind": "dtos",
             "name": "ProductDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "kind": "dtos",
             "name": "ProductDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
             "kind": "repositories",
             "name": "CategoryRepository"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
             "kind": "repositories",
             "name": "ProductRepository"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
             "kind": "services",
             "name": "CatalogService"
           }
         ],
         "entity_count": 8,
-        "key": "example.full.catalog",
+        "key": "examples.spring-rest-full.example.full.catalog",
         "kinds": [
           "controllers",
           "dtos",
           "repositories",
           "services"
         ],
-        "summary": "example.full.catalog agrupa 8 entidad(es) y combina controllers, dtos, repositories, services."
+        "summary": "examples.spring-rest-full.example.full.catalog agrupa 8 entidad(es) y combina controllers, dtos, repositories, services."
       },
       {
-        "context": "example.full.orders",
+        "context": "examples.spring-rest-full.example.full.orders",
         "dominant_kind": "controllers",
         "entities": [
           {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
             "kind": "controllers",
             "name": "CheckoutController"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "kind": "dtos",
             "name": "OrderDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "kind": "dtos",
             "name": "OrderLineDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "kind": "dtos",
             "name": "OrderStatsDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
             "kind": "repositories",
             "name": "OrderRepository"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
             "kind": "services",
             "name": "OrderService"
           }
         ],
         "entity_count": 6,
-        "key": "example.full.orders",
+        "key": "examples.spring-rest-full.example.full.orders",
         "kinds": [
           "controllers",
           "dtos",
           "repositories",
           "services"
         ],
-        "summary": "example.full.orders agrupa 6 entidad(es) y combina controllers, dtos, repositories, services."
+        "summary": "examples.spring-rest-full.example.full.orders agrupa 6 entidad(es) y combina controllers, dtos, repositories, services."
       },
       {
-        "context": "example.full.auth",
+        "context": "examples.spring-rest-full.example.full.auth",
         "dominant_kind": "controllers",
         "entities": [
           {
-            "file": "src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
             "kind": "controllers",
             "name": "AuthController"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
             "kind": "repositories",
             "name": "AccountRepository"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
             "kind": "services",
             "name": "AuthService"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
             "kind": "services",
             "name": "TokenService"
           }
         ],
         "entity_count": 4,
-        "key": "example.full.auth",
+        "key": "examples.spring-rest-full.example.full.auth",
         "kinds": [
           "controllers",
           "repositories",
           "services"
         ],
-        "summary": "example.full.auth agrupa 4 entidad(es) y combina controllers, repositories, services."
+        "summary": "examples.spring-rest-full.example.full.auth agrupa 4 entidad(es) y combina controllers, repositories, services."
       },
       {
-        "context": "example.full.payment",
+        "context": "examples.spring-rest-full.example.full.payment",
         "dominant_kind": "controllers",
         "entities": [
           {
-            "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
             "kind": "controllers",
             "name": "PaymentController"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
             "kind": "dtos",
             "name": "PaymentStatusDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
             "kind": "services",
             "name": "PaymentService"
           }
         ],
         "entity_count": 3,
-        "key": "example.full.payment",
+        "key": "examples.spring-rest-full.example.full.payment",
         "kinds": [
           "controllers",
           "dtos",
           "services"
         ],
-        "summary": "example.full.payment agrupa 3 entidad(es) y combina controllers, dtos, services."
+        "summary": "examples.spring-rest-full.example.full.payment agrupa 3 entidad(es) y combina controllers, dtos, services."
       },
       {
-        "context": "example.full.shared",
+        "context": "examples.spring-rest-full.example.full.shared",
         "dominant_kind": "services",
         "entities": [
           {
-            "file": "src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
             "kind": "services",
             "name": "AuditService"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
             "kind": "services",
             "name": "EmailService"
           }
         ],
         "entity_count": 2,
-        "key": "example.full.shared",
+        "key": "examples.spring-rest-full.example.full.shared",
         "kinds": [
           "services"
         ],
-        "summary": "example.full.shared agrupa 2 entidad(es) y combina services."
+        "summary": "examples.spring-rest-full.example.full.shared agrupa 2 entidad(es) y combina services."
       },
       {
-        "context": "example.full.cart",
+        "context": "examples.spring-rest-full.example.full.cart",
         "dominant_kind": "controllers",
         "entities": [
           {
-            "file": "src\\main\\java\\com\\example\\full\\cart\\CartController.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
             "kind": "controllers",
             "name": "CartController"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\cart\\CartService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
             "kind": "services",
             "name": "CartService"
           }
         ],
         "entity_count": 2,
-        "key": "example.full.cart",
+        "key": "examples.spring-rest-full.example.full.cart",
         "kinds": [
           "controllers",
           "services"
         ],
-        "summary": "example.full.cart agrupa 2 entidad(es) y combina controllers, services."
+        "summary": "examples.spring-rest-full.example.full.cart agrupa 2 entidad(es) y combina controllers, services."
       },
       {
-        "context": "example.full.admin",
+        "context": "examples.spring-rest-full.example.full.admin",
         "dominant_kind": "controllers",
         "entities": [
           {
-            "file": "src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
             "kind": "controllers",
             "name": "AdminController"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
             "kind": "services",
             "name": "AdminService"
           }
         ],
         "entity_count": 2,
-        "key": "example.full.admin",
+        "key": "examples.spring-rest-full.example.full.admin",
         "kinds": [
           "controllers",
           "services"
         ],
-        "summary": "example.full.admin agrupa 2 entidad(es) y combina controllers, services."
+        "summary": "examples.spring-rest-full.example.full.admin agrupa 2 entidad(es) y combina controllers, services."
       }
     ],
     "entity_insights": [
       {
-        "finding_count": 2,
+        "finding_count": 1,
         "findings": [
           {
-            "kind": "riesgo",
-            "message": "Inestabilidad 100%: depende de 9 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
-          },
-          {
             "kind": "hallazgo",
-            "message": "Nodo central con 9 conexión(es) (0 entrantes, 9 salientes). Revisa si concentra demasiado y necesita una fachada."
+            "message": "Nodo central con 2 conexión(es) (0 entrantes, 2 salientes). Revisa si concentra demasiado y necesita una fachada."
           }
         ],
         "intent": "ProductRepository se orienta a persistencia y acceso a datos.",
         "kind": "repositories",
-        "method_count": 0,
+        "method_count": 4,
         "name": "ProductRepository",
         "responsibilities": [
           "persistencia y acceso a datos"
@@ -363,75 +359,11 @@ export const apkgSummary = {
           "inferred_from_prefixes": false,
           "matched_methods": 0,
           "reasons": [
-            "sin métodos detectados",
+            "0/4 método(s) con prefijo semántico",
             "sin anotaciones de clase",
             "fallback por rol de capa"
           ],
-          "total_methods": 0
-        }
-      },
-      {
-        "finding_count": 2,
-        "findings": [
-          {
-            "kind": "riesgo",
-            "message": "Inestabilidad 100%: depende de 12 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
-          },
-          {
-            "kind": "hallazgo",
-            "message": "Nodo central con 12 conexión(es) (0 entrantes, 12 salientes). Revisa si concentra demasiado y necesita una fachada."
-          }
-        ],
-        "intent": "OrderService se orienta a reglas de negocio y orquestación.",
-        "kind": "services",
-        "method_count": 0,
-        "name": "OrderService",
-        "responsibilities": [
-          "reglas de negocio y orquestación"
-        ],
-        "semantic_confidence": 0.3,
-        "semantic_signals": {
-          "annotation_count": 0,
-          "inferred_from_prefixes": false,
-          "matched_methods": 0,
-          "reasons": [
-            "sin métodos detectados",
-            "sin anotaciones de clase",
-            "fallback por rol de capa"
-          ],
-          "total_methods": 0
-        }
-      },
-      {
-        "finding_count": 2,
-        "findings": [
-          {
-            "kind": "riesgo",
-            "message": "Inestabilidad 100%: depende de 9 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
-          },
-          {
-            "kind": "hallazgo",
-            "message": "Nodo central con 9 conexión(es) (0 entrantes, 9 salientes). Revisa si concentra demasiado y necesita una fachada."
-          }
-        ],
-        "intent": "CategoryRepository se orienta a persistencia y acceso a datos.",
-        "kind": "repositories",
-        "method_count": 0,
-        "name": "CategoryRepository",
-        "responsibilities": [
-          "persistencia y acceso a datos"
-        ],
-        "semantic_confidence": 0.3,
-        "semantic_signals": {
-          "annotation_count": 0,
-          "inferred_from_prefixes": false,
-          "matched_methods": 0,
-          "reasons": [
-            "sin métodos detectados",
-            "sin anotaciones de clase",
-            "fallback por rol de capa"
-          ],
-          "total_methods": 0
+          "total_methods": 4
         }
       },
       {
@@ -439,15 +371,15 @@ export const apkgSummary = {
         "findings": [
           {
             "kind": "riesgo",
-            "message": "Inestabilidad 100%: depende de 6 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
+            "message": "Tiene 16 métodos (god class; severidad: crítica). Considera dividir en clases más especializadas."
           }
         ],
-        "intent": "TokenService se orienta a reglas de negocio y orquestación.",
-        "kind": "services",
-        "method_count": 0,
-        "name": "TokenService",
+        "intent": "ProductDTO se orienta a transporte de datos entre capas.",
+        "kind": "dtos",
+        "method_count": 16,
+        "name": "ProductDTO",
         "responsibilities": [
-          "reglas de negocio y orquestación"
+          "transporte de datos entre capas"
         ],
         "semantic_confidence": 0.3,
         "semantic_signals": {
@@ -455,11 +387,11 @@ export const apkgSummary = {
           "inferred_from_prefixes": false,
           "matched_methods": 0,
           "reasons": [
-            "sin métodos detectados",
+            "0/16 método(s) con prefijo semántico",
             "sin anotaciones de clase",
             "fallback por rol de capa"
           ],
-          "total_methods": 0
+          "total_methods": 16
         }
       },
       {
@@ -467,12 +399,40 @@ export const apkgSummary = {
         "findings": [
           {
             "kind": "riesgo",
-            "message": "Inestabilidad 100%: depende de 5 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
+            "message": "Tiene 16 métodos (god class; severidad: crítica). Considera dividir en clases más especializadas."
+          }
+        ],
+        "intent": "ProductDTO se orienta a transporte de datos entre capas.",
+        "kind": "dtos",
+        "method_count": 16,
+        "name": "ProductDTO",
+        "responsibilities": [
+          "transporte de datos entre capas"
+        ],
+        "semantic_confidence": 0.3,
+        "semantic_signals": {
+          "annotation_count": 0,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
+          "reasons": [
+            "0/16 método(s) con prefijo semántico",
+            "sin anotaciones de clase",
+            "fallback por rol de capa"
+          ],
+          "total_methods": 16
+        }
+      },
+      {
+        "finding_count": 1,
+        "findings": [
+          {
+            "kind": "hallazgo",
+            "message": "Nodo central con 1 conexión(es) (0 entrantes, 1 salientes). Revisa si concentra demasiado y necesita una fachada."
           }
         ],
         "intent": "PaymentController se orienta a entrada HTTP y coordinación de casos de uso.",
         "kind": "controllers",
-        "method_count": 0,
+        "method_count": 3,
         "name": "PaymentController",
         "responsibilities": [
           "entrada HTTP y coordinación de casos de uso"
@@ -483,11 +443,39 @@ export const apkgSummary = {
           "inferred_from_prefixes": false,
           "matched_methods": 0,
           "reasons": [
-            "sin métodos detectados",
+            "0/3 método(s) con prefijo semántico",
             "sin anotaciones de clase",
             "fallback por rol de capa"
           ],
-          "total_methods": 0
+          "total_methods": 3
+        }
+      },
+      {
+        "finding_count": 1,
+        "findings": [
+          {
+            "kind": "riesgo",
+            "message": "Tiene 7 métodos (fat service; severidad: moderada). Considera dividir en clases más especializadas."
+          }
+        ],
+        "intent": "OrderService se orienta a reglas de negocio y orquestación.",
+        "kind": "services",
+        "method_count": 7,
+        "name": "OrderService",
+        "responsibilities": [
+          "reglas de negocio y orquestación"
+        ],
+        "semantic_confidence": 0.3,
+        "semantic_signals": {
+          "annotation_count": 0,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
+          "reasons": [
+            "0/7 método(s) con prefijo semántico",
+            "sin anotaciones de clase",
+            "fallback por rol de capa"
+          ],
+          "total_methods": 7
         }
       },
       {
@@ -495,12 +483,12 @@ export const apkgSummary = {
         "findings": [
           {
             "kind": "hallazgo",
-            "message": "Nodo central con 10 conexión(es) (1 entrantes, 9 salientes). Revisa si concentra demasiado y necesita una fachada."
+            "message": "Nodo central con 3 conexión(es) (1 entrantes, 2 salientes). Revisa si concentra demasiado y necesita una fachada."
           }
         ],
         "intent": "OrderRepository se orienta a persistencia y acceso a datos.",
         "kind": "repositories",
-        "method_count": 0,
+        "method_count": 5,
         "name": "OrderRepository",
         "responsibilities": [
           "persistencia y acceso a datos"
@@ -511,11 +499,11 @@ export const apkgSummary = {
           "inferred_from_prefixes": false,
           "matched_methods": 0,
           "reasons": [
-            "sin métodos detectados",
+            "0/5 método(s) con prefijo semántico",
             "sin anotaciones de clase",
             "fallback por rol de capa"
           ],
-          "total_methods": 0
+          "total_methods": 5
         }
       },
       {
@@ -523,15 +511,15 @@ export const apkgSummary = {
         "findings": [
           {
             "kind": "riesgo",
-            "message": "Inestabilidad 100%: depende de 7 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
+            "message": "Tiene 6 métodos (heavy class; severidad: moderada). Considera dividir en clases más especializadas."
           }
         ],
-        "intent": "CheckoutController se orienta a entrada HTTP y coordinación de casos de uso.",
-        "kind": "controllers",
-        "method_count": 0,
-        "name": "CheckoutController",
+        "intent": "OrderLineDTO se orienta a transporte de datos entre capas.",
+        "kind": "dtos",
+        "method_count": 6,
+        "name": "OrderLineDTO",
         "responsibilities": [
-          "entrada HTTP y coordinación de casos de uso"
+          "transporte de datos entre capas"
         ],
         "semantic_confidence": 0.3,
         "semantic_signals": {
@@ -539,11 +527,11 @@ export const apkgSummary = {
           "inferred_from_prefixes": false,
           "matched_methods": 0,
           "reasons": [
-            "sin métodos detectados",
+            "0/6 método(s) con prefijo semántico",
             "sin anotaciones de clase",
             "fallback por rol de capa"
           ],
-          "total_methods": 0
+          "total_methods": 6
         }
       },
       {
@@ -551,13 +539,97 @@ export const apkgSummary = {
         "findings": [
           {
             "kind": "hallazgo",
-            "message": "Nodo central con 8 conexión(es) (1 entrantes, 7 salientes). Revisa si concentra demasiado y necesita una fachada."
+            "message": "Nodo central con 2 conexión(es) (0 entrantes, 2 salientes). Revisa si concentra demasiado y necesita una fachada."
           }
         ],
-        "intent": "CartService se orienta a reglas de negocio y orquestación.",
+        "intent": "CategoryRepository se orienta a persistencia y acceso a datos.",
+        "kind": "repositories",
+        "method_count": 2,
+        "name": "CategoryRepository",
+        "responsibilities": [
+          "persistencia y acceso a datos"
+        ],
+        "semantic_confidence": 0.3,
+        "semantic_signals": {
+          "annotation_count": 0,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
+          "reasons": [
+            "0/2 método(s) con prefijo semántico",
+            "sin anotaciones de clase",
+            "fallback por rol de capa"
+          ],
+          "total_methods": 2
+        }
+      },
+      {
+        "finding_count": 1,
+        "findings": [
+          {
+            "kind": "riesgo",
+            "message": "Tiene 6 métodos (heavy class; severidad: moderada). Considera dividir en clases más especializadas."
+          }
+        ],
+        "intent": "CategoryDTO se orienta a transporte de datos entre capas.",
+        "kind": "dtos",
+        "method_count": 6,
+        "name": "CategoryDTO",
+        "responsibilities": [
+          "transporte de datos entre capas"
+        ],
+        "semantic_confidence": 0.3,
+        "semantic_signals": {
+          "annotation_count": 0,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
+          "reasons": [
+            "0/6 método(s) con prefijo semántico",
+            "sin anotaciones de clase",
+            "fallback por rol de capa"
+          ],
+          "total_methods": 6
+        }
+      },
+      {
+        "finding_count": 1,
+        "findings": [
+          {
+            "kind": "riesgo",
+            "message": "Tiene 6 métodos (heavy class; severidad: moderada). Considera dividir en clases más especializadas."
+          }
+        ],
+        "intent": "CategoryDTO se orienta a transporte de datos entre capas.",
+        "kind": "dtos",
+        "method_count": 6,
+        "name": "CategoryDTO",
+        "responsibilities": [
+          "transporte de datos entre capas"
+        ],
+        "semantic_confidence": 0.3,
+        "semantic_signals": {
+          "annotation_count": 0,
+          "inferred_from_prefixes": false,
+          "matched_methods": 0,
+          "reasons": [
+            "0/6 método(s) con prefijo semántico",
+            "sin anotaciones de clase",
+            "fallback por rol de capa"
+          ],
+          "total_methods": 6
+        }
+      },
+      {
+        "finding_count": 1,
+        "findings": [
+          {
+            "kind": "riesgo",
+            "message": "Tiene 10 métodos (fat service; severidad: alta). Considera dividir en clases más especializadas."
+          }
+        ],
+        "intent": "CatalogService se orienta a reglas de negocio y orquestación.",
         "kind": "services",
-        "method_count": 0,
-        "name": "CartService",
+        "method_count": 10,
+        "name": "CatalogService",
         "responsibilities": [
           "reglas de negocio y orquestación"
         ],
@@ -567,11 +639,11 @@ export const apkgSummary = {
           "inferred_from_prefixes": false,
           "matched_methods": 0,
           "reasons": [
-            "sin métodos detectados",
+            "0/10 método(s) con prefijo semántico",
             "sin anotaciones de clase",
             "fallback por rol de capa"
           ],
-          "total_methods": 0
+          "total_methods": 10
         }
       },
       {
@@ -579,41 +651,13 @@ export const apkgSummary = {
         "findings": [
           {
             "kind": "riesgo",
-            "message": "Inestabilidad 100%: depende de 6 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
+            "message": "Tiene 7 métodos (fat controller; severidad: moderada). Considera dividir en clases más especializadas."
           }
         ],
-        "intent": "AuditService se orienta a reglas de negocio y orquestación.",
-        "kind": "services",
-        "method_count": 0,
-        "name": "AuditService",
-        "responsibilities": [
-          "reglas de negocio y orquestación"
-        ],
-        "semantic_confidence": 0.3,
-        "semantic_signals": {
-          "annotation_count": 0,
-          "inferred_from_prefixes": false,
-          "matched_methods": 0,
-          "reasons": [
-            "sin métodos detectados",
-            "sin anotaciones de clase",
-            "fallback por rol de capa"
-          ],
-          "total_methods": 0
-        }
-      },
-      {
-        "finding_count": 1,
-        "findings": [
-          {
-            "kind": "riesgo",
-            "message": "Inestabilidad 100%: depende de 5 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
-          }
-        ],
-        "intent": "AdminController se orienta a entrada HTTP y coordinación de casos de uso.",
+        "intent": "CatalogController se orienta a entrada HTTP y coordinación de casos de uso.",
         "kind": "controllers",
-        "method_count": 0,
-        "name": "AdminController",
+        "method_count": 7,
+        "name": "CatalogController",
         "responsibilities": [
           "entrada HTTP y coordinación de casos de uso"
         ],
@@ -623,24 +667,24 @@ export const apkgSummary = {
           "inferred_from_prefixes": false,
           "matched_methods": 0,
           "reasons": [
-            "sin métodos detectados",
+            "0/7 método(s) con prefijo semántico",
             "sin anotaciones de clase",
             "fallback por rol de capa"
           ],
-          "total_methods": 0
+          "total_methods": 7
         }
       },
       {
         "finding_count": 1,
         "findings": [
           {
-            "kind": "riesgo",
-            "message": "Inestabilidad 100%: depende de 7 clase(s) y solo 0 dependen de ella. Introduce una abstracción para reducir el acoplamiento."
+            "kind": "hallazgo",
+            "message": "Nodo central con 2 conexión(es) (0 entrantes, 2 salientes). Revisa si concentra demasiado y necesita una fachada."
           }
         ],
         "intent": "AccountRepository se orienta a persistencia y acceso a datos.",
         "kind": "repositories",
-        "method_count": 0,
+        "method_count": 2,
         "name": "AccountRepository",
         "responsibilities": [
           "persistencia y acceso a datos"
@@ -651,52 +695,52 @@ export const apkgSummary = {
           "inferred_from_prefixes": false,
           "matched_methods": 0,
           "reasons": [
-            "sin métodos detectados",
+            "0/2 método(s) con prefijo semántico",
             "sin anotaciones de clase",
             "fallback por rol de capa"
           ],
-          "total_methods": 0
+          "total_methods": 2
         }
       }
     ],
     "graph": {
       "central_nodes": [
         {
-          "degree": 12,
-          "incoming": 0,
-          "name": "OrderService",
-          "outgoing": 12
-        },
-        {
-          "degree": 10,
+          "degree": 3,
           "incoming": 1,
           "name": "OrderRepository",
-          "outgoing": 9
+          "outgoing": 2
         },
         {
-          "degree": 9,
+          "degree": 2,
           "incoming": 0,
           "name": "ProductRepository",
-          "outgoing": 9
+          "outgoing": 2
         },
         {
-          "degree": 9,
+          "degree": 2,
           "incoming": 0,
           "name": "CategoryRepository",
-          "outgoing": 9
+          "outgoing": 2
         },
         {
-          "degree": 8,
-          "incoming": 1,
-          "name": "CartService",
-          "outgoing": 7
+          "degree": 2,
+          "incoming": 0,
+          "name": "AccountRepository",
+          "outgoing": 2
+        },
+        {
+          "degree": 1,
+          "incoming": 0,
+          "name": "PaymentController",
+          "outgoing": 1
         }
       ],
       "critical_paths": [],
       "cycle_count": 0,
       "cycles": [],
-      "density": 0.1569,
-      "edge_total": 209,
+      "density": 0.0158,
+      "edge_total": 21,
       "edges": [
         {
           "from": "AdminController",
@@ -727,751 +771,6 @@ export const apkgSummary = {
           "from": "PaymentController",
           "kind": "calls",
           "to": "PaymentService"
-        },
-        {
-          "from": "Account",
-          "kind": "dependency",
-          "to": "jakarta.persistence.*"
-        },
-        {
-          "from": "Account",
-          "kind": "dependency",
-          "to": "java.time.LocalDateTime"
-        },
-        {
-          "from": "AccountRepository",
-          "kind": "dependency",
-          "to": "JpaRepository<Account"
-        },
-        {
-          "from": "AccountRepository",
-          "kind": "dependency",
-          "to": "Long>"
-        },
-        {
-          "from": "AccountRepository",
-          "kind": "dependency",
-          "to": "java.util.Optional"
-        },
-        {
-          "from": "AccountRepository",
-          "kind": "dependency",
-          "to": "org.springframework.data.jpa.repository.JpaRepository"
-        },
-        {
-          "from": "AccountRepository",
-          "kind": "dependency",
-          "to": "org.springframework.stereotype.Repository"
-        },
-        {
-          "from": "AdminController",
-          "kind": "dependency",
-          "to": "java.util.Map"
-        },
-        {
-          "from": "AdminController",
-          "kind": "dependency",
-          "to": "org.springframework.http.ResponseEntity"
-        },
-        {
-          "from": "AdminController",
-          "kind": "dependency",
-          "to": "org.springframework.security.access.prepost.PreAuthorize"
-        },
-        {
-          "from": "AdminController",
-          "kind": "dependency",
-          "to": "org.springframework.web.bind.annotation.*"
-        },
-        {
-          "from": "AdminService",
-          "kind": "dependency",
-          "to": "com.example.full.catalog.CatalogService"
-        },
-        {
-          "from": "AdminService",
-          "kind": "dependency",
-          "to": "com.example.full.orders.OrderService"
-        },
-        {
-          "from": "AdminService",
-          "kind": "dependency",
-          "to": "com.example.full.shared.AuditService"
-        },
-        {
-          "from": "AdminService",
-          "kind": "dependency",
-          "to": "java.util.Map"
-        },
-        {
-          "from": "AdminService",
-          "kind": "dependency",
-          "to": "org.springframework.cache.annotation.Cacheable"
-        },
-        {
-          "from": "AdminService",
-          "kind": "dependency",
-          "to": "org.springframework.stereotype.Service"
-        },
-        {
-          "from": "AuditService",
-          "kind": "dependency",
-          "to": "java.time.LocalDateTime"
-        },
-        {
-          "from": "AuditService",
-          "kind": "dependency",
-          "to": "java.util.ArrayList"
-        },
-        {
-          "from": "AuditService",
-          "kind": "dependency",
-          "to": "java.util.Collections"
-        },
-        {
-          "from": "AuditService",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "AuditService",
-          "kind": "dependency",
-          "to": "java.util.logging.Logger"
-        },
-        {
-          "from": "AuditService",
-          "kind": "dependency",
-          "to": "org.springframework.stereotype.Service"
-        },
-        {
-          "from": "AuthController",
-          "kind": "dependency",
-          "to": "org.springframework.http.ResponseEntity"
-        },
-        {
-          "from": "AuthController",
-          "kind": "dependency",
-          "to": "org.springframework.web.bind.annotation.*"
-        },
-        {
-          "from": "AuthException",
-          "kind": "dependency",
-          "to": "RuntimeException"
-        },
-        {
-          "from": "AuthService",
-          "kind": "dependency",
-          "to": "java.time.LocalDateTime"
-        },
-        {
-          "from": "AuthService",
-          "kind": "dependency",
-          "to": "java.util.Optional"
-        },
-        {
-          "from": "AuthService",
-          "kind": "dependency",
-          "to": "org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder"
-        },
-        {
-          "from": "AuthService",
-          "kind": "dependency",
-          "to": "org.springframework.stereotype.Service"
-        },
-        {
-          "from": "AuthService",
-          "kind": "dependency",
-          "to": "org.springframework.transaction.annotation.Transactional"
-        },
-        {
-          "from": "CartController",
-          "kind": "dependency",
-          "to": "java.util.Map"
-        },
-        {
-          "from": "CartController",
-          "kind": "dependency",
-          "to": "org.springframework.http.ResponseEntity"
-        },
-        {
-          "from": "CartController",
-          "kind": "dependency",
-          "to": "org.springframework.web.bind.annotation.*"
-        },
-        {
-          "from": "CartService",
-          "kind": "dependency",
-          "to": "com.example.full.catalog.CatalogService"
-        },
-        {
-          "from": "CartService",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "CartService",
-          "kind": "dependency",
-          "to": "java.util.*"
-        },
-        {
-          "from": "CartService",
-          "kind": "dependency",
-          "to": "java.util.concurrent.TimeUnit"
-        },
-        {
-          "from": "CartService",
-          "kind": "dependency",
-          "to": "java.util.stream.Collectors"
-        },
-        {
-          "from": "CartService",
-          "kind": "dependency",
-          "to": "org.springframework.data.redis.core.RedisTemplate"
-        },
-        {
-          "from": "CartService",
-          "kind": "dependency",
-          "to": "org.springframework.stereotype.Service"
-        },
-        {
-          "from": "CatalogController",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "CatalogController",
-          "kind": "dependency",
-          "to": "org.springframework.http.ResponseEntity"
-        },
-        {
-          "from": "CatalogController",
-          "kind": "dependency",
-          "to": "org.springframework.web.bind.annotation.*"
-        },
-        {
-          "from": "CatalogService",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "CatalogService",
-          "kind": "dependency",
-          "to": "java.util.Optional"
-        },
-        {
-          "from": "CatalogService",
-          "kind": "dependency",
-          "to": "java.util.stream.Collectors"
-        },
-        {
-          "from": "CatalogService",
-          "kind": "dependency",
-          "to": "org.springframework.stereotype.Service"
-        },
-        {
-          "from": "CatalogService",
-          "kind": "dependency",
-          "to": "org.springframework.transaction.annotation.Transactional"
-        },
-        {
-          "from": "Category",
-          "kind": "dependency",
-          "to": "jakarta.persistence.*"
-        },
-        {
-          "from": "Category",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "Category",
-          "kind": "dependency",
-          "to": "java.util.ArrayList"
-        },
-        {
-          "from": "Category",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "CategoryDTO",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "CategoryDTO",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "CategoryDTO",
-          "kind": "dependency",
-          "to": "java.util.stream.Collectors"
-        },
-        {
-          "from": "CategoryRepository",
-          "kind": "dependency",
-          "to": "JpaRepository<Category"
-        },
-        {
-          "from": "CategoryRepository",
-          "kind": "dependency",
-          "to": "Long>"
-        },
-        {
-          "from": "CategoryRepository",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "CategoryRepository",
-          "kind": "dependency",
-          "to": "java.util.Optional"
-        },
-        {
-          "from": "CategoryRepository",
-          "kind": "dependency",
-          "to": "org.springframework.data.jpa.repository.JpaRepository"
-        },
-        {
-          "from": "CategoryRepository",
-          "kind": "dependency",
-          "to": "org.springframework.data.jpa.repository.Query"
-        },
-        {
-          "from": "CategoryRepository",
-          "kind": "dependency",
-          "to": "org.springframework.stereotype.Repository"
-        },
-        {
-          "from": "CheckoutController",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "CheckoutController",
-          "kind": "dependency",
-          "to": "java.util.Map"
-        },
-        {
-          "from": "CheckoutController",
-          "kind": "dependency",
-          "to": "org.springframework.http.HttpStatus"
-        },
-        {
-          "from": "CheckoutController",
-          "kind": "dependency",
-          "to": "org.springframework.http.ResponseEntity"
-        },
-        {
-          "from": "CheckoutController",
-          "kind": "dependency",
-          "to": "org.springframework.security.core.annotation.AuthenticationPrincipal"
-        },
-        {
-          "from": "CheckoutController",
-          "kind": "dependency",
-          "to": "org.springframework.security.core.userdetails.UserDetails"
-        },
-        {
-          "from": "CheckoutController",
-          "kind": "dependency",
-          "to": "org.springframework.web.bind.annotation.*"
-        },
-        {
-          "from": "CheckoutRequest",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "CheckoutRequest",
-          "kind": "dependency",
-          "to": "java.time.LocalDateTime"
-        },
-        {
-          "from": "CheckoutRequest",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "CheckoutRequest",
-          "kind": "dependency",
-          "to": "java.util.stream.Collectors"
-        },
-        {
-          "from": "EmailService",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "EmailService",
-          "kind": "dependency",
-          "to": "java.util.logging.Logger"
-        },
-        {
-          "from": "EmailService",
-          "kind": "dependency",
-          "to": "org.springframework.stereotype.Service"
-        },
-        {
-          "from": "Order",
-          "kind": "dependency",
-          "to": "jakarta.persistence.*"
-        },
-        {
-          "from": "Order",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "Order",
-          "kind": "dependency",
-          "to": "java.time.LocalDateTime"
-        },
-        {
-          "from": "Order",
-          "kind": "dependency",
-          "to": "java.util.ArrayList"
-        },
-        {
-          "from": "Order",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "OrderDTO",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "OrderDTO",
-          "kind": "dependency",
-          "to": "java.time.LocalDateTime"
-        },
-        {
-          "from": "OrderDTO",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "OrderDTO",
-          "kind": "dependency",
-          "to": "java.util.stream.Collectors"
-        },
-        {
-          "from": "OrderLine",
-          "kind": "dependency",
-          "to": "jakarta.persistence.*"
-        },
-        {
-          "from": "OrderLine",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "OrderLineDTO",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "OrderLineDTO",
-          "kind": "dependency",
-          "to": "java.time.LocalDateTime"
-        },
-        {
-          "from": "OrderLineDTO",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "OrderLineDTO",
-          "kind": "dependency",
-          "to": "java.util.stream.Collectors"
-        },
-        {
-          "from": "OrderRepository",
-          "kind": "dependency",
-          "to": "JpaRepository<Order"
-        },
-        {
-          "from": "OrderRepository",
-          "kind": "dependency",
-          "to": "Long>"
-        },
-        {
-          "from": "OrderRepository",
-          "kind": "dependency",
-          "to": "java.time.LocalDateTime"
-        },
-        {
-          "from": "OrderRepository",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "OrderRepository",
-          "kind": "dependency",
-          "to": "org.springframework.data.jpa.repository.JpaRepository"
-        },
-        {
-          "from": "OrderRepository",
-          "kind": "dependency",
-          "to": "org.springframework.data.jpa.repository.Query"
-        },
-        {
-          "from": "OrderRepository",
-          "kind": "dependency",
-          "to": "org.springframework.stereotype.Repository"
-        },
-        {
-          "from": "OrderService",
-          "kind": "dependency",
-          "to": "com.example.full.cart.CartService"
-        },
-        {
-          "from": "OrderService",
-          "kind": "dependency",
-          "to": "com.example.full.payment.PaymentService"
-        },
-        {
-          "from": "OrderService",
-          "kind": "dependency",
-          "to": "com.example.full.shared.AuditService"
-        },
-        {
-          "from": "OrderService",
-          "kind": "dependency",
-          "to": "com.example.full.shared.EmailService"
-        },
-        {
-          "from": "OrderService",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "OrderService",
-          "kind": "dependency",
-          "to": "java.time.LocalDateTime"
-        },
-        {
-          "from": "OrderService",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "OrderService",
-          "kind": "dependency",
-          "to": "java.util.Optional"
-        },
-        {
-          "from": "OrderService",
-          "kind": "dependency",
-          "to": "java.util.stream.Collectors"
-        },
-        {
-          "from": "OrderService",
-          "kind": "dependency",
-          "to": "org.springframework.stereotype.Service"
-        },
-        {
-          "from": "OrderService",
-          "kind": "dependency",
-          "to": "org.springframework.transaction.annotation.Transactional"
-        },
-        {
-          "from": "OrderStatsDTO",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "OrderStatsDTO",
-          "kind": "dependency",
-          "to": "java.time.LocalDateTime"
-        },
-        {
-          "from": "OrderStatsDTO",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "OrderStatsDTO",
-          "kind": "dependency",
-          "to": "java.util.stream.Collectors"
-        },
-        {
-          "from": "PaymentController",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "PaymentController",
-          "kind": "dependency",
-          "to": "java.util.Map"
-        },
-        {
-          "from": "PaymentController",
-          "kind": "dependency",
-          "to": "org.springframework.http.ResponseEntity"
-        },
-        {
-          "from": "PaymentController",
-          "kind": "dependency",
-          "to": "org.springframework.web.bind.annotation.*"
-        },
-        {
-          "from": "PaymentService",
-          "kind": "dependency",
-          "to": "com.example.full.shared.AuditService"
-        },
-        {
-          "from": "PaymentService",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "PaymentService",
-          "kind": "dependency",
-          "to": "java.util.logging.Logger"
-        },
-        {
-          "from": "PaymentService",
-          "kind": "dependency",
-          "to": "org.springframework.stereotype.Service"
-        },
-        {
-          "from": "Product",
-          "kind": "dependency",
-          "to": "jakarta.persistence.*"
-        },
-        {
-          "from": "Product",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "Product",
-          "kind": "dependency",
-          "to": "java.util.ArrayList"
-        },
-        {
-          "from": "Product",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "ProductDTO",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "ProductDTO",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "ProductDTO",
-          "kind": "dependency",
-          "to": "java.util.stream.Collectors"
-        },
-        {
-          "from": "ProductImage",
-          "kind": "dependency",
-          "to": "jakarta.persistence.*"
-        },
-        {
-          "from": "ProductImage",
-          "kind": "dependency",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "ProductImage",
-          "kind": "dependency",
-          "to": "java.util.ArrayList"
-        },
-        {
-          "from": "ProductImage",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "ProductRepository",
-          "kind": "dependency",
-          "to": "JpaRepository<Product"
-        },
-        {
-          "from": "ProductRepository",
-          "kind": "dependency",
-          "to": "Long>"
-        },
-        {
-          "from": "ProductRepository",
-          "kind": "dependency",
-          "to": "java.util.List"
-        },
-        {
-          "from": "ProductRepository",
-          "kind": "dependency",
-          "to": "java.util.Optional"
-        },
-        {
-          "from": "ProductRepository",
-          "kind": "dependency",
-          "to": "org.springframework.data.jpa.repository.JpaRepository"
-        },
-        {
-          "from": "ProductRepository",
-          "kind": "dependency",
-          "to": "org.springframework.data.jpa.repository.Query"
-        },
-        {
-          "from": "ProductRepository",
-          "kind": "dependency",
-          "to": "org.springframework.stereotype.Repository"
-        },
-        {
-          "from": "SpringRestFullApplication",
-          "kind": "dependency",
-          "to": "org.springframework.boot.SpringApplication"
-        },
-        {
-          "from": "SpringRestFullApplication",
-          "kind": "dependency",
-          "to": "org.springframework.boot.autoconfigure.SpringBootApplication"
-        },
-        {
-          "from": "SpringRestFullApplication",
-          "kind": "dependency",
-          "to": "org.springframework.cache.annotation.EnableCaching"
-        },
-        {
-          "from": "TokenService",
-          "kind": "dependency",
-          "to": "io.jsonwebtoken.*"
-        },
-        {
-          "from": "TokenService",
-          "kind": "dependency",
-          "to": "io.jsonwebtoken.security.Keys"
-        },
-        {
-          "from": "TokenService",
-          "kind": "dependency",
-          "to": "java.security.Key"
-        },
-        {
-          "from": "TokenService",
-          "kind": "dependency",
-          "to": "java.util.Date"
-        },
-        {
-          "from": "TokenService",
-          "kind": "dependency",
-          "to": "java.util.Optional"
-        },
-        {
-          "from": "TokenService",
-          "kind": "dependency",
-          "to": "org.springframework.stereotype.Service"
         },
         {
           "from": "AccountRepository",
@@ -1547,216 +846,21 @@ export const apkgSummary = {
           "from": "RuntimeException",
           "kind": "external",
           "to": "RuntimeException"
-        },
-        {
-          "from": "com.example.full.cart.CartService",
-          "kind": "external",
-          "to": "com.example.full.cart.CartService"
-        },
-        {
-          "from": "com.example.full.catalog.CatalogService",
-          "kind": "external",
-          "to": "com.example.full.catalog.CatalogService"
-        },
-        {
-          "from": "com.example.full.orders.OrderService",
-          "kind": "external",
-          "to": "com.example.full.orders.OrderService"
-        },
-        {
-          "from": "com.example.full.payment.PaymentService",
-          "kind": "external",
-          "to": "com.example.full.payment.PaymentService"
-        },
-        {
-          "from": "com.example.full.shared.AuditService",
-          "kind": "external",
-          "to": "com.example.full.shared.AuditService"
-        },
-        {
-          "from": "com.example.full.shared.EmailService",
-          "kind": "external",
-          "to": "com.example.full.shared.EmailService"
-        },
-        {
-          "from": "io.jsonwebtoken.*",
-          "kind": "external",
-          "to": "io.jsonwebtoken.*"
-        },
-        {
-          "from": "io.jsonwebtoken.security.Keys",
-          "kind": "external",
-          "to": "io.jsonwebtoken.security.Keys"
-        },
-        {
-          "from": "jakarta.persistence.*",
-          "kind": "external",
-          "to": "jakarta.persistence.*"
-        },
-        {
-          "from": "java.math.BigDecimal",
-          "kind": "external",
-          "to": "java.math.BigDecimal"
-        },
-        {
-          "from": "java.security.Key",
-          "kind": "external",
-          "to": "java.security.Key"
-        },
-        {
-          "from": "java.time.LocalDateTime",
-          "kind": "external",
-          "to": "java.time.LocalDateTime"
-        },
-        {
-          "from": "java.util.*",
-          "kind": "external",
-          "to": "java.util.*"
-        },
-        {
-          "from": "java.util.ArrayList",
-          "kind": "external",
-          "to": "java.util.ArrayList"
-        },
-        {
-          "from": "java.util.Collections",
-          "kind": "external",
-          "to": "java.util.Collections"
-        },
-        {
-          "from": "java.util.Date",
-          "kind": "external",
-          "to": "java.util.Date"
-        },
-        {
-          "from": "java.util.List",
-          "kind": "external",
-          "to": "java.util.List"
-        },
-        {
-          "from": "java.util.Map",
-          "kind": "external",
-          "to": "java.util.Map"
-        },
-        {
-          "from": "java.util.Optional",
-          "kind": "external",
-          "to": "java.util.Optional"
-        },
-        {
-          "from": "java.util.concurrent.TimeUnit",
-          "kind": "external",
-          "to": "java.util.concurrent.TimeUnit"
-        },
-        {
-          "from": "java.util.logging.Logger",
-          "kind": "external",
-          "to": "java.util.logging.Logger"
-        },
-        {
-          "from": "java.util.stream.Collectors",
-          "kind": "external",
-          "to": "java.util.stream.Collectors"
-        },
-        {
-          "from": "org.springframework.boot.SpringApplication",
-          "kind": "external",
-          "to": "org.springframework.boot.SpringApplication"
-        },
-        {
-          "from": "org.springframework.boot.autoconfigure.SpringBootApplication",
-          "kind": "external",
-          "to": "org.springframework.boot.autoconfigure.SpringBootApplication"
-        },
-        {
-          "from": "org.springframework.cache.annotation.Cacheable",
-          "kind": "external",
-          "to": "org.springframework.cache.annotation.Cacheable"
-        },
-        {
-          "from": "org.springframework.cache.annotation.EnableCaching",
-          "kind": "external",
-          "to": "org.springframework.cache.annotation.EnableCaching"
-        },
-        {
-          "from": "org.springframework.data.jpa.repository.JpaRepository",
-          "kind": "external",
-          "to": "org.springframework.data.jpa.repository.JpaRepository"
-        },
-        {
-          "from": "org.springframework.data.jpa.repository.Query",
-          "kind": "external",
-          "to": "org.springframework.data.jpa.repository.Query"
-        },
-        {
-          "from": "org.springframework.data.redis.core.RedisTemplate",
-          "kind": "external",
-          "to": "org.springframework.data.redis.core.RedisTemplate"
-        },
-        {
-          "from": "org.springframework.http.HttpStatus",
-          "kind": "external",
-          "to": "org.springframework.http.HttpStatus"
-        },
-        {
-          "from": "org.springframework.http.ResponseEntity",
-          "kind": "external",
-          "to": "org.springframework.http.ResponseEntity"
-        },
-        {
-          "from": "org.springframework.security.access.prepost.PreAuthorize",
-          "kind": "external",
-          "to": "org.springframework.security.access.prepost.PreAuthorize"
-        },
-        {
-          "from": "org.springframework.security.core.annotation.AuthenticationPrincipal",
-          "kind": "external",
-          "to": "org.springframework.security.core.annotation.AuthenticationPrincipal"
-        },
-        {
-          "from": "org.springframework.security.core.userdetails.UserDetails",
-          "kind": "external",
-          "to": "org.springframework.security.core.userdetails.UserDetails"
-        },
-        {
-          "from": "org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder",
-          "kind": "external",
-          "to": "org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder"
-        },
-        {
-          "from": "org.springframework.stereotype.Repository",
-          "kind": "external",
-          "to": "org.springframework.stereotype.Repository"
-        },
-        {
-          "from": "org.springframework.stereotype.Service",
-          "kind": "external",
-          "to": "org.springframework.stereotype.Service"
-        },
-        {
-          "from": "org.springframework.transaction.annotation.Transactional",
-          "kind": "external",
-          "to": "org.springframework.transaction.annotation.Transactional"
-        },
-        {
-          "from": "org.springframework.web.bind.annotation.*",
-          "kind": "external",
-          "to": "org.springframework.web.bind.annotation.*"
         }
       ],
       "has_cycles": false,
       "hotspots": [
         {
-          "name": "OrderService",
-          "why_it_matters": "Tiene 12 conexión(es) y actúa como nodo de paso frecuente."
-        },
-        {
           "name": "OrderRepository",
-          "why_it_matters": "Tiene 10 conexión(es) y actúa como nodo de paso frecuente."
+          "why_it_matters": "Tiene 3 conexión(es) y actúa como nodo de paso frecuente."
         },
         {
           "name": "ProductRepository",
-          "why_it_matters": "Tiene 9 conexión(es) y actúa como nodo de paso frecuente."
+          "why_it_matters": "Tiene 2 conexión(es) y actúa como nodo de paso frecuente."
+        },
+        {
+          "name": "CategoryRepository",
+          "why_it_matters": "Tiene 2 conexión(es) y actúa como nodo de paso frecuente."
         }
       ],
       "layers": [
@@ -1813,42 +917,42 @@ export const apkgSummary = {
         {
           "entities": [
             {
-              "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
               "kind": "controllers",
               "name": "CatalogController"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "kind": "dtos",
               "name": "CategoryDTO"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "kind": "dtos",
               "name": "CategoryDTO"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
               "kind": "dtos",
               "name": "ProductDTO"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
               "kind": "dtos",
               "name": "ProductDTO"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
               "kind": "repositories",
               "name": "CategoryRepository"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
               "kind": "repositories",
               "name": "ProductRepository"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
               "kind": "services",
               "name": "CatalogService"
             }
@@ -1867,32 +971,32 @@ export const apkgSummary = {
         {
           "entities": [
             {
-              "file": "src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
               "kind": "controllers",
               "name": "CheckoutController"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "kind": "dtos",
               "name": "OrderDTO"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "kind": "dtos",
               "name": "OrderLineDTO"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
               "kind": "dtos",
               "name": "OrderStatsDTO"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
               "kind": "repositories",
               "name": "OrderRepository"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
               "kind": "services",
               "name": "OrderService"
             }
@@ -1911,22 +1015,22 @@ export const apkgSummary = {
         {
           "entities": [
             {
-              "file": "src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
               "kind": "controllers",
               "name": "AuthController"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
               "kind": "repositories",
               "name": "AccountRepository"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
               "kind": "services",
               "name": "AuthService"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
               "kind": "services",
               "name": "TokenService"
             }
@@ -1944,17 +1048,17 @@ export const apkgSummary = {
         {
           "entities": [
             {
-              "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
               "kind": "controllers",
               "name": "PaymentController"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
               "kind": "dtos",
               "name": "PaymentStatusDTO"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
               "kind": "services",
               "name": "PaymentService"
             }
@@ -1972,12 +1076,12 @@ export const apkgSummary = {
         {
           "entities": [
             {
-              "file": "src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
               "kind": "services",
               "name": "AuditService"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
               "kind": "services",
               "name": "EmailService"
             }
@@ -1993,12 +1097,12 @@ export const apkgSummary = {
         {
           "entities": [
             {
-              "file": "src\\main\\java\\com\\example\\full\\cart\\CartController.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
               "kind": "controllers",
               "name": "CartController"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\cart\\CartService.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
               "kind": "services",
               "name": "CartService"
             }
@@ -2015,12 +1119,12 @@ export const apkgSummary = {
         {
           "entities": [
             {
-              "file": "src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
               "kind": "controllers",
               "name": "AdminController"
             },
             {
-              "file": "src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
+              "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
               "kind": "services",
               "name": "AdminService"
             }
@@ -2038,462 +1142,524 @@ export const apkgSummary = {
       "node_total": 37,
       "nodes": [
         {
-          "field_count": 1,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
-          "kind": "class",
+          "kind": "component",
           "line": 9,
           "method_count": 5,
           "module": "AdminController",
           "name": "AdminController",
-          "package": "com.example.full.admin",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 3,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
-          "kind": "class",
+          "kind": "component",
           "line": 15,
           "method_count": 3,
           "module": "AdminService",
           "name": "AdminService",
-          "package": "com.example.full.admin",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 6,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\Account.java",
-          "kind": "class",
+          "kind": "component",
           "line": 6,
           "method_count": 8,
           "module": "Account",
           "name": "Account",
-          "package": "com.example.full.auth",
+          "package": "",
           "visibility": "public"
         },
         {
           "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
-          "kind": "interface",
+          "kind": "component",
           "line": 7,
           "method_count": 2,
           "module": "AccountRepository",
           "name": "AccountRepository",
-          "package": "com.example.full.auth",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 1,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
-          "kind": "class",
+          "kind": "component",
           "line": 6,
           "method_count": 4,
           "module": "AuthController",
           "name": "AuthController",
-          "package": "com.example.full.auth",
+          "package": "",
           "visibility": "public"
         },
         {
           "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthDTOs.java",
-          "kind": "class",
+          "kind": "component",
           "line": 10,
           "method_count": 0,
           "module": "AuthDTOs",
           "name": "AuthException",
-          "package": "com.example.full.auth",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 3,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
-          "kind": "class",
+          "kind": "component",
           "line": 10,
           "method_count": 4,
           "module": "AuthService",
           "name": "AuthService",
-          "package": "com.example.full.auth",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 2,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
-          "kind": "class",
+          "kind": "component",
           "line": 10,
           "method_count": 2,
           "module": "TokenService",
           "name": "TokenService",
-          "package": "com.example.full.auth",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 1,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
-          "kind": "class",
+          "kind": "component",
           "line": 8,
           "method_count": 4,
           "module": "CartController",
           "name": "CartController",
-          "package": "com.example.full.cart",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 4,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
-          "kind": "class",
+          "kind": "component",
           "line": 15,
           "method_count": 5,
           "module": "CartService",
           "name": "CartService",
-          "package": "com.example.full.cart",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 1,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
-          "kind": "class",
+          "kind": "component",
           "line": 7,
           "method_count": 7,
           "module": "CatalogController",
           "name": "CatalogController",
-          "package": "com.example.full.catalog",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 9,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
-          "kind": "class",
+          "kind": "component",
           "line": 7,
           "method_count": 16,
           "module": "CatalogDTOs",
           "name": "ProductDTO",
-          "package": "com.example.full.catalog",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 5,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
-          "kind": "class",
+          "kind": "component",
           "line": 41,
           "method_count": 6,
           "module": "CatalogDTOs",
           "name": "CategoryDTO",
-          "package": "com.example.full.catalog",
-          "visibility": "package-private"
+          "package": "",
+          "visibility": "public"
         },
         {
-          "field_count": 2,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
-          "kind": "class",
+          "kind": "component",
           "line": 10,
           "method_count": 10,
           "module": "CatalogService",
           "name": "CatalogService",
-          "package": "com.example.full.catalog",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 5,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
-          "kind": "class",
+          "kind": "component",
           "line": 8,
           "method_count": 5,
           "module": "Category",
           "name": "Category",
-          "package": "com.example.full.catalog",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 9,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
-          "kind": "class",
+          "kind": "component",
           "line": 27,
           "method_count": 16,
           "module": "Category",
           "name": "Product",
-          "package": "com.example.full.catalog",
-          "visibility": "package-private"
+          "package": "",
+          "visibility": "public"
         },
         {
-          "field_count": 4,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Category.java",
-          "kind": "class",
+          "kind": "component",
           "line": 58,
           "method_count": 4,
           "module": "Category",
           "name": "ProductImage",
-          "package": "com.example.full.catalog",
-          "visibility": "package-private"
+          "package": "",
+          "visibility": "public"
         },
         {
-          "field_count": 10,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\Product.java",
-          "kind": "class",
+          "kind": "component",
           "line": 8,
           "method_count": 19,
           "module": "Product",
           "name": "Product",
-          "package": "com.example.full.catalog",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 9,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
-          "kind": "class",
+          "kind": "component",
           "line": 7,
           "method_count": 16,
           "module": "ProductDTO",
           "name": "ProductDTO",
-          "package": "com.example.full.catalog",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 5,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
-          "kind": "class",
+          "kind": "component",
           "line": 41,
           "method_count": 6,
           "module": "ProductDTO",
           "name": "CategoryDTO",
-          "package": "com.example.full.catalog",
-          "visibility": "package-private"
+          "package": "",
+          "visibility": "public"
         },
         {
           "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
-          "kind": "interface",
+          "kind": "component",
           "line": 9,
           "method_count": 4,
           "module": "ProductRepository",
           "name": "ProductRepository",
-          "package": "com.example.full.catalog",
+          "package": "",
           "visibility": "public"
         },
         {
           "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
-          "kind": "interface",
+          "kind": "component",
           "line": 19,
           "method_count": 2,
           "module": "ProductRepository",
           "name": "CategoryRepository",
-          "package": "com.example.full.catalog",
-          "visibility": "package-private"
+          "package": "",
+          "visibility": "public"
         },
         {
-          "field_count": 1,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
-          "kind": "class",
+          "kind": "component",
           "line": 12,
           "method_count": 5,
           "module": "CheckoutController",
           "name": "CheckoutController",
-          "package": "com.example.full.orders",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 14,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\Order.java",
-          "kind": "class",
+          "kind": "component",
           "line": 9,
           "method_count": 23,
           "module": "Order",
           "name": "Order",
-          "package": "com.example.full.orders",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 13,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
-          "kind": "class",
+          "kind": "component",
           "line": 8,
           "method_count": 5,
           "module": "OrderDTO",
           "name": "OrderDTO",
-          "package": "com.example.full.orders",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 5,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
-          "kind": "class",
+          "kind": "component",
           "line": 48,
           "method_count": 6,
           "module": "OrderDTO",
           "name": "OrderLineDTO",
-          "package": "com.example.full.orders",
-          "visibility": "package-private"
+          "package": "",
+          "visibility": "public"
         },
         {
-          "field_count": 5,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
-          "kind": "class",
+          "kind": "component",
           "line": 72,
           "method_count": 5,
           "module": "OrderDTO",
           "name": "OrderStatsDTO",
-          "package": "com.example.full.orders",
-          "visibility": "package-private"
+          "package": "",
+          "visibility": "public"
         },
         {
-          "field_count": 2,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
-          "kind": "class",
+          "kind": "component",
           "line": 91,
           "method_count": 4,
           "module": "OrderDTO",
           "name": "CheckoutRequest",
-          "package": "com.example.full.orders",
-          "visibility": "package-private"
+          "package": "",
+          "visibility": "public"
         },
         {
-          "field_count": 8,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderLine.java",
-          "kind": "class",
+          "kind": "component",
           "line": 6,
           "method_count": 16,
           "module": "OrderLine",
           "name": "OrderLine",
-          "package": "com.example.full.orders",
+          "package": "",
           "visibility": "public"
         },
         {
           "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
-          "kind": "interface",
+          "kind": "component",
           "line": 10,
           "method_count": 5,
           "module": "OrderRepository",
           "name": "OrderRepository",
-          "package": "com.example.full.orders",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 5,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
-          "kind": "class",
+          "kind": "component",
           "line": 16,
           "method_count": 7,
           "module": "OrderService",
           "name": "OrderService",
-          "package": "com.example.full.orders",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 1,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
-          "kind": "class",
+          "kind": "component",
           "line": 13,
           "method_count": 3,
           "module": "PaymentController",
           "name": "PaymentController",
-          "package": "com.example.full.payment",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 2,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
-          "kind": "class",
+          "kind": "component",
           "line": 13,
           "method_count": 3,
           "module": "PaymentService",
           "name": "PaymentService",
-          "package": "com.example.full.payment",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 3,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
-          "kind": "class",
+          "kind": "component",
           "line": 3,
           "method_count": 3,
           "module": "PaymentStatusDTO",
           "name": "PaymentStatusDTO",
-          "package": "com.example.full.payment",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 2,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
-          "kind": "class",
+          "kind": "component",
           "line": 15,
           "method_count": 3,
           "module": "AuditService",
           "name": "AuditService",
-          "package": "com.example.full.shared",
+          "package": "",
           "visibility": "public"
         },
         {
-          "field_count": 1,
+          "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
-          "kind": "class",
+          "kind": "component",
           "line": 12,
           "method_count": 5,
           "module": "EmailService",
           "name": "EmailService",
-          "package": "com.example.full.shared",
+          "package": "",
           "visibility": "public"
         },
         {
           "field_count": 0,
           "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\SpringRestFullApplication.java",
-          "kind": "class",
+          "kind": "component",
           "line": 7,
           "method_count": 1,
           "module": "SpringRestFullApplication",
           "name": "SpringRestFullApplication",
-          "package": "com.example.full",
+          "package": "",
           "visibility": "public"
         }
       ]
     },
-    "heavy_classes": [],
-    "hotspots": [
+    "heavy_classes": [
       {
-        "name": "OrderService",
-        "why_it_matters": "Tiene 12 conexión(es) y actúa como nodo de paso frecuente."
+        "kind": "dtos",
+        "method_count": 16,
+        "name": "ProductDTO",
+        "role": "Contrato de datos",
+        "severity": "crítica",
+        "smell": "god_class",
+        "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+        "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
       },
       {
+        "kind": "dtos",
+        "method_count": 16,
+        "name": "ProductDTO",
+        "role": "Contrato de datos",
+        "severity": "crítica",
+        "smell": "god_class",
+        "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+        "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
+      },
+      {
+        "kind": "services",
+        "method_count": 10,
+        "name": "CatalogService",
+        "role": "Capa de orquestación del negocio",
+        "severity": "alta",
+        "smell": "fat_service",
+        "summary": "CatalogService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
+        "why_it_matters": "Tiene 10 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
+      },
+      {
+        "kind": "services",
+        "method_count": 7,
+        "name": "OrderService",
+        "role": "Capa de orquestación del negocio",
+        "severity": "moderada",
+        "smell": "fat_service",
+        "summary": "OrderService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
+        "why_it_matters": "Tiene 7 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
+      },
+      {
+        "kind": "controllers",
+        "method_count": 7,
+        "name": "CatalogController",
+        "role": "Punto de entrada HTTP",
+        "severity": "moderada",
+        "smell": "fat_controller",
+        "summary": "CatalogController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
+        "why_it_matters": "Tiene 7 método(s) (fat controller); conviene revisar si concentra demasiadas responsabilidades."
+      },
+      {
+        "kind": "dtos",
+        "method_count": 6,
+        "name": "OrderLineDTO",
+        "role": "Contrato de datos",
+        "severity": "moderada",
+        "smell": "heavy_class",
+        "summary": "OrderLineDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+        "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
+      },
+      {
+        "kind": "dtos",
+        "method_count": 6,
+        "name": "CategoryDTO",
+        "role": "Contrato de datos",
+        "severity": "moderada",
+        "smell": "heavy_class",
+        "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+        "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
+      },
+      {
+        "kind": "dtos",
+        "method_count": 6,
+        "name": "CategoryDTO",
+        "role": "Contrato de datos",
+        "severity": "moderada",
+        "smell": "heavy_class",
+        "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+        "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
+      }
+    ],
+    "hotspots": [
+      {
         "name": "OrderRepository",
-        "why_it_matters": "Tiene 10 conexión(es) y actúa como nodo de paso frecuente."
+        "why_it_matters": "Tiene 3 conexión(es) y actúa como nodo de paso frecuente."
       },
       {
         "name": "ProductRepository",
-        "why_it_matters": "Tiene 9 conexión(es) y actúa como nodo de paso frecuente."
+        "why_it_matters": "Tiene 2 conexión(es) y actúa como nodo de paso frecuente."
+      },
+      {
+        "name": "CategoryRepository",
+        "why_it_matters": "Tiene 2 conexión(es) y actúa como nodo de paso frecuente."
       }
     ],
     "insight_engine": {
-      "antipattern_rules": [
-        {
-          "estimated_effort": "3-6 horas (interfaz + adaptadores)",
-          "fix": "Introducir abstracción/puerto para invertir dependencias y estabilizar",
-          "instance": "OrderService (I=100%, efferent=12)",
-          "pattern": "unstable_entity",
-          "rule": "Entidad con inestabilidad >70% y 4+ dependencias salientes",
-          "severity": "alta",
-          "why": "Cambios en dependencias externas provocan cascada de cambios aquí"
-        },
-        {
-          "estimated_effort": "3-6 horas (interfaz + adaptadores)",
-          "fix": "Introducir abstracción/puerto para invertir dependencias y estabilizar",
-          "instance": "ProductRepository (I=100%, efferent=9)",
-          "pattern": "unstable_entity",
-          "rule": "Entidad con inestabilidad >70% y 4+ dependencias salientes",
-          "severity": "alta",
-          "why": "Cambios en dependencias externas provocan cascada de cambios aquí"
-        }
-      ],
+      "antipattern_rules": [],
       "health": "sólida",
-      "overall": 83,
+      "overall": 85,
       "recommendation_count": 2,
       "recommendations": [
         {
-          "action": "Introducir abstracción para desacoplar 12 dependencia(s) saliente(s).",
-          "estimated_effort": "3-6 horas",
-          "impact": "alto",
-          "order": 3,
+          "action": "Extraer responsabilidades en colaboradores especializados (actualmente 16 métodos).",
+          "estimated_effort": "4-8 horas",
+          "impact": "medio-alto",
+          "order": 1,
           "priority": "alta",
-          "subject": "OrderService",
-          "topic": "reducir inestabilidad"
+          "subject": "ProductDTO",
+          "topic": "dividir clase pesada"
         },
         {
           "action": "Reducir dependencias cruzadas y encapsular integraciones entre bounded contexts.",
@@ -2502,18 +1668,18 @@ export const apkgSummary = {
           "topic": "limitar fronteras de contexto"
         }
       ],
-      "rule_count": 2
+      "rule_count": 0
     },
     "insights": [
       {
         "kind": "hallazgo",
-        "message": "OrderService concentra 12 conexión(es) y merece revisión como nodo de paso.",
-        "subject": "OrderService"
+        "message": "OrderRepository concentra 3 conexión(es) y merece revisión como nodo de paso.",
+        "subject": "OrderRepository"
       },
       {
         "kind": "riesgo",
-        "message": "OrderService tiene inestabilidad 100%; depende de 12 clase(s) y puede romperse ante cambios.",
-        "subject": "OrderService"
+        "message": "ProductDTO (god class) concentra 16 métodos; conviene dividir responsabilidades.",
+        "subject": "ProductDTO"
       },
       {
         "kind": "riesgo",
@@ -2615,42 +1781,42 @@ export const apkgSummary = {
       {
         "entities": [
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
             "kind": "controllers",
             "name": "CatalogController"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "kind": "dtos",
             "name": "CategoryDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "kind": "dtos",
             "name": "CategoryDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
             "kind": "dtos",
             "name": "ProductDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
             "kind": "dtos",
             "name": "ProductDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
             "kind": "repositories",
             "name": "CategoryRepository"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
             "kind": "repositories",
             "name": "ProductRepository"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
             "kind": "services",
             "name": "CatalogService"
           }
@@ -2669,32 +1835,32 @@ export const apkgSummary = {
       {
         "entities": [
           {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
             "kind": "controllers",
             "name": "CheckoutController"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "kind": "dtos",
             "name": "OrderDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "kind": "dtos",
             "name": "OrderLineDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
             "kind": "dtos",
             "name": "OrderStatsDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
             "kind": "repositories",
             "name": "OrderRepository"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
             "kind": "services",
             "name": "OrderService"
           }
@@ -2713,22 +1879,22 @@ export const apkgSummary = {
       {
         "entities": [
           {
-            "file": "src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
             "kind": "controllers",
             "name": "AuthController"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
             "kind": "repositories",
             "name": "AccountRepository"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
             "kind": "services",
             "name": "AuthService"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
             "kind": "services",
             "name": "TokenService"
           }
@@ -2746,17 +1912,17 @@ export const apkgSummary = {
       {
         "entities": [
           {
-            "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
             "kind": "controllers",
             "name": "PaymentController"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
             "kind": "dtos",
             "name": "PaymentStatusDTO"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
             "kind": "services",
             "name": "PaymentService"
           }
@@ -2774,12 +1940,12 @@ export const apkgSummary = {
       {
         "entities": [
           {
-            "file": "src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
             "kind": "services",
             "name": "AuditService"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
             "kind": "services",
             "name": "EmailService"
           }
@@ -2795,12 +1961,12 @@ export const apkgSummary = {
       {
         "entities": [
           {
-            "file": "src\\main\\java\\com\\example\\full\\cart\\CartController.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
             "kind": "controllers",
             "name": "CartController"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\cart\\CartService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
             "kind": "services",
             "name": "CartService"
           }
@@ -2817,12 +1983,12 @@ export const apkgSummary = {
       {
         "entities": [
           {
-            "file": "src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
             "kind": "controllers",
             "name": "AdminController"
           },
           {
-            "file": "src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
+            "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
             "kind": "services",
             "name": "AdminService"
           }
@@ -2865,105 +2031,118 @@ export const apkgSummary = {
       ]
     },
     "score": {
-      "overall": 83,
-      "severity": "moderada",
+      "overall": 85,
+      "severity": "sana",
       "signals": {
         "context_issues": 1,
         "cycles": 0,
-        "density": 0.1569,
-        "edges": 209,
-        "heavy_classes": 0,
+        "density": 0.0158,
+        "edges": 21,
+        "heavy_classes": 8,
         "layer_issues": 0,
         "module_issues": 0,
         "nodes": 37,
-        "unstable_entities": 10
+        "unstable_entities": 0
       },
       "subscores": {
-        "complexity": 100,
-        "coupling": 81,
-        "instability": 40,
+        "complexity": 36,
+        "coupling": 98,
+        "instability": 100,
         "layering": 100,
         "modularity": 92
       }
     },
     "smells": {
-      "fat_controllers": [],
-      "fat_services": [],
-      "god_classes": [],
-      "other_heavy": [],
-      "total": 10,
-      "unstable_entities": [
+      "fat_controllers": [
         {
-          "afferent": 0,
-          "efferent": 12,
-          "instability": 1.0,
-          "name": "OrderService",
-          "why_it_matters": "Depende de 12 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
-        },
-        {
-          "afferent": 0,
-          "efferent": 9,
-          "instability": 1.0,
-          "name": "ProductRepository",
-          "why_it_matters": "Depende de 9 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
-        },
-        {
-          "afferent": 0,
-          "efferent": 9,
-          "instability": 1.0,
-          "name": "CategoryRepository",
-          "why_it_matters": "Depende de 9 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
-        },
-        {
-          "afferent": 0,
-          "efferent": 7,
-          "instability": 1.0,
-          "name": "CheckoutController",
-          "why_it_matters": "Depende de 7 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
-        },
-        {
-          "afferent": 0,
-          "efferent": 7,
-          "instability": 1.0,
-          "name": "AccountRepository",
-          "why_it_matters": "Depende de 7 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
-        },
-        {
-          "afferent": 0,
-          "efferent": 6,
-          "instability": 1.0,
-          "name": "TokenService",
-          "why_it_matters": "Depende de 6 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
-        },
-        {
-          "afferent": 0,
-          "efferent": 6,
-          "instability": 1.0,
-          "name": "AuditService",
-          "why_it_matters": "Depende de 6 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
-        },
-        {
-          "afferent": 0,
-          "efferent": 5,
-          "instability": 1.0,
-          "name": "PaymentController",
-          "why_it_matters": "Depende de 5 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
-        },
-        {
-          "afferent": 0,
-          "efferent": 5,
-          "instability": 1.0,
-          "name": "Order",
-          "why_it_matters": "Depende de 5 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
-        },
-        {
-          "afferent": 0,
-          "efferent": 5,
-          "instability": 1.0,
-          "name": "AdminController",
-          "why_it_matters": "Depende de 5 clase(s) y solo 0 dependen de ella; cambios en sus dependencias pueden romperla."
+          "kind": "controllers",
+          "method_count": 7,
+          "name": "CatalogController",
+          "role": "Punto de entrada HTTP",
+          "severity": "moderada",
+          "smell": "fat_controller",
+          "summary": "CatalogController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
+          "why_it_matters": "Tiene 7 método(s) (fat controller); conviene revisar si concentra demasiadas responsabilidades."
         }
-      ]
+      ],
+      "fat_services": [
+        {
+          "kind": "services",
+          "method_count": 10,
+          "name": "CatalogService",
+          "role": "Capa de orquestación del negocio",
+          "severity": "alta",
+          "smell": "fat_service",
+          "summary": "CatalogService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
+          "why_it_matters": "Tiene 10 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
+        },
+        {
+          "kind": "services",
+          "method_count": 7,
+          "name": "OrderService",
+          "role": "Capa de orquestación del negocio",
+          "severity": "moderada",
+          "smell": "fat_service",
+          "summary": "OrderService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
+          "why_it_matters": "Tiene 7 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
+        }
+      ],
+      "god_classes": [
+        {
+          "kind": "dtos",
+          "method_count": 16,
+          "name": "ProductDTO",
+          "role": "Contrato de datos",
+          "severity": "crítica",
+          "smell": "god_class",
+          "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+          "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
+        },
+        {
+          "kind": "dtos",
+          "method_count": 16,
+          "name": "ProductDTO",
+          "role": "Contrato de datos",
+          "severity": "crítica",
+          "smell": "god_class",
+          "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+          "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
+        }
+      ],
+      "other_heavy": [
+        {
+          "kind": "dtos",
+          "method_count": 6,
+          "name": "OrderLineDTO",
+          "role": "Contrato de datos",
+          "severity": "moderada",
+          "smell": "heavy_class",
+          "summary": "OrderLineDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+          "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
+        },
+        {
+          "kind": "dtos",
+          "method_count": 6,
+          "name": "CategoryDTO",
+          "role": "Contrato de datos",
+          "severity": "moderada",
+          "smell": "heavy_class",
+          "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+          "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
+        },
+        {
+          "kind": "dtos",
+          "method_count": 6,
+          "name": "CategoryDTO",
+          "role": "Contrato de datos",
+          "severity": "moderada",
+          "smell": "heavy_class",
+          "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+          "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
+        }
+      ],
+      "total": 8,
+      "unstable_entities": []
     },
     "style": "layered-controller-service-repository",
     "summary": "La aplicación sigue un flujo por capas: las peticiones HTTP entran por controladores, la lógica vive en servicios y la persistencia se aisla tras repositorios.",
@@ -3431,33 +2610,10 @@ export const apkgSummary = {
   "entities": {
     "controllers": [
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @RestController",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
-            "name": "AdminController",
-            "type": "controller"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Controller",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
         "endpoint_count": 5,
         "endpoints": [
           {
@@ -3486,58 +2642,34 @@ export const apkgSummary = {
             "route": "/api/admin/catalog/cache"
           }
         ],
-        "file": "src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
-        "importance_score": 0.55,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
+        "importance_score": null,
         "kind": "controllers",
         "line": 9,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': '{\\'name\\': \\'getDashboardStats\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/stats\")\\'], \\'line\\': 20, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\'AdminController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<Object>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 20, \\'start_column\\': 5, \\'end_line\\': 23, \\'end_column\\': 6}, \\'parent_class\\': \\'AdminController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'ok\\', \\'getDashboardStats\\'], \\'num_method_calls\\': 2}', 'parent_class': 'AdminController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\admin\\\\AdminController.java', 'description': {'name': '{\\'name\\': \\'getDashboardStats\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/stats\")\\'], \\'line\\': 20, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\'AdminController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<Object>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 20, \\'start_column\\': 5, \\'end_line\\': 23, \\'end_column\\': 6}, \\'parent_class\\': \\'AdminController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'ok\\', \\'getDashboardStats\\'], \\'num_method_calls\\': 2}', 'summary': 'Este método realiza {\\'name\\': \\'get dashboard stats\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\ admin controller.java\\', \\'annotations\\': [\\' get mapping\\'], \\'annotations_raw\\': [\\'@ get mapping(\"/stats\")\\'], \\'line\\': 20, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\' admin controller\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' response entity< object>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 20, \\'start_column\\': 5, \\'end_line\\': 23, \\'end_column\\': 6}, \\'parent_class\\': \\' admin controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'ok\\', \\'get dashboard stats\\'], \\'num_method_calls\\': 2}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'getHealth\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/health\")\\'], \\'line\\': 25, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\'AdminController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<Object>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 25, \\'start_column\\': 5, \\'end_line\\': 28, \\'end_column\\': 6}, \\'parent_class\\': \\'AdminController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'ok\\', \\'getSystemHealth\\'], \\'num_method_calls\\': 2}', 'parent_class': 'AdminController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\admin\\\\AdminController.java', 'description': {'name': '{\\'name\\': \\'getHealth\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/health\")\\'], \\'line\\': 25, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\'AdminController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<Object>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 25, \\'start_column\\': 5, \\'end_line\\': 28, \\'end_column\\': 6}, \\'parent_class\\': \\'AdminController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'ok\\', \\'getSystemHealth\\'], \\'num_method_calls\\': 2}', 'summary': 'Este método realiza {\\'name\\': \\'get health\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\ admin controller.java\\', \\'annotations\\': [\\' get mapping\\'], \\'annotations_raw\\': [\\'@ get mapping(\"/health\")\\'], \\'line\\': 25, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\' admin controller\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' response entity< object>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 25, \\'start_column\\': 5, \\'end_line\\': 28, \\'end_column\\': 6}, \\'parent_class\\': \\' admin controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'ok\\', \\'get system health\\'], \\'num_method_calls\\': 2}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'getAuditLog\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/audit\")\\'], \\'line\\': 30, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\'AdminController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<Object>\\', \\'parameters\\': [\\'@RequestParam(defaultValue = \"50\") int limit\\'], \\'source_span\\': {\\'start_line\\': 30, \\'start_column\\': 5, \\'end_line\\': 34, \\'end_column\\': 6}, \\'parent_class\\': \\'AdminController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'ok\\', \\'getAuditLog\\', \\'min\\'], \\'num_method_calls\\': 3}', 'parent_class': 'AdminController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\admin\\\\AdminController.java', 'description': {'name': '{\\'name\\': \\'getAuditLog\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/audit\")\\'], \\'line\\': 30, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\'AdminController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<Object>\\', \\'parameters\\': [\\'@RequestParam(defaultValue = \"50\") int limit\\'], \\'source_span\\': {\\'start_line\\': 30, \\'start_column\\': 5, \\'end_line\\': 34, \\'end_column\\': 6}, \\'parent_class\\': \\'AdminController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'ok\\', \\'getAuditLog\\', \\'min\\'], \\'num_method_calls\\': 3}', 'summary': 'Este método realiza {\\'name\\': \\'get audit log\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\ admin controller.java\\', \\'annotations\\': [\\' get mapping\\'], \\'annotations_raw\\': [\\'@ get mapping(\"/audit\")\\'], \\'line\\': 30, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\' admin controller\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' response entity< object>\\', \\'parameters\\': [\\'@ request param(default value = \"50\") int limit\\'], \\'source_span\\': {\\'start_line\\': 30, \\'start_column\\': 5, \\'end_line\\': 34, \\'end_column\\': 6}, \\'parent_class\\': \\' admin controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'ok\\', \\'get audit log\\', \\'min\\'], \\'num_method_calls\\': 3}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'forceOrderStatus\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/orders/{id}/status\")\\'], \\'line\\': 36, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\'AdminController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<?>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 36, \\'start_column\\': 5, \\'end_line\\': 42, \\'end_column\\': 6}, \\'parent_class\\': \\'AdminController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'forceOrderStatus\\', \\'ok\\', \\'of\\'], \\'num_method_calls\\': 3}', 'parent_class': 'AdminController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\admin\\\\AdminController.java', 'description': {'name': '{\\'name\\': \\'forceOrderStatus\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/orders/{id}/status\")\\'], \\'line\\': 36, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\'AdminController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<?>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 36, \\'start_column\\': 5, \\'end_line\\': 42, \\'end_column\\': 6}, \\'parent_class\\': \\'AdminController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'forceOrderStatus\\', \\'ok\\', \\'of\\'], \\'num_method_calls\\': 3}', 'summary': 'Este método realiza {\\'name\\': \\'force order status\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\ admin controller.java\\', \\'annotations\\': [\\' post mapping\\'], \\'annotations_raw\\': [\\'@ post mapping(\"/orders/{id}/status\")\\'], \\'line\\': 36, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\' admin controller\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' response entity<?>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 36, \\'start_column\\': 5, \\'end_line\\': 42, \\'end_column\\': 6}, \\'parent_class\\': \\' admin controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'force order status\\', \\'ok\\', \\'of\\'], \\'num_method_calls\\': 3}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': '{\\'name\\': \\'clearCatalogCache\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminController.java\\', \\'annotations\\': [\\'DeleteMapping\\'], \\'annotations_raw\\': [\\'@DeleteMapping(\"/catalog/cache\")\\'], \\'line\\': 44, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\'AdminController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<Void>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 44, \\'start_column\\': 5, \\'end_line\\': 48, \\'end_column\\': 6}, \\'parent_class\\': \\'AdminController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'noContent\\', \\'build\\'], \\'num_method_calls\\': 2}', 'parent_class': 'AdminController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\admin\\\\AdminController.java', 'description': {'name': '{\\'name\\': \\'clearCatalogCache\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminController.java\\', \\'annotations\\': [\\'DeleteMapping\\'], \\'annotations_raw\\': [\\'@DeleteMapping(\"/catalog/cache\")\\'], \\'line\\': 44, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\'AdminController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<Void>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 44, \\'start_column\\': 5, \\'end_line\\': 48, \\'end_column\\': 6}, \\'parent_class\\': \\'AdminController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'noContent\\', \\'build\\'], \\'num_method_calls\\': 2}', 'summary': 'Este método realiza {\\'name\\': \\'clear catalog cache\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\ admin controller.java\\', \\'annotations\\': [\\' delete mapping\\'], \\'annotations_raw\\': [\\'@ delete mapping(\"/catalog/cache\")\\'], \\'line\\': 44, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\' admin controller\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' response entity< void>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 44, \\'start_column\\': 5, \\'end_line\\': 48, \\'end_column\\': 6}, \\'parent_class\\': \\' admin controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'no content\\', \\'build\\'], \\'num_method_calls\\': 2}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Elimina datos de la base de datos (DELETE)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "AdminController",
-        "primary_intent": "Desconocido",
         "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
         "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
         "role": "Punto de entrada HTTP",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminController.java",
           "line": 9
         },
-        "summary": "AdminController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-        "top_methods": []
+        "summary": "AdminController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @RestController",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
-            "name": "AuthController",
-            "type": "controller"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Controller",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
         "endpoint_count": 4,
         "endpoints": [
           {
@@ -3561,58 +2693,33 @@ export const apkgSummary = {
             "route": "/api/auth/password"
           }
         ],
-        "file": "src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
-        "importance_score": 0.55,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
+        "importance_score": null,
         "kind": "controllers",
         "line": 6,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': '{\\'name\\': \\'login\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/login\")\\'], \\'line\\': 16, \\'package\\': \\'com.example.full.auth\\', \\'module\\': \\'AuthController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<AuthResponse>\\', \\'parameters\\': [\\'@RequestBody LoginRequest request\\'], \\'source_span\\': {\\'start_line\\': 16, \\'start_column\\': 5, \\'end_line\\': 19, \\'end_column\\': 6}, \\'parent_class\\': \\'AuthController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'ok\\', \\'login\\'], \\'num_method_calls\\': 2}', 'parent_class': 'AuthController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\auth\\\\AuthController.java', 'description': {'name': '{\\'name\\': \\'login\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/login\")\\'], \\'line\\': 16, \\'package\\': \\'com.example.full.auth\\', \\'module\\': \\'AuthController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<AuthResponse>\\', \\'parameters\\': [\\'@RequestBody LoginRequest request\\'], \\'source_span\\': {\\'start_line\\': 16, \\'start_column\\': 5, \\'end_line\\': 19, \\'end_column\\': 6}, \\'parent_class\\': \\'AuthController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'ok\\', \\'login\\'], \\'num_method_calls\\': 2}', 'summary': 'Este método realiza {\\'name\\': \\'login\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\ auth controller.java\\', \\'annotations\\': [\\' post mapping\\'], \\'annotations_raw\\': [\\'@ post mapping(\"/login\")\\'], \\'line\\': 16, \\'package\\': \\'com.example.full.auth\\', \\'module\\': \\' auth controller\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' response entity< auth response>\\', \\'parameters\\': [\\'@ request body  login request request\\'], \\'source_span\\': {\\'start_line\\': 16, \\'start_column\\': 5, \\'end_line\\': 19, \\'end_column\\': 6}, \\'parent_class\\': \\' auth controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'ok\\', \\'login\\'], \\'num_method_calls\\': 2}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'register\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/register\")\\'], \\'line\\': 21, \\'package\\': \\'com.example.full.auth\\', \\'module\\': \\'AuthController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<AuthResponse>\\', \\'parameters\\': [\\'@RequestBody RegisterRequest request\\'], \\'source_span\\': {\\'start_line\\': 21, \\'start_column\\': 5, \\'end_line\\': 24, \\'end_column\\': 6}, \\'parent_class\\': \\'AuthController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'status\\', \\'body\\', \\'register\\'], \\'num_method_calls\\': 3}', 'parent_class': 'AuthController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\auth\\\\AuthController.java', 'description': {'name': '{\\'name\\': \\'register\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/register\")\\'], \\'line\\': 21, \\'package\\': \\'com.example.full.auth\\', \\'module\\': \\'AuthController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<AuthResponse>\\', \\'parameters\\': [\\'@RequestBody RegisterRequest request\\'], \\'source_span\\': {\\'start_line\\': 21, \\'start_column\\': 5, \\'end_line\\': 24, \\'end_column\\': 6}, \\'parent_class\\': \\'AuthController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'status\\', \\'body\\', \\'register\\'], \\'num_method_calls\\': 3}', 'summary': 'Este método realiza {\\'name\\': \\'register\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\ auth controller.java\\', \\'annotations\\': [\\' post mapping\\'], \\'annotations_raw\\': [\\'@ post mapping(\"/register\")\\'], \\'line\\': 21, \\'package\\': \\'com.example.full.auth\\', \\'module\\': \\' auth controller\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' response entity< auth response>\\', \\'parameters\\': [\\'@ request body  register request request\\'], \\'source_span\\': {\\'start_line\\': 21, \\'start_column\\': 5, \\'end_line\\': 24, \\'end_column\\': 6}, \\'parent_class\\': \\' auth controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'status\\', \\'body\\', \\'register\\'], \\'num_method_calls\\': 3}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'me\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/me\")\\'], \\'line\\': 26, \\'package\\': \\'com.example.full.auth\\', \\'module\\': \\'AuthController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<AccountDTO>\\', \\'parameters\\': [\\'@RequestHeader(\"Authorization\") String token\\'], \\'source_span\\': {\\'start_line\\': 26, \\'start_column\\': 5, \\'end_line\\': 31, \\'end_column\\': 6}, \\'parent_class\\': \\'AuthController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'validateToken\\', \\'replace\\', \\'map\\', \\'orElse\\', \\'status\\', \\'build\\'], \\'num_method_calls\\': 6}', 'parent_class': 'AuthController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\auth\\\\AuthController.java', 'description': {'name': '{\\'name\\': \\'me\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/me\")\\'], \\'line\\': 26, \\'package\\': \\'com.example.full.auth\\', \\'module\\': \\'AuthController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<AccountDTO>\\', \\'parameters\\': [\\'@RequestHeader(\"Authorization\") String token\\'], \\'source_span\\': {\\'start_line\\': 26, \\'start_column\\': 5, \\'end_line\\': 31, \\'end_column\\': 6}, \\'parent_class\\': \\'AuthController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'validateToken\\', \\'replace\\', \\'map\\', \\'orElse\\', \\'status\\', \\'build\\'], \\'num_method_calls\\': 6}', 'summary': 'Este método realiza {\\'name\\': \\'me\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\ auth controller.java\\', \\'annotations\\': [\\' get mapping\\'], \\'annotations_raw\\': [\\'@ get mapping(\"/me\")\\'], \\'line\\': 26, \\'package\\': \\'com.example.full.auth\\', \\'module\\': \\' auth controller\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' response entity< account d t o>\\', \\'parameters\\': [\\'@ request header(\" authorization\")  string token\\'], \\'source_span\\': {\\'start_line\\': 26, \\'start_column\\': 5, \\'end_line\\': 31, \\'end_column\\': 6}, \\'parent_class\\': \\' auth controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'validate token\\', \\'replace\\', \\'map\\', \\'or else\\', \\'status\\', \\'build\\'], \\'num_method_calls\\': 6}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'changePassword\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthController.java\\', \\'annotations\\': [\\'PutMapping\\'], \\'annotations_raw\\': [\\'@PutMapping(\"/password\")\\'], \\'line\\': 33, \\'package\\': \\'com.example.full.auth\\', \\'module\\': \\'AuthController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<Void>\\', \\'parameters\\': [\\'@RequestAttribute Long accountId\\', \\'@RequestBody ChangePasswordRequest request\\'], \\'source_span\\': {\\'start_line\\': 33, \\'start_column\\': 5, \\'end_line\\': 39, \\'end_column\\': 6}, \\'parent_class\\': \\'AuthController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'changePassword\\', \\'getOldPassword\\', \\'getNewPassword\\', \\'noContent\\', \\'build\\'], \\'num_method_calls\\': 5}', 'parent_class': 'AuthController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\auth\\\\AuthController.java', 'description': {'name': '{\\'name\\': \\'changePassword\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthController.java\\', \\'annotations\\': [\\'PutMapping\\'], \\'annotations_raw\\': [\\'@PutMapping(\"/password\")\\'], \\'line\\': 33, \\'package\\': \\'com.example.full.auth\\', \\'module\\': \\'AuthController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<Void>\\', \\'parameters\\': [\\'@RequestAttribute Long accountId\\', \\'@RequestBody ChangePasswordRequest request\\'], \\'source_span\\': {\\'start_line\\': 33, \\'start_column\\': 5, \\'end_line\\': 39, \\'end_column\\': 6}, \\'parent_class\\': \\'AuthController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'changePassword\\', \\'getOldPassword\\', \\'getNewPassword\\', \\'noContent\\', \\'build\\'], \\'num_method_calls\\': 5}', 'summary': 'Este método realiza {\\'name\\': \\'change password\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\ auth controller.java\\', \\'annotations\\': [\\' put mapping\\'], \\'annotations_raw\\': [\\'@ put mapping(\"/password\")\\'], \\'line\\': 33, \\'package\\': \\'com.example.full.auth\\', \\'module\\': \\' auth controller\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' response entity< void>\\', \\'parameters\\': [\\'@ request attribute  long account id\\', \\'@ request body  change password request request\\'], \\'source_span\\': {\\'start_line\\': 33, \\'start_column\\': 5, \\'end_line\\': 39, \\'end_column\\': 6}, \\'parent_class\\': \\' auth controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'change password\\', \\'get old password\\', \\'get new password\\', \\'no content\\', \\'build\\'], \\'num_method_calls\\': 5}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Modifica registros existentes (UPDATE)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "AuthController",
-        "primary_intent": "Desconocido",
         "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
         "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
         "role": "Punto de entrada HTTP",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthController.java",
           "line": 6
         },
-        "summary": "AuthController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-        "top_methods": []
+        "summary": "AuthController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @RestController",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\cart\\CartController.java",
-            "name": "CartController",
-            "type": "controller"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Controller",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
         "endpoint_count": 4,
         "endpoints": [
           {
@@ -3636,58 +2743,33 @@ export const apkgSummary = {
             "route": "/api/cart"
           }
         ],
-        "file": "src\\main\\java\\com\\example\\full\\cart\\CartController.java",
-        "importance_score": 0.55,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
+        "importance_score": null,
         "kind": "controllers",
         "line": 8,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'getCart', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartController.java', 'annotations': ['GetMapping'], 'annotations_raw': ['@GetMapping'], 'line': 18, 'package': 'com.example.full.cart', 'module': 'CartController', 'visibility': 'public', 'return_type': 'ResponseEntity<CartDTO>', 'parameters': ['@RequestAttribute Long userId'], 'source_span': {'start_line': 18, 'start_column': 5, 'end_line': 21, 'end_column': 6}, 'parent_class': 'CartController', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['ok', 'getCart'], 'num_method_calls': 2}\", 'parent_class': 'CartController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\cart\\\\CartController.java', 'description': {'name': \"{'name': 'getCart', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartController.java', 'annotations': ['GetMapping'], 'annotations_raw': ['@GetMapping'], 'line': 18, 'package': 'com.example.full.cart', 'module': 'CartController', 'visibility': 'public', 'return_type': 'ResponseEntity<CartDTO>', 'parameters': ['@RequestAttribute Long userId'], 'source_span': {'start_line': 18, 'start_column': 5, 'end_line': 21, 'end_column': 6}, 'parent_class': 'CartController', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['ok', 'getCart'], 'num_method_calls': 2}\", 'summary': \"Este método realiza {'name': 'get cart', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\ cart controller.java', 'annotations': [' get mapping'], 'annotations_raw': ['@ get mapping'], 'line': 18, 'package': 'com.example.full.cart', 'module': ' cart controller', 'visibility': 'public', 'return_type': ' response entity< cart d t o>', 'parameters': ['@ request attribute  long user id'], 'source_span': {'start_line': 18, 'start_column': 5, 'end_line': 21, 'end_column': 6}, 'parent_class': ' cart controller', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['ok', 'get cart'], 'num_method_calls': 2}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'addItem\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/items\")\\'], \\'line\\': 23, \\'package\\': \\'com.example.full.cart\\', \\'module\\': \\'CartController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<CartDTO>\\', \\'parameters\\': [\\'@RequestAttribute Long userId\\', \\'@RequestBody Map<String\\', \\'Object> body\\'], \\'source_span\\': {\\'start_line\\': 23, \\'start_column\\': 5, \\'end_line\\': 29, \\'end_column\\': 6}, \\'parent_class\\': \\'CartController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'valueOf\\', \\'get\\', \\'toString\\', \\'parseInt\\', \\'getOrDefault\\', \\'ok\\', \\'addItem\\'], \\'num_method_calls\\': 7}', 'parent_class': 'CartController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\cart\\\\CartController.java', 'description': {'name': '{\\'name\\': \\'addItem\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/items\")\\'], \\'line\\': 23, \\'package\\': \\'com.example.full.cart\\', \\'module\\': \\'CartController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<CartDTO>\\', \\'parameters\\': [\\'@RequestAttribute Long userId\\', \\'@RequestBody Map<String\\', \\'Object> body\\'], \\'source_span\\': {\\'start_line\\': 23, \\'start_column\\': 5, \\'end_line\\': 29, \\'end_column\\': 6}, \\'parent_class\\': \\'CartController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'valueOf\\', \\'get\\', \\'toString\\', \\'parseInt\\', \\'getOrDefault\\', \\'ok\\', \\'addItem\\'], \\'num_method_calls\\': 7}', 'summary': 'Este método realiza {\\'name\\': \\'add item\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\ cart controller.java\\', \\'annotations\\': [\\' post mapping\\'], \\'annotations_raw\\': [\\'@ post mapping(\"/items\")\\'], \\'line\\': 23, \\'package\\': \\'com.example.full.cart\\', \\'module\\': \\' cart controller\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' response entity< cart d t o>\\', \\'parameters\\': [\\'@ request attribute  long user id\\', \\'@ request body  map< string\\', \\' object> body\\'], \\'source_span\\': {\\'start_line\\': 23, \\'start_column\\': 5, \\'end_line\\': 29, \\'end_column\\': 6}, \\'parent_class\\': \\' cart controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'value of\\', \\'get\\', \\'to string\\', \\'parse int\\', \\'get or default\\', \\'ok\\', \\'add item\\'], \\'num_method_calls\\': 7}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': '{\\'name\\': \\'removeItem\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartController.java\\', \\'annotations\\': [\\'DeleteMapping\\'], \\'annotations_raw\\': [\\'@DeleteMapping(\"/items/{productId}\")\\'], \\'line\\': 31, \\'package\\': \\'com.example.full.cart\\', \\'module\\': \\'CartController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<CartDTO>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 31, \\'start_column\\': 5, \\'end_line\\': 35, \\'end_column\\': 6}, \\'parent_class\\': \\'CartController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'removeItem\\', \\'ok\\'], \\'num_method_calls\\': 2}', 'parent_class': 'CartController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\cart\\\\CartController.java', 'description': {'name': '{\\'name\\': \\'removeItem\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartController.java\\', \\'annotations\\': [\\'DeleteMapping\\'], \\'annotations_raw\\': [\\'@DeleteMapping(\"/items/{productId}\")\\'], \\'line\\': 31, \\'package\\': \\'com.example.full.cart\\', \\'module\\': \\'CartController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<CartDTO>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 31, \\'start_column\\': 5, \\'end_line\\': 35, \\'end_column\\': 6}, \\'parent_class\\': \\'CartController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'removeItem\\', \\'ok\\'], \\'num_method_calls\\': 2}', 'summary': 'Este método realiza {\\'name\\': \\'remove item\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\ cart controller.java\\', \\'annotations\\': [\\' delete mapping\\'], \\'annotations_raw\\': [\\'@ delete mapping(\"/items/{product id}\")\\'], \\'line\\': 31, \\'package\\': \\'com.example.full.cart\\', \\'module\\': \\' cart controller\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' response entity< cart d t o>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 31, \\'start_column\\': 5, \\'end_line\\': 35, \\'end_column\\': 6}, \\'parent_class\\': \\' cart controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'remove item\\', \\'ok\\'], \\'num_method_calls\\': 2}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Elimina datos de la base de datos (DELETE)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'clearCart', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartController.java', 'annotations': ['DeleteMapping'], 'annotations_raw': ['@DeleteMapping'], 'line': 37, 'package': 'com.example.full.cart', 'module': 'CartController', 'visibility': 'public', 'return_type': 'ResponseEntity<Void>', 'parameters': ['@RequestAttribute Long userId'], 'source_span': {'start_line': 37, 'start_column': 5, 'end_line': 41, 'end_column': 6}, 'parent_class': 'CartController', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['clearCart', 'noContent', 'build'], 'num_method_calls': 3}\", 'parent_class': 'CartController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\cart\\\\CartController.java', 'description': {'name': \"{'name': 'clearCart', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartController.java', 'annotations': ['DeleteMapping'], 'annotations_raw': ['@DeleteMapping'], 'line': 37, 'package': 'com.example.full.cart', 'module': 'CartController', 'visibility': 'public', 'return_type': 'ResponseEntity<Void>', 'parameters': ['@RequestAttribute Long userId'], 'source_span': {'start_line': 37, 'start_column': 5, 'end_line': 41, 'end_column': 6}, 'parent_class': 'CartController', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['clearCart', 'noContent', 'build'], 'num_method_calls': 3}\", 'summary': \"Este método realiza {'name': 'clear cart', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\ cart controller.java', 'annotations': [' delete mapping'], 'annotations_raw': ['@ delete mapping'], 'line': 37, 'package': 'com.example.full.cart', 'module': ' cart controller', 'visibility': 'public', 'return_type': ' response entity< void>', 'parameters': ['@ request attribute  long user id'], 'source_span': {'start_line': 37, 'start_column': 5, 'end_line': 41, 'end_column': 6}, 'parent_class': ' cart controller', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['clear cart', 'no content', 'build'], 'num_method_calls': 3}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Elimina datos de la base de datos (DELETE)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "CartController",
-        "primary_intent": "Desconocido",
         "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
         "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
         "role": "Punto de entrada HTTP",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\cart\\CartController.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartController.java",
           "line": 8
         },
-        "summary": "CartController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-        "top_methods": []
+        "summary": "CartController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @RestController",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
-            "name": "CatalogController",
-            "type": "controller"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Controller",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
         "endpoint_count": 7,
         "endpoints": [
           {
@@ -3726,58 +2808,36 @@ export const apkgSummary = {
             "route": "/api/catalog/products/{id}"
           }
         ],
-        "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
-        "importance_score": 0.55,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
+        "importance_score": null,
         "kind": "controllers",
         "line": 7,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': '{\\'name\\': \\'listProducts\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/products\")\\'], \\'line\\': 17, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'List<ProductDTO>\\', \\'parameters\\': [\\'@RequestParam(required = false) String q\\', \\'@RequestParam(required = false) Long category\\'], \\'source_span\\': {\\'start_line\\': 17, \\'start_column\\': 5, \\'end_line\\': 23, \\'end_column\\': 6}, \\'parent_class\\': \\'CatalogController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 3, \\'cognitive_complexity\\': 2, \\'nesting_depth\\': 1, \\'decision_points\\': 2, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'search\\', \\'findByCategory\\', \\'findAll\\'], \\'num_method_calls\\': 3}', 'parent_class': 'CatalogController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogController.java', 'description': {'name': '{\\'name\\': \\'listProducts\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/products\")\\'], \\'line\\': 17, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'List<ProductDTO>\\', \\'parameters\\': [\\'@RequestParam(required = false) String q\\', \\'@RequestParam(required = false) Long category\\'], \\'source_span\\': {\\'start_line\\': 17, \\'start_column\\': 5, \\'end_line\\': 23, \\'end_column\\': 6}, \\'parent_class\\': \\'CatalogController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 3, \\'cognitive_complexity\\': 2, \\'nesting_depth\\': 1, \\'decision_points\\': 2, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'search\\', \\'findByCategory\\', \\'findAll\\'], \\'num_method_calls\\': 3}', 'summary': 'Este método realiza {\\'name\\': \\'list products\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog controller.java\\', \\'annotations\\': [\\' get mapping\\'], \\'annotations_raw\\': [\\'@ get mapping(\"/products\")\\'], \\'line\\': 17, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog controller\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' list< product d t o>\\', \\'parameters\\': [\\'@ request param(required = false)  string q\\', \\'@ request param(required = false)  long category\\'], \\'source_span\\': {\\'start_line\\': 17, \\'start_column\\': 5, \\'end_line\\': 23, \\'end_column\\': 6}, \\'parent_class\\': \\' catalog controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 3, \\'cognitive_complexity\\': 2, \\'nesting_depth\\': 1, \\'decision_points\\': 2, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'search\\', \\'find by category\\', \\'find all\\'], \\'num_method_calls\\': 3}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'getProduct\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/products/{id}\")\\'], \\'line\\': 25, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<ProductDTO>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 25, \\'start_column\\': 5, \\'end_line\\': 29, \\'end_column\\': 6}, \\'parent_class\\': \\'CatalogController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'getProduct\\', \\'findById\\', \\'map\\', \\'orElse\\', \\'notFound\\', \\'build\\'], \\'num_method_calls\\': 6}', 'parent_class': 'CatalogController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogController.java', 'description': {'name': '{\\'name\\': \\'getProduct\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/products/{id}\")\\'], \\'line\\': 25, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<ProductDTO>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 25, \\'start_column\\': 5, \\'end_line\\': 29, \\'end_column\\': 6}, \\'parent_class\\': \\'CatalogController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'getProduct\\', \\'findById\\', \\'map\\', \\'orElse\\', \\'notFound\\', \\'build\\'], \\'num_method_calls\\': 6}', 'summary': 'Este método realiza {\\'name\\': \\'get product\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog controller.java\\', \\'annotations\\': [\\' get mapping\\'], \\'annotations_raw\\': [\\'@ get mapping(\"/products/{id}\")\\'], \\'line\\': 25, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog controller\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' response entity< product d t o>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 25, \\'start_column\\': 5, \\'end_line\\': 29, \\'end_column\\': 6}, \\'parent_class\\': \\' catalog controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'get product\\', \\'find by id\\', \\'map\\', \\'or else\\', \\'not found\\', \\'build\\'], \\'num_method_calls\\': 6}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'getProductBySku\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/products/sku/{sku}\")\\'], \\'line\\': 31, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<ProductDTO>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 31, \\'start_column\\': 5, \\'end_line\\': 35, \\'end_column\\': 6}, \\'parent_class\\': \\'CatalogController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'getProductBySku\\', \\'findBySku\\', \\'map\\', \\'orElse\\', \\'notFound\\', \\'build\\'], \\'num_method_calls\\': 6}', 'parent_class': 'CatalogController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogController.java', 'description': {'name': '{\\'name\\': \\'getProductBySku\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/products/sku/{sku}\")\\'], \\'line\\': 31, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<ProductDTO>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 31, \\'start_column\\': 5, \\'end_line\\': 35, \\'end_column\\': 6}, \\'parent_class\\': \\'CatalogController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'getProductBySku\\', \\'findBySku\\', \\'map\\', \\'orElse\\', \\'notFound\\', \\'build\\'], \\'num_method_calls\\': 6}', 'summary': 'Este método realiza {\\'name\\': \\'get product by sku\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog controller.java\\', \\'annotations\\': [\\' get mapping\\'], \\'annotations_raw\\': [\\'@ get mapping(\"/products/sku/{sku}\")\\'], \\'line\\': 31, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog controller\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' response entity< product d t o>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 31, \\'start_column\\': 5, \\'end_line\\': 35, \\'end_column\\': 6}, \\'parent_class\\': \\' catalog controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'get product by sku\\', \\'find by sku\\', \\'map\\', \\'or else\\', \\'not found\\', \\'build\\'], \\'num_method_calls\\': 6}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'listCategories\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/categories\")\\'], \\'line\\': 37, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'List<CategoryDTO>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 37, \\'start_column\\': 5, \\'end_line\\': 40, \\'end_column\\': 6}, \\'parent_class\\': \\'CatalogController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'findAllCategories\\'], \\'num_method_calls\\': 1}', 'parent_class': 'CatalogController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogController.java', 'description': {'name': '{\\'name\\': \\'listCategories\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/categories\")\\'], \\'line\\': 37, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'List<CategoryDTO>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 37, \\'start_column\\': 5, \\'end_line\\': 40, \\'end_column\\': 6}, \\'parent_class\\': \\'CatalogController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'findAllCategories\\'], \\'num_method_calls\\': 1}', 'summary': 'Este método realiza {\\'name\\': \\'list categories\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog controller.java\\', \\'annotations\\': [\\' get mapping\\'], \\'annotations_raw\\': [\\'@ get mapping(\"/categories\")\\'], \\'line\\': 37, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog controller\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' list< category d t o>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 37, \\'start_column\\': 5, \\'end_line\\': 40, \\'end_column\\': 6}, \\'parent_class\\': \\' catalog controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'find all categories\\'], \\'num_method_calls\\': 1}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'create\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/products\")\\'], \\'line\\': 42, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<ProductDTO>\\', \\'parameters\\': [\\'@RequestBody ProductDTO dto\\'], \\'source_span\\': {\\'start_line\\': 42, \\'start_column\\': 5, \\'end_line\\': 45, \\'end_column\\': 6}, \\'parent_class\\': \\'CatalogController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'status\\', \\'body\\', \\'create\\'], \\'num_method_calls\\': 3}', 'parent_class': 'CatalogController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogController.java', 'description': {'name': '{\\'name\\': \\'create\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/products\")\\'], \\'line\\': 42, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<ProductDTO>\\', \\'parameters\\': [\\'@RequestBody ProductDTO dto\\'], \\'source_span\\': {\\'start_line\\': 42, \\'start_column\\': 5, \\'end_line\\': 45, \\'end_column\\': 6}, \\'parent_class\\': \\'CatalogController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'status\\', \\'body\\', \\'create\\'], \\'num_method_calls\\': 3}', 'summary': 'Este método realiza {\\'name\\': \\'create\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog controller.java\\', \\'annotations\\': [\\' post mapping\\'], \\'annotations_raw\\': [\\'@ post mapping(\"/products\")\\'], \\'line\\': 42, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog controller\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' response entity< product d t o>\\', \\'parameters\\': [\\'@ request body  product d t o dto\\'], \\'source_span\\': {\\'start_line\\': 42, \\'start_column\\': 5, \\'end_line\\': 45, \\'end_column\\': 6}, \\'parent_class\\': \\' catalog controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'status\\', \\'body\\', \\'create\\'], \\'num_method_calls\\': 3}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Modifica el estado de la base de datos (INSERT)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'update\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogController.java\\', \\'annotations\\': [\\'PutMapping\\'], \\'annotations_raw\\': [\\'@PutMapping(\"/products/{id}\")\\'], \\'line\\': 47, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<ProductDTO>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 47, \\'start_column\\': 5, \\'end_line\\': 51, \\'end_column\\': 6}, \\'parent_class\\': \\'CatalogController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'update\\', \\'map\\', \\'orElse\\', \\'notFound\\', \\'build\\'], \\'num_method_calls\\': 5}', 'parent_class': 'CatalogController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogController.java', 'description': {'name': '{\\'name\\': \\'update\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogController.java\\', \\'annotations\\': [\\'PutMapping\\'], \\'annotations_raw\\': [\\'@PutMapping(\"/products/{id}\")\\'], \\'line\\': 47, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<ProductDTO>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 47, \\'start_column\\': 5, \\'end_line\\': 51, \\'end_column\\': 6}, \\'parent_class\\': \\'CatalogController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'update\\', \\'map\\', \\'orElse\\', \\'notFound\\', \\'build\\'], \\'num_method_calls\\': 5}', 'summary': 'Este método realiza {\\'name\\': \\'update\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog controller.java\\', \\'annotations\\': [\\' put mapping\\'], \\'annotations_raw\\': [\\'@ put mapping(\"/products/{id}\")\\'], \\'line\\': 47, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog controller\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' response entity< product d t o>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 47, \\'start_column\\': 5, \\'end_line\\': 51, \\'end_column\\': 6}, \\'parent_class\\': \\' catalog controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'update\\', \\'map\\', \\'or else\\', \\'not found\\', \\'build\\'], \\'num_method_calls\\': 5}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Modifica registros existentes (UPDATE)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'deactivate\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogController.java\\', \\'annotations\\': [\\'DeleteMapping\\'], \\'annotations_raw\\': [\\'@DeleteMapping(\"/products/{id}\")\\'], \\'line\\': 53, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<Void>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 53, \\'start_column\\': 5, \\'end_line\\': 58, \\'end_column\\': 6}, \\'parent_class\\': \\'CatalogController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 0, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'deactivate\\', \\'noContent\\', \\'build\\', \\'notFound\\'], \\'num_method_calls\\': 4}', 'parent_class': 'CatalogController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogController.java', 'description': {'name': '{\\'name\\': \\'deactivate\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogController.java\\', \\'annotations\\': [\\'DeleteMapping\\'], \\'annotations_raw\\': [\\'@DeleteMapping(\"/products/{id}\")\\'], \\'line\\': 53, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<Void>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 53, \\'start_column\\': 5, \\'end_line\\': 58, \\'end_column\\': 6}, \\'parent_class\\': \\'CatalogController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 0, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'deactivate\\', \\'noContent\\', \\'build\\', \\'notFound\\'], \\'num_method_calls\\': 4}', 'summary': 'Este método realiza {\\'name\\': \\'deactivate\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog controller.java\\', \\'annotations\\': [\\' delete mapping\\'], \\'annotations_raw\\': [\\'@ delete mapping(\"/products/{id}\")\\'], \\'line\\': 53, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog controller\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' response entity< void>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 53, \\'start_column\\': 5, \\'end_line\\': 58, \\'end_column\\': 6}, \\'parent_class\\': \\' catalog controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 0, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'deactivate\\', \\'no content\\', \\'build\\', \\'not found\\'], \\'num_method_calls\\': 4}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Elimina datos de la base de datos (DELETE)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "CatalogController",
-        "primary_intent": "Desconocido",
         "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
         "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
         "role": "Punto de entrada HTTP",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogController.java",
           "line": 7
         },
-        "summary": "CatalogController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-        "top_methods": []
+        "summary": "CatalogController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @RestController",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
-            "name": "CheckoutController",
-            "type": "controller"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Controller",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
         "endpoint_count": 4,
         "endpoints": [
           {
@@ -3801,58 +2861,34 @@ export const apkgSummary = {
             "route": "/api/orders/{id}/cancel"
           }
         ],
-        "file": "src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
-        "importance_score": 0.55,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
+        "importance_score": null,
         "kind": "controllers",
         "line": 12,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'myOrders', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\CheckoutController.java', 'annotations': ['GetMapping'], 'annotations_raw': ['@GetMapping'], 'line': 22, 'package': 'com.example.full.orders', 'module': 'CheckoutController', 'visibility': 'public', 'return_type': 'List<OrderDTO>', 'parameters': ['@AuthenticationPrincipal UserDetails user'], 'source_span': {'start_line': 22, 'start_column': 5, 'end_line': 26, 'end_column': 6}, 'parent_class': 'CheckoutController', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['extractAccountId', 'findByAccount'], 'num_method_calls': 2}\", 'parent_class': 'CheckoutController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\CheckoutController.java', 'description': {'name': \"{'name': 'myOrders', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\CheckoutController.java', 'annotations': ['GetMapping'], 'annotations_raw': ['@GetMapping'], 'line': 22, 'package': 'com.example.full.orders', 'module': 'CheckoutController', 'visibility': 'public', 'return_type': 'List<OrderDTO>', 'parameters': ['@AuthenticationPrincipal UserDetails user'], 'source_span': {'start_line': 22, 'start_column': 5, 'end_line': 26, 'end_column': 6}, 'parent_class': 'CheckoutController', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['extractAccountId', 'findByAccount'], 'num_method_calls': 2}\", 'summary': \"Este método realiza {'name': 'my orders', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ checkout controller.java', 'annotations': [' get mapping'], 'annotations_raw': ['@ get mapping'], 'line': 22, 'package': 'com.example.full.orders', 'module': ' checkout controller', 'visibility': 'public', 'return_type': ' list< order d t o>', 'parameters': ['@ authentication principal  user details user'], 'source_span': {'start_line': 22, 'start_column': 5, 'end_line': 26, 'end_column': 6}, 'parent_class': ' checkout controller', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['extract account id', 'find by account'], 'num_method_calls': 2}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': '{\\'name\\': \\'getOrder\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\CheckoutController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/{id}\")\\'], \\'line\\': 28, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\'CheckoutController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<OrderDTO>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 28, \\'start_column\\': 5, \\'end_line\\': 34, \\'end_column\\': 6}, \\'parent_class\\': \\'CheckoutController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'getOrder\\', \\'findById\\', \\'map\\', \\'orElse\\', \\'notFound\\', \\'build\\'], \\'num_method_calls\\': 6}', 'parent_class': 'CheckoutController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\CheckoutController.java', 'description': {'name': '{\\'name\\': \\'getOrder\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\CheckoutController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/{id}\")\\'], \\'line\\': 28, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\'CheckoutController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<OrderDTO>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 28, \\'start_column\\': 5, \\'end_line\\': 34, \\'end_column\\': 6}, \\'parent_class\\': \\'CheckoutController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'getOrder\\', \\'findById\\', \\'map\\', \\'orElse\\', \\'notFound\\', \\'build\\'], \\'num_method_calls\\': 6}', 'summary': 'Este método realiza {\\'name\\': \\'get order\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ checkout controller.java\\', \\'annotations\\': [\\' get mapping\\'], \\'annotations_raw\\': [\\'@ get mapping(\"/{id}\")\\'], \\'line\\': 28, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\' checkout controller\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' response entity< order d t o>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 28, \\'start_column\\': 5, \\'end_line\\': 34, \\'end_column\\': 6}, \\'parent_class\\': \\' checkout controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'get order\\', \\'find by id\\', \\'map\\', \\'or else\\', \\'not found\\', \\'build\\'], \\'num_method_calls\\': 6}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': '{\\'name\\': \\'checkout\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\CheckoutController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/checkout\")\\'], \\'line\\': 36, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\'CheckoutController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<?>\\', \\'parameters\\': [\\'@RequestBody CheckoutRequest req\\', \\'@AuthenticationPrincipal UserDetails user\\'], \\'source_span\\': {\\'start_line\\': 36, \\'start_column\\': 5, \\'end_line\\': 48, \\'end_column\\': 6}, \\'parent_class\\': \\'CheckoutController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 3, \\'cognitive_complexity\\': 2, \\'nesting_depth\\': 1, \\'decision_points\\': 2, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'extractAccountId\\', \\'checkout\\', \\'getUsername\\', \\'status\\', \\'body\\', \\'of\\', \\'getMessage\\', \\'badRequest\\'], \\'num_method_calls\\': 8}', 'parent_class': 'CheckoutController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\CheckoutController.java', 'description': {'name': '{\\'name\\': \\'checkout\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\CheckoutController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/checkout\")\\'], \\'line\\': 36, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\'CheckoutController\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ResponseEntity<?>\\', \\'parameters\\': [\\'@RequestBody CheckoutRequest req\\', \\'@AuthenticationPrincipal UserDetails user\\'], \\'source_span\\': {\\'start_line\\': 36, \\'start_column\\': 5, \\'end_line\\': 48, \\'end_column\\': 6}, \\'parent_class\\': \\'CheckoutController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 3, \\'cognitive_complexity\\': 2, \\'nesting_depth\\': 1, \\'decision_points\\': 2, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'extractAccountId\\', \\'checkout\\', \\'getUsername\\', \\'status\\', \\'body\\', \\'of\\', \\'getMessage\\', \\'badRequest\\'], \\'num_method_calls\\': 8}', 'summary': 'Este método realiza {\\'name\\': \\'checkout\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ checkout controller.java\\', \\'annotations\\': [\\' post mapping\\'], \\'annotations_raw\\': [\\'@ post mapping(\"/checkout\")\\'], \\'line\\': 36, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\' checkout controller\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' response entity<?>\\', \\'parameters\\': [\\'@ request body  checkout request req\\', \\'@ authentication principal  user details user\\'], \\'source_span\\': {\\'start_line\\': 36, \\'start_column\\': 5, \\'end_line\\': 48, \\'end_column\\': 6}, \\'parent_class\\': \\' checkout controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 3, \\'cognitive_complexity\\': 2, \\'nesting_depth\\': 1, \\'decision_points\\': 2, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'extract account id\\', \\'checkout\\', \\'get username\\', \\'status\\', \\'body\\', \\'of\\', \\'get message\\', \\'bad request\\'], \\'num_method_calls\\': 8}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'cancelOrder\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\CheckoutController.java\\', \\'annotations\\': [\\'DeleteMapping\\'], \\'annotations_raw\\': [\\'@DeleteMapping(\"/{id}/cancel\")\\'], \\'line\\': 50, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\'CheckoutController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<?>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 50, \\'start_column\\': 5, \\'end_line\\': 63, \\'end_column\\': 6}, \\'parent_class\\': \\'CheckoutController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 3, \\'cognitive_complexity\\': 2, \\'nesting_depth\\': 1, \\'decision_points\\': 2, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'cancelOrder\\', \\'extractAccountId\\', \\'cancel\\', \\'map\\', \\'ok\\', \\'orElse\\', \\'notFound\\', \\'build\\', \\'status\\', \\'body\\', \\'of\\', \\'getMessage\\'], \\'num_method_calls\\': 12}', 'parent_class': 'CheckoutController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\CheckoutController.java', 'description': {'name': '{\\'name\\': \\'cancelOrder\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\CheckoutController.java\\', \\'annotations\\': [\\'DeleteMapping\\'], \\'annotations_raw\\': [\\'@DeleteMapping(\"/{id}/cancel\")\\'], \\'line\\': 50, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\'CheckoutController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<?>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 50, \\'start_column\\': 5, \\'end_line\\': 63, \\'end_column\\': 6}, \\'parent_class\\': \\'CheckoutController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 3, \\'cognitive_complexity\\': 2, \\'nesting_depth\\': 1, \\'decision_points\\': 2, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'cancelOrder\\', \\'extractAccountId\\', \\'cancel\\', \\'map\\', \\'ok\\', \\'orElse\\', \\'notFound\\', \\'build\\', \\'status\\', \\'body\\', \\'of\\', \\'getMessage\\'], \\'num_method_calls\\': 12}', 'summary': 'Este método realiza {\\'name\\': \\'cancel order\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ checkout controller.java\\', \\'annotations\\': [\\' delete mapping\\'], \\'annotations_raw\\': [\\'@ delete mapping(\"/{id}/cancel\")\\'], \\'line\\': 50, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\' checkout controller\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' response entity<?>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 50, \\'start_column\\': 5, \\'end_line\\': 63, \\'end_column\\': 6}, \\'parent_class\\': \\' checkout controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 3, \\'cognitive_complexity\\': 2, \\'nesting_depth\\': 1, \\'decision_points\\': 2, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'cancel order\\', \\'extract account id\\', \\'cancel\\', \\'map\\', \\'ok\\', \\'or else\\', \\'not found\\', \\'build\\', \\'status\\', \\'body\\', \\'of\\', \\'get message\\'], \\'num_method_calls\\': 12}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Elimina datos de la base de datos (DELETE)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'extractAccountId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\CheckoutController.java', 'annotations': [], 'annotations_raw': [], 'line': 65, 'package': 'com.example.full.orders', 'module': 'CheckoutController', 'visibility': 'private', 'return_type': 'Long', 'parameters': ['UserDetails user'], 'source_span': {'start_line': 65, 'start_column': 5, 'end_line': 68, 'end_column': 6}, 'parent_class': 'CheckoutController', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['parseLong', 'getUsername', 'replaceAll'], 'num_method_calls': 3}\", 'parent_class': 'CheckoutController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\CheckoutController.java', 'description': {'name': \"{'name': 'extractAccountId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\CheckoutController.java', 'annotations': [], 'annotations_raw': [], 'line': 65, 'package': 'com.example.full.orders', 'module': 'CheckoutController', 'visibility': 'private', 'return_type': 'Long', 'parameters': ['UserDetails user'], 'source_span': {'start_line': 65, 'start_column': 5, 'end_line': 68, 'end_column': 6}, 'parent_class': 'CheckoutController', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['parseLong', 'getUsername', 'replaceAll'], 'num_method_calls': 3}\", 'summary': \"Este método realiza {'name': 'extract account id', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ checkout controller.java', 'annotations': [], 'annotations_raw': [], 'line': 65, 'package': 'com.example.full.orders', 'module': ' checkout controller', 'visibility': 'private', 'return_type': ' long', 'parameters': [' user details user'], 'source_span': {'start_line': 65, 'start_column': 5, 'end_line': 68, 'end_column': 6}, 'parent_class': ' checkout controller', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['parse long', 'get username', 'replace all'], 'num_method_calls': 3}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "CheckoutController",
-        "primary_intent": "Desconocido",
         "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
         "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
         "role": "Punto de entrada HTTP",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\CheckoutController.java",
           "line": 12
         },
-        "summary": "CheckoutController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-        "top_methods": []
+        "summary": "CheckoutController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @RestController",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
-            "name": "PaymentController",
-            "type": "controller"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Controller",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
         "endpoint_count": 3,
         "endpoints": [
           {
@@ -3871,1128 +2907,634 @@ export const apkgSummary = {
             "route": "/api/payments/{orderId}/refund"
           }
         ],
-        "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
-        "importance_score": 0.55,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
+        "importance_score": null,
         "kind": "controllers",
         "line": 13,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': '{\\'name\\': \\'getStatus\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/{orderId}/status\")\\'], \\'line\\': 23, \\'package\\': \\'com.example.full.payment\\', \\'module\\': \\'PaymentController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<PaymentStatusDTO>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 23, \\'start_column\\': 5, \\'end_line\\': 26, \\'end_column\\': 6}, \\'parent_class\\': \\'PaymentController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'getStatus\\', \\'ok\\'], \\'num_method_calls\\': 2}', 'parent_class': 'PaymentController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\payment\\\\PaymentController.java', 'description': {'name': '{\\'name\\': \\'getStatus\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentController.java\\', \\'annotations\\': [\\'GetMapping\\'], \\'annotations_raw\\': [\\'@GetMapping(\"/{orderId}/status\")\\'], \\'line\\': 23, \\'package\\': \\'com.example.full.payment\\', \\'module\\': \\'PaymentController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<PaymentStatusDTO>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 23, \\'start_column\\': 5, \\'end_line\\': 26, \\'end_column\\': 6}, \\'parent_class\\': \\'PaymentController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'getStatus\\', \\'ok\\'], \\'num_method_calls\\': 2}', 'summary': 'Este método realiza {\\'name\\': \\'get status\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\ payment controller.java\\', \\'annotations\\': [\\' get mapping\\'], \\'annotations_raw\\': [\\'@ get mapping(\"/{order id}/status\")\\'], \\'line\\': 23, \\'package\\': \\'com.example.full.payment\\', \\'module\\': \\' payment controller\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' response entity< payment status d t o>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 23, \\'start_column\\': 5, \\'end_line\\': 26, \\'end_column\\': 6}, \\'parent_class\\': \\' payment controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'get status\\', \\'ok\\'], \\'num_method_calls\\': 2}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'processPayment\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/{orderId}/process\")\\'], \\'line\\': 28, \\'package\\': \\'com.example.full.payment\\', \\'module\\': \\'PaymentController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<Map<String, Object>>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 28, \\'start_column\\': 5, \\'end_line\\': 40, \\'end_column\\': 6}, \\'parent_class\\': \\'PaymentController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 0, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'processPayment\\', \\'get\\', \\'BigDecimal\\', \\'valueOf\\', \\'getOrDefault\\', \\'ok\\', \\'of\\'], \\'num_method_calls\\': 7}', 'parent_class': 'PaymentController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\payment\\\\PaymentController.java', 'description': {'name': '{\\'name\\': \\'processPayment\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/{orderId}/process\")\\'], \\'line\\': 28, \\'package\\': \\'com.example.full.payment\\', \\'module\\': \\'PaymentController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<Map<String, Object>>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 28, \\'start_column\\': 5, \\'end_line\\': 40, \\'end_column\\': 6}, \\'parent_class\\': \\'PaymentController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 0, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'processPayment\\', \\'get\\', \\'BigDecimal\\', \\'valueOf\\', \\'getOrDefault\\', \\'ok\\', \\'of\\'], \\'num_method_calls\\': 7}', 'summary': 'Este método realiza {\\'name\\': \\'process payment\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\ payment controller.java\\', \\'annotations\\': [\\' post mapping\\'], \\'annotations_raw\\': [\\'@ post mapping(\"/{order id}/process\")\\'], \\'line\\': 28, \\'package\\': \\'com.example.full.payment\\', \\'module\\': \\' payment controller\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' response entity< map< string,  object>>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 28, \\'start_column\\': 5, \\'end_line\\': 40, \\'end_column\\': 6}, \\'parent_class\\': \\' payment controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 0, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'process payment\\', \\'get\\', \\' big decimal\\', \\'value of\\', \\'get or default\\', \\'ok\\', \\'of\\'], \\'num_method_calls\\': 7}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': '{\\'name\\': \\'refund\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/{orderId}/refund\")\\'], \\'line\\': 42, \\'package\\': \\'com.example.full.payment\\', \\'module\\': \\'PaymentController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<Map<String, String>>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 42, \\'start_column\\': 5, \\'end_line\\': 49, \\'end_column\\': 6}, \\'parent_class\\': \\'PaymentController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'refund\\', \\'BigDecimal\\', \\'valueOf\\', \\'getOrDefault\\', \\'ok\\', \\'of\\'], \\'num_method_calls\\': 6}', 'parent_class': 'PaymentController', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\payment\\\\PaymentController.java', 'description': {'name': '{\\'name\\': \\'refund\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentController.java\\', \\'annotations\\': [\\'PostMapping\\'], \\'annotations_raw\\': [\\'@PostMapping(\"/{orderId}/refund\")\\'], \\'line\\': 42, \\'package\\': \\'com.example.full.payment\\', \\'module\\': \\'PaymentController\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'ResponseEntity<Map<String, String>>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 42, \\'start_column\\': 5, \\'end_line\\': 49, \\'end_column\\': 6}, \\'parent_class\\': \\'PaymentController\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'refund\\', \\'BigDecimal\\', \\'valueOf\\', \\'getOrDefault\\', \\'ok\\', \\'of\\'], \\'num_method_calls\\': 6}', 'summary': 'Este método realiza {\\'name\\': \\'refund\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\ payment controller.java\\', \\'annotations\\': [\\' post mapping\\'], \\'annotations_raw\\': [\\'@ post mapping(\"/{order id}/refund\")\\'], \\'line\\': 42, \\'package\\': \\'com.example.full.payment\\', \\'module\\': \\' payment controller\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' response entity< map< string,  string>>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 42, \\'start_column\\': 5, \\'end_line\\': 49, \\'end_column\\': 6}, \\'parent_class\\': \\' payment controller\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'refund\\', \\' big decimal\\', \\'value of\\', \\'get or default\\', \\'ok\\', \\'of\\'], \\'num_method_calls\\': 6}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}"
+        ],
         "name": "PaymentController",
-        "primary_intent": "Desconocido",
         "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
         "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
         "role": "Punto de entrada HTTP",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentController.java",
           "line": 13
         },
-        "summary": "PaymentController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
-        "top_methods": []
+        "summary": "PaymentController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api."
       }
     ],
     "dtos": [
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "no explicit annotation match (fallback)",
-            "score": 0.5
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
-            "name": "ProductDTO",
-            "type": "dto"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "no naming pattern match (fallback)",
-            "score": 0.5
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.5,
-          "location": 0.5,
-          "pattern": 0.5
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
-        "importance_score": 0.49,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
+        "importance_score": null,
         "kind": "dtos",
         "line": 7,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': '{\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 15, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ProductDTO\\', \\'parameters\\': [\\'Product p\\'], \\'source_span\\': {\\'start_line\\': 15, \\'start_column\\': 5, \\'end_line\\': 23, \\'end_column\\': 6}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 1, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 9}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 18, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 18, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 19, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 19, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 20, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 21, \\'target\\': \\'d\\'}], \\'method_calls\\': [\\'ProductDTO\\', \\'getId\\', \\'getSku\\', \\'getName\\', \\'getDescription\\', \\'getPrice\\', \\'getStock\\', \\'isActive\\', \\'getCategory\\', \\'getImages\\', \\'stream\\', \\'map\\', \\'getUrl\\', \\'collect\\', \\'toList\\'], \\'num_method_calls\\': 15}', 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': '{\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 15, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ProductDTO\\', \\'parameters\\': [\\'Product p\\'], \\'source_span\\': {\\'start_line\\': 15, \\'start_column\\': 5, \\'end_line\\': 23, \\'end_column\\': 6}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 1, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 9}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 18, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 18, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 19, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 19, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 20, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 21, \\'target\\': \\'d\\'}], \\'method_calls\\': [\\'ProductDTO\\', \\'getId\\', \\'getSku\\', \\'getName\\', \\'getDescription\\', \\'getPrice\\', \\'getStock\\', \\'isActive\\', \\'getCategory\\', \\'getImages\\', \\'stream\\', \\'map\\', \\'getUrl\\', \\'collect\\', \\'toList\\'], \\'num_method_calls\\': 15}', 'summary': 'Este método realiza {\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 15, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog d t os\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' product d t o\\', \\'parameters\\': [\\' product p\\'], \\'source_span\\': {\\'start_line\\': 15, \\'start_column\\': 5, \\'end_line\\': 23, \\'end_column\\': 6}, \\'parent_class\\': \\' product d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 1, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 9}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 18, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 18, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 19, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 19, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 20, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 21, \\'target\\': \\'d\\'}], \\'method_calls\\': [\\' product d t o\\', \\'get id\\', \\'get sku\\', \\'get name\\', \\'get description\\', \\'get price\\', \\'get stock\\', \\'is active\\', \\'get category\\', \\'get images\\', \\'stream\\', \\'map\\', \\'get url\\', \\'collect\\', \\'to list\\'], \\'num_method_calls\\': 15}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 24, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 24, 'start_column': 5, 'end_line': 24, 'end_column': 39}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': \"{'name': 'getId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 24, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 24, 'start_column': 5, 'end_line': 24, 'end_column': 39}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get id', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java', 'annotations': [], 'annotations_raw': [], 'line': 24, 'package': 'com.example.full.catalog', 'module': ' catalog d t os', 'visibility': 'public', 'return_type': ' long', 'parameters': [], 'source_span': {'start_line': 24, 'start_column': 5, 'end_line': 24, 'end_column': 39}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getSku', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 25, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 25, 'start_column': 5, 'end_line': 25, 'end_column': 43}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': \"{'name': 'getSku', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 25, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 25, 'start_column': 5, 'end_line': 25, 'end_column': 43}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get sku', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java', 'annotations': [], 'annotations_raw': [], 'line': 25, 'package': 'com.example.full.catalog', 'module': ' catalog d t os', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 25, 'start_column': 5, 'end_line': 25, 'end_column': 43}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'setSku\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 26, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'String s\\'], \\'source_span\\': {\\'start_line\\': 26, \\'start_column\\': 5, \\'end_line\\': 26, \\'end_column\\': 51}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'sku\\'\", \\'line\\': 26, \\'target\\': \\'sku\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': '{\\'name\\': \\'setSku\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 26, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'String s\\'], \\'source_span\\': {\\'start_line\\': 26, \\'start_column\\': 5, \\'end_line\\': 26, \\'end_column\\': 51}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'sku\\'\", \\'line\\': 26, \\'target\\': \\'sku\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'set sku\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 26, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog d t os\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\' string s\\'], \\'source_span\\': {\\'start_line\\': 26, \\'start_column\\': 5, \\'end_line\\': 26, \\'end_column\\': 51}, \\'parent_class\\': \\' product d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'sku\\'\", \\'line\\': 26, \\'target\\': \\'sku\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getName', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 27, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 27, 'start_column': 5, 'end_line': 27, 'end_column': 45}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': \"{'name': 'getName', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 27, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 27, 'start_column': 5, 'end_line': 27, 'end_column': 45}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get name', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java', 'annotations': [], 'annotations_raw': [], 'line': 27, 'package': 'com.example.full.catalog', 'module': ' catalog d t os', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 27, 'start_column': 5, 'end_line': 27, 'end_column': 45}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'setName\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 28, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'String n\\'], \\'source_span\\': {\\'start_line\\': 28, \\'start_column\\': 5, \\'end_line\\': 28, \\'end_column\\': 53}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'name\\'\", \\'line\\': 28, \\'target\\': \\'name\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': '{\\'name\\': \\'setName\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 28, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'String n\\'], \\'source_span\\': {\\'start_line\\': 28, \\'start_column\\': 5, \\'end_line\\': 28, \\'end_column\\': 53}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'name\\'\", \\'line\\': 28, \\'target\\': \\'name\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'set name\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 28, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog d t os\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\' string n\\'], \\'source_span\\': {\\'start_line\\': 28, \\'start_column\\': 5, \\'end_line\\': 28, \\'end_column\\': 53}, \\'parent_class\\': \\' product d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'name\\'\", \\'line\\': 28, \\'target\\': \\'name\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getDescription', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 29, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 29, 'start_column': 5, 'end_line': 29, 'end_column': 59}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': \"{'name': 'getDescription', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 29, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 29, 'start_column': 5, 'end_line': 29, 'end_column': 59}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get description', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java', 'annotations': [], 'annotations_raw': [], 'line': 29, 'package': 'com.example.full.catalog', 'module': ' catalog d t os', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 29, 'start_column': 5, 'end_line': 29, 'end_column': 59}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'setDescription\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 30, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'String d\\'], \\'source_span\\': {\\'start_line\\': 30, \\'start_column\\': 5, \\'end_line\\': 30, \\'end_column\\': 67}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'description\\'\", \\'line\\': 30, \\'target\\': \\'description\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': '{\\'name\\': \\'setDescription\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 30, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'String d\\'], \\'source_span\\': {\\'start_line\\': 30, \\'start_column\\': 5, \\'end_line\\': 30, \\'end_column\\': 67}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'description\\'\", \\'line\\': 30, \\'target\\': \\'description\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'set description\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 30, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog d t os\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\' string d\\'], \\'source_span\\': {\\'start_line\\': 30, \\'start_column\\': 5, \\'end_line\\': 30, \\'end_column\\': 67}, \\'parent_class\\': \\' product d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'description\\'\", \\'line\\': 30, \\'target\\': \\'description\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getPrice', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 31, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'BigDecimal', 'parameters': [], 'source_span': {'start_line': 31, 'start_column': 5, 'end_line': 31, 'end_column': 51}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': \"{'name': 'getPrice', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 31, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'BigDecimal', 'parameters': [], 'source_span': {'start_line': 31, 'start_column': 5, 'end_line': 31, 'end_column': 51}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get price', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java', 'annotations': [], 'annotations_raw': [], 'line': 31, 'package': 'com.example.full.catalog', 'module': ' catalog d t os', 'visibility': 'public', 'return_type': ' big decimal', 'parameters': [], 'source_span': {'start_line': 31, 'start_column': 5, 'end_line': 31, 'end_column': 51}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'setPrice\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 32, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'BigDecimal p\\'], \\'source_span\\': {\\'start_line\\': 32, \\'start_column\\': 5, \\'end_line\\': 32, \\'end_column\\': 59}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'price\\'\", \\'line\\': 32, \\'target\\': \\'price\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': '{\\'name\\': \\'setPrice\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 32, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'BigDecimal p\\'], \\'source_span\\': {\\'start_line\\': 32, \\'start_column\\': 5, \\'end_line\\': 32, \\'end_column\\': 59}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'price\\'\", \\'line\\': 32, \\'target\\': \\'price\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'set price\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 32, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog d t os\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\' big decimal p\\'], \\'source_span\\': {\\'start_line\\': 32, \\'start_column\\': 5, \\'end_line\\': 32, \\'end_column\\': 59}, \\'parent_class\\': \\' product d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'price\\'\", \\'line\\': 32, \\'target\\': \\'price\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getStock', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 33, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'Integer', 'parameters': [], 'source_span': {'start_line': 33, 'start_column': 5, 'end_line': 33, 'end_column': 48}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': \"{'name': 'getStock', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 33, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'Integer', 'parameters': [], 'source_span': {'start_line': 33, 'start_column': 5, 'end_line': 33, 'end_column': 48}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get stock', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java', 'annotations': [], 'annotations_raw': [], 'line': 33, 'package': 'com.example.full.catalog', 'module': ' catalog d t os', 'visibility': 'public', 'return_type': ' integer', 'parameters': [], 'source_span': {'start_line': 33, 'start_column': 5, 'end_line': 33, 'end_column': 48}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'setStock\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 34, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'Integer s\\'], \\'source_span\\': {\\'start_line\\': 34, \\'start_column\\': 5, \\'end_line\\': 34, \\'end_column\\': 56}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'stock\\'\", \\'line\\': 34, \\'target\\': \\'stock\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': '{\\'name\\': \\'setStock\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 34, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'Integer s\\'], \\'source_span\\': {\\'start_line\\': 34, \\'start_column\\': 5, \\'end_line\\': 34, \\'end_column\\': 56}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'stock\\'\", \\'line\\': 34, \\'target\\': \\'stock\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'set stock\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 34, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog d t os\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\' integer s\\'], \\'source_span\\': {\\'start_line\\': 34, \\'start_column\\': 5, \\'end_line\\': 34, \\'end_column\\': 56}, \\'parent_class\\': \\' product d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'stock\\'\", \\'line\\': 34, \\'target\\': \\'stock\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'isActive', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'boolean', 'parameters': [], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 35, 'end_column': 49}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': \"{'name': 'isActive', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'boolean', 'parameters': [], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 35, 'end_column': 49}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'is active', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.catalog', 'module': ' catalog d t os', 'visibility': 'public', 'return_type': 'boolean', 'parameters': [], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 35, 'end_column': 49}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getCategoryId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 36, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 36, 'start_column': 5, 'end_line': 36, 'end_column': 55}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': \"{'name': 'getCategoryId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 36, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 36, 'start_column': 5, 'end_line': 36, 'end_column': 55}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get category id', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java', 'annotations': [], 'annotations_raw': [], 'line': 36, 'package': 'com.example.full.catalog', 'module': ' catalog d t os', 'visibility': 'public', 'return_type': ' long', 'parameters': [], 'source_span': {'start_line': 36, 'start_column': 5, 'end_line': 36, 'end_column': 55}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'setCategoryId\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 37, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'Long c\\'], \\'source_span\\': {\\'start_line\\': 37, \\'start_column\\': 5, \\'end_line\\': 37, \\'end_column\\': 63}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'categoryId\\'\", \\'line\\': 37, \\'target\\': \\'categoryId\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': '{\\'name\\': \\'setCategoryId\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 37, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'Long c\\'], \\'source_span\\': {\\'start_line\\': 37, \\'start_column\\': 5, \\'end_line\\': 37, \\'end_column\\': 63}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'categoryId\\'\", \\'line\\': 37, \\'target\\': \\'categoryId\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'set category id\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 37, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog d t os\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\' long c\\'], \\'source_span\\': {\\'start_line\\': 37, \\'start_column\\': 5, \\'end_line\\': 37, \\'end_column\\': 63}, \\'parent_class\\': \\' product d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'category id\\'\", \\'line\\': 37, \\'target\\': \\'category id\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getImageUrls', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 38, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'List<String>', 'parameters': [], 'source_span': {'start_line': 38, 'start_column': 5, 'end_line': 38, 'end_column': 61}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': \"{'name': 'getImageUrls', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 38, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'List<String>', 'parameters': [], 'source_span': {'start_line': 38, 'start_column': 5, 'end_line': 38, 'end_column': 61}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get image urls', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java', 'annotations': [], 'annotations_raw': [], 'line': 38, 'package': 'com.example.full.catalog', 'module': ' catalog d t os', 'visibility': 'public', 'return_type': ' list< string>', 'parameters': [], 'source_span': {'start_line': 38, 'start_column': 5, 'end_line': 38, 'end_column': 61}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "ProductDTO",
-        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 7
         },
-        "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": []
+        "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "no explicit annotation match (fallback)",
-            "score": 0.5
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
-            "name": "CategoryDTO",
-            "type": "dto"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "no naming pattern match (fallback)",
-            "score": 0.5
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.5,
-          "location": 0.5,
-          "pattern": 0.5
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
-        "importance_score": 0.49,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
+        "importance_score": null,
         "kind": "dtos",
         "line": 41,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': '{\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 46, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'CategoryDTO\\', \\'parameters\\': [\\'Category c\\'], \\'source_span\\': {\\'start_line\\': 46, \\'start_column\\': 5, \\'end_line\\': 52, \\'end_column\\': 6}, \\'parent_class\\': \\'CategoryDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 0, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 5}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 49, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 50, \\'target\\': \\'d\\'}], \\'method_calls\\': [\\'CategoryDTO\\', \\'getId\\', \\'getName\\', \\'getSlug\\', \\'getDescription\\', \\'getProducts\\', \\'size\\'], \\'num_method_calls\\': 7}', 'parent_class': 'CategoryDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': '{\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 46, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'CatalogDTOs\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'CategoryDTO\\', \\'parameters\\': [\\'Category c\\'], \\'source_span\\': {\\'start_line\\': 46, \\'start_column\\': 5, \\'end_line\\': 52, \\'end_column\\': 6}, \\'parent_class\\': \\'CategoryDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 0, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 5}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 49, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 50, \\'target\\': \\'d\\'}], \\'method_calls\\': [\\'CategoryDTO\\', \\'getId\\', \\'getName\\', \\'getSlug\\', \\'getDescription\\', \\'getProducts\\', \\'size\\'], \\'num_method_calls\\': 7}', 'summary': 'Este método realiza {\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 46, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' catalog d t os\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' category d t o\\', \\'parameters\\': [\\' category c\\'], \\'source_span\\': {\\'start_line\\': 46, \\'start_column\\': 5, \\'end_line\\': 52, \\'end_column\\': 6}, \\'parent_class\\': \\' category d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 0, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 5}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 49, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 50, \\'target\\': \\'d\\'}], \\'method_calls\\': [\\' category d t o\\', \\'get id\\', \\'get name\\', \\'get slug\\', \\'get description\\', \\'get products\\', \\'size\\'], \\'num_method_calls\\': 7}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 53, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 53, 'start_column': 5, 'end_line': 53, 'end_column': 39}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'CategoryDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': \"{'name': 'getId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 53, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 53, 'start_column': 5, 'end_line': 53, 'end_column': 39}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get id', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java', 'annotations': [], 'annotations_raw': [], 'line': 53, 'package': 'com.example.full.catalog', 'module': ' catalog d t os', 'visibility': 'public', 'return_type': ' long', 'parameters': [], 'source_span': {'start_line': 53, 'start_column': 5, 'end_line': 53, 'end_column': 39}, 'parent_class': ' category d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getName', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 54, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 54, 'start_column': 5, 'end_line': 54, 'end_column': 45}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'CategoryDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': \"{'name': 'getName', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 54, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 54, 'start_column': 5, 'end_line': 54, 'end_column': 45}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get name', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java', 'annotations': [], 'annotations_raw': [], 'line': 54, 'package': 'com.example.full.catalog', 'module': ' catalog d t os', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 54, 'start_column': 5, 'end_line': 54, 'end_column': 45}, 'parent_class': ' category d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getSlug', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 55, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 55, 'start_column': 5, 'end_line': 55, 'end_column': 45}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'CategoryDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': \"{'name': 'getSlug', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 55, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 55, 'start_column': 5, 'end_line': 55, 'end_column': 45}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get slug', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java', 'annotations': [], 'annotations_raw': [], 'line': 55, 'package': 'com.example.full.catalog', 'module': ' catalog d t os', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 55, 'start_column': 5, 'end_line': 55, 'end_column': 45}, 'parent_class': ' category d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getDescription', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 56, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 56, 'start_column': 5, 'end_line': 56, 'end_column': 59}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'CategoryDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': \"{'name': 'getDescription', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 56, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 56, 'start_column': 5, 'end_line': 56, 'end_column': 59}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get description', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java', 'annotations': [], 'annotations_raw': [], 'line': 56, 'package': 'com.example.full.catalog', 'module': ' catalog d t os', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 56, 'start_column': 5, 'end_line': 56, 'end_column': 59}, 'parent_class': ' category d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getProductCount', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 57, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'int', 'parameters': [], 'source_span': {'start_line': 57, 'start_column': 5, 'end_line': 57, 'end_column': 58}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'CategoryDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogDTOs.java', 'description': {'name': \"{'name': 'getProductCount', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogDTOs.java', 'annotations': [], 'annotations_raw': [], 'line': 57, 'package': 'com.example.full.catalog', 'module': 'CatalogDTOs', 'visibility': 'public', 'return_type': 'int', 'parameters': [], 'source_span': {'start_line': 57, 'start_column': 5, 'end_line': 57, 'end_column': 58}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get product count', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog d t os.java', 'annotations': [], 'annotations_raw': [], 'line': 57, 'package': 'com.example.full.catalog', 'module': ' catalog d t os', 'visibility': 'public', 'return_type': 'int', 'parameters': [], 'source_span': {'start_line': 57, 'start_column': 5, 'end_line': 57, 'end_column': 58}, 'parent_class': ' category d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "CategoryDTO",
-        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogDTOs.java",
           "line": 41
         },
-        "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": []
+        "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "no explicit annotation match (fallback)",
-            "score": 0.5
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
-            "name": "ProductDTO",
-            "type": "dto"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "no naming pattern match (fallback)",
-            "score": 0.5
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.5,
-          "location": 0.5,
-          "pattern": 0.5
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
-        "importance_score": 0.49,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
+        "importance_score": null,
         "kind": "dtos",
         "line": 7,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': '{\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 15, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ProductDTO\\', \\'parameters\\': [\\'Product p\\'], \\'source_span\\': {\\'start_line\\': 15, \\'start_column\\': 5, \\'end_line\\': 23, \\'end_column\\': 6}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 1, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 9}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 18, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 18, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 19, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 19, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 20, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 21, \\'target\\': \\'d\\'}], \\'method_calls\\': [\\'ProductDTO\\', \\'getId\\', \\'getSku\\', \\'getName\\', \\'getDescription\\', \\'getPrice\\', \\'getStock\\', \\'isActive\\', \\'getCategory\\', \\'getImages\\', \\'stream\\', \\'map\\', \\'getUrl\\', \\'collect\\', \\'toList\\'], \\'num_method_calls\\': 15}', 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': '{\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 15, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'ProductDTO\\', \\'parameters\\': [\\'Product p\\'], \\'source_span\\': {\\'start_line\\': 15, \\'start_column\\': 5, \\'end_line\\': 23, \\'end_column\\': 6}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 1, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 9}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 18, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 18, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 19, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 19, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 20, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 21, \\'target\\': \\'d\\'}], \\'method_calls\\': [\\'ProductDTO\\', \\'getId\\', \\'getSku\\', \\'getName\\', \\'getDescription\\', \\'getPrice\\', \\'getStock\\', \\'isActive\\', \\'getCategory\\', \\'getImages\\', \\'stream\\', \\'map\\', \\'getUrl\\', \\'collect\\', \\'toList\\'], \\'num_method_calls\\': 15}', 'summary': 'Este método realiza {\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 15, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' product d t o\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' product d t o\\', \\'parameters\\': [\\' product p\\'], \\'source_span\\': {\\'start_line\\': 15, \\'start_column\\': 5, \\'end_line\\': 23, \\'end_column\\': 6}, \\'parent_class\\': \\' product d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 1, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 9}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 17, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 18, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 18, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 19, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 19, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 20, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 21, \\'target\\': \\'d\\'}], \\'method_calls\\': [\\' product d t o\\', \\'get id\\', \\'get sku\\', \\'get name\\', \\'get description\\', \\'get price\\', \\'get stock\\', \\'is active\\', \\'get category\\', \\'get images\\', \\'stream\\', \\'map\\', \\'get url\\', \\'collect\\', \\'to list\\'], \\'num_method_calls\\': 15}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 24, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 24, 'start_column': 5, 'end_line': 24, 'end_column': 39}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': \"{'name': 'getId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 24, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 24, 'start_column': 5, 'end_line': 24, 'end_column': 39}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get id', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 24, 'package': 'com.example.full.catalog', 'module': ' product d t o', 'visibility': 'public', 'return_type': ' long', 'parameters': [], 'source_span': {'start_line': 24, 'start_column': 5, 'end_line': 24, 'end_column': 39}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getSku', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 25, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 25, 'start_column': 5, 'end_line': 25, 'end_column': 43}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': \"{'name': 'getSku', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 25, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 25, 'start_column': 5, 'end_line': 25, 'end_column': 43}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get sku', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 25, 'package': 'com.example.full.catalog', 'module': ' product d t o', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 25, 'start_column': 5, 'end_line': 25, 'end_column': 43}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'setSku\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 26, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'String s\\'], \\'source_span\\': {\\'start_line\\': 26, \\'start_column\\': 5, \\'end_line\\': 26, \\'end_column\\': 51}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'sku\\'\", \\'line\\': 26, \\'target\\': \\'sku\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': '{\\'name\\': \\'setSku\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 26, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'String s\\'], \\'source_span\\': {\\'start_line\\': 26, \\'start_column\\': 5, \\'end_line\\': 26, \\'end_column\\': 51}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'sku\\'\", \\'line\\': 26, \\'target\\': \\'sku\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'set sku\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 26, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' product d t o\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\' string s\\'], \\'source_span\\': {\\'start_line\\': 26, \\'start_column\\': 5, \\'end_line\\': 26, \\'end_column\\': 51}, \\'parent_class\\': \\' product d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'sku\\'\", \\'line\\': 26, \\'target\\': \\'sku\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getName', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 27, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 27, 'start_column': 5, 'end_line': 27, 'end_column': 45}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': \"{'name': 'getName', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 27, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 27, 'start_column': 5, 'end_line': 27, 'end_column': 45}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get name', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 27, 'package': 'com.example.full.catalog', 'module': ' product d t o', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 27, 'start_column': 5, 'end_line': 27, 'end_column': 45}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'setName\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 28, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'String n\\'], \\'source_span\\': {\\'start_line\\': 28, \\'start_column\\': 5, \\'end_line\\': 28, \\'end_column\\': 53}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'name\\'\", \\'line\\': 28, \\'target\\': \\'name\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': '{\\'name\\': \\'setName\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 28, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'String n\\'], \\'source_span\\': {\\'start_line\\': 28, \\'start_column\\': 5, \\'end_line\\': 28, \\'end_column\\': 53}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'name\\'\", \\'line\\': 28, \\'target\\': \\'name\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'set name\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 28, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' product d t o\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\' string n\\'], \\'source_span\\': {\\'start_line\\': 28, \\'start_column\\': 5, \\'end_line\\': 28, \\'end_column\\': 53}, \\'parent_class\\': \\' product d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'name\\'\", \\'line\\': 28, \\'target\\': \\'name\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getDescription', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 29, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 29, 'start_column': 5, 'end_line': 29, 'end_column': 59}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': \"{'name': 'getDescription', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 29, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 29, 'start_column': 5, 'end_line': 29, 'end_column': 59}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get description', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 29, 'package': 'com.example.full.catalog', 'module': ' product d t o', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 29, 'start_column': 5, 'end_line': 29, 'end_column': 59}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'setDescription\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 30, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'String d\\'], \\'source_span\\': {\\'start_line\\': 30, \\'start_column\\': 5, \\'end_line\\': 30, \\'end_column\\': 67}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'description\\'\", \\'line\\': 30, \\'target\\': \\'description\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': '{\\'name\\': \\'setDescription\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 30, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'String d\\'], \\'source_span\\': {\\'start_line\\': 30, \\'start_column\\': 5, \\'end_line\\': 30, \\'end_column\\': 67}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'description\\'\", \\'line\\': 30, \\'target\\': \\'description\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'set description\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 30, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' product d t o\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\' string d\\'], \\'source_span\\': {\\'start_line\\': 30, \\'start_column\\': 5, \\'end_line\\': 30, \\'end_column\\': 67}, \\'parent_class\\': \\' product d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'description\\'\", \\'line\\': 30, \\'target\\': \\'description\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getPrice', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 31, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'BigDecimal', 'parameters': [], 'source_span': {'start_line': 31, 'start_column': 5, 'end_line': 31, 'end_column': 51}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': \"{'name': 'getPrice', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 31, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'BigDecimal', 'parameters': [], 'source_span': {'start_line': 31, 'start_column': 5, 'end_line': 31, 'end_column': 51}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get price', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 31, 'package': 'com.example.full.catalog', 'module': ' product d t o', 'visibility': 'public', 'return_type': ' big decimal', 'parameters': [], 'source_span': {'start_line': 31, 'start_column': 5, 'end_line': 31, 'end_column': 51}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'setPrice\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 32, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'BigDecimal p\\'], \\'source_span\\': {\\'start_line\\': 32, \\'start_column\\': 5, \\'end_line\\': 32, \\'end_column\\': 59}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'price\\'\", \\'line\\': 32, \\'target\\': \\'price\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': '{\\'name\\': \\'setPrice\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 32, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'BigDecimal p\\'], \\'source_span\\': {\\'start_line\\': 32, \\'start_column\\': 5, \\'end_line\\': 32, \\'end_column\\': 59}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'price\\'\", \\'line\\': 32, \\'target\\': \\'price\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'set price\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 32, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' product d t o\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\' big decimal p\\'], \\'source_span\\': {\\'start_line\\': 32, \\'start_column\\': 5, \\'end_line\\': 32, \\'end_column\\': 59}, \\'parent_class\\': \\' product d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'price\\'\", \\'line\\': 32, \\'target\\': \\'price\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getStock', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 33, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'Integer', 'parameters': [], 'source_span': {'start_line': 33, 'start_column': 5, 'end_line': 33, 'end_column': 48}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': \"{'name': 'getStock', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 33, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'Integer', 'parameters': [], 'source_span': {'start_line': 33, 'start_column': 5, 'end_line': 33, 'end_column': 48}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get stock', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 33, 'package': 'com.example.full.catalog', 'module': ' product d t o', 'visibility': 'public', 'return_type': ' integer', 'parameters': [], 'source_span': {'start_line': 33, 'start_column': 5, 'end_line': 33, 'end_column': 48}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'setStock\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 34, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'Integer s\\'], \\'source_span\\': {\\'start_line\\': 34, \\'start_column\\': 5, \\'end_line\\': 34, \\'end_column\\': 56}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'stock\\'\", \\'line\\': 34, \\'target\\': \\'stock\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': '{\\'name\\': \\'setStock\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 34, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'Integer s\\'], \\'source_span\\': {\\'start_line\\': 34, \\'start_column\\': 5, \\'end_line\\': 34, \\'end_column\\': 56}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'stock\\'\", \\'line\\': 34, \\'target\\': \\'stock\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'set stock\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 34, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' product d t o\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\' integer s\\'], \\'source_span\\': {\\'start_line\\': 34, \\'start_column\\': 5, \\'end_line\\': 34, \\'end_column\\': 56}, \\'parent_class\\': \\' product d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'stock\\'\", \\'line\\': 34, \\'target\\': \\'stock\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'isActive', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'boolean', 'parameters': [], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 35, 'end_column': 49}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': \"{'name': 'isActive', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'boolean', 'parameters': [], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 35, 'end_column': 49}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'is active', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.catalog', 'module': ' product d t o', 'visibility': 'public', 'return_type': 'boolean', 'parameters': [], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 35, 'end_column': 49}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getCategoryId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 36, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 36, 'start_column': 5, 'end_line': 36, 'end_column': 55}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': \"{'name': 'getCategoryId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 36, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 36, 'start_column': 5, 'end_line': 36, 'end_column': 55}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get category id', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 36, 'package': 'com.example.full.catalog', 'module': ' product d t o', 'visibility': 'public', 'return_type': ' long', 'parameters': [], 'source_span': {'start_line': 36, 'start_column': 5, 'end_line': 36, 'end_column': 55}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': '{\\'name\\': \\'setCategoryId\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 37, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'Long c\\'], \\'source_span\\': {\\'start_line\\': 37, \\'start_column\\': 5, \\'end_line\\': 37, \\'end_column\\': 63}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'categoryId\\'\", \\'line\\': 37, \\'target\\': \\'categoryId\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': '{\\'name\\': \\'setCategoryId\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 37, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\'Long c\\'], \\'source_span\\': {\\'start_line\\': 37, \\'start_column\\': 5, \\'end_line\\': 37, \\'end_column\\': 63}, \\'parent_class\\': \\'ProductDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'categoryId\\'\", \\'line\\': 37, \\'target\\': \\'categoryId\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'set category id\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 37, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' product d t o\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'void\\', \\'parameters\\': [\\' long c\\'], \\'source_span\\': {\\'start_line\\': 37, \\'start_column\\': 5, \\'end_line\\': 37, \\'end_column\\': 63}, \\'parent_class\\': \\' product d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 1}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'category id\\'\", \\'line\\': 37, \\'target\\': \\'category id\\'}], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getImageUrls', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 38, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'List<String>', 'parameters': [], 'source_span': {'start_line': 38, 'start_column': 5, 'end_line': 38, 'end_column': 61}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': \"{'name': 'getImageUrls', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 38, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'List<String>', 'parameters': [], 'source_span': {'start_line': 38, 'start_column': 5, 'end_line': 38, 'end_column': 61}, 'parent_class': 'ProductDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get image urls', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 38, 'package': 'com.example.full.catalog', 'module': ' product d t o', 'visibility': 'public', 'return_type': ' list< string>', 'parameters': [], 'source_span': {'start_line': 38, 'start_column': 5, 'end_line': 38, 'end_column': 61}, 'parent_class': ' product d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "ProductDTO",
-        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 7
         },
-        "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": []
+        "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "no explicit annotation match (fallback)",
-            "score": 0.5
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
-            "name": "CategoryDTO",
-            "type": "dto"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "no naming pattern match (fallback)",
-            "score": 0.5
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.5,
-          "location": 0.5,
-          "pattern": 0.5
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
-        "importance_score": 0.49,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
+        "importance_score": null,
         "kind": "dtos",
         "line": 41,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': '{\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 46, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'CategoryDTO\\', \\'parameters\\': [\\'Category c\\'], \\'source_span\\': {\\'start_line\\': 46, \\'start_column\\': 5, \\'end_line\\': 52, \\'end_column\\': 6}, \\'parent_class\\': \\'CategoryDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 0, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 5}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 49, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 50, \\'target\\': \\'d\\'}], \\'method_calls\\': [\\'CategoryDTO\\', \\'getId\\', \\'getName\\', \\'getSlug\\', \\'getDescription\\', \\'getProducts\\', \\'size\\'], \\'num_method_calls\\': 7}', 'parent_class': 'CategoryDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': '{\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 46, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductDTO\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'CategoryDTO\\', \\'parameters\\': [\\'Category c\\'], \\'source_span\\': {\\'start_line\\': 46, \\'start_column\\': 5, \\'end_line\\': 52, \\'end_column\\': 6}, \\'parent_class\\': \\'CategoryDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 0, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 5}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 49, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'d\\'\", \\'line\\': 50, \\'target\\': \\'d\\'}], \\'method_calls\\': [\\'CategoryDTO\\', \\'getId\\', \\'getName\\', \\'getSlug\\', \\'getDescription\\', \\'getProducts\\', \\'size\\'], \\'num_method_calls\\': 7}', 'summary': 'Este método realiza {\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 46, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' product d t o\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' category d t o\\', \\'parameters\\': [\\' category c\\'], \\'source_span\\': {\\'start_line\\': 46, \\'start_column\\': 5, \\'end_line\\': 52, \\'end_column\\': 6}, \\'parent_class\\': \\' category d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 2, \\'cognitive_complexity\\': 1, \\'nesting_depth\\': 0, \\'decision_points\\': 1, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 5}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 48, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 49, \\'target\\': \\'d\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'d\\'\", \\'line\\': 50, \\'target\\': \\'d\\'}], \\'method_calls\\': [\\' category d t o\\', \\'get id\\', \\'get name\\', \\'get slug\\', \\'get description\\', \\'get products\\', \\'size\\'], \\'num_method_calls\\': 7}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 53, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 53, 'start_column': 5, 'end_line': 53, 'end_column': 39}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'CategoryDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': \"{'name': 'getId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 53, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 53, 'start_column': 5, 'end_line': 53, 'end_column': 39}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get id', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 53, 'package': 'com.example.full.catalog', 'module': ' product d t o', 'visibility': 'public', 'return_type': ' long', 'parameters': [], 'source_span': {'start_line': 53, 'start_column': 5, 'end_line': 53, 'end_column': 39}, 'parent_class': ' category d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getName', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 54, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 54, 'start_column': 5, 'end_line': 54, 'end_column': 45}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'CategoryDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': \"{'name': 'getName', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 54, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 54, 'start_column': 5, 'end_line': 54, 'end_column': 45}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get name', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 54, 'package': 'com.example.full.catalog', 'module': ' product d t o', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 54, 'start_column': 5, 'end_line': 54, 'end_column': 45}, 'parent_class': ' category d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getSlug', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 55, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 55, 'start_column': 5, 'end_line': 55, 'end_column': 45}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'CategoryDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': \"{'name': 'getSlug', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 55, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 55, 'start_column': 5, 'end_line': 55, 'end_column': 45}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get slug', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 55, 'package': 'com.example.full.catalog', 'module': ' product d t o', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 55, 'start_column': 5, 'end_line': 55, 'end_column': 45}, 'parent_class': ' category d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getDescription', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 56, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 56, 'start_column': 5, 'end_line': 56, 'end_column': 59}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'CategoryDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': \"{'name': 'getDescription', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 56, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 56, 'start_column': 5, 'end_line': 56, 'end_column': 59}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get description', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 56, 'package': 'com.example.full.catalog', 'module': ' product d t o', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 56, 'start_column': 5, 'end_line': 56, 'end_column': 59}, 'parent_class': ' category d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getProductCount', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 57, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'int', 'parameters': [], 'source_span': {'start_line': 57, 'start_column': 5, 'end_line': 57, 'end_column': 58}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'CategoryDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductDTO.java', 'description': {'name': \"{'name': 'getProductCount', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 57, 'package': 'com.example.full.catalog', 'module': 'ProductDTO', 'visibility': 'public', 'return_type': 'int', 'parameters': [], 'source_span': {'start_line': 57, 'start_column': 5, 'end_line': 57, 'end_column': 58}, 'parent_class': 'CategoryDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get product count', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 57, 'package': 'com.example.full.catalog', 'module': ' product d t o', 'visibility': 'public', 'return_type': 'int', 'parameters': [], 'source_span': {'start_line': 57, 'start_column': 5, 'end_line': 57, 'end_column': 58}, 'parent_class': ' category d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "CategoryDTO",
-        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductDTO.java",
           "line": 41
         },
-        "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": []
+        "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "no explicit annotation match (fallback)",
-            "score": 0.5
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
-            "name": "OrderDTO",
-            "type": "dto"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "no naming pattern match (fallback)",
-            "score": 0.5
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.5,
-          "location": 0.5,
-          "pattern": 0.5
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
-        "importance_score": 0.49,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+        "importance_score": null,
         "kind": "dtos",
         "line": 8,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': '{\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 23, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\'OrderDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'OrderDTO\\', \\'parameters\\': [\\'Order o\\'], \\'source_span\\': {\\'start_line\\': 23, \\'start_column\\': 5, \\'end_line\\': 39, \\'end_column\\': 6}, \\'parent_class\\': \\'OrderDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 13}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 25, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 26, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 27, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 28, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 29, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 30, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 31, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 32, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 33, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 34, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 35, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 36, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 37, \\'target\\': \\'dto\\'}], \\'method_calls\\': [\\'OrderDTO\\', \\'getId\\', \\'getAccountId\\', \\'getCustomerEmail\\', \\'getStatus\\', \\'name\\', \\'getSubtotal\\', \\'getTaxAmount\\', \\'getShippingCost\\', \\'getTotal\\', \\'getShippingAddress\\', \\'getTrackingNumber\\', \\'getCreatedAt\\', \\'getPaidAt\\', \\'getLines\\', \\'stream\\', \\'map\\', \\'collect\\', \\'toList\\'], \\'num_method_calls\\': 19}', 'parent_class': 'OrderDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': '{\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 23, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\'OrderDTO\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'OrderDTO\\', \\'parameters\\': [\\'Order o\\'], \\'source_span\\': {\\'start_line\\': 23, \\'start_column\\': 5, \\'end_line\\': 39, \\'end_column\\': 6}, \\'parent_class\\': \\'OrderDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 13}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 25, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 26, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 27, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 28, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 29, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 30, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 31, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 32, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 33, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 34, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 35, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 36, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 37, \\'target\\': \\'dto\\'}], \\'method_calls\\': [\\'OrderDTO\\', \\'getId\\', \\'getAccountId\\', \\'getCustomerEmail\\', \\'getStatus\\', \\'name\\', \\'getSubtotal\\', \\'getTaxAmount\\', \\'getShippingCost\\', \\'getTotal\\', \\'getShippingAddress\\', \\'getTrackingNumber\\', \\'getCreatedAt\\', \\'getPaidAt\\', \\'getLines\\', \\'stream\\', \\'map\\', \\'collect\\', \\'toList\\'], \\'num_method_calls\\': 19}', 'summary': 'Este método realiza {\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 23, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\' order d t o\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' order d t o\\', \\'parameters\\': [\\' order o\\'], \\'source_span\\': {\\'start_line\\': 23, \\'start_column\\': 5, \\'end_line\\': 39, \\'end_column\\': 6}, \\'parent_class\\': \\' order d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 13}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 25, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 26, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 27, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 28, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 29, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 30, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 31, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 32, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 33, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 34, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 35, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 36, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 37, \\'target\\': \\'dto\\'}], \\'method_calls\\': [\\' order d t o\\', \\'get id\\', \\'get account id\\', \\'get customer email\\', \\'get status\\', \\'name\\', \\'get subtotal\\', \\'get tax amount\\', \\'get shipping cost\\', \\'get total\\', \\'get shipping address\\', \\'get tracking number\\', \\'get created at\\', \\'get paid at\\', \\'get lines\\', \\'stream\\', \\'map\\', \\'collect\\', \\'to list\\'], \\'num_method_calls\\': 19}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Modifica el estado de la base de datos (INSERT)', 'Envía notificaciones o mensajes externos'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 42, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 42, 'start_column': 5, 'end_line': 42, 'end_column': 39}, 'parent_class': 'OrderDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': \"{'name': 'getId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 42, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 42, 'start_column': 5, 'end_line': 42, 'end_column': 39}, 'parent_class': 'OrderDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get id', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 42, 'package': 'com.example.full.orders', 'module': ' order d t o', 'visibility': 'public', 'return_type': ' long', 'parameters': [], 'source_span': {'start_line': 42, 'start_column': 5, 'end_line': 42, 'end_column': 39}, 'parent_class': ' order d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getStatus', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 43, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 43, 'start_column': 5, 'end_line': 43, 'end_column': 49}, 'parent_class': 'OrderDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': \"{'name': 'getStatus', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 43, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 43, 'start_column': 5, 'end_line': 43, 'end_column': 49}, 'parent_class': 'OrderDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get status', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 43, 'package': 'com.example.full.orders', 'module': ' order d t o', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 43, 'start_column': 5, 'end_line': 43, 'end_column': 49}, 'parent_class': ' order d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getTotal', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 44, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'BigDecimal', 'parameters': [], 'source_span': {'start_line': 44, 'start_column': 5, 'end_line': 44, 'end_column': 51}, 'parent_class': 'OrderDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': \"{'name': 'getTotal', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 44, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'BigDecimal', 'parameters': [], 'source_span': {'start_line': 44, 'start_column': 5, 'end_line': 44, 'end_column': 51}, 'parent_class': 'OrderDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get total', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 44, 'package': 'com.example.full.orders', 'module': ' order d t o', 'visibility': 'public', 'return_type': ' big decimal', 'parameters': [], 'source_span': {'start_line': 44, 'start_column': 5, 'end_line': 44, 'end_column': 51}, 'parent_class': ' order d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getLines', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 45, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'List<OrderLineDTO>', 'parameters': [], 'source_span': {'start_line': 45, 'start_column': 5, 'end_line': 45, 'end_column': 59}, 'parent_class': 'OrderDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': \"{'name': 'getLines', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 45, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'List<OrderLineDTO>', 'parameters': [], 'source_span': {'start_line': 45, 'start_column': 5, 'end_line': 45, 'end_column': 59}, 'parent_class': 'OrderDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get lines', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 45, 'package': 'com.example.full.orders', 'module': ' order d t o', 'visibility': 'public', 'return_type': ' list< order line d t o>', 'parameters': [], 'source_span': {'start_line': 45, 'start_column': 5, 'end_line': 45, 'end_column': 59}, 'parent_class': ' order d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}"
+        ],
         "name": "OrderDTO",
-        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 8
         },
-        "summary": "OrderDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": []
+        "summary": "OrderDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "no explicit annotation match (fallback)",
-            "score": 0.5
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
-            "name": "OrderLineDTO",
-            "type": "dto"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "no naming pattern match (fallback)",
-            "score": 0.5
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.5,
-          "location": 0.5,
-          "pattern": 0.5
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
-        "importance_score": 0.49,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+        "importance_score": null,
         "kind": "dtos",
         "line": 48,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': '{\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 55, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\'OrderDTO\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'OrderLineDTO\\', \\'parameters\\': [\\'OrderLine l\\'], \\'source_span\\': {\\'start_line\\': 55, \\'start_column\\': 5, \\'end_line\\': 63, \\'end_column\\': 6}, \\'parent_class\\': \\'OrderLineDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 5}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 57, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 58, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 59, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 60, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 61, \\'target\\': \\'dto\\'}], \\'method_calls\\': [\\'OrderLineDTO\\', \\'getProductId\\', \\'getProductName\\', \\'getQuantity\\', \\'getUnitPrice\\', \\'getLineTotal\\'], \\'num_method_calls\\': 6}', 'parent_class': 'OrderLineDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': '{\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 55, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\'OrderDTO\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'OrderLineDTO\\', \\'parameters\\': [\\'OrderLine l\\'], \\'source_span\\': {\\'start_line\\': 55, \\'start_column\\': 5, \\'end_line\\': 63, \\'end_column\\': 6}, \\'parent_class\\': \\'OrderLineDTO\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': False, \\'is_read_only\\': False, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 5}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 57, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 58, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 59, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 60, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \"Modifica el field \\'dto\\'\", \\'line\\': 61, \\'target\\': \\'dto\\'}], \\'method_calls\\': [\\'OrderLineDTO\\', \\'getProductId\\', \\'getProductName\\', \\'getQuantity\\', \\'getUnitPrice\\', \\'getLineTotal\\'], \\'num_method_calls\\': 6}', 'summary': 'Este método realiza {\\'name\\': \\'from\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java\\', \\'annotations\\': [], \\'annotations_raw\\': [], \\'line\\': 55, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\' order d t o\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' order line d t o\\', \\'parameters\\': [\\' order line l\\'], \\'source_span\\': {\\'start_line\\': 55, \\'start_column\\': 5, \\'end_line\\': 63, \\'end_column\\': 6}, \\'parent_class\\': \\' order line d t o\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  false, \\'is_read_only\\':  false, \\'purity_level\\': \\'mutating\\', \\'num_side_effects\\': 5}, \\'side_effects\\': [{\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 57, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 58, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 59, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 60, \\'target\\': \\'dto\\'}, {\\'type\\': \\'state_mutation\\', \\'description\\': \" modifica el field \\'dto\\'\", \\'line\\': 61, \\'target\\': \\'dto\\'}], \\'method_calls\\': [\\' order line d t o\\', \\'get product id\\', \\'get product name\\', \\'get quantity\\', \\'get unit price\\', \\'get line total\\'], \\'num_method_calls\\': 6}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getProductId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 65, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 65, 'start_column': 5, 'end_line': 65, 'end_column': 53}, 'parent_class': 'OrderLineDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderLineDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': \"{'name': 'getProductId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 65, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 65, 'start_column': 5, 'end_line': 65, 'end_column': 53}, 'parent_class': 'OrderLineDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get product id', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 65, 'package': 'com.example.full.orders', 'module': ' order d t o', 'visibility': 'public', 'return_type': ' long', 'parameters': [], 'source_span': {'start_line': 65, 'start_column': 5, 'end_line': 65, 'end_column': 53}, 'parent_class': ' order line d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getProductName', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 66, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 66, 'start_column': 5, 'end_line': 66, 'end_column': 59}, 'parent_class': 'OrderLineDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderLineDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': \"{'name': 'getProductName', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 66, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 66, 'start_column': 5, 'end_line': 66, 'end_column': 59}, 'parent_class': 'OrderLineDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get product name', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 66, 'package': 'com.example.full.orders', 'module': ' order d t o', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 66, 'start_column': 5, 'end_line': 66, 'end_column': 59}, 'parent_class': ' order line d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getQuantity', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 67, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'Integer', 'parameters': [], 'source_span': {'start_line': 67, 'start_column': 5, 'end_line': 67, 'end_column': 54}, 'parent_class': 'OrderLineDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderLineDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': \"{'name': 'getQuantity', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 67, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'Integer', 'parameters': [], 'source_span': {'start_line': 67, 'start_column': 5, 'end_line': 67, 'end_column': 54}, 'parent_class': 'OrderLineDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get quantity', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 67, 'package': 'com.example.full.orders', 'module': ' order d t o', 'visibility': 'public', 'return_type': ' integer', 'parameters': [], 'source_span': {'start_line': 67, 'start_column': 5, 'end_line': 67, 'end_column': 54}, 'parent_class': ' order line d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getUnitPrice', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 68, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'BigDecimal', 'parameters': [], 'source_span': {'start_line': 68, 'start_column': 5, 'end_line': 68, 'end_column': 59}, 'parent_class': 'OrderLineDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderLineDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': \"{'name': 'getUnitPrice', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 68, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'BigDecimal', 'parameters': [], 'source_span': {'start_line': 68, 'start_column': 5, 'end_line': 68, 'end_column': 59}, 'parent_class': 'OrderLineDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get unit price', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 68, 'package': 'com.example.full.orders', 'module': ' order d t o', 'visibility': 'public', 'return_type': ' big decimal', 'parameters': [], 'source_span': {'start_line': 68, 'start_column': 5, 'end_line': 68, 'end_column': 59}, 'parent_class': ' order line d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getLineTotal', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 69, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'BigDecimal', 'parameters': [], 'source_span': {'start_line': 69, 'start_column': 5, 'end_line': 69, 'end_column': 59}, 'parent_class': 'OrderLineDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderLineDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': \"{'name': 'getLineTotal', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 69, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'BigDecimal', 'parameters': [], 'source_span': {'start_line': 69, 'start_column': 5, 'end_line': 69, 'end_column': 59}, 'parent_class': 'OrderLineDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get line total', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 69, 'package': 'com.example.full.orders', 'module': ' order d t o', 'visibility': 'public', 'return_type': ' big decimal', 'parameters': [], 'source_span': {'start_line': 69, 'start_column': 5, 'end_line': 69, 'end_column': 59}, 'parent_class': ' order line d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}"
+        ],
         "name": "OrderLineDTO",
-        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 48
         },
-        "summary": "OrderLineDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": []
+        "summary": "OrderLineDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "no explicit annotation match (fallback)",
-            "score": 0.5
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
-            "name": "OrderStatsDTO",
-            "type": "dto"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "no naming pattern match (fallback)",
-            "score": 0.5
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.5,
-          "location": 0.5,
-          "pattern": 0.5
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
-        "importance_score": 0.49,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+        "importance_score": null,
         "kind": "dtos",
         "line": 72,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'getTotal', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 84, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 84, 'start_column': 5, 'end_line': 84, 'end_column': 45}, 'parent_class': 'OrderStatsDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderStatsDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': \"{'name': 'getTotal', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 84, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 84, 'start_column': 5, 'end_line': 84, 'end_column': 45}, 'parent_class': 'OrderStatsDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get total', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 84, 'package': 'com.example.full.orders', 'module': ' order d t o', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 84, 'start_column': 5, 'end_line': 84, 'end_column': 45}, 'parent_class': ' order stats d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getPending', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 85, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 85, 'start_column': 5, 'end_line': 85, 'end_column': 49}, 'parent_class': 'OrderStatsDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderStatsDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': \"{'name': 'getPending', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 85, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 85, 'start_column': 5, 'end_line': 85, 'end_column': 49}, 'parent_class': 'OrderStatsDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get pending', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 85, 'package': 'com.example.full.orders', 'module': ' order d t o', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 85, 'start_column': 5, 'end_line': 85, 'end_column': 49}, 'parent_class': ' order stats d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getPaid', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 86, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 86, 'start_column': 5, 'end_line': 86, 'end_column': 43}, 'parent_class': 'OrderStatsDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderStatsDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': \"{'name': 'getPaid', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 86, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 86, 'start_column': 5, 'end_line': 86, 'end_column': 43}, 'parent_class': 'OrderStatsDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get paid', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 86, 'package': 'com.example.full.orders', 'module': ' order d t o', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 86, 'start_column': 5, 'end_line': 86, 'end_column': 43}, 'parent_class': ' order stats d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getShipped', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 87, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 87, 'start_column': 5, 'end_line': 87, 'end_column': 49}, 'parent_class': 'OrderStatsDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderStatsDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': \"{'name': 'getShipped', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 87, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 87, 'start_column': 5, 'end_line': 87, 'end_column': 49}, 'parent_class': 'OrderStatsDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get shipped', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 87, 'package': 'com.example.full.orders', 'module': ' order d t o', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 87, 'start_column': 5, 'end_line': 87, 'end_column': 49}, 'parent_class': ' order stats d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getDelivered', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 88, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 88, 'start_column': 5, 'end_line': 88, 'end_column': 53}, 'parent_class': 'OrderStatsDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderStatsDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderDTO.java', 'description': {'name': \"{'name': 'getDelivered', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 88, 'package': 'com.example.full.orders', 'module': 'OrderDTO', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 88, 'start_column': 5, 'end_line': 88, 'end_column': 53}, 'parent_class': 'OrderStatsDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get delivered', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 88, 'package': 'com.example.full.orders', 'module': ' order d t o', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 88, 'start_column': 5, 'end_line': 88, 'end_column': 53}, 'parent_class': ' order stats d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}"
+        ],
         "name": "OrderStatsDTO",
-        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderDTO.java",
           "line": 72
         },
-        "summary": "OrderStatsDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": []
+        "summary": "OrderStatsDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "no explicit annotation match (fallback)",
-            "score": 0.5
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
-            "name": "PaymentStatusDTO",
-            "type": "dto"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "no naming pattern match (fallback)",
-            "score": 0.5
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.5,
-          "location": 0.5,
-          "pattern": 0.5
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
-        "importance_score": 0.49,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
+        "importance_score": null,
         "kind": "dtos",
         "line": 3,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'getOrderId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentStatusDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 14, 'package': 'com.example.full.payment', 'module': 'PaymentStatusDTO', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 14, 'start_column': 5, 'end_line': 14, 'end_column': 49}, 'parent_class': 'PaymentStatusDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'PaymentStatusDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\payment\\\\PaymentStatusDTO.java', 'description': {'name': \"{'name': 'getOrderId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentStatusDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 14, 'package': 'com.example.full.payment', 'module': 'PaymentStatusDTO', 'visibility': 'public', 'return_type': 'Long', 'parameters': [], 'source_span': {'start_line': 14, 'start_column': 5, 'end_line': 14, 'end_column': 49}, 'parent_class': 'PaymentStatusDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get order id', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\ payment status d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 14, 'package': 'com.example.full.payment', 'module': ' payment status d t o', 'visibility': 'public', 'return_type': ' long', 'parameters': [], 'source_span': {'start_line': 14, 'start_column': 5, 'end_line': 14, 'end_column': 49}, 'parent_class': ' payment status d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getStatus', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentStatusDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 15, 'package': 'com.example.full.payment', 'module': 'PaymentStatusDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 15, 'start_column': 5, 'end_line': 15, 'end_column': 49}, 'parent_class': 'PaymentStatusDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'PaymentStatusDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\payment\\\\PaymentStatusDTO.java', 'description': {'name': \"{'name': 'getStatus', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentStatusDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 15, 'package': 'com.example.full.payment', 'module': 'PaymentStatusDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 15, 'start_column': 5, 'end_line': 15, 'end_column': 49}, 'parent_class': 'PaymentStatusDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get status', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\ payment status d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 15, 'package': 'com.example.full.payment', 'module': ' payment status d t o', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 15, 'start_column': 5, 'end_line': 15, 'end_column': 49}, 'parent_class': ' payment status d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getErrorMessage', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentStatusDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 16, 'package': 'com.example.full.payment', 'module': 'PaymentStatusDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 16, 'start_column': 5, 'end_line': 16, 'end_column': 61}, 'parent_class': 'PaymentStatusDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'PaymentStatusDTO', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\payment\\\\PaymentStatusDTO.java', 'description': {'name': \"{'name': 'getErrorMessage', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentStatusDTO.java', 'annotations': [], 'annotations_raw': [], 'line': 16, 'package': 'com.example.full.payment', 'module': 'PaymentStatusDTO', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 16, 'start_column': 5, 'end_line': 16, 'end_column': 61}, 'parent_class': 'PaymentStatusDTO', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'get error message', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\ payment status d t o.java', 'annotations': [], 'annotations_raw': [], 'line': 16, 'package': 'com.example.full.payment', 'module': ' payment status d t o', 'visibility': 'public', 'return_type': ' string', 'parameters': [], 'source_span': {'start_line': 16, 'start_column': 5, 'end_line': 16, 'end_column': 61}, 'parent_class': ' payment status d t o', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "PaymentStatusDTO",
-        "primary_intent": "Desconocido",
         "reading_hint": "Los DTOs aclaran qué información sale de forma intencional fuera del dominio.",
         "responsibility": "Representa datos de transporte entre capas o expuestos al cliente.",
         "role": "Contrato de datos",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentStatusDTO.java",
           "line": 3
         },
-        "summary": "PaymentStatusDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
-        "top_methods": []
+        "summary": "PaymentStatusDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente."
       }
     ],
     "events": [],
     "repositories": [
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "no explicit annotation match (fallback)",
-            "score": 0.5
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
-            "name": "AccountRepository",
-            "type": "repository"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "no naming pattern match (fallback)",
-            "score": 0.5
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.5,
-          "location": 0.5,
-          "pattern": 0.5
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
-        "importance_score": 0.51,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
+        "importance_score": null,
         "kind": "repositories",
         "line": 7,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'findByEmail', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AccountRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 9, 'package': 'com.example.full.auth', 'module': 'AccountRepository', 'visibility': 'package-private', 'return_type': 'Optional<Account>', 'parameters': ['String email'], 'source_span': {'start_line': 9, 'start_column': 5, 'end_line': 9, 'end_column': 49}, 'parent_class': 'AccountRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'AccountRepository', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\auth\\\\AccountRepository.java', 'description': {'name': \"{'name': 'findByEmail', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AccountRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 9, 'package': 'com.example.full.auth', 'module': 'AccountRepository', 'visibility': 'package-private', 'return_type': 'Optional<Account>', 'parameters': ['String email'], 'source_span': {'start_line': 9, 'start_column': 5, 'end_line': 9, 'end_column': 49}, 'parent_class': 'AccountRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'find by email', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\ account repository.java', 'annotations': [], 'annotations_raw': [], 'line': 9, 'package': 'com.example.full.auth', 'module': ' account repository', 'visibility': 'package-private', 'return_type': ' optional< account>', 'parameters': [' string email'], 'source_span': {'start_line': 9, 'start_column': 5, 'end_line': 9, 'end_column': 49}, 'parent_class': ' account repository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Envía notificaciones o mensajes externos'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'existsByEmail', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AccountRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 10, 'package': 'com.example.full.auth', 'module': 'AccountRepository', 'visibility': 'package-private', 'return_type': 'boolean', 'parameters': ['String email'], 'source_span': {'start_line': 10, 'start_column': 5, 'end_line': 10, 'end_column': 41}, 'parent_class': 'AccountRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'AccountRepository', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\auth\\\\AccountRepository.java', 'description': {'name': \"{'name': 'existsByEmail', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AccountRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 10, 'package': 'com.example.full.auth', 'module': 'AccountRepository', 'visibility': 'package-private', 'return_type': 'boolean', 'parameters': ['String email'], 'source_span': {'start_line': 10, 'start_column': 5, 'end_line': 10, 'end_column': 41}, 'parent_class': 'AccountRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'exists by email', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\ account repository.java', 'annotations': [], 'annotations_raw': [], 'line': 10, 'package': 'com.example.full.auth', 'module': ' account repository', 'visibility': 'package-private', 'return_type': 'boolean', 'parameters': [' string email'], 'source_span': {'start_line': 10, 'start_column': 5, 'end_line': 10, 'end_column': 41}, 'parent_class': ' account repository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Envía notificaciones o mensajes externos'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "AccountRepository",
-        "primary_intent": "Desconocido",
         "reading_hint": "Los repositorios te ayudan a localizar dónde entra o sale la información de la base de datos.",
         "responsibility": "Encapsula el acceso a datos y a la persistencia.",
         "role": "Borde de persistencia",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AccountRepository.java",
           "line": 7
         },
-        "summary": "AccountRepository es borde de persistencia que encapsula el acceso a datos y a la persistencia.",
-        "top_methods": []
+        "summary": "AccountRepository es borde de persistencia que encapsula el acceso a datos y a la persistencia."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "no explicit annotation match (fallback)",
-            "score": 0.5
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
-            "name": "ProductRepository",
-            "type": "repository"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "no naming pattern match (fallback)",
-            "score": 0.5
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.5,
-          "location": 0.5,
-          "pattern": 0.5
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
-        "importance_score": 0.51,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
+        "importance_score": null,
         "kind": "repositories",
         "line": 9,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'findBySku', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 11, 'package': 'com.example.full.catalog', 'module': 'ProductRepository', 'visibility': 'package-private', 'return_type': 'Optional<Product>', 'parameters': ['String sku'], 'source_span': {'start_line': 11, 'start_column': 5, 'end_line': 11, 'end_column': 45}, 'parent_class': 'ProductRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductRepository', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductRepository.java', 'description': {'name': \"{'name': 'findBySku', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 11, 'package': 'com.example.full.catalog', 'module': 'ProductRepository', 'visibility': 'package-private', 'return_type': 'Optional<Product>', 'parameters': ['String sku'], 'source_span': {'start_line': 11, 'start_column': 5, 'end_line': 11, 'end_column': 45}, 'parent_class': 'ProductRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'find by sku', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product repository.java', 'annotations': [], 'annotations_raw': [], 'line': 11, 'package': 'com.example.full.catalog', 'module': ' product repository', 'visibility': 'package-private', 'return_type': ' optional< product>', 'parameters': [' string sku'], 'source_span': {'start_line': 11, 'start_column': 5, 'end_line': 11, 'end_column': 45}, 'parent_class': ' product repository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'findByCategoryIdAndActiveTrue', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 12, 'package': 'com.example.full.catalog', 'module': 'ProductRepository', 'visibility': 'package-private', 'return_type': 'List<Product>', 'parameters': ['Long categoryId'], 'source_span': {'start_line': 12, 'start_column': 5, 'end_line': 12, 'end_column': 66}, 'parent_class': 'ProductRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductRepository', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductRepository.java', 'description': {'name': \"{'name': 'findByCategoryIdAndActiveTrue', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 12, 'package': 'com.example.full.catalog', 'module': 'ProductRepository', 'visibility': 'package-private', 'return_type': 'List<Product>', 'parameters': ['Long categoryId'], 'source_span': {'start_line': 12, 'start_column': 5, 'end_line': 12, 'end_column': 66}, 'parent_class': 'ProductRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'find by category id and active true', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product repository.java', 'annotations': [], 'annotations_raw': [], 'line': 12, 'package': 'com.example.full.catalog', 'module': ' product repository', 'visibility': 'package-private', 'return_type': ' list< product>', 'parameters': [' long category id'], 'source_span': {'start_line': 12, 'start_column': 5, 'end_line': 12, 'end_column': 66}, 'parent_class': ' product repository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'findByActiveTrueAndStockGreaterThan', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 13, 'package': 'com.example.full.catalog', 'module': 'ProductRepository', 'visibility': 'package-private', 'return_type': 'List<Product>', 'parameters': ['int minStock'], 'source_span': {'start_line': 13, 'start_column': 5, 'end_line': 13, 'end_column': 69}, 'parent_class': 'ProductRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'ProductRepository', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductRepository.java', 'description': {'name': \"{'name': 'findByActiveTrueAndStockGreaterThan', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 13, 'package': 'com.example.full.catalog', 'module': 'ProductRepository', 'visibility': 'package-private', 'return_type': 'List<Product>', 'parameters': ['int minStock'], 'source_span': {'start_line': 13, 'start_column': 5, 'end_line': 13, 'end_column': 69}, 'parent_class': 'ProductRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'find by active true and stock greater than', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product repository.java', 'annotations': [], 'annotations_raw': [], 'line': 13, 'package': 'com.example.full.catalog', 'module': ' product repository', 'visibility': 'package-private', 'return_type': ' list< product>', 'parameters': ['int min stock'], 'source_span': {'start_line': 13, 'start_column': 5, 'end_line': 13, 'end_column': 69}, 'parent_class': ' product repository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': '{\\'name\\': \\'search\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductRepository.java\\', \\'annotations\\': [\\'Query\\'], \\'annotations_raw\\': [\\'@Query(\"SELECT p FROM Product p WHERE LOWER(p.name) LIKE LOWER(CONCAT(\\\\\\'%\\\\\\',:q,\\\\\\'%\\\\\\')) AND p.active = true\")\\'], \\'line\\': 15, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductRepository\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'List<Product>\\', \\'parameters\\': [\\'String q\\'], \\'source_span\\': {\\'start_line\\': 15, \\'start_column\\': 5, \\'end_line\\': 16, \\'end_column\\': 36}, \\'parent_class\\': \\'ProductRepository\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'ProductRepository', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductRepository.java', 'description': {'name': '{\\'name\\': \\'search\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductRepository.java\\', \\'annotations\\': [\\'Query\\'], \\'annotations_raw\\': [\\'@Query(\"SELECT p FROM Product p WHERE LOWER(p.name) LIKE LOWER(CONCAT(\\\\\\'%\\\\\\',:q,\\\\\\'%\\\\\\')) AND p.active = true\")\\'], \\'line\\': 15, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\'ProductRepository\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'List<Product>\\', \\'parameters\\': [\\'String q\\'], \\'source_span\\': {\\'start_line\\': 15, \\'start_column\\': 5, \\'end_line\\': 16, \\'end_column\\': 36}, \\'parent_class\\': \\'ProductRepository\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'search\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product repository.java\\', \\'annotations\\': [\\' query\\'], \\'annotations_raw\\': [\\'@ query(\" s e l e c t p  f r o m  product p  w h e r e  l o w e r(p.name)  l i k e  l o w e r( c o n c a t(\\\\\\'%\\\\\\',:q,\\\\\\'%\\\\\\'))  a n d p.active = true\")\\'], \\'line\\': 15, \\'package\\': \\'com.example.full.catalog\\', \\'module\\': \\' product repository\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' list< product>\\', \\'parameters\\': [\\' string q\\'], \\'source_span\\': {\\'start_line\\': 15, \\'start_column\\': 5, \\'end_line\\': 16, \\'end_column\\': 36}, \\'parent_class\\': \\' product repository\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "ProductRepository",
-        "primary_intent": "Desconocido",
         "reading_hint": "Los repositorios te ayudan a localizar dónde entra o sale la información de la base de datos.",
         "responsibility": "Encapsula el acceso a datos y a la persistencia.",
         "role": "Borde de persistencia",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
           "line": 9
         },
-        "summary": "ProductRepository es borde de persistencia que encapsula el acceso a datos y a la persistencia.",
-        "top_methods": []
+        "summary": "ProductRepository es borde de persistencia que encapsula el acceso a datos y a la persistencia."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "no explicit annotation match (fallback)",
-            "score": 0.5
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
-            "name": "CategoryRepository",
-            "type": "repository"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "no naming pattern match (fallback)",
-            "score": 0.5
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.5,
-          "location": 0.5,
-          "pattern": 0.5
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
-        "importance_score": 0.51,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
+        "importance_score": null,
         "kind": "repositories",
         "line": 19,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'findBySlug', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 21, 'package': 'com.example.full.catalog', 'module': 'ProductRepository', 'visibility': 'package-private', 'return_type': 'Optional<Category>', 'parameters': ['String slug'], 'source_span': {'start_line': 21, 'start_column': 5, 'end_line': 21, 'end_column': 48}, 'parent_class': 'CategoryRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'CategoryRepository', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductRepository.java', 'description': {'name': \"{'name': 'findBySlug', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 21, 'package': 'com.example.full.catalog', 'module': 'ProductRepository', 'visibility': 'package-private', 'return_type': 'Optional<Category>', 'parameters': ['String slug'], 'source_span': {'start_line': 21, 'start_column': 5, 'end_line': 21, 'end_column': 48}, 'parent_class': 'CategoryRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'find by slug', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product repository.java', 'annotations': [], 'annotations_raw': [], 'line': 21, 'package': 'com.example.full.catalog', 'module': ' product repository', 'visibility': 'package-private', 'return_type': ' optional< category>', 'parameters': [' string slug'], 'source_span': {'start_line': 21, 'start_column': 5, 'end_line': 21, 'end_column': 48}, 'parent_class': ' category repository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'existsByName', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 22, 'package': 'com.example.full.catalog', 'module': 'ProductRepository', 'visibility': 'package-private', 'return_type': 'boolean', 'parameters': ['String name'], 'source_span': {'start_line': 22, 'start_column': 5, 'end_line': 22, 'end_column': 39}, 'parent_class': 'CategoryRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'CategoryRepository', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\ProductRepository.java', 'description': {'name': \"{'name': 'existsByName', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ProductRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 22, 'package': 'com.example.full.catalog', 'module': 'ProductRepository', 'visibility': 'package-private', 'return_type': 'boolean', 'parameters': ['String name'], 'source_span': {'start_line': 22, 'start_column': 5, 'end_line': 22, 'end_column': 39}, 'parent_class': 'CategoryRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'exists by name', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ product repository.java', 'annotations': [], 'annotations_raw': [], 'line': 22, 'package': 'com.example.full.catalog', 'module': ' product repository', 'visibility': 'package-private', 'return_type': 'boolean', 'parameters': [' string name'], 'source_span': {'start_line': 22, 'start_column': 5, 'end_line': 22, 'end_column': 39}, 'parent_class': ' category repository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "CategoryRepository",
-        "primary_intent": "Desconocido",
         "reading_hint": "Los repositorios te ayudan a localizar dónde entra o sale la información de la base de datos.",
         "responsibility": "Encapsula el acceso a datos y a la persistencia.",
         "role": "Borde de persistencia",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\ProductRepository.java",
           "line": 19
         },
-        "summary": "CategoryRepository es borde de persistencia que encapsula el acceso a datos y a la persistencia.",
-        "top_methods": []
+        "summary": "CategoryRepository es borde de persistencia que encapsula el acceso a datos y a la persistencia."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "no explicit annotation match (fallback)",
-            "score": 0.5
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
-            "name": "OrderRepository",
-            "type": "repository"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "no naming pattern match (fallback)",
-            "score": 0.5
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.5,
-          "location": 0.5,
-          "pattern": 0.5
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
-        "importance_score": 0.51,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
+        "importance_score": null,
         "kind": "repositories",
         "line": 10,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'findByAccountId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 12, 'package': 'com.example.full.orders', 'module': 'OrderRepository', 'visibility': 'package-private', 'return_type': 'List<Order>', 'parameters': ['Long accountId'], 'source_span': {'start_line': 12, 'start_column': 5, 'end_line': 12, 'end_column': 49}, 'parent_class': 'OrderRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderRepository', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderRepository.java', 'description': {'name': \"{'name': 'findByAccountId', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 12, 'package': 'com.example.full.orders', 'module': 'OrderRepository', 'visibility': 'package-private', 'return_type': 'List<Order>', 'parameters': ['Long accountId'], 'source_span': {'start_line': 12, 'start_column': 5, 'end_line': 12, 'end_column': 49}, 'parent_class': 'OrderRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'find by account id', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order repository.java', 'annotations': [], 'annotations_raw': [], 'line': 12, 'package': 'com.example.full.orders', 'module': ' order repository', 'visibility': 'package-private', 'return_type': ' list< order>', 'parameters': [' long account id'], 'source_span': {'start_line': 12, 'start_column': 5, 'end_line': 12, 'end_column': 49}, 'parent_class': ' order repository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'findByStatus', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 13, 'package': 'com.example.full.orders', 'module': 'OrderRepository', 'visibility': 'package-private', 'return_type': 'List<Order>', 'parameters': ['Order.Status status'], 'source_span': {'start_line': 13, 'start_column': 5, 'end_line': 13, 'end_column': 51}, 'parent_class': 'OrderRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderRepository', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderRepository.java', 'description': {'name': \"{'name': 'findByStatus', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 13, 'package': 'com.example.full.orders', 'module': 'OrderRepository', 'visibility': 'package-private', 'return_type': 'List<Order>', 'parameters': ['Order.Status status'], 'source_span': {'start_line': 13, 'start_column': 5, 'end_line': 13, 'end_column': 51}, 'parent_class': 'OrderRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'find by status', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order repository.java', 'annotations': [], 'annotations_raw': [], 'line': 13, 'package': 'com.example.full.orders', 'module': ' order repository', 'visibility': 'package-private', 'return_type': ' list< order>', 'parameters': [' order. status status'], 'source_span': {'start_line': 13, 'start_column': 5, 'end_line': 13, 'end_column': 51}, 'parent_class': ' order repository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'findByCustomerEmail', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 14, 'package': 'com.example.full.orders', 'module': 'OrderRepository', 'visibility': 'package-private', 'return_type': 'List<Order>', 'parameters': ['String email'], 'source_span': {'start_line': 14, 'start_column': 5, 'end_line': 14, 'end_column': 51}, 'parent_class': 'OrderRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'parent_class': 'OrderRepository', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderRepository.java', 'description': {'name': \"{'name': 'findByCustomerEmail', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderRepository.java', 'annotations': [], 'annotations_raw': [], 'line': 14, 'package': 'com.example.full.orders', 'module': 'OrderRepository', 'visibility': 'package-private', 'return_type': 'List<Order>', 'parameters': ['String email'], 'source_span': {'start_line': 14, 'start_column': 5, 'end_line': 14, 'end_column': 51}, 'parent_class': 'OrderRepository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}\", 'summary': \"Este método realiza {'name': 'find by customer email', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order repository.java', 'annotations': [], 'annotations_raw': [], 'line': 14, 'package': 'com.example.full.orders', 'module': ' order repository', 'visibility': 'package-private', 'return_type': ' list< order>', 'parameters': [' string email'], 'source_span': {'start_line': 14, 'start_column': 5, 'end_line': 14, 'end_column': 51}, 'parent_class': ' order repository', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Envía notificaciones o mensajes externos'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': '{\\'name\\': \\'findByDateRange\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderRepository.java\\', \\'annotations\\': [\\'Query\\'], \\'annotations_raw\\': [\\'@Query(\"SELECT o FROM Order o WHERE o.createdAt BETWEEN :from AND :to\")\\'], \\'line\\': 16, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\'OrderRepository\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'List<Order>\\', \\'parameters\\': [\\'LocalDateTime from\\', \\'LocalDateTime to\\'], \\'source_span\\': {\\'start_line\\': 16, \\'start_column\\': 5, \\'end_line\\': 17, \\'end_column\\': 71}, \\'parent_class\\': \\'OrderRepository\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'OrderRepository', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderRepository.java', 'description': {'name': '{\\'name\\': \\'findByDateRange\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderRepository.java\\', \\'annotations\\': [\\'Query\\'], \\'annotations_raw\\': [\\'@Query(\"SELECT o FROM Order o WHERE o.createdAt BETWEEN :from AND :to\")\\'], \\'line\\': 16, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\'OrderRepository\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'List<Order>\\', \\'parameters\\': [\\'LocalDateTime from\\', \\'LocalDateTime to\\'], \\'source_span\\': {\\'start_line\\': 16, \\'start_column\\': 5, \\'end_line\\': 17, \\'end_column\\': 71}, \\'parent_class\\': \\'OrderRepository\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'find by date range\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order repository.java\\', \\'annotations\\': [\\' query\\'], \\'annotations_raw\\': [\\'@ query(\" s e l e c t o  f r o m  order o  w h e r e o.created at  b e t w e e n :from  a n d :to\")\\'], \\'line\\': 16, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\' order repository\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\' list< order>\\', \\'parameters\\': [\\' local date time from\\', \\' local date time to\\'], \\'source_span\\': {\\'start_line\\': 16, \\'start_column\\': 5, \\'end_line\\': 17, \\'end_column\\': 71}, \\'parent_class\\': \\' order repository\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Modifica el estado de la base de datos (INSERT)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': '{\\'name\\': \\'countByStatus\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderRepository.java\\', \\'annotations\\': [\\'Query\\'], \\'annotations_raw\\': [\\'@Query(\"SELECT COUNT(o) FROM Order o WHERE o.status = :status\")\\'], \\'line\\': 19, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\'OrderRepository\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'long\\', \\'parameters\\': [\\'Order.Status status\\'], \\'source_span\\': {\\'start_line\\': 19, \\'start_column\\': 5, \\'end_line\\': 20, \\'end_column\\': 45}, \\'parent_class\\': \\'OrderRepository\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'parent_class': 'OrderRepository', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderRepository.java', 'description': {'name': '{\\'name\\': \\'countByStatus\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderRepository.java\\', \\'annotations\\': [\\'Query\\'], \\'annotations_raw\\': [\\'@Query(\"SELECT COUNT(o) FROM Order o WHERE o.status = :status\")\\'], \\'line\\': 19, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\'OrderRepository\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'long\\', \\'parameters\\': [\\'Order.Status status\\'], \\'source_span\\': {\\'start_line\\': 19, \\'start_column\\': 5, \\'end_line\\': 20, \\'end_column\\': 45}, \\'parent_class\\': \\'OrderRepository\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [], \\'num_method_calls\\': 0}', 'summary': 'Este método realiza {\\'name\\': \\'count by status\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order repository.java\\', \\'annotations\\': [\\' query\\'], \\'annotations_raw\\': [\\'@ query(\" s e l e c t  c o u n t(o)  f r o m  order o  w h e r e o.status = :status\")\\'], \\'line\\': 19, \\'package\\': \\'com.example.full.orders\\', \\'module\\': \\' order repository\\', \\'visibility\\': \\'package-private\\', \\'return_type\\': \\'long\\', \\'parameters\\': [\\' order. status status\\'], \\'source_span\\': {\\'start_line\\': 19, \\'start_column\\': 5, \\'end_line\\': 20, \\'end_column\\': 45}, \\'parent_class\\': \\' order repository\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [], \\'num_method_calls\\': 0}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}"
+        ],
         "name": "OrderRepository",
-        "primary_intent": "Desconocido",
         "reading_hint": "Los repositorios te ayudan a localizar dónde entra o sale la información de la base de datos.",
         "responsibility": "Encapsula el acceso a datos y a la persistencia.",
         "role": "Borde de persistencia",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderRepository.java",
           "line": 10
         },
-        "summary": "OrderRepository es borde de persistencia que encapsula el acceso a datos y a la persistencia.",
-        "top_methods": []
+        "summary": "OrderRepository es borde de persistencia que encapsula el acceso a datos y a la persistencia."
       }
     ],
     "services": [
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @Service",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
-            "name": "AdminService",
-            "type": "service"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Service",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
-        "importance_score": 0.53,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
+        "importance_score": null,
         "kind": "services",
         "line": 15,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': '{\\'name\\': \\'getDashboardStats\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminService.java\\', \\'annotations\\': [\\'Cacheable\\'], \\'annotations_raw\\': [\\'@Cacheable(\"admin-stats\")\\'], \\'line\\': 29, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\'AdminService\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'Map<String, Object>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 29, \\'start_column\\': 5, \\'end_line\\': 38, \\'end_column\\': 6}, \\'parent_class\\': \\'AdminService\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'getStats\\', \\'getSummary\\', \\'of\\', \\'count\\'], \\'num_method_calls\\': 4}', 'parent_class': 'AdminService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\admin\\\\AdminService.java', 'description': {'name': '{\\'name\\': \\'getDashboardStats\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminService.java\\', \\'annotations\\': [\\'Cacheable\\'], \\'annotations_raw\\': [\\'@Cacheable(\"admin-stats\")\\'], \\'line\\': 29, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\'AdminService\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\'Map<String, Object>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 29, \\'start_column\\': 5, \\'end_line\\': 38, \\'end_column\\': 6}, \\'parent_class\\': \\'AdminService\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\': False, \\'is_critical\\': False}, \\'purity\\': {\\'is_pure\\': True, \\'is_read_only\\': True, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'getStats\\', \\'getSummary\\', \\'of\\', \\'count\\'], \\'num_method_calls\\': 4}', 'summary': 'Este método realiza {\\'name\\': \\'get dashboard stats\\', \\'file\\': \\'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\ admin service.java\\', \\'annotations\\': [\\' cacheable\\'], \\'annotations_raw\\': [\\'@ cacheable(\"admin-stats\")\\'], \\'line\\': 29, \\'package\\': \\'com.example.full.admin\\', \\'module\\': \\' admin service\\', \\'visibility\\': \\'public\\', \\'return_type\\': \\' map< string,  object>\\', \\'parameters\\': [], \\'source_span\\': {\\'start_line\\': 29, \\'start_column\\': 5, \\'end_line\\': 38, \\'end_column\\': 6}, \\'parent_class\\': \\' admin service\\', \\'complexity\\': {\\'cyclomatic_complexity\\': 1, \\'cognitive_complexity\\': 0, \\'nesting_depth\\': 0, \\'decision_points\\': 0, \\'risk_level\\': \\'low\\', \\'is_complex\\':  false, \\'is_critical\\':  false}, \\'purity\\': {\\'is_pure\\':  true, \\'is_read_only\\':  true, \\'purity_level\\': \\'pure\\', \\'num_side_effects\\': 0}, \\'side_effects\\': [], \\'method_calls\\': [\\'get stats\\', \\'get summary\\', \\'of\\', \\'count\\'], \\'num_method_calls\\': 4}.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getSystemHealth', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminService.java', 'annotations': [], 'annotations_raw': [], 'line': 40, 'package': 'com.example.full.admin', 'module': 'AdminService', 'visibility': 'public', 'return_type': 'Map<String, Object>', 'parameters': [], 'source_span': {'start_line': 40, 'start_column': 5, 'end_line': 49, 'end_column': 6}, 'parent_class': 'AdminService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['getRuntime', 'totalMemory', 'freeMemory', 'of', 'maxMemory', 'availableProcessors'], 'num_method_calls': 6}\", 'parent_class': 'AdminService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\admin\\\\AdminService.java', 'description': {'name': \"{'name': 'getSystemHealth', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminService.java', 'annotations': [], 'annotations_raw': [], 'line': 40, 'package': 'com.example.full.admin', 'module': 'AdminService', 'visibility': 'public', 'return_type': 'Map<String, Object>', 'parameters': [], 'source_span': {'start_line': 40, 'start_column': 5, 'end_line': 49, 'end_column': 6}, 'parent_class': 'AdminService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['getRuntime', 'totalMemory', 'freeMemory', 'of', 'maxMemory', 'availableProcessors'], 'num_method_calls': 6}\", 'summary': \"Este método realiza {'name': 'get system health', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\ admin service.java', 'annotations': [], 'annotations_raw': [], 'line': 40, 'package': 'com.example.full.admin', 'module': ' admin service', 'visibility': 'public', 'return_type': ' map< string,  object>', 'parameters': [], 'source_span': {'start_line': 40, 'start_column': 5, 'end_line': 49, 'end_column': 6}, 'parent_class': ' admin service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['get runtime', 'total memory', 'free memory', 'of', 'max memory', 'available processors'], 'num_method_calls': 6}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getAuditLog', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminService.java', 'annotations': [], 'annotations_raw': [], 'line': 51, 'package': 'com.example.full.admin', 'module': 'AdminService', 'visibility': 'public', 'return_type': 'Object', 'parameters': ['int limit'], 'source_span': {'start_line': 51, 'start_column': 5, 'end_line': 53, 'end_column': 6}, 'parent_class': 'AdminService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['getRecent'], 'num_method_calls': 1}\", 'parent_class': 'AdminService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\admin\\\\AdminService.java', 'description': {'name': \"{'name': 'getAuditLog', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\AdminService.java', 'annotations': [], 'annotations_raw': [], 'line': 51, 'package': 'com.example.full.admin', 'module': 'AdminService', 'visibility': 'public', 'return_type': 'Object', 'parameters': ['int limit'], 'source_span': {'start_line': 51, 'start_column': 5, 'end_line': 53, 'end_column': 6}, 'parent_class': 'AdminService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['getRecent'], 'num_method_calls': 1}\", 'summary': \"Este método realiza {'name': 'get audit log', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\admin\\\\\\\\ admin service.java', 'annotations': [], 'annotations_raw': [], 'line': 51, 'package': 'com.example.full.admin', 'module': ' admin service', 'visibility': 'public', 'return_type': ' object', 'parameters': ['int limit'], 'source_span': {'start_line': 51, 'start_column': 5, 'end_line': 53, 'end_column': 6}, 'parent_class': ' admin service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['get recent'], 'num_method_calls': 1}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "AdminService",
-        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\admin\\AdminService.java",
           "line": 15
         },
-        "summary": "AdminService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": []
+        "summary": "AdminService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @Service",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
-            "name": "AuthService",
-            "type": "service"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Service",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
-        "importance_score": 0.53,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
+        "importance_score": null,
         "kind": "services",
         "line": 10,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'login', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 23, 'package': 'com.example.full.auth', 'module': 'AuthService', 'visibility': 'public', 'return_type': 'AuthResponse', 'parameters': ['LoginRequest request'], 'source_span': {'start_line': 23, 'start_column': 5, 'end_line': 34, 'end_column': 6}, 'parent_class': 'AuthService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'exception_throw', 'description': 'Lanza una excepción', 'line': 28, 'target': None}], 'method_calls': ['findByEmail', 'getEmail', 'orElseThrow', 'AuthException', 'matches', 'getPassword', 'getPasswordHash', 'setLastLogin', 'now', 'save', 'generate', 'getId', 'getRole', 'AuthResponse'], 'num_method_calls': 14}\", 'parent_class': 'AuthService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\auth\\\\AuthService.java', 'description': {'name': \"{'name': 'login', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 23, 'package': 'com.example.full.auth', 'module': 'AuthService', 'visibility': 'public', 'return_type': 'AuthResponse', 'parameters': ['LoginRequest request'], 'source_span': {'start_line': 23, 'start_column': 5, 'end_line': 34, 'end_column': 6}, 'parent_class': 'AuthService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'exception_throw', 'description': 'Lanza una excepción', 'line': 28, 'target': None}], 'method_calls': ['findByEmail', 'getEmail', 'orElseThrow', 'AuthException', 'matches', 'getPassword', 'getPasswordHash', 'setLastLogin', 'now', 'save', 'generate', 'getId', 'getRole', 'AuthResponse'], 'num_method_calls': 14}\", 'summary': \"Este método realiza {'name': 'login', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\ auth service.java', 'annotations': [' transactional'], 'annotations_raw': ['@ transactional'], 'line': 23, 'package': 'com.example.full.auth', 'module': ' auth service', 'visibility': 'public', 'return_type': ' auth response', 'parameters': [' login request request'], 'source_span': {'start_line': 23, 'start_column': 5, 'end_line': 34, 'end_column': 6}, 'parent_class': ' auth service', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  false, 'is_read_only':  true, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'exception_throw', 'description': ' lanza una excepción', 'line': 28, 'target':  none}], 'method_calls': ['find by email', 'get email', 'or else throw', ' auth exception', 'matches', 'get password', 'get password hash', 'set last login', 'now', 'save', 'generate', 'get id', 'get role', ' auth response'], 'num_method_calls': 14}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Modifica el estado de la base de datos (INSERT)', 'Envía notificaciones o mensajes externos'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'register', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 36, 'package': 'com.example.full.auth', 'module': 'AuthService', 'visibility': 'public', 'return_type': 'AuthResponse', 'parameters': ['RegisterRequest request'], 'source_span': {'start_line': 36, 'start_column': 5, 'end_line': 49, 'end_column': 6}, 'parent_class': 'AuthService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'exception_throw', 'description': 'Lanza una excepción', 'line': 39, 'target': None}], 'method_calls': ['existsByEmail', 'getEmail', 'AuthException', 'Account', 'encode', 'getPassword', 'save', 'generate', 'getId', 'getRole', 'AuthResponse'], 'num_method_calls': 11}\", 'parent_class': 'AuthService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\auth\\\\AuthService.java', 'description': {'name': \"{'name': 'register', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 36, 'package': 'com.example.full.auth', 'module': 'AuthService', 'visibility': 'public', 'return_type': 'AuthResponse', 'parameters': ['RegisterRequest request'], 'source_span': {'start_line': 36, 'start_column': 5, 'end_line': 49, 'end_column': 6}, 'parent_class': 'AuthService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'exception_throw', 'description': 'Lanza una excepción', 'line': 39, 'target': None}], 'method_calls': ['existsByEmail', 'getEmail', 'AuthException', 'Account', 'encode', 'getPassword', 'save', 'generate', 'getId', 'getRole', 'AuthResponse'], 'num_method_calls': 11}\", 'summary': \"Este método realiza {'name': 'register', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\ auth service.java', 'annotations': [' transactional'], 'annotations_raw': ['@ transactional'], 'line': 36, 'package': 'com.example.full.auth', 'module': ' auth service', 'visibility': 'public', 'return_type': ' auth response', 'parameters': [' register request request'], 'source_span': {'start_line': 36, 'start_column': 5, 'end_line': 49, 'end_column': 6}, 'parent_class': ' auth service', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  false, 'is_read_only':  true, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'exception_throw', 'description': ' lanza una excepción', 'line': 39, 'target':  none}], 'method_calls': ['exists by email', 'get email', ' auth exception', ' account', 'encode', 'get password', 'save', 'generate', 'get id', 'get role', ' auth response'], 'num_method_calls': 11}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Modifica el estado de la base de datos (INSERT)', 'Envía notificaciones o mensajes externos'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'validateToken', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthService.java', 'annotations': [], 'annotations_raw': [], 'line': 51, 'package': 'com.example.full.auth', 'module': 'AuthService', 'visibility': 'public', 'return_type': 'Optional<AccountDTO>', 'parameters': ['String token'], 'source_span': {'start_line': 51, 'start_column': 5, 'end_line': 55, 'end_column': 6}, 'parent_class': 'AuthService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['validate', 'flatMap', 'findById', 'parseLong', 'getSubject', 'map'], 'num_method_calls': 6}\", 'parent_class': 'AuthService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\auth\\\\AuthService.java', 'description': {'name': \"{'name': 'validateToken', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthService.java', 'annotations': [], 'annotations_raw': [], 'line': 51, 'package': 'com.example.full.auth', 'module': 'AuthService', 'visibility': 'public', 'return_type': 'Optional<AccountDTO>', 'parameters': ['String token'], 'source_span': {'start_line': 51, 'start_column': 5, 'end_line': 55, 'end_column': 6}, 'parent_class': 'AuthService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['validate', 'flatMap', 'findById', 'parseLong', 'getSubject', 'map'], 'num_method_calls': 6}\", 'summary': \"Este método realiza {'name': 'validate token', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\ auth service.java', 'annotations': [], 'annotations_raw': [], 'line': 51, 'package': 'com.example.full.auth', 'module': ' auth service', 'visibility': 'public', 'return_type': ' optional< account d t o>', 'parameters': [' string token'], 'source_span': {'start_line': 51, 'start_column': 5, 'end_line': 55, 'end_column': 6}, 'parent_class': ' auth service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['validate', 'flat map', 'find by id', 'parse long', 'get subject', 'map'], 'num_method_calls': 6}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'changePassword', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 57, 'package': 'com.example.full.auth', 'module': 'AuthService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['Long accountId', 'String oldPassword', 'String newPassword'], 'source_span': {'start_line': 57, 'start_column': 5, 'end_line': 66, 'end_column': 6}, 'parent_class': 'AuthService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'exception_throw', 'description': 'Lanza una excepción', 'line': 62, 'target': None}], 'method_calls': ['findById', 'orElseThrow', 'AuthException', 'matches', 'getPasswordHash', 'setPasswordHash', 'encode', 'save'], 'num_method_calls': 8}\", 'parent_class': 'AuthService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\auth\\\\AuthService.java', 'description': {'name': \"{'name': 'changePassword', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\AuthService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 57, 'package': 'com.example.full.auth', 'module': 'AuthService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['Long accountId', 'String oldPassword', 'String newPassword'], 'source_span': {'start_line': 57, 'start_column': 5, 'end_line': 66, 'end_column': 6}, 'parent_class': 'AuthService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'exception_throw', 'description': 'Lanza una excepción', 'line': 62, 'target': None}], 'method_calls': ['findById', 'orElseThrow', 'AuthException', 'matches', 'getPasswordHash', 'setPasswordHash', 'encode', 'save'], 'num_method_calls': 8}\", 'summary': \"Este método realiza {'name': 'change password', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\ auth service.java', 'annotations': [' transactional'], 'annotations_raw': ['@ transactional'], 'line': 57, 'package': 'com.example.full.auth', 'module': ' auth service', 'visibility': 'public', 'return_type': 'void', 'parameters': [' long account id', ' string old password', ' string new password'], 'source_span': {'start_line': 57, 'start_column': 5, 'end_line': 66, 'end_column': 6}, 'parent_class': ' auth service', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  false, 'is_read_only':  true, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'exception_throw', 'description': ' lanza una excepción', 'line': 62, 'target':  none}], 'method_calls': ['find by id', 'or else throw', ' auth exception', 'matches', 'get password hash', 'set password hash', 'encode', 'save'], 'num_method_calls': 8}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Modifica el estado de la base de datos (INSERT)', 'Modifica registros existentes (UPDATE)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "AuthService",
-        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\AuthService.java",
           "line": 10
         },
-        "summary": "AuthService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": []
+        "summary": "AuthService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @Service",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
-            "name": "TokenService",
-            "type": "service"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Service",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
-        "importance_score": 0.53,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
+        "importance_score": null,
         "kind": "services",
         "line": 10,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'generate', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\TokenService.java', 'annotations': [], 'annotations_raw': [], 'line': 16, 'package': 'com.example.full.auth', 'module': 'TokenService', 'visibility': 'public', 'return_type': 'String', 'parameters': ['Long userId', 'String role'], 'source_span': {'start_line': 16, 'start_column': 5, 'end_line': 24, 'end_column': 6}, 'parent_class': 'TokenService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['builder', 'setSubject', 'valueOf', 'claim', 'setIssuedAt', 'Date', 'setExpiration', 'currentTimeMillis', 'signWith', 'compact'], 'num_method_calls': 10}\", 'parent_class': 'TokenService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\auth\\\\TokenService.java', 'description': {'name': \"{'name': 'generate', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\TokenService.java', 'annotations': [], 'annotations_raw': [], 'line': 16, 'package': 'com.example.full.auth', 'module': 'TokenService', 'visibility': 'public', 'return_type': 'String', 'parameters': ['Long userId', 'String role'], 'source_span': {'start_line': 16, 'start_column': 5, 'end_line': 24, 'end_column': 6}, 'parent_class': 'TokenService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['builder', 'setSubject', 'valueOf', 'claim', 'setIssuedAt', 'Date', 'setExpiration', 'currentTimeMillis', 'signWith', 'compact'], 'num_method_calls': 10}\", 'summary': \"Este método realiza {'name': 'generate', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\ token service.java', 'annotations': [], 'annotations_raw': [], 'line': 16, 'package': 'com.example.full.auth', 'module': ' token service', 'visibility': 'public', 'return_type': ' string', 'parameters': [' long user id', ' string role'], 'source_span': {'start_line': 16, 'start_column': 5, 'end_line': 24, 'end_column': 6}, 'parent_class': ' token service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['builder', 'set subject', 'value of', 'claim', 'set issued at', ' date', 'set expiration', 'current time millis', 'sign with', 'compact'], 'num_method_calls': 10}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'validate', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\TokenService.java', 'annotations': [], 'annotations_raw': [], 'line': 26, 'package': 'com.example.full.auth', 'module': 'TokenService', 'visibility': 'public', 'return_type': 'Optional<Claims>', 'parameters': ['String token'], 'source_span': {'start_line': 26, 'start_column': 5, 'end_line': 37, 'end_column': 6}, 'parent_class': 'TokenService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['parserBuilder', 'setSigningKey', 'build', 'parseClaimsJws', 'getBody', 'of', 'empty'], 'num_method_calls': 7}\", 'parent_class': 'TokenService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\auth\\\\TokenService.java', 'description': {'name': \"{'name': 'validate', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\TokenService.java', 'annotations': [], 'annotations_raw': [], 'line': 26, 'package': 'com.example.full.auth', 'module': 'TokenService', 'visibility': 'public', 'return_type': 'Optional<Claims>', 'parameters': ['String token'], 'source_span': {'start_line': 26, 'start_column': 5, 'end_line': 37, 'end_column': 6}, 'parent_class': 'TokenService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['parserBuilder', 'setSigningKey', 'build', 'parseClaimsJws', 'getBody', 'of', 'empty'], 'num_method_calls': 7}\", 'summary': \"Este método realiza {'name': 'validate', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\auth\\\\\\\\ token service.java', 'annotations': [], 'annotations_raw': [], 'line': 26, 'package': 'com.example.full.auth', 'module': ' token service', 'visibility': 'public', 'return_type': ' optional< claims>', 'parameters': [' string token'], 'source_span': {'start_line': 26, 'start_column': 5, 'end_line': 37, 'end_column': 6}, 'parent_class': ' token service', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['parser builder', 'set signing key', 'build', 'parse claims jws', 'get body', 'of', 'empty'], 'num_method_calls': 7}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "TokenService",
-        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\auth\\TokenService.java",
           "line": 10
         },
-        "summary": "TokenService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": []
+        "summary": "TokenService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @Service",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\cart\\CartService.java",
-            "name": "CartService",
-            "type": "service"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Service",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\cart\\CartService.java",
-        "importance_score": 0.53,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
+        "importance_score": null,
         "kind": "services",
         "line": 15,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'getCart', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartService.java', 'annotations': [], 'annotations_raw': [], 'line': 29, 'package': 'com.example.full.cart', 'module': 'CartService', 'visibility': 'public', 'return_type': 'CartDTO', 'parameters': ['Long userId'], 'source_span': {'start_line': 29, 'start_column': 5, 'end_line': 33, 'end_column': 6}, 'parent_class': 'CartService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 0, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['opsForList', 'range', 'buildCartDTO', 'emptyList'], 'num_method_calls': 4}\", 'parent_class': 'CartService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\cart\\\\CartService.java', 'description': {'name': \"{'name': 'getCart', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartService.java', 'annotations': [], 'annotations_raw': [], 'line': 29, 'package': 'com.example.full.cart', 'module': 'CartService', 'visibility': 'public', 'return_type': 'CartDTO', 'parameters': ['Long userId'], 'source_span': {'start_line': 29, 'start_column': 5, 'end_line': 33, 'end_column': 6}, 'parent_class': 'CartService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 0, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['opsForList', 'range', 'buildCartDTO', 'emptyList'], 'num_method_calls': 4}\", 'summary': \"Este método realiza {'name': 'get cart', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\ cart service.java', 'annotations': [], 'annotations_raw': [], 'line': 29, 'package': 'com.example.full.cart', 'module': ' cart service', 'visibility': 'public', 'return_type': ' cart d t o', 'parameters': [' long user id'], 'source_span': {'start_line': 29, 'start_column': 5, 'end_line': 33, 'end_column': 6}, 'parent_class': ' cart service', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 0, 'decision_points': 1, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['ops for list', 'range', 'build cart d t o', 'empty list'], 'num_method_calls': 4}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'addItem', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartService.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.cart', 'module': 'CartService', 'visibility': 'public', 'return_type': 'CartDTO', 'parameters': ['Long userId', 'Long productId', 'int quantity'], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 54, 'end_column': 6}, 'parent_class': 'CartService', 'complexity': {'cyclomatic_complexity': 4, 'cognitive_complexity': 4, 'nesting_depth': 1, 'decision_points': 3, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findById', 'orElseThrow', 'IllegalArgumentException', 'opsForList', 'range', 'stream', 'filter', 'productId', 'equals', 'findFirst', 'isPresent', 'map', 'CartItem', 'name', 'price', 'quantity', 'collect', 'toList', 'add', 'getName', 'getPrice', 'delete', 'rightPushAll', 'expire', 'buildCartDTO'], 'num_method_calls': 25}\", 'parent_class': 'CartService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\cart\\\\CartService.java', 'description': {'name': \"{'name': 'addItem', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartService.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.cart', 'module': 'CartService', 'visibility': 'public', 'return_type': 'CartDTO', 'parameters': ['Long userId', 'Long productId', 'int quantity'], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 54, 'end_column': 6}, 'parent_class': 'CartService', 'complexity': {'cyclomatic_complexity': 4, 'cognitive_complexity': 4, 'nesting_depth': 1, 'decision_points': 3, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findById', 'orElseThrow', 'IllegalArgumentException', 'opsForList', 'range', 'stream', 'filter', 'productId', 'equals', 'findFirst', 'isPresent', 'map', 'CartItem', 'name', 'price', 'quantity', 'collect', 'toList', 'add', 'getName', 'getPrice', 'delete', 'rightPushAll', 'expire', 'buildCartDTO'], 'num_method_calls': 25}\", 'summary': \"Este método realiza {'name': 'add item', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\ cart service.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.cart', 'module': ' cart service', 'visibility': 'public', 'return_type': ' cart d t o', 'parameters': [' long user id', ' long product id', 'int quantity'], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 54, 'end_column': 6}, 'parent_class': ' cart service', 'complexity': {'cyclomatic_complexity': 4, 'cognitive_complexity': 4, 'nesting_depth': 1, 'decision_points': 3, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['find by id', 'or else throw', ' illegal argument exception', 'ops for list', 'range', 'stream', 'filter', 'product id', 'equals', 'find first', 'is present', 'map', ' cart item', 'name', 'price', 'quantity', 'collect', 'to list', 'add', 'get name', 'get price', 'delete', 'right push all', 'expire', 'build cart d t o'], 'num_method_calls': 25}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Elimina datos de la base de datos (DELETE)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'removeItem', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartService.java', 'annotations': [], 'annotations_raw': [], 'line': 56, 'package': 'com.example.full.cart', 'module': 'CartService', 'visibility': 'public', 'return_type': 'CartDTO', 'parameters': ['Long userId', 'Long productId'], 'source_span': {'start_line': 56, 'start_column': 5, 'end_line': 67, 'end_column': 6}, 'parent_class': 'CartService', 'complexity': {'cyclomatic_complexity': 3, 'cognitive_complexity': 2, 'nesting_depth': 1, 'decision_points': 2, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['opsForList', 'range', 'buildCartDTO', 'emptyList', 'stream', 'filter', 'productId', 'equals', 'collect', 'toList', 'delete', 'isEmpty', 'rightPushAll', 'expire'], 'num_method_calls': 14}\", 'parent_class': 'CartService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\cart\\\\CartService.java', 'description': {'name': \"{'name': 'removeItem', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartService.java', 'annotations': [], 'annotations_raw': [], 'line': 56, 'package': 'com.example.full.cart', 'module': 'CartService', 'visibility': 'public', 'return_type': 'CartDTO', 'parameters': ['Long userId', 'Long productId'], 'source_span': {'start_line': 56, 'start_column': 5, 'end_line': 67, 'end_column': 6}, 'parent_class': 'CartService', 'complexity': {'cyclomatic_complexity': 3, 'cognitive_complexity': 2, 'nesting_depth': 1, 'decision_points': 2, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['opsForList', 'range', 'buildCartDTO', 'emptyList', 'stream', 'filter', 'productId', 'equals', 'collect', 'toList', 'delete', 'isEmpty', 'rightPushAll', 'expire'], 'num_method_calls': 14}\", 'summary': \"Este método realiza {'name': 'remove item', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\ cart service.java', 'annotations': [], 'annotations_raw': [], 'line': 56, 'package': 'com.example.full.cart', 'module': ' cart service', 'visibility': 'public', 'return_type': ' cart d t o', 'parameters': [' long user id', ' long product id'], 'source_span': {'start_line': 56, 'start_column': 5, 'end_line': 67, 'end_column': 6}, 'parent_class': ' cart service', 'complexity': {'cyclomatic_complexity': 3, 'cognitive_complexity': 2, 'nesting_depth': 1, 'decision_points': 2, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['ops for list', 'range', 'build cart d t o', 'empty list', 'stream', 'filter', 'product id', 'equals', 'collect', 'to list', 'delete', 'is empty', 'right push all', 'expire'], 'num_method_calls': 14}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Elimina datos de la base de datos (DELETE)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'clearCart', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartService.java', 'annotations': [], 'annotations_raw': [], 'line': 69, 'package': 'com.example.full.cart', 'module': 'CartService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['Long userId'], 'source_span': {'start_line': 69, 'start_column': 5, 'end_line': 71, 'end_column': 6}, 'parent_class': 'CartService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['delete'], 'num_method_calls': 1}\", 'parent_class': 'CartService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\cart\\\\CartService.java', 'description': {'name': \"{'name': 'clearCart', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartService.java', 'annotations': [], 'annotations_raw': [], 'line': 69, 'package': 'com.example.full.cart', 'module': 'CartService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['Long userId'], 'source_span': {'start_line': 69, 'start_column': 5, 'end_line': 71, 'end_column': 6}, 'parent_class': 'CartService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['delete'], 'num_method_calls': 1}\", 'summary': \"Este método realiza {'name': 'clear cart', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\ cart service.java', 'annotations': [], 'annotations_raw': [], 'line': 69, 'package': 'com.example.full.cart', 'module': ' cart service', 'visibility': 'public', 'return_type': 'void', 'parameters': [' long user id'], 'source_span': {'start_line': 69, 'start_column': 5, 'end_line': 71, 'end_column': 6}, 'parent_class': ' cart service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['delete'], 'num_method_calls': 1}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Elimina datos de la base de datos (DELETE)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'buildCartDTO', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartService.java', 'annotations': [], 'annotations_raw': [], 'line': 73, 'package': 'com.example.full.cart', 'module': 'CartService', 'visibility': 'private', 'return_type': 'CartDTO', 'parameters': ['List<CartItem> items'], 'source_span': {'start_line': 73, 'start_column': 5, 'end_line': 79, 'end_column': 6}, 'parent_class': 'CartService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['stream', 'map', 'price', 'multiply', 'valueOf', 'quantity', 'reduce', 'mapToInt', 'sum', 'CartDTO'], 'num_method_calls': 10}\", 'parent_class': 'CartService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\cart\\\\CartService.java', 'description': {'name': \"{'name': 'buildCartDTO', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\CartService.java', 'annotations': [], 'annotations_raw': [], 'line': 73, 'package': 'com.example.full.cart', 'module': 'CartService', 'visibility': 'private', 'return_type': 'CartDTO', 'parameters': ['List<CartItem> items'], 'source_span': {'start_line': 73, 'start_column': 5, 'end_line': 79, 'end_column': 6}, 'parent_class': 'CartService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['stream', 'map', 'price', 'multiply', 'valueOf', 'quantity', 'reduce', 'mapToInt', 'sum', 'CartDTO'], 'num_method_calls': 10}\", 'summary': \"Este método realiza {'name': 'build cart d t o', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\cart\\\\\\\\ cart service.java', 'annotations': [], 'annotations_raw': [], 'line': 73, 'package': 'com.example.full.cart', 'module': ' cart service', 'visibility': 'private', 'return_type': ' cart d t o', 'parameters': [' list< cart item> items'], 'source_span': {'start_line': 73, 'start_column': 5, 'end_line': 79, 'end_column': 6}, 'parent_class': ' cart service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['stream', 'map', 'price', 'multiply', 'value of', 'quantity', 'reduce', 'map to int', 'sum', ' cart d t o'], 'num_method_calls': 10}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "CartService",
-        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\cart\\CartService.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\cart\\CartService.java",
           "line": 15
         },
-        "summary": "CartService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": []
+        "summary": "CartService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @Service",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
-            "name": "CatalogService",
-            "type": "service"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Service",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
-        "importance_score": 0.53,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
+        "importance_score": null,
         "kind": "services",
         "line": 10,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'findAll', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': [], 'annotations_raw': [], 'line': 21, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'List<ProductDTO>', 'parameters': [], 'source_span': {'start_line': 21, 'start_column': 5, 'end_line': 24, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findByActiveTrueAndStockGreaterThan', 'stream', 'map', 'collect', 'toList'], 'num_method_calls': 5}\", 'parent_class': 'CatalogService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogService.java', 'description': {'name': \"{'name': 'findAll', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': [], 'annotations_raw': [], 'line': 21, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'List<ProductDTO>', 'parameters': [], 'source_span': {'start_line': 21, 'start_column': 5, 'end_line': 24, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findByActiveTrueAndStockGreaterThan', 'stream', 'map', 'collect', 'toList'], 'num_method_calls': 5}\", 'summary': \"Este método realiza {'name': 'find all', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog service.java', 'annotations': [], 'annotations_raw': [], 'line': 21, 'package': 'com.example.full.catalog', 'module': ' catalog service', 'visibility': 'public', 'return_type': ' list< product d t o>', 'parameters': [], 'source_span': {'start_line': 21, 'start_column': 5, 'end_line': 24, 'end_column': 6}, 'parent_class': ' catalog service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['find by active true and stock greater than', 'stream', 'map', 'collect', 'to list'], 'num_method_calls': 5}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'findById', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': [], 'annotations_raw': [], 'line': 26, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'Optional<ProductDTO>', 'parameters': ['Long id'], 'source_span': {'start_line': 26, 'start_column': 5, 'end_line': 28, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findById', 'map'], 'num_method_calls': 2}\", 'parent_class': 'CatalogService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogService.java', 'description': {'name': \"{'name': 'findById', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': [], 'annotations_raw': [], 'line': 26, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'Optional<ProductDTO>', 'parameters': ['Long id'], 'source_span': {'start_line': 26, 'start_column': 5, 'end_line': 28, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findById', 'map'], 'num_method_calls': 2}\", 'summary': \"Este método realiza {'name': 'find by id', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog service.java', 'annotations': [], 'annotations_raw': [], 'line': 26, 'package': 'com.example.full.catalog', 'module': ' catalog service', 'visibility': 'public', 'return_type': ' optional< product d t o>', 'parameters': [' long id'], 'source_span': {'start_line': 26, 'start_column': 5, 'end_line': 28, 'end_column': 6}, 'parent_class': ' catalog service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['find by id', 'map'], 'num_method_calls': 2}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'findBySku', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': [], 'annotations_raw': [], 'line': 30, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'Optional<ProductDTO>', 'parameters': ['String sku'], 'source_span': {'start_line': 30, 'start_column': 5, 'end_line': 32, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findBySku', 'map'], 'num_method_calls': 2}\", 'parent_class': 'CatalogService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogService.java', 'description': {'name': \"{'name': 'findBySku', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': [], 'annotations_raw': [], 'line': 30, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'Optional<ProductDTO>', 'parameters': ['String sku'], 'source_span': {'start_line': 30, 'start_column': 5, 'end_line': 32, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findBySku', 'map'], 'num_method_calls': 2}\", 'summary': \"Este método realiza {'name': 'find by sku', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog service.java', 'annotations': [], 'annotations_raw': [], 'line': 30, 'package': 'com.example.full.catalog', 'module': ' catalog service', 'visibility': 'public', 'return_type': ' optional< product d t o>', 'parameters': [' string sku'], 'source_span': {'start_line': 30, 'start_column': 5, 'end_line': 32, 'end_column': 6}, 'parent_class': ' catalog service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['find by sku', 'map'], 'num_method_calls': 2}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'search', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': [], 'annotations_raw': [], 'line': 34, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'List<ProductDTO>', 'parameters': ['String query'], 'source_span': {'start_line': 34, 'start_column': 5, 'end_line': 36, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['search', 'stream', 'map', 'collect', 'toList'], 'num_method_calls': 5}\", 'parent_class': 'CatalogService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogService.java', 'description': {'name': \"{'name': 'search', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': [], 'annotations_raw': [], 'line': 34, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'List<ProductDTO>', 'parameters': ['String query'], 'source_span': {'start_line': 34, 'start_column': 5, 'end_line': 36, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['search', 'stream', 'map', 'collect', 'toList'], 'num_method_calls': 5}\", 'summary': \"Este método realiza {'name': 'search', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog service.java', 'annotations': [], 'annotations_raw': [], 'line': 34, 'package': 'com.example.full.catalog', 'module': ' catalog service', 'visibility': 'public', 'return_type': ' list< product d t o>', 'parameters': [' string query'], 'source_span': {'start_line': 34, 'start_column': 5, 'end_line': 36, 'end_column': 6}, 'parent_class': ' catalog service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['search', 'stream', 'map', 'collect', 'to list'], 'num_method_calls': 5}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'findByCategory', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': [], 'annotations_raw': [], 'line': 38, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'List<ProductDTO>', 'parameters': ['Long categoryId'], 'source_span': {'start_line': 38, 'start_column': 5, 'end_line': 41, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findByCategoryIdAndActiveTrue', 'stream', 'map', 'collect', 'toList'], 'num_method_calls': 5}\", 'parent_class': 'CatalogService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogService.java', 'description': {'name': \"{'name': 'findByCategory', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': [], 'annotations_raw': [], 'line': 38, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'List<ProductDTO>', 'parameters': ['Long categoryId'], 'source_span': {'start_line': 38, 'start_column': 5, 'end_line': 41, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findByCategoryIdAndActiveTrue', 'stream', 'map', 'collect', 'toList'], 'num_method_calls': 5}\", 'summary': \"Este método realiza {'name': 'find by category', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog service.java', 'annotations': [], 'annotations_raw': [], 'line': 38, 'package': 'com.example.full.catalog', 'module': ' catalog service', 'visibility': 'public', 'return_type': ' list< product d t o>', 'parameters': [' long category id'], 'source_span': {'start_line': 38, 'start_column': 5, 'end_line': 41, 'end_column': 6}, 'parent_class': ' catalog service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['find by category id and active true', 'stream', 'map', 'collect', 'to list'], 'num_method_calls': 5}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'findAllCategories', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': [], 'annotations_raw': [], 'line': 43, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'List<CategoryDTO>', 'parameters': [], 'source_span': {'start_line': 43, 'start_column': 5, 'end_line': 45, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findAll', 'stream', 'map', 'collect', 'toList'], 'num_method_calls': 5}\", 'parent_class': 'CatalogService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogService.java', 'description': {'name': \"{'name': 'findAllCategories', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': [], 'annotations_raw': [], 'line': 43, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'List<CategoryDTO>', 'parameters': [], 'source_span': {'start_line': 43, 'start_column': 5, 'end_line': 45, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findAll', 'stream', 'map', 'collect', 'toList'], 'num_method_calls': 5}\", 'summary': \"Este método realiza {'name': 'find all categories', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog service.java', 'annotations': [], 'annotations_raw': [], 'line': 43, 'package': 'com.example.full.catalog', 'module': ' catalog service', 'visibility': 'public', 'return_type': ' list< category d t o>', 'parameters': [], 'source_span': {'start_line': 43, 'start_column': 5, 'end_line': 45, 'end_column': 6}, 'parent_class': ' catalog service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['find all', 'stream', 'map', 'collect', 'to list'], 'num_method_calls': 5}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'create', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 47, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'ProductDTO', 'parameters': ['ProductDTO dto'], 'source_span': {'start_line': 47, 'start_column': 5, 'end_line': 59, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 0, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findById', 'getCategoryId', 'orElseThrow', 'IllegalArgumentException', 'Product', 'setSku', 'getSku', 'setName', 'getName', 'setDescription', 'getDescription', 'setPrice', 'getPrice', 'setStock', 'getStock', 'setCategory', 'from', 'save'], 'num_method_calls': 18}\", 'parent_class': 'CatalogService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogService.java', 'description': {'name': \"{'name': 'create', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 47, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'ProductDTO', 'parameters': ['ProductDTO dto'], 'source_span': {'start_line': 47, 'start_column': 5, 'end_line': 59, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 0, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findById', 'getCategoryId', 'orElseThrow', 'IllegalArgumentException', 'Product', 'setSku', 'getSku', 'setName', 'getName', 'setDescription', 'getDescription', 'setPrice', 'getPrice', 'setStock', 'getStock', 'setCategory', 'from', 'save'], 'num_method_calls': 18}\", 'summary': \"Este método realiza {'name': 'create', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog service.java', 'annotations': [' transactional'], 'annotations_raw': ['@ transactional'], 'line': 47, 'package': 'com.example.full.catalog', 'module': ' catalog service', 'visibility': 'public', 'return_type': ' product d t o', 'parameters': [' product d t o dto'], 'source_span': {'start_line': 47, 'start_column': 5, 'end_line': 59, 'end_column': 6}, 'parent_class': ' catalog service', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 0, 'decision_points': 1, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['find by id', 'get category id', 'or else throw', ' illegal argument exception', ' product', 'set sku', 'get sku', 'set name', 'get name', 'set description', 'get description', 'set price', 'get price', 'set stock', 'get stock', 'set category', 'from', 'save'], 'num_method_calls': 18}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Modifica el estado de la base de datos (INSERT)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'update', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 61, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'Optional<ProductDTO>', 'parameters': ['Long id', 'ProductDTO dto'], 'source_span': {'start_line': 61, 'start_column': 5, 'end_line': 70, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 5, 'cognitive_complexity': 4, 'nesting_depth': 1, 'decision_points': 4, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findById', 'map', 'getName', 'setName', 'getDescription', 'setDescription', 'getPrice', 'setPrice', 'getStock', 'setStock', 'from', 'save'], 'num_method_calls': 12}\", 'parent_class': 'CatalogService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogService.java', 'description': {'name': \"{'name': 'update', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 61, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'Optional<ProductDTO>', 'parameters': ['Long id', 'ProductDTO dto'], 'source_span': {'start_line': 61, 'start_column': 5, 'end_line': 70, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 5, 'cognitive_complexity': 4, 'nesting_depth': 1, 'decision_points': 4, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findById', 'map', 'getName', 'setName', 'getDescription', 'setDescription', 'getPrice', 'setPrice', 'getStock', 'setStock', 'from', 'save'], 'num_method_calls': 12}\", 'summary': \"Este método realiza {'name': 'update', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog service.java', 'annotations': [' transactional'], 'annotations_raw': ['@ transactional'], 'line': 61, 'package': 'com.example.full.catalog', 'module': ' catalog service', 'visibility': 'public', 'return_type': ' optional< product d t o>', 'parameters': [' long id', ' product d t o dto'], 'source_span': {'start_line': 61, 'start_column': 5, 'end_line': 70, 'end_column': 6}, 'parent_class': ' catalog service', 'complexity': {'cyclomatic_complexity': 5, 'cognitive_complexity': 4, 'nesting_depth': 1, 'decision_points': 4, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['find by id', 'map', 'get name', 'set name', 'get description', 'set description', 'get price', 'set price', 'get stock', 'set stock', 'from', 'save'], 'num_method_calls': 12}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Modifica el estado de la base de datos (INSERT)', 'Modifica registros existentes (UPDATE)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'deactivate', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 72, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'boolean', 'parameters': ['Long id'], 'source_span': {'start_line': 72, 'start_column': 5, 'end_line': 79, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findById', 'map', 'setActive', 'save', 'orElse'], 'num_method_calls': 5}\", 'parent_class': 'CatalogService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogService.java', 'description': {'name': \"{'name': 'deactivate', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 72, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'boolean', 'parameters': ['Long id'], 'source_span': {'start_line': 72, 'start_column': 5, 'end_line': 79, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findById', 'map', 'setActive', 'save', 'orElse'], 'num_method_calls': 5}\", 'summary': \"Este método realiza {'name': 'deactivate', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog service.java', 'annotations': [' transactional'], 'annotations_raw': ['@ transactional'], 'line': 72, 'package': 'com.example.full.catalog', 'module': ' catalog service', 'visibility': 'public', 'return_type': 'boolean', 'parameters': [' long id'], 'source_span': {'start_line': 72, 'start_column': 5, 'end_line': 79, 'end_column': 6}, 'parent_class': ' catalog service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['find by id', 'map', 'set active', 'save', 'or else'], 'num_method_calls': 5}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Modifica el estado de la base de datos (INSERT)'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getSummary', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': [], 'annotations_raw': [], 'line': 81, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'java.util.Map<String, Object>', 'parameters': [], 'source_span': {'start_line': 81, 'start_column': 5, 'end_line': 86, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['count', 'findByActiveTrueAndStockGreaterThan', 'size', 'of'], 'num_method_calls': 4}\", 'parent_class': 'CatalogService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\catalog\\\\CatalogService.java', 'description': {'name': \"{'name': 'getSummary', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\CatalogService.java', 'annotations': [], 'annotations_raw': [], 'line': 81, 'package': 'com.example.full.catalog', 'module': 'CatalogService', 'visibility': 'public', 'return_type': 'java.util.Map<String, Object>', 'parameters': [], 'source_span': {'start_line': 81, 'start_column': 5, 'end_line': 86, 'end_column': 6}, 'parent_class': 'CatalogService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['count', 'findByActiveTrueAndStockGreaterThan', 'size', 'of'], 'num_method_calls': 4}\", 'summary': \"Este método realiza {'name': 'get summary', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\catalog\\\\\\\\ catalog service.java', 'annotations': [], 'annotations_raw': [], 'line': 81, 'package': 'com.example.full.catalog', 'module': ' catalog service', 'visibility': 'public', 'return_type': 'java.util. map< string,  object>', 'parameters': [], 'source_span': {'start_line': 81, 'start_column': 5, 'end_line': 86, 'end_column': 6}, 'parent_class': ' catalog service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['count', 'find by active true and stock greater than', 'size', 'of'], 'num_method_calls': 4}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}"
+        ],
         "name": "CatalogService",
-        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\catalog\\CatalogService.java",
           "line": 10
         },
-        "summary": "CatalogService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": []
+        "summary": "CatalogService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @Service",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
-            "name": "OrderService",
-            "type": "service"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Service",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
-        "importance_score": 0.53,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
+        "importance_score": null,
         "kind": "services",
         "line": 16,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'findByAccount', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderService.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.orders', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'List<OrderDTO>', 'parameters': ['Long accountId'], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 38, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findByAccountId', 'stream', 'map', 'collect', 'toList'], 'num_method_calls': 5}\", 'parent_class': 'OrderService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderService.java', 'description': {'name': \"{'name': 'findByAccount', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderService.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.orders', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'List<OrderDTO>', 'parameters': ['Long accountId'], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 38, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findByAccountId', 'stream', 'map', 'collect', 'toList'], 'num_method_calls': 5}\", 'summary': \"Este método realiza {'name': 'find by account', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order service.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.orders', 'module': ' order service', 'visibility': 'public', 'return_type': ' list< order d t o>', 'parameters': [' long account id'], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 38, 'end_column': 6}, 'parent_class': ' order service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['find by account id', 'stream', 'map', 'collect', 'to list'], 'num_method_calls': 5}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'findById', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderService.java', 'annotations': [], 'annotations_raw': [], 'line': 40, 'package': 'com.example.full.orders', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'Optional<OrderDTO>', 'parameters': ['Long id'], 'source_span': {'start_line': 40, 'start_column': 5, 'end_line': 42, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findById', 'map'], 'num_method_calls': 2}\", 'parent_class': 'OrderService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderService.java', 'description': {'name': \"{'name': 'findById', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderService.java', 'annotations': [], 'annotations_raw': [], 'line': 40, 'package': 'com.example.full.orders', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'Optional<OrderDTO>', 'parameters': ['Long id'], 'source_span': {'start_line': 40, 'start_column': 5, 'end_line': 42, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findById', 'map'], 'num_method_calls': 2}\", 'summary': \"Este método realiza {'name': 'find by id', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order service.java', 'annotations': [], 'annotations_raw': [], 'line': 40, 'package': 'com.example.full.orders', 'module': ' order service', 'visibility': 'public', 'return_type': ' optional< order d t o>', 'parameters': [' long id'], 'source_span': {'start_line': 40, 'start_column': 5, 'end_line': 42, 'end_column': 6}, 'parent_class': ' order service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['find by id', 'map'], 'num_method_calls': 2}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'findByStatus', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderService.java', 'annotations': [], 'annotations_raw': [], 'line': 44, 'package': 'com.example.full.orders', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'List<OrderDTO>', 'parameters': ['String status'], 'source_span': {'start_line': 44, 'start_column': 5, 'end_line': 47, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findByStatus', 'valueOf', 'stream', 'map', 'collect', 'toList'], 'num_method_calls': 6}\", 'parent_class': 'OrderService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderService.java', 'description': {'name': \"{'name': 'findByStatus', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderService.java', 'annotations': [], 'annotations_raw': [], 'line': 44, 'package': 'com.example.full.orders', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'List<OrderDTO>', 'parameters': ['String status'], 'source_span': {'start_line': 44, 'start_column': 5, 'end_line': 47, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findByStatus', 'valueOf', 'stream', 'map', 'collect', 'toList'], 'num_method_calls': 6}\", 'summary': \"Este método realiza {'name': 'find by status', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order service.java', 'annotations': [], 'annotations_raw': [], 'line': 44, 'package': 'com.example.full.orders', 'module': ' order service', 'visibility': 'public', 'return_type': ' list< order d t o>', 'parameters': [' string status'], 'source_span': {'start_line': 44, 'start_column': 5, 'end_line': 47, 'end_column': 6}, 'parent_class': ' order service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['find by status', 'value of', 'stream', 'map', 'collect', 'to list'], 'num_method_calls': 6}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'checkout', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 49, 'package': 'com.example.full.orders', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'OrderDTO', 'parameters': ['CheckoutRequest req', 'Long accountId', 'String email'], 'source_span': {'start_line': 49, 'start_column': 5, 'end_line': 94, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 5, 'cognitive_complexity': 4, 'nesting_depth': 1, 'decision_points': 4, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'exception_throw', 'description': 'Lanza una excepción', 'line': 53, 'target': None}], 'method_calls': ['getCart', 'items', 'isEmpty', 'IllegalStateException', 'Order', 'setAccountId', 'setCustomerEmail', 'setShippingAddress', 'getShippingAddress', 'OrderLine', 'setOrder', 'setProductId', 'productId', 'setProductName', 'name', 'setQuantity', 'quantity', 'setUnitPrice', 'price', 'getLines', 'add', 'getLineTotal', 'multiply', 'valueOf', 'compareTo', 'setSubtotal', 'setTaxAmount', 'setShippingCost', 'setTotal', 'save', 'record', 'getId', 'processPayment', 'getTotal', 'getPaymentToken', 'setStatus', 'setPaidAt', 'now', 'clearCart', 'sendOrderConfirmation', 'from'], 'num_method_calls': 41}\", 'parent_class': 'OrderService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderService.java', 'description': {'name': \"{'name': 'checkout', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 49, 'package': 'com.example.full.orders', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'OrderDTO', 'parameters': ['CheckoutRequest req', 'Long accountId', 'String email'], 'source_span': {'start_line': 49, 'start_column': 5, 'end_line': 94, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 5, 'cognitive_complexity': 4, 'nesting_depth': 1, 'decision_points': 4, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'exception_throw', 'description': 'Lanza una excepción', 'line': 53, 'target': None}], 'method_calls': ['getCart', 'items', 'isEmpty', 'IllegalStateException', 'Order', 'setAccountId', 'setCustomerEmail', 'setShippingAddress', 'getShippingAddress', 'OrderLine', 'setOrder', 'setProductId', 'productId', 'setProductName', 'name', 'setQuantity', 'quantity', 'setUnitPrice', 'price', 'getLines', 'add', 'getLineTotal', 'multiply', 'valueOf', 'compareTo', 'setSubtotal', 'setTaxAmount', 'setShippingCost', 'setTotal', 'save', 'record', 'getId', 'processPayment', 'getTotal', 'getPaymentToken', 'setStatus', 'setPaidAt', 'now', 'clearCart', 'sendOrderConfirmation', 'from'], 'num_method_calls': 41}\", 'summary': \"Este método realiza {'name': 'checkout', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order service.java', 'annotations': [' transactional'], 'annotations_raw': ['@ transactional'], 'line': 49, 'package': 'com.example.full.orders', 'module': ' order service', 'visibility': 'public', 'return_type': ' order d t o', 'parameters': [' checkout request req', ' long account id', ' string email'], 'source_span': {'start_line': 49, 'start_column': 5, 'end_line': 94, 'end_column': 6}, 'parent_class': ' order service', 'complexity': {'cyclomatic_complexity': 5, 'cognitive_complexity': 4, 'nesting_depth': 1, 'decision_points': 4, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  false, 'is_read_only':  true, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'exception_throw', 'description': ' lanza una excepción', 'line': 53, 'target':  none}], 'method_calls': ['get cart', 'items', 'is empty', ' illegal state exception', ' order', 'set account id', 'set customer email', 'set shipping address', 'get shipping address', ' order line', 'set order', 'set product id', 'product id', 'set product name', 'name', 'set quantity', 'quantity', 'set unit price', 'price', 'get lines', 'add', 'get line total', 'multiply', 'value of', 'compare to', 'set subtotal', 'set tax amount', 'set shipping cost', 'set total', 'save', 'record', 'get id', 'process payment', 'get total', 'get payment token', 'set status', 'set paid at', 'now', 'clear cart', 'send order confirmation', 'from'], 'num_method_calls': 41}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Modifica el estado de la base de datos (INSERT)', 'Envía notificaciones o mensajes externos'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'cancel', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 96, 'package': 'com.example.full.orders', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'Optional<OrderDTO>', 'parameters': ['Long id', 'Long accountId'], 'source_span': {'start_line': 96, 'start_column': 5, 'end_line': 114, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 5, 'cognitive_complexity': 5, 'nesting_depth': 1, 'decision_points': 4, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 2}, 'side_effects': [{'type': 'exception_throw', 'description': 'Lanza una excepción', 'line': 100, 'target': None}, {'type': 'exception_throw', 'description': 'Lanza una excepción', 'line': 103, 'target': None}], 'method_calls': ['findById', 'map', 'getAccountId', 'equals', 'SecurityException', 'getStatus', 'IllegalStateException', 'setStatus', 'save', 'refund', 'getId', 'getTotal', 'sendOrderCancellation', 'getCustomerEmail', 'record', 'from'], 'num_method_calls': 16}\", 'parent_class': 'OrderService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderService.java', 'description': {'name': \"{'name': 'cancel', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 96, 'package': 'com.example.full.orders', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'Optional<OrderDTO>', 'parameters': ['Long id', 'Long accountId'], 'source_span': {'start_line': 96, 'start_column': 5, 'end_line': 114, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 5, 'cognitive_complexity': 5, 'nesting_depth': 1, 'decision_points': 4, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 2}, 'side_effects': [{'type': 'exception_throw', 'description': 'Lanza una excepción', 'line': 100, 'target': None}, {'type': 'exception_throw', 'description': 'Lanza una excepción', 'line': 103, 'target': None}], 'method_calls': ['findById', 'map', 'getAccountId', 'equals', 'SecurityException', 'getStatus', 'IllegalStateException', 'setStatus', 'save', 'refund', 'getId', 'getTotal', 'sendOrderCancellation', 'getCustomerEmail', 'record', 'from'], 'num_method_calls': 16}\", 'summary': \"Este método realiza {'name': 'cancel', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order service.java', 'annotations': [' transactional'], 'annotations_raw': ['@ transactional'], 'line': 96, 'package': 'com.example.full.orders', 'module': ' order service', 'visibility': 'public', 'return_type': ' optional< order d t o>', 'parameters': [' long id', ' long account id'], 'source_span': {'start_line': 96, 'start_column': 5, 'end_line': 114, 'end_column': 6}, 'parent_class': ' order service', 'complexity': {'cyclomatic_complexity': 5, 'cognitive_complexity': 5, 'nesting_depth': 1, 'decision_points': 4, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  false, 'is_read_only':  true, 'purity_level': 'read_only', 'num_side_effects': 2}, 'side_effects': [{'type': 'exception_throw', 'description': ' lanza una excepción', 'line': 100, 'target':  none}, {'type': 'exception_throw', 'description': ' lanza una excepción', 'line': 103, 'target':  none}], 'method_calls': ['find by id', 'map', 'get account id', 'equals', ' security exception', 'get status', ' illegal state exception', 'set status', 'save', 'refund', 'get id', 'get total', 'send order cancellation', 'get customer email', 'record', 'from'], 'num_method_calls': 16}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Modifica el estado de la base de datos (INSERT)', 'Envía notificaciones o mensajes externos'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'updateStatus', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 116, 'package': 'com.example.full.orders', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'Optional<OrderDTO>', 'parameters': ['Long id', 'String newStatus'], 'source_span': {'start_line': 116, 'start_column': 5, 'end_line': 126, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findById', 'map', 'setStatus', 'valueOf', 'save', 'name', 'equals', 'sendShipmentNotification', 'getCustomerEmail', 'getId', 'getTrackingNumber', 'from'], 'num_method_calls': 12}\", 'parent_class': 'OrderService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderService.java', 'description': {'name': \"{'name': 'updateStatus', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderService.java', 'annotations': ['Transactional'], 'annotations_raw': ['@Transactional'], 'line': 116, 'package': 'com.example.full.orders', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'Optional<OrderDTO>', 'parameters': ['Long id', 'String newStatus'], 'source_span': {'start_line': 116, 'start_column': 5, 'end_line': 126, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['findById', 'map', 'setStatus', 'valueOf', 'save', 'name', 'equals', 'sendShipmentNotification', 'getCustomerEmail', 'getId', 'getTrackingNumber', 'from'], 'num_method_calls': 12}\", 'summary': \"Este método realiza {'name': 'update status', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order service.java', 'annotations': [' transactional'], 'annotations_raw': ['@ transactional'], 'line': 116, 'package': 'com.example.full.orders', 'module': ' order service', 'visibility': 'public', 'return_type': ' optional< order d t o>', 'parameters': [' long id', ' string new status'], 'source_span': {'start_line': 116, 'start_column': 5, 'end_line': 126, 'end_column': 6}, 'parent_class': ' order service', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['find by id', 'map', 'set status', 'value of', 'save', 'name', 'equals', 'send shipment notification', 'get customer email', 'get id', 'get tracking number', 'from'], 'num_method_calls': 12}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Modifica el estado de la base de datos (INSERT)', 'Modifica registros existentes (UPDATE)', 'Envía notificaciones o mensajes externos'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'getStats', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderService.java', 'annotations': [], 'annotations_raw': [], 'line': 128, 'package': 'com.example.full.orders', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'OrderStatsDTO', 'parameters': [], 'source_span': {'start_line': 128, 'start_column': 5, 'end_line': 135, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['countByStatus', 'count', 'OrderStatsDTO'], 'num_method_calls': 3}\", 'parent_class': 'OrderService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\orders\\\\OrderService.java', 'description': {'name': \"{'name': 'getStats', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\OrderService.java', 'annotations': [], 'annotations_raw': [], 'line': 128, 'package': 'com.example.full.orders', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'OrderStatsDTO', 'parameters': [], 'source_span': {'start_line': 128, 'start_column': 5, 'end_line': 135, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['countByStatus', 'count', 'OrderStatsDTO'], 'num_method_calls': 3}\", 'summary': \"Este método realiza {'name': 'get stats', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\orders\\\\\\\\ order service.java', 'annotations': [], 'annotations_raw': [], 'line': 128, 'package': 'com.example.full.orders', 'module': ' order service', 'visibility': 'public', 'return_type': ' order stats d t o', 'parameters': [], 'source_span': {'start_line': 128, 'start_column': 5, 'end_line': 135, 'end_column': 6}, 'parent_class': ' order service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['count by status', 'count', ' order stats d t o'], 'num_method_calls': 3}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}"
+        ],
         "name": "OrderService",
-        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\orders\\OrderService.java",
           "line": 16
         },
-        "summary": "OrderService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": []
+        "summary": "OrderService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @Service",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
-            "name": "PaymentService",
-            "type": "service"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Service",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
-        "importance_score": 0.53,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
+        "importance_score": null,
         "kind": "services",
         "line": 13,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'processPayment', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentService.java', 'annotations': [], 'annotations_raw': [], 'line': 23, 'package': 'com.example.full.payment', 'module': 'PaymentService', 'visibility': 'public', 'return_type': 'boolean', 'parameters': ['Long orderId', 'BigDecimal amount', 'String paymentToken'], 'source_span': {'start_line': 23, 'start_column': 5, 'end_line': 33, 'end_column': 6}, 'parent_class': 'PaymentService', 'complexity': {'cyclomatic_complexity': 3, 'cognitive_complexity': 2, 'nesting_depth': 1, 'decision_points': 2, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 26, 'target': 'log'}], 'method_calls': ['isBlank', 'info', 'format', 'record'], 'num_method_calls': 4}\", 'parent_class': 'PaymentService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\payment\\\\PaymentService.java', 'description': {'name': \"{'name': 'processPayment', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentService.java', 'annotations': [], 'annotations_raw': [], 'line': 23, 'package': 'com.example.full.payment', 'module': 'PaymentService', 'visibility': 'public', 'return_type': 'boolean', 'parameters': ['Long orderId', 'BigDecimal amount', 'String paymentToken'], 'source_span': {'start_line': 23, 'start_column': 5, 'end_line': 33, 'end_column': 6}, 'parent_class': 'PaymentService', 'complexity': {'cyclomatic_complexity': 3, 'cognitive_complexity': 2, 'nesting_depth': 1, 'decision_points': 2, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 26, 'target': 'log'}], 'method_calls': ['isBlank', 'info', 'format', 'record'], 'num_method_calls': 4}\", 'summary': \"Este método realiza {'name': 'process payment', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\ payment service.java', 'annotations': [], 'annotations_raw': [], 'line': 23, 'package': 'com.example.full.payment', 'module': ' payment service', 'visibility': 'public', 'return_type': 'boolean', 'parameters': [' long order id', ' big decimal amount', ' string payment token'], 'source_span': {'start_line': 23, 'start_column': 5, 'end_line': 33, 'end_column': 6}, 'parent_class': ' payment service', 'complexity': {'cyclomatic_complexity': 3, 'cognitive_complexity': 2, 'nesting_depth': 1, 'decision_points': 2, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  false, 'is_read_only':  true, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': ' logging: log()', 'line': 26, 'target': 'log'}], 'method_calls': ['is blank', 'info', 'format', 'record'], 'num_method_calls': 4}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'refund', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentService.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.payment', 'module': 'PaymentService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['Long orderId', 'BigDecimal amount'], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 38, 'end_column': 6}, 'parent_class': 'PaymentService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 36, 'target': 'log'}], 'method_calls': ['info', 'format', 'record'], 'num_method_calls': 3}\", 'parent_class': 'PaymentService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\payment\\\\PaymentService.java', 'description': {'name': \"{'name': 'refund', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentService.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.payment', 'module': 'PaymentService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['Long orderId', 'BigDecimal amount'], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 38, 'end_column': 6}, 'parent_class': 'PaymentService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 36, 'target': 'log'}], 'method_calls': ['info', 'format', 'record'], 'num_method_calls': 3}\", 'summary': \"Este método realiza {'name': 'refund', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\ payment service.java', 'annotations': [], 'annotations_raw': [], 'line': 35, 'package': 'com.example.full.payment', 'module': ' payment service', 'visibility': 'public', 'return_type': 'void', 'parameters': [' long order id', ' big decimal amount'], 'source_span': {'start_line': 35, 'start_column': 5, 'end_line': 38, 'end_column': 6}, 'parent_class': ' payment service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  false, 'is_read_only':  true, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': ' logging: log()', 'line': 36, 'target': 'log'}], 'method_calls': ['info', 'format', 'record'], 'num_method_calls': 3}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getStatus', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentService.java', 'annotations': [], 'annotations_raw': [], 'line': 40, 'package': 'com.example.full.payment', 'module': 'PaymentService', 'visibility': 'public', 'return_type': 'PaymentStatusDTO', 'parameters': ['Long orderId'], 'source_span': {'start_line': 40, 'start_column': 5, 'end_line': 42, 'end_column': 6}, 'parent_class': 'PaymentService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['PaymentStatusDTO'], 'num_method_calls': 1}\", 'parent_class': 'PaymentService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\payment\\\\PaymentService.java', 'description': {'name': \"{'name': 'getStatus', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\PaymentService.java', 'annotations': [], 'annotations_raw': [], 'line': 40, 'package': 'com.example.full.payment', 'module': 'PaymentService', 'visibility': 'public', 'return_type': 'PaymentStatusDTO', 'parameters': ['Long orderId'], 'source_span': {'start_line': 40, 'start_column': 5, 'end_line': 42, 'end_column': 6}, 'parent_class': 'PaymentService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['PaymentStatusDTO'], 'num_method_calls': 1}\", 'summary': \"Este método realiza {'name': 'get status', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\payment\\\\\\\\ payment service.java', 'annotations': [], 'annotations_raw': [], 'line': 40, 'package': 'com.example.full.payment', 'module': ' payment service', 'visibility': 'public', 'return_type': ' payment status d t o', 'parameters': [' long order id'], 'source_span': {'start_line': 40, 'start_column': 5, 'end_line': 42, 'end_column': 6}, 'parent_class': ' payment service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [' payment status d t o'], 'num_method_calls': 1}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "PaymentService",
-        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\payment\\PaymentService.java",
           "line": 13
         },
-        "summary": "PaymentService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": []
+        "summary": "PaymentService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @Service",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
-            "name": "AuditService",
-            "type": "service"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Service",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
-        "importance_score": 0.53,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
+        "importance_score": null,
         "kind": "services",
         "line": 15,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'record', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\AuditService.java', 'annotations': [], 'annotations_raw': [], 'line': 21, 'package': 'com.example.full.shared', 'module': 'AuditService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['String event', 'Long actorId', 'String detail'], 'source_span': {'start_line': 21, 'start_column': 5, 'end_line': 25, 'end_column': 6}, 'parent_class': 'AuditService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 24, 'target': 'log'}], 'method_calls': ['AuditEntry', 'now', 'add', 'info', 'format'], 'num_method_calls': 5}\", 'parent_class': 'AuditService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\shared\\\\AuditService.java', 'description': {'name': \"{'name': 'record', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\AuditService.java', 'annotations': [], 'annotations_raw': [], 'line': 21, 'package': 'com.example.full.shared', 'module': 'AuditService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['String event', 'Long actorId', 'String detail'], 'source_span': {'start_line': 21, 'start_column': 5, 'end_line': 25, 'end_column': 6}, 'parent_class': 'AuditService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 24, 'target': 'log'}], 'method_calls': ['AuditEntry', 'now', 'add', 'info', 'format'], 'num_method_calls': 5}\", 'summary': \"Este método realiza {'name': 'record', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\ audit service.java', 'annotations': [], 'annotations_raw': [], 'line': 21, 'package': 'com.example.full.shared', 'module': ' audit service', 'visibility': 'public', 'return_type': 'void', 'parameters': [' string event', ' long actor id', ' string detail'], 'source_span': {'start_line': 21, 'start_column': 5, 'end_line': 25, 'end_column': 6}, 'parent_class': ' audit service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  false, 'is_read_only':  true, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': ' logging: log()', 'line': 24, 'target': 'log'}], 'method_calls': [' audit entry', 'now', 'add', 'info', 'format'], 'num_method_calls': 5}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'getRecent', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\AuditService.java', 'annotations': [], 'annotations_raw': [], 'line': 27, 'package': 'com.example.full.shared', 'module': 'AuditService', 'visibility': 'public', 'return_type': 'List<AuditEntry>', 'parameters': ['int limit'], 'source_span': {'start_line': 27, 'start_column': 5, 'end_line': 30, 'end_column': 6}, 'parent_class': 'AuditService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['max', 'size', 'subList'], 'num_method_calls': 3}\", 'parent_class': 'AuditService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\shared\\\\AuditService.java', 'description': {'name': \"{'name': 'getRecent', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\AuditService.java', 'annotations': [], 'annotations_raw': [], 'line': 27, 'package': 'com.example.full.shared', 'module': 'AuditService', 'visibility': 'public', 'return_type': 'List<AuditEntry>', 'parameters': ['int limit'], 'source_span': {'start_line': 27, 'start_column': 5, 'end_line': 30, 'end_column': 6}, 'parent_class': 'AuditService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['max', 'size', 'subList'], 'num_method_calls': 3}\", 'summary': \"Este método realiza {'name': 'get recent', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\ audit service.java', 'annotations': [], 'annotations_raw': [], 'line': 27, 'package': 'com.example.full.shared', 'module': ' audit service', 'visibility': 'public', 'return_type': ' list< audit entry>', 'parameters': ['int limit'], 'source_span': {'start_line': 27, 'start_column': 5, 'end_line': 30, 'end_column': 6}, 'parent_class': ' audit service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['max', 'size', 'sub list'], 'num_method_calls': 3}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'count', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\AuditService.java', 'annotations': [], 'annotations_raw': [], 'line': 32, 'package': 'com.example.full.shared', 'module': 'AuditService', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 32, 'start_column': 5, 'end_line': 34, 'end_column': 6}, 'parent_class': 'AuditService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['size'], 'num_method_calls': 1}\", 'parent_class': 'AuditService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\shared\\\\AuditService.java', 'description': {'name': \"{'name': 'count', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\AuditService.java', 'annotations': [], 'annotations_raw': [], 'line': 32, 'package': 'com.example.full.shared', 'module': 'AuditService', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 32, 'start_column': 5, 'end_line': 34, 'end_column': 6}, 'parent_class': 'AuditService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['size'], 'num_method_calls': 1}\", 'summary': \"Este método realiza {'name': 'count', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\ audit service.java', 'annotations': [], 'annotations_raw': [], 'line': 32, 'package': 'com.example.full.shared', 'module': ' audit service', 'visibility': 'public', 'return_type': 'long', 'parameters': [], 'source_span': {'start_line': 32, 'start_column': 5, 'end_line': 34, 'end_column': 6}, 'parent_class': ' audit service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  true, 'is_read_only':  true, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['size'], 'num_method_calls': 1}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "AuditService",
-        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\AuditService.java",
           "line": 15
         },
-        "summary": "AuditService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": []
+        "summary": "AuditService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte."
       },
       {
-        "confidence": 0.5,
-        "confidence_breakdown": {
-          "annotation": {
-            "reason": "found @Service",
-            "score": 0.95
-          },
-          "entity": {
-            "file": "src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
-            "name": "EmailService",
-            "type": "service"
-          },
-          "location": {
-            "reason": "location not used in V1 (fallback)",
-            "score": 0.5
-          },
-          "pattern": {
-            "reason": "name matches *Service",
-            "score": 0.7
-          },
-          "strategy": "min"
-        },
-        "confidence_factors": {
-          "annotation": 0.95,
-          "location": 0.5,
-          "pattern": 0.7
-        },
-        "confidence_level": "baja",
-        "file": "src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
-        "importance_score": 0.53,
+        "confidence": null,
+        "confidence_breakdown": null,
+        "confidence_factors": null,
+        "confidence_level": null,
+        "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
+        "importance_score": null,
         "kind": "services",
         "line": 12,
         "method_profiles": [],
-        "method_summary": {
-          "intent_counts": {},
-          "primary_intent": "Desconocido",
-          "ranked_methods": [],
-          "top_methods": []
-        },
-        "methods": [],
+        "method_summary": {},
+        "methods": [
+          "{'name': \"{'name': 'sendOrderConfirmation', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\EmailService.java', 'annotations': [], 'annotations_raw': [], 'line': 17, 'package': 'com.example.full.shared', 'module': 'EmailService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['String to', 'Long orderId', 'BigDecimal total'], 'source_span': {'start_line': 17, 'start_column': 5, 'end_line': 19, 'end_column': 6}, 'parent_class': 'EmailService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 18, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}\", 'parent_class': 'EmailService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\shared\\\\EmailService.java', 'description': {'name': \"{'name': 'sendOrderConfirmation', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\EmailService.java', 'annotations': [], 'annotations_raw': [], 'line': 17, 'package': 'com.example.full.shared', 'module': 'EmailService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['String to', 'Long orderId', 'BigDecimal total'], 'source_span': {'start_line': 17, 'start_column': 5, 'end_line': 19, 'end_column': 6}, 'parent_class': 'EmailService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 18, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}\", 'summary': \"Este método realiza {'name': 'send order confirmation', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\ email service.java', 'annotations': [], 'annotations_raw': [], 'line': 17, 'package': 'com.example.full.shared', 'module': ' email service', 'visibility': 'public', 'return_type': 'void', 'parameters': [' string to', ' long order id', ' big decimal total'], 'source_span': {'start_line': 17, 'start_column': 5, 'end_line': 19, 'end_column': 6}, 'parent_class': ' email service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  false, 'is_read_only':  true, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': ' logging: log()', 'line': 18, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Envía notificaciones o mensajes externos'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'sendOrderCancellation', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\EmailService.java', 'annotations': [], 'annotations_raw': [], 'line': 21, 'package': 'com.example.full.shared', 'module': 'EmailService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['String to', 'Long orderId'], 'source_span': {'start_line': 21, 'start_column': 5, 'end_line': 23, 'end_column': 6}, 'parent_class': 'EmailService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 22, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}\", 'parent_class': 'EmailService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\shared\\\\EmailService.java', 'description': {'name': \"{'name': 'sendOrderCancellation', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\EmailService.java', 'annotations': [], 'annotations_raw': [], 'line': 21, 'package': 'com.example.full.shared', 'module': 'EmailService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['String to', 'Long orderId'], 'source_span': {'start_line': 21, 'start_column': 5, 'end_line': 23, 'end_column': 6}, 'parent_class': 'EmailService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 22, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}\", 'summary': \"Este método realiza {'name': 'send order cancellation', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\ email service.java', 'annotations': [], 'annotations_raw': [], 'line': 21, 'package': 'com.example.full.shared', 'module': ' email service', 'visibility': 'public', 'return_type': 'void', 'parameters': [' string to', ' long order id'], 'source_span': {'start_line': 21, 'start_column': 5, 'end_line': 23, 'end_column': 6}, 'parent_class': ' email service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  false, 'is_read_only':  true, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': ' logging: log()', 'line': 22, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Envía notificaciones o mensajes externos'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}",
+          "{'name': \"{'name': 'sendShipmentNotification', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\EmailService.java', 'annotations': [], 'annotations_raw': [], 'line': 25, 'package': 'com.example.full.shared', 'module': 'EmailService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['String to', 'Long orderId', 'String tracking'], 'source_span': {'start_line': 25, 'start_column': 5, 'end_line': 27, 'end_column': 6}, 'parent_class': 'EmailService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 26, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}\", 'parent_class': 'EmailService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\shared\\\\EmailService.java', 'description': {'name': \"{'name': 'sendShipmentNotification', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\EmailService.java', 'annotations': [], 'annotations_raw': [], 'line': 25, 'package': 'com.example.full.shared', 'module': 'EmailService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['String to', 'Long orderId', 'String tracking'], 'source_span': {'start_line': 25, 'start_column': 5, 'end_line': 27, 'end_column': 6}, 'parent_class': 'EmailService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 26, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}\", 'summary': \"Este método realiza {'name': 'send shipment notification', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\ email service.java', 'annotations': [], 'annotations_raw': [], 'line': 25, 'package': 'com.example.full.shared', 'module': ' email service', 'visibility': 'public', 'return_type': 'void', 'parameters': [' string to', ' long order id', ' string tracking'], 'source_span': {'start_line': 25, 'start_column': 5, 'end_line': 27, 'end_column': 6}, 'parent_class': ' email service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  false, 'is_read_only':  true, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': ' logging: log()', 'line': 26, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Envía notificaciones o mensajes externos'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'sendWelcome', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\EmailService.java', 'annotations': [], 'annotations_raw': [], 'line': 29, 'package': 'com.example.full.shared', 'module': 'EmailService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['String to', 'String name'], 'source_span': {'start_line': 29, 'start_column': 5, 'end_line': 31, 'end_column': 6}, 'parent_class': 'EmailService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 30, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}\", 'parent_class': 'EmailService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\shared\\\\EmailService.java', 'description': {'name': \"{'name': 'sendWelcome', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\EmailService.java', 'annotations': [], 'annotations_raw': [], 'line': 29, 'package': 'com.example.full.shared', 'module': 'EmailService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['String to', 'String name'], 'source_span': {'start_line': 29, 'start_column': 5, 'end_line': 31, 'end_column': 6}, 'parent_class': 'EmailService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 30, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}\", 'summary': \"Este método realiza {'name': 'send welcome', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\ email service.java', 'annotations': [], 'annotations_raw': [], 'line': 29, 'package': 'com.example.full.shared', 'module': ' email service', 'visibility': 'public', 'return_type': 'void', 'parameters': [' string to', ' string name'], 'source_span': {'start_line': 29, 'start_column': 5, 'end_line': 31, 'end_column': 6}, 'parent_class': ' email service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  false, 'is_read_only':  true, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': ' logging: log()', 'line': 30, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Envía notificaciones o mensajes externos'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}",
+          "{'name': \"{'name': 'sendPasswordReset', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\EmailService.java', 'annotations': [], 'annotations_raw': [], 'line': 33, 'package': 'com.example.full.shared', 'module': 'EmailService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['String to', 'String token'], 'source_span': {'start_line': 33, 'start_column': 5, 'end_line': 35, 'end_column': 6}, 'parent_class': 'EmailService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 34, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}\", 'parent_class': 'EmailService', 'file': 'examples\\\\spring-rest-full\\\\src\\\\main\\\\java\\\\com\\\\example\\\\full\\\\shared\\\\EmailService.java', 'description': {'name': \"{'name': 'sendPasswordReset', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\EmailService.java', 'annotations': [], 'annotations_raw': [], 'line': 33, 'package': 'com.example.full.shared', 'module': 'EmailService', 'visibility': 'public', 'return_type': 'void', 'parameters': ['String to', 'String token'], 'source_span': {'start_line': 33, 'start_column': 5, 'end_line': 35, 'end_column': 6}, 'parent_class': 'EmailService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': False, 'is_read_only': True, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': 'Logging: log()', 'line': 34, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}\", 'summary': \"Este método realiza {'name': 'send password reset', 'file': 'examples\\\\\\\\spring-rest-full\\\\\\\\src\\\\\\\\main\\\\\\\\java\\\\\\\\com\\\\\\\\example\\\\\\\\full\\\\\\\\shared\\\\\\\\ email service.java', 'annotations': [], 'annotations_raw': [], 'line': 33, 'package': 'com.example.full.shared', 'module': ' email service', 'visibility': 'public', 'return_type': 'void', 'parameters': [' string to', ' string token'], 'source_span': {'start_line': 33, 'start_column': 5, 'end_line': 35, 'end_column': 6}, 'parent_class': ' email service', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex':  false, 'is_critical':  false}, 'purity': {'is_pure':  false, 'is_read_only':  true, 'purity_level': 'read_only', 'num_side_effects': 1}, 'side_effects': [{'type': 'logging', 'description': ' logging: log()', 'line': 34, 'target': 'log'}], 'method_calls': ['info', 'format'], 'num_method_calls': 2}.\", 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': [], 'side_effects': ['Envía notificaciones o mensajes externos'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+        ],
         "name": "EmailService",
-        "primary_intent": "Desconocido",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
         "source": {
-          "file": "src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
+          "file": "examples\\spring-rest-full\\src\\main\\java\\com\\example\\full\\shared\\EmailService.java",
           "line": 12
         },
-        "summary": "EmailService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
-        "top_methods": []
+        "summary": "EmailService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte."
       }
     ]
   },
@@ -5033,7 +3575,88 @@ export const apkgSummary = {
       "why_it_matters": "Permite comparar resultados entre ejecuciones con confianza."
     }
   ],
-  "heavy_classes": [],
+  "heavy_classes": [
+    {
+      "kind": "dtos",
+      "method_count": 16,
+      "name": "ProductDTO",
+      "role": "Contrato de datos",
+      "severity": "crítica",
+      "smell": "god_class",
+      "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+      "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
+    },
+    {
+      "kind": "dtos",
+      "method_count": 16,
+      "name": "ProductDTO",
+      "role": "Contrato de datos",
+      "severity": "crítica",
+      "smell": "god_class",
+      "summary": "ProductDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+      "why_it_matters": "Tiene 16 método(s) (god class); conviene revisar si concentra demasiadas responsabilidades."
+    },
+    {
+      "kind": "services",
+      "method_count": 10,
+      "name": "CatalogService",
+      "role": "Capa de orquestación del negocio",
+      "severity": "alta",
+      "smell": "fat_service",
+      "summary": "CatalogService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
+      "why_it_matters": "Tiene 10 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
+    },
+    {
+      "kind": "services",
+      "method_count": 7,
+      "name": "OrderService",
+      "role": "Capa de orquestación del negocio",
+      "severity": "moderada",
+      "smell": "fat_service",
+      "summary": "OrderService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
+      "why_it_matters": "Tiene 7 método(s) (fat service); conviene revisar si concentra demasiadas responsabilidades."
+    },
+    {
+      "kind": "controllers",
+      "method_count": 7,
+      "name": "CatalogController",
+      "role": "Punto de entrada HTTP",
+      "severity": "moderada",
+      "smell": "fat_controller",
+      "summary": "CatalogController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
+      "why_it_matters": "Tiene 7 método(s) (fat controller); conviene revisar si concentra demasiadas responsabilidades."
+    },
+    {
+      "kind": "dtos",
+      "method_count": 6,
+      "name": "OrderLineDTO",
+      "role": "Contrato de datos",
+      "severity": "moderada",
+      "smell": "heavy_class",
+      "summary": "OrderLineDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+      "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
+    },
+    {
+      "kind": "dtos",
+      "method_count": 6,
+      "name": "CategoryDTO",
+      "role": "Contrato de datos",
+      "severity": "moderada",
+      "smell": "heavy_class",
+      "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+      "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
+    },
+    {
+      "kind": "dtos",
+      "method_count": 6,
+      "name": "CategoryDTO",
+      "role": "Contrato de datos",
+      "severity": "moderada",
+      "smell": "heavy_class",
+      "summary": "CategoryDTO es contrato de datos que representa datos de transporte entre capas o expuestos al cliente.",
+      "why_it_matters": "Tiene 6 método(s) (heavy class); conviene revisar si concentra demasiadas responsabilidades."
+    }
+  ],
   "next_steps": [
     "Abre primero REPORT.html para obtener la historia visual para humanos.",
     "Usa SUMMARY.json cuando quieras un briefing compacto o cuando otra herramienta necesite un resumen estructurado.",
@@ -5041,7 +3664,7 @@ export const apkgSummary = {
     "Sigue los archivos y las líneas del inventario de entidades para verificar el comportamiento en el código."
   ],
   "overview": {
-    "analysis_duration": "0.59s",
+    "analysis_duration": "1.50s",
     "analysis_scope": "Análisis estático determinista de una base de código Java/Spring.",
     "build_tool": "Maven",
     "code_lines": 1481,
@@ -5076,6 +3699,10 @@ export const apkgSummary = {
       "topic": "Integraciones externas"
     },
     {
+      "detail": "Se detectaron 8 clase(s) con 6+ métodos; las más destacadas son: ProductDTO, ProductDTO, CatalogService.",
+      "topic": "Clases demasiado pesadas"
+    },
+    {
       "detail": "Se detectaron 1 señal(es) de desalineación de contextos. Ejemplo: Existen varios contextos detectados, pero no se observan relaciones entre ellos; conviene verificar si el split real es correcto. ",
       "topic": "Contextos mal delimitados"
     },
@@ -5088,7 +3715,7 @@ export const apkgSummary = {
   "traceability": {
     "apkg_version": "1.1.0",
     "fidelity": "Cada entidad conserva su archivo fuente y su línea cuando está disponible.",
-    "generated_at": "2026-05-27T09:30:22.731400+00:00",
+    "generated_at": "2026-05-27T12:05:36.763326+00:00",
     "notes": [
       "Este JSON está pensado tanto para personas como para automatizaciones posteriores.",
       "Úsalo como entrada compacta antes de abrir el PDF o el HTML completo."

@@ -729,6 +729,124 @@ def _endpoint_method_label(controller: dict[str, Any], endpoint: dict[str, Any],
     return f"{method_name}() → {http} {path}" if method_name != "Not captured" else f"{http} {path}"
 
 
+def _advanced_metrics_section(model: dict[str, Any]) -> list[str]:
+    """Genera sección de métricas avanzadas (cohesión y acoplamiento)."""
+    lines = ["## 📐 Advanced Quality Metrics", ""]
+    lines.append("This section presents advanced code quality metrics measuring internal cohesion and coupling.")
+    lines.append("")
+    
+    # Get classes with metrics
+    universal = model.get("universal", {})
+    classes = universal.get("classes", [])
+    
+    classes_with_metrics = []
+    for cls in classes:
+        if not isinstance(cls, dict):
+            continue
+        
+        cohesion = cls.get("cohesion_metrics", {})
+        coupling = cls.get("coupling_metrics", {})
+        
+        if cohesion or coupling:
+            classes_with_metrics.append({
+                "name": cls.get("name", "Unknown"),
+                "kind": cls.get("kind", "component"),
+                "cohesion": cohesion,
+                "coupling": coupling
+            })
+    
+    if not classes_with_metrics:
+        lines.append("*No advanced metrics available. Run analysis with metrics enabled.*")
+        lines.append("")
+        return lines
+    
+    # Metrics explanation
+    lines.append("### Metrics Glossary")
+    lines.append("")
+    lines.append("- **LCOM4**: Lack of Cohesion in Methods 4. Number of disconnected method groups. Ideal: 1")
+    lines.append("- **TCC**: Tight Class Cohesion. Percentage of method pairs sharing field access. Ideal: > 0.5")
+    lines.append("- **Fan-in**: Number of classes depending on this class (stability)")
+    lines.append("- **Fan-out**: Number of classes this class depends on (instability)")
+    lines.append("- **Instability**: I = Fan-out / (Fan-in + Fan-out). Range: 0-1 (0=stable, 1=unstable)")
+    lines.append("")
+    
+    # Cohesion metrics table
+    lines.append("### Cohesion Metrics")
+    lines.append("")
+    
+    cohesion_rows = []
+    for cls_data in classes_with_metrics[:20]:  # Top 20
+        cohesion = cls_data.get("cohesion", {})
+        if cohesion:
+            cohesion_rows.append([
+                cls_data["name"],
+                cls_data["kind"],
+                str(cohesion.get("lcom4", "N/A")),
+                f"{cohesion.get('tcc', 0):.3f}",
+                cohesion.get("cohesion_level", "unknown")
+            ])
+    
+    if cohesion_rows:
+        lines.append(_md_table(
+            ["Component", "Type", "LCOM4", "TCC", "Level"],
+            cohesion_rows
+        ).rstrip())
+        lines.append("")
+    
+    # Coupling metrics table
+    lines.append("### Coupling Metrics")
+    lines.append("")
+    
+    coupling_rows = []
+    for cls_data in classes_with_metrics[:20]:
+        coupling = cls_data.get("coupling", {})
+        if coupling:
+            coupling_rows.append([
+                cls_data["name"],
+                str(coupling.get("fan_in", "N/A")),
+                str(coupling.get("fan_out", "N/A")),
+                f"{coupling.get('instability', 0):.3f}",
+                coupling.get("stability_level", "unknown")
+            ])
+    
+    if coupling_rows:
+        lines.append(_md_table(
+            ["Component", "Fan-in", "Fan-out", "Instability", "Stability"],
+            coupling_rows
+        ).rstrip())
+        lines.append("")
+    
+    # Main Sequence analysis
+    lines.append("### Main Sequence Analysis")
+    lines.append("")
+    lines.append("The Main Sequence is the ideal line where Abstractness + Instability = 1. Components close to this line are well-balanced.")
+    lines.append("")
+    
+    distance_rows = []
+    for cls_data in classes_with_metrics[:15]:
+        coupling = cls_data.get("coupling", {})
+        if coupling and "abstractness" in coupling:
+            distance = coupling.get("distance_from_main", 0)
+            status = "✓ Well balanced" if distance < 0.3 else "⚠ Review" if distance < 0.6 else "❌ Critical"
+            
+            distance_rows.append([
+                cls_data["name"],
+                f"{coupling.get('abstractness', 0):.3f}",
+                f"{coupling.get('instability', 0):.3f}",
+                f"{distance:.3f}",
+                status
+            ])
+    
+    if distance_rows:
+        lines.append(_md_table(
+            ["Component", "Abstractness", "Instability", "Distance", "Status"],
+            distance_rows
+        ).rstrip())
+        lines.append("")
+    
+    return lines
+
+
 def _readme_sections(model: dict[str, Any]) -> list[list[str]]:
     summary = _summary(model)
     entities = model.get("entities", {}) or {}
@@ -1036,6 +1154,9 @@ def _readme_sections(model: dict[str, Any]) -> list[list[str]]:
     code_lines = _code_line_count(model)
     statistics = ["## 📊 Code Statistics", "", _md_table(["Metric", "Count"], [["Controllers", str(len(controllers))], ["Services", str(len(services))], ["Repositories", str(len(repositories))], ["DTOs", str(len(dtos))], ["Endpoints", str(len(endpoints))], ["Code Lines", str(code_lines) if code_lines else "Not detected"]]).rstrip()]
     sections.append(statistics)
+
+    # Add advanced metrics section
+    sections.append(_advanced_metrics_section(model))
 
     security_lines = ["## 🔐 Security & Authentication", "", _md_table(["Aspect", "Value"], [["Authentication Method", "Not captured in current model"], ["Authorization Levels", "Not captured in current model"], ["Protected Endpoints", "POST/PUT/DELETE endpoints should be reviewed manually"], ["Token Format", "Not captured in current model"], ["Token Expiry", "Not captured in current model"]]).rstrip(), ""]
     sections.append(security_lines)

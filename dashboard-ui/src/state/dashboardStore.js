@@ -4,6 +4,8 @@ const DEFAULT_FILTERS = {
   query: '',
   type: 'all',
   httpMethod: 'all',
+  componentType: null,
+  riskLevel: null,
 };
 
 export const useDashboardStore = create((set) => ({
@@ -15,6 +17,7 @@ export const useDashboardStore = create((set) => ({
   selectedComponent: null,
   selectedMethod: null,
   focusModule: null,
+  analysisData: null,
   setTheme: (theme) => set({ theme }),
   setLocale: (locale) => set({ locale }),
   toggleTheme: () => set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
@@ -24,4 +27,8 @@ export const useDashboardStore = create((set) => ({
   setSelectedComponent: (selectedComponent) => set({ selectedComponent }),
   setSelectedMethod: (selectedMethod) => set({ selectedMethod }),
   setFocusModule: (focusModule) => set({ focusModule }),
+  setAnalysisData: (analysisData) => set({ analysisData }),
 }));
+
+// Convenience hook for analysis data
+export const useAnalysisData = () => useDashboardStore((state) => state.analysisData);

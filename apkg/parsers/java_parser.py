@@ -8,6 +8,7 @@ from typing import Any
 from apkg.errors import ErrorCode, ErrorCollector
 from apkg.complexity.method_complexity_analyzer import MethodComplexityAnalyzer
 from apkg.analyzer.call_graph_extractor import CallGraphExtractor
+from apkg.semantic.side_effects_detector import SideEffectsDetector
 
 
 def _get_java_language():
@@ -362,6 +363,10 @@ class JavaParser:
                     complexity_analyzer = MethodComplexityAnalyzer()
                     complexity_metrics = complexity_analyzer.analyze(child, src_bytes)
                     
+                    # Detect side effects
+                    side_effects_detector = SideEffectsDetector()
+                    purity_info = side_effects_detector.detect(child, src_bytes)
+                    
                     # Extract method calls
                     method_calls = _extract_method_calls(method_body)
                     
@@ -395,6 +400,21 @@ class JavaParser:
                             "is_complex": complexity_metrics.is_complex,
                             "is_critical": complexity_metrics.is_critical
                         },
+                        "purity": {
+                            "is_pure": purity_info.is_pure,
+                            "is_read_only": purity_info.is_read_only,
+                            "purity_level": purity_info.purity_level,
+                            "num_side_effects": len(purity_info.side_effects)
+                        },
+                        "side_effects": [
+                            {
+                                "type": effect.type.value,
+                                "description": effect.description,
+                                "line": effect.line,
+                                "target": effect.target
+                            }
+                            for effect in purity_info.side_effects
+                        ],
                         "method_calls": method_calls,
                         "num_method_calls": len(method_calls)
                     }
@@ -483,4 +503,4 @@ class JavaParser:
             } if all_call_graphs else None
         }
 
-        return {"classes": classes, "methods": all_methods, "annotations": all_annotations, "universal": universal, "call_graph_data": all_call_graphs}
+        return {"classes": classes, "methods": all_methods, "annotations": all_annotations, "universal": universal, "call_graph_data": [call.to_dict() for call in all_call_graphs]}
