@@ -6,6 +6,7 @@ Focused on executive and architect audience.
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import dataclass
 from io import BytesIO
 from typing import Any
@@ -27,6 +28,9 @@ from apkg.ui import THEME
 
 from .summary_json_exporter import SummaryJSONExporter
 from .pdf_enrichment_helper import enrich_pdf_with_architecture_analysis
+from .pdf_modern_selection import modern_pdf_requested
+
+logger = logging.getLogger(__name__)
 
 # Import necessary styles and helpers from pdf_report_exporter
 from .pdf_report_exporter import (
@@ -143,6 +147,17 @@ class PDFAuditReportExporter:
     
     def export(self, model: dict[str, Any]) -> bytes:
         """Generate PDF audit report"""
+        if modern_pdf_requested():
+            try:
+                from .pdf_audit_report_exporter_modern import ModernPDFAuditReportExporter
+
+                return ModernPDFAuditReportExporter().export(model)
+            except Exception as exc:  # pragma: no cover - depends on browser/runtime
+                logger.warning(
+                    "Modern audit PDF renderer unavailable (%s); falling back to ReportLab",
+                    exc,
+                )
+
         summary = _summary(model)
         overview = summary["overview"]
         architecture = summary["architecture"]

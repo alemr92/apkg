@@ -6,6 +6,7 @@ Includes entities, flows, configuration, testing, and appendices.
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import dataclass
 from io import BytesIO
 from typing import Any
@@ -25,6 +26,9 @@ from reportlab.platypus import (
 from apkg import __version__ as APKG_VERSION
 
 from .summary_json_exporter import SummaryJSONExporter
+from .pdf_modern_selection import modern_pdf_requested
+
+logger = logging.getLogger(__name__)
 from .pdf_report_exporter import (
     STYLES,
     BLUE_S,
@@ -110,6 +114,17 @@ class PDFTechnicalReportExporter:
     
     def export(self, model: dict[str, Any]) -> bytes:
         """Generate PDF technical report"""
+        if modern_pdf_requested():
+            try:
+                from .pdf_technical_report_exporter_modern import ModernPDFTechnicalReportExporter
+
+                return ModernPDFTechnicalReportExporter().export(model)
+            except Exception as exc:  # pragma: no cover - depends on browser/runtime
+                logger.warning(
+                    "Modern technical PDF renderer unavailable (%s); falling back to ReportLab",
+                    exc,
+                )
+
         summary = _summary(model)
         overview = summary["overview"]
         architecture = summary["architecture"]

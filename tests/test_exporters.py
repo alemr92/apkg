@@ -6,6 +6,8 @@ import pytest
 import apkg.exporters.pdf_report_exporter as pdf_exporter
 
 from apkg.exporters import HTMLReportExporter, JSONExporter, MarkdownExporter, PDFReportExporter, SummaryJSONExporter
+from apkg.exporters.pdf_audit_report_exporter import PDFAuditReportExporter
+from apkg.exporters.pdf_technical_report_exporter import PDFTechnicalReportExporter
 from apkg.model.model_builder import MODEL_SCHEMA_V1
 
 
@@ -431,3 +433,35 @@ def test_json_roundtrip() -> None:
 
     assert data == model
     assert "\n" in exported  # indent=2 produces pretty-printed JSON
+
+@pytest.mark.parametrize(
+    ("exporter_factory", "modern_module_name", "modern_class_name"),
+    [
+        (PDFAuditReportExporter, "apkg.exporters.pdf_audit_report_exporter_modern", "ModernPDFAuditReportExporter"),
+        (PDFTechnicalReportExporter, "apkg.exporters.pdf_technical_report_exporter_modern", "ModernPDFTechnicalReportExporter"),
+    ],
+)
+def test_modern_pdf_renderer_falls_back_to_reportlab(
+    monkeypatch,
+    caplog,
+    exporter_factory,
+    modern_module_name: str,
+    modern_class_name: str,
+) -> None:
+    """The opt-in Playwright path must not break offline PDF export."""
+    import importlib
+
+    modern_module = importlib.import_module(modern_module_name)
+    modern_class = getattr(modern_module, modern_class_name)
+
+    def _unavailable(self, model):
+        raise RuntimeError("chromium is not installed")
+
+    monkeypatch.setenv("APKG_PDF_RENDERER", "modern")
+    monkeypatch.setattr(modern_class, "export", _unavailable)
+
+    with caplog.at_level("WARNING"):
+        pdf_bytes = exporter_factory().export(_sample_model())
+
+    assert pdf_bytes.startswith(b"%PDF")
+    assert "falling back to ReportLab" in caplog.text

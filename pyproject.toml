@@ -17,6 +17,8 @@ dependencies = [
 	"rich>=13.0.0",
 	"reportlab>=4.0.0",
 	"tree-sitter>=0.21.0",
+	"tree-sitter-java>=0.21.0",
+	"jsonschema>=4.0.0",
 	"Pygments>=2.14.0",
 	"fastapi>=0.111.0",
 	"uvicorn[standard]>=0.30.0",
@@ -43,6 +45,8 @@ Issues = "https://github.com/yourname/apkg/issues"
 dev = [
 	"pytest>=7.4.0",
 	"pytest-cov>=4.1.0",
+	"pytest-asyncio>=0.23.0",
+	"plotly>=5.0.0",
 	"black>=23.0.0",
 	"mkdocs>=1.4.0",
 	"mkdocs-material>=9.0.0",
@@ -50,6 +54,13 @@ dev = [
 pdf = [
 	"weasyprint>=60.0",
 	"Pillow>=9.0.0",
+]
+pdf-modern = [
+	"playwright>=1.40.0",
+]
+dashboard = [
+	"streamlit>=1.30.0",
+	"plotly>=5.0.0",
 ]
 
 [project.scripts]
