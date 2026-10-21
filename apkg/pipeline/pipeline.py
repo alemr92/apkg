@@ -357,7 +357,16 @@ class Pipeline:
                 "project_path": str(repo_path),
             }
             model = ModelBuilder(metadata=metadata).build({"entities": entities, "parser_output": parser_output, "universal": parser_output.get("universal", {})})
-            model["endpoints"] = _endpoints_from_entities(entities)
+            # Universal parsers (Python/TypeScript) carry complete endpoint data,
+            # including module-level routes. Fall back to entity-derived endpoints
+            # for parsers that only annotate controller methods.
+            universal_endpoints = parser_output.get("universal", {}).get("endpoints", [])
+            if language_name == "java":
+                # Java universal endpoints only contain method-level paths. The
+                # entity analyzer has already applied the controller base path.
+                model["endpoints"] = _endpoints_from_entities(entities)
+            else:
+                model["endpoints"] = universal_endpoints or _endpoints_from_entities(entities)
         except Exception as e:
             collector.add_error(ErrorCode.MODEL_001, str(e), step="model")
             model = None
