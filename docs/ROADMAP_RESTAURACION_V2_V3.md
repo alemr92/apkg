@@ -186,6 +186,7 @@ Cada commit debe pasar, como mínimo, el test/build del área que toca. Los comm
 - Rutas verificadas: hub, proyecto, 14 secciones, Integrations y `#/legacy`.
 - Backend de desarrollo activo en `http://127.0.0.1:4200`; `/api/health` responde `200`.
 - Playwright + Chromium instalados; auditoría, onboarding y reporte técnico modernos generan PDF real.
+- Modo estático carga el modelo embebido antes de llamar a la API; consola sin 404.
 - Sin push al remoto.
 
 Commits funcionales de esta iteración:
@@ -204,7 +205,7 @@ Commits funcionales de esta iteración:
 12. `bb24c69` docs: estado de la restauración.
 13. `fc2d26d` feat(pipeline): cache, Git y Semgrep integrados.
 14. `2d72dcb` feat(exporters): PDF de onboarding con fallback seguro.
+15. `f322c9e` fix(ui): modo estático sin peticiones 404 al backend.
 
 Pendiente de mayor valor: tests de timeline/flujos UI, pasada de accesibilidad y responsive,
-revisión de rutas API sin cubrir, limpieza de los dos 404 opcionales en modo estático y
-actualización de `CHANGELOG`/versión.
+revisión de rutas API sin cubrir y actualización de `CHANGELOG`/versión.
