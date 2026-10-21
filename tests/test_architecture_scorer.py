@@ -510,3 +510,59 @@ class TestWeightedScoring:
         
         # El score2 debe ser más bajo porque smells tiene más peso
         assert score2.overall_score < score1.overall_score
+
+
+def _layered_model() -> dict:
+    return {
+        "entities": {
+            "controllers": [{"name": "OrderController", "methods": [], "dependencies": []}],
+            "services": [{"name": "OrderService", "methods": [], "dependencies": []}],
+            "repositories": [{"name": "OrderRepository", "methods": [], "dependencies": []}],
+            "dtos": [],
+        },
+        "call_graph": {
+            "coupling_analysis": {"summary": {}},
+            "architecture_validation": {"summary": {}},
+        },
+        "cohesion_analysis": {"summary": {}},
+        "smell_analysis": {"summary": {}},
+    }
+
+
+def test_coupling_score_uses_entity_coupling_metrics() -> None:
+    model = _layered_model()
+    model["entities"]["services"][0]["coupling_metrics"] = {
+        "fan_in": 0,
+        "fan_out": 7,
+        "instability": 0.9,
+    }
+
+    score = ArchitectureScorer().calculate_score(model)
+
+    assert score.coupling_score.score < 100.0
+    assert any("fan_out" in issue for issue in score.coupling_score.issues)
+    assert any("inestables" in issue for issue in score.coupling_score.issues)
+
+
+def test_architecture_score_detects_controller_repository_bypass() -> None:
+    model = _layered_model()
+    model["entities"]["controllers"][0]["dependencies"] = ["OrderRepository"]
+
+    score = ArchitectureScorer().calculate_score(model)
+
+    assert score.architecture_score.score < 100.0
+    assert any("Controller→Repository" in issue for issue in score.architecture_score.issues)
+
+
+def test_architecture_score_honours_legacy_validation_severities() -> None:
+    model = _layered_model()
+    model["call_graph"]["architecture_validation"]["summary"] = {
+        "total": 2,
+        "critical_count": 1,
+        "by_severity": {"critical": 1, "high": 1},
+    }
+
+    score = ArchitectureScorer().calculate_score(model)
+
+    assert score.architecture_score.score == 70.0
+    assert any("críticas" in issue for issue in score.architecture_score.issues)

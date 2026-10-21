@@ -91,9 +91,9 @@ class ArchitectureScorer:
     WEIGHTS = {
         "complexity": 0.25,    # 25% - Complejidad del código
         "coupling": 0.20,      # 20% - Acoplamiento entre clases
-        "cohesion": 0.15,      # 15% - Cohesión interna
+        "cohesion": 0.10,      # 10% - Cohesión interna (LCOM4)
         "smells": 0.25,        # 25% - Code smells detectados
-        "architecture": 0.15   # 15% - Violaciones arquitectónicas
+        "architecture": 0.20   # 20% - Capas y violaciones arquitectónicas
     }
     
     def __init__(self, weights: dict[str, float] | None = None):
@@ -215,32 +215,18 @@ class ArchitectureScorer:
         """
         Calcula score de acoplamiento.
         
-        Penaliza clases con alto coupling y alta instabilidad.
+        Usa coupling_metrics de entities (fan_in, fan_out, instability).
+        Penaliza clases con alto fan_out y alta instabilidad.
         """
         issues = []
         
-        coupling_analysis = model.get("call_graph", {}).get("coupling_analysis", {})
-        summary = coupling_analysis.get("summary", {})
+        # Collect coupling metrics from entities
+        entities = model.get("entities", {})
+        all_entities = []
+        for entity_type in ["controllers", "services", "repositories", "dtos"]:
+            all_entities.extend(entities.get(entity_type, []))
         
-        total_classes = summary.get("total_classes", 0)
-        avg_cbo = summary.get("average_cbo", 0)
-        highly_coupled_count = summary.get("highly_coupled_count", 0)
-        unstable_count = summary.get("unstable_count", 0)
-
-        # Fallback a métricas de entidades si no existen en call_graph
-        if total_classes == 0:
-            entity_coupling = []
-            for cat in ["controllers", "services", "repositories"]:
-                for e in model.get("entities", {}).get(cat, []):
-                    cm = e.get("coupling_metrics")
-                    if cm:
-                        entity_coupling.append(cm)
-            if entity_coupling:
-                total_classes = len(entity_coupling)
-                avg_cbo = sum(c.get("fan_out", 0) + c.get("fan_in", 0) for c in entity_coupling) / total_classes
-                unstable_count = sum(1 for c in entity_coupling if c.get("instability", 0) > 0.7 or c.get("stability_level") == "unstable")
-                highly_coupled_count = sum(1 for c in entity_coupling if (c.get("fan_out", 0) + c.get("fan_in", 0)) > 5)
-
+        total_classes = len(all_entities)
         if total_classes == 0:
             return DimensionScore(
                 name="Coupling",
@@ -250,34 +236,96 @@ class ArchitectureScorer:
                 issues=[]
             )
         
+        # Calculate from entity coupling_metrics
+        total_fan_out = 0
+        highly_coupled_count = 0
+        unstable_count = 0
+        entities_with_metrics = 0
+        
+        for entity in all_entities:
+            coupling = entity.get("coupling_metrics", {})
+            if not coupling:
+                continue
+            entities_with_metrics += 1
+            fan_out = coupling.get("fan_out", 0)
+            instability = coupling.get("instability", 0)
+            total_fan_out += fan_out
+            if fan_out > 5:
+                highly_coupled_count += 1
+            if instability > 0.8:
+                unstable_count += 1
+        
+        if entities_with_metrics == 0:
+            # Backward compatibility for models that only expose call-graph
+            # coupling analysis (legacy outputs and external model producers).
+            legacy = model.get("call_graph", {}).get("coupling_analysis", {}).get("summary", {})
+            if legacy.get("total_classes", 0):
+                total = int(legacy.get("total_classes", 0) or 0)
+                avg_cbo = float(legacy.get("average_cbo", 0) or 0)
+                highly_coupled = int(legacy.get("highly_coupled_count", 0) or 0)
+                unstable = int(legacy.get("unstable_count", 0) or 0)
+                score = 100.0
+                if avg_cbo > 10:
+                    score -= 30
+                elif avg_cbo > 7:
+                    score -= 20
+                elif avg_cbo > 5:
+                    score -= 10
+                score -= (highly_coupled / total) * 40
+                score -= (unstable / total) * 30
+                if highly_coupled > 0:
+                    issues.append(f"{highly_coupled} clases altamente acopladas (CBO>10)")
+                if unstable > 0:
+                    issues.append(f"{unstable} clases inestables (I>0.8)")
+                if avg_cbo > 7:
+                    issues.append(f"CBO promedio alto: {avg_cbo:.1f}")
+                score = max(0.0, score)
+                return DimensionScore(
+                    name="Coupling",
+                    score=score,
+                    weight=self.weights["coupling"],
+                    grade=self._calculate_grade(score),
+                    issues=issues,
+                )
+
+            # Fallback: use dependency count from entities
+            for entity in all_entities:
+                deps = entity.get("dependencies", [])
+                if len(deps) > 5:
+                    highly_coupled_count += 1
+                total_fan_out += len(deps)
+            entities_with_metrics = total_classes
+        
+        avg_fan_out = total_fan_out / entities_with_metrics if entities_with_metrics else 0
+        
         # Calcular score
         score = 100.0
         
-        # Penalizar CBO promedio alto
-        if avg_cbo > 10:
-            score -= 30
-        elif avg_cbo > 7:
-            score -= 20
-        elif avg_cbo > 5:
-            score -= 10
+        # Penalizar fan_out promedio alto
+        if avg_fan_out > 6:
+            score -= 25
+        elif avg_fan_out > 4:
+            score -= 15
+        elif avg_fan_out > 3:
+            score -= 8
         
         # Penalizar clases altamente acopladas
         highly_coupled_ratio = highly_coupled_count / total_classes
-        score -= highly_coupled_ratio * 40
+        score -= highly_coupled_ratio * 35
         
         # Penalizar clases inestables
         unstable_ratio = unstable_count / total_classes
-        score -= unstable_ratio * 30
+        score -= unstable_ratio * 25
         
         score = max(0.0, score)
         
         # Generar issues
         if highly_coupled_count > 0:
-            issues.append(f"{highly_coupled_count} clases altamente acopladas (CBO>10)")
+            issues.append(f"{highly_coupled_count} clases altamente acopladas (fan_out>5)")
         if unstable_count > 0:
             issues.append(f"{unstable_count} clases inestables (I>0.8)")
-        if avg_cbo > 7:
-            issues.append(f"CBO promedio alto: {avg_cbo:.1f}")
+        if avg_fan_out > 4:
+            issues.append(f"Fan-out promedio alto: {avg_fan_out:.1f}")
         
         return DimensionScore(
             name="Coupling",
@@ -291,14 +339,18 @@ class ArchitectureScorer:
         """
         Calcula score de cohesión.
         
+        Usa cohesion_metrics de entities (LCOM4).
         Penaliza clases con baja cohesión (LCOM4 alto).
         """
         issues = []
         
-        cohesion_analysis = model.get("cohesion_analysis", {})
-        summary = cohesion_analysis.get("summary", {})
+        # Collect cohesion metrics from entities
+        entities = model.get("entities", {})
+        all_entities = []
+        for entity_type in ["controllers", "services", "repositories", "dtos"]:
+            all_entities.extend(entities.get(entity_type, []))
         
-        total_classes = summary.get("total_classes_analyzed", 0)
+        total_classes = len(all_entities)
         if total_classes == 0:
             return DimensionScore(
                 name="Cohesion",
@@ -308,40 +360,54 @@ class ArchitectureScorer:
                 issues=[]
             )
         
-        avg_lcom4 = summary.get("average_lcom4", 1.0)
-        avg_tcc = summary.get("average_tcc", 1.0)
-        low_cohesion_count = summary.get("low_cohesion_count", 0)
+        total_lcom4 = 0
+        low_cohesion_count = 0
+        entities_with_metrics = 0
+        
+        for entity in all_entities:
+            cohesion = entity.get("cohesion_metrics", {})
+            if not cohesion:
+                continue
+            entities_with_metrics += 1
+            lcom4 = cohesion.get("lcom4", 1)
+            total_lcom4 += lcom4
+            if lcom4 >= 6:
+                low_cohesion_count += 1
+        
+        if entities_with_metrics == 0:
+            # No cohesion data available — assume decent cohesion (neutral score)
+            return DimensionScore(
+                name="Cohesion",
+                score=75.0,
+                weight=self.weights["cohesion"],
+                grade="C",
+                issues=["Sin métricas de cohesión disponibles"]
+            )
+        
+        avg_lcom4 = total_lcom4 / entities_with_metrics
         
         # Calcular score
         score = 100.0
         
-        # Penalizar LCOM4 promedio alto
-        if avg_lcom4 > 3:
-            score -= 40
-        elif avg_lcom4 > 2:
-            score -= 25
-        elif avg_lcom4 > 1.5:
-            score -= 10
-        
-        # Penalizar TCC promedio bajo
-        if avg_tcc < 0.4:
-            score -= 30
-        elif avg_tcc < 0.6:
+        # Penalizar LCOM4 promedio alto (threshold relaxed: services typically have LCOM4 3-5)
+        if avg_lcom4 > 8:
+            score -= 35
+        elif avg_lcom4 > 5:
             score -= 15
+        elif avg_lcom4 > 3:
+            score -= 5
         
-        # Penalizar clases con baja cohesión
+        # Penalizar clases con baja cohesión (LCOM4 >= 6)
         low_cohesion_ratio = low_cohesion_count / total_classes
-        score -= low_cohesion_ratio * 30
+        score -= low_cohesion_ratio * 25
         
         score = max(0.0, score)
         
         # Generar issues
         if low_cohesion_count > 0:
-            issues.append(f"{low_cohesion_count} clases con baja cohesión (LCOM4≥3)")
-        if avg_lcom4 > 2:
+            issues.append(f"{low_cohesion_count} clases con baja cohesión (LCOM4≥4)")
+        if avg_lcom4 > 3:
             issues.append(f"LCOM4 promedio alto: {avg_lcom4:.1f}")
-        if avg_tcc < 0.6:
-            issues.append(f"TCC promedio bajo: {avg_tcc:.2f}")
         
         return DimensionScore(
             name="Cohesion",
@@ -407,43 +473,44 @@ class ArchitectureScorer:
     
     def _score_architecture(self, model: dict[str, Any]) -> DimensionScore:
         """
-        Calcula score de arquitectura.
+        Calcula score de arquitectura / layering.
         
-        Penaliza violaciones arquitectónicas.
+        Evalúa la correcta separación en capas y coherencia de dependencias.
+        Uses entity data to detect if layers are complete and proper.
         """
         issues = []
-        
-        arch_validation = model.get("call_graph", {}).get("architecture_validation", {})
-        summary = arch_validation.get("summary", {})
-        
-        total_violations = summary.get("total", 0)
-        critical_violations = summary.get("critical_count", 0)
-        by_severity = dict(summary.get("by_severity", {}))
 
-        # Comprobar violaciones a nivel de entidades
+        # Backward compatibility: models produced with call-graph validation
+        # still carry explicit severity counts. Honour them before applying the
+        # entity-based layer heuristics.
+        legacy = model.get("call_graph", {}).get("architecture_validation", {}).get("summary", {})
+        legacy_total = int(legacy.get("total", 0) or 0)
+        if legacy_total > 0:
+            by_severity = dict(legacy.get("by_severity", {}))
+            score = 100.0
+            score -= by_severity.get("critical", 0) * 20
+            score -= by_severity.get("high", 0) * 10
+            score -= by_severity.get("medium", 0) * 5
+            if by_severity.get("critical", 0) > 0:
+                issues.append(f"{by_severity['critical']} violaciones arquitectónicas críticas")
+            if by_severity.get("high", 0) > 0:
+                issues.append(f"{by_severity['high']} violaciones altas")
+            score = max(0.0, score)
+            return DimensionScore(
+                name="Architecture",
+                score=score,
+                weight=self.weights["architecture"],
+                grade=self._calculate_grade(score),
+                issues=issues,
+            )
+
         entities = model.get("entities", {})
         controllers = entities.get("controllers", [])
         services = entities.get("services", [])
         repositories = entities.get("repositories", [])
-        repo_names = {r.get("name") for r in repositories if r.get("name")}
-
-        extra_violations = 0
-        if len(controllers) > 0 and len(repositories) > 0 and len(services) == 0:
-            extra_violations += 1
-            issues.append("Capa de servicios ausente entre controladores y repositorios")
-
-        for c in controllers:
-            c_deps = set(c.get("dependencies", []))
-            direct_repo_deps = c_deps.intersection(repo_names)
-            if direct_repo_deps:
-                extra_violations += len(direct_repo_deps)
-                issues.append(f"{c.get('name')} accede directamente a repositorios: {', '.join(direct_repo_deps)}")
-
-        if extra_violations > 0:
-            by_severity["high"] = by_severity.get("high", 0) + extra_violations
-            total_violations += extra_violations
-
-        if total_violations == 0:
+        
+        total_entities = len(controllers) + len(services) + len(repositories)
+        if total_entities == 0:
             return DimensionScore(
                 name="Architecture",
                 score=100.0,
@@ -452,21 +519,70 @@ class ArchitectureScorer:
                 issues=[]
             )
         
-        # Calcular score
         score = 100.0
         
-        # Penalización por severidad
-        score -= by_severity.get("critical", 0) * 20  # -20 pts por cada crítica
-        score -= by_severity.get("high", 0) * 10     # -10 pts por cada alta
-        score -= by_severity.get("medium", 0) * 5    # -5 pts por cada media
+        # Check layer completeness (need all 3 layers for proper architecture)
+        layers_present = sum([
+            1 if controllers else 0,
+            1 if services else 0,
+            1 if repositories else 0,
+        ])
+        
+        if layers_present < 3:
+            missing = []
+            if not controllers:
+                missing.append("Controller")
+            if not services:
+                missing.append("Service")
+            if not repositories:
+                missing.append("Repository")
+            score -= (3 - layers_present) * 15
+            issues.append(f"Capas faltantes: {', '.join(missing)}")
+        
+        # Check for layer violations: controllers depending directly on repositories
+        layer_violations = 0
+        for ctrl in controllers:
+            deps = ctrl.get("dependencies", [])
+            repo_names = {r.get("name", "") for r in repositories}
+            for dep in deps:
+                if dep in repo_names:
+                    layer_violations += 1
+        
+        if layer_violations > 0:
+            score -= min(30, layer_violations * 10)
+            issues.append(f"{layer_violations} violaciones de capa (Controller→Repository directo)")
+        
+        # Check service-to-controller (wrong direction)
+        wrong_direction = 0
+        ctrl_names = {c.get("name", "") for c in controllers}
+        for svc in services:
+            deps = svc.get("dependencies", [])
+            for dep in deps:
+                if dep in ctrl_names:
+                    wrong_direction += 1
+        
+        if wrong_direction > 0:
+            score -= min(20, wrong_direction * 10)
+            issues.append(f"{wrong_direction} dependencias en dirección incorrecta (Service→Controller)")
+        
+        # Reward proper layering: controllers → services → repositories
+        proper_flows = 0
+        svc_names = {s.get("name", "") for s in services}
+        for ctrl in controllers:
+            deps = ctrl.get("dependencies", [])
+            if any(d in svc_names for d in deps):
+                proper_flows += 1
+        for svc in services:
+            deps = svc.get("dependencies", [])
+            repo_names_set = {r.get("name", "") for r in repositories}
+            if any(d in repo_names_set for d in deps):
+                proper_flows += 1
+        
+        if proper_flows > 0 and layers_present == 3:
+            # Bonus for proper flow
+            score = min(100.0, score + 10)
         
         score = max(0.0, score)
-        
-        # Generar issues
-        if critical_violations > 0:
-            issues.append(f"{critical_violations} violaciones arquitectónicas críticas")
-        if by_severity.get("high", 0) > 0:
-            issues.append(f"{by_severity['high']} violaciones altas")
         
         return DimensionScore(
             name="Architecture",
