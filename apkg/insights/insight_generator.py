@@ -188,9 +188,11 @@ class InsightGenerator:
         """Generate insights about layer architecture."""
         # Check layer distribution
         layer_counts = {}
+        entity_types = {}  # name -> type mapping
         for entity in entities:
             layer = entity.get("type", "unknown")
             layer_counts[layer] = layer_counts.get(layer, 0) + 1
+            entity_types[entity.get("name", "")] = layer
         
         total = len(entities)
         
@@ -236,6 +238,53 @@ class InsightGenerator:
                 confidence=0.9,
                 affected_entities=[],
                 evidence={"layers": list(actual & expected)}
+            ))
+        
+        # Detect layer violations using dependencies
+        LAYER_ORDER = {"controller": 0, "service": 1, "repository": 2}
+        violations = []
+        
+        for entity in entities:
+            src_name = entity.get("name", "")
+            src_type = entity.get("type", "")
+            src_layer = LAYER_ORDER.get(src_type)
+            if src_layer is None:
+                continue
+            
+            for dep in entity.get("dependencies", []):
+                dep_type = entity_types.get(dep, "")
+                dep_layer = LAYER_ORDER.get(dep_type)
+                if dep_layer is None:
+                    continue
+                
+                # Controller → Repository (skipping service)
+                if src_type == "controller" and dep_type == "repository":
+                    violations.append({
+                        "source": src_name,
+                        "target": dep,
+                        "violation": "layer_skip",
+                        "description": f"{src_name} accede directamente a {dep} (saltando Service)"
+                    })
+                # Repository → Controller or Service → Controller (wrong direction)
+                elif dep_layer < src_layer:
+                    violations.append({
+                        "source": src_name,
+                        "target": dep,
+                        "violation": "wrong_direction",
+                        "description": f"{src_name} ({src_type}) depende de {dep} ({dep_type}) — dependencia invertida"
+                    })
+        
+        if violations:
+            self.insights.append(Insight(
+                type="risk",
+                category="layering",
+                title=f"Violaciones de capas detectadas ({len(violations)})",
+                description="Se detectaron dependencias que rompen la arquitectura en capas: " +
+                           "; ".join(v["description"] for v in violations[:3]),
+                priority="high",
+                confidence=0.92,
+                affected_entities=[v["source"] for v in violations],
+                evidence={"violations": violations}
             ))
     
     def _generate_hotspot_insights(self, graph_metrics: dict[str, Any]) -> None:
