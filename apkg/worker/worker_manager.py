@@ -1,0 +1,265 @@
+"""Worker manager — orchestrates background jobs and file watchers."""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any, Callable, Optional, Set
+
+from apkg.worker.job_queue import Job, JobPriority, JobQueue, JobStatus
+from apkg.worker.file_watcher import FileWatcher
+
+logger = logging.getLogger(__name__)
+
+
+class WorkerManager:
+    """
+    Central manager for background analysis work.
+    
+    Provides:
+    - Async job queue with priorities
+    - Concurrent job execution (thread pool)
+    - File watching with automatic re-analysis
+    - Job lifecycle management
+    """
+
+    def __init__(self, max_workers: int = 2, max_queue_size: int = 50):
+        """
+        Initialize worker manager.
+        
+        Args:
+            max_workers: Max concurrent analysis threads
+            max_queue_size: Max jobs in queue before rejecting
+        """
+        self.queue = JobQueue(max_size=max_queue_size)
+        self._executor = ThreadPoolExecutor(
+            max_workers=max_workers, thread_name_prefix="apkg-worker"
+        )
+        self._watchers: dict[str, FileWatcher] = {}
+        self._running = False
+        self._consumer_task: Optional[asyncio.Task] = None
+        self._cleanup_task: Optional[asyncio.Task] = None
+        self._job_handlers: dict[str, Callable] = {}
+        self._subscribers: dict[str, list[Callable]] = {}
+
+    def register_handler(self, job_type: str, handler: Callable) -> None:
+        """
+        Register a handler function for a job type.
+        
+        Handler signature: handler(job: Job) -> Any
+        The handler runs in a thread pool (can be blocking).
+        """
+        self._job_handlers[job_type] = handler
+
+    def subscribe(self, job_type: str, callback: Callable[[Job], None]) -> None:
+        """Subscribe to job status changes (for WebSocket broadcasting)."""
+        self._subscribers.setdefault(job_type, []).append(callback)
+
+    async def start(self) -> None:
+        """Start the worker manager (call after event loop is running)."""
+        if self._running:
+            return
+        
+        self._running = True
+        self._consumer_task = asyncio.create_task(self._consume_jobs())
+        self._cleanup_task = asyncio.create_task(self._periodic_cleanup())
+        logger.info("WorkerManager started")
+
+    async def stop(self) -> None:
+        """Stop all workers and watchers gracefully."""
+        self._running = False
+        
+        # Stop all file watchers
+        for watcher in self._watchers.values():
+            await watcher.stop()
+        self._watchers.clear()
+        
+        # Cancel consumer
+        if self._consumer_task:
+            self._consumer_task.cancel()
+            try:
+                await self._consumer_task
+            except asyncio.CancelledError:
+                pass
+        
+        if self._cleanup_task:
+            self._cleanup_task.cancel()
+            try:
+                await self._cleanup_task
+            except asyncio.CancelledError:
+                pass
+        
+        self._executor.shutdown(wait=False)
+        logger.info("WorkerManager stopped")
+
+    async def submit(
+        self,
+        job_type: str,
+        params: dict[str, Any],
+        priority: JobPriority = JobPriority.NORMAL,
+        deduplicate: bool = True,
+        callback: Optional[Callable] = None,
+    ) -> Optional[str]:
+        """
+        Submit a job to the queue.
+        
+        Args:
+            job_type: Type of job (must have a registered handler)
+            params: Parameters for the handler
+            priority: Job priority
+            deduplicate: Skip if same job already pending/running
+            callback: Optional callback when job completes
+            
+        Returns:
+            Job ID or None if deduplicated
+        """
+        if job_type not in self._job_handlers:
+            raise ValueError(f"No handler registered for job type: {job_type}")
+        
+        # Deduplication check
+        if deduplicate and self.queue.has_pending_for(job_type, **params):
+            logger.debug(f"Deduplicated job: {job_type} {params}")
+            return None
+        
+        job = Job(
+            priority=priority,
+            created_at=time.time(),
+            type=job_type,
+            params=params,
+            callback=callback,
+        )
+        
+        await self.queue.put(job)
+        logger.info(f"Job submitted: {job.id} type={job_type} priority={priority.name}")
+        return job.id
+
+    async def watch_project(self, project_id: str, path: str | Path) -> None:
+        """
+        Start watching a project directory for changes.
+        
+        On file changes, submits a re-analysis job with NORMAL priority.
+        """
+        if project_id in self._watchers:
+            await self._watchers[project_id].stop()
+        
+        def on_change(changed_files: Set[Path]) -> None:
+            """Queue re-analysis when files change."""
+            asyncio.run_coroutine_threadsafe(
+                self.submit(
+                    job_type="analysis",
+                    params={"project_id": project_id, "path": str(path), "trigger": "watcher"},
+                    priority=JobPriority.NORMAL,
+                    deduplicate=True,
+                ),
+                asyncio.get_event_loop(),
+            )
+
+        watcher = FileWatcher(path, on_change=on_change)
+        self._watchers[project_id] = watcher
+        await watcher.start()
+        logger.info(f"Watching project: {project_id} at {path}")
+
+    async def unwatch_project(self, project_id: str) -> None:
+        """Stop watching a project."""
+        watcher = self._watchers.pop(project_id, None)
+        if watcher:
+            await watcher.stop()
+
+    def get_job_status(self, job_id: str) -> Optional[dict[str, Any]]:
+        """Get job status as dict."""
+        job = self.queue.get_job(job_id)
+        return job.to_dict() if job else None
+
+    def get_all_jobs(self) -> list[dict[str, Any]]:
+        """Get all jobs."""
+        return self.queue.get_all_jobs()
+
+    def get_watcher_status(self) -> dict[str, Any]:
+        """Get file watcher status for all projects."""
+        return {
+            pid: {
+                "running": w.is_running,
+                "files": w.watched_file_count,
+                "path": str(w.path),
+            }
+            for pid, w in self._watchers.items()
+        }
+
+    async def _consume_jobs(self) -> None:
+        """Main consumer loop: dequeue jobs and execute them."""
+        loop = asyncio.get_event_loop()
+        
+        while self._running:
+            try:
+                job = await self.queue.get()
+                
+                if job.status == JobStatus.CANCELLED:
+                    continue
+                
+                handler = self._job_handlers.get(job.type)
+                if not handler:
+                    job.status = JobStatus.FAILED
+                    job.error = f"No handler for type: {job.type}"
+                    continue
+                
+                # Execute in thread pool
+                job.status = JobStatus.RUNNING
+                job.started_at = time.time()
+                self._notify_subscribers(job)
+                
+                try:
+                    result = await loop.run_in_executor(
+                        self._executor, self._execute_job, handler, job
+                    )
+                    job.status = JobStatus.COMPLETED
+                    job.result = result
+                    job.completed_at = time.time()
+                    logger.info(f"Job completed: {job.id} in {job.elapsed:.1f}s")
+                except Exception as e:
+                    job.status = JobStatus.FAILED
+                    job.error = str(e)
+                    job.completed_at = time.time()
+                    logger.error(f"Job failed: {job.id} - {e}")
+                
+                self._notify_subscribers(job)
+                
+                # Fire completion callback
+                if job.callback:
+                    try:
+                        job.callback(job)
+                    except Exception as e:
+                        logger.error(f"Job callback error: {e}")
+
+            except asyncio.CancelledError:
+                break
+            except Exception as e:
+                logger.error(f"Consumer error: {e}")
+                await asyncio.sleep(1)
+
+    def _execute_job(self, handler: Callable, job: Job) -> Any:
+        """Execute a job handler (runs in thread pool)."""
+        return handler(job)
+
+    def _notify_subscribers(self, job: Job) -> None:
+        """Notify subscribers of job status change."""
+        for callback in self._subscribers.get(job.type, []):
+            try:
+                callback(job)
+            except Exception as e:
+                logger.error(f"Subscriber notification error: {e}")
+
+    async def _periodic_cleanup(self) -> None:
+        """Periodically clean up old completed jobs."""
+        while self._running:
+            try:
+                await asyncio.sleep(300)  # Every 5 minutes
+                removed = self.queue.cleanup_old(max_age_seconds=3600)
+                if removed:
+                    logger.debug(f"Cleaned up {removed} old jobs")
+            except asyncio.CancelledError:
+                break
+            except Exception:
+                pass

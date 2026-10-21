@@ -1,0 +1,285 @@
+"""Database abstraction — supports SQLite (default) and PostgreSQL via DATABASE_URL."""
+from __future__ import annotations
+
+import os
+import sqlite3
+from pathlib import Path
+from contextlib import contextmanager
+from typing import Any, Generator
+
+
+SCHEMA_VERSION = 2
+
+SHARED_SQL = """
+CREATE TABLE IF NOT EXISTS snapshots (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    score REAL,
+    grade TEXT,
+    classes_count INTEGER DEFAULT 0,
+    endpoints_count INTEGER DEFAULT 0,
+    smells_count INTEGER DEFAULT 0,
+    entities_count INTEGER DEFAULT 0,
+    relations_count INTEGER DEFAULT 0,
+    cycles_count INTEGER DEFAULT 0,
+    hotspots_count INTEGER DEFAULT 0,
+    complexity_score REAL,
+    coupling_score REAL,
+    maintainability_score REAL,
+    cohesion_score REAL,
+    snapshot_size_bytes INTEGER DEFAULT 0,
+    fingerprint TEXT,
+    analyzed_at TEXT NOT NULL,
+    summary_json TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_snapshots_project_time
+    ON snapshots(project_id, analyzed_at DESC);
+
+CREATE TABLE IF NOT EXISTS projects (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    path TEXT NOT NULL UNIQUE,
+    score REAL,
+    grade TEXT,
+    classes_count INTEGER DEFAULT 0,
+    endpoints_count INTEGER DEFAULT 0,
+    smells_count INTEGER DEFAULT 0,
+    last_analysis_at TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS analysis_history (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    score REAL,
+    grade TEXT,
+    classes_count INTEGER DEFAULT 0,
+    endpoints_count INTEGER DEFAULT 0,
+    duration_seconds REAL,
+    analyzed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS schema_info (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS credentials (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+"""
+
+
+def get_apkg_home() -> Path:
+    """Get the APKG home directory (~/.apkg/ or $APKG_HOME)."""
+    override = os.environ.get("APKG_HOME")
+    if override:
+        home = Path(override)
+    else:
+        home = Path.home() / ".apkg"
+    home.mkdir(parents=True, exist_ok=True)
+    return home
+
+
+def get_db_path() -> Path:
+    """Get the path to the SQLite database."""
+    return get_apkg_home() / "projects.db"
+
+
+def get_database_url() -> str | None:
+    """Get the database URL from environment."""
+    return os.environ.get("DATABASE_URL")
+
+
+# ─── PostgreSQL backend ─────────────────────────────────────────────────
+
+
+class PostgresConnection:
+    """Thin wrapper around psycopg2 connection/ cursor."""
+
+    def __init__(self, dsn: str):
+        import psycopg2
+        import psycopg2.extras
+        self._conn = psycopg2.connect(dsn)
+        self._conn.autocommit = False
+
+    def execute(self, sql: str, params: tuple | None = None) -> cursor:
+        cur = self._conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+        pg_sql = sql.replace("?", "%s")
+        cur.execute(pg_sql, params)
+        return cur
+
+    def executescript(self, sql: str) -> None:
+        cur = self._conn.cursor()
+        for statement in sql.split(";"):
+            stmt = statement.strip()
+            if stmt:
+                cur.execute(stmt + ";")
+
+    def commit(self) -> None:
+        self._conn.commit()
+
+    def rollback(self) -> None:
+        self._conn.rollback()
+
+    def close(self) -> None:
+        self._conn.close()
+
+
+def _init_postgres(dsn: str) -> None:
+    """Initialize PostgreSQL schema and run migrations."""
+    conn = PostgresConnection(dsn)
+    try:
+        conn.executescript(SHARED_SQL)
+        _run_migrations_pg(conn)
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def _get_schema_version_pg(conn: PostgresConnection) -> int:
+    try:
+        cur = conn.execute("SELECT value FROM schema_info WHERE key = 'version'")
+        row = cur.fetchone()
+        return int(row["value"]) if row else 0
+    except Exception:
+        return 0
+
+
+def _run_migrations_pg(conn: PostgresConnection) -> None:
+    current = _get_schema_version_pg(conn)
+    for v in range(current + 1, SCHEMA_VERSION + 1):
+        sql = MIGRATIONS.get(v)
+        if sql:
+            conn.executescript(_pg_safe(sql))
+        conn.execute(
+            "INSERT INTO schema_info (key, value) VALUES (%s, %s) "
+            "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
+            ("version", str(v)),
+        )
+
+
+def _pg_safe(sql: str) -> str:
+    """Replace ? placeholders and SQLite-specific syntax with PostgreSQL."""
+    return sql.replace("?", "%s").replace("INSERT OR REPLACE", "INSERT INTO")
+
+
+# ─── SQLite backend ──────────────────────────────────────────────────────
+
+
+def _get_schema_version(conn: sqlite3.Connection) -> int:
+    try:
+        row = conn.execute(
+            "SELECT value FROM schema_info WHERE key = 'version'"
+        ).fetchone()
+        return int(row["value"]) if row else 0
+    except (sqlite3.OperationalError, ValueError, TypeError):
+        return 0
+
+
+def _run_migrations(conn: sqlite3.Connection, target: int) -> None:
+    current = _get_schema_version(conn)
+    for v in range(current + 1, target + 1):
+        sql = MIGRATIONS.get(v)
+        if sql:
+            conn.executescript(sql)
+        conn.execute(
+            "INSERT OR REPLACE INTO schema_info (key, value) VALUES (?, ?)",
+            ("version", str(v)),
+        )
+
+
+MIGRATIONS: dict[int, str] = {
+    2: """
+        CREATE TABLE IF NOT EXISTS snapshots (
+            id TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            score REAL,
+            grade TEXT,
+            classes_count INTEGER DEFAULT 0,
+            endpoints_count INTEGER DEFAULT 0,
+            smells_count INTEGER DEFAULT 0,
+            entities_count INTEGER DEFAULT 0,
+            relations_count INTEGER DEFAULT 0,
+            cycles_count INTEGER DEFAULT 0,
+            hotspots_count INTEGER DEFAULT 0,
+            complexity_score REAL,
+            coupling_score REAL,
+            maintainability_score REAL,
+            cohesion_score REAL,
+            snapshot_size_bytes INTEGER DEFAULT 0,
+            fingerprint TEXT,
+            analyzed_at TEXT NOT NULL,
+            summary_json TEXT
+        );
+        CREATE INDEX IF NOT EXISTS idx_snapshots_project_time
+            ON snapshots(project_id, analyzed_at DESC);
+    """,
+}
+
+
+# ─── Unified entry point ─────────────────────────────────────────────────
+
+
+def init_database(db_path: Path | None = None) -> None:
+    """Initialize the database with schema and run migrations.
+
+    Uses PostgreSQL if DATABASE_URL env var is set, otherwise SQLite.
+    """
+    dsn = get_database_url()
+    if dsn and dsn.startswith("postgresql"):
+        _init_postgres(dsn)
+        return
+
+    path = db_path or get_db_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(path))
+    try:
+        conn.executescript(SHARED_SQL)
+        _run_migrations(conn, SCHEMA_VERSION)
+        conn.commit()
+    finally:
+        conn.close()
+
+
+@contextmanager
+def get_connection(db_path: Path | None = None) -> Generator[Any, None, None]:
+    """Context manager for database connections.
+
+    Yields a psycopg2-like connection (PostgreSQL) or sqlite3.Connection (SQLite).
+    Both support: .execute(sql, params), .executescript(sql), .commit(), .rollback(), .close()
+    Cursor supports: .fetchone(), .fetchall(), .rowcount, iteration, and dict-style access.
+    """
+    dsn = get_database_url()
+
+    if dsn and dsn.startswith("postgresql"):
+        conn = PostgresConnection(dsn)
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+        return
+
+    path = db_path or get_db_path()
+    if not path.exists():
+        init_database(path)
+
+    conn = sqlite3.connect(str(path))
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA foreign_keys=ON")
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
