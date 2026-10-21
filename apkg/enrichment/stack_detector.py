@@ -153,7 +153,21 @@ class StackDetector:
         """
         self._reset()
         
-        # Analizar todas las entidades
+        # Check if detection info is available (from Detector module)
+        metadata = model.get("metadata", {})
+        detection = metadata.get("detection", {})
+        detected_language = (detection.get("language") or {}).get("name", "")
+        detected_frameworks_list = detection.get("frameworks", [])
+        
+        # If it's a Python project, use the Detector's framework info directly
+        if detected_language and detected_language.lower() == "python":
+            return self._build_python_stack(detected_frameworks_list, model)
+        
+        # If it's a TypeScript project, use the Detector's framework info
+        if detected_language and detected_language.lower() == "typescript":
+            return self._build_typescript_stack(detected_frameworks_list, model)
+        
+        # Analizar todas las entidades (Java/Spring path)
         entities = model.get("entities", {})
         for entity_type in ["controllers", "services", "repositories", "dtos"]:
             for entity in entities.get(entity_type, []):
@@ -176,6 +190,106 @@ class StackDetector:
             platforms=platforms,
             version_hints=self._detect_versions(),
             confidence=self.confidence_scores
+        )
+    
+    def _build_python_stack(self, detected_frameworks: List[Dict[str, Any]], model: Dict[str, Any]) -> TechnologyStack:
+        """Build technology stack for Python projects using Detector info."""
+        frameworks: List[str] = []
+        libraries: List[str] = []
+        patterns: List[str] = []
+        confidence: Dict[str, float] = {}
+        
+        # Main frameworks vs libraries
+        main_frameworks = {"FastAPI", "Flask", "Django", "Django REST Framework"}
+        
+        for fw in detected_frameworks:
+            name = fw.get("name", "")
+            conf = fw.get("confidence", 0.9)
+            if name in main_frameworks:
+                frameworks.append(name)
+            else:
+                libraries.append(name)
+            confidence[name] = conf
+        
+        # Detect patterns from entity structure
+        entities = model.get("entities", {})
+        has_controllers = len(entities.get("controllers", [])) > 0
+        has_services = len(entities.get("services", [])) > 0
+        has_repositories = len(entities.get("repositories", [])) > 0
+        
+        if has_controllers and has_services and has_repositories:
+            patterns.append("Layered Architecture")
+        if has_services:
+            patterns.append("Service Layer")
+        if has_repositories:
+            patterns.append("Repository Pattern")
+        
+        # Detect patterns from endpoints
+        endpoints = model.get("endpoints", [])
+        if endpoints:
+            patterns.append("REST API")
+        
+        # Detect pattern based on framework
+        if "FastAPI" in frameworks:
+            patterns.append("Dependency Injection")
+        if "Django" in frameworks or "Django REST Framework" in frameworks:
+            patterns.append("MVC")
+        
+        return TechnologyStack(
+            frameworks=sorted(frameworks),
+            libraries=sorted(libraries),
+            patterns=sorted(set(patterns)),
+            platforms=["Python"],
+            version_hints={},
+            confidence=confidence,
+        )
+    
+    def _build_typescript_stack(self, detected_frameworks: List[Dict[str, Any]], model: Dict[str, Any]) -> TechnologyStack:
+        """Build technology stack for TypeScript projects using Detector info."""
+        frameworks: List[str] = []
+        libraries: List[str] = []
+        patterns: List[str] = []
+        confidence: Dict[str, float] = {}
+        
+        main_frameworks = {"NestJS", "Express", "Fastify"}
+        
+        for fw in detected_frameworks:
+            name = fw.get("name", "")
+            conf = fw.get("confidence", 0.9)
+            if name in main_frameworks:
+                frameworks.append(name)
+            else:
+                libraries.append(name)
+            confidence[name] = conf
+        
+        # Detect patterns from entity structure
+        entities = model.get("entities", {})
+        has_controllers = len(entities.get("controllers", [])) > 0
+        has_services = len(entities.get("services", [])) > 0
+        has_repositories = len(entities.get("repositories", [])) > 0
+        
+        if has_controllers and has_services and has_repositories:
+            patterns.append("Layered Architecture")
+        if has_services:
+            patterns.append("Service Layer")
+        if has_repositories:
+            patterns.append("Repository Pattern")
+        
+        endpoints = model.get("endpoints", [])
+        if endpoints:
+            patterns.append("REST API")
+        
+        if "NestJS" in frameworks:
+            patterns.append("Dependency Injection")
+            patterns.append("Module System")
+        
+        return TechnologyStack(
+            frameworks=sorted(frameworks),
+            libraries=sorted(libraries),
+            patterns=sorted(set(patterns)),
+            platforms=["TypeScript", "Node.js"],
+            version_hints={},
+            confidence=confidence,
         )
     
     def _reset(self):

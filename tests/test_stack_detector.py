@@ -444,3 +444,61 @@ class TestComplexScenarios:
         assert "Layered Architecture" in stack.patterns
         assert "Repository Pattern" in stack.patterns
         assert "Service Layer" in stack.patterns
+
+
+def test_python_stack_uses_detector_frameworks() -> None:
+    model = {
+        "metadata": {
+            "detection": {
+                "language": {"name": "python"},
+                "frameworks": [
+                    {"name": "FastAPI", "confidence": 0.96},
+                    {"name": "SQLAlchemy", "confidence": 0.81},
+                ],
+            }
+        },
+        "entities": {
+            "controllers": [{"name": "UsersController"}],
+            "services": [{"name": "UserService"}],
+            "repositories": [{"name": "UserRepository"}],
+        },
+        "endpoints": [{"method": "GET", "route": "/users"}],
+    }
+
+    stack = detect_stack(model)
+
+    assert stack.frameworks == ["FastAPI"]
+    assert stack.libraries == ["SQLAlchemy"]
+    assert stack.platforms == ["Python"]
+    assert "Layered Architecture" in stack.patterns
+    assert "REST API" in stack.patterns
+    assert "Dependency Injection" in stack.patterns
+    assert stack.confidence["FastAPI"] == 0.96
+
+
+def test_typescript_stack_uses_detector_frameworks() -> None:
+    model = {
+        "metadata": {
+            "detection": {
+                "language": {"name": "typescript"},
+                "frameworks": [
+                    {"name": "NestJS", "confidence": 0.93},
+                    {"name": "TypeORM", "confidence": 0.77},
+                ],
+            }
+        },
+        "entities": {
+            "controllers": [{"name": "UsersController"}],
+            "services": [{"name": "UsersService"}],
+            "repositories": [{"name": "UsersRepository"}],
+        },
+        "endpoints": [{"method": "POST", "route": "/users"}],
+    }
+
+    stack = detect_stack(model)
+
+    assert stack.frameworks == ["NestJS"]
+    assert stack.libraries == ["TypeORM"]
+    assert stack.platforms == ["TypeScript", "Node.js"]
+    assert "Module System" in stack.patterns
+    assert "REST API" in stack.patterns
