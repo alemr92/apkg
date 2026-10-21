@@ -465,3 +465,55 @@ def test_modern_pdf_renderer_falls_back_to_reportlab(
 
     assert pdf_bytes.startswith(b"%PDF")
     assert "falling back to ReportLab" in caplog.text
+
+
+def test_summary_uses_enriched_architecture_analysis() -> None:
+    model = _sample_model()
+    model["architecture_analysis"] = {
+        "graph": {
+            "num_nodes": 4,
+            "num_edges": 3,
+            "density": 0.25,
+            "cycles": [],
+            "hotspots": [{"name": "HelloController"}],
+            "central_nodes": [],
+        },
+        "score": {
+            "overall": 88,
+            "grade": "B",
+            "health_status": "good",
+            "dimensions": {"complexity": 80},
+        },
+        "smells": {
+            "detected": [{"type": "fat_service"}],
+            "summary": {"total_smells": 1, "by_severity": {"low": 1}},
+        },
+        "insights": {
+            "all": [{"title": "Split service"}],
+            "summary": {"total_insights": 1},
+            "top_insights": [{"title": "Split service"}],
+        },
+        "recommendations": {"items": [{"title": "Review layering"}]},
+    }
+
+    summary = json.loads(SummaryJSONExporter().export(model))
+    architecture = summary["architecture"]
+
+    assert architecture["has_enriched_analysis"] is True
+    assert architecture["graph"]["num_nodes"] == 4
+    assert architecture["score"]["overall"] == 88
+    assert architecture["smells_new"]["total"] == 1
+    assert architecture["insights_new"]["summary"]["total"] == 1
+    assert architecture["recommendations"]["items"][0]["title"] == "Review layering"
+
+
+def test_summary_serializes_method_objects_as_names() -> None:
+    model = _sample_model()
+    model["entities"]["controllers"][0]["methods"] = [
+        {"name": "hello", "line": 3, "annotations": ["GetMapping"]},
+    ]
+
+    summary = json.loads(SummaryJSONExporter().export(model))
+    controller = summary["entities"]["controllers"][0]
+
+    assert controller["methods"] == ["hello"]

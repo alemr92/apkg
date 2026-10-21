@@ -224,10 +224,14 @@ def _kind_metadata(kind: str) -> dict[str, str]:
 
 
 def _entity_methods(item: dict[str, Any]) -> list[str]:
+    def _method_name(m: Any) -> str:
+        if isinstance(m, dict):
+            return _text(m.get("name"), "")
+        return _text(m, "")
     return [
-        _text(method, "").strip()
+        _method_name(method).strip()
         for method in _as_list(item.get("methods", []))
-        if _text(method, "").strip()
+        if _method_name(method).strip()
     ]
 
 
@@ -1535,7 +1539,119 @@ def _overview(model: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _enriched_architecture_summary(model: dict[str, Any], arch_analysis: dict[str, Any]) -> dict[str, Any]:
+    """Build architecture summary using enriched data from architecture_analysis (Fases 2A-2D)."""
+    inventory = _entity_inventory(model)
+    controller_names = [item["name"] for item in inventory["controllers"]]
+    service_names = [item["name"] for item in inventory["services"]]
+    repository_names = [item["name"] for item in inventory["repositories"]]
+
+    # Extract enriched sections
+    graph_data = arch_analysis.get("graph", {})
+    score_data = arch_analysis.get("score", {})
+    smells_data = arch_analysis.get("smells", {})
+    insights_data = arch_analysis.get("insights", {})
+    recommendations_data = arch_analysis.get("recommendations", {})
+
+    # Build graph section compatible with dashboard normalization
+    graph = {
+        "num_nodes": graph_data.get("num_nodes", 0),
+        "num_edges": graph_data.get("num_edges", 0),
+        "density": graph_data.get("density", 0.0),
+        "num_cycles": graph_data.get("num_cycles", 0),
+        "cycles": graph_data.get("cycles", []),
+        "hotspots": graph_data.get("hotspots", []),
+        "isolated_nodes": graph_data.get("isolated_nodes", []),
+        "clusters": graph_data.get("clusters", []),
+        "central_nodes": graph_data.get("central_nodes", []),
+    }
+
+    # Build score with dimensions
+    score = {
+        "overall": score_data.get("overall_score", score_data.get("overall", 0)),
+        "grade": score_data.get("overall_grade", score_data.get("grade", "N/A")),
+        "health_status": score_data.get("health_status", "desconocida"),
+        "dimensions": score_data.get("dimensions", score_data.get("subscores", {})),
+    }
+
+    # Smells in new format
+    detected_smells = smells_data.get("detected", [])
+    smells_summary = smells_data.get("summary", {})
+    smells_new = {
+        "detected": detected_smells,
+        "total": smells_summary.get("total_smells", len(detected_smells)),
+        "by_severity": smells_summary.get("by_severity", {}),
+    }
+
+    # Insights in new format
+    all_insights = insights_data.get("all", [])
+    insights_summary = insights_data.get("summary", {})
+    insights_new = {
+        "all": all_insights,
+        "summary": {
+            "total": insights_summary.get("total_insights", len(all_insights)),
+            "by_type": insights_summary.get("by_type", {}),
+            "by_priority": insights_summary.get("by_priority", {}),
+            "by_category": insights_summary.get("by_category", {}),
+        },
+        "top": insights_data.get("top_insights", all_insights[:5]),
+    }
+
+    # Entity insights cross-referenced
+    entity_insights = _entity_level_insights(model, _heavy_classes(model), [], graph.get("central_nodes", []))
+
+    # Layer narrative (reuse standard function)
+    layer_health = _layer_health(model, inventory)
+    layer_narrative = _layer_narrative(layer_health, inventory)
+
+    return {
+        "has_enriched_analysis": True,
+        "style": "layered-controller-service-repository",
+        "summary": "La aplicación sigue un flujo por capas: las peticiones HTTP entran por controladores, la lógica vive en servicios y la persistencia se aisla tras repositorios.",
+        "layer_health": layer_health,
+        "context_map": _context_map(model, inventory),
+        "module_map": _module_map(model, inventory),
+        "graph": graph,
+        "score": score,
+        "smells_new": smells_new,
+        "insights_new": insights_new,
+        "entity_insights": entity_insights,
+        "layer_narrative": layer_narrative,
+        "layers": [
+            {"name": "Cliente", "responsibility": "Inicia la petición.", "visual_role": "punto de entrada"},
+            {"name": "Controlador", "responsibility": "Recibe HTTP y delega en servicios.", "visual_role": "API pública"},
+            {"name": "Servicio", "responsibility": "Aplica reglas de negocio y coordina trabajo.", "visual_role": "motor de flujo"},
+            {"name": "Repositorio", "responsibility": "Habla con la persistencia y oculta detalles de almacenamiento.", "visual_role": "borde de datos"},
+            {"name": "Base de datos", "responsibility": "Almacena el estado del sistema.", "visual_role": "almacén de estado"},
+        ],
+        "main_flow": [
+            "Cliente -> Controlador",
+            "Controlador -> Servicio",
+            "Servicio -> Repositorio",
+            "Repositorio -> Base de datos",
+        ],
+        "why_it_matters": [
+            "La estructura es fácil de explicar a una persona nueva.",
+            "Las fronteras de responsabilidad quedan claras y reducen fricción en el onboarding.",
+            "El recorrido de una petición se puede seguir desde la API hasta la persistencia.",
+        ],
+        "notable_components": {
+            "controllers": controller_names,
+            "services": service_names,
+            "repositories": repository_names,
+        },
+        "hotspots": graph.get("hotspots", []),
+        "heavy_classes": _heavy_classes(model),
+        "recommendations": recommendations_data,
+    }
+
+
 def _architecture_summary(model: dict[str, Any]) -> dict[str, Any]:
+    # If enriched architecture_analysis exists (from Fases 2A-2D), use it
+    arch_analysis = model.get("architecture_analysis")
+    if arch_analysis and isinstance(arch_analysis, dict):
+        return _enriched_architecture_summary(model, arch_analysis)
+
     inventory = _entity_inventory(model)
     controller_names = [item["name"] for item in inventory["controllers"]]
     service_names = [item["name"] for item in inventory["services"]]
