@@ -119,3 +119,53 @@ def test_identify_dtos() -> None:
     dtos = [e for e in entities if e.type == "dto"]
 
     assert [d.name for d in dtos] == ["UserDTO"]
+
+
+def test_entity_preserves_package_hierarchy_and_injected_dependencies() -> None:
+    parser_output = {
+        "classes": [
+            {
+                "name": "UserService",
+                "file": "UserService.java",
+                "line": 7,
+                "package": "com.example.users",
+                "visibility": "private",
+                "extends": ["BaseService"],
+                "implements": ["UserPort"],
+                "annotations": ["Service"],
+                "methods": [{"name": "findAll", "annotations": []}],
+                "fields": [
+                    {"name": "repository", "type": "UserRepository"},
+                    {"name": "label", "type": "String"},
+                ],
+            }
+        ]
+    }
+
+    service = next(entity for entity in Analyzer(parser_output).analyze() if entity.name == "UserService")
+
+    assert service.package == "com.example.users"
+    assert service.visibility == "private"
+    assert service.extends == ["BaseService"]
+    assert service.implements == ["UserPort"]
+    assert service.dependencies == ["UserRepository"]
+    assert service.fields[0]["name"] == "repository"
+    assert service.methods == [{"name": "findAll", "annotations": []}]
+
+
+def test_django_serializer_is_classified_as_dto() -> None:
+    parser_output = {
+        "classes": [
+            {
+                "name": "UserSerializer",
+                "file": "serializers.py",
+                "line": 1,
+                "annotations": [],
+                "methods": [],
+            }
+        ]
+    }
+
+    entities = Analyzer(parser_output).analyze()
+
+    assert [entity.name for entity in entities if entity.type == "dto"] == ["UserSerializer"]

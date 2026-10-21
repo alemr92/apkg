@@ -15,7 +15,12 @@ class Entity:
     line: int
     methods: list[Any]
     annotations: list[str]
-    fields: list[Any] = field(default_factory=list)  # Add fields support with default factory
+    fields: list[Any] = field(default_factory=list)
+    package: str = ""
+    extends: list[str] = field(default_factory=list)
+    implements: list[str] = field(default_factory=list)
+    dependencies: list[str] = field(default_factory=list)
+    visibility: str = "public"
 
 
 def _as_list(x) -> list:
@@ -33,6 +38,8 @@ def _stereotype(class_dict: dict) -> str | None:
         return "service"
     if "Repository" in class_dict.get("annotations", []):
         return "repository"
+    if "Dto" in class_dict.get("annotations", []):
+        return "dto"
     # Fallback to raw annotation text
     joined = " ".join(str(a) for a in anns)
     if "@RestController" in joined:
@@ -45,7 +52,7 @@ def _stereotype(class_dict: dict) -> str | None:
 
 
 def _is_dto(name: str) -> bool:
-    return name.endswith(("DTO", "Dto"))
+    return name.endswith(("DTO", "Dto", "Serializer"))
 
 
 def _is_event(name: str) -> bool:
@@ -59,6 +66,30 @@ def _method_names(methods: Iterable[dict]) -> list[str]:
         if n:
             out.append(n)
     return out
+
+
+def _method_dicts(methods: Iterable[dict]) -> list[dict]:
+    """Preserve full method dictionaries from parser output."""
+    out: list[dict] = []
+    for m in methods:
+        if isinstance(m, dict) and m.get("name"):
+            out.append(m)
+    return out
+
+
+def _extract_dependencies(fields: list[dict]) -> list[str]:
+    """Extract dependency class names from injected fields."""
+    EXCLUDED_TYPES = frozenset((
+        "String", "List", "Map", "Set", "Optional", "int", "long", "boolean",
+        "double", "float", "Integer", "Long", "Boolean", "Double", "Float",
+        "Repository", "EntityManager", "DataSource", "Connection",
+    ))
+    deps: list[str] = []
+    for f in fields:
+        ftype = f.get("type", "")
+        if ftype and ftype[0].isupper() and ftype not in EXCLUDED_TYPES:
+            deps.append(ftype)
+    return deps
 
 
 def _extract_paths(raw_annotations: list[str]) -> list[str]:
@@ -117,6 +148,12 @@ class Analyzer:
             line = int(c.get("line") or 0)
             annotations = _as_list(c.get("annotations"))
             methods = _as_list(c.get("methods"))
+            fields_list = _as_list(c.get("fields", []))
+            package = c.get("package") or ""
+            extends = _as_list(c.get("extends"))
+            implements = _as_list(c.get("implements"))
+            visibility = c.get("visibility") or "public"
+            deps = _extract_dependencies(fields_list)
 
             st = _stereotype(c)
             if st == "controller":
@@ -127,9 +164,14 @@ class Analyzer:
                         type="controller",
                         file=file,
                         line=line,
-                        methods=[m if isinstance(m, dict) else {"name": str(m)} for m in methods],
+                        methods=_method_dicts(methods),
                         annotations=annotations,
-                        fields=_as_list(c.get("fields", [])),
+                        fields=fields_list,
+                        package=package,
+                        extends=extends,
+                        implements=implements,
+                        dependencies=deps,
+                        visibility=visibility,
                     )
                 )
             elif st == "service":
@@ -140,9 +182,14 @@ class Analyzer:
                         type="service",
                         file=file,
                         line=line,
-                        methods=[m if isinstance(m, dict) else {"name": str(m)} for m in methods],
+                        methods=_method_dicts(methods),
                         annotations=annotations,
-                        fields=_as_list(c.get("fields", [])),
+                        fields=fields_list,
+                        package=package,
+                        extends=extends,
+                        implements=implements,
+                        dependencies=deps,
+                        visibility=visibility,
                     )
                 )
             elif st == "repository":
@@ -153,9 +200,14 @@ class Analyzer:
                         type="repository",
                         file=file,
                         line=line,
-                        methods=[m if isinstance(m, dict) else {"name": str(m)} for m in methods],
+                        methods=_method_dicts(methods),
                         annotations=annotations,
-                        fields=_as_list(c.get("fields", [])),
+                        fields=fields_list,
+                        package=package,
+                        extends=extends,
+                        implements=implements,
+                        dependencies=deps,
+                        visibility=visibility,
                     )
                 )
             elif _is_dto(name):
@@ -165,9 +217,14 @@ class Analyzer:
                         type="dto",
                         file=file,
                         line=line,
-                        methods=[m if isinstance(m, dict) else {"name": str(m)} for m in methods],
+                        methods=_method_dicts(methods),
                         annotations=annotations,
-                        fields=_as_list(c.get("fields", [])),
+                        fields=fields_list,
+                        package=package,
+                        extends=extends,
+                        implements=implements,
+                        dependencies=deps,
+                        visibility=visibility,
                     )
                 )
             elif _is_event(name):
@@ -178,9 +235,14 @@ class Analyzer:
                         type="event",
                         file=file,
                         line=line,
-                        methods=[m if isinstance(m, dict) else {"name": str(m)} for m in methods],
+                        methods=_method_dicts(methods),
                         annotations=annotations,
-                        fields=_as_list(c.get("fields", [])),
+                        fields=fields_list,
+                        package=package,
+                        extends=extends,
+                        implements=implements,
+                        dependencies=deps,
+                        visibility=visibility,
                     )
                 )
 
