@@ -192,7 +192,7 @@ async def get_doctor_findings(project_id: str):
     findings = arch.get("doctor_findings")
 
     if findings is None:
-        from apkg.analyzer.architecture_doctor_v2 import ArchitectureDoctorV2
+        from apkg.rules.architecture_doctor_v2 import ArchitectureDoctorV2
         doctor = ArchitectureDoctorV2(model)
         findings = [f.to_dict() for f in doctor.diagnose()]
         arch["doctor_findings"] = findings

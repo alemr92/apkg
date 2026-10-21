@@ -24,13 +24,13 @@ class SequenceStep:
     
     def to_mermaid(self) -> str:
         """Convierte a sintaxis Mermaid."""
-        arrow = "->>" if self.is_async else "->>"
-        return_arrow = "-->>" if self.is_async else "-->"
+        arrow = "->>"
+        return_arrow = "-->>"
         
-        line = f"    {self.from_component}-{arrow}{self.to_component}: {self.method_call}"
+        line = f"    {self.from_component}{arrow}{self.to_component}: {self.method_call}"
         
         if self.return_type:
-            line += f"\n    {self.to_component}-{return_arrow}{self.from_component}: {self.return_type}"
+            line += f"\n    {self.to_component}{return_arrow}{self.from_component}: {self.return_type}"
         
         return line
 
