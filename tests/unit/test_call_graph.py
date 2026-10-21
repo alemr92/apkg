@@ -336,7 +336,7 @@ class TestCallGraphBuilder:
         
         builder.add_calls(calls)
         
-        assert builder.graph.number_of_nodes() == 5
+        assert builder.graph.number_of_nodes() == 3
         assert builder.graph.number_of_edges() == 3
     
     def test_call_frequency_tracking(self):

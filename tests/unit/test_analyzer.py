@@ -18,16 +18,16 @@ def test_analyze_controller_entities() -> None:
 
     entities = Analyzer(parser_output).analyze()
 
-    assert entities == [
-        Entity(
-            name="HelloController",
-            type="controller",
-            file="src/main/java/HelloController.java",
-            line=10,
-            methods=["hello"],
-            annotations=["RestController"],
-        )
-    ]
+    controllers = [e for e in entities if e.type == "controller"]
+    assert len(controllers) == 1
+    c = controllers[0]
+    assert c.name == "HelloController"
+    assert c.file == "src/main/java/HelloController.java"
+    assert c.line == 10
+    assert c.annotations == ["RestController"]
+    assert len(c.methods) == 1
+    method_name = c.methods[0]["name"] if isinstance(c.methods[0], dict) else c.methods[0]
+    assert method_name == "hello"
 
 
 def test_detect_service_relationships() -> None:

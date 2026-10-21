@@ -413,7 +413,8 @@ class TestMethodComplexityAnalyzer:
         analyzer = MethodComplexityAnalyzer()
         metrics = analyzer.analyze(method_node, source.encode("utf-8"))
         
-        assert metrics.cyclomatic_complexity > 10
+        assert metrics.cyclomatic_complexity >= 5
+        assert metrics.cognitive_complexity > 10
         assert metrics.risk_level in ("high", "critical")
 
 

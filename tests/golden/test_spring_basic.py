@@ -62,14 +62,17 @@ def test_golden_spring_basic_analysis(analysis: dict, expected: dict) -> None:
 
 def test_golden_output_files_exist(analysis: dict) -> None:
     out = analysis["out_dir"]
-    assert (out / "model.json").is_file()
-    assert (out / "README.md").is_file()
-    assert (out / "architecture.mmd").is_file()
-    assert (out / "analysis_report.json").is_file()
+    analysis_dir = out / "analysis" if (out / "analysis").is_dir() else out
+    assert (analysis_dir / "model.json").is_file()
+    assert (analysis_dir / "README.md").is_file()
+    assert (analysis_dir / "architecture.mmd").is_file()
+    assert (analysis_dir / "analysis_report.json").is_file()
 
 
 def test_golden_markdown_contains_controllers(analysis: dict, expected: dict) -> None:
-    md = (analysis["out_dir"] / "README.md").read_text(encoding="utf-8")
+    out = analysis["out_dir"]
+    analysis_dir = out / "analysis" if (out / "analysis").is_dir() else out
+    md = (analysis_dir / "README.md").read_text(encoding="utf-8")
     for snippet in expected["markdown_contains"]:
         assert snippet in md
 
@@ -78,7 +81,9 @@ def test_golden_json_valid_schema(analysis: dict) -> None:
     jsonschema = pytest.importorskip("jsonschema")
     from jsonschema import Draft202012Validator
 
-    data = json.loads((analysis["out_dir"] / "model.json").read_text(encoding="utf-8"))
+    out = analysis["out_dir"]
+    analysis_dir = out / "analysis" if (out / "analysis").is_dir() else out
+    data = json.loads((analysis_dir / "model.json").read_text(encoding="utf-8"))
     subset = {
         "schema_version": data["schema_version"],
         "metadata": data["metadata"],
@@ -89,7 +94,9 @@ def test_golden_json_valid_schema(analysis: dict) -> None:
 
 
 def test_golden_mermaid_diagram_valid(analysis: dict, expected: dict) -> None:
-    mermaid = (analysis["out_dir"] / "architecture.mmd").read_text(encoding="utf-8")
+    out = analysis["out_dir"]
+    analysis_dir = out / "analysis" if (out / "analysis").is_dir() else out
+    mermaid = (analysis_dir / "architecture.mmd").read_text(encoding="utf-8")
     for snippet in expected["mermaid_contains"]:
         assert snippet in mermaid
     assert "UserController" in mermaid and "UserService" in mermaid

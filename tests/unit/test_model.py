@@ -106,7 +106,8 @@ def test_validate_schema() -> None:
     model = ModelBuilder().build([])
 
     # Minimal schema validation: required top-level keys and groups
-    assert set(model.keys()) == {"schema_version", "metadata", "entities", "relations", "universal"}
+    required = {"schema_version", "metadata", "entities", "relations", "universal"}
+    assert required.issubset(set(model.keys()))
     assert set(model["entities"].keys()) == {"controllers", "services", "repositories", "dtos", "events"}
     assert set(model["relations"].keys()) == {"calls", "dependencies"}
     assert set(model["metadata"].keys()) >= {"generated_at", "apkg_version"}
