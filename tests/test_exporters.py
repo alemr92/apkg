@@ -7,6 +7,7 @@ import apkg.exporters.pdf_report_exporter as pdf_exporter
 
 from apkg.exporters import HTMLReportExporter, JSONExporter, MarkdownExporter, PDFReportExporter, SummaryJSONExporter
 from apkg.exporters.pdf_audit_report_exporter import PDFAuditReportExporter
+from apkg.exporters.pdf_onboarding_report_exporter import PDFOnboardingReportExporter
 from apkg.exporters.pdf_technical_report_exporter import PDFTechnicalReportExporter
 from apkg.model.model_builder import MODEL_SCHEMA_V1
 
@@ -433,6 +434,41 @@ def test_json_roundtrip() -> None:
 
     assert data == model
     assert "\n" in exported  # indent=2 produces pretty-printed JSON
+
+def test_onboarding_pdf_uses_modern_renderer_when_requested(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured: dict[str, str] = {}
+
+    def fake_render(html: str) -> bytes:
+        captured["html"] = html
+        return b"%PDF-modern-onboarding"
+
+    monkeypatch.setenv("APKG_PDF_RENDERER", "modern")
+    monkeypatch.setattr("apkg.exporters.pdf_onboarding_report_exporter.render_html_to_pdf", fake_render)
+
+    pdf_bytes = PDFOnboardingReportExporter().export(_sample_model())
+
+    assert pdf_bytes == b"%PDF-modern-onboarding"
+    assert "Guía de Onboarding" in captured["html"]
+    assert "Diagrama de Relación Entidad-Relación" in captured["html"]
+
+
+def test_onboarding_pdf_falls_back_to_reportlab(monkeypatch: pytest.MonkeyPatch, caplog) -> None:
+    def unavailable(_html: str) -> bytes:
+        raise RuntimeError("chromium is not installed")
+
+    monkeypatch.setenv("APKG_PDF_RENDERER", "modern")
+    monkeypatch.setattr("apkg.exporters.pdf_onboarding_report_exporter.render_html_to_pdf", unavailable)
+    monkeypatch.setattr(
+        "apkg.exporters.pdf_report_exporter.PDFReportExporter.export",
+        lambda self, model: b"%PDF-fallback-onboarding",
+    )
+
+    with caplog.at_level("WARNING"):
+        pdf_bytes = PDFOnboardingReportExporter().export(_sample_model())
+
+    assert pdf_bytes == b"%PDF-fallback-onboarding"
+    assert "falling back to ReportLab" in caplog.text
+
 
 @pytest.mark.parametrize(
     ("exporter_factory", "modern_module_name", "modern_class_name"),

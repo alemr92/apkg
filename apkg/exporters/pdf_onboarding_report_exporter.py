@@ -7,20 +7,39 @@ Explains system topology, UML class diagrams, layers, and project guidelines.
 from __future__ import annotations
 
 import json
+import logging
 from typing import Any
+
+from apkg.exporters.pdf_modern_selection import modern_pdf_requested
 from apkg.exporters.pdf_playwright_exporter import render_html_to_pdf, wrap_report_html
 from apkg.exporters.summary_json_exporter import SummaryJSONExporter
 
+logger = logging.getLogger(__name__)
+
 
 class PDFOnboardingReportExporter:
-    """Generates a professional onboarding PDF guide for developers using Playwright."""
+    """Generates a professional onboarding PDF guide for developers."""
 
     def export(self, model: dict[str, Any]) -> bytes:
-        """Generate Onboarding PDF from model using Playwright."""
-        summary = json.loads(SummaryJSONExporter().export(model))
-        html_content = self._build_html(model, summary)
-        wrapped_html = wrap_report_html(f"Guía de Onboarding - {summary.get('overview', {}).get('project_name', 'APKG Project')}", html_content)
-        return render_html_to_pdf(wrapped_html)
+        """Generate the onboarding PDF, using Playwright only when requested."""
+        if modern_pdf_requested():
+            try:
+                summary = json.loads(SummaryJSONExporter().export(model))
+                html_content = self._build_html(model, summary)
+                wrapped_html = wrap_report_html(
+                    f"Guía de Onboarding - {summary.get('overview', {}).get('project_name', 'APKG Project')}",
+                    html_content,
+                )
+                return render_html_to_pdf(wrapped_html)
+            except Exception as exc:  # pragma: no cover - depends on browser/runtime
+                logger.warning(
+                    "Modern onboarding PDF renderer unavailable (%s); falling back to ReportLab",
+                    exc,
+                )
+
+        from .pdf_report_exporter import PDFReportExporter
+
+        return PDFReportExporter().export(model)
 
     def _build_html(self, model: dict[str, Any], summary: dict[str, Any]) -> str:
         overview = summary.get("overview", {})
@@ -441,7 +460,7 @@ class PDFOnboardingReportExporter:
         """
 
         # Page 11.5: C4 Architecture Views
-        from apkg.exporters.c4_views_exporter import generate_c4_views_mermaid
+        from apkg.architecture_views.c4_views_exporter import generate_c4_views_mermaid
         c4_views = generate_c4_views_mermaid(model)
         c4_sections = ""
         for c4_idx, (c4_title, c4_mermaid) in enumerate(c4_views.items(), start=1):

@@ -13,6 +13,7 @@ from .mermaid_standalone_exporter import MermaidStandaloneExporter
 from .openapi_exporter import OpenAPIExporter
 from .pdf_report_exporter import PDFReportExporter
 from .pdf_audit_report_exporter import PDFAuditReportExporter
+from .pdf_onboarding_report_exporter import PDFOnboardingReportExporter
 from .pdf_technical_report_exporter import PDFTechnicalReportExporter
 from .summary_json_exporter import SummaryJSONExporter
 
@@ -30,6 +31,7 @@ __all__ = [
 	"OpenAPIExporter",
 	"PDFReportExporter",
 	"PDFAuditReportExporter",
+	"PDFOnboardingReportExporter",
 	"PDFTechnicalReportExporter",
 	"SummaryJSONExporter",
 ]
