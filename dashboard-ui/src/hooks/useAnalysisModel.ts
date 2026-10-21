@@ -264,6 +264,67 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
     setIsLoading(true);
     setError(null);
 
+    const isStaticModeActive = sessionStorage.getItem('isStaticMode') === 'true';
+
+    // Static builds have no backend: resolve the embedded model before any API call.
+    if (isStaticModeActive) {
+      try {
+        const staticProjectsStr = sessionStorage.getItem('staticProjects');
+        if (staticProjectsStr) {
+          const staticProjects = JSON.parse(staticProjectsStr);
+          const projObj = Array.isArray(staticProjects)
+            ? staticProjects.find((p: any) => p.id === id)
+            : null;
+          if (projObj) {
+            let baseStatic = await tryStaticModel(id);
+            if (!baseStatic) {
+              baseStatic = await tryStaticModel('static-project');
+            }
+            if (baseStatic) {
+              const customizedData = {
+                ...baseStatic,
+                project_name: projObj.name,
+                metadata: {
+                  ...baseStatic.metadata,
+                  project_name: projObj.name,
+                  project_path: projObj.path,
+                },
+              };
+              const transformed = transformModel(customizedData);
+              modelCache.set(id, transformed);
+              setModel(transformed);
+              storeAnalysisData(transformed);
+              setAnalysisStatus('completed');
+              setIsLoading(false);
+              return;
+            }
+          }
+        }
+      } catch (e) {
+        console.error('Error loading static project model:', e);
+      }
+
+      const staticData = await tryStaticModel(id);
+      if (staticData) {
+        const transformed = transformModel(staticData);
+        modelCache.set(id, transformed);
+        setModel(transformed);
+        storeAnalysisData(transformed);
+        setAnalysisStatus('completed');
+        setIsLoading(false);
+        return;
+      }
+
+      setModel({
+        project_name: id,
+        metadata: { timestamp: new Date().toISOString(), version: '0.0.0' },
+        entities: { controllers: [], services: [], repositories: [], dtos: [] },
+        summary: {},
+      } as unknown as AnalysisModel);
+      setIsLoading(false);
+      return;
+    }
+
     // 1. Try the real backend API
     try {
       const realModel = await api.getProjectModel(id);
@@ -294,48 +355,6 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
         return;
       }
     } catch {}
-
-    // 3. Try static JSON fallback (dev/demo mode)
-    // In static mode, if the project is in staticProjects list in sessionStorage,
-    // we customize the project name and path dynamically to match!
-    const isStaticModeActive = sessionStorage.getItem('isStaticMode') === 'true';
-    if (isStaticModeActive) {
-      try {
-        const staticProjectsStr = sessionStorage.getItem('staticProjects');
-        if (staticProjectsStr) {
-          const staticProjects = JSON.parse(staticProjectsStr);
-          const projObj = Array.isArray(staticProjects) 
-            ? staticProjects.find((p: any) => p.id === id)
-            : null;
-          if (projObj) {
-            let baseStatic = await tryStaticModel(id);
-            if (!baseStatic) {
-              baseStatic = await tryStaticModel('static-project');
-            }
-            if (baseStatic) {
-              const customizedData = {
-                ...baseStatic,
-                project_name: projObj.name,
-                metadata: {
-                  ...baseStatic.metadata,
-                  project_name: projObj.name,
-                  project_path: projObj.path,
-                }
-              };
-              const transformed = transformModel(customizedData);
-              modelCache.set(id, transformed);
-              setModel(transformed);
-              storeAnalysisData(transformed);
-              setAnalysisStatus('completed');
-              setIsLoading(false);
-              return;
-            }
-          }
-        }
-      } catch (e) {
-        console.error('Error loading static project model:', e);
-      }
-    }
 
     const staticData = await tryStaticModel(id);
     if (staticData) {
