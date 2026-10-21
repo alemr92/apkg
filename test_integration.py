@@ -1,4 +1,7 @@
 """Test de integración de nuevos módulos."""
+import sys
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 from apkg.semantic.description_generator import DescriptionGenerator
 from apkg.semantic.responsibility_inferrer import ResponsibilityInferrer

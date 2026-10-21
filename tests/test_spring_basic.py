@@ -8,9 +8,9 @@ import pytest
 from apkg.model.model_builder import MODEL_SCHEMA_V1
 from apkg.pipeline import Pipeline, run_analyze
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[1]
 SPRING_BASIC = REPO_ROOT / "examples" / "spring-basic"
-BASELINE_DIR = Path(__file__).resolve().parent / "baselines" / "spring-basic"
+BASELINE_DIR = REPO_ROOT / "tests" / "golden" / "baselines" / "spring-basic"
 EXPECTED_PATH = BASELINE_DIR / "expected.json"
 
 

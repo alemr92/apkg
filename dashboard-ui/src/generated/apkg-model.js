@@ -32,7 +32,7 @@ export const apkgModel = {
         "grade": "A",
         "issues": [],
         "metrics": {
-          "average_complexity": 1.0,
+          "average_complexity": 1.5,
           "total_methods": 2
         },
         "name": "complexity",
@@ -41,19 +41,19 @@ export const apkgModel = {
         "status": "excellent"
       },
       "coupling": {
-        "grade": "C",
+        "grade": "B",
         "issues": [
-          "2 clases inestables (I>0.8)"
+          "1 clases inestables (I>0.8)"
         ],
         "metrics": {
-          "average_cbo": 0,
+          "average_cbo": 1.0,
           "highly_coupled_count": 0,
-          "unstable_count": 0
+          "unstable_count": 1
         },
         "name": "coupling",
         "recommendations": [],
-        "score": 70.0,
-        "status": "acceptable"
+        "score": 85.0,
+        "status": "good"
       },
       "smells": {
         "grade": "A",
@@ -72,13 +72,13 @@ export const apkgModel = {
       }
     },
     "executive_summary": {
-      "analysis_date": "2026-10-21 11:41:36",
+      "analysis_date": "2026-10-21 12:13:02",
       "critical_issues_count": 0,
       "health_status": "Excelente",
       "high_issues_count": 0,
       "key_findings": [],
       "overall_grade": "A",
-      "overall_score": 94.0,
+      "overall_score": 97.0,
       "project_name": "Unknown Project",
       "total_entities": 2,
       "total_lines": 20,
@@ -86,7 +86,7 @@ export const apkgModel = {
     },
     "insights": [],
     "metadata": {
-      "generated_at": "2026-10-21T11:41:36.759730",
+      "generated_at": "2026-10-21T12:13:02.589865",
       "generator": "APKG Report Generator",
       "model_version": "unknown",
       "report_version": "1.0"
@@ -110,7 +110,7 @@ export const apkgModel = {
       "quality_metrics": {
         "critical_smells": 0,
         "overall_grade": "A",
-        "overall_score": 94.0,
+        "overall_score": 97.0,
         "total_smells": 0
       }
     },
@@ -129,17 +129,29 @@ export const apkgModel = {
         },
         "coupling_metrics": {
           "fan_in": 0,
-          "fan_out": 2,
+          "fan_out": 1,
           "instability": 1.0,
           "stability_level": "unstable"
         },
         "dependencies": [
-          "org.springframework.web.bind.annotation.RestController",
-          "org.springframework.web.bind.annotation.GetMapping"
+          "org.springframework.web.bind.annotation.*"
         ],
         "extends": [],
-        "fields": [],
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
+        "fields": [
+          {
+            "class_name": "OrderController",
+            "end_column": 45,
+            "end_line": 8,
+            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+            "line": 8,
+            "name": "orderService",
+            "start_column": 5,
+            "start_line": 8,
+            "type": "OrderService",
+            "visibility": "private"
+          }
+        ],
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
         "graph_metrics": {
           "betweenness_centrality": 0.0,
           "closeness_centrality": 0.0,
@@ -152,19 +164,18 @@ export const apkgModel = {
         },
         "implements": [],
         "imports": [
-          "org.springframework.web.bind.annotation.RestController",
-          "org.springframework.web.bind.annotation.GetMapping"
+          "org.springframework.web.bind.annotation.*"
         ],
         "instability": 0.0,
         "kind": "class",
-        "line": 4,
+        "line": 5,
         "methods": [
           {
             "annotations": [
               "GetMapping"
             ],
             "annotations_raw": [
-              "@GetMapping(\"/hello\")"
+              "@GetMapping(\"/{id}\")"
             ],
             "complexity": {
               "cognitive_complexity": 0,
@@ -178,28 +189,30 @@ export const apkgModel = {
             "description": {
               "complexity_level": "Baja - Bien estructurado",
               "dependencies_used": [
-                "org.springframework.web.bind.annotation.RestController",
-                "org.springframework.web.bind.annotation.GetMapping"
+                "org.springframework.web.bind.annotation.*"
               ],
-              "name": "hello",
-              "purpose": "Ejecutar lógica de negocio específica del dominio",
+              "name": "getOrder",
+              "purpose": "Buscar y recuperar información de la base de datos",
               "risks": [
-                "Sin riesgos detectados"
+                "Nombre sugiere múltiples responsabilidades"
               ],
               "side_effects": [
                 "Solo lectura - No modifica estado"
               ],
-              "summary": "Este método realiza hello."
+              "summary": "Este método obtiene order."
             },
-            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
-            "line": 6,
-            "method_calls": [],
-            "module": "HelloController",
-            "name": "hello",
-            "num_method_calls": 0,
-            "package": "",
+            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+            "line": 12,
+            "method_calls": [
+              "getOrder",
+              "findById"
+            ],
+            "module": "OrderController",
+            "name": "getOrder",
+            "num_method_calls": 2,
+            "package": "com.example",
             "parameters": [],
-            "parent_class": "HelloController",
+            "parent_class": "OrderController",
             "purity": {
               "is_pure": true,
               "is_read_only": true,
@@ -209,15 +222,15 @@ export const apkgModel = {
             "return_type": "String",
             "side_effects": [],
             "source_span": {
-              "end_column": 41,
-              "end_line": 7,
-              "start_column": 3,
-              "start_line": 6
+              "end_column": 6,
+              "end_line": 15,
+              "start_column": 5,
+              "start_line": 12
             },
-            "visibility": "public"
+            "visibility": "package-private"
           }
         ],
-        "name": "HelloController",
+        "name": "OrderController",
         "type": "restcontroller"
       },
       {
@@ -226,8 +239,8 @@ export const apkgModel = {
           "lcom4": 1
         },
         "complexity": {
-          "average_complexity": 1.0,
-          "total_complexity": 1
+          "average_complexity": 2.0,
+          "total_complexity": 2
         },
         "coupling_metrics": {
           "fan_in": 0,
@@ -240,7 +253,7 @@ export const apkgModel = {
         ],
         "extends": [],
         "fields": [],
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderService.java",
         "graph_metrics": {
           "betweenness_centrality": 0.0,
           "closeness_centrality": 0.0,
@@ -257,18 +270,18 @@ export const apkgModel = {
         ],
         "instability": 0.0,
         "kind": "class",
-        "line": 3,
+        "line": 5,
         "methods": [
           {
             "annotations": [],
             "annotations_raw": [],
             "complexity": {
-              "cognitive_complexity": 0,
-              "cyclomatic_complexity": 1,
-              "decision_points": 0,
+              "cognitive_complexity": 1,
+              "cyclomatic_complexity": 2,
+              "decision_points": 1,
               "is_complex": false,
               "is_critical": false,
-              "nesting_depth": 0,
+              "nesting_depth": 1,
               "risk_level": "low"
             },
             "description": {
@@ -276,7 +289,7 @@ export const apkgModel = {
               "dependencies_used": [
                 "org.springframework.stereotype.Service"
               ],
-              "name": "getUser",
+              "name": "findById",
               "purpose": "Buscar y recuperar información de la base de datos",
               "risks": [
                 "Sin riesgos detectados"
@@ -284,17 +297,19 @@ export const apkgModel = {
               "side_effects": [
                 "Solo lectura - No modifica estado"
               ],
-              "summary": "Este método obtiene user."
+              "summary": "Este método busca by id."
             },
-            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
-            "line": 5,
+            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderService.java",
+            "line": 7,
             "method_calls": [],
-            "module": "UserService",
-            "name": "getUser",
+            "module": "OrderService",
+            "name": "findById",
             "num_method_calls": 0,
-            "package": "",
-            "parameters": [],
-            "parent_class": "UserService",
+            "package": "com.example",
+            "parameters": [
+              "String id"
+            ],
+            "parent_class": "OrderService",
             "purity": {
               "is_pure": true,
               "is_read_only": true,
@@ -304,15 +319,15 @@ export const apkgModel = {
             "return_type": "String",
             "side_effects": [],
             "source_span": {
-              "end_column": 45,
-              "end_line": 5,
-              "start_column": 3,
-              "start_line": 5
+              "end_column": 6,
+              "end_line": 10,
+              "start_column": 5,
+              "start_line": 7
             },
             "visibility": "public"
           }
         ],
-        "name": "UserService",
+        "name": "OrderService",
         "type": "service"
       }
     ],
@@ -326,7 +341,7 @@ export const apkgModel = {
           "betweenness_centrality": 0.0,
           "degree_centrality": 0.0,
           "in_degree": 0,
-          "name": "HelloController",
+          "name": "OrderController",
           "out_degree": 0,
           "score": 0.0,
           "type": "restcontroller"
@@ -335,15 +350,15 @@ export const apkgModel = {
           "betweenness_centrality": 0.0,
           "degree_centrality": 0.0,
           "in_degree": 0,
-          "name": "UserService",
+          "name": "OrderService",
           "out_degree": 0,
           "score": 0.0,
           "type": "service"
         }
       ],
       "isolated_nodes": [
-        "HelloController",
-        "UserService"
+        "OrderController",
+        "OrderService"
       ],
       "num_cycles": 0,
       "num_edges": 0,
@@ -366,16 +381,16 @@ export const apkgModel = {
         },
         {
           "affected_entities": [
-            "HelloController"
+            "OrderController"
           ],
           "category": "architecture",
           "confidence": 0.88,
-          "description": "HelloController es un punto central del sistema (centralidad: 0.00). Cambios aquí pueden tener alto impacto.",
+          "description": "OrderController es un punto central del sistema (centralidad: 0.00). Cambios aquí pueden tener alto impacto.",
           "evidence": {
             "betweenness_centrality": 0.0,
             "degree_centrality": 0.0,
             "in_degree": 0,
-            "name": "HelloController",
+            "name": "OrderController",
             "out_degree": 0,
             "score": 0.0,
             "type": "restcontroller"
@@ -408,9 +423,9 @@ export const apkgModel = {
           "affected_entities": [],
           "category": "complexity",
           "confidence": 0.9,
-          "description": "La complejidad promedio es 1.0, lo cual indica código simple y mantenible.",
+          "description": "La complejidad promedio es 1.5, lo cual indica código simple y mantenible.",
           "evidence": {
-            "average_complexity": 1.0
+            "average_complexity": 1.5
           },
           "priority": "low",
           "title": "Complejidad bien controlada",
@@ -430,8 +445,8 @@ export const apkgModel = {
         },
         {
           "affected_entities": [
-            "HelloController",
-            "UserService"
+            "OrderController",
+            "OrderService"
           ],
           "category": "modularity",
           "confidence": 0.75,
@@ -447,11 +462,11 @@ export const apkgModel = {
           "affected_entities": [],
           "category": "layering",
           "confidence": 0.7,
-          "description": "No se detectaron: repository, controller. Verificar si es intencional o falta análisis.",
+          "description": "No se detectaron: controller, repository. Verificar si es intencional o falta análisis.",
           "evidence": {
             "missing_layers": [
-              "repository",
-              "controller"
+              "controller",
+              "repository"
             ]
           },
           "priority": "low",
@@ -501,16 +516,16 @@ export const apkgModel = {
         },
         {
           "affected_entities": [
-            "HelloController"
+            "OrderController"
           ],
           "category": "architecture",
           "confidence": 0.88,
-          "description": "HelloController es un punto central del sistema (centralidad: 0.00). Cambios aquí pueden tener alto impacto.",
+          "description": "OrderController es un punto central del sistema (centralidad: 0.00). Cambios aquí pueden tener alto impacto.",
           "evidence": {
             "betweenness_centrality": 0.0,
             "degree_centrality": 0.0,
             "in_degree": 0,
-            "name": "HelloController",
+            "name": "OrderController",
             "out_degree": 0,
             "score": 0.0,
             "type": "restcontroller"
@@ -543,9 +558,9 @@ export const apkgModel = {
           "affected_entities": [],
           "category": "complexity",
           "confidence": 0.9,
-          "description": "La complejidad promedio es 1.0, lo cual indica código simple y mantenible.",
+          "description": "La complejidad promedio es 1.5, lo cual indica código simple y mantenible.",
           "evidence": {
-            "average_complexity": 1.0
+            "average_complexity": 1.5
           },
           "priority": "low",
           "title": "Complejidad bien controlada",
@@ -565,8 +580,8 @@ export const apkgModel = {
         },
         {
           "affected_entities": [
-            "HelloController",
-            "UserService"
+            "OrderController",
+            "OrderService"
           ],
           "category": "modularity",
           "confidence": 0.75,
@@ -582,11 +597,11 @@ export const apkgModel = {
           "affected_entities": [],
           "category": "layering",
           "confidence": 0.7,
-          "description": "No se detectaron: repository, controller. Verificar si es intencional o falta análisis.",
+          "description": "No se detectaron: controller, repository. Verificar si es intencional o falta análisis.",
           "evidence": {
             "missing_layers": [
-              "repository",
-              "controller"
+              "controller",
+              "repository"
             ]
           },
           "priority": "low",
@@ -599,16 +614,16 @@ export const apkgModel = {
     "score": {
       "dimensions": {
         "complexity": 100.0,
-        "coupling": 70.0,
+        "coupling": 85.0,
         "layering": 100.0,
         "maintainability": 100.0,
         "modularity": 100.0
       },
       "grade": "A",
       "health_status": "Excellent",
-      "overall": 94.0,
+      "overall": 97.0,
       "overall_grade": "A",
-      "overall_score": 94.0
+      "overall_score": 97.0
     },
     "smells": {
       "detected": [],
@@ -650,12 +665,12 @@ export const apkgModel = {
         "weight": 0.25
       },
       "coupling": {
-        "grade": "C",
+        "grade": "B",
         "issues": [
-          "2 clases inestables (I>0.8)"
+          "1 clases inestables (I>0.8)"
         ],
         "name": "Coupling",
-        "score": 70.0,
+        "score": 85.0,
         "weight": 0.2
       },
       "smells": {
@@ -667,18 +682,175 @@ export const apkgModel = {
       }
     },
     "overall_grade": "A",
-    "overall_score": 94.0,
+    "overall_score": 97.0,
     "statistics": {
       "total_entities": 2,
       "total_lines": 20,
       "total_methods": 2
     }
   },
+  "call_graph": {
+    "architecture_validation": {
+      "summary": {
+        "by_severity": {},
+        "by_type": {},
+        "critical_count": 0,
+        "has_critical": false,
+        "total": 0
+      },
+      "violations": []
+    },
+    "coupling_analysis": {
+      "all_classes": [
+        {
+          "afferent_coupling": 1,
+          "cbo": 1,
+          "class_name": "OrderService",
+          "coupling_level": "low",
+          "efferent_coupling": 0,
+          "incoming_dependencies": [
+            "OrderController"
+          ],
+          "instability": 0.0,
+          "outgoing_dependencies": []
+        },
+        {
+          "afferent_coupling": 0,
+          "cbo": 1,
+          "class_name": "OrderController",
+          "coupling_level": "low",
+          "efferent_coupling": 1,
+          "incoming_dependencies": [],
+          "instability": 1.0,
+          "outgoing_dependencies": [
+            "OrderService"
+          ]
+        }
+      ],
+      "highly_coupled": [],
+      "summary": {
+        "average_cbo": 1.0,
+        "average_instability": 0.5,
+        "highly_coupled_count": 0,
+        "max_cbo": 1,
+        "min_cbo": 1,
+        "stable_count": 1,
+        "total_classes": 2,
+        "unstable_count": 1
+      },
+      "unstable": [
+        {
+          "afferent_coupling": 0,
+          "cbo": 1,
+          "class_name": "OrderController",
+          "coupling_level": "low",
+          "efferent_coupling": 1,
+          "incoming_dependencies": [],
+          "instability": 1.0,
+          "outgoing_dependencies": [
+            "OrderService"
+          ]
+        }
+      ]
+    },
+    "cycles": [],
+    "graph_analysis": {
+      "centrality_summary": {
+        "top_by_betweenness": [
+          {
+            "node": "OrderController.getOrder",
+            "score": 0.0
+          },
+          {
+            "node": "OrderService.findById",
+            "score": 0.0
+          }
+        ],
+        "top_by_pagerank": [
+          {
+            "node": "OrderService.findById",
+            "score": 0.649122638064138
+          },
+          {
+            "node": "OrderController.getOrder",
+            "score": 0.3508773619358619
+          }
+        ]
+      },
+      "communities": [
+        [
+          "OrderController.getOrder",
+          "OrderService.findById"
+        ]
+      ],
+      "global_metrics": {
+        "average_degree": 1.0,
+        "density": 0.5,
+        "diameter": 1,
+        "edges": 1,
+        "is_connected": true,
+        "nodes": 2,
+        "number_of_components": 1,
+        "radius": 1
+      },
+      "hotspots": [
+        {
+          "betweenness_centrality": 0.0,
+          "degree_centrality": 1.0,
+          "in_degree": 1,
+          "node": "OrderService.findById",
+          "out_degree": 0,
+          "pagerank": 0.649122638064138,
+          "score": 0.5596490552256552,
+          "total_degree": 1
+        },
+        {
+          "betweenness_centrality": 0.0,
+          "degree_centrality": 1.0,
+          "in_degree": 0,
+          "node": "OrderController.getOrder",
+          "out_degree": 1,
+          "pagerank": 0.3508773619358619,
+          "score": 0.4403509447743448,
+          "total_degree": 1
+        }
+      ]
+    },
+    "metrics": {
+      "average_degree": 1.0,
+      "density": 0.5,
+      "hub_methods": [
+        {
+          "method": "OrderController.getOrder",
+          "out_degree": 1
+        },
+        {
+          "method": "OrderService.findById",
+          "out_degree": 0
+        }
+      ],
+      "isolated_methods": [],
+      "sink_methods": [
+        {
+          "in_degree": 1,
+          "method": "OrderService.findById"
+        },
+        {
+          "in_degree": 0,
+          "method": "OrderController.getOrder"
+        }
+      ],
+      "total_calls": 1,
+      "total_edges": 1,
+      "total_nodes": 2
+    },
+    "strongly_connected_components": []
+  },
   "cohesion_analysis": {
     "all_classes": [
       {
         "attributes_usage_count": {},
-        "class_name": "HelloController",
+        "class_name": "OrderController",
         "cohesion_level": "high",
         "lcom": 0,
         "lcom4": 1,
@@ -689,7 +861,7 @@ export const apkgModel = {
       },
       {
         "attributes_usage_count": {},
-        "class_name": "UserService",
+        "class_name": "OrderService",
         "cohesion_level": "high",
         "lcom": 0,
         "lcom4": 1,
@@ -709,21 +881,23 @@ export const apkgModel = {
   },
   "endpoints": [
     {
-      "controller": "HelloController",
+      "controller": "OrderController",
       "method": "GET",
-      "route": "/hello"
+      "route": "/orders/{id}"
     }
   ],
   "entities": {
     "controllers": [
       {
         "annotations": [
-          "RestController"
+          "RestController",
+          "RequestMapping"
         ],
         "annotations_raw": [
-          "@RestController"
+          "@RestController",
+          "@RequestMapping(\"/orders\")"
         ],
-        "auto_description": "HelloController es un controlador REST que maneja peticiones HTTP relacionado con hello. Contiene 1 método(s) público(s).",
+        "auto_description": "OrderController es un controlador REST que maneja peticiones HTTP relacionado con order. Contiene 1 método(s) público(s).",
         "auto_responsibilities": [
           "Recibir y validar peticiones HTTP",
           "Invocar servicios de negocio apropiados",
@@ -731,6 +905,18 @@ export const apkgModel = {
           "Manejar errores y excepciones HTTP",
           "Buscar y filtrar información"
         ],
+        "call_graph": {
+          "calls": [
+            {
+              "call_type": "dependency",
+              "callee": "OrderService.findById",
+              "caller_method": "getOrder",
+              "line": 14,
+              "qualifier": "orderService"
+            }
+          ],
+          "total_calls": 1
+        },
         "cohesion_metrics": {
           "cohesion_level": "very_high",
           "connected_pairs": 0,
@@ -747,8 +933,8 @@ export const apkgModel = {
             "score": 0.95
           },
           "entity": {
-            "file": "src\\main\\java\\HelloController.java",
-            "name": "HelloController",
+            "file": "src\\main\\java\\OrderController.java",
+            "name": "OrderController",
             "type": "controller"
           },
           "location": {
@@ -772,82 +958,94 @@ export const apkgModel = {
           "afferent_coupling": 0,
           "coupling_level": "low",
           "distance_from_main": 0.0,
-          "efferent_coupling": 2,
+          "efferent_coupling": 1,
           "fan_in": 0,
-          "fan_out": 2,
+          "fan_out": 1,
           "instability": 1.0,
           "stability_level": "very_unstable"
         },
         "dependencies": [
-          "org.springframework.web.bind.annotation.RestController",
-          "org.springframework.web.bind.annotation.GetMapping"
+          "org.springframework.web.bind.annotation.*"
         ],
         "description": {
           "complexity_assessment": "Baja - Bien estructurada",
-          "dependencies_description": "Coordina con org.springframework.web.bind.annotation.RestController y org.springframework.web.bind.annotation.GetMapping.",
+          "dependencies_description": "Depende de org.springframework.web.bind.annotation.*.",
           "entity_type": "controller",
           "key_methods": [
             {
-              "description": "maneja hello",
-              "name": "hello"
+              "description": "obtiene order",
+              "name": "getOrder"
             }
           ],
-          "name": "HelloController",
+          "name": "OrderController",
           "recommendations": [
             "Mantener la estructura actual y seguir buenas prácticas"
           ],
           "responsibilities": [
             "Recibir y validar peticiones HTTP",
-            "Coordinar la ejecución de lógica de negocio"
+            "Coordinar la ejecución de lógica de negocio",
+            "Búsqueda y recuperación de datos"
           ],
           "risks": [],
-          "summary": "HelloController es el controlador responsable de gestionar las operaciones relacionadas con hello."
+          "summary": "OrderController es el controlador responsable de gestionar las operaciones relacionadas con order."
         },
         "endpoints": [
           {
-            "controller": "HelloController",
-            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
-            "line": 6,
+            "controller": "OrderController",
+            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+            "line": 12,
             "method": "GET",
-            "route": "/hello"
+            "route": "/{id}"
           }
         ],
         "extends": [],
-        "field_count": 0,
-        "fields": [],
-        "file": "src\\main\\java\\HelloController.java",
+        "field_count": 1,
+        "fields": [
+          {
+            "class_name": "OrderController",
+            "end_column": 45,
+            "end_line": 8,
+            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+            "line": 8,
+            "name": "orderService",
+            "start_column": 5,
+            "start_line": 8,
+            "type": "OrderService",
+            "visibility": "private"
+          }
+        ],
+        "file": "src\\main\\java\\OrderController.java",
         "implements": [],
         "importance_score": 0.63,
         "imports": [
-          "org.springframework.web.bind.annotation.RestController",
-          "org.springframework.web.bind.annotation.GetMapping"
+          "org.springframework.web.bind.annotation.*"
         ],
         "kind": "class",
-        "line": 4,
+        "line": 5,
         "lines_of_code": 10,
         "method_profiles": [
           {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "hello",
-            "score": 0.72
+            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+            "intent": "Lectura / consulta",
+            "name": "getOrder",
+            "score": 0.95
           }
         ],
         "method_summary": {
           "intent_counts": {
-            "Lógica de negocio": 1
+            "Lectura / consulta": 1
           },
-          "primary_intent": "Lógica de negocio",
+          "primary_intent": "Lectura / consulta",
           "ranked_methods": [
             {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "hello",
-              "score": 0.72
+              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+              "intent": "Lectura / consulta",
+              "name": "getOrder",
+              "score": 0.95
             }
           ],
           "top_methods": [
-            "hello"
+            "getOrder"
           ]
         },
         "methods": [
@@ -856,7 +1054,7 @@ export const apkgModel = {
               "GetMapping"
             ],
             "annotations_raw": [
-              "@GetMapping(\"/hello\")"
+              "@GetMapping(\"/{id}\")"
             ],
             "complexity": {
               "cognitive_complexity": 0,
@@ -870,28 +1068,30 @@ export const apkgModel = {
             "description": {
               "complexity_level": "Baja - Bien estructurado",
               "dependencies_used": [
-                "org.springframework.web.bind.annotation.RestController",
-                "org.springframework.web.bind.annotation.GetMapping"
+                "org.springframework.web.bind.annotation.*"
               ],
-              "name": "hello",
-              "purpose": "Ejecutar lógica de negocio específica del dominio",
+              "name": "getOrder",
+              "purpose": "Buscar y recuperar información de la base de datos",
               "risks": [
-                "Sin riesgos detectados"
+                "Nombre sugiere múltiples responsabilidades"
               ],
               "side_effects": [
                 "Solo lectura - No modifica estado"
               ],
-              "summary": "Este método realiza hello."
+              "summary": "Este método obtiene order."
             },
-            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
-            "line": 6,
-            "method_calls": [],
-            "module": "HelloController",
-            "name": "hello",
-            "num_method_calls": 0,
-            "package": "",
+            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+            "line": 12,
+            "method_calls": [
+              "getOrder",
+              "findById"
+            ],
+            "module": "OrderController",
+            "name": "getOrder",
+            "num_method_calls": 2,
+            "package": "com.example",
             "parameters": [],
-            "parent_class": "HelloController",
+            "parent_class": "OrderController",
             "purity": {
               "is_pure": true,
               "is_read_only": true,
@@ -901,32 +1101,32 @@ export const apkgModel = {
             "return_type": "String",
             "side_effects": [],
             "source_span": {
-              "end_column": 41,
-              "end_line": 7,
-              "start_column": 3,
-              "start_line": 6
+              "end_column": 6,
+              "end_line": 15,
+              "start_column": 5,
+              "start_line": 12
             },
-            "visibility": "public"
+            "visibility": "package-private"
           }
         ],
-        "module": "HelloController",
-        "name": "HelloController",
+        "module": "OrderController",
+        "name": "OrderController",
         "num_methods": 1,
-        "package": "",
-        "primary_intent": "Lógica de negocio",
+        "package": "com.example",
+        "primary_intent": "Lectura / consulta",
         "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
         "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
         "role": "Punto de entrada HTTP",
         "source_span": {
           "end_column": 2,
-          "end_line": 8,
+          "end_line": 16,
           "start_column": 1,
-          "start_line": 4
+          "start_line": 5
         },
         "stereotype": "RestController",
-        "summary": "HelloController actúa como punto de entrada http y su intención dominante es lógica de negocio.",
+        "summary": "OrderController actúa como punto de entrada http y su intención dominante es lectura / consulta.",
         "top_methods": [
-          "hello"
+          "getOrder"
         ],
         "type": "controller",
         "visibility": "public"
@@ -943,7 +1143,7 @@ export const apkgModel = {
         "annotations_raw": [
           "@Service"
         ],
-        "auto_description": "UserService es un servicio que contiene lógica de negocio relacionado con user. Contiene 1 método(s) público(s).",
+        "auto_description": "OrderService es un servicio que contiene lógica de negocio relacionado con order. Contiene 1 método(s) público(s).",
         "auto_responsibilities": [
           "Implementar lógica de negocio",
           "Coordinar operaciones entre repositorios",
@@ -967,8 +1167,8 @@ export const apkgModel = {
             "score": 0.95
           },
           "entity": {
-            "file": "src\\main\\java\\UserService.java",
-            "name": "UserService",
+            "file": "src\\main\\java\\OrderService.java",
+            "name": "OrderService",
             "type": "service"
           },
           "location": {
@@ -1007,11 +1207,11 @@ export const apkgModel = {
           "entity_type": "service",
           "key_methods": [
             {
-              "description": "obtiene user",
-              "name": "getUser"
+              "description": "busca by id",
+              "name": "findById"
             }
           ],
-          "name": "UserService",
+          "name": "OrderService",
           "recommendations": [
             "Mantener la estructura actual y seguir buenas prácticas"
           ],
@@ -1021,25 +1221,25 @@ export const apkgModel = {
             "Búsqueda y recuperación de datos"
           ],
           "risks": [],
-          "summary": "UserService es el servicio principal encargado de la lógica de negocio de user."
+          "summary": "OrderService es el servicio principal encargado de la lógica de negocio de order."
         },
         "extends": [],
         "field_count": 0,
         "fields": [],
-        "file": "src\\main\\java\\UserService.java",
+        "file": "src\\main\\java\\OrderService.java",
         "implements": [],
         "importance_score": 0.61,
         "imports": [
           "org.springframework.stereotype.Service"
         ],
         "kind": "class",
-        "line": 3,
+        "line": 5,
         "lines_of_code": 10,
         "method_profiles": [
           {
             "explanation": "Suele recuperar o consultar información sin modificar el estado.",
             "intent": "Lectura / consulta",
-            "name": "getUser",
+            "name": "findById",
             "score": 0.95
           }
         ],
@@ -1052,12 +1252,12 @@ export const apkgModel = {
             {
               "explanation": "Suele recuperar o consultar información sin modificar el estado.",
               "intent": "Lectura / consulta",
-              "name": "getUser",
+              "name": "findById",
               "score": 0.95
             }
           ],
           "top_methods": [
-            "getUser"
+            "findById"
           ]
         },
         "methods": [
@@ -1065,12 +1265,12 @@ export const apkgModel = {
             "annotations": [],
             "annotations_raw": [],
             "complexity": {
-              "cognitive_complexity": 0,
-              "cyclomatic_complexity": 1,
-              "decision_points": 0,
+              "cognitive_complexity": 1,
+              "cyclomatic_complexity": 2,
+              "decision_points": 1,
               "is_complex": false,
               "is_critical": false,
-              "nesting_depth": 0,
+              "nesting_depth": 1,
               "risk_level": "low"
             },
             "description": {
@@ -1078,7 +1278,7 @@ export const apkgModel = {
               "dependencies_used": [
                 "org.springframework.stereotype.Service"
               ],
-              "name": "getUser",
+              "name": "findById",
               "purpose": "Buscar y recuperar información de la base de datos",
               "risks": [
                 "Sin riesgos detectados"
@@ -1086,17 +1286,19 @@ export const apkgModel = {
               "side_effects": [
                 "Solo lectura - No modifica estado"
               ],
-              "summary": "Este método obtiene user."
+              "summary": "Este método busca by id."
             },
-            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
-            "line": 5,
+            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderService.java",
+            "line": 7,
             "method_calls": [],
-            "module": "UserService",
-            "name": "getUser",
+            "module": "OrderService",
+            "name": "findById",
             "num_method_calls": 0,
-            "package": "",
-            "parameters": [],
-            "parent_class": "UserService",
+            "package": "com.example",
+            "parameters": [
+              "String id"
+            ],
+            "parent_class": "OrderService",
             "purity": {
               "is_pure": true,
               "is_read_only": true,
@@ -1106,52 +1308,61 @@ export const apkgModel = {
             "return_type": "String",
             "side_effects": [],
             "source_span": {
-              "end_column": 45,
-              "end_line": 5,
-              "start_column": 3,
-              "start_line": 5
+              "end_column": 6,
+              "end_line": 10,
+              "start_column": 5,
+              "start_line": 7
             },
             "visibility": "public"
           }
         ],
-        "module": "UserService",
-        "name": "UserService",
+        "module": "OrderService",
+        "name": "OrderService",
         "num_methods": 1,
-        "package": "",
+        "package": "com.example",
         "primary_intent": "Lectura / consulta",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
         "source_span": {
           "end_column": 2,
-          "end_line": 6,
+          "end_line": 11,
           "start_column": 1,
-          "start_line": 3
+          "start_line": 5
         },
         "stereotype": "Service",
-        "summary": "UserService actúa como capa de orquestación del negocio y su intención dominante es lectura / consulta.",
+        "summary": "OrderService actúa como capa de orquestación del negocio y su intención dominante es lectura / consulta.",
         "top_methods": [
-          "getUser"
+          "findById"
         ],
         "type": "service",
         "visibility": "public"
       }
     ]
   },
+  "flow_analysis": {
+    "critical_flows": [],
+    "flows": [],
+    "summary": {
+      "complexity_distribution": {
+        "Alta": 0,
+        "Baja": 0,
+        "Media": 0
+      },
+      "critical_flows_count": 0,
+      "flows_with_violations": 0,
+      "total_flows": 0,
+      "total_violations": 0,
+      "violation_rate": 0,
+      "violations_by_type": {}
+    }
+  },
   "metadata": {
-    "analysis_duration_seconds": 0.01496709999992163,
+    "analysis_duration_seconds": 0.017546600000059698,
     "apkg_version": "2.1.0.dev",
     "detection": {
-      "build_tool": {
-        "confidence": 0.95,
-        "name": "Maven"
-      },
-      "frameworks": [
-        {
-          "confidence": 0.95,
-          "name": "Spring Boot"
-        }
-      ],
+      "build_tool": null,
+      "frameworks": [],
       "language": {
         "confidence": 0.95,
         "name": "Java"
@@ -1165,33 +1376,33 @@ export const apkgModel = {
       ]
     },
     "fingerprints": {
-      "endpoints_hash": "3a9576276ce76fc8caa68f8e281244c8c87a17d436cc22e38c3213da680a6218",
-      "entities_hash": "8ed05e6a71b07036a60306e27a97aaa5b910f6b23f5a0b1c6496d4d305dd42ab",
-      "repo_hash": "f6c7a44729142ab845fafb206963fb016824e7e22e8df9cee8eaf88eb32de3e1"
+      "endpoints_hash": "f87a1d23078e08bc33abfa36d25320bee1d66ccddc0ffdefff414913928bd71d",
+      "entities_hash": "a90d2d897adcad7caacb9da9c03453c25db3971c0c55d64a35c9ed72cd476328",
+      "repo_hash": "d2c3c54954a550247e57f0a0933a94977400bbe0994689973056c83eff4a05e5"
     },
-    "generated_at": "2026-10-21T09:41:36.759730+00:00",
-    "generation_time": "0.01s",
-    "generation_time_seconds": 0.01496709999992163,
+    "generated_at": "2026-10-21T10:13:02.586859+00:00",
+    "generation_time": "0.02s",
+    "generation_time_seconds": 0.017546600000059698,
     "performance": {
       "architecture": {
         "central_nodes": [
           {
-            "degree": 0,
+            "degree": 1,
             "incoming": 0,
-            "name": "UserService",
-            "outgoing": 0
+            "name": "OrderController",
+            "outgoing": 1
           },
           {
-            "degree": 0,
-            "incoming": 0,
-            "name": "HelloController",
+            "degree": 1,
+            "incoming": 1,
+            "name": "OrderService",
             "outgoing": 0
           }
         ],
         "cycle_count": 0,
         "cycles": [],
-        "density": 0.0,
-        "edge_total": 0,
+        "density": 0.5,
+        "edge_total": 1,
         "has_cycles": false,
         "node_total": 2
       },
@@ -1202,31 +1413,36 @@ export const apkgModel = {
         "methods": 2
       },
       "fingerprints": {
-        "endpoints_hash": "3a9576276ce76fc8caa68f8e281244c8c87a17d436cc22e38c3213da680a6218",
-        "entities_hash": "8ed05e6a71b07036a60306e27a97aaa5b910f6b23f5a0b1c6496d4d305dd42ab",
-        "repo_hash": "f6c7a44729142ab845fafb206963fb016824e7e22e8df9cee8eaf88eb32de3e1"
+        "endpoints_hash": "f87a1d23078e08bc33abfa36d25320bee1d66ccddc0ffdefff414913928bd71d",
+        "entities_hash": "a90d2d897adcad7caacb9da9c03453c25db3971c0c55d64a35c9ed72cd476328",
+        "repo_hash": "d2c3c54954a550247e57f0a0933a94977400bbe0994689973056c83eff4a05e5"
       },
-      "throughput_files_per_second": 133.63,
+      "throughput_files_per_second": 113.98,
       "timing": {
-        "analyzer": 5.400000009103678e-05,
-        "detector": 0.005517100000361097,
-        "enrichment": 0.00044209999941813294,
-        "model": 0.000998299999992014,
-        "parser": 0.005151800000021467,
-        "scanner": 0.002694099999644095,
-        "total": 0.01496709999992163
+        "analyzer": 3.889999970851932e-05,
+        "detector": 0.004704400000264286,
+        "enrichment": 0.0003577999996196013,
+        "model": 0.0034457000001566485,
+        "parser": 0.006321599999864702,
+        "scanner": 0.002570700000433135,
+        "total": 0.017546600000059698
       }
     },
-    "project_name": "demo",
-    "project_path": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo"
+    "project_name": "sample_java_repo",
+    "project_path": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo"
   },
   "relations": {
-    "calls": [],
+    "calls": [
+      {
+        "from": "OrderController",
+        "to": "OrderService"
+      }
+    ],
     "dependencies": []
   },
   "request_traces": [
     {
-      "endpoint": "/hello",
+      "endpoint": "/{id}",
       "http_method": "GET",
       "layers_crossed": [
         "presentation"
@@ -1237,7 +1453,7 @@ export const apkgModel = {
       ],
       "steps": [
         {
-          "component": "HelloController",
+          "component": "OrderController",
           "component_type": "controller",
           "estimated_time_ms": 2.0,
           "layer": "presentation",
@@ -1251,6 +1467,18 @@ export const apkgModel = {
     }
   ],
   "schema_version": "1.0",
+  "sequence_diagrams": [
+    {
+      "endpoint": "/{id}",
+      "http_method": "GET",
+      "mermaid": "sequenceDiagram\n    title GET /{id}\n    participant Client\n    participant OrderController\n    Client-->>OrderController: GET /{id}\n    OrderController--->Client: Response",
+      "participants": [
+        "Client",
+        "OrderController"
+      ],
+      "step_count": 1
+    }
+  ],
   "smell_analysis": {
     "by_severity": {
       "critical": [],
@@ -1288,12 +1516,14 @@ export const apkgModel = {
     "classes": [
       {
         "annotations": [
-          "RestController"
+          "RestController",
+          "RequestMapping"
         ],
         "annotations_raw": [
-          "@RestController"
+          "@RestController",
+          "@RequestMapping(\"/orders\")"
         ],
-        "auto_description": "HelloController es un controlador REST que maneja peticiones HTTP relacionado con hello. Contiene 1 método(s) público(s).",
+        "auto_description": "OrderController es un controlador REST que maneja peticiones HTTP relacionado con order. Contiene 1 método(s) público(s).",
         "auto_responsibilities": [
           "Recibir y validar peticiones HTTP",
           "Invocar servicios de negocio apropiados",
@@ -1301,32 +1531,56 @@ export const apkgModel = {
           "Manejar errores y excepciones HTTP",
           "Buscar y filtrar información"
         ],
+        "call_graph": {
+          "calls": [
+            {
+              "call_type": "dependency",
+              "callee": "OrderService.findById",
+              "caller_method": "getOrder",
+              "line": 14,
+              "qualifier": "orderService"
+            }
+          ],
+          "total_calls": 1
+        },
         "cohesion_metrics": {
           "interpretation": "low",
           "lcom4": 1
         },
         "coupling_metrics": {
           "fan_in": 0,
-          "fan_out": 2,
+          "fan_out": 1,
           "instability": 1.0,
           "stability_level": "unstable"
         },
         "dependencies": [
-          "org.springframework.web.bind.annotation.RestController",
-          "org.springframework.web.bind.annotation.GetMapping"
+          "org.springframework.web.bind.annotation.*"
         ],
         "endpoints": [
           {
-            "controller": "HelloController",
-            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
-            "line": 6,
+            "controller": "OrderController",
+            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+            "line": 12,
             "method": "GET",
-            "route": "/hello"
+            "route": "/{id}"
           }
         ],
         "extends": [],
-        "fields": [],
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
+        "fields": [
+          {
+            "class_name": "OrderController",
+            "end_column": 45,
+            "end_line": 8,
+            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+            "line": 8,
+            "name": "orderService",
+            "start_column": 5,
+            "start_line": 8,
+            "type": "OrderService",
+            "visibility": "private"
+          }
+        ],
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
         "graph_metrics": {
           "betweenness_centrality": 0.0,
           "closeness_centrality": 0.0,
@@ -1339,19 +1593,18 @@ export const apkgModel = {
         },
         "implements": [],
         "imports": [
-          "org.springframework.web.bind.annotation.RestController",
-          "org.springframework.web.bind.annotation.GetMapping"
+          "org.springframework.web.bind.annotation.*"
         ],
         "instability": 0.0,
         "kind": "class",
-        "line": 4,
+        "line": 5,
         "methods": [
           {
             "annotations": [
               "GetMapping"
             ],
             "annotations_raw": [
-              "@GetMapping(\"/hello\")"
+              "@GetMapping(\"/{id}\")"
             ],
             "complexity": {
               "cognitive_complexity": 0,
@@ -1365,28 +1618,30 @@ export const apkgModel = {
             "description": {
               "complexity_level": "Baja - Bien estructurado",
               "dependencies_used": [
-                "org.springframework.web.bind.annotation.RestController",
-                "org.springframework.web.bind.annotation.GetMapping"
+                "org.springframework.web.bind.annotation.*"
               ],
-              "name": "hello",
-              "purpose": "Ejecutar lógica de negocio específica del dominio",
+              "name": "getOrder",
+              "purpose": "Buscar y recuperar información de la base de datos",
               "risks": [
-                "Sin riesgos detectados"
+                "Nombre sugiere múltiples responsabilidades"
               ],
               "side_effects": [
                 "Solo lectura - No modifica estado"
               ],
-              "summary": "Este método realiza hello."
+              "summary": "Este método obtiene order."
             },
-            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
-            "line": 6,
-            "method_calls": [],
-            "module": "HelloController",
-            "name": "hello",
-            "num_method_calls": 0,
-            "package": "",
+            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+            "line": 12,
+            "method_calls": [
+              "getOrder",
+              "findById"
+            ],
+            "module": "OrderController",
+            "name": "getOrder",
+            "num_method_calls": 2,
+            "package": "com.example",
             "parameters": [],
-            "parent_class": "HelloController",
+            "parent_class": "OrderController",
             "purity": {
               "is_pure": true,
               "is_read_only": true,
@@ -1396,22 +1651,22 @@ export const apkgModel = {
             "return_type": "String",
             "side_effects": [],
             "source_span": {
-              "end_column": 41,
-              "end_line": 7,
-              "start_column": 3,
-              "start_line": 6
+              "end_column": 6,
+              "end_line": 15,
+              "start_column": 5,
+              "start_line": 12
             },
-            "visibility": "public"
+            "visibility": "package-private"
           }
         ],
-        "module": "HelloController",
-        "name": "HelloController",
-        "package": "",
+        "module": "OrderController",
+        "name": "OrderController",
+        "package": "com.example",
         "source_span": {
           "end_column": 2,
-          "end_line": 8,
+          "end_line": 16,
           "start_column": 1,
-          "start_line": 4
+          "start_line": 5
         },
         "stereotype": "RestController",
         "visibility": "public"
@@ -1423,7 +1678,7 @@ export const apkgModel = {
         "annotations_raw": [
           "@Service"
         ],
-        "auto_description": "UserService es un servicio que contiene lógica de negocio relacionado con user. Contiene 1 método(s) público(s).",
+        "auto_description": "OrderService es un servicio que contiene lógica de negocio relacionado con order. Contiene 1 método(s) público(s).",
         "auto_responsibilities": [
           "Implementar lógica de negocio",
           "Coordinar operaciones entre repositorios",
@@ -1446,7 +1701,7 @@ export const apkgModel = {
         ],
         "extends": [],
         "fields": [],
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderService.java",
         "graph_metrics": {
           "betweenness_centrality": 0.0,
           "closeness_centrality": 0.0,
@@ -1463,18 +1718,18 @@ export const apkgModel = {
         ],
         "instability": 0.0,
         "kind": "class",
-        "line": 3,
+        "line": 5,
         "methods": [
           {
             "annotations": [],
             "annotations_raw": [],
             "complexity": {
-              "cognitive_complexity": 0,
-              "cyclomatic_complexity": 1,
-              "decision_points": 0,
+              "cognitive_complexity": 1,
+              "cyclomatic_complexity": 2,
+              "decision_points": 1,
               "is_complex": false,
               "is_critical": false,
-              "nesting_depth": 0,
+              "nesting_depth": 1,
               "risk_level": "low"
             },
             "description": {
@@ -1482,7 +1737,7 @@ export const apkgModel = {
               "dependencies_used": [
                 "org.springframework.stereotype.Service"
               ],
-              "name": "getUser",
+              "name": "findById",
               "purpose": "Buscar y recuperar información de la base de datos",
               "risks": [
                 "Sin riesgos detectados"
@@ -1490,17 +1745,19 @@ export const apkgModel = {
               "side_effects": [
                 "Solo lectura - No modifica estado"
               ],
-              "summary": "Este método obtiene user."
+              "summary": "Este método busca by id."
             },
-            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
-            "line": 5,
+            "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderService.java",
+            "line": 7,
             "method_calls": [],
-            "module": "UserService",
-            "name": "getUser",
+            "module": "OrderService",
+            "name": "findById",
             "num_method_calls": 0,
-            "package": "",
-            "parameters": [],
-            "parent_class": "UserService",
+            "package": "com.example",
+            "parameters": [
+              "String id"
+            ],
+            "parent_class": "OrderService",
             "purity": {
               "is_pure": true,
               "is_read_only": true,
@@ -1510,22 +1767,22 @@ export const apkgModel = {
             "return_type": "String",
             "side_effects": [],
             "source_span": {
-              "end_column": 45,
-              "end_line": 5,
-              "start_column": 3,
-              "start_line": 5
+              "end_column": 6,
+              "end_line": 10,
+              "start_column": 5,
+              "start_line": 7
             },
             "visibility": "public"
           }
         ],
-        "module": "UserService",
-        "name": "UserService",
-        "package": "",
+        "module": "OrderService",
+        "name": "OrderService",
+        "package": "com.example",
         "source_span": {
           "end_column": 2,
-          "end_line": 6,
+          "end_line": 11,
           "start_column": 1,
-          "start_line": 3
+          "start_line": 5
         },
         "stereotype": "Service",
         "visibility": "public"
@@ -1546,22 +1803,33 @@ export const apkgModel = {
             "max_complexity": 1,
             "total_complexity": 1
           },
-          "complexity_estimate": 1.5,
+          "complexity_estimate": 1.9,
           "dependencies": [
-            "org.springframework.web.bind.annotation.RestController",
-            "org.springframework.web.bind.annotation.GetMapping"
+            "org.springframework.web.bind.annotation.*"
           ],
           "extends": [],
-          "field_count": 0,
-          "fields": [],
-          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
+          "field_count": 1,
+          "fields": [
+            {
+              "class_name": "OrderController",
+              "end_column": 45,
+              "end_line": 8,
+              "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+              "line": 8,
+              "name": "orderService",
+              "start_column": 5,
+              "start_line": 8,
+              "type": "OrderService",
+              "visibility": "private"
+            }
+          ],
+          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
           "implements": [],
           "imports": [
-            "org.springframework.web.bind.annotation.RestController",
-            "org.springframework.web.bind.annotation.GetMapping"
+            "org.springframework.web.bind.annotation.*"
           ],
           "kind": "class",
-          "line": 4,
+          "line": 5,
           "method_count": 1,
           "methods": [
             {
@@ -1569,7 +1837,7 @@ export const apkgModel = {
                 "GetMapping"
               ],
               "annotations_raw": [
-                "@GetMapping(\"/hello\")"
+                "@GetMapping(\"/{id}\")"
               ],
               "complexity": {
                 "cognitive_complexity": 0,
@@ -1580,39 +1848,42 @@ export const apkgModel = {
                 "nesting_depth": 0,
                 "risk_level": "low"
               },
-              "complexity_estimate": 1.2,
-              "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
-              "line": 6,
-              "method_calls": [],
-              "name": "hello",
-              "num_method_calls": 0,
+              "complexity_estimate": 1.3,
+              "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+              "line": 12,
+              "method_calls": [
+                "getOrder",
+                "findById"
+              ],
+              "name": "getOrder",
+              "num_method_calls": 2,
               "parameter_count": 0,
               "parameters": [],
-              "parent_class": "HelloController",
+              "parent_class": "OrderController",
               "return_type": "String",
               "source_span": {
-                "end_column": 41,
-                "end_line": 7,
-                "start_column": 3,
-                "start_line": 6
+                "end_column": 6,
+                "end_line": 15,
+                "start_column": 5,
+                "start_line": 12
               },
-              "visibility": "public"
+              "visibility": "package-private"
             }
           ],
-          "module": "HelloController",
-          "name": "HelloController",
-          "package": "",
+          "module": "OrderController",
+          "name": "OrderController",
+          "package": "com.example",
           "source_span": {
             "end_column": 2,
-            "end_line": 8,
+            "end_line": 16,
             "start_column": 1,
-            "start_line": 4
+            "start_line": 5
           },
           "visibility": "public"
         },
         {
           "complexity": {
-            "average_complexity": 1.0,
+            "average_complexity": 2.0,
             "complex_methods_count": 0,
             "complexity_distribution": {
               "high": 0,
@@ -1620,8 +1891,8 @@ export const apkgModel = {
               "medium": 0,
               "very_high": 0
             },
-            "max_complexity": 1,
-            "total_complexity": 1
+            "max_complexity": 2,
+            "total_complexity": 2
           },
           "complexity_estimate": 1.5,
           "dependencies": [
@@ -1630,66 +1901,81 @@ export const apkgModel = {
           "extends": [],
           "field_count": 0,
           "fields": [],
-          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
+          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderService.java",
           "implements": [],
           "imports": [
             "org.springframework.stereotype.Service"
           ],
           "kind": "class",
-          "line": 3,
+          "line": 5,
           "method_count": 1,
           "methods": [
             {
               "annotations": [],
               "annotations_raw": [],
               "complexity": {
-                "cognitive_complexity": 0,
-                "cyclomatic_complexity": 1,
-                "decision_points": 0,
+                "cognitive_complexity": 1,
+                "cyclomatic_complexity": 2,
+                "decision_points": 1,
                 "is_complex": false,
                 "is_critical": false,
-                "nesting_depth": 0,
+                "nesting_depth": 1,
                 "risk_level": "low"
               },
-              "complexity_estimate": 1.0,
-              "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
-              "line": 5,
+              "complexity_estimate": 1.3,
+              "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderService.java",
+              "line": 7,
               "method_calls": [],
-              "name": "getUser",
+              "name": "findById",
               "num_method_calls": 0,
-              "parameter_count": 0,
-              "parameters": [],
-              "parent_class": "UserService",
+              "parameter_count": 1,
+              "parameters": [
+                "String id"
+              ],
+              "parent_class": "OrderService",
               "return_type": "String",
               "source_span": {
-                "end_column": 45,
-                "end_line": 5,
-                "start_column": 3,
-                "start_line": 5
+                "end_column": 6,
+                "end_line": 10,
+                "start_column": 5,
+                "start_line": 7
               },
               "visibility": "public"
             }
           ],
-          "module": "UserService",
-          "name": "UserService",
-          "package": "",
+          "module": "OrderService",
+          "name": "OrderService",
+          "package": "com.example",
           "source_span": {
             "end_column": 2,
-            "end_line": 6,
+            "end_line": 11,
             "start_column": 1,
-            "start_line": 3
+            "start_line": 5
           },
           "visibility": "public"
         }
       ],
-      "fields": [],
+      "fields": [
+        {
+          "class_name": "OrderController",
+          "end_column": 45,
+          "end_line": 8,
+          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+          "line": 8,
+          "name": "orderService",
+          "start_column": 5,
+          "start_line": 8,
+          "type": "OrderService",
+          "visibility": "private"
+        }
+      ],
       "methods": [
         {
           "annotations": [
             "GetMapping"
           ],
           "annotations_raw": [
-            "@GetMapping(\"/hello\")"
+            "@GetMapping(\"/{id}\")"
           ],
           "complexity": {
             "cognitive_complexity": 0,
@@ -1700,51 +1986,56 @@ export const apkgModel = {
             "nesting_depth": 0,
             "risk_level": "low"
           },
-          "complexity_estimate": 1.2,
-          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
-          "line": 6,
-          "method_calls": [],
-          "name": "hello",
-          "num_method_calls": 0,
+          "complexity_estimate": 1.3,
+          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+          "line": 12,
+          "method_calls": [
+            "getOrder",
+            "findById"
+          ],
+          "name": "getOrder",
+          "num_method_calls": 2,
           "parameter_count": 0,
           "parameters": [],
-          "parent_class": "HelloController",
+          "parent_class": "OrderController",
           "return_type": "String",
           "source_span": {
-            "end_column": 41,
-            "end_line": 7,
-            "start_column": 3,
-            "start_line": 6
+            "end_column": 6,
+            "end_line": 15,
+            "start_column": 5,
+            "start_line": 12
           },
-          "visibility": "public"
+          "visibility": "package-private"
         },
         {
           "annotations": [],
           "annotations_raw": [],
           "complexity": {
-            "cognitive_complexity": 0,
-            "cyclomatic_complexity": 1,
-            "decision_points": 0,
+            "cognitive_complexity": 1,
+            "cyclomatic_complexity": 2,
+            "decision_points": 1,
             "is_complex": false,
             "is_critical": false,
-            "nesting_depth": 0,
+            "nesting_depth": 1,
             "risk_level": "low"
           },
-          "complexity_estimate": 1.0,
-          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
-          "line": 5,
+          "complexity_estimate": 1.3,
+          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderService.java",
+          "line": 7,
           "method_calls": [],
-          "name": "getUser",
+          "name": "findById",
           "num_method_calls": 0,
-          "parameter_count": 0,
-          "parameters": [],
-          "parent_class": "UserService",
+          "parameter_count": 1,
+          "parameters": [
+            "String id"
+          ],
+          "parent_class": "OrderService",
           "return_type": "String",
           "source_span": {
-            "end_column": 45,
-            "end_line": 5,
-            "start_column": 3,
-            "start_line": 5
+            "end_column": 6,
+            "end_line": 10,
+            "start_column": 5,
+            "start_line": 7
           },
           "visibility": "public"
         }
@@ -1752,31 +2043,39 @@ export const apkgModel = {
     },
     "dependencies": [
       {
-        "from": "HelloController",
+        "from": "OrderController",
         "kind": "import",
-        "to": "org.springframework.web.bind.annotation.RestController"
+        "to": "org.springframework.web.bind.annotation.*"
       },
       {
-        "from": "HelloController",
-        "kind": "import",
-        "to": "org.springframework.web.bind.annotation.GetMapping"
-      },
-      {
-        "from": "UserService",
+        "from": "OrderService",
         "kind": "import",
         "to": "org.springframework.stereotype.Service"
       }
     ],
     "endpoints": [
       {
-        "controller": "HelloController",
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
-        "line": 6,
+        "controller": "OrderController",
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+        "line": 12,
         "method": "GET",
-        "route": "/hello"
+        "route": "/{id}"
       }
     ],
-    "fields": [],
+    "fields": [
+      {
+        "class_name": "OrderController",
+        "end_column": 45,
+        "end_line": 8,
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+        "line": 8,
+        "name": "orderService",
+        "start_column": 5,
+        "start_line": 8,
+        "type": "OrderService",
+        "visibility": "private"
+      }
+    ],
     "imports": [],
     "language": "",
     "methods": [
@@ -1785,7 +2084,7 @@ export const apkgModel = {
           "GetMapping"
         ],
         "annotations_raw": [
-          "@GetMapping(\"/hello\")"
+          "@GetMapping(\"/{id}\")"
         ],
         "complexity": {
           "cognitive_complexity": 0,
@@ -1796,15 +2095,18 @@ export const apkgModel = {
           "nesting_depth": 0,
           "risk_level": "low"
         },
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
-        "line": 6,
-        "method_calls": [],
-        "module": "HelloController",
-        "name": "hello",
-        "num_method_calls": 0,
-        "package": "",
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+        "line": 12,
+        "method_calls": [
+          "getOrder",
+          "findById"
+        ],
+        "module": "OrderController",
+        "name": "getOrder",
+        "num_method_calls": 2,
+        "package": "com.example",
         "parameters": [],
-        "parent_class": "HelloController",
+        "parent_class": "OrderController",
         "purity": {
           "is_pure": true,
           "is_read_only": true,
@@ -1814,34 +2116,36 @@ export const apkgModel = {
         "return_type": "String",
         "side_effects": [],
         "source_span": {
-          "end_column": 41,
-          "end_line": 7,
-          "start_column": 3,
-          "start_line": 6
+          "end_column": 6,
+          "end_line": 15,
+          "start_column": 5,
+          "start_line": 12
         },
-        "visibility": "public"
+        "visibility": "package-private"
       },
       {
         "annotations": [],
         "annotations_raw": [],
         "complexity": {
-          "cognitive_complexity": 0,
-          "cyclomatic_complexity": 1,
-          "decision_points": 0,
+          "cognitive_complexity": 1,
+          "cyclomatic_complexity": 2,
+          "decision_points": 1,
           "is_complex": false,
           "is_critical": false,
-          "nesting_depth": 0,
+          "nesting_depth": 1,
           "risk_level": "low"
         },
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
-        "line": 5,
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderService.java",
+        "line": 7,
         "method_calls": [],
-        "module": "UserService",
-        "name": "getUser",
+        "module": "OrderService",
+        "name": "findById",
         "num_method_calls": 0,
-        "package": "",
-        "parameters": [],
-        "parent_class": "UserService",
+        "package": "com.example",
+        "parameters": [
+          "String id"
+        ],
+        "parent_class": "OrderService",
         "purity": {
           "is_pure": true,
           "is_read_only": true,
@@ -1851,10 +2155,10 @@ export const apkgModel = {
         "return_type": "String",
         "side_effects": [],
         "source_span": {
-          "end_column": 45,
-          "end_line": 5,
-          "start_column": 3,
-          "start_line": 5
+          "end_column": 6,
+          "end_line": 10,
+          "start_column": 5,
+          "start_line": 7
         },
         "visibility": "public"
       }
@@ -1862,17 +2166,26 @@ export const apkgModel = {
     "module": "",
     "modules": [
       {
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
-        "name": "HelloController",
-        "package": ""
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+        "name": "OrderController",
+        "package": "com.example"
       },
       {
-        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
-        "name": "UserService",
-        "package": ""
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderService.java",
+        "name": "OrderService",
+        "package": "com.example"
       }
     ],
     "package": "",
-    "packages": []
+    "packages": [
+      {
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
+        "name": "com.example"
+      },
+      {
+        "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderService.java",
+        "name": "com.example"
+      }
+    ]
   }
 };

@@ -29,6 +29,31 @@ class FindingCategory(Enum):
     CHANGE_RISK = "change_risk"
 
 
+def _extract_numeric_complexity(val: Any) -> float:
+    if isinstance(val, (int, float)):
+        return float(val)
+    if isinstance(val, dict):
+        return float(
+            val.get("total_complexity", 0)
+            or val.get("average_complexity", 0)
+            or val.get("cyclomatic", 0)
+            or 0
+        )
+    return 0.0
+
+
+def _extract_numeric_coupling(val: Any) -> float:
+    if isinstance(val, (int, float)):
+        return float(val)
+    if isinstance(val, dict):
+        return float(
+            val.get("coupling", 0)
+            or (val.get("fan_in", 0) or 0) + (val.get("fan_out", 0) or 0)
+            or 0
+        )
+    return 0.0
+
+
 class FindingPriority(Enum):
     CRITICAL = "critical"
     HIGH = "high"
@@ -129,7 +154,7 @@ class ArchitectureDoctorV2:
                 methods = ent.get("methods", []) or []
                 if isinstance(methods, int):
                     methods = []
-                complexity = ent.get("complexity", 0) or 0
+                complexity = _extract_numeric_complexity(ent.get("complexity", 0))
 
                 if complexity >= self.THRESHOLDS["god_class_complexity"]:
                     self.findings.append(ArchitectureFinding(
@@ -179,7 +204,7 @@ class ArchitectureDoctorV2:
                     m_complexity = 0
                     m_name = ""
                     if isinstance(method, dict):
-                        m_complexity = method.get("complexity", 0)
+                        m_complexity = _extract_numeric_complexity(method.get("complexity", 0))
                         m_name = method.get("name", "unknown")
                     if m_complexity >= self.THRESHOLDS["excessive_method_complexity"]:
                         self.findings.append(ArchitectureFinding(
@@ -209,7 +234,7 @@ class ArchitectureDoctorV2:
 
         for ent in all_entities:
             name = ent.get("name", "")
-            coupling = ent.get("coupling", 0) or 0
+            coupling = _extract_numeric_coupling(ent.get("coupling", 0))
             deps = ent.get("dependencies", []) or []
             dep_count = len(deps) if isinstance(deps, (list, tuple)) else 0
 
@@ -426,8 +451,8 @@ class ArchitectureDoctorV2:
 
         for ent in all_entities:
             name = ent.get("name", "")
-            coupling = ent.get("coupling", 0)
-            complexity = ent.get("complexity", 0)
+            coupling = _extract_numeric_coupling(ent.get("coupling", 0))
+            complexity = _extract_numeric_complexity(ent.get("complexity", 0))
             deps = ent.get("dependencies", [])
             dep_count = len(deps) if isinstance(deps, list) else 0
 

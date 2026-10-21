@@ -128,6 +128,10 @@ class FileHasher:
         self._signature_cache[rel_path] = signature
         
         return signature
+
+    def hash_file(self, file_path: Path) -> FileSignature:
+        """Alias for compute_signature for backwards compatibility."""
+        return self.compute_signature(file_path)
     
     def compute_signatures(self, file_paths: list[Path]) -> dict[str, FileSignature]:
         """

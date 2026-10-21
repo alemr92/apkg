@@ -4,32 +4,34 @@ export const apkgSummary = {
       "context_count": 2,
       "contexts": [
         {
-          "context": "userservice.java",
+          "context": "orderservice.java",
           "dominant_kind": "services",
           "entity_count": 1,
-          "key": "userservice.java",
+          "key": "orderservice.java",
           "kinds": [
             "services"
           ],
-          "summary": "userservice.java agrupa 1 entidad(es) y combina services."
+          "summary": "orderservice.java agrupa 1 entidad(es) y combina services."
         },
         {
-          "context": "hellocontroller.java",
+          "context": "ordercontroller.java",
           "dominant_kind": "controllers",
           "entity_count": 1,
-          "key": "hellocontroller.java",
+          "key": "ordercontroller.java",
           "kinds": [
             "controllers"
           ],
-          "summary": "hellocontroller.java agrupa 1 entidad(es) y combina controllers."
+          "summary": "ordercontroller.java agrupa 1 entidad(es) y combina controllers."
         }
       ],
-      "cross_context_relations": [],
+      "cross_context_relations": [
+        "OrderController -> OrderService"
+      ],
       "internal_relations": [],
       "issue_count": 1,
       "issues": [
         {
-          "detail": "Existen varios contextos detectados, pero no se observan relaciones entre ellos; conviene verificar si el split real es correcto.",
+          "detail": "Se detectaron relaciones cruzando contextos: OrderController -> OrderService.",
           "topic": "Contextos mal delimitados"
         }
       ],
@@ -37,38 +39,38 @@ export const apkgSummary = {
     },
     "context_map": [
       {
-        "context": "userservice.java",
+        "context": "orderservice.java",
         "dominant_kind": "services",
         "entities": [
           {
-            "file": "src\\main\\java\\UserService.java",
+            "file": "src\\main\\java\\OrderService.java",
             "kind": "services",
-            "name": "UserService"
+            "name": "OrderService"
           }
         ],
         "entity_count": 1,
-        "key": "userservice.java",
+        "key": "orderservice.java",
         "kinds": [
           "services"
         ],
-        "summary": "userservice.java agrupa 1 entidad(es) y combina services."
+        "summary": "orderservice.java agrupa 1 entidad(es) y combina services."
       },
       {
-        "context": "hellocontroller.java",
+        "context": "ordercontroller.java",
         "dominant_kind": "controllers",
         "entities": [
           {
-            "file": "src\\main\\java\\HelloController.java",
+            "file": "src\\main\\java\\OrderController.java",
             "kind": "controllers",
-            "name": "HelloController"
+            "name": "OrderController"
           }
         ],
         "entity_count": 1,
-        "key": "hellocontroller.java",
+        "key": "ordercontroller.java",
         "kinds": [
           "controllers"
         ],
-        "summary": "hellocontroller.java agrupa 1 entidad(es) y combina controllers."
+        "summary": "ordercontroller.java agrupa 1 entidad(es) y combina controllers."
       }
     ],
     "entity_insights": [
@@ -77,13 +79,13 @@ export const apkgSummary = {
         "findings": [
           {
             "kind": "hallazgo",
-            "message": "Nodo central con 1 conexión(es) (0 entrantes, 1 salientes). Revisa si concentra demasiado y necesita una fachada."
+            "message": "Nodo central con 2 conexión(es) (1 entrantes, 1 salientes). Revisa si concentra demasiado y necesita una fachada."
           }
         ],
-        "intent": "UserService se orienta a reglas de negocio y orquestación.",
+        "intent": "OrderService se orienta a reglas de negocio y orquestación.",
         "kind": "services",
         "method_count": 1,
-        "name": "UserService",
+        "name": "OrderService",
         "responsibilities": [
           "reglas de negocio y orquestación"
         ],
@@ -108,10 +110,10 @@ export const apkgSummary = {
             "message": "Nodo central con 2 conexión(es) (0 entrantes, 2 salientes). Revisa si concentra demasiado y necesita una fachada."
           }
         ],
-        "intent": "HelloController se orienta a entrada HTTP y coordinación de casos de uso.",
+        "intent": "OrderController se orienta a entrada HTTP y coordinación de casos de uso.",
         "kind": "controllers",
         "method_count": 1,
-        "name": "HelloController",
+        "name": "OrderController",
         "responsibilities": [
           "entrada HTTP y coordinación de casos de uso"
         ],
@@ -134,34 +136,34 @@ export const apkgSummary = {
         {
           "degree": 2,
           "incoming": 0,
-          "name": "HelloController",
+          "name": "OrderController",
           "outgoing": 2
         },
         {
-          "degree": 1,
-          "incoming": 0,
-          "name": "UserService",
+          "degree": 2,
+          "incoming": 1,
+          "name": "OrderService",
           "outgoing": 1
         }
       ],
       "critical_paths": [],
       "cycle_count": 0,
       "cycles": [],
-      "density": 3.0,
-      "edge_total": 6,
+      "density": 2.5,
+      "edge_total": 5,
       "edges": [
         {
-          "from": "HelloController",
-          "kind": "dependency",
-          "to": "org.springframework.web.bind.annotation.GetMapping"
+          "from": "OrderController",
+          "kind": "calls",
+          "to": "OrderService"
         },
         {
-          "from": "HelloController",
+          "from": "OrderController",
           "kind": "dependency",
-          "to": "org.springframework.web.bind.annotation.RestController"
+          "to": "org.springframework.web.bind.annotation.*"
         },
         {
-          "from": "UserService",
+          "from": "OrderService",
           "kind": "dependency",
           "to": "org.springframework.stereotype.Service"
         },
@@ -171,39 +173,34 @@ export const apkgSummary = {
           "to": "org.springframework.stereotype.Service"
         },
         {
-          "from": "org.springframework.web.bind.annotation.GetMapping",
+          "from": "org.springframework.web.bind.annotation.*",
           "kind": "external",
-          "to": "org.springframework.web.bind.annotation.GetMapping"
-        },
-        {
-          "from": "org.springframework.web.bind.annotation.RestController",
-          "kind": "external",
-          "to": "org.springframework.web.bind.annotation.RestController"
+          "to": "org.springframework.web.bind.annotation.*"
         }
       ],
       "has_cycles": false,
       "hotspots": [
         {
-          "name": "HelloController",
+          "name": "OrderController",
           "why_it_matters": "Tiene 2 conexión(es) y actúa como nodo de paso frecuente."
         },
         {
-          "name": "UserService",
-          "why_it_matters": "Tiene 1 conexión(es) y actúa como nodo de paso frecuente."
+          "name": "OrderService",
+          "why_it_matters": "Tiene 2 conexión(es) y actúa como nodo de paso frecuente."
         }
       ],
       "layers": [
         {
           "count": 1,
           "items": [
-            "HelloController"
+            "OrderController"
           ],
           "name": "controllers"
         },
         {
           "count": 1,
           "items": [
-            "UserService"
+            "OrderService"
           ],
           "name": "services"
         },
@@ -227,58 +224,48 @@ export const apkgSummary = {
         {
           "entities": [
             {
-              "file": "src\\main\\java\\UserService.java",
+              "file": "src\\main\\java\\OrderController.java",
+              "kind": "controllers",
+              "name": "OrderController"
+            },
+            {
+              "file": "src\\main\\java\\OrderService.java",
               "kind": "services",
-              "name": "UserService"
+              "name": "OrderService"
             }
           ],
-          "entity_count": 1,
-          "key": "user",
+          "entity_count": 2,
+          "key": "order",
           "kinds": [
+            "controllers",
             "services"
           ],
-          "module": "User",
-          "summary": "User agrupa 1 entidad(es) y combina services."
-        },
-        {
-          "entities": [
-            {
-              "file": "src\\main\\java\\HelloController.java",
-              "kind": "controllers",
-              "name": "HelloController"
-            }
-          ],
-          "entity_count": 1,
-          "key": "hello",
-          "kinds": [
-            "controllers"
-          ],
-          "module": "Hello",
-          "summary": "Hello agrupa 1 entidad(es) y combina controllers."
+          "module": "Order",
+          "summary": "Order agrupa 2 entidad(es) y combina controllers, services."
         }
       ],
       "node_total": 2,
       "nodes": [
         {
-          "field_count": 0,
-          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\HelloController.java",
+          "field_count": 1,
+          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderController.java",
           "kind": "class",
-          "line": 4,
+          "line": 5,
           "method_count": 1,
-          "module": "HelloController",
-          "name": "HelloController",
-          "package": "",
+          "module": "OrderController",
+          "name": "OrderController",
+          "package": "com.example",
           "visibility": "public"
         },
         {
           "field_count": 0,
-          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo\\src\\main\\java\\UserService.java",
+          "file": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo\\src\\main\\java\\OrderService.java",
           "kind": "class",
-          "line": 3,
+          "line": 5,
           "method_count": 1,
-          "module": "UserService",
-          "name": "UserService",
-          "package": "",
+          "module": "OrderService",
+          "name": "OrderService",
+          "package": "com.example",
           "visibility": "public"
         }
       ]
@@ -286,18 +273,18 @@ export const apkgSummary = {
     "heavy_classes": [],
     "hotspots": [
       {
-        "name": "HelloController",
+        "name": "OrderController",
         "why_it_matters": "Tiene 2 conexión(es) y actúa como nodo de paso frecuente."
       },
       {
-        "name": "UserService",
-        "why_it_matters": "Tiene 1 conexión(es) y actúa como nodo de paso frecuente."
+        "name": "OrderService",
+        "why_it_matters": "Tiene 2 conexión(es) y actúa como nodo de paso frecuente."
       }
     ],
     "insight_engine": {
       "antipattern_rules": [],
       "health": "moderada",
-      "overall": 71,
+      "overall": 75,
       "recommendation_count": 2,
       "recommendations": [
         {
@@ -318,12 +305,12 @@ export const apkgSummary = {
     "insights": [
       {
         "kind": "hallazgo",
-        "message": "HelloController concentra 2 conexión(es) y merece revisión como nodo de paso.",
-        "subject": "HelloController"
+        "message": "OrderController concentra 2 conexión(es) y merece revisión como nodo de paso.",
+        "subject": "OrderController"
       },
       {
         "kind": "riesgo",
-        "message": "Se detectaron 2 señal(es) de desalineación por capas.",
+        "message": "Se detectaron 1 señal(es) de desalineación por capas.",
         "subject": "capas"
       },
       {
@@ -338,17 +325,15 @@ export const apkgSummary = {
       }
     ],
     "layer_health": {
-      "controller_to_service": [],
+      "controller_to_service": [
+        "OrderController -> OrderService"
+      ],
       "direct_controller_repository": [],
       "dto_outgoing": [],
-      "issue_count": 2,
+      "issue_count": 1,
       "issues": [
         {
           "detail": "Hay servicios, pero no se detectaron repositorios para cerrar la capa de persistencia.",
-          "topic": "Capas mal definidas"
-        },
-        {
-          "detail": "No se detectaron llamadas de controlador a servicio; puede haber un salto de capa o una convención de nombres rota.",
           "topic": "Capas mal definidas"
         }
       ],
@@ -359,9 +344,9 @@ export const apkgSummary = {
     "layer_narrative": [
       {
         "count": 1,
-        "issue_count": 1,
+        "issue_count": 0,
         "layer": "Controladores",
-        "summary": "1 controlador(es) gestionan la entrada HTTP. Se detectaron accesos directos a repositorios que violan la separación de capas."
+        "summary": "1 controlador(es) gestionan la entrada HTTP. Delega correctamente en servicios."
       },
       {
         "count": 1,
@@ -419,7 +404,7 @@ export const apkgSummary = {
       "cross_module_relations": [],
       "issue_count": 0,
       "issues": [],
-      "module_count": 2,
+      "module_count": 1,
       "module_edges": [],
       "status": "sana"
     },
@@ -427,64 +412,54 @@ export const apkgSummary = {
       {
         "entities": [
           {
-            "file": "src\\main\\java\\UserService.java",
+            "file": "src\\main\\java\\OrderController.java",
+            "kind": "controllers",
+            "name": "OrderController"
+          },
+          {
+            "file": "src\\main\\java\\OrderService.java",
             "kind": "services",
-            "name": "UserService"
+            "name": "OrderService"
           }
         ],
-        "entity_count": 1,
-        "key": "user",
+        "entity_count": 2,
+        "key": "order",
         "kinds": [
+          "controllers",
           "services"
         ],
-        "module": "User",
-        "summary": "User agrupa 1 entidad(es) y combina services."
-      },
-      {
-        "entities": [
-          {
-            "file": "src\\main\\java\\HelloController.java",
-            "kind": "controllers",
-            "name": "HelloController"
-          }
-        ],
-        "entity_count": 1,
-        "key": "hello",
-        "kinds": [
-          "controllers"
-        ],
-        "module": "Hello",
-        "summary": "Hello agrupa 1 entidad(es) y combina controllers."
+        "module": "Order",
+        "summary": "Order agrupa 2 entidad(es) y combina controllers, services."
       }
     ],
     "notable_components": {
       "controllers": [
-        "HelloController"
+        "OrderController"
       ],
       "repositories": [],
       "services": [
-        "UserService"
+        "OrderService"
       ]
     },
     "score": {
-      "overall": 71,
+      "overall": 75,
       "severity": "moderada",
       "signals": {
         "context_issues": 1,
         "cycles": 0,
-        "density": 3.0,
-        "edges": 6,
+        "density": 2.5,
+        "edges": 5,
         "heavy_classes": 0,
-        "layer_issues": 2,
+        "layer_issues": 1,
         "module_issues": 0,
         "nodes": 2,
         "unstable_entities": 0
       },
       "subscores": {
-        "complexity": 90,
+        "complexity": 95,
         "coupling": 0,
         "instability": 100,
-        "layering": 72,
+        "layering": 86,
         "modularity": 92
       }
     },
@@ -507,16 +482,16 @@ export const apkgSummary = {
   "artifact_type": "resumen_onboarding",
   "communications": {
     "controllers": [
-      "HelloController"
+      "OrderController"
     ],
     "endpoint_count": 1,
     "endpoints": [
       {
-        "controller": "HelloController",
-        "description": "GET /hello es atendido por HelloController.",
+        "controller": "OrderController",
+        "description": "GET /orders/{id} es atendido por OrderController.",
         "file": "No capturado",
         "method": "GET",
-        "route": "/hello"
+        "route": "/orders/{id}"
       }
     ],
     "http_methods_observed": [
@@ -531,7 +506,7 @@ export const apkgSummary = {
       "La respuesta vuelve con DTOs u otros payloads seguros para transporte."
     ],
     "services": [
-      "UserService"
+      "OrderService"
     ],
     "summary": "El patrón dominante es petición -> controlador -> servicio -> repositorio -> base de datos -> respuesta."
   },
@@ -567,11 +542,11 @@ export const apkgSummary = {
   ],
   "endpoints": [
     {
-      "controller": "HelloController",
-      "description": "GET /hello es atendido por HelloController.",
+      "controller": "OrderController",
+      "description": "GET /orders/{id} es atendido por OrderController.",
       "file": "No capturado",
       "method": "GET",
-      "route": "/hello"
+      "route": "/orders/{id}"
     }
   ],
   "entities": {
@@ -584,8 +559,8 @@ export const apkgSummary = {
             "score": 0.95
           },
           "entity": {
-            "file": "src\\main\\java\\HelloController.java",
-            "name": "HelloController",
+            "file": "src\\main\\java\\OrderController.java",
+            "name": "OrderController",
             "type": "controller"
           },
           "location": {
@@ -607,55 +582,55 @@ export const apkgSummary = {
         "endpoint_count": 1,
         "endpoints": [
           {
-            "description": "Gestiona GET /hello",
+            "description": "Gestiona GET /orders/{id}",
             "method": "GET",
-            "route": "/hello"
+            "route": "/orders/{id}"
           }
         ],
-        "file": "src\\main\\java\\HelloController.java",
+        "file": "src\\main\\java\\OrderController.java",
         "importance_score": 0.63,
         "kind": "controllers",
-        "line": 4,
+        "line": 5,
         "method_profiles": [
           {
-            "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-            "intent": "Lógica de negocio",
-            "name": "hello",
-            "score": 0.72
+            "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+            "intent": "Lectura / consulta",
+            "name": "getOrder",
+            "score": 0.95
           }
         ],
         "method_summary": {
           "intent_counts": {
-            "Lógica de negocio": 1
+            "Lectura / consulta": 1
           },
-          "primary_intent": "Lógica de negocio",
+          "primary_intent": "Lectura / consulta",
           "ranked_methods": [
             {
-              "explanation": "No coincide con un patrón fuerte, así que probablemente represente una acción de dominio.",
-              "intent": "Lógica de negocio",
-              "name": "hello",
-              "score": 0.72
+              "explanation": "Suele recuperar o consultar información sin modificar el estado.",
+              "intent": "Lectura / consulta",
+              "name": "getOrder",
+              "score": 0.95
             }
           ],
           "top_methods": [
-            "hello"
+            "getOrder"
           ]
         },
         "methods": [
-          "{'name': 'hello', 'file': 'C:\\\\Users\\\\amilan\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-amilan\\\\pytest-14\\\\test_compare_command_writes_co0\\\\demo\\\\src\\\\main\\\\java\\\\HelloController.java', 'annotations': ['GetMapping'], 'annotations_raw': ['@GetMapping(\"/hello\")'], 'line': 6, 'package': '', 'module': 'HelloController', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 6, 'start_column': 3, 'end_line': 7, 'end_column': 41}, 'parent_class': 'HelloController', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0, 'description': {'name': 'hello', 'summary': 'Este método realiza hello.', 'purpose': 'Ejecutar lógica de negocio específica del dominio', 'dependencies_used': ['org.springframework.web.bind.annotation.RestController', 'org.springframework.web.bind.annotation.GetMapping'], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+          "{'name': 'getOrder', 'file': 'C:\\\\Users\\\\amilan\\\\AppData\\\\Local\\\\Temp\\\\apkg_e2e_0z5z0lqe\\\\sample_java_repo\\\\src\\\\main\\\\java\\\\OrderController.java', 'annotations': ['GetMapping'], 'annotations_raw': ['@GetMapping(\"/{id}\")'], 'line': 12, 'package': 'com.example', 'module': 'OrderController', 'visibility': 'package-private', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 12, 'start_column': 5, 'end_line': 15, 'end_column': 6}, 'parent_class': 'OrderController', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': ['getOrder', 'findById'], 'num_method_calls': 2, 'description': {'name': 'getOrder', 'summary': 'Este método obtiene order.', 'purpose': 'Buscar y recuperar información de la base de datos', 'dependencies_used': ['org.springframework.web.bind.annotation.*'], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Nombre sugiere múltiples responsabilidades']}}"
         ],
-        "name": "HelloController",
-        "primary_intent": "Lógica de negocio",
+        "name": "OrderController",
+        "primary_intent": "Lectura / consulta",
         "reading_hint": "Empieza aquí si quieres entender cómo entra el tráfico y qué expone la aplicación.",
         "responsibility": "Recibe peticiones, las enruta al servicio adecuado y define la superficie de la API.",
         "role": "Punto de entrada HTTP",
         "source": {
-          "file": "src\\main\\java\\HelloController.java",
-          "line": 4
+          "file": "src\\main\\java\\OrderController.java",
+          "line": 5
         },
-        "summary": "HelloController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
+        "summary": "OrderController es punto de entrada http que recibe peticiones, las enruta al servicio adecuado y define la superficie de la api.",
         "top_methods": [
-          "hello"
+          "getOrder"
         ]
       }
     ],
@@ -671,8 +646,8 @@ export const apkgSummary = {
             "score": 0.95
           },
           "entity": {
-            "file": "src\\main\\java\\UserService.java",
-            "name": "UserService",
+            "file": "src\\main\\java\\OrderService.java",
+            "name": "OrderService",
             "type": "service"
           },
           "location": {
@@ -691,15 +666,15 @@ export const apkgSummary = {
           "pattern": 0.7
         },
         "confidence_level": "baja",
-        "file": "src\\main\\java\\UserService.java",
+        "file": "src\\main\\java\\OrderService.java",
         "importance_score": 0.61,
         "kind": "services",
-        "line": 3,
+        "line": 5,
         "method_profiles": [
           {
             "explanation": "Suele recuperar o consultar información sin modificar el estado.",
             "intent": "Lectura / consulta",
-            "name": "getUser",
+            "name": "findById",
             "score": 0.95
           }
         ],
@@ -712,29 +687,29 @@ export const apkgSummary = {
             {
               "explanation": "Suele recuperar o consultar información sin modificar el estado.",
               "intent": "Lectura / consulta",
-              "name": "getUser",
+              "name": "findById",
               "score": 0.95
             }
           ],
           "top_methods": [
-            "getUser"
+            "findById"
           ]
         },
         "methods": [
-          "{'name': 'getUser', 'file': 'C:\\\\Users\\\\amilan\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-amilan\\\\pytest-14\\\\test_compare_command_writes_co0\\\\demo\\\\src\\\\main\\\\java\\\\UserService.java', 'annotations': [], 'annotations_raw': [], 'line': 5, 'package': '', 'module': 'UserService', 'visibility': 'public', 'return_type': 'String', 'parameters': [], 'source_span': {'start_line': 5, 'start_column': 3, 'end_line': 5, 'end_column': 45}, 'parent_class': 'UserService', 'complexity': {'cyclomatic_complexity': 1, 'cognitive_complexity': 0, 'nesting_depth': 0, 'decision_points': 0, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0, 'description': {'name': 'getUser', 'summary': 'Este método obtiene user.', 'purpose': 'Buscar y recuperar información de la base de datos', 'dependencies_used': ['org.springframework.stereotype.Service'], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
+          "{'name': 'findById', 'file': 'C:\\\\Users\\\\amilan\\\\AppData\\\\Local\\\\Temp\\\\apkg_e2e_0z5z0lqe\\\\sample_java_repo\\\\src\\\\main\\\\java\\\\OrderService.java', 'annotations': [], 'annotations_raw': [], 'line': 7, 'package': 'com.example', 'module': 'OrderService', 'visibility': 'public', 'return_type': 'String', 'parameters': ['String id'], 'source_span': {'start_line': 7, 'start_column': 5, 'end_line': 10, 'end_column': 6}, 'parent_class': 'OrderService', 'complexity': {'cyclomatic_complexity': 2, 'cognitive_complexity': 1, 'nesting_depth': 1, 'decision_points': 1, 'risk_level': 'low', 'is_complex': False, 'is_critical': False}, 'purity': {'is_pure': True, 'is_read_only': True, 'purity_level': 'pure', 'num_side_effects': 0}, 'side_effects': [], 'method_calls': [], 'num_method_calls': 0, 'description': {'name': 'findById', 'summary': 'Este método busca by id.', 'purpose': 'Buscar y recuperar información de la base de datos', 'dependencies_used': ['org.springframework.stereotype.Service'], 'side_effects': ['Solo lectura - No modifica estado'], 'complexity_level': 'Baja - Bien estructurado', 'risks': ['Sin riesgos detectados']}}"
         ],
-        "name": "UserService",
+        "name": "OrderService",
         "primary_intent": "Lectura / consulta",
         "reading_hint": "Lee los servicios después para entender qué hace realmente la aplicación.",
         "responsibility": "Coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "role": "Capa de orquestación del negocio",
         "source": {
-          "file": "src\\main\\java\\UserService.java",
-          "line": 3
+          "file": "src\\main\\java\\OrderService.java",
+          "line": 5
         },
-        "summary": "UserService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
+        "summary": "OrderService es capa de orquestación del negocio que coordina casos de uso, aplica reglas de negocio y separa el flujo del transporte.",
         "top_methods": [
-          "getUser"
+          "findById"
         ]
       }
     ]
@@ -784,19 +759,17 @@ export const apkgSummary = {
     "Sigue los archivos y las líneas del inventario de entidades para verificar el comportamiento en el código."
   ],
   "overview": {
-    "analysis_duration": "0.01s",
+    "analysis_duration": "0.02s",
     "analysis_scope": "Análisis estático determinista de una base de código Java/Spring.",
-    "build_tool": "Maven",
-    "code_lines": 14,
+    "build_tool": "Desconocido",
+    "code_lines": 27,
     "confidence": "95%",
-    "frameworks": [
-      "Spring Boot"
-    ],
+    "frameworks": [],
     "java_files": 2,
     "language": "Java",
-    "project_name": "demo",
-    "project_path": "C:\\Users\\amilan\\AppData\\Local\\Temp\\pytest-of-amilan\\pytest-14\\test_compare_command_writes_co0\\demo",
-    "summary": "demo parece una aplicación Java/Spring por capas con 1 controlador(es), 1 servicio(s), 0 repositorio(s) y 1 endpoint(s).",
+    "project_name": "sample_java_repo",
+    "project_path": "C:\\Users\\amilan\\AppData\\Local\\Temp\\apkg_e2e_0z5z0lqe\\sample_java_repo",
+    "summary": "sample_java_repo parece una aplicación Java/Spring por capas con 1 controlador(es), 1 servicio(s), 0 repositorio(s) y 1 endpoint(s).",
     "takeaways": [
       "Los controladores definen la superficie pública HTTP y suelen ser el primer sitio a revisar.",
       "Los servicios contienen el flujo de negocio y ayudan a entender cómo se procesan las peticiones.",
@@ -818,7 +791,7 @@ export const apkgSummary = {
       "topic": "Integraciones externas"
     },
     {
-      "detail": "Se detectaron 2 señal(es) de desalineación de capas. Ejemplo: Hay servicios, pero no se detectaron repositorios para cerrar la capa de persistencia. ",
+      "detail": "Se detectaron 1 señal(es) de desalineación de capas. Ejemplo: Hay servicios, pero no se detectaron repositorios para cerrar la capa de persistencia. ",
       "topic": "Capas mal definidas"
     },
     {
@@ -826,23 +799,23 @@ export const apkgSummary = {
       "topic": "Capas mal definidas"
     },
     {
-      "detail": "No se detectaron llamadas de controlador a servicio; puede haber un salto de capa o una convención de nombres rota.",
-      "topic": "Capas mal definidas"
-    },
-    {
-      "detail": "Se detectaron 1 señal(es) de desalineación de contextos. Ejemplo: Existen varios contextos detectados, pero no se observan relaciones entre ellos; conviene verificar si el split real es correcto. ",
+      "detail": "Se detectaron 1 señal(es) de desalineación de contextos. Ejemplo: Se detectaron relaciones cruzando contextos: OrderController -> OrderService. ",
       "topic": "Contextos mal delimitados"
     },
     {
-      "detail": "Existen varios contextos detectados, pero no se observan relaciones entre ellos; conviene verificar si el split real es correcto.",
+      "detail": "Se detectaron relaciones cruzando contextos: OrderController -> OrderService.",
       "topic": "Contextos mal delimitados"
+    },
+    {
+      "detail": "El analizador no detectó con confianza un framework, así que la lectura arquitectónica es más genérica.",
+      "topic": "Detección de framework"
     }
   ],
   "schema_version": "1.0",
   "traceability": {
     "apkg_version": "2.1.0.dev",
     "fidelity": "Cada entidad conserva su archivo fuente y su línea cuando está disponible.",
-    "generated_at": "2026-10-21T09:41:36.759730+00:00",
+    "generated_at": "2026-10-21T10:13:02.586859+00:00",
     "notes": [
       "Este JSON está pensado tanto para personas como para automatizaciones posteriores.",
       "Úsalo como entrada compacta antes de abrir el PDF o el HTML completo."

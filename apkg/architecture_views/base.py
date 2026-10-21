@@ -55,6 +55,10 @@ class ArchitectureView:
     layout: str = "hierarchical"
     properties: dict[str, Any] = field(default_factory=dict)
 
+    @property
+    def view_type(self) -> ViewType:
+        return self.type
+
     def to_dict(self) -> dict[str, Any]:
         def node_to_dict(n: ViewNode) -> dict[str, Any]:
             return {
