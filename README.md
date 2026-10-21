@@ -108,6 +108,7 @@ The static HTML dashboard is written as a single file, so you can open `document
 ## Documentation
 
 - [Implementation roadmap](docs/implementation_roadmap.md) — Phased execution plan for the next iterations
+- [Exporters](docs/exporters.md) — PDF renderer selection and offline fallback behavior
 
 ## Development
 
