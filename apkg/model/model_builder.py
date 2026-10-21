@@ -192,16 +192,14 @@ def _entity_to_dict(e) -> dict[str, Any]:
     methods = []
     for method in methods_list:
         if hasattr(method, '__dict__'):
-            # It's a Method object, convert to dict
             methods.append(vars(method))
         elif isinstance(method, dict):
-            # Already a dict
             methods.append(method)
+        elif isinstance(method, str):
+            methods.append({"name": method})
         else:
-            # It's something else (string?), skip or log
             continue
     
-    # Convert fields to dictionaries if they're objects
     fields_list = list(getattr(e, 'fields', []) or [])
     fields = []
     for field in fields_list:
@@ -209,6 +207,8 @@ def _entity_to_dict(e) -> dict[str, Any]:
             fields.append(vars(field))
         elif isinstance(field, dict):
             fields.append(field)
+        elif isinstance(field, str):
+            fields.append({"name": field})
         else:
             continue
     
@@ -305,8 +305,7 @@ def _legacy_universal_class(entity: Any, all_classes: list[Any] = None, dependen
         "file": file_path,
         "line": int(getattr(entity, "line", 0) or 0),
         "visibility": "public",
-        "methods": [{"name": method_name, "parent_class": entity_name, "file": file_path} for method_name in methods],
-        "fields": [],
+        "fields": [vars(f) if hasattr(f, "__dict__") else ({"name": f} if isinstance(f, str) else f) for f in getattr(entity, "fields", []) or []],
         "annotations": annotations,
         "imports": [],
         "dependencies": [],
@@ -412,8 +411,12 @@ def _method_contract(method: Mapping[str, Any]) -> dict[str, Any]:
     return contract
 
 
-def _class_contract(class_item: Mapping[str, Any]) -> dict[str, Any]:
+def _class_contract(class_item: Mapping[str, Any], all_fields: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     fields = _ensure_list_of_dicts(class_item.get("fields", []))
+    if not fields and all_fields:
+        c_name = class_item.get("name")
+        c_file = class_item.get("file")
+        fields = [f for f in all_fields if f.get("class") == c_name or (c_file and f.get("file") == c_file)]
     methods = _ensure_list_of_dicts(class_item.get("methods", []))
     span = class_item.get("source_span", {})
     
@@ -452,7 +455,8 @@ def _class_contract(class_item: Mapping[str, Any]) -> dict[str, Any]:
 def _universal_contracts(universal: Mapping[str, Any]) -> dict[str, Any]:
     classes = _ensure_list_of_dicts(universal.get("classes", []))
     methods = _ensure_list_of_dicts(universal.get("methods", []))
-    class_contracts = [_class_contract(class_item) for class_item in classes]
+    all_fields = _ensure_list_of_dicts(universal.get("fields", []))
+    class_contracts = [_class_contract(class_item, all_fields=all_fields) for class_item in classes]
     method_contracts = [_method_contract(method) for method in methods]
     field_contracts = _ensure_list_of_dicts(universal.get("fields", []))
     return {
@@ -497,8 +501,8 @@ def _normalize_universal_section(parser_output: Mapping[str, Any] | None, entiti
             entity = MockEntity(class_dict)
             # Call _legacy_universal_class to add metrics
             enriched_class = _legacy_universal_class(entity, all_classes, dependencies)
-            # Merge with original class data (prefer enriched data)
-            merged_class = {**class_dict, **enriched_class}
+            # Merge with original class data (prefer class_dict for fields/methods, enriched for metrics)
+            merged_class = {**enriched_class, **class_dict}
             enriched_classes.append(merged_class)
         
         section = {
@@ -727,17 +731,40 @@ class ModelBuilder:
                 elif is_event:
                     events_from_universal.append(cls)
             
-            # Replace entity lists with universal-based lists (which have endpoints and metrics)
+            # Merge universal lists with existing entity lists, preserving metadata
+            def _merge_entities(existing_list: list[dict[str, Any]], universal_list: list[dict[str, Any]], kind: str) -> list[dict[str, Any]]:
+                if not existing_list:
+                    meta = _entity_metadata(kind)
+                    for item in universal_list:
+                        item.setdefault("role", meta["role"])
+                        item.setdefault("responsibility", meta["responsibility"])
+                        item.setdefault("reading_hint", meta["reading_hint"])
+                        item.setdefault("primary_intent", "Lógica de negocio")
+                        item.setdefault("importance_score", 0.5)
+                        item.setdefault("confidence_level", "media")
+                    return universal_list
+                existing_by_name = {e.get("name"): e for e in existing_list}
+                for u_item in universal_list:
+                    name = u_item.get("name")
+                    if name in existing_by_name:
+                        for k, v in u_item.items():
+                            if k not in existing_by_name[name]:
+                                existing_by_name[name][k] = v
+                    else:
+                        existing_list.append(u_item)
+                return existing_list
+
             if controllers_from_universal:
-                controllers = controllers_from_universal
+                controllers = _merge_entities(controllers, controllers_from_universal, "controller")
             if services_from_universal:
-                services = services_from_universal  
+                services = _merge_entities(services, services_from_universal, "service")
             if repositories_from_universal:
-                repositories = repositories_from_universal
+                repositories = _merge_entities(repositories, repositories_from_universal, "repository")
             if dtos_from_universal:
-                dtos = dtos_from_universal
+                dtos = _merge_entities(dtos, dtos_from_universal, "dto")
             if events_from_universal:
-                events = events_from_universal
+                events = _merge_entities(events, events_from_universal, "event")
+
 
         # Build call graph analysis if available
         call_graph_analysis = None

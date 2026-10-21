@@ -357,15 +357,15 @@ class MethodComplexityAnalyzer:
             'low' | 'medium' | 'high' | 'critical'
         """
         # Complejidad crítica
-        if cyclomatic > 20 or cognitive > 25 or nesting_depth > 5:
+        if cyclomatic > 15 or cognitive > 20 or nesting_depth > 4:
             return "critical"
         
         # Complejidad alta
-        if cyclomatic > 10 or cognitive > 15 or nesting_depth > 4:
+        if cyclomatic > 8 or cognitive > 10 or nesting_depth >= 3:
             return "high"
         
         # Complejidad media
-        if cyclomatic > 5 or cognitive > 8 or nesting_depth > 3:
+        if cyclomatic >= 4 or cognitive >= 5 or nesting_depth >= 2:
             return "medium"
         
         # Complejidad baja

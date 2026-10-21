@@ -111,11 +111,16 @@ class ArchitectureValidator:
             Nombre de la capa o None si no se puede determinar
         """
         node_lower = node.lower()
-        
-        for layer in self.LAYER_ORDER:
+        class_part = node_lower.split(".")[0]
+
+        for layer in sorted(self.LAYER_ORDER.keys(), key=len, reverse=True):
+            if layer in class_part:
+                return layer
+
+        for layer in sorted(self.LAYER_ORDER.keys(), key=len, reverse=True):
             if layer in node_lower:
                 return layer
-        
+
         return None
     
     def _get_layer_level(self, layer: str | None) -> int:
@@ -252,7 +257,7 @@ class ArchitectureValidator:
             out_degree = self.graph.out_degree(node)
             
             if out_degree > max_dependencies:
-                severity = "critical" if out_degree > 25 else "high" if out_degree > 20 else "medium"
+                severity = "critical" if out_degree > 25 else "high" if out_degree >= 20 else "medium"
                 
                 # Obtener dependencias
                 dependencies = list(self.graph.successors(node))
@@ -390,7 +395,8 @@ class ArchitectureValidator:
                 "total": 0,
                 "by_type": {},
                 "by_severity": {},
-                "critical_count": 0
+                "critical_count": 0,
+                "has_critical": False,
             }
         
         by_type: dict[str, int] = {}

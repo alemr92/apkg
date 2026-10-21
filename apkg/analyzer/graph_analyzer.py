@@ -97,33 +97,42 @@ class GraphAnalyzer:
         
         centrality_data: dict[str, dict[str, float]] = {}
         
+        degree_cent: dict[str, float] = {}
+        betweenness: dict[str, float] = {}
+        pagerank: dict[str, float] = {}
+        in_degree: dict[str, int] = {}
+        out_degree: dict[str, int] = {}
+
         try:
-            # Centralidad de grado (normalized)
             degree_cent = nx.degree_centrality(self.graph)
-            
-            # Centralidad de intermediación
+        except Exception:
+            pass
+
+        try:
             betweenness = nx.betweenness_centrality(self.graph)
-            
-            # PageRank (importancia)
+        except Exception:
+            pass
+
+        try:
             pagerank = nx.pagerank(self.graph)
-            
-            # In-degree y out-degree
+        except Exception:
+            pass
+
+        try:
             in_degree = dict(self.graph.in_degree())
             out_degree = dict(self.graph.out_degree())
-            
-            # Combinar todas las métricas
-            for node in self.graph.nodes():
-                centrality_data[node] = {
-                    "degree_centrality": degree_cent.get(node, 0.0),
-                    "betweenness_centrality": betweenness.get(node, 0.0),
-                    "pagerank": pagerank.get(node, 0.0),
-                    "in_degree": in_degree.get(node, 0),
-                    "out_degree": out_degree.get(node, 0)
-                }
         except Exception:
-            # Si falla algún cálculo, retornar datos parciales
             pass
-        
+
+        for node in self.graph.nodes():
+            centrality_data[node] = {
+                "degree_centrality": degree_cent.get(node, 0.0),
+                "betweenness_centrality": betweenness.get(node, 0.0),
+                "pagerank": pagerank.get(node, 0.0),
+                "in_degree": in_degree.get(node, 0),
+                "out_degree": out_degree.get(node, 0),
+            }
+
         return centrality_data
     
     def identify_hotspots(self, top_n: int = 10) -> list[dict[str, Any]]:

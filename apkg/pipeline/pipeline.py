@@ -252,6 +252,8 @@ class Pipeline:
     progress: ProgressCallback = field(default=None, repr=False)
     parser_registry: LanguageRegistry = field(default_factory=LanguageRegistry, repr=False)
     parse_workers: int = 1
+    enable_cache: bool = True
+    incremental: bool = False
 
     def run(self, repo_path: str | Path, output_dir: str | Path | None = None) -> dict[str, Any]:
         """
@@ -277,7 +279,7 @@ class Pipeline:
         detection: dict[str, Any] = {}
         parser_output: dict[str, Any] = {"classes": []}
         entities: list[Any] = []
-        parse_cache = _load_parse_cache(output_dir)
+        parse_cache = _load_parse_cache(output_dir) if self.enable_cache else {}
 
         # Scanner(path) → list[Path]
         t0 = time.perf_counter()
@@ -323,7 +325,8 @@ class Pipeline:
                 parallelism=max(1, int(self.parse_workers)),
                 parse_cache_entries=parse_cache,
             )
-            _save_parse_cache(output_dir, parse_cache)
+            if self.enable_cache:
+                _save_parse_cache(output_dir, parse_cache)
         except Exception as e:
             collector.add_error(ErrorCode.PARSE_002, str(e), step="parser")
             timing["parser"] = time.perf_counter() - t0

@@ -332,6 +332,42 @@ def enrich_model(model: dict[str, Any]) -> dict[str, Any]:
             "by_type": {},
             "error": str(e)
         }
+
+    # === SEMGREP FINDINGS INTEGRATION ===
+    semgrep_findings = model.get("semgrep_findings", [])
+    if semgrep_findings:
+        file_to_entity = {e.get("file"): e.get("name") for e in entities if e.get("file")}
+        for finding in semgrep_findings:
+            f_file = finding.get("file", "")
+            f_entity = file_to_entity.get(f_file)
+            if not f_entity:
+                for e in entities:
+                    if Path(e.get("file", "")).name == Path(f_file).name:
+                        f_entity = e.get("name")
+                        break
+            if not f_entity:
+                f_entity = Path(f_file).stem
+
+            sev_raw = str(finding.get("severity", "WARNING")).upper()
+            sev_map = {"WARNING": "medium", "ERROR": "high", "INFO": "low", "CRITICAL": "critical"}
+            sev = sev_map.get(sev_raw, "medium")
+
+            line_no = finding.get("line", 1)
+            msg = finding.get("message", "")
+            snippet = finding.get("code_snippet", "")
+            evidence = f"Line {line_no}: {snippet}" if snippet else f"Line {line_no}: {msg}"
+
+            smells.append({
+                "type": finding.get("rule_id", "semgrep-finding"),
+                "entity": f_entity,
+                "severity": sev,
+                "evidence": evidence,
+                "description": msg,
+                "source": "semgrep",
+            })
+            smell_summary["total_smells"] = smell_summary.get("total_smells", 0) + 1
+            by_sev = smell_summary.setdefault("by_severity", {})
+            by_sev[sev] = by_sev.get(sev, 0) + 1
     
     # === ARCHITECTURE SCORING ===
     try:

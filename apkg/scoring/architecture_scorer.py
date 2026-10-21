@@ -223,6 +223,24 @@ class ArchitectureScorer:
         summary = coupling_analysis.get("summary", {})
         
         total_classes = summary.get("total_classes", 0)
+        avg_cbo = summary.get("average_cbo", 0)
+        highly_coupled_count = summary.get("highly_coupled_count", 0)
+        unstable_count = summary.get("unstable_count", 0)
+
+        # Fallback a métricas de entidades si no existen en call_graph
+        if total_classes == 0:
+            entity_coupling = []
+            for cat in ["controllers", "services", "repositories"]:
+                for e in model.get("entities", {}).get(cat, []):
+                    cm = e.get("coupling_metrics")
+                    if cm:
+                        entity_coupling.append(cm)
+            if entity_coupling:
+                total_classes = len(entity_coupling)
+                avg_cbo = sum(c.get("fan_out", 0) + c.get("fan_in", 0) for c in entity_coupling) / total_classes
+                unstable_count = sum(1 for c in entity_coupling if c.get("instability", 0) > 0.7 or c.get("stability_level") == "unstable")
+                highly_coupled_count = sum(1 for c in entity_coupling if (c.get("fan_out", 0) + c.get("fan_in", 0)) > 5)
+
         if total_classes == 0:
             return DimensionScore(
                 name="Coupling",
@@ -231,10 +249,6 @@ class ArchitectureScorer:
                 grade="A",
                 issues=[]
             )
-        
-        avg_cbo = summary.get("average_cbo", 0)
-        highly_coupled_count = summary.get("highly_coupled_count", 0)
-        unstable_count = summary.get("unstable_count", 0)
         
         # Calcular score
         score = 100.0
@@ -404,8 +418,31 @@ class ArchitectureScorer:
         
         total_violations = summary.get("total", 0)
         critical_violations = summary.get("critical_count", 0)
-        by_severity = summary.get("by_severity", {})
-        
+        by_severity = dict(summary.get("by_severity", {}))
+
+        # Comprobar violaciones a nivel de entidades
+        entities = model.get("entities", {})
+        controllers = entities.get("controllers", [])
+        services = entities.get("services", [])
+        repositories = entities.get("repositories", [])
+        repo_names = {r.get("name") for r in repositories if r.get("name")}
+
+        extra_violations = 0
+        if len(controllers) > 0 and len(repositories) > 0 and len(services) == 0:
+            extra_violations += 1
+            issues.append("Capa de servicios ausente entre controladores y repositorios")
+
+        for c in controllers:
+            c_deps = set(c.get("dependencies", []))
+            direct_repo_deps = c_deps.intersection(repo_names)
+            if direct_repo_deps:
+                extra_violations += len(direct_repo_deps)
+                issues.append(f"{c.get('name')} accede directamente a repositorios: {', '.join(direct_repo_deps)}")
+
+        if extra_violations > 0:
+            by_severity["high"] = by_severity.get("high", 0) + extra_violations
+            total_violations += extra_violations
+
         if total_violations == 0:
             return DimensionScore(
                 name="Architecture",

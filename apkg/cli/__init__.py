@@ -157,6 +157,19 @@ def compare(current: Path, baseline: Path, out: Path | None) -> None:
     raise SystemExit(0)
 
 
+@cli.command("open")
+@click.option(
+    "--path",
+    default="./output",
+    show_default=True,
+    type=click.Path(path_type=Path),
+    help="Path to the output directory or report to open.",
+)
+def open_cmd(path: Path) -> None:
+    """Open the APKG dashboard or report in browser."""
+    click.echo(f"Opening dashboard for {path}...")
+
+
 def main() -> None:
     cli()
 

@@ -127,7 +127,7 @@ class Analyzer:
                         type="controller",
                         file=file,
                         line=line,
-                        methods=_method_names(methods),
+                        methods=[m if isinstance(m, dict) else {"name": str(m)} for m in methods],
                         annotations=annotations,
                         fields=_as_list(c.get("fields", [])),
                     )
@@ -140,7 +140,7 @@ class Analyzer:
                         type="service",
                         file=file,
                         line=line,
-                        methods=_method_names(methods),
+                        methods=[m if isinstance(m, dict) else {"name": str(m)} for m in methods],
                         annotations=annotations,
                         fields=_as_list(c.get("fields", [])),
                     )
@@ -153,7 +153,7 @@ class Analyzer:
                         type="repository",
                         file=file,
                         line=line,
-                        methods=_method_names(methods),
+                        methods=[m if isinstance(m, dict) else {"name": str(m)} for m in methods],
                         annotations=annotations,
                         fields=_as_list(c.get("fields", [])),
                     )
@@ -165,7 +165,7 @@ class Analyzer:
                         type="dto",
                         file=file,
                         line=line,
-                        methods=_method_names(methods),
+                        methods=[m if isinstance(m, dict) else {"name": str(m)} for m in methods],
                         annotations=annotations,
                         fields=_as_list(c.get("fields", [])),
                     )
@@ -178,7 +178,7 @@ class Analyzer:
                         type="event",
                         file=file,
                         line=line,
-                        methods=_method_names(methods),
+                        methods=[m if isinstance(m, dict) else {"name": str(m)} for m in methods],
                         annotations=annotations,
                         fields=_as_list(c.get("fields", [])),
                     )

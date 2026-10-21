@@ -175,8 +175,14 @@ class FlowAnalyzer:
         index = {}
         entities = model.get("entities", {})
         
+        layer_map = {
+            "controllers": "controller",
+            "services": "service",
+            "repositories": "repository",
+            "dtos": "dto",
+        }
         for layer in ["controllers", "services", "repositories", "dtos"]:
-            layer_clean = layer.rstrip("s")  # controller, service, etc.
+            layer_clean = layer_map.get(layer, layer.rstrip("s"))
             for entity in entities.get(layer, []):
                 name = entity.get("name", "")
                 if name:

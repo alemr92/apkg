@@ -147,23 +147,13 @@ class CallGraphExtractor:
             if child.type != "field_declaration":
                 continue
             
-            # Verificar si tiene anotación de inyección
-            has_injection = False
-            for annotation_node in self._find_annotations(child):
-                annotation_text = self._node_text(source_code, annotation_node)
-                if any(ann in annotation_text for ann in ["@Autowired", "@Inject", "@Resource"]):
-                    has_injection = True
-                    break
-            
-            if not has_injection:
-                continue
-            
-            # Extraer tipo y nombre del campo
             field_type = self._get_field_type(child, source_code)
             field_name = self._get_field_name(child, source_code)
-            
+
             if field_type and field_name:
-                self._injected_fields[field_name] = field_type
+                primitives = {"int", "long", "float", "double", "boolean", "char", "byte", "short"}
+                if field_type not in primitives:
+                    self._injected_fields[field_name] = field_type
     
     def _extract_calls_from_method(
         self,
