@@ -1598,11 +1598,44 @@ def _enriched_architecture_summary(model: dict[str, Any], arch_analysis: dict[st
     }
 
     # Entity insights cross-referenced
-    entity_insights = _entity_level_insights(model, _heavy_classes(model), [], graph.get("central_nodes", []))
+    heavy_classes = _heavy_classes(model)
+    entity_insights = _entity_level_insights(model, heavy_classes, [], graph.get("central_nodes", []))
 
     # Layer narrative (reuse standard function)
     layer_health = _layer_health(model, inventory)
     layer_narrative = _layer_narrative(layer_health, inventory)
+
+    # Keep the classic summary keys available alongside the enriched ones.
+    # Consumers (compare CLI, older dashboards, external producers) still read
+    # context_health, module_dependencies, smells and insights.
+    context_health = _context_boundary_health(model, inventory)
+    module_dependencies = _module_dependencies(model, inventory)
+    legacy_graph = _architecture_graph(model, inventory)
+    unstable_entities = _compute_instability(legacy_graph.get("nodes", []), legacy_graph.get("edges", []))
+    legacy_smells = {
+        "detected": detected_smells,
+        "summary": {
+            "total_smells": smells_new["total"],
+            "by_severity": smells_new["by_severity"],
+        },
+    }
+    legacy_insights = _architecture_insights(
+        graph,
+        score,
+        layer_health,
+        context_health,
+        module_dependencies,
+        heavy_classes,
+        unstable_entities,
+    )
+    insight_engine = _insight_engine_payload(
+        score,
+        layer_health,
+        context_health,
+        module_dependencies,
+        heavy_classes,
+        unstable_entities,
+    )
 
     return {
         "has_enriched_analysis": True,
@@ -1610,11 +1643,16 @@ def _enriched_architecture_summary(model: dict[str, Any], arch_analysis: dict[st
         "summary": "La aplicación sigue un flujo por capas: las peticiones HTTP entran por controladores, la lógica vive en servicios y la persistencia se aisla tras repositorios.",
         "layer_health": layer_health,
         "context_map": _context_map(model, inventory),
+        "context_health": context_health,
         "module_map": _module_map(model, inventory),
+        "module_dependencies": module_dependencies,
         "graph": graph,
         "score": score,
+        "smells": legacy_smells,
         "smells_new": smells_new,
+        "insights": legacy_insights,
         "insights_new": insights_new,
+        "insight_engine": insight_engine,
         "entity_insights": entity_insights,
         "layer_narrative": layer_narrative,
         "layers": [

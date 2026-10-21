@@ -505,6 +505,12 @@ def test_summary_uses_enriched_architecture_analysis() -> None:
     assert architecture["smells_new"]["total"] == 1
     assert architecture["insights_new"]["summary"]["total"] == 1
     assert architecture["recommendations"]["items"][0]["title"] == "Review layering"
+    # Legacy consumers still receive their classic sections.
+    assert isinstance(architecture["context_health"], dict)
+    assert isinstance(architecture["module_dependencies"], dict)
+    assert architecture["smells"]["summary"]["total_smells"] == 1
+    assert isinstance(architecture["insights"], list)
+    assert isinstance(architecture["insight_engine"], dict)
 
 
 def test_summary_serializes_method_objects_as_names() -> None:
