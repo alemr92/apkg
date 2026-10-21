@@ -56,65 +56,67 @@ La brecha principal no es el motor de análisis, sino **la capa de producto**:
 - [x] Comparar módulos Python por hash normalizado.
 - [x] Comparar vistas y componentes frontend por hash normalizado.
 - [x] Documentar este roadmap.
-- [ ] Baseline de tests backend y build frontend reproducible.
+- [x] Baseline de tests backend y build frontend reproducible (1008 tests verdes, 4 skipped; build Vite correcto).
 
 **Aceptación:** documento revisable, sin tocar código de producción.
 
 ### Fase 1 — Infraestructura del frontend recuperado
 
-- [ ] Añadir dependencias reales del shell v2.6 al `package.json`.
-- [ ] Regenerar `package-lock.json` contra el registro público de npm.
-- [ ] Configurar alias `@/*` en Vite y resolución de extensiones TS/TSX.
-- [ ] Restaurar tipos (`src/types/index.ts`), cliente API, store ampliado, hooks e i18n.
-- [ ] Restaurar utilidades UI (`utils`, `badge`, `dialog`, `sheet`, `tabs`, `command`, transiciones).
-- [ ] Mantener los fixes locales del store, exportación y normalización.
+- [x] Añadir dependencias reales del shell v2.6 al `package.json`.
+- [x] Regenerar `package-lock.json` contra el registro público de npm.
+- [x] Configurar alias `@/*` en Vite y resolución de extensiones TS/TSX.
+- [x] Restaurar tipos (`src/types/index.ts`), cliente API, store ampliado, hooks e i18n.
+- [x] Restaurar utilidades UI (`utils`, `badge`, `dialog`, `sheet`, `tabs`, `command`, transiciones).
+- [x] Mantener los fixes locales del store, exportación y normalización.
 
 **Aceptación:** `vite build` compila el nuevo shell sin módulos sin resolver.
 
 ### Fase 2 — Shell, navegación y proyecto activo
 
-- [ ] Montar `HashRouter` con rutas globales y de proyecto/snapshot.
-- [ ] Restaurar `WorkspaceLayout`, `MainLayout`, `NewSidebar`, `NewTopbar`.
-- [ ] Restaurar `ProjectHub`, `ProjectsPage`, `ProjectDashboard`.
-- [ ] Enlazar todas las vistas recuperadas en la navegación.
-- [ ] Mantener el dashboard clásico accesible como vista legacy/fallback.
-- [ ] Soportar modo estático usando el `model.json` embebido por el pipeline.
+- [x] Montar `HashRouter` con rutas globales y de proyecto/snapshot.
+- [x] Restaurar `WorkspaceLayout`, `MainLayout`, `NewSidebar`, `NewTopbar`.
+- [x] Restaurar `ProjectHub`, `ProjectsPage`, `ProjectDashboard`.
+- [x] Enlazar todas las vistas recuperadas en la navegación.
+- [x] Mantener el dashboard clásico accesible como vista legacy/fallback (`#/legacy`).
+- [x] Soportar modo estático usando el `model.json` embebido por el pipeline.
 
 **Aceptación:** desde `/` se puede abrir un proyecto y navegar por las 14 secciones sin errores de consola
 provocados por imports o rutas.
 
 ### Fase 3 — Vistas y acciones de producto
 
-- [ ] Overview, Architecture, Applications, Infrastructure, Topology.
-- [ ] Services + detalle de servicio, Classes, Risks, Compliance.
-- [ ] AI Insights con chat, refactor y notificaciones no bloqueantes.
-- [ ] Timeline con snapshots y comparación.
-- [ ] Reports, Export, Settings, Integrations y búsqueda global `Ctrl+K`.
-- [ ] Drawer de entidad y panel de foco conectados al store.
+- [x] Overview, Architecture, Applications, Infrastructure, Topology.
+- [x] Services + detalle de servicio, Classes, Risks, Compliance.
+- [x] AI Insights con chat, refactor y notificaciones no bloqueantes.
+- [x] Timeline con snapshots y comparación.
+- [x] Reports, Export, Settings, Integrations y búsqueda global `Ctrl+K`.
+- [x] Drawer de entidad y panel de foco conectados al store.
 
 **Aceptación:** cada sección renderiza con modelo real o vacío controlado; ninguna acción crítica
 usa `alert()` como feedback principal.
 
 ### Fase 4 — Backend recuperado pendiente
 
-- [ ] Portar mejoras de `pipeline.py` (exportación agrupada y artefactos).
-- [ ] Portar `summary_json_exporter.py` y `insight_generator.py` con tests de regresión.
-- [ ] Portar `python_parser.py`, `stack_detector.py`, `analyzer.py` y `architecture_scorer.py`
-      preservando compatibilidad con los 991 tests existentes.
-- [ ] Integrar exportadores PDF Playwright de auditoría/técnico/onboarding **con fallback ReportLab**
+- [ ] Portar el resto de mejoras de `pipeline.py` (exportación agrupada, artefactos, cache/Git/Semgrep);
+      ya está restaurada la preferencia de endpoints universales para lenguajes no Java.
+- [x] Portar `summary_json_exporter.py` y `insight_generator.py` con tests de regresión.
+- [x] Portar `python_parser.py`, `stack_detector.py`, `analyzer.py` y `architecture_scorer.py`
+      preservando compatibilidad con los tests existentes.
+- [x] Integrar exportadores PDF Playwright de auditoría/técnico **con fallback ReportLab**
       cuando Playwright o Chromium no estén disponibles.
+- [ ] Integrar el exportador PDF de onboarding y selector agrupado en la UI.
 - [ ] Exponer en API las capacidades que aún no tengan ruta (si falta alguna).
-- [ ] Añadir tests para refactor IA, snapshots, timeline y exportadores.
+- [ ] Completar tests de timeline y flujos UI; snapshots, IA y exportadores ya tienen cobertura backend.
 
 **Aceptación:** `pytest` en verde; análisis y exportación funcionan sin conexión a CDN ni navegador.
 
 ### Fase 5 — Calidad, accesibilidad y release
 
-- [ ] Eliminar dependencias no declaradas y warnings de build.
-- [ ] Smoke test E2E del shell (hub → proyecto → secciones → export).
+- [ ] Eliminar warnings de build no intencionados; queda el aviso esperado de chunk >2 MB por `inlineDynamicImports`.
+- [x] Smoke test E2E del shell (hub → proyecto → 14 secciones → Integrations → `#/legacy`).
 - [ ] Revisar responsive, teclado, contraste y estados vacíos.
-- [ ] Actualizar `README`, `CHANGELOG` y versión del proyecto.
-- [ ] Commit por bloque verificado; sin push salvo petición expresa.
+- [ ] Actualizar `CHANGELOG` y versión del proyecto (README ya documenta los exportadores).
+- [x] Commit por bloque verificado; sin push salvo petición expresa.
 
 **Aceptación:** build reproducible, tests verdes, documentación coherente y commits atómicos.
 
@@ -170,3 +172,28 @@ No se copiarán:
 8. `docs(release): refresh changelog and validation report`
 
 Cada commit debe pasar, como mínimo, el test/build del área que toca. Los commits no se publican.
+
+## 6. Estado de la restauración
+
+**Última validación:** 21 de octubre de 2026.
+
+- Backend: `1008 passed, 4 skipped` con `python -m pytest -q --disable-warnings`.
+- Frontend: build de Vite correcto (5.423 módulos; CSS ~137 KB; JS ~5,59 MB).
+- Rutas verificadas: hub, proyecto, 14 secciones, Integrations y `#/legacy`.
+- Sin push al remoto.
+
+Commits funcionales de esta iteración:
+
+1. `a2e40ba` docs: roadmap y guía de exportadores.
+2. `72fe0b7` feat(ui): shell v2.6, router, Project Hub y vistas.
+3. `ac65414` fix(engine): flechas Mermaid e import del endpoint doctor.
+4. `a6df589` feat(exporters): PDF moderno opt-in con fallback ReportLab.
+5. `59a4bba` feat(parser): rutas Flask/FastAPI y ViewSets DRF.
+6. `ad0ec58` feat(export): SUMMARY.json con arquitectura enriquecida.
+7. `a9716d2` feat(insights): saltos de capa y dependencias invertidas.
+8. `52c2a08` feat(enrichment): stack Python/TypeScript.
+9. `2a6096d` feat(analyzer): jerarquía, visibilidad y dependencias inyectadas.
+10. `a5ac0b5` feat(scoring): métricas por entidad con fallback legacy.
+
+Pendiente de mayor valor: integración del cache/Git/Semgrep en el pipeline, exportador PDF de onboarding,
+selector agrupado de exportación y una pasada de accesibilidad/responsive.
