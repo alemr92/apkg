@@ -57,9 +57,12 @@ export function ModernSidebar({ model, summary, onClose }) {
   };
 
   const projectName = model?.metadata?.project_name || 'APKG Project';
-  const totalClasses = (model?.entities?.controllers?.length || 0) +
+  const componentTotal = (model?.entities?.controllers?.length || 0) +
                       (model?.entities?.services?.length || 0) +
-                      (model?.entities?.repositories?.length || 0);
+                      (model?.entities?.repositories?.length || 0) +
+                      (model?.entities?.dtos?.length || 0);
+  const architectureNodes = summary?.score?.signals?.nodes ?? summary?.architecture?.score?.signals?.nodes;
+  const totalClasses = Number.isFinite(architectureNodes) ? architectureNodes : componentTotal;
 
   return (
     <div className="flex h-full flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800">

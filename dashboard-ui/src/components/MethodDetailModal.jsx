@@ -14,11 +14,18 @@ function DetailBlock({ title, children }) {
 
 function DetailList({ label, value }) {
   return (
-    <div className="detail-row">
-      <span className="detail-row__label">{label}</span>
-      <span className="detail-row__value">{value}</span>
+    <div className="flex items-start justify-between gap-6 border-b border-slate-100 py-2 last:border-0 dark:border-slate-800/60">
+      <span className="shrink-0 text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{label}</span>
+      <span className="break-all text-right text-sm text-slate-800 dark:text-slate-200">{value || '—'}</span>
     </div>
   );
+}
+
+function formatParams(params) {
+  return (params || [])
+    .map((param) => (typeof param === 'string' ? param : [param.type, param.name].filter(Boolean).join(' ')))
+    .filter(Boolean)
+    .join(', ');
 }
 
 export function MethodDetailModal({ method, onClose }) {
@@ -45,23 +52,24 @@ export function MethodDetailModal({ method, onClose }) {
         <div className="app-modal__body grid gap-4 lg:grid-cols-2">
           <DetailBlock title={copy.methodModal.general}>
             <DetailList label="Nombre" value={method.name} />
-            <DetailList label="Tipo" value={method.httpMethod || method.signature?.split(' ')[0] || 'METHOD'} />
+            <DetailList label="Tipo" value={method.httpMethod || 'METHOD'} />
             <DetailList label="Path / signature" value={method.path || method.signature} />
             <DetailList label="Seguridad" value={method.security || 'None'} />
           </DetailBlock>
           <DetailBlock title={copy.methodModal.execution}>
-            <DetailList label="Parámetros" value={method.params?.join(' | ') || '—'} />
-            <DetailList label="Return" value={method.returnType || 'void'} />
-            <DetailList label="Exceptions" value={method.throwsList?.join(', ') || '—'} />
-            <DetailList label="Annotations" value={method.annotations?.join(', ') || '—'} />
+            <DetailList label="Parámetros" value={formatParams(method.params)} />
+            <DetailList label="Return" value={method.returnType} />
+            <DetailList label="Exceptions" value={(method.throwsList || method.throws || []).join(', ')} />
+            <DetailList label="Annotations" value={(method.annotations || []).join(', ')} />
           </DetailBlock>
           <DetailBlock title={copy.methodModal.relations}>
-            <DetailList label="Calls" value={method.calls?.join(', ') || '—'} />
+            <DetailList label="Calls" value={(method.calls || []).join(', ')} />
           </DetailBlock>
           <DetailBlock title={copy.methodModal.notes}>
-            <DetailList label="Source" value="src/main/java/..." />
-            <DetailList label="Javadoc" value="If available, show here" />
-            <DetailList label="Last modified" value="From metadata when present" />
+            <DetailList label="Archivo" value={method.file} />
+            <DetailList label="Línea" value={method.line} />
+            <DetailList label="Complejidad" value={method.complexity?.cyclomatic_complexity ?? method.complexity?.cognitive_complexity} />
+            <DetailList label="Pureza" value={method.purity?.purity_level} />
           </DetailBlock>
         </div>
       </div>

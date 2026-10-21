@@ -67,6 +67,8 @@ export function Layout({ model, summary, loading, error, children }) {
         <ModernHeader 
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
           sidebarOpen={sidebarOpen}
+          model={model}
+          summary={summary}
         />
 
         {/* Main Content */}

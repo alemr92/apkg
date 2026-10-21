@@ -1,0 +1,85 @@
+import { useEffect, useState, lazy, Suspense, type ReactNode } from 'react';
+import { Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { useGlobalSearch } from '@/hooks/useGlobalSearch';
+import { isStaticMode, getStaticProject } from './lib/staticMode';
+
+const ProjectHub = lazy(() => import('./pages/ProjectHub').then((m) => ({ default: m.ProjectHub })));
+const ProjectsPage = lazy(() => import('./pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
+const ReportsPage = lazy(() => import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const IntegrationsPage = lazy(() => import('./pages/IntegrationsPage').then((m) => ({ default: m.IntegrationsPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const ProjectDashboard = lazy(() => import('./pages/ProjectDashboard.jsx'));
+const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage').then((m) => ({ default: m.ServiceDetailPage })));
+
+function StaticModeHandler({ children }: { children: ReactNode }) {
+  const [checking, setChecking] = useState(true);
+
+  useEffect(() => {
+    async function checkMode() {
+      const staticMode = await isStaticMode();
+      if (staticMode) {
+        try {
+          const project = await getStaticProject();
+          sessionStorage.setItem('staticProject', JSON.stringify(project));
+          sessionStorage.setItem('isStaticMode', 'true');
+        } catch (error) {
+          console.error('Failed to load static project:', error);
+        }
+      }
+      setChecking(false);
+    }
+
+    checkMode();
+  }, []);
+
+  if (checking) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-400 border-t-transparent mx-auto" />
+          <p className="mt-4 text-slate-300 text-lg">Cargando análisis...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
+function ProjectRedirect() {
+  const { projectId } = useParams();
+  return <Navigate to={`/project/${projectId}/snapshot/latest/overview`} replace />;
+}
+
+export function WorkspaceApp() {
+  useGlobalSearch();
+
+  return (
+    <StaticModeHandler>
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-400 border-t-transparent mx-auto" />
+              <p className="mt-4 text-slate-300 text-lg">Cargando vista...</p>
+            </div>
+          </div>
+        }
+      >
+        <Routes>
+          <Route path="/" element={<ProjectHub />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/reports" element={<ReportsPage />} />
+          <Route path="/integrations" element={<IntegrationsPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+
+          <Route path="/project/:projectId" element={<ProjectRedirect />} />
+          <Route path="/project/:projectId/snapshot/:snapshotId/*" element={<ProjectDashboard />} />
+          <Route path="/project/:projectId/snapshot/:snapshotId/services/:serviceId" element={<ServiceDetailPage />} />
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
+    </StaticModeHandler>
+  );
+}

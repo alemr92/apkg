@@ -1,111 +1,31 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { mockModel } from './data/mockModel';
-import { apkgModel } from './generated/apkg-model';
-import { apkgSummary } from './generated/apkg-summary';
-import { apkgComparison } from './generated/apkg-comparison';
-import { loadAnalysisModel, normalizeAnalysisModel } from './lib/analysis';
-import { normalizeSummary } from './lib/summary';
-import { useDashboardStore } from './state/dashboardStore';
-import { Layout } from './components/Layout';
-import { ModernHero } from './components/ModernHero';
-import { DashboardSections } from './components/DashboardSections';
-import { ChartsSection } from './components/ChartsSection';
-import { ArchitectureSection } from './components/ArchitectureSection';
-import { ComparisonSection } from './components/ComparisonSection';
-import { RisksPanel } from './components/RisksPanel';
-import { ArchitectureScorePanel } from './components/ArchitectureScorePanel';
-import { MethodDetailModal } from './components/MethodDetailModal';
-import { EntityDetailModal } from './components/EntityDetailModal';
-import AdvancedMetricsPanel from './components/AdvancedMetricsPanel';
-import SequenceDiagramsPanel from './components/SequenceDiagramsPanel';
-import PerformanceHintsPanel from './components/PerformanceHintsPanel';
-import { FocusMode } from './components/ui';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { WorkspaceApp } from './WorkspaceApp';
+import LegacyDashboard from './LegacyDashboard';
 
-const queryClient = new QueryClient();
-
-function DashboardShell() {
-  const theme = useDashboardStore((state) => state.theme);
-  const activeSection = useDashboardStore((state) => state.activeSection);
-  const selectedMethod = useDashboardStore((state) => state.selectedMethod);
-  const setSelectedMethod = useDashboardStore((state) => state.setSelectedMethod);
-  const selectedComponent = useDashboardStore((state) => state.selectedComponent);
-  const setSelectedComponent = useDashboardStore((state) => state.setSelectedComponent);
-  const [model, setModel] = useState(normalizeAnalysisModel(mockModel));
-  const summary = useMemo(() => normalizeSummary(apkgSummary), []);
-  const comparison = useMemo(() => apkgComparison, []);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    const controller = new AbortController();
-    loadAnalysisModel({ inlineModel: apkgModel, fallbackModel: mockModel, signal: controller.signal })
-      .then((nextModel) => setModel(normalizeAnalysisModel(nextModel)))
-      .catch((loadError) => setError(loadError instanceof Error ? loadError.message : String(loadError)))
-      .finally(() => setLoading(false));
-
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    if (typeof document === 'undefined') {
-      return;
-    }
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-  }, [theme]);
-
-  useEffect(() => {
-    if (typeof document === 'undefined') {
-      return;
-    }
-    const target = document.getElementById(activeSection);
-    if (!target) {
-      return;
-    }
-    window.requestAnimationFrame(() => {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  }, [activeSection]);
-
-  const sectionIds = useMemo(() => ['home', 'risks', 'score', 'architecture', 'comparison', 'advanced-metrics', 'sequences', 'performance', 'controllers', 'services', 'repositories', 'dtos'], []);
-
-  return (
-    <Layout model={model} summary={summary} loading={loading} error={error} sectionIds={sectionIds} theme={theme}>
-      {/* Focus Mode Filter (sticky toolbar) */}
-      <div className="sticky top-16 z-30 -mt-6 mb-6 flex justify-end">
-        <FocusMode model={model} />
-      </div>
-      
-      {/* Modern Hero Section with KPI Cards */}
-      <div id="home">
-        <ModernHero model={model} summary={summary} />
-      </div>
-      
-      <RisksPanel model={model} summary={summary} onOpenEntity={setSelectedComponent} />
-      <ArchitectureScorePanel model={model} summary={summary} />
-      <ChartsSection model={model} summary={summary} onOpenEntity={setSelectedComponent} />
-      <ArchitectureSection model={model} summary={summary} onOpenEntity={setSelectedComponent} />
-      {comparison && <ComparisonSection comparison={comparison} />}
-      <div id="advanced-metrics">
-        <AdvancedMetricsPanel />
-      </div>
-      <div id="sequences">
-        <SequenceDiagramsPanel />
-      </div>
-      <div id="performance">
-        <PerformanceHintsPanel />
-      </div>
-      <DashboardSections model={model} summary={summary} onOpenEntity={setSelectedComponent} />
-      {selectedMethod ? <MethodDetailModal method={selectedMethod} onClose={() => setSelectedMethod(null)} /> : null}
-      {selectedComponent ? <EntityDetailModal key={selectedComponent.name} entity={selectedComponent} model={model} summary={summary} onClose={() => setSelectedComponent(null)} /> : null}
-    </Layout>
-  );
-}
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: 1,
+      staleTime: 30000,
+    },
+  },
+});
 
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <DashboardShell />
+      <HashRouter>
+        <Routes>
+          {/* Classic single-page dashboard kept as a fallback while the v2.6
+              workspace shell is rolled out. */}
+          <Route path="/legacy/*" element={<LegacyDashboard />} />
+          <Route path="/classic/*" element={<Navigate to="/legacy" replace />} />
+          <Route path="*" element={<WorkspaceApp />} />
+        </Routes>
+      </HashRouter>
     </QueryClientProvider>
   );
 }

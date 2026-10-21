@@ -71,6 +71,119 @@ const TYPE_COLORS: Record<string, string> = {
   default: 'var(--muted-foreground)',
 };
 
+function inStaticMode(): boolean {
+  try {
+    return sessionStorage.getItem('isStaticMode') === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function entityList(model: any, key: string): any[] {
+  const value = model?.entities?.[key];
+  return Array.isArray(value) ? value : [];
+}
+
+function buildLocalViewData(viewType: string, model: any): ArchitectureViewData {
+  const groups: Array<[string, string, string]> = [
+    ['controllers', 'controller', 'API / Controller'],
+    ['services', 'service', 'Service'],
+    ['repositories', 'repository', 'Data / Repository'],
+    ['dtos', 'dto', 'DTO'],
+  ];
+  const nodes: ViewNode[] = [
+    {
+      id: 'project',
+      label: model?.project_name || 'Project',
+      type: 'system',
+      description: 'Root system',
+      technology: '',
+      tags: [],
+      children: [],
+      properties: {},
+      metrics: {},
+    },
+  ];
+  const byName = new Map<string, string>();
+
+  for (const [key, type, technology] of groups) {
+    for (const entity of entityList(model, key)) {
+      const id = `entity-${type}-${entity.name}`;
+      byName.set(entity.name, id);
+      nodes.push({
+        id,
+        label: entity.name,
+        type,
+        description: entity.package || '',
+        technology,
+        tags: [],
+        children: [],
+        properties: {},
+        metrics: {
+          complexity: entity.complexity || 0,
+          coupling: entity.coupling || 0,
+          loc: entity.LOC || 0,
+        },
+      });
+    }
+  }
+
+  const edges: ViewEdge[] = [];
+  for (const [key] of groups) {
+    for (const entity of entityList(model, key)) {
+      const source = byName.get(entity.name);
+      if (!source) continue;
+      for (const dep of Array.isArray(entity.dependencies) ? entity.dependencies : []) {
+        const target = byName.get(dep);
+        if (target) {
+          edges.push({ source, target, label: 'uses', type: 'dependency', technology: '' });
+        }
+      }
+    }
+  }
+
+  return {
+    type: viewType,
+    title: `${viewType.charAt(0).toUpperCase() + viewType.slice(1)} View`,
+    description: inStaticMode() ? 'Generated from the embedded analysis model' : 'Generated from local model',
+    nodes,
+    edges,
+    layout: 'hierarchical',
+    properties: {},
+  };
+}
+
+function safeLabel(value: unknown): string {
+  return String(value ?? '').replace(/["\n\r]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function buildLocalDiagram(viewType: string, model: any, format: 'mermaid' | 'plantuml'): string {
+  const view = buildLocalViewData(viewType, model);
+  if (format === 'plantuml') {
+    const lines = ['@startuml', `title ${safeLabel(view.title)}`];
+    view.nodes.forEach((node) => lines.push(`node "${safeLabel(node.label)}" as ${node.id.replace(/[^a-zA-Z0-9_]/g, '_')}`));
+    view.edges.forEach((edge) => {
+      const source = edge.source.replace(/[^a-zA-Z0-9_]/g, '_');
+      const target = edge.target.replace(/[^a-zA-Z0-9_]/g, '_');
+      lines.push(`${source} --> ${target}`);
+    });
+    lines.push('@enduml');
+    return lines.join('\n');
+  }
+
+  const lines = ['flowchart TD', `  root["${safeLabel(model?.project_name || 'Project')}"]`];
+  view.nodes.filter((node) => node.id !== 'project').forEach((node) => {
+    lines.push(`  ${node.id.replace(/[^a-zA-Z0-9_]/g, '_')}["${safeLabel(node.label)}"]`);
+    lines.push(`  root --> ${node.id.replace(/[^a-zA-Z0-9_]/g, '_')}`);
+  });
+  view.edges.forEach((edge) => {
+    const source = edge.source.replace(/[^a-zA-Z0-9_]/g, '_');
+    const target = edge.target.replace(/[^a-zA-Z0-9_]/g, '_');
+    lines.push(`  ${source} --> ${target}`);
+  });
+  return lines.join('\n');
+}
+
 export function ArchitectureExplorerView({ model: _model }: { model: AnalysisModel }) {
   const [views, setViews] = useState<ViewInfo[]>([]);
   const [activeView, setActiveView] = useState<string>('landscape');
@@ -174,6 +287,15 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
   const projectId = routeProjectId || 'ecommerce-api';
 
   useEffect(() => {
+    if (inStaticMode()) {
+      setViews(VIEW_ORDER.map((t) => ({
+        type: t,
+        title: t.charAt(0).toUpperCase() + t.slice(1),
+        description: 'Generated from the embedded model',
+      })));
+      setActiveView('landscape');
+      return;
+    }
     api.listArchitectureViews(projectId).then((res) => {
       const sorted = [...res.views].sort(
         (a, b) => VIEW_ORDER.indexOf(a.type) - VIEW_ORDER.indexOf(b.type)
@@ -197,6 +319,11 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
     setShowExport(false);
     setDrillStack([]);
     setDiagramCode(null);
+    if (inStaticMode()) {
+      setViewData(buildLocalViewData(viewType, _model));
+      setLoading(false);
+      return;
+    }
     try {
       const data = await api.getArchitectureView(projectId, viewType);
       setViewData(data);
@@ -264,7 +391,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
     } finally {
       setLoading(false);
     }
-  }, [projectId]);
+  }, [projectId, _model]);
 
   useEffect(() => {
     if (activeView) loadView(activeView);
@@ -280,14 +407,23 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
       panRef.current = { x: 0, y: 0 };
       setZoomScale(1);
       setPan({ x: 0, y: 0 });
+      if (inStaticMode()) {
+        setDiagramCode(buildLocalDiagram(activeView, _model, exportFormat));
+        return;
+      }
       api.exportArchitectureView(projectId, activeView, exportFormat)
         .then(setDiagramCode)
         .catch(() => setDiagramCode(null));
     }
-  }, [activeView, exportFormat, projectId]);
+  }, [activeView, exportFormat, projectId, _model]);
 
   const handleExport = async () => {
     if (!activeView) return;
+    if (inStaticMode()) {
+      setExportedCode(buildLocalDiagram(activeView, _model, exportFormat));
+      setShowExport(true);
+      return;
+    }
     try {
       const code = await api.exportArchitectureView(projectId, activeView, exportFormat);
       setExportedCode(code);

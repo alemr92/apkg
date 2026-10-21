@@ -102,7 +102,7 @@ export default function SequenceDiagramsPanel() {
 
           {/* Mermaid Diagram */}
           <div className="bg-gray-50 dark:bg-gray-900 p-6 rounded-lg">
-            <MermaidDiagram chart={currentDiagram.mermaid} />
+            <MermaidDiagram definition={currentDiagram.mermaid} />
           </div>
 
           {/* Participants */}

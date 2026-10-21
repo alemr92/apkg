@@ -31,13 +31,46 @@ export async function loadAnalysisModel({ analysisUrl = '/analysis/model.json', 
   return response.json();
 }
 
+export function toDisplayText(value) {
+  if (value == null) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (Array.isArray(value)) return value.map(toDisplayText).filter(Boolean).join(' · ');
+  if (typeof value === 'object') {
+    return toDisplayText(value.summary)
+      || toDisplayText(value.description)
+      || toDisplayText(value.purpose)
+      || toDisplayText(value.explanation)
+      || toDisplayText(value.name);
+  }
+  return '';
+}
+
 function _inferHttpMethod(methodName) {
-  const n = methodName.toLowerCase();
+  const n = (methodName || '').toLowerCase();
   if (/^(get|find|list|fetch|search|retrieve|read|query|load)/.test(n)) return 'GET';
   if (/^(create|add|post|insert|save|register|new|publish|send)/.test(n)) return 'POST';
   if (/^(update|put|set|modify|edit|change|replace)/.test(n)) return 'PUT';
   if (/^(delete|remove|purge|clear|drop)/.test(n)) return 'DELETE';
   return null;
+}
+
+function _inferHttpMethodFromAnnotations(annotations) {
+  const normalized = (annotations || []).join(' ').toLowerCase();
+  if (normalized.includes('getmapping')) return 'GET';
+  if (normalized.includes('postmapping')) return 'POST';
+  if (normalized.includes('putmapping')) return 'PUT';
+  if (normalized.includes('deletemapping')) return 'DELETE';
+  if (normalized.includes('patchmapping')) return 'PATCH';
+  return null;
+}
+
+function _extractMappingPath(annotations) {
+  for (const annotation of annotations || []) {
+    const match = String(annotation).match(/["'](\/[^"']*)["']/);
+    if (match) return match[1];
+  }
+  return '';
 }
 
 function _normalizeEntity(entity, allCalls, allEntityNames) {
@@ -66,12 +99,25 @@ function _normalizeEntity(entity, allCalls, allEntityNames) {
 
   // Enrich methods from string[] to object[]
   const methods = (entity.methods || []).map((nameOrObj) => {
-    if (typeof nameOrObj === 'object' && nameOrObj !== null) return nameOrObj;
+    if (typeof nameOrObj === 'object' && nameOrObj !== null) {
+      const annotations = nameOrObj.annotations || [];
+      const annotationsRaw = nameOrObj.annotations_raw || [];
+      return {
+        ...nameOrObj,
+        description: toDisplayText(nameOrObj.description),
+        httpMethod: nameOrObj.httpMethod || _inferHttpMethodFromAnnotations([...annotations, ...annotationsRaw]) || _inferHttpMethod(nameOrObj.name),
+        signature: nameOrObj.signature || `${nameOrObj.parent_class || entity.name}.${nameOrObj.name}()`,
+        path: nameOrObj.path || _extractMappingPath(annotationsRaw),
+        returnType: nameOrObj.returnType || nameOrObj.return_type || 'void',
+        params: nameOrObj.params || nameOrObj.parameters || [],
+        calls: nameOrObj.calls || nameOrObj.method_calls || [],
+      };
+    }
     const name = nameOrObj;
     const profile = profileMap[name] || {};
     return {
       name,
-      description: profile.intent || '',
+      description: toDisplayText(profile.intent),
       explanation: profile.explanation || '',
       score: profile.score || 0.5,
       httpMethod: _inferHttpMethod(name),
@@ -109,6 +155,7 @@ function _normalizeEntity(entity, allCalls, allEntityNames) {
 
   return {
     ...entity,
+    description: toDisplayText(entity.description),
     annotation,
     basePath,
     transactional,
@@ -149,6 +196,7 @@ export function normalizeAnalysisModel(input) {
       repositories: norm(entities.repositories),
       dtos: norm(entities.dtos),
     },
+    endpoints: model.endpoints || [],
     relations: model.relations || { calls: [], dependencies: [] },
   };
 }

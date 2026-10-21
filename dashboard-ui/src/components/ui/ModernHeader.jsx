@@ -15,7 +15,42 @@ import {
 } from '@heroicons/react/24/outline';
 import { useDashboardStore } from '../../state/dashboardStore';
 
-export function ModernHeader({ onToggleSidebar, sidebarOpen }) {
+function downloadFile(filename, content, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function escapeCsv(value) {
+  const text = value == null ? '' : String(value);
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+function buildEntitiesCsv(model) {
+  const rows = [['type', 'name', 'module', 'file', 'methods', 'endpoints', 'description']];
+  Object.entries(model?.entities || {}).forEach(([type, entities]) => {
+    (entities || []).forEach((entity) => {
+      rows.push([
+        type,
+        entity.name,
+        entity.module || entity.package || '',
+        entity.file || '',
+        (entity.methods || []).length,
+        (entity.endpoints || []).length,
+        entity.description || '',
+      ]);
+    });
+  });
+  return rows.map((row) => row.map(escapeCsv).join(',')).join('\r\n');
+}
+
+export function ModernHeader({ onToggleSidebar, sidebarOpen, model, summary }) {
   const theme = useDashboardStore((state) => state.theme);
   const toggleTheme = useDashboardStore((state) => state.toggleTheme);
   const filters = useDashboardStore((state) => state.filters);
@@ -26,9 +61,18 @@ export function ModernHeader({ onToggleSidebar, sidebarOpen }) {
   const [showExportMenu, setShowExportMenu] = useState(false);
 
   const handleExport = (format) => {
-    console.log(`Exporting as ${format}...`);
     setShowExportMenu(false);
-    // TODO: Implement actual export logic
+    if (!model) {
+      return;
+    }
+    const projectName = model.metadata?.project_name || 'apkg-analysis';
+    if (format === 'json') {
+      downloadFile(`${projectName}.json`, JSON.stringify({ model, summary }, null, 2), 'application/json');
+    } else if (format === 'csv') {
+      downloadFile(`${projectName}-entities.csv`, buildEntitiesCsv(model), 'text/csv;charset=utf-8');
+    } else if (format === 'pdf') {
+      window.print();
+    }
   };
 
   const handleShare = () => {
@@ -104,7 +148,7 @@ export function ModernHeader({ onToggleSidebar, sidebarOpen }) {
                     className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
                   >
                     <DocumentTextIcon className="h-4 w-4" />
-                    Export as PDF
+                    Print / Save as PDF
                   </button>
                   <button
                     onClick={() => handleExport('json')}

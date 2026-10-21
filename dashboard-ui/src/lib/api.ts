@@ -1,0 +1,318 @@
+/**
+ * API client for APKG Studio backend
+ */
+
+import type { AnalysisModel, TimelineEntry, SnapshotSummary, SnapshotCompare } from '@/types';
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+export interface Project {
+  id: string;
+  name: string;
+  path: string;
+  language?: string;
+  last_analyzed?: string;
+  created_at?: string;
+}
+
+export interface AnalysisStatus {
+  status: 'running' | 'completed' | 'failed' | 'pending';
+  progress?: number;
+  message?: string;
+  error?: string;
+}
+
+export interface AnalysisHistoryEntry {
+  timestamp: string;
+  score: number;
+  grade: string;
+  smells: number;
+}
+
+export interface APIErrorData {
+  detail?: string;
+  [key: string]: any;
+}
+
+// ─── API Error Class ──────────────────────────────────────────────────────────
+
+export class APIError extends Error {
+  status: number;
+  data: APIErrorData;
+
+  constructor(message: string, status: number, data: APIErrorData = {}) {
+    super(message);
+    this.name = 'APIError';
+    this.status = status;
+    this.data = data;
+  }
+}
+
+// ─── Configuration ────────────────────────────────────────────────────────────
+
+declare global {
+  interface Window {
+    electronAPI?: {
+      apiBaseUrl?: string;
+    };
+  }
+}
+
+const API_BASE = window.electronAPI?.apiBaseUrl || import.meta.env.VITE_API_URL || '/api';
+
+// ─── Fetch Wrapper ────────────────────────────────────────────────────────────
+
+async function apiFetch<T = any>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const url = `${API_BASE}${endpoint}`;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 300000);
+  const response = await fetch(url, {
+    ...options,
+    signal: options.signal || controller.signal,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+  });
+  clearTimeout(timeout);
+
+  if (!response.ok) {
+    const errorData: APIErrorData = await response.json().catch(() => ({}));
+    throw new APIError(
+      errorData.detail || `Request failed: ${response.statusText}`,
+      response.status,
+      errorData
+    );
+  }
+
+  return response.json();
+}
+
+// ─── API Client ───────────────────────────────────────────────────────────────
+
+export const api = {
+  // Projects
+  getProjects: () => apiFetch<Project[]>('/projects'),
+  
+  getProject: (id: string) => apiFetch<Project>(`/projects/${id}`),
+  
+  createProject: (data: { name: string; path: string; language?: string }) => 
+    apiFetch<Project>('/projects', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  
+  deleteProject: (id: string) => 
+    apiFetch<{ success: boolean }>(`/projects/${id}`, { method: 'DELETE' }),
+  
+  getProjectModel: (id: string) => 
+    apiFetch<AnalysisModel>(`/projects/${id}/model`),
+  
+  getProjectHistory: (id: string) => 
+    apiFetch<AnalysisHistoryEntry[]>(`/projects/${id}/history`),
+
+  getProjectTimeline: (id: string, dimensions = false) =>
+    apiFetch<TimelineEntry[]>(`/projects/${id}/timeline${dimensions ? '?dimensions=true' : ''}`),
+
+  getSnapshots: (id: string, limit = 50, offset = 0) =>
+    apiFetch<SnapshotSummary[]>(`/projects/${id}/snapshots?limit=${limit}&offset=${offset}`),
+
+  compareSnapshots: (id: string, fromId: string, toId: string) =>
+    apiFetch<SnapshotCompare>(`/projects/${id}/snapshots/compare?from_id=${fromId}&to_id=${toId}`),
+
+  // Analysis
+  startAnalysis: (id: string) => 
+    apiFetch<{ task_id: string }>(`/projects/${id}/analyze`, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    }),
+  
+  getAnalysisStatus: (id: string) => 
+    apiFetch<AnalysisStatus>(`/projects/${id}/analysis/status`),
+
+  // Exports
+  exportPDF: async (id: string, type: 'onboarding' | 'audit' | 'technical' = 'onboarding', model?: any): Promise<Blob> => {
+    const url = `${API_BASE}/projects/${id}/export`;
+    const payload: any = { type };
+    if (model) payload.model = model;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new APIError(
+        errorData.detail || `Export failed: ${response.statusText}`,
+        response.status,
+        errorData
+      );
+    }
+    return response.blob();
+  },
+
+  // Integrations
+  getIntegrations: () => apiFetch<{ integrations: any[] }>('/settings/integrations'),
+  
+  saveIntegration: (data: { name: string; token: string; url?: string; email?: string }) =>
+    apiFetch<{ status: string; message: string; connected: boolean }>('/settings/integrations', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+    
+  deleteIntegration: (name: string) =>
+    apiFetch<{ status: string; message: string; connected: boolean }>(`/settings/integrations/${name}`, {
+      method: 'DELETE',
+    }),
+
+  // AI & Roadmap Extensions
+  chatAssistant: (projectId: string, query: string) =>
+    apiFetch<{ answer: string; mode: string }>(`/projects/${projectId}/ai/chat`, {
+      method: 'POST',
+      body: JSON.stringify({ query }),
+    }),
+
+  refactorProject: (projectId: string, recommendationId: string, category: string, title: string, affectedEntities: string[] = []) =>
+    apiFetch<{ success: boolean; file_modified: string; description: string }>(`/projects/${projectId}/refactor`, {
+      method: 'POST',
+      body: JSON.stringify({ recommendation_id: recommendationId, category, title, affected_entities: affectedEntities }),
+    }),
+
+  getPortfolioSummary: () =>
+    apiFetch<{
+      average_score: number;
+      total_projects: number;
+      total_classes: number;
+      total_smells: number;
+      critical_projects: any[];
+    }>('/portfolio/summary'),
+
+  getGitHotspots: (projectId: string) =>
+    apiFetch<{ hotspots: any[] }>(`/projects/${projectId}/git/hotspots`),
+
+  getBranches: (path: string) =>
+    apiFetch<{ branches: string[]; current_branch: string | null; total: number }>(`/git/branches?path=${encodeURIComponent(path)}`),
+
+  compareBranches: (path: string, branch1: string, branch2: string, language = 'java') =>
+    apiFetch<any>(`/git/compare?path=${encodeURIComponent(path)}&branch1=${encodeURIComponent(branch1)}&branch2=${encodeURIComponent(branch2)}&language=${language}`),
+
+  getDeadEndpoints: (projectId: string) =>
+    apiFetch<{
+      total_static_endpoints: number;
+      active_endpoints_count: number;
+      dead_endpoints_count: number;
+      dead_endpoints: any[];
+      active_endpoints: any[];
+    }>(`/projects/${projectId}/telemetry/dead-endpoints`),
+
+  ingestTraces: (projectId: string, traces: any[]) =>
+    apiFetch<{ status: string; count: number }>(`/projects/${projectId}/telemetry/traces`, {
+      method: 'POST',
+      body: JSON.stringify(traces),
+    }),
+
+  // SonarQube
+  runSonarScan: (projectId: string, config?: { host?: string; token?: string; project_key?: string }) =>
+    apiFetch<any>(`/projects/${projectId}/analysis/sonar`, {
+      method: 'POST',
+      body: JSON.stringify(config || {}),
+    }),
+
+  // Lizard complexity
+  runLizardAnalysis: (projectId: string) =>
+    apiFetch<any>(`/projects/${projectId}/analysis/lizard`, { method: 'POST' }),
+
+  // Bounded contexts (Louvain)
+  getBoundedContexts: (projectId: string) =>
+    apiFetch<any>(`/projects/${projectId}/analysis/communities`),
+
+  // Git hotspots (PyDriller)
+  runGitHotspots: (projectId: string) =>
+    apiFetch<any>(`/projects/${projectId}/analysis/hotspots`, { method: 'POST' }),
+
+  // Vulnerability scan
+  scanVulnerabilities: (projectId: string, scanner?: string) =>
+    apiFetch<any>(`/projects/${projectId}/vulnerabilities/scan`, {
+      method: 'POST',
+      body: JSON.stringify({ scanner: scanner || 'auto' }),
+    }),
+
+  // Health
+  health: () => apiFetch<{ status: string; version?: string }>('/health'),
+
+  // Architecture Views
+  listArchitectureViews: (id: string) =>
+    apiFetch<{ views: Array<{ type: string; title: string; description: string }> }>(`/projects/${id}/views/`),
+
+  getArchitectureView: (id: string, viewType: string) =>
+    apiFetch<any>(`/projects/${id}/views/${viewType}`),
+
+  exportArchitectureView: async (id: string, viewType: string, format: 'mermaid' | 'plantuml'): Promise<string> => {
+    const url = `${API_BASE}/projects/${id}/views/${viewType}/export/${format}`;
+    const response = await fetch(url);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new APIError(
+        errorData.detail || `Export failed: ${response.statusText}`,
+        response.status,
+        errorData
+      );
+    }
+    return response.text();
+  },
+
+  // Architecture Doctor V2
+  getDoctorFindings: (id: string) =>
+    apiFetch<{ findings: any[]; total: number }>(`/projects/${id}/doctor`),
+};
+
+// ─── WebSocket ────────────────────────────────────────────────────────────────
+
+export interface AnalysisMessage {
+  type: 'progress' | 'complete' | 'error';
+  progress?: number;
+  message?: string;
+  error?: string;
+  model?: AnalysisModel;
+}
+
+/**
+ * WebSocket connection for real-time analysis progress
+ */
+export function createAnalysisWebSocket(
+  projectId: string, 
+  onMessage: (data: AnalysisMessage) => void
+): WebSocket {
+  const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const wsHost = window.location.host;
+  const ws = new WebSocket(`${wsProtocol}//${wsHost}/ws/analysis/${projectId}`);
+
+  ws.onmessage = (event) => {
+    try {
+      const data: AnalysisMessage = JSON.parse(event.data);
+      onMessage(data);
+    } catch (err) {
+      console.error('WebSocket message parse error:', err);
+    }
+  };
+
+  ws.onerror = (error) => {
+    console.error('WebSocket error:', error);
+  };
+
+  return ws;
+}
+
+// ─── Utilities ────────────────────────────────────────────────────────────────
+
+/**
+ * Check if API is available
+ */
+export async function checkAPIAvailability(): Promise<boolean> {
+  try {
+    await api.health();
+    return true;
+  } catch {
+    return false;
+  }
+}

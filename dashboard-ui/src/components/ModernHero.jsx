@@ -18,8 +18,11 @@ export function ModernHero({ model, summary }) {
   const repositories = model?.entities?.repositories || [];
   const dtos = model?.entities?.dtos || [];
   
-  const totalClasses = controllers.length + services.length + repositories.length + dtos.length;
-  const totalEndpoints = controllers.reduce((acc, ctrl) => acc + (ctrl.endpoints?.length || 0), 0);
+  const componentTotal = controllers.length + services.length + repositories.length + dtos.length;
+  const architectureNodes = summary?.score?.signals?.nodes ?? summary?.architecture?.score?.signals?.nodes;
+  const totalClasses = Number.isFinite(architectureNodes) ? architectureNodes : componentTotal;
+  const totalEndpoints = model?.endpoints?.length || controllers.reduce((acc, ctrl) => acc + (ctrl.endpoints?.length || 0), 0);
+  const percentage = (value) => (componentTotal > 0 ? ((value / componentTotal) * 100).toFixed(0) : '0');
   
   // Score data
   const score = summary?.score || {};
@@ -47,7 +50,7 @@ export function ModernHero({ model, summary }) {
             Architecture Analysis
           </h1>
           <p className="text-primary-100 text-lg">
-            {model?.metadata?.project_name || 'Spring REST Application'} — Real-time Insights & Metrics
+            {model?.metadata?.project_name || 'Spring REST Application'} {'\u2014'} Real-time Insights & Metrics
           </p>
         </div>
       </div>
@@ -110,7 +113,7 @@ export function ModernHero({ model, summary }) {
           <KPICard
             title="Controllers"
             value={controllers.length}
-            subtitle={`${((controllers.length / totalClasses) * 100).toFixed(0)}% of total`}
+            subtitle={`${percentage(controllers.length)}% of total`}
             icon={CodeBracketIcon}
             trend="neutral"
           />
@@ -118,7 +121,7 @@ export function ModernHero({ model, summary }) {
           <KPICard
             title="Services"
             value={services.length}
-            subtitle={`${((services.length / totalClasses) * 100).toFixed(0)}% of total`}
+            subtitle={`${percentage(services.length)}% of total`}
             icon={CircleStackIcon}
             trend="neutral"
           />
@@ -126,7 +129,7 @@ export function ModernHero({ model, summary }) {
           <KPICard
             title="Repositories"
             value={repositories.length}
-            subtitle={`${((repositories.length / totalClasses) * 100).toFixed(0)}% of total`}
+            subtitle={`${percentage(repositories.length)}% of total`}
             icon={CircleStackIcon}
             trend="neutral"
           />
@@ -134,7 +137,7 @@ export function ModernHero({ model, summary }) {
           <KPICard
             title="DTOs"
             value={dtos.length}
-            subtitle={`${((dtos.length / totalClasses) * 100).toFixed(0)}% of total`}
+            subtitle={`${percentage(dtos.length)}% of total`}
             icon={ChartBarIcon}
             trend="neutral"
           />

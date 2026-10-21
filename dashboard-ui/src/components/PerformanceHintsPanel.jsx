@@ -31,6 +31,18 @@ export default function PerformanceHintsPanel() {
       .slice(0, 10);
   }, [requestTraces]);
 
+  const currentTrace = requestTraces[selectedTrace];
+
+  // Categorize hints by severity
+  const categorizedHints = useMemo(() => {
+    const hints = currentTrace?.performance_hints || [];
+    return {
+      success: hints.filter(h => h.startsWith('✅')),
+      info: hints.filter(h => h.startsWith('ℹ️') || h.startsWith('💡')),
+      warning: hints.filter(h => h.startsWith('⚠️'))
+    };
+  }, [currentTrace]);
+
   if (requestTraces.length === 0) {
     return (
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
@@ -43,18 +55,6 @@ export default function PerformanceHintsPanel() {
       </div>
     );
   }
-
-  const currentTrace = requestTraces[selectedTrace];
-
-  // Categorize hints by severity
-  const categorizedHints = useMemo(() => {
-    const hints = currentTrace?.performance_hints || [];
-    return {
-      success: hints.filter(h => h.startsWith('✅')),
-      info: hints.filter(h => h.startsWith('ℹ️') || h.startsWith('💡')),
-      warning: hints.filter(h => h.startsWith('⚠️'))
-    };
-  }, [currentTrace]);
 
   return (
     <div className="space-y-6">
@@ -75,7 +75,7 @@ export default function PerformanceHintsPanel() {
             Tiempo Estimado por Endpoint (top 10)
           </h3>
           <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={performanceData} margin={{ top: 20, right: 30, left: 20, bottom: 60 }}>
+            <BarChart data={performanceData} margin={{ top: 20, right: 30, left: 52, bottom: 60 }}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis 
                 dataKey="endpoint" 
