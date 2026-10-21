@@ -1,0 +1,672 @@
+filename,clean_name,size_bytes,extension,sha256,status,matched_in_repo,repo_location
+.dockerignore,.dockerignore,209,,f28be99f78cfe9c8c2ffb3b75de4f2f2fc9ad7539817a8adbc4f1a19aa425f98,Normal,No,
+.env.example,.env.example,387,.example,96cbc16a6d1b38bdb93ed39b75ba4766b27760e00bae367adcc1a1f1fc9e4407,Normal,No,
+.gitignore,.gitignore,352,,0e505bdd1dc689ca4c2e44fc8f8f6068ee89dcbaddbd48646e3fd84d1206603f,Normal,Yes,.gitignore
+0,0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Normal,No,
+0(1),0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Duplicate Version (Indexed with parens),No,
+0(10),0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Duplicate Version (Indexed with parens),No,
+0(11),0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Duplicate Version (Indexed with parens),No,
+0(12),0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Duplicate Version (Indexed with parens),No,
+0(13),0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Duplicate Version (Indexed with parens),No,
+0(14),0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Duplicate Version (Indexed with parens),No,
+0(2),0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Duplicate Version (Indexed with parens),No,
+0(3),0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Duplicate Version (Indexed with parens),No,
+0(4),0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Duplicate Version (Indexed with parens),No,
+0(5),0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Duplicate Version (Indexed with parens),No,
+0(6),0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Duplicate Version (Indexed with parens),No,
+0(7),0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Duplicate Version (Indexed with parens),No,
+0(8),0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Duplicate Version (Indexed with parens),No,
+0(9),0,0,,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Duplicate Version (Indexed with parens),No,
+0-41otmjyukq9.js.descarga,0-41otmjyukq9.js.descarga,87721,.descarga,f995b9f14ca988bb38205869f6ec3cc17a96470929398e47ecbab0a1393bff24,Incomplete/Browser Download Artifact,No,
+0-fkxe5h4l.cs.js.descarga,0-fkxe5h4l.cs.js.descarga,50604,.descarga,4db6337ba246260e7bc7db266951afd7fbdbfcff0bc554e5fcd5730aad4ecc81,Incomplete/Browser Download Artifact,No,
+0.8.65,0.8.65,40600,.65,b19b1551f290edd68799a8c4341f11d7b20156a14c5cc5044f18cf769f9f64e2,Normal,No,
+0.p4b8fxm~oml.css,0.p4b8fxm~oml.css,6384,.css,66578a982dbb9d8c9b17a94b29465c358a34fc7d005d5840fbeec1587a715fdb,Normal,No,
+0.ujg_y232qgr.js.descarga,0.ujg_y232qgr.js.descarga,31282,.descarga,096c8201d5401306bf3d969dfdb8f598180617dd0d4665ce244b593487c5e992,Incomplete/Browser Download Artifact,No,
+008hkmt1ws~3i.js.descarga,008hkmt1ws~3i.js.descarga,36828,.descarga,e0eb5d98a703b986dcd241b333770badfc3009d9fc77911d8ca697e2a7a19bc1,Incomplete/Browser Download Artifact,No,
+00born2xvd.qy.js.descarga,00born2xvd.qy.js.descarga,67303,.descarga,28e6c067bca9786f5cf4765adc8bed73ced58c672f9bd6515b04cd4df56304ee,Incomplete/Browser Download Artifact,No,
+00ia-hs9tpm-4.js.descarga,00ia-hs9tpm-4.js.descarga,20101,.descarga,f494399e116569fe0d4e6cfc2661eaf88abe069028dabcb8763997c8a113328d,Incomplete/Browser Download Artifact,No,
+012znvxb3mu~g.js.descarga,012znvxb3mu~g.js.descarga,130030,.descarga,b2274f8af04050369775b9ed46377029d7bacbb9cd591268da40b5f75e0a57d0,Incomplete/Browser Download Artifact,No,
+014l.uy7tggy3.js.descarga,014l.uy7tggy3.js.descarga,203771,.descarga,d05da859356783399ed73dd42c6fd6569d81b29c31e69d9114ab60674572b32d,Incomplete/Browser Download Artifact,No,
+01sfc4_y19dnt.js.descarga,01sfc4_y19dnt.js.descarga,60605,.descarga,2f1961db7aab0636983d9f22b3e04889e208efdb096dd4b043b38a37884a18c1,Incomplete/Browser Download Artifact,No,
+01wboq~zaaqbl.js.descarga,01wboq~zaaqbl.js.descarga,36636,.descarga,4e3c0236fff6558e89035db23b6934da6f7d1e40430e323166f936580617d901,Incomplete/Browser Download Artifact,No,
+027s5p5ndwj5k.js.descarga,027s5p5ndwj5k.js.descarga,24300,.descarga,1594fc32440f31c204693551d516479bfcfc1872bae4a2393f519e23e0285987,Incomplete/Browser Download Artifact,No,
+02kzgple07p9t.js.descarga,02kzgple07p9t.js.descarga,28473,.descarga,98b127ccb384088510e274779ea4b425eb2bf4025b9e25c95f9aedb315b441be,Incomplete/Browser Download Artifact,No,
+02otyl_nmss5t.js.descarga,02otyl_nmss5t.js.descarga,57675,.descarga,20f893cb69bc370300ecae09a66f24a3166fc1093b75cc44cc8fac1c4916a880,Incomplete/Browser Download Artifact,No,
+036eg6-sdnl.h.js.descarga,036eg6-sdnl.h.js.descarga,32443,.descarga,93c7e616445ceffb67bfebc1a7bf98c2eb772201103b7e21b7e31c1ed07e9b0b,Incomplete/Browser Download Artifact,No,
+03iwt00g3c5jb.js.descarga,03iwt00g3c5jb.js.descarga,43636,.descarga,5477631b177867577529a3cb1422b17739d32291ddab8c47ade8d346b7e2fee5,Incomplete/Browser Download Artifact,No,
+03rgb8eg_6d-1.css,03rgb8eg_6d-1.css,4506,.css,a2f5019cd7e3b06d33a88ceddeaaba97459098926aaec31c37146df3f17390f7,Normal,No,
+03ugaknkrwbnx.js.descarga,03ugaknkrwbnx.js.descarga,36054,.descarga,c36faa37154ed73ecddf45107fcca46d3332ca2ad202a798e8e1822f5a6e33e1,Incomplete/Browser Download Artifact,No,
+03~yq9q893hmn.js.descarga,03~yq9q893hmn.js.descarga,112594,.descarga,0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683,Incomplete/Browser Download Artifact,No,
+04g1.~bgtl541.js.descarga,04g1.~bgtl541.js.descarga,61934,.descarga,f76c2a447701fef979b714fe21662a0745e8c02d7c2bc5c770b8cb57594c48bf,Incomplete/Browser Download Artifact,No,
+04h.b~vkntt7j.js.descarga,04h.b~vkntt7j.js.descarga,38904,.descarga,96f96c67798cbbd91f1c267d323829547b7d2c62cb4d1a2c14f45acd5d63df7b,Incomplete/Browser Download Artifact,No,
+04la_zxqcjz7u.js.descarga,04la_zxqcjz7u.js.descarga,610106,.descarga,d8c38390449b71db76132841ef2e412f62033106b41c14220ebf54437283d694,Incomplete/Browser Download Artifact,No,
+04x608_su9~bk.js.descarga,04x608_su9~bk.js.descarga,132634,.descarga,bebb2dfc867f408c202f03cecfc65ee09f065377e493689b11021090fb474553,Incomplete/Browser Download Artifact,No,
+05l5nqr8vhmh0.js.descarga,05l5nqr8vhmh0.js.descarga,111814,.descarga,5994a95b890b58dc4d7b8da69b1c3c79d238356003d82431809e9180c38198c7,Incomplete/Browser Download Artifact,No,
+06.0h583exawi.js.descarga,06.0h583exawi.js.descarga,55235,.descarga,ab02042b6287f9b3483f33ece3b4d957ed418dfd7351fd5b6bd0bf3e9464a1d2,Incomplete/Browser Download Artifact,No,
+060n-1-xwa_o_.css,060n-1-xwa_o_.css,3022,.css,82d7d9452103fd707cf4c6061d76c87cc7da3bdf36ef47e36a2c108a4a706d14,Normal,No,
+061i-mjm9bp9w.js.descarga,061i-mjm9bp9w.js.descarga,66155,.descarga,c81e3c04781af42c895fe854a5898270d146a8fd7d6b621f3c88dc92d3f9cbd6,Incomplete/Browser Download Artifact,No,
+065pichtcl.rv.js.descarga,065pichtcl.rv.js.descarga,25986,.descarga,192f11fd11e23c719db6501ea49d92bd336d8bdf5ccfbb63c54f520a88b3dda2,Incomplete/Browser Download Artifact,No,
+07a3izjaz-8m3.js.descarga,07a3izjaz-8m3.js.descarga,29977,.descarga,5e5121908db6dda416bc25c7b443cfb549af53e28d4d8aa95b43cadf19b6d5af,Incomplete/Browser Download Artifact,No,
+07oz5l.v6.whs.js.descarga,07oz5l.v6.whs.js.descarga,30858,.descarga,901e5dbc2a9a7144839b616cd0566c7ad95adaa2b5c80c96e2968cd1e3b05f06,Incomplete/Browser Download Artifact,No,
+086z7b24_lk53.js.descarga,086z7b24_lk53.js.descarga,59190,.descarga,ee1ad11cf87f7c6f104fb0c3d556edbb835cb97b95ffe24314bce96ace9cc31c,Incomplete/Browser Download Artifact,No,
+08x_plple6wj-.js.descarga,08x_plple6wj-.js.descarga,32745,.descarga,04ca57aa933d3a473fefd387b3119f21b6275db9dda2f770bb69cd5c25cf31d1,Incomplete/Browser Download Artifact,No,
+09.5xtgrra0ac.js.descarga,09.5xtgrra0ac.js.descarga,51207,.descarga,267c86b62c75ed63c1f09467f30a1dbf185d42cd5dbadb7a70b2b8cfdf255692,Incomplete/Browser Download Artifact,No,
+09f4x.mg7c-q7.js.descarga,09f4x.mg7c-q7.js.descarga,133355,.descarga,d5c80dd6bb34154cbd3229971166ae6b9f515598fe8f665eb31fae7f6a3bf76e,Incomplete/Browser Download Artifact,No,
+09huyef9pim3h.js.descarga,09huyef9pim3h.js.descarga,27861,.descarga,6b63d1b477c2cdb85cfe60fcd53416afdfb5f57e24f2161d9332832b6d47b1f2,Incomplete/Browser Download Artifact,No,
+09irgoe4kldpp.js.descarga,09irgoe4kldpp.js.descarga,66460,.descarga,080ca4b41d8f77b747abcc0851a3b5b72bc215e634832856c26f891037bc5320,Incomplete/Browser Download Artifact,No,
+0_2q4ik5jmti-.js.descarga,0_2q4ik5jmti-.js.descarga,242177,.descarga,b38d1be5c7b3da81546f4a88303733104d9debbd156bdd925fabb6c051b46c65,Incomplete/Browser Download Artifact,No,
+0_d-9g_qro2~2.js.descarga,0_d-9g_qro2~2.js.descarga,408614,.descarga,1f442f29e5ce1d28ad7224fc351d8a138b26003d9fc999443e91d211862f27e8,Incomplete/Browser Download Artifact,No,
+0_k3.9yb~~d60.js.descarga,0_k3.9yb~~d60.js.descarga,30529,.descarga,8da9d770dae089347c177c37ab8f671ced0d5825048d15bdec832a493c510b86,Incomplete/Browser Download Artifact,No,
+0_kuiztj~~m78.js.descarga,0_kuiztj~~m78.js.descarga,33898,.descarga,1e77d2a056d1a6746f961749a178e734c797c380c0ba7202c17cccf999408317,Incomplete/Browser Download Artifact,No,
+0a482a63-74ce-43a7-af74-9ccab5a4786f,0a482a63-74ce-43a7-af74-9ccab5a4786f,1402527,,faeace29cda388aa8589db538b0141a4039d5a7108af65d5087f707273e035ee,Normal,No,
+0a8oa14~2kp0q.js.descarga,0a8oa14~2kp0q.js.descarga,32809,.descarga,d31f50b24c80c25c610bc68525be3b2a60452baeb5f4647512cb9827e092c77b,Incomplete/Browser Download Artifact,No,
+0acxn.-tj50tn.js.descarga,0acxn.-tj50tn.js.descarga,57701,.descarga,758bfba9d107d204e4eac4037567480969f4a0f1ddd7bf38b64d423ac97e5548,Incomplete/Browser Download Artifact,No,
+0atfi9q9aux~p.js.descarga,0atfi9q9aux~p.js.descarga,90199,.descarga,12b03d709de786c8ddad875294564821a91abcede081f774da5760cfe8d1e50e,Incomplete/Browser Download Artifact,No,
+0b9ihmf.frwci.css,0b9ihmf.frwci.css,755,.css,5e87df15c81bb7b2c931f0837550357cea36da3e5595f8cf41c0ef69154e6b23,Normal,No,
+0bb6.wz675cy3.js.descarga,0bb6.wz675cy3.js.descarga,33115,.descarga,8f4ac65d95c44dff280ecf8b52c456c8ee2f36f10d85a502782be61b0c898ee8,Incomplete/Browser Download Artifact,No,
+0bb87je75r8ar.js.descarga,0bb87je75r8ar.js.descarga,22803,.descarga,10727c23ccb9c2ee634db14fdb926a94266b0134f75459528d6a64f1c6660ecc,Incomplete/Browser Download Artifact,No,
+0bltzepx~0bxj.js.descarga,0bltzepx~0bxj.js.descarga,61934,.descarga,42f75de2fc7c9576be260d0e8184cd23e5b7a64a3e82273fd29f693f93754e57,Incomplete/Browser Download Artifact,No,
+0bp5n37-fov6r.js.descarga,0bp5n37-fov6r.js.descarga,119579,.descarga,a86e691bfc965832778d10850135b64df21b9f8cf1096416f9d480c1dc3beb7a,Incomplete/Browser Download Artifact,No,
+0breiiu-s87wx.css,0breiiu-s87wx.css,3642,.css,c2358612d9b7b95d2b7fc776e52602ed7a2ae6ffa0315839de839c41abd7dd13,Normal,No,
+0c47w.sylch-w.js.descarga,0c47w.sylch-w.js.descarga,23086,.descarga,1f9981479ad204f2061d25dd4804b8b9148a0340e45023f4106e7c6407f9ca87,Incomplete/Browser Download Artifact,No,
+0c8che3isfdzl.js.descarga,0c8che3isfdzl.js.descarga,34469,.descarga,f23901e4ef32f9c97be963eec3c6ab5549a0cca4e30e8f64b7f7fd42c9e17c3c,Incomplete/Browser Download Artifact,No,
+0cmvua1ffe0.2.js.descarga,0cmvua1ffe0.2.js.descarga,35514,.descarga,d8c2ef7ab50e44aef097e5f8c1eb17cb8910267355fa2691c0220e636fb15a9e,Incomplete/Browser Download Artifact,No,
+0csxsisir34ik.js.descarga,0csxsisir34ik.js.descarga,31787,.descarga,04fb356eae3112e5c925270ada4a48b05249d5086b05cb3e0a4360e596092619,Incomplete/Browser Download Artifact,No,
+0d3yd-5brs_8j.js.descarga,0d3yd-5brs_8j.js.descarga,21110,.descarga,14d53ec9f9a7e9b6d95ce4ac90d6d7abb5aa5c7afffa1a7da0bc52f6c9f8a83d,Incomplete/Browser Download Artifact,No,
+0dwwa4o33i2~m.js.descarga,0dwwa4o33i2~m.js.descarga,17673,.descarga,fcf9bb43a9b0ed300b8ceccb45f42007e2ac6eb3fea010c9abbd5e138af87dbe,Incomplete/Browser Download Artifact,No,
+0dzvq.wuzbs-3.js.descarga,0dzvq.wuzbs-3.js.descarga,26831,.descarga,0f4aafcbc674606c4337c0c4810267a4db554250b2e02f6fbc5aefa9edd3f5a4,Incomplete/Browser Download Artifact,No,
+0ea-__79hxw6h.js.descarga,0ea-__79hxw6h.js.descarga,52007,.descarga,4d8efed01ddca40c7360715160a4730a13cdfe92c51691b5b87b4af90dc20de6,Incomplete/Browser Download Artifact,No,
+0f77j5ia0vui6.js.descarga,0f77j5ia0vui6.js.descarga,6950,.descarga,80799681669b69b1e7344425127b21c2ea21961eb6abd11d67731b77ffa7916e,Incomplete/Browser Download Artifact,No,
+0f_9bwpki5-sb.js.descarga,0f_9bwpki5-sb.js.descarga,17172,.descarga,ad77fe1f1da271ec0ed112a6c827f837416ba2915373720d3fb1f791f3119def,Incomplete/Browser Download Artifact,No,
+0fel-xu5ohytf.js.descarga,0fel-xu5ohytf.js.descarga,130030,.descarga,ef38224607c7b00511390b3ce627012d1a88f216a6c54a128186e7622c2ac3cc,Incomplete/Browser Download Artifact,No,
+0fm-ogb2jbyvx.js.descarga,0fm-ogb2jbyvx.js.descarga,68369,.descarga,c6c69a7dbd40fa249740cde2fb7cb23b2975bf1c7f5cc6c320c8f29131eabed4,Incomplete/Browser Download Artifact,No,
+0frv5.ym4ly5g.js.descarga,0frv5.ym4ly5g.js.descarga,29977,.descarga,651485b52726f133cca29a54fff910327fecbc8002f2205d3a31aa40b996e938,Incomplete/Browser Download Artifact,No,
+0g0vqrl64g0r3.js.descarga,0g0vqrl64g0r3.js.descarga,36910,.descarga,eec33a133944eb8bf81c9d7f47187b1295b1fe4d8760aa07c90bfa3c3dcc293e,Incomplete/Browser Download Artifact,No,
+0hf9far13qjr..js.descarga,0hf9far13qjr..js.descarga,27651,.descarga,34354ccb50a6d644e006d977652fa65d723fd33658296fdd3419346244ced1b6,Incomplete/Browser Download Artifact,No,
+0hgvkl4u10md..js.descarga,0hgvkl4u10md..js.descarga,34433,.descarga,41146e2792fcaf2aad335691026c98f9c5724b40e4ae1a2cddb60d5a087000b1,Incomplete/Browser Download Artifact,No,
+0hu4zzoog0au-.js.descarga,0hu4zzoog0au-.js.descarga,59737,.descarga,2481f7e3173ecb97457c6cba0d7e1bf2a5397609d46b03295019ede5c35863ae,Incomplete/Browser Download Artifact,No,
+0hzu5pydvnga5.js.descarga,0hzu5pydvnga5.js.descarga,32351,.descarga,f7564970581941c52692e2d113daea3ceaacaf9b1c9006266dafa1c7c9b1e118,Incomplete/Browser Download Artifact,No,
+0icobfrit509k.js.descarga,0icobfrit509k.js.descarga,41597,.descarga,14dc5f58fd8650fbb3f25a96f8d49364bede15edf7cb0050eaef39d01bc63f2e,Incomplete/Browser Download Artifact,No,
+0il3unickx8sj.js.descarga,0il3unickx8sj.js.descarga,23552,.descarga,c2fc12d080099445cef3adcbbc66c97b672171a2711615feb455c570048c105c,Incomplete/Browser Download Artifact,No,
+0ipd-8~yxu_ga.js.descarga,0ipd-8~yxu_ga.js.descarga,109697,.descarga,a8f247f3a4d120b7e03c2a617062ba435fcf658b27f84d7a4061e6b4d3b89b97,Incomplete/Browser Download Artifact,No,
+0itfys4o48smv.js.descarga,0itfys4o48smv.js.descarga,52652,.descarga,1ae224e5c72642298ca1064af8fb4cd3154a655225654a0dcd44083910b9f54f,Incomplete/Browser Download Artifact,No,
+0ixfcush6n578.js.descarga,0ixfcush6n578.js.descarga,65017,.descarga,700616efeeb4b52585dd1531067fe8b69202ca53b225ae43da67a5d8d7cb0186,Incomplete/Browser Download Artifact,No,
+0j6l~6iyp0b41.js.descarga,0j6l~6iyp0b41.js.descarga,51848,.descarga,64a9cd0f6b40ee1e249b91f606c846afeb01bb975ffd6d73cf796f5465a1ef2b,Incomplete/Browser Download Artifact,No,
+0jan3jd-l.05q.js.descarga,0jan3jd-l.05q.js.descarga,26857,.descarga,ce7a90056a128a530d3ed7d318be4d54b28b1f1daff8f54a6071cb53eae36de9,Incomplete/Browser Download Artifact,No,
+0jb3kbt1h6t-z.css,0jb3kbt1h6t-z.css,944,.css,711e45442e8c0b61f2a611e2e8959aa82fd471e92d81cc0d9b1b4b3a48c0d95d,Normal,No,
+0jut5_eui0kyu.js.descarga,0jut5_eui0kyu.js.descarga,1743,.descarga,847645cec14dfc2554f84e4fb05a6dce14fcf3ea27bdd471ebe3ab66d707ccf5,Incomplete/Browser Download Artifact,No,
+0jvayrdjsp8lf.js.descarga,0jvayrdjsp8lf.js.descarga,83445,.descarga,92bb75af667f4b22703f55126dba817bd73a7313f72f54660c5b22ff20e6dc25,Incomplete/Browser Download Artifact,No,
+0kk-7guqy9f80.js.descarga,0kk-7guqy9f80.js.descarga,30743,.descarga,ce773ee2c0a14501509c6cfd7c676535a098a67e966a2ea3c6e9e0853868ba72,Incomplete/Browser Download Artifact,No,
+0kk69i60di0j9.js.descarga,0kk69i60di0j9.js.descarga,123804,.descarga,b16838848114d6e11df675a1f5b62402891c9de3ad668e909b08d3bcae012689,Incomplete/Browser Download Artifact,No,
+0ku8l6rechxq4.js.descarga,0ku8l6rechxq4.js.descarga,32196,.descarga,eb7b36bec9c8275b449d0ac4dafea726d64448fff7e41edcf1a442d0974b073f,Incomplete/Browser Download Artifact,No,
+0l151jbti73na.js.descarga,0l151jbti73na.js.descarga,54416,.descarga,533a57b920071c69021c8ba7e9e29677174b3a5bebf553369de08af94403a073,Incomplete/Browser Download Artifact,No,
+0l2t7qwykkwqe.js.descarga,0l2t7qwykkwqe.js.descarga,31841,.descarga,6717fd93ee92bd954f02e3924ec4f7a6e558755590f1ce8dad51cc335955cb07,Incomplete/Browser Download Artifact,No,
+0l3hk68b6yfwm.js.descarga,0l3hk68b6yfwm.js.descarga,26860,.descarga,423641f8ac56ff56918fda536fd4b2883b6692eaa6c044327a5b3369fd7ea28b,Incomplete/Browser Download Artifact,No,
+0lpo~nj-gk_6l.js.descarga,0lpo~nj-gk_6l.js.descarga,23536,.descarga,8d264267f0f9308dab1d6b3c539a4bd97502cf5c3fb90d87eca997ef844753c2,Incomplete/Browser Download Artifact,No,
+0ls~6cdv2l_wl.js.descarga,0ls~6cdv2l_wl.js.descarga,49516,.descarga,a129b5b66c61c0808975991dd64dd4089e38b37ca1835566113f94750f2b1c86,Incomplete/Browser Download Artifact,No,
+0ltlpwfrf17_m.js.descarga,0ltlpwfrf17_m.js.descarga,27583,.descarga,55798cc2b5be2f01160c5d3c6ca4fbfbbcbd0498d98fe6e6307fe0645cc56468,Incomplete/Browser Download Artifact,No,
+0m2iz-wb4zt_n.js.descarga,0m2iz-wb4zt_n.js.descarga,109464,.descarga,daeca3e6ec7bd993082db561b4a8416d2446ed9ffa6473d4e8e21e89fe95175e,Incomplete/Browser Download Artifact,No,
+0me2pyniooqpt.js.descarga,0me2pyniooqpt.js.descarga,23815,.descarga,d717d7780cfcb6414cfd0d411115992d658a37dcf621741990a1139efa91d77d,Incomplete/Browser Download Artifact,No,
+0mmh-34q1pcbr.js.descarga,0mmh-34q1pcbr.js.descarga,23907,.descarga,2372c226718afc4611bdfc62e110e00f9ef594377f578b37f68aefc374b2292c,Incomplete/Browser Download Artifact,No,
+0mwmmopc__0~e.js.descarga,0mwmmopc__0~e.js.descarga,53054,.descarga,5262fd1ef80778497d96505f09d5cae9a71ee3fab608affe1d353c406c1f16e6,Incomplete/Browser Download Artifact,No,
+0nm5xns65lv2k.js.descarga,0nm5xns65lv2k.js.descarga,35937,.descarga,d47c498efa8a8a553cab7be04eaa8debffbbe28d505969f55b24acb3e5d49669,Incomplete/Browser Download Artifact,No,
+0nm~7o4o~w8m..js.descarga,0nm~7o4o~w8m..js.descarga,27603,.descarga,5457b427c1e4e2bb6134926f7d643bfb3c6e65c04fab2c36eaaa21c209d70a1b,Incomplete/Browser Download Artifact,No,
+0nw-nk30j~y6_.js.descarga,0nw-nk30j~y6_.js.descarga,29651,.descarga,61e90e5ba11014efb6b893e9654a5dd357b16ebd202f66a0f2e147628f287e69,Incomplete/Browser Download Artifact,No,
+0o3d6mos44fl6.css,0o3d6mos44fl6.css,322,.css,0508c8163cd310b8a93103b3f4a87db9ecd053ed2526e14dee5125bacd99d5ae,Normal,No,
+0o6r3as4wczfj.js.descarga,0o6r3as4wczfj.js.descarga,40034,.descarga,c1c16dd0be37865072d2bc1f9ebc05fa28cb245cbadf434ca00ef47cc954b748,Incomplete/Browser Download Artifact,No,
+0ohnsodm.ir3e.js.descarga,0ohnsodm.ir3e.js.descarga,32106,.descarga,941d28ead29fdd287d1b19ad4dc5ea55cb6188ec7927dbada36ab7d8b2b2bfae,Incomplete/Browser Download Artifact,No,
+0ojkzuegk_cp5.js.descarga,0ojkzuegk_cp5.js.descarga,48770,.descarga,899c0d67f0a12beb9a89ad29ca37a15d6449a662a43c94e835642ee9dc66a0cf,Incomplete/Browser Download Artifact,No,
+0p3hga8wgtxdm.js.descarga,0p3hga8wgtxdm.js.descarga,33926,.descarga,09e84fc31cb297337039fea18cd7a5aaeae10c1a004376261a8cbc8dd9d68d46,Incomplete/Browser Download Artifact,No,
+0pbrx_774t89d.js.descarga,0pbrx_774t89d.js.descarga,63956,.descarga,d4ec9399e8c0ca7c4bc6ed33e622bde846e017f9086b35d80e0d0b68f85a3b4e,Incomplete/Browser Download Artifact,No,
+0pd3p0fet17pw.js.descarga,0pd3p0fet17pw.js.descarga,234955,.descarga,48158f9e17ac9aa1ac0499cc4795924e398706c7ab205b5c434c808df2b629ff,Incomplete/Browser Download Artifact,No,
+0pj5t_1rg.~58.js.descarga,0pj5t_1rg.~58.js.descarga,621897,.descarga,53c51387d91f171ff32db78e56866696f63b4313f213bfbe70665521429bae1b,Incomplete/Browser Download Artifact,No,
+0pyug-xvy076t.js.descarga,0pyug-xvy076t.js.descarga,12490,.descarga,65b717bafbe8b282b7449473c74dbc80a9c923a5d1397db2178332a961a96122,Incomplete/Browser Download Artifact,No,
+0qxxhn1lo1x~..js.descarga,0qxxhn1lo1x~..js.descarga,36220,.descarga,7c5bd0a9600e9e6a002e293483a7996500e03d1deba05672945142f411259059,Incomplete/Browser Download Artifact,No,
+0r6ew2nkgo~vs.js.descarga,0r6ew2nkgo~vs.js.descarga,54445,.descarga,891222941181527509aab4ca94e943666f7d45dfd01907243137b23c598129ca,Incomplete/Browser Download Artifact,No,
+0rp4ebyc-k46n.js.descarga,0rp4ebyc-k46n.js.descarga,141357,.descarga,66b102d22bedea50f627f279f9056b144bbb782e6b503f78334e159c2c4615a0,Incomplete/Browser Download Artifact,No,
+0rqdcgmthx3.9.js.descarga,0rqdcgmthx3.9.js.descarga,99327,.descarga,4dff830acfe80b4f60af393ccbb23f4ef109f1b85c7d02ba33b828abd0230210,Incomplete/Browser Download Artifact,No,
+0s9m9ik7vs~7m.css,0s9m9ik7vs~7m.css,1944,.css,8af313daae5275a124b117cb79798ca67f69be6c44252307fd9e11a201f41588,Normal,No,
+0sk-_8ltixuim.js.descarga,0sk-_8ltixuim.js.descarga,52714,.descarga,3f9bdfd2c2f9d505891541bb90306ae207713bc9854c406b7740eb5d2dd1f4fe,Incomplete/Browser Download Artifact,No,
+0soe_97xwbf37.js.descarga,0soe_97xwbf37.js.descarga,121942,.descarga,1ebcaecd469dc0c6cd05f079962937034de05145ce65fe8f9908d4c9b95abd08,Incomplete/Browser Download Artifact,No,
+0sq_n1z-nkg14.js.descarga,0sq_n1z-nkg14.js.descarga,178217,.descarga,3201cd9a0b2c0930b6e305f11bb5725de88d386334b1b0b81cb441967ebbc5a2,Incomplete/Browser Download Artifact,No,
+0t7~kl7tqksqx.js.descarga,0t7~kl7tqksqx.js.descarga,144297,.descarga,caf78a256e7e14968ee3586cb65e0f76091f9b59731c64028d8e1af5d2b669b8,Incomplete/Browser Download Artifact,No,
+0tcwi2v47q634.js.descarga,0tcwi2v47q634.js.descarga,128531,.descarga,47ce9dfa952c45f525377863918daeb18bb07c2b70fecf530aa9e67679f8d54d,Incomplete/Browser Download Artifact,No,
+0u5ckn.xc3rlv.js.descarga,0u5ckn.xc3rlv.js.descarga,73166,.descarga,932dcb7f32657bfb7ea972a67ac747c320e2838fd01849cb7321809dcd6966ca,Incomplete/Browser Download Artifact,No,
+0v1ei.yutxz9i.js.descarga,0v1ei.yutxz9i.js.descarga,31964,.descarga,df6c12335f692fad4556adfb2f075fe0495e3fba79880ed046fd44eb41f26851,Incomplete/Browser Download Artifact,No,
+0v2regu~m.67j.js.descarga,0v2regu~m.67j.js.descarga,38193,.descarga,4e9ccfea99843f7871a1f1e2b2a467d0931b84d2367914f24aa53a53d4406ad6,Incomplete/Browser Download Artifact,No,
+0v7pgttopeo7h.js.descarga,0v7pgttopeo7h.js.descarga,64575,.descarga,8ccd329d471b070ed7a37ca40ab42336b56b11e9218b1292d3a4c93dec2268f0,Incomplete/Browser Download Artifact,No,
+0vhx5cb7oa2h5.js.descarga,0vhx5cb7oa2h5.js.descarga,107925,.descarga,1d550e7ee9ab2f8ac157563ffbd7b460dff2d927e80e23e6861669a392f3f101,Incomplete/Browser Download Artifact,No,
+0vnd6g3ot4n6_.js.descarga,0vnd6g3ot4n6_.js.descarga,29598,.descarga,9072338f6a26f8f625d84b8a7d7d69ffae76a78372f4020d52afc3be1a9e9d4e,Incomplete/Browser Download Artifact,No,
+0vzqxgk-ug_sw.js.descarga,0vzqxgk-ug_sw.js.descarga,55086,.descarga,4fe4b344499eb6452c5f47d2f3b3321636263b020c8b5aa35db75199816e0ce8,Incomplete/Browser Download Artifact,No,
+0w1mzpjpj~bt2.js.descarga,0w1mzpjpj~bt2.js.descarga,45302,.descarga,a5898021e82bb81b823a8fac10f4a081782109cf88982adc1bf579c3905ebf36,Incomplete/Browser Download Artifact,No,
+0w3w82ucfwi.z.js.descarga,0w3w82ucfwi.z.js.descarga,40426,.descarga,bf080fbf4d3a7e155237482fd7415d7ac9bc93e77f37b94ca8224da27e8a1859,Incomplete/Browser Download Artifact,No,
+0wduytg3n2n.x.js.descarga,0wduytg3n2n.x.js.descarga,137587,.descarga,89d231a48427860d13c3649699a9fae07b84ab624f619c15c0eec463c65e1470,Incomplete/Browser Download Artifact,No,
+0wg_y8d5lqfm_.js.descarga,0wg_y8d5lqfm_.js.descarga,35863,.descarga,f92d0d6458f3321b7ca507ac3e58de566da3e78473abaca403bf278955c70f6f,Incomplete/Browser Download Artifact,No,
+0wo50zt8vjnq-.css,0wo50zt8vjnq-.css,5571,.css,8ce8d29146f1ea7607d31dafc873bf69cd8514dd32c9d01542eea9b19939910e,Normal,No,
+0wp_hu8jk8rrq.js.descarga,0wp_hu8jk8rrq.js.descarga,31742,.descarga,655aa279789a33d57974886b253a97867b61700e562dbfba1cb219b06f8d2af4,Incomplete/Browser Download Artifact,No,
+0wui84np-q0hz.js.descarga,0wui84np-q0hz.js.descarga,28119,.descarga,5099a591d32652aeb434e51d771b302fdce2f9f38ecd9376d779978183973d67,Incomplete/Browser Download Artifact,No,
+0x16.0i2t.s-j.js.descarga,0x16.0i2t.s-j.js.descarga,28741,.descarga,c08f31c133a23496705c2aa67cbb489722d4ffc5e2f58d71426086708e52f25b,Incomplete/Browser Download Artifact,No,
+0x_iylcru-8dc.css,0x_iylcru-8dc.css,139,.css,f5b400039438f1add51ce01d9c063575ec13994bac64c6477307e0e77abe8e70,Normal,No,
+0yie9-bv-lv.e.js.descarga,0yie9-bv-lv.e.js.descarga,123804,.descarga,9796d7a2a014ee08a5fe6faa63274c3c3c84f611984040388cda9665b8200acf,Incomplete/Browser Download Artifact,No,
+0yixef.90gb0s.js.descarga,0yixef.90gb0s.js.descarga,57456,.descarga,6068751d18402ac3a69d0246a2d7fc63d6c3e1cc08c90de0ed929a5e63fe2765,Incomplete/Browser Download Artifact,No,
+0yp2n.xf1frq0.js.descarga,0yp2n.xf1frq0.js.descarga,38135,.descarga,0038271e466a72fa7430ee6f4191b786c61fb5aef4d9e0eebd8b296101be7478,Incomplete/Browser Download Artifact,No,
+0yqgve_9d4vry.js.descarga,0yqgve_9d4vry.js.descarga,9729,.descarga,a87435760f630574e13a5e44863dec1064e18124924417ecd90f5176ad7e9d70,Incomplete/Browser Download Artifact,No,
+0yqwrfp_9vmtf.js.descarga,0yqwrfp_9vmtf.js.descarga,26957,.descarga,a00fef5e2e8735de4ff297f9de98630b9e7ee978be99563106fa5188cd56f708,Incomplete/Browser Download Artifact,No,
+0zb3twcan5n4g.js.descarga,0zb3twcan5n4g.js.descarga,57403,.descarga,8b3e935f39e4a56305400626c3ed7a4c74030f8dfd746f6bb65b51c2d3fc018a,Incomplete/Browser Download Artifact,No,
+0zqb5ip1dkn.n.js.descarga,0zqb5ip1dkn.n.js.descarga,34744,.descarga,02eb83accaffc0534fd5114e36c791ce4bca5041ebca8a9be4f27512409aa5ff,Incomplete/Browser Download Artifact,No,
+0zu385iktww39.js.descarga,0zu385iktww39.js.descarga,21765,.descarga,febfa7cc43b2c616c6473463a19a261d934f030582a2b2f8e15a98e81a082b2b,Incomplete/Browser Download Artifact,No,
+0zvm5.zzd-mf3.js.descarga,0zvm5.zzd-mf3.js.descarga,62377,.descarga,36c2c2004c7674e9c2b0122562fe170a6e974c463fe15791c4c4da1f3943f4eb,Incomplete/Browser Download Artifact,No,
+0~ahhpfjuk9~y.css,0~ahhpfjuk9~y.css,183,.css,7f0c20338b5dd147d5afbecbb5dda84c669f77ff37b7f09cbb2ec9601e2fed55,Normal,No,
+0~n79uu-5b6sn.js.descarga,0~n79uu-5b6sn.js.descarga,343943,.descarga,68c69045e00c2394c1eb6fe9dfee28c1257389f087ac582f97a9b32ce67f791d,Incomplete/Browser Download Artifact,No,
+0~utkc28.7yv1.js.descarga,0~utkc28.7yv1.js.descarga,68369,.descarga,e310742bf9662f0226b976f1e394481808268d9b5bcb0cd02ffdc779e3b0a562,Incomplete/Browser Download Artifact,No,
+0~uul401mykpo.js.descarga,0~uul401mykpo.js.descarga,51705,.descarga,0ef0411d62db387c28d170fb283448c23da8677634232190023c82754fa24f4c,Incomplete/Browser Download Artifact,No,
+104nb6c_hfe4q.js.descarga,104nb6c_hfe4q.js.descarga,30691,.descarga,1f5b7e0dcf2dbad16426f27a9114b0bdb64f8a6aa161cdf201b1809accfa01a4,Incomplete/Browser Download Artifact,No,
+10giea.5wnf9n.js.descarga,10giea.5wnf9n.js.descarga,88956,.descarga,7d4c155b9ea54de74f9b869eb8515912cd0bb26cf0638fde0dc2fa180a0f71e0,Incomplete/Browser Download Artifact,No,
+10njedzh4xl8o.css,10njedzh4xl8o.css,1251,.css,708a7804c1f594b7c9e31e2837c903a04ef9f447c19e4dbb9496fb46c1189d45,Normal,No,
+10t9.iw62f_xs.js.descarga,10t9.iw62f_xs.js.descarga,45000,.descarga,93ddcd4cbf7e0789f94663635497ec4d829e243176d4756a29fe66353dda35c9,Incomplete/Browser Download Artifact,No,
+11588-lzbv27m.js.descarga,11588-lzbv27m.js.descarga,27782,.descarga,eff4a1f9cb1418692b14b29233f0ccb7403e668ca3c37b2ed29cfe71e22c4b3f,Incomplete/Browser Download Artifact,No,
+11n~t6emr_y...css,11n~t6emr_y...css,616987,.css,4537fbae1e06daeda52eb975aba1249d219e8dc9ce29ab0f0a513a50e6091884,Normal,No,
+11onsossgkdmn.js.descarga,11onsossgkdmn.js.descarga,105620,.descarga,0e9fa30170c19dff475712fcaf56f2d1cf64fea22c98b758c411f5347fd6c009,Incomplete/Browser Download Artifact,No,
+11zb3q5k_~n5n.js.descarga,11zb3q5k_~n5n.js.descarga,34060,.descarga,4978211908df32602a81422fe95c84eb0863ee6641e34553b892fd4662889665,Incomplete/Browser Download Artifact,No,
+124iicwwmmzj3.js.descarga,124iicwwmmzj3.js.descarga,96663,.descarga,4edb39366f66192de365ee1ebee197b94b0ae0bd8710c3337cd16afb7b7b6064,Incomplete/Browser Download Artifact,No,
+13174we019yfl.js.descarga,13174we019yfl.js.descarga,131368,.descarga,e2ef1933ec7168d875df644fb5f1a8473079d69e0619758661e08fff7da3fe28,Incomplete/Browser Download Artifact,No,
+14-dq6uia~g1w.js.descarga,14-dq6uia~g1w.js.descarga,7028,.descarga,f5d5dd8c60db8f87fcac7a0ac8a36ce549e5a0927d7acfc3801aca73d3f5fdc5,Incomplete/Browser Download Artifact,No,
+14g_6kn~6gafq.js.descarga,14g_6kn~6gafq.js.descarga,38070,.descarga,aa0ebb3b94a43671d9793818756c3962de1e17672f96175425efd1ebace55940,Incomplete/Browser Download Artifact,No,
+14x7rq~o_c55f.js.descarga,14x7rq~o_c55f.js.descarga,305743,.descarga,2a466e04e2daf1f1206e1336e63dcd1ca40300411d38bfa737a0fb772071b647,Incomplete/Browser Download Artifact,No,
+15bm_bu0k8nuw.js.descarga,15bm_bu0k8nuw.js.descarga,110596,.descarga,77c50a582ad862dbb731fa2df76c9cfa887fc2cec2236039f610568a80b06b44,Incomplete/Browser Download Artifact,No,
+15bycuyr..sta.js.descarga,15bycuyr..sta.js.descarga,27873,.descarga,377bccf86610dc9d142c1347f9e0b9fbc736e677c3b85c0c80cf13e2b42d2e3c,Incomplete/Browser Download Artifact,No,
+16efyftr_279e.js.descarga,16efyftr_279e.js.descarga,39208,.descarga,ad38b531417605e9faadd0f00d66083280144ce5e784abedca05231237942ced,Incomplete/Browser Download Artifact,No,
+16h_i3p7k7~e1.js.descarga,16h_i3p7k7~e1.js.descarga,34745,.descarga,d240619da79c60a7822c8706af49272d046706ed1a30428dd3ead92ff7655543,Incomplete/Browser Download Artifact,No,
+16hzdmji3k4~l.js.descarga,16hzdmji3k4~l.js.descarga,14191,.descarga,83222591be5205416a49debaa4b59f2ead127444ebbc0a97851fe13cc5540f6e,Incomplete/Browser Download Artifact,No,
+16zcrkq2yzls8.js.descarga,16zcrkq2yzls8.js.descarga,38775,.descarga,459ef312bf96de12315d80ba6330919a3b3b229b69dfbf96fc2549f988ed05a6,Incomplete/Browser Download Artifact,No,
+175kykqos2wrz.js.descarga,175kykqos2wrz.js.descarga,128991,.descarga,79cbd539ab9cf98785f62ab90994573b9c20e0388e53db27f3486133d5b4bd54,Incomplete/Browser Download Artifact,No,
+17nihgpfqkfxt.js.descarga,17nihgpfqkfxt.js.descarga,76451,.descarga,66c406245221b51ad00cd6e8393dca68382f9013bafd0e66a5bc250609f625c5,Incomplete/Browser Download Artifact,No,
+18d5.gi9iicg2.css,18d5.gi9iicg2.css,2479,.css,ff238c76d7a4c57e1c9de5754d02acdf984a83eb49860eec7347af8b7999c594,Normal,No,
+27580760-2576-47b9-a8af-1c5e85bb9d70,27580760-2576-47b9-a8af-1c5e85bb9d70,1568577,,051fdd4bb62f5fc3d78675911185235adc4719808c6f6d54102e91f9b5e03806,Normal,No,
+50723964(1).js.descarga,50723964.js.descarga,109718,.descarga,680aaf08af6608990f238d4d5ff975281623bdcb5e3ca29dc5f22daac8a9164b,Incomplete/Browser Download Artifact,No,
+50723964(2).js.descarga,50723964.js.descarga,1845,.descarga,334ceda6f1c03630c90f862ab05b24cf62725f62c21bb8009ff0bae8e254a28a,Incomplete/Browser Download Artifact,No,
+50723964.js.descarga,50723964.js.descarga,1845,.descarga,a762a228bbd73cdbf37d426f50f722e0664f2f62aba034be09b34c17a217804a,Incomplete/Browser Download Artifact,No,
+9151671744940732,9151671744940732,431535,,555dfd979a240e92ec50e5bb5c07df59238100fb0903d1f3a2c192bd67a385aa,Normal,No,
+97210341,97210341,767,,09e23523105dbec1f10c724b9c7912ac837112509ab712a5125063c85eff532c,Normal,No,
+97210341.js.descarga,97210341.js.descarga,2106,.descarga,86423d7756cd9f298fb86ad3fc7367be287995f128e20ccc8ae8c88d75d0b392,Incomplete/Browser Download Artifact,No,
+AIInsightsView.tsx,AIInsightsView.tsx,25615,.tsx,40c318812e75197dec1e564539abf73c82f133ddd5a4899738f4170da4a2dfa8,Normal,No,
+Account.class,Account.class,1965,.class,40aa188eafd75396d01631738ff90b6d08fd941cf7553362127c27c7e3b15293,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/auth/Account.class
+Account.java,Account.java,1148,.java,720d0b65c06a06285cf1272ac1c6022662f147838e0a1a3095fcbce5e003ab1f,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/auth/Account.java
+AccountDTO.class,AccountDTO.class,556,.class,4673025f5cf1b51e2cee1d8f925441addcc2f2dbe859f15802279a1bcebaf7c5,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/auth/AccountDTO.class
+AccountRepository.class,AccountRepository.class,675,.class,38b04e66cc2ab764224520993057587dc2c113e6ceda87e88d3b238dbe914e16,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/auth/AccountRepository.class
+AccountRepository.java,AccountRepository.java,361,.java,68d7609156d52371fb30deb2db7448c908ef233d76e5dc0a00a775ca7ed2fab7,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/auth/AccountRepository.java
+AnalysisExtensionsView.tsx,AnalysisExtensionsView.tsx,19098,.tsx,5bbcfbf0f9a92aa3576ffd9c7fbd9c9a1207e14a46e3d9a4b6c6d3aa28c54dc7,Normal,No,
+AnalysisTimeline.tsx,AnalysisTimeline.tsx,5886,.tsx,f309fd367fe4629a872220778adb26bcd6a55d99a896d500f41566415db2fb5d,Normal,No,
+App.tsx,App.tsx,5409,.tsx,6bf5a1f643e282acd370e6856fdf883db5f45b65337fdc8e2e101291bfd0267f,Normal,No,
+AppUser$Role.class,AppUser$Role.class,1291,.class,e0407bed94640f3b24f205de7269ce00695f9a4939d24e86a7ea8e4dafa449ed,Normal,Yes,examples/spring-security/target/classes/com/example/security/auth/AppUser$Role.class
+AppUser.class,AppUser.class,2557,.class,8ee6941528d09a0075aa07806775987395e2ba4cd1eb44a26aa7ac0d5fcd45f4,Normal,Yes,examples/spring-security/target/classes/com/example/security/auth/AppUser.class
+AppUser.java,AppUser.java,1538,.java,6771e1a437f3a781078648605f8f3107ad548b9d3c2d1a5f1f695d20dbdfa444,Normal,Yes,examples/spring-security/src/main/java/com/example/security/auth/AppUser.java
+ApplicationsView.tsx,ApplicationsView.tsx,13390,.tsx,58a056bfb88234588a0696843afc420c29f9feebebb28ccb58a322b301bdb606,Normal,No,
+ArchitectureEvolutionChart.tsx,ArchitectureEvolutionChart.tsx,5082,.tsx,486c049790afc38cd01988ed9c3c59632a909a8aa7cfaea18b3d9d4fd8e062c0,Normal,No,
+ArchitectureExplorerView.tsx,ArchitectureExplorerView.tsx,28425,.tsx,4e4488cb14080fdfb01960e0448432ea8b0061e7460400d41c17523d36b9f448,Normal,No,
+ArchitectureView.tsx,ArchitectureView.tsx,25016,.tsx,ae282c27cba9615d87168ffc0ec31e597df66f51025e072a2410da671203fa5f,Normal,No,
+AssetsDonut.tsx,AssetsDonut.tsx,3698,.tsx,eb132d677affa620cb8570e3d6b6454f4db48ab0e703f931fc00bad22fdd13e6,Normal,No,
+AuditService$AuditEntry.class,AuditService$AuditEntry.class,1896,.class,6c8fa7b8848f6b991bbe86ee01ad0cbd3d7452f09871cc9fb48074294f98b347,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/shared/AuditService$AuditEntry.class
+AuditService.class,AuditService.class,2383,.class,7739726ecce115d456bbeb808aebb7c15723a4e5c8c8ad59fe07fdf5bd33e3a8,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/shared/AuditService.class
+AuditService.java,AuditService.java,1291,.java,43b676f1afe3b21c956cd70172176708ece1b22b134a0049637a0f72662a666b,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/shared/AuditService.java
+AuthDTOs$LoginRequest.class,AuthDTOs$LoginRequest.class,1542,.class,d53068ca81a43ef2e0532ba9a38e2af721791b35dc47680f25eed07a500e7277,Normal,Yes,examples/spring-security/target/classes/com/example/security/auth/AuthDTOs$LoginRequest.class
+AuthDTOs$RefreshRequest.class,AuthDTOs$RefreshRequest.class,1417,.class,cb9f6b907d61662769d2be8be0cdd6c4b1c2da0673872993587062738f21c152,Normal,Yes,examples/spring-security/target/classes/com/example/security/auth/AuthDTOs$RefreshRequest.class
+AuthDTOs$RegisterRequest.class,AuthDTOs$RegisterRequest.class,1679,.class,9a8ba6f431345c90331847b7b46d34c7d99298e0e492eeaaa23af97a3e5ae6ad,Normal,Yes,examples/spring-security/target/classes/com/example/security/auth/AuthDTOs$RegisterRequest.class
+AuthDTOs$TokenResponse.class,AuthDTOs$TokenResponse.class,2057,.class,c61ae0f698b194a1909fedef88ecfbfbf034a50d058de0bb26f31693845a20e5,Normal,Yes,examples/spring-security/target/classes/com/example/security/auth/AuthDTOs$TokenResponse.class
+AuthDTOs$UserResponse.class,AuthDTOs$UserResponse.class,1811,.class,fc73b483bfe7bcab10fea8aec972763d573c11057de8b0b4cb810041b6b9c56f,Normal,Yes,examples/spring-security/target/classes/com/example/security/auth/AuthDTOs$UserResponse.class
+AuthDTOs.class,AuthDTOs.class,748,.class,2b888d85596440fc85916d6f1871ae46aeac80f56760a22c6d3a1cf2d9487693,Normal,Yes,examples/spring-security/target/classes/com/example/security/auth/AuthDTOs.class
+AuthException.class,AuthException.class,816,.class,96eaae6a67949f553727ce1d8aa3486df3e6e71536eea95c1e9db943cfa615c8,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/auth/AuthException.class
+AuthResponse.class,AuthResponse.class,268,.class,43baeb0c48b1aec0c69c3fc3425efc59b2bf366bd3a4a582434016cf150069e3,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/auth/AuthResponse.class
+BingAds.min.js.descarga,BingAds.min.js.descarga,12318,.descarga,1dd8488da7db698721373b267e62190bec01aeb691bdbdb1cd2231a5d66316ac,Incomplete/Browser Download Artifact,No,
+CHANGELOG.md,CHANGELOG.md,96044,.md,2c30b12fc40af74c6074edfed72eef8d1a1d5d4a1f818e903e7599e2552ba1d1,Normal,Yes,CHANGELOG.md
+COMPONENTS.md,COMPONENTS.md,2916,.md,69ce815e0fa28a0b5fbf9ad484663d8c195be09f5bc4e00c639a0a7b64e085af,Normal,Yes,output-final/analysis/COMPONENTS.md
+CartController.class,CartController.class,3643,.class,3b8b8086729a0f1ecd46212a9b77f3a4a50e59ca50a5710f06acafe952346437,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/cart/CartController.class
+CartController.java,CartController.java,1487,.java,0d5ac993bc54bcf5ed247645252466bbb7936d575a65368d827c501c01baaccf,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/cart/CartController.java
+CartDTO.class,CartDTO.class,334,.class,d0744520049acb45e1a13606dfa8df2b7b9f2ee7c285ba7215a44e5254161080,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/cart/CartDTO.class
+CartDTOs.java,CartDTOs.java,259,.java,b198eb70f62c0f18ae081af0d72e8991944909173663f3321381004eb0d95492,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/cart/CartDTOs.java
+CartItem.class,CartItem.class,299,.class,2812680856d9573dba5d3e28405cae5f2da70bbafed35486f526f3c8d63b1315,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/cart/CartItem.class
+CartService.class,CartService.class,2876,.class,ae15757447c22cff84ca45806055e4e23ea1c413e7b927b352f381784703c5ca,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/cart/CartService.class
+CartService.java,CartService.java,3395,.java,356978f86cdf555828b62e1f6c87effa8042b4ecf98704db7a25ef16be73462b,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/cart/CartService.java
+CatalogController.class,CatalogController.class,5374,.class,dfce116f15a24658bc0d532ba031250c3c4adddd080c556a292f03e5fec10841,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/catalog/CatalogController.class
+CatalogController.java,CatalogController.java,2207,.java,9abbe0b741a7d72e4c7caaecd7553469cd7e9a02f2ac9bdcd8988c0d02c363e9,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/catalog/CatalogController.java
+CatalogDTOs.java,CatalogDTOs.java,2352,.java,6bdf71bf11d504679e4fe40b2efbc62c02da66c293c9b174424dd55a27453667,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/catalog/CatalogDTOs.java
+CatalogService.class,CatalogService.class,7332,.class,220445a9c3cf54a271dc69f60c4bf295bfd505a5b280ca5d6585a59ecd18bbab,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/catalog/CatalogService.class
+CatalogService.java,CatalogService.java,3397,.java,ebfc7d9085c570da478287feee28ed1c99e378caf6e319c62481a1af5081bdb7,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/catalog/CatalogService.java
+Category.class,Category.class,1745,.class,eeb277a219586670b9a4aba6eff9061c37399c087931908336223fa91c272d44,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/catalog/Category.class
+Category.java,Category.java,2746,.java,9f41462b500890f03727eeec29d092a7f80e86cb6c92ce3472dcd0d5a18f994c,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/catalog/Category.java
+CategoryDTO.class,CategoryDTO.class,1440,.class,7c77dc0cea21552b1f8b5d0d59a7bf5f2c4cafda04d49ff03855005251da2eea,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/catalog/CategoryDTO.class
+CategoryRepository.class,CategoryRepository.class,691,.class,62baa7daa079a1aa4839b0fed12a52d0f63ad82d25686b4fa861596fcf27b62a,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/catalog/CategoryRepository.class
+ChangePasswordRequest.class,ChangePasswordRequest.class,226,.class,1a8f3bddc949d8fd2a027afe82901ec1648bc59c72492c5865af275120910df4,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/auth/ChangePasswordRequest.class
+CheckoutController.class,CheckoutController.class,6221,.class,8e2530ea1e399d3a4fa922a79f3cf2dc9fbb491e43a71fbeee45365d9ff65f85,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/orders/CheckoutController.class
+CheckoutController.java,CheckoutController.java,2866,.java,e544b885bb0aec9ecd072f300dfd9b2f53306c189274a8f62ad32d761048112f,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/orders/CheckoutController.java
+CheckoutRequest.class,CheckoutRequest.class,841,.class,6199fdc8afd8332913eade6aacc2c9b34c4cf0449501f561683ebf10334f6933,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/orders/CheckoutRequest.class
+ClassesView.tsx,ClassesView.tsx,6776,.tsx,802b86dc8ae562d750f1673bc49246d76d4966c77fb9619dfdbdf3fe6dff8e1f,Normal,No,
+CompareView.tsx,CompareView.tsx,24603,.tsx,1658be7e86cb4be15d7fd17ce5d0922a924ec5e2c6857375c8b3ed4f570ddbd4,Normal,No,
+ComplianceBars.tsx,ComplianceBars.tsx,2508,.tsx,50205a9649b725515e96e9643cf9939544b450ceec8bd18ddd1a6597c9ab4a9c,Normal,No,
+ComplianceView.tsx,ComplianceView.tsx,20954,.tsx,96c79dcb8e760ac7a2964a4d576b5c993d6432dee8185e09b3416eb277fd006a,Normal,No,
+CreateOrderRequest$OrderLineRequest.class,CreateOrderRequest$OrderLineRequest.class,1041,.class,b56c73848243025dec6d350fb0b072199ff5f4e14cd1a3a2803aaef83631de15,Normal,Yes,examples/spring-medium/target/classes/com/example/medium/orders/CreateOrderRequest$OrderLineRequest.class
+CreateOrderRequest.class,CreateOrderRequest.class,1338,.class,42940859e65270eb00814d959b3b5a59fbf9d4071f3a15c015857a456c9138ed,Normal,Yes,examples/spring-medium/target/classes/com/example/medium/orders/CreateOrderRequest.class
+CreateOrderRequest.java,CreateOrderRequest.java,834,.java,dd8d18d14dda28626b5f16cbc539531bfd36f16f5f91390c113104443c902ee1,Normal,Yes,examples/spring-medium/src/main/java/com/example/medium/orders/CreateOrderRequest.java
+CytoscapeGraph.tsx,CytoscapeGraph.tsx,31195,.tsx,688e8153f18cecb8f5ead0daac6972d4719238cb1a044aa821e7febd8fbbaca2,Normal,No,
+DashboardTopNav.jsx,DashboardTopNav.jsx,1321,.jsx,cc1983a029027822e114b26f7ad9c1f17d0635ee78f29901a796e76af250f2d7,Normal,No,
+DataTable2026.tsx,DataTable2026.tsx,3877,.tsx,0a55d733c29cda9ede21326b5412ddd8c343cd526f416bde84a6d616cd5a7b44,Normal,No,
+DependencyGraph.jsx,DependencyGraph.jsx,8003,.jsx,9a798ba180a66a55ab1bd62040f24cfc2d227a4f9a20835a0118e32552c20a06,Normal,Yes,dashboard-ui/src/components/DependencyGraph.jsx
+Drawer2026.tsx,Drawer2026.tsx,2670,.tsx,45ef96cc4fd33a9bcb4a6df983c2b5882969660e62e3b0f50fc4440f6d85871e,Normal,No,
+EmailService.class,EmailService.class,2119,.class,f31d1a86fba774ae9356d2da7fa33510c90aa1b89e0dc133e836ae949e9dadfb,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/shared/EmailService.class
+EmailService.java,EmailService.java,1255,.java,951593459803bbb03a4b2372080011aa3a77c7eeea361524d8fa77da465e866c,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/shared/EmailService.java
+EntityDetailSheet.tsx,EntityDetailSheet.tsx,12919,.tsx,a562bff4b2e318691fa789e692d5b7d920c21175866f8fafa1cb6ef1aa150a42,Normal,No,
+EntityDetailsPanel.jsx,EntityDetailsPanel.jsx,24255,.jsx,4936fd279f4dfba2a870ada3fac412bee0cf7ddf1ec0857d67ac050fd947fe8d,Normal,No,
+ExportReportPanel.tsx,ExportReportPanel.tsx,10517,.tsx,f7ecab1a5844d66c4a00e1765a0c8f2a50f6c1f5c9c42bd17ee96ddf525d0c88,Normal,No,
+ExportView.tsx,ExportView.tsx,5678,.tsx,0250249e7c2067d4989d554d2c9b03f9e91bc9e2d6a62cc0c0fac802eb6e2672,Normal,No,
+FacebookPixel.min.js.descarga,FacebookPixel.min.js.descarga,29888,.descarga,2d5629fde1d11eafddde6f04ef42da90bc9ea4f8458b9a9dbe151cd3f4e6cc96,Incomplete/Browser Download Artifact,No,
+FocusModePanel.d.ts,FocusModePanel.d.ts,173,.ts,4a865d5e91abd6cf7007ed710624a955d156cf0005be3d766b393dec32beccd6,Normal,No,
+FocusModePanel.jsx,FocusModePanel.jsx,16668,.jsx,cf34b4d4a3fcecfdad094d7441d257be5446da4011dbed6351c2739f20b4303a,Normal,Yes,dashboard-ui/src/components/FocusModePanel.jsx
+Future Insight Dashboard - Lovable.html,Future Insight Dashboard - Lovable.html,1049713,.html,e24233a12b2214b3328d2f815a86bced7f0c95fe11c532befe4e632d90134ee1,Normal,No,
+GA4.min.js.descarga,GA4.min.js.descarga,37875,.descarga,e680606fb6b23ff4db2f29dcc6c0926fdf4dc84fcef79c5bd12d1f7d21296638,Incomplete/Browser Download Artifact,No,
+GitInfoBadge.d.ts,GitInfoBadge.d.ts,152,.ts,ce08472534f3e7f6597eb6d0e2d86536f834731edf87ed45b83e0a64bfffaa92,Normal,No,
+GlobalSearchDialog.tsx,GlobalSearchDialog.tsx,9157,.tsx,be30445e164bfb878c6203a9771f7ccc9d1e3628ea500c141c71bf3df9235b42,Normal,No,
+GoogleAds.min.js.descarga,GoogleAds.min.js.descarga,23582,.descarga,e27303f9efffcf0fa69b30783c9ff074d01975e0511c3f576fc8db9fb9ac6f71,Incomplete/Browser Download Artifact,No,
+GraphControls.jsx,GraphControls.jsx,13087,.jsx,d5884819d3e0e6832d86ea91bad939f58604669d53c334f6485139e44c4f11b3,Normal,Yes,dashboard-ui/src/components/GraphControls.jsx
+HeaderHero.tsx,HeaderHero.tsx,7459,.tsx,98f6b0b8f2fd05c09aaad5f29b77a2afa48fd3a4de6ad2051d47c2a7229d318d,Normal,No,
+HealthGauge.tsx,HealthGauge.tsx,3864,.tsx,d815dcabf13e77135f911dad4b0330a98a1bcda017d89a50c21008bfa03ceba7,Normal,No,
+HubSpot.min.js.descarga,HubSpot.min.js.descarga,5292,.descarga,ba6d0bd23423eff3e73c59f83a04de6d4e6cf1e0b142abff8b3950f8bf6b5384,Incomplete/Browser Download Artifact,No,
+InfrastructureView.tsx,InfrastructureView.tsx,9520,.tsx,0e838c042949a4fc196acce811ab96d6e90476510f9b3c501cc5cf14e3f5c581,Normal,No,
+IntegrationsPage.tsx,IntegrationsPage.tsx,4379,.tsx,9008a32748770b627bd49a4e4cfc12ddfca20cd848b137cf364d47fcf5e26087,Normal,No,
+InventoryService.class,InventoryService.class,3103,.class,755e01d1573ffb4a35f7124466fa8914454f02323fccc30d6b4b72cc7ba0b0a7,Normal,Yes,examples/spring-medium/target/classes/com/example/medium/shared/InventoryService.class
+InventoryService.java,InventoryService.java,1151,.java,042644c26015e63f7bfd5011017af54eb7c8f02ad2be60f22f8c453b180b365a,Normal,Yes,examples/spring-medium/src/main/java/com/example/medium/shared/InventoryService.java
+JwtAuthenticationFilter.class,JwtAuthenticationFilter.class,3578,.class,a04dd44806c1df30d93551323a66631c2667f0e7b7428b4bec0135f149d606ba,Normal,Yes,examples/spring-security/target/classes/com/example/security/auth/JwtAuthenticationFilter.class
+JwtAuthenticationFilter.java,JwtAuthenticationFilter.java,2587,.java,3e0f668df627ebad3c0479b2a4a0b95a6b9eca1cc15de1d16d260ca9c0445df0,Normal,Yes,examples/spring-security/src/main/java/com/example/security/auth/JwtAuthenticationFilter.java
+JwtService.class,JwtService.class,4346,.class,883d58129caf2a5623319c7135b4f467d35750594c91dd77ee03b986c5f236ef,Normal,Yes,examples/spring-security/target/classes/com/example/security/auth/JwtService.class
+JwtService.java,JwtService.java,2405,.java,b8dae2dea74193ec2a79e1f3f394c25a88d61c989446bc4cb10b0b7754fb4ec7,Normal,Yes,examples/spring-security/src/main/java/com/example/security/auth/JwtService.java
+KPICardsSection.tsx,KPICardsSection.tsx,5350,.tsx,0d76abf31b604df3cae1db8446263456a5f61352dab18503430425985deedcd0,Normal,No,
+KpiCard2026.tsx,KpiCard2026.tsx,6152,.tsx,9c47424176d45fa1004826c3b0f92250743bf07eba13f141fee291d977ec4956,Normal,No,
+LICENSE,LICENSE,1095,,b8a69393d5e0f281f2b84a7dd305b38c6adf90f9841dd7d2d6a0ce839b366722,Normal,Yes,LICENSE
+LinkedInInsightTag.min.js.descarga,LinkedInInsightTag.min.js.descarga,7870,.descarga,5660e9b743e656d0f99f9aa02e17f11e5f59e834a1ad66eed0c9c025a776180e,Incomplete/Browser Download Artifact,No,
+LoadingSkeleton.tsx,LoadingSkeleton.tsx,1736,.tsx,20633038e7774832e2157ffd3760cf0117311d0a0210ad5f0ce4bd4400636478,Normal,No,
+LoginRequest.class,LoginRequest.class,208,.class,f75fba9a177c2895d2cdc9332acb34bc00a78b7a9a75df05e701920bd4fa7469,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/auth/LoginRequest.class
+MainLayout.jsx,MainLayout.jsx,3179,.jsx,ce64343e2817ff64c5921977449fcee5d764cc83d27055b5cb9e01d0ae694c1c,Normal,No,
+MermaidDiagram.jsx,MermaidDiagram.jsx,2003,.jsx,1065b47ccb8cdae0c3321ad16d527b71153e2ed7062ceac84dbb85f2f5b8f3e4,Normal,Yes,dashboard-ui/src/components/MermaidDiagram.jsx
+MermaidRenderer.tsx,MermaidRenderer.tsx,2802,.tsx,eb1baa343dfb7e2cc5ce237c3d04bdf33e2d1feda45d20a04ad1a88798b66e82,Normal,No,
+ModalPortal.d.ts,ModalPortal.d.ts,133,.ts,31ec0413d0a8eafdcfb9e9818cea2eb7841085d6aac07a0c72b31bcfc8ec608c,Normal,No,
+ModalPortal.jsx,ModalPortal.jsx,404,.jsx,50cf2ed009de8acedb81ec4f998688d81d01c4c7c1ba58b4f79f6607f47f38a1,Normal,No,
+NewProjectModal.jsx,NewProjectModal.jsx,7927,.jsx,6e053c96243d7b584f24397192a00d1f21f277791fba0717caf216e7878de4a7,Normal,No,
+NewSidebar.tsx,NewSidebar.tsx,13179,.tsx,68a19461a56f1acc8801d7267aa7343a273da2fb15d08475a029a7b118b6188f,Normal,No,
+NewTopbar.tsx,NewTopbar.tsx,19065,.tsx,a969534b111ac366681832d46767f590bb39d1fd1bee517c90707ee48e04abbd,Normal,No,
+NotificationService.class,NotificationService.class,1866,.class,201bed3a6a7030ab69d01228326a06a5fb7f3b0d2229f0d3d7fd5bdceb3f1a2b,Normal,Yes,examples/spring-medium/target/classes/com/example/medium/shared/NotificationService.class
+NotificationService.java,NotificationService.java,1153,.java,c3077e608a814c9924b4c867bdc07c1fe78dcbb0b333855e51a7cadd52ac071e,Normal,Yes,examples/spring-medium/src/main/java/com/example/medium/shared/NotificationService.java
+OrderController.class,OrderController.class,9252,.class,941fd8100dcf473b14195316c8d5feeeb3118a4bcead691bac39c75240342329,Normal,Yes,examples/spring-medium/target/classes/com/example/medium/orders/OrderController.class
+OrderController.java,OrderController.java,5699,.java,d5cf78a0da821b14614e96f77329c8493eb6aba2c5947aa4d906546677e46db8,Normal,Yes,examples/spring-medium/src/main/java/com/example/medium/orders/OrderController.java
+OrderItem.class,OrderItem.class,2341,.class,e8cb181326e682f93dbf215aa3d2a0e12031db9ab3a1a0c946643798c404c1d9,Normal,Yes,examples/spring-medium/target/classes/com/example/medium/orders/OrderItem.class
+OrderItem.java,OrderItem.java,1332,.java,40aab20570e51cd312cdba5e33d7d28e2b1863945183a17c38390635419ca708,Normal,Yes,examples/spring-medium/src/main/java/com/example/medium/orders/OrderItem.java
+OrderItemDTO.class,OrderItemDTO.class,1547,.class,7a486e556e57bae2bd5e14b69f71b4e9815161ecf56d1fc97cf2d9a8a55b7f9b,Normal,Yes,examples/spring-medium/target/classes/com/example/medium/orders/OrderItemDTO.class
+OrderItemDTO.java,OrderItemDTO.java,1010,.java,fb5aa0677bc4c97173971e37203ebd176ffb414a8b7b8f3b8301a8f78959b9b8,Normal,Yes,examples/spring-medium/src/main/java/com/example/medium/orders/OrderItemDTO.java
+OrderItemRepository.class,OrderItemRepository.class,685,.class,12d564ed2c01995dc4a829ad3333286aea80850a4288e2991da0f7a6d62049b2,Normal,Yes,examples/spring-medium/target/classes/com/example/medium/orders/OrderItemRepository.class
+OrderItemRepository.java,OrderItemRepository.java,379,.java,59f2ea09487ed292406b25137b4d24f4442c7aefa8b3b4cd0fd56f35bae77448,Normal,Yes,examples/spring-medium/src/main/java/com/example/medium/orders/OrderItemRepository.java
+OrderLine.class,OrderLine.class,3082,.class,4ba9af68cd8920359713036bfdef01aa95681cd962556092a04a87c19820be5c,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/orders/OrderLine.class
+OrderLine.java,OrderLine.java,1682,.java,930aacb66d942b6c7d0e79b29c065c554f167cab29b01f0279943e28e76e3fa0,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/orders/OrderLine.java
+OrderLineDTO.class,OrderLineDTO.class,1416,.class,e531d05110d36ec8997a188dd446cfd040a147cab500e666ce39782c4ab8e822,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/orders/OrderLineDTO.class
+OrderStatsDTO.class,OrderStatsDTO.class,968,.class,e7be20e9a003dc2db86efa0144390d3a0d47e5638d680970eb515c041a26a84b,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/orders/OrderStatsDTO.class
+OverviewDashboard.tsx,OverviewDashboard.tsx,3409,.tsx,0e4c258d6d56754c4948ef16bdd103b7fb1132660a3453be1ce803c7532d81eb,Normal,No,
+PageTransition.tsx,PageTransition.tsx,1394,.tsx,3546069dd88609b16b2c9248c5131ec00ce5f592fc850221cd3852b6cddf22f0,Normal,No,
+PaymentController.class,PaymentController.class,4155,.class,6a7ba058eb1f9766b80829d4eea1cc46345cadc83ce2d589e647e8b5e63e6ac1,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/payment/PaymentController.class
+PaymentController.java,PaymentController.java,1890,.java,c8524eff0bd8ea8799ebc18c0a14182dff0658c9690aa34ea0b02ff94fb2d69d,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/payment/PaymentController.java
+PaymentService.class,PaymentService.class,2910,.class,f6c231ada24525584ceacc2c115e93a4d732891873bd9dfc93591ac284395599,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/payment/PaymentService.class
+PaymentService.java,PaymentService.java,2246,.java,606c36492480d4d8876abb148cc7d00a383ee11b232e4fbe53e4313c620e4f26,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/payment/PaymentService.java
+PaymentStatusDTO.class,PaymentStatusDTO.class,878,.class,a0e3e85fccc935c034192d85f1534aa3e570d52a6211419214e1aa2189bd10df,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/payment/PaymentStatusDTO.class
+PaymentStatusDTO.java,PaymentStatusDTO.java,541,.java,d72e4b15f297c74fcabe04a7a945e6210deec8b6b3cd6b2492f89e82e97bde08,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/payment/PaymentStatusDTO.java
+ProductController.class,ProductController.class,5064,.class,8e7cd456161714a9bd758a1535666f984af0aa04fb7b8fb282cb6f1926a32e94,Normal,Yes,examples/spring-medium/target/classes/com/example/medium/products/ProductController.class
+ProductController.java,ProductController.java,1912,.java,c87c4af904a2b63c7feb1c503bbfe2095e3d3bcf4bd89667f5d6443036ef5cc1,Normal,Yes,examples/spring-medium/src/main/java/com/example/medium/products/ProductController.java
+ProductImage.class,ProductImage.class,1196,.class,d2b03b432ee1ba3071e382d7bb7a572112849ff01d573d08f1510197314895c4,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/catalog/ProductImage.class
+ProductService.class,ProductService.class,5647,.class,5960c93cfee1c51b79118e6560b3ce7a4e120f3be19e30b5abc56bffd9a2fb48,Normal,Yes,examples/spring-medium/target/classes/com/example/medium/products/ProductService.class
+ProductService.java,ProductService.java,2464,.java,3b0c2c573a72f0603409081beea32b8a962ac092440ee102385e1ac65c8b4339,Normal,Yes,examples/spring-medium/src/main/java/com/example/medium/products/ProductService.java
+ProfileController.class,ProfileController.class,4983,.class,3e0e35858dc668bcae33e6530ff1c3701d69044e21f97402fc73e49ac910236c,Normal,Yes,examples/spring-security/target/classes/com/example/security/profile/ProfileController.class
+ProfileController.java,ProfileController.java,2089,.java,b00f01ed898a4be62c5fa432e9bcb35768acf249bb755907993bad444b096972,Normal,Yes,examples/spring-security/src/main/java/com/example/security/profile/ProfileController.java
+ProfileService.class,ProfileService.class,3977,.class,ae39bdbcd0090315d48f43deba7db040c69f847ee6430afb734f215a8bbc42ec,Normal,Yes,examples/spring-security/target/classes/com/example/security/profile/ProfileService.class
+ProfileService.java,ProfileService.java,1860,.java,12b730cb763b21e87c5a2b33f5915f850ed60fb472a23f1653d83575e92f9e6c,Normal,Yes,examples/spring-security/src/main/java/com/example/security/profile/ProfileService.java
+ProjectCard.jsx,ProjectCard.jsx,6473,.jsx,00080b9a43189a30c16e8d5dd615e4553eaa544cf38c8b84cf31319644f3208e,Normal,No,
+ProjectDashboard.d.ts,ProjectDashboard.d.ts,75,.ts,b1f476dd15fd11c648cfc0009896af171dfb41bf5ac84cbcb8adb9eea0850751,Normal,No,
+ProjectDashboard.jsx,ProjectDashboard.jsx,13778,.jsx,8aa8ec651da479a45b2fd460e30e05fe794c3f03e42937c36ed23a54ea2f0b44,Normal,No,
+ProjectHub.tsx,ProjectHub.tsx,26827,.tsx,f45ec601ff1de34f48da29bba8e96442774638f18cc661e083e382e28f91f0b4,Normal,No,
+ProjectsPage.tsx,ProjectsPage.tsx,7822,.tsx,54ff2697591abf655fd2608c8d1e903967bb45e419880845819487668b9e9a70,Normal,No,
+QuickInsights.tsx,QuickInsights.tsx,2908,.tsx,9ffb51cd8ee48f91b63eda8e1a758133a585209e2e49792be62140117941675a,Normal,No,
+ReactFlowGraph.jsx,ReactFlowGraph.jsx,39567,.jsx,2758096be38fa5660ca2ff8464613d0b80a1a4b3e5e8f516aa6c8fb97562748c,Normal,No,
+RegisterRequest.class,RegisterRequest.class,232,.class,02c6922879335fb960eebd1ef2d12433a76d2fb6740eba3a3ef451830ea5ec39,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/auth/RegisterRequest.class
+ReportsPage.tsx,ReportsPage.tsx,4794,.tsx,2884c496d45ebb0757f1c3b8a716726cd507a69b82e22f750c46b392b779d919,Normal,No,
+ReportsView.tsx,ReportsView.tsx,19018,.tsx,d2c18a4fbd93c8903107ff1699c8b104a8c1fa2f425b569385d4cb4395dc588f,Normal,No,
+RiskAlertFeed.tsx,RiskAlertFeed.tsx,4713,.tsx,4e4c3fcb51ff963989badd5e00c21c867003abc7205efbb0ab6141b533b211fd,Normal,No,
+RisksView.tsx,RisksView.tsx,20614,.tsx,03c35b5e56b068b2e1f42334fef732d5c89b39d659f7dfdd7186b8cddbd5236b,Normal,No,
+SecurityConfig.class,SecurityConfig.class,7769,.class,d5d1cd28471bc885293fe36a76c801d856a5ce75aa2d0ba36348adb86bc8f68e,Normal,Yes,examples/spring-security/target/classes/com/example/security/config/SecurityConfig.class
+SecurityConfig.java,SecurityConfig.java,3313,.java,9a211a06343eaf2a97f4d3200e22cb012eaeaf38368f84cc789ac196c119c433,Normal,Yes,examples/spring-security/src/main/java/com/example/security/config/SecurityConfig.java
+ServiceDetailPage.tsx,ServiceDetailPage.tsx,34505,.tsx,9ffba18d4af9fb0a1bbfab79438ce4a93c013aa35584b23f8434c396b14c3f63,Normal,No,
+ServicesView.tsx,ServicesView.tsx,20881,.tsx,c28c25ae2410ae4b08ff1a0e4cdeb7cf7292d8a02ee03fbaffa4b672df96e49e,Normal,No,
+SettingsPage.tsx,SettingsPage.tsx,3954,.tsx,e241c7ea83b16284e8fe87446898b3c232d173ed4ef7463fc794abbc309b0faf,Normal,No,
+SettingsView.tsx,SettingsView.tsx,37943,.tsx,92b663554745f22d7d9f69d3e23fa8c27e74c2f1e74623d0fef30eb45c10f446,Normal,No,
+SharedComponents.jsx,SharedComponents.jsx,11428,.jsx,ecc1a0c169ab30418f08a13034445e224c24630701ebee6de0faff0daf81cba4,Normal,Yes,dashboard-ui/src/components/ui/SharedComponents.jsx
+SpringBasicApplication.class,SpringBasicApplication.class,744,.class,a4f0805e16e43c217422888db0a5f8521c181d33f26fea8288b753aa2f249156,Normal,Yes,examples/spring-basic/target/classes/com/example/SpringBasicApplication.class
+SpringBasicApplication.java,SpringBasicApplication.java,337,.java,8fed204c24679e8857caf01481e4ffab82a470dd55e9704b80df34bae6e3cee8,Normal,Yes,examples/spring-basic/src/main/java/com/example/SpringBasicApplication.java
+SpringMediumApplication.class,SpringMediumApplication.class,761,.class,ae1f7ae45a7d56baadef6b7cc72cf48c20e0f717ccd8fc46ca9b334fb64e5d11,Normal,Yes,examples/spring-medium/target/classes/com/example/medium/SpringMediumApplication.class
+SpringMediumApplication.java,SpringMediumApplication.java,344,.java,632708ddb633b5aedec2bae6bfea51d398b3a6a18988e931e4d3a0bba36f37e4,Normal,Yes,examples/spring-medium/src/main/java/com/example/medium/SpringMediumApplication.java
+SpringRestFullApplication.class,SpringRestFullApplication.class,822,.class,9e9a9c801eaf523943e71acbe99ac34d76470589774e2fc78ebd01efd91f4833,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/SpringRestFullApplication.class
+SpringRestFullApplication.java,SpringRestFullApplication.java,422,.java,c408d3a0ee95225c42bec7ab00a597d159d1ee3e61a2e3c039f0c7adf3ddcfad,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/SpringRestFullApplication.java
+SpringSecurityApplication.class,SpringSecurityApplication.class,771,.class,66eacd4fbbfbbeb75c3b93595150e12dc60b41e0c1f2cee0831cce1d50d43a67,Normal,Yes,examples/spring-security/target/classes/com/example/security/SpringSecurityApplication.class
+SpringSecurityApplication.java,SpringSecurityApplication.java,350,.java,b7d97134af224b79aa65355d4ae37ea8721dec673495542cc4e4b32036fcabb1,Normal,Yes,examples/spring-security/src/main/java/com/example/security/SpringSecurityApplication.java
+TECH_STACK.md,TECH_STACK.md,9238,.md,b9ecc61e3c111e501b5af0589e04abb32edc1d2f59f9f8297dfd8699e68ceeeb,Normal,No,
+TROUBLESHOOTING.md,TROUBLESHOOTING.md,7794,.md,db6914f0d51de6e3b652abbe8317e7436cc5a75f19ae534f8f60bdca0d0f246a,Normal,No,
+TiktokAds.min.js.descarga,TiktokAds.min.js.descarga,13520,.descarga,2c57ea96dcad575b82f9c1f83891aad331485a8f55587729b119e18c99f88048,Incomplete/Browser Download Artifact,No,
+TimelineView.tsx,TimelineView.tsx,25417,.tsx,0ce21ea7def7f7cdaf5e08011e63bb5e6e781e5d6200acf37808a03f9331adba,Normal,No,
+TokenService.class,TokenService.class,2764,.class,c8c1e9aeac0a1ac6966f216eb560c5c8f298f4fe02b4f892f4f2f31680a6c4db,Normal,Yes,examples/spring-rest-full/target/classes/com/example/full/auth/TokenService.class
+TokenService.java,TokenService.java,1205,.java,b0c3a6cc39a9c8e55585777a14ede1f20f1b6b3eb8e1b2a5219fed0321227eb9,Normal,Yes,examples/spring-rest-full/src/main/java/com/example/full/auth/TokenService.java
+TopProblemsSection.tsx,TopProblemsSection.tsx,6814,.tsx,ec9e54944dff645c54fbd26a78c89d965f44ba70f641190c024115b911ff7dd0,Normal,No,
+TopologyCard.tsx,TopologyCard.tsx,15653,.tsx,74917ffd16964b82d5c742a2a4e86ff4ef2f1e5430f86875436578d9a2692150,Normal,No,
+TopologyView.tsx,TopologyView.tsx,23073,.tsx,39f0bae034d721808a08386d02e80b8e1f401c0d1b89fac806d3762ee50d9516,Normal,No,
+TrendsChart.tsx,TrendsChart.tsx,3916,.tsx,de621e4eb2bf236db517924efd1739882b769f85da78799ac8cb411438063176,Normal,No,
+UserDTO.class,UserDTO.class,1620,.class,6b21496c02dcd9639aab878efadfe22524aad4ad04fce95c639cca4612be2ba3,Normal,Yes,examples/spring-medium/target/classes/com/example/medium/users/UserDTO.class
+UserDTO.java,UserDTO.java,890,.java,309433034be078b0be73b7a1558c708186ae6c5b1173b5e79f9eb9e2dd43b553,Normal,Yes,examples/spring-medium/src/main/java/com/example/medium/users/UserDTO.java
+UserDetailsServiceImpl.class,UserDetailsServiceImpl.class,3091,.class,b7d7f4e35625e18da828d68bda39058808745c73b71f6aadb9bed0607fb3b9cf,Normal,Yes,examples/spring-security/target/classes/com/example/security/auth/UserDetailsServiceImpl.class
+UserDetailsServiceImpl.java,UserDetailsServiceImpl.java,1422,.java,6f35587459a49bb4f7216bf234bbaf01fe5541deb0feda29b4c24f8e082d9fe4,Normal,Yes,examples/spring-security/src/main/java/com/example/security/auth/UserDetailsServiceImpl.java
+UserProfile.class,UserProfile.class,2081,.class,3040c49fe24822850c86f36b45a12e94d200c14ebd2ae7f4cded79f5006e97a1,Normal,Yes,examples/spring-security/target/classes/com/example/security/profile/UserProfile.class
+UserProfile.java,UserProfile.java,1385,.java,959df382cf63ad39119f386617db5d715de7fcb086cdfcc79de55867533ea8cf,Normal,Yes,examples/spring-security/src/main/java/com/example/security/profile/UserProfile.java
+UserProfileRepository.class,UserProfileRepository.class,455,.class,b355785accc9cc8565edd60a5e43c9a101717ca0fa0cf7489110bf0a93058a57,Normal,Yes,examples/spring-security/target/classes/com/example/security/profile/UserProfileRepository.class
+UserProfileRepository.java,UserProfileRepository.java,254,.java,7ab418fc5ed1cea7fadd8bf1c637adfc7500798e1bd17b76f76bebbf5aa442e3,Normal,Yes,examples/spring-security/src/main/java/com/example/security/profile/UserProfileRepository.java
+WorkspaceLayout.tsx,WorkspaceLayout.tsx,8291,.tsx,ec5ea2ae6b62badfbdf2d235ac4972f558f0de24f24d929f2f814bb3ffc4a01c,Normal,No,
+ai.py,ai.py,31295,.py,af253635edcf517825628648fc057aea63abc84b5c13ed873a94d7a4137619aa,Normal,No,
+analysis.py,analysis.py,7065,.py,dacca788900a3e63a929f45c4797f88b468960544f3fcb2261c113e31ed5635b,Normal,No,
+analysis.ts,analysis.ts,9376,.ts,b033170b02c0634f7120fea55d8acb8eda0ab268dbbcbb1ca1a45ebb08fbea9f,Normal,No,
+analysis_ext.py,analysis_ext.py,2216,.py,d78ff1c218a13c0498a0a64bc02607f987c73620568e711a55fa62f5361b0776,Normal,No,
+analysis_report.json,analysis_report.json,3086,.json,49e0b494c4d7900fc4e388235f9720d53c8cfea61334577e0946501d98ef585f,Normal,Yes,output-final/analysis/analysis_report.json
+analyzer.py,analyzer.py,12218,.py,e0f66db9a5f318edce89018e1a2b29d5ed8f22ddf6f7280bca53211cda9bd0e0,Normal,Yes,apkg/analyzer/analyzer.py
+animationExamples.tsx,animationExamples.tsx,13939,.tsx,bd1a41fc8e4abdd2358da79a80fea1ff2fe42e05c586ae88b98681f7c4a7452f,Normal,No,
+animations.ts,animations.ts,13443,.ts,5606494d7f2c798cfc4c61a112f05276a14e862f2ded10dde3fd48124dd25df2,Normal,No,
+api.ts,api.ts,11234,.ts,b024532894ceb35dceb9551aa44bbed646d8a94fa9373158797acc0e37adcaba,Normal,No,
+apkg-comparison.js,apkg-comparison.js,37,.js,1516b3c68831cdf307d6de3dd48d134f0a499cdaab1a48f8990fade114778a04,Normal,Yes,dashboard-ui/src/generated/apkg-comparison.js
+apkg-model.js,apkg-model.js,3972928,.js,0043926c9aadbbfe71f6b995b6236a5af71c2fbf14d90195a966d9306db99d01,Normal,Yes,dashboard-ui/src/generated/apkg-model.js
+apkg-summary.js,apkg-summary.js,653198,.js,1dda102cbefad597ede371653129f9022777e9adf9a656289c6c9977a02475f8,Normal,Yes,dashboard-ui/src/generated/apkg-summary.js
+app.module.ts,app.module.ts,759,.ts,5b2a7aa12d090fd987730771760a07465df7918f0afde46be81d3f33a4158f5e,Normal,No,
+app.py,app.py,3259,.py,bdd57f1c8394ead2b0d3318bf58638dc2d61ff04b6cbe680bc4ee337ec435344,Normal,Yes,apkg/dashboard/app.py
+architecture.md,architecture.md,23610,.md,a3ebc1d24c221460d6408a0df792115131747fbc92524304bf3981072591dd9d,Normal,Yes,docs/architecture.md
+architecture.mmd,architecture.mmd,146,.mmd,92c4a9e4a2e6be79e897409d15c7e89200c60fb0c2128087de74e44ce0ad6b61,Normal,Yes,output-final/analysis/architecture.mmd
+architecture_doctor_v2.py,architecture_doctor_v2.py,20608,.py,6fb15bebb4c8cc3b535b258c8f4f8db4350edcc5f934019bdd305876aa1ed36c,Normal,No,
+architecture_exporter.py,architecture_exporter.py,21348,.py,4a1ccf65d34ef58a7e765f7f6115692d0cabf0d95b2ef3992540f5a80e4375fb,Normal,Yes,apkg/exporters/architecture_exporter.py
+architecture_scorer.py,architecture_scorer.py,20745,.py,5982e1da2cd8bd12915969e08cde624e047eda72e3edb16b94346151974dced8,Normal,Yes,apkg/scoring/architecture_scorer.py
+architecture_validator.py,architecture_validator.py,16303,.py,5b69545f5431a46b5a81966df823d1b065fad7f54dd783d34f8d9045376d7135,Normal,Yes,apkg/analyzer/architecture_validator.py
+architecture_views.py,architecture_views.py,2994,.py,c73d0d54ce83a738eec337ece064178c2453c8b7f40bc377d02c7336ebe9b0b2,Normal,No,
+auto-commit.py,auto-commit.py,9994,.py,1fdd823cffb17c2097a31b74e9369f3b2af017f3be0964a684c8ba2a9922ed1c,Normal,No,
+automaticparameters.js.descarga,automaticparameters.js.descarga,29834,.descarga,af16bd7a181e3cb659ace04f4d931bb5116e6e054ef5fc602944749765ade833,Incomplete/Browser Download Artifact,No,
+badge.tsx,badge.tsx,1666,.tsx,fd9588f132eb89cd931d29c0ab0b3b55822229fe19eb3f096feb076195fa1cf2,Normal,No,
+banner.js.descarga,banner.js.descarga,66863,.descarga,9dd20235b9d2d859aac361e66cdb16a1e701a51f3684d8835e1b0cbf9e778a79,Incomplete/Browser Download Artifact,No,
+base.py,base.py,4462,.py,b273fcc3ba13994a61cc393e7839915181afa47750d94650ecb0629839009af4,Normal,No,
+bat.js.descarga,bat.js.descarga,55262,.descarga,855230e1321917153b6859521e1ccfab0dce7497f88645e73d7e6db9c4bbe3b1,Incomplete/Browser Download Artifact,No,
+benchmark_cache.py,benchmark_cache.py,8954,.py,414f321d5ab200d1ba6a578e1b8014f32dda167f088a7e181e195c37dad55b14,Normal,No,
+build.yml,build.yml,3752,.yml,ec87cfd7ae839a282ec05e58231ad181bcb64fe5a211bbc65eb58a4bcf626711,Normal,No,
+bump-version.py,bump-version.py,5827,.py,fdfa04d727d4d91e35926529b9c278b502c25154aafce9a97990894c195406c6,Normal,No,
+c4_views_exporter.py,c4_views_exporter.py,1802,.py,8a5dbc65320004c073073ff34f98df93db2254472961ef4f006c270a3c9bc1de,Normal,No,
+cache_manager.py,cache_manager.py,10939,.py,9e5b5c2dddbd68281ed680f9406b3c10da9230eb898d198fd7257d8ffe1380bb,Normal,No,
+cache_system.md,cache_system.md,11608,.md,9e6d38a28c205988a856a91fa4d89addc6ee617af61ff545050aa8d901c7bb96,Normal,No,
+call_graph_builder.py,call_graph_builder.py,11544,.py,00d53b0993bb8401c2ea232ea090e866ad29cf9ee6ee9e37ab52d2fd676fa3a8,Normal,Yes,apkg/analyzer/call_graph_builder.py
+ci.yml,ci.yml,1575,.yml,cdb0239c6a6bbdb3c267d591d208d52bd38a1a7a73c6442cea3e70edfc7c095c,Normal,No,
+cli_reference.md,cli_reference.md,8471,.md,f08a98cb74dec5c859ac4fd8a9d10115d9a0cb58f9d1887f9314f03ef55be047,Normal,Yes,docs/cli_reference.md
+cohesion_analyzer.py,cohesion_analyzer.py,14823,.py,c239aad602f32caef0c601b83263502a7221bd26d3c6621e331a6fa860e31c33,Normal,Yes,apkg/analyzer/cohesion_analyzer.py
+cohesion_calculator.py,cohesion_calculator.py,9088,.py,e0cddd9fb353a699aba730dbb7a6835019ff21af535bdf8f9420c0f39cc0b262,Normal,Yes,apkg/metrics/cohesion_calculator.py
+command.tsx,command.tsx,5136,.tsx,7481c0d180b098608db588ae6c1fcdbe9bd38e8c9bec704cbf3ccbdfbcd3cbdb,Normal,No,
+commit-config.ps1,commit-config.ps1,4705,.ps1,4704a151a550091ae52abc5a8e939567544421a11a034a99a4dcc8afe92e9ac8,Normal,No,
+community_detection.py,community_detection.py,4370,.py,6b5bb8c959306569f5491b8008d0687601426cd6f4f1bf3a27d4ffdcda3bd726,Normal,No,
+complexity_calculator.py,complexity_calculator.py,6905,.py,81c9a7d5db9cb76d43036873f148944d42267514b0f6ab91cbec277b2e9f7b1e,Normal,Yes,apkg/complexity/complexity_calculator.py
+component_view.py,component_view.py,4987,.py,a694c52f8f50cc1c53a5acaea131bf15f6a85cce9c263eb757b1c36639a6c06f,Normal,No,
+components_exporter.py,components_exporter.py,24902,.py,bbc9aebc61acc9710a09cca4c0da347c20d75c7d904fb02ea04dc29cb9aac6fb,Normal,Yes,apkg/exporters/components_exporter.py
+comprimir.ps1,comprimir.ps1,3623,.ps1,00a02fcb7534cb2d386c3ea374d930a71a636684365ebeafbf9a98350ec8e896,Normal,No,
+confidence_scorer.py,confidence_scorer.py,2685,.py,64a077cc6ba6b13c568d1aec8b3553e86bbde04ee05f6db4cad6d8ad1d5968d8,Normal,Yes,apkg/confidence/confidence_scorer.py
+confluence_exporter.py,confluence_exporter.py,16059,.py,130eb1f90bab77e925162ec0b84a6f5ca6ae689ea4dc63ca3f7ca4ea753ba8bf,Normal,Yes,apkg/exporters/confluence_exporter.py
+container_view.py,container_view.py,4785,.py,3789e6ba2baf03b76b655264181aa194838f2828880dc61a01fb9bfdc5dfe697,Normal,No,
+context_view.py,context_view.py,5924,.py,c45dd4c3cd76a5a40ceba881eeff106ec2846fefdfb80f7aaa71ff8710345594,Normal,No,
+coupling_analyzer.py,coupling_analyzer.py,14815,.py,79fb86cdd9c47bafd31888a688c3807b4663d4572077b745ce01141e17c7fbdc,Normal,Yes,apkg/analyzer/coupling_analyzer.py
+coupling_calculator.py,coupling_calculator.py,8618,.py,e665d64e9f4d2cd32863595fc5192fa2ef81c1fcc84a9d67fbbaef7ea9326b8b,Normal,Yes,apkg/metrics/coupling_calculator.py
+cyclic_dependency_detector.py,cyclic_dependency_detector.py,4168,.py,55e3f32d8abb27a70313e3b39cccd829b3c706bfe44a1d59cf77dc505bf691db,Normal,Yes,apkg/smells/detectors/cyclic_dependency_detector.py
+dashboardStore.ts,dashboardStore.ts,6811,.ts,f606317eb693e6c59229a4df4af6ebeec8fde6c8e394d8cc954735f1a56eaa36,Normal,No,
+database.py,database.py,8504,.py,4f1184b0a7a376ece3f33cdbd43f555339b15d11e48fd3bdef58bd76583e0c81,Normal,No,
+dataflow_exporter.py,dataflow_exporter.py,14626,.py,e9cd67668907ee850978e3d1fc50f7b3352648becf5defde012635338246d2c9,Normal,Yes,apkg/exporters/dataflow_exporter.py
+declarations.d.ts,declarations.d.ts,771,.ts,592126717945bead4a6f37c0dc7772c501682d976ba4b33085f64ffa2a58aef4,Normal,No,
+dependency_view.py,dependency_view.py,4867,.py,bb1fd3be4a6cb84add1701ddd1cc51179cec37c5f49d66de38c15c93acc81aae,Normal,No,
+design-tokens.js,design-tokens.js,4117,.js,8ebe53cc5273b92768b04489f7395d8b1cc6ac8159091e3e0f9ff9ab512fd4a0,Normal,Yes,dashboard-ui/src/lib/design-tokens.js
+developer_guide.md,developer_guide.md,19957,.md,d5fa33fe1cabcb93703abafe140999430b577df9cbd010701f641d4e00579e9e,Normal,Yes,docs/developer_guide.md
+diagramas.odt,diagramas.odt,108675,.odt,5907c44119384e70a7b773da166d5c689f2ad8e1a7ad5461d6b34b31d514a3d9,Normal,No,
+dialog.tsx,dialog.tsx,3975,.tsx,808117c2b4b6579d08331a74e030244b0f0824ef0d5b77e1797d584e572b0d55,Normal,No,
+docker-compose.dev.yml,docker-compose.dev.yml,1057,.yml,b868699036bab464db6a904d878552cc91ea0010261bfa31bf8ab8995d1b7514,Normal,No,
+docker-compose.yml,docker-compose.yml,1030,.yml,063d606a6f41cdb8b4a284f5fbb57626cda8f962b87e2b9bd4294c14fcdd80bc,Normal,No,
+ecommerce-api-model.json,ecommerce-api-model.json,13435,.json,6ebeffcb96195602d54947680a6bee49ceb8ec8861ea8b54bbb38ecd24920616,Normal,No,
+endpoints_exporter.py,endpoints_exporter.py,18585,.py,ee98a7d0f60c820a61c5632a44423a4bfb663a65a45a75ee5ab1942fc12845c3,Normal,Yes,apkg/exporters/endpoints_exporter.py
+engagementdata.js.descarga,engagementdata.js.descarga,29829,.descarga,4e8b4f469ac725ca96ac25b153f640c4933e0bf28b0c50b940071d239fa0b54f,Incomplete/Browser Download Artifact,No,
+enricher.py,enricher.py,20360,.py,81a2d2bb4c881d5a6b766ddc0c5c32c3bfe3c6ca53d0f10763cca0d11d7fd07d,Normal,Yes,apkg/enrichment/enricher.py
+events(1).js.descarga,events.js.descarga,9157,.descarga,fa0f44a84d74038ff1d4531e083ba9e2d0144db74825070684cc0242903ba41f,Incomplete/Browser Download Artifact,No,
+events.js.descarga,events.js.descarga,40153,.descarga,86d890f349ecca26d69ff8906c6e5f1bae4a5b330bd126caee6c0ab167209075,Incomplete/Browser Download Artifact,No,
+examples.md,examples.md,8251,.md,408d9962534686b4cea5191b7c094dd701ba848690d7743afab919f474e05fb1,Normal,Yes,docs/examples.md
+expected.json,expected.json,616,.json,5773c45c6004d907c1f8035e8ecfd17c56f1f2480df26df5829479d12e90d556,Normal,Yes,tests/golden/baselines/spring-basic/expected.json
+export_engine.py,export_engine.py,7367,.py,10830cc6357106646d2a1932fb06249f84dfc5013cfdddb1f807d81d5481b1af,Normal,No,
+exports.py,exports.py,2520,.py,25e084440ba0a8b9e0fe18b356db9d47486a7da127bf1ac4cd93304c852d8809,Normal,No,
+extract-changelog.py,extract-changelog.py,2391,.py,b1f912ada7a339b853b84dcfe110403e08d87791689220a2965b3267a1f0437b,Normal,No,
+f.txt,f.txt,5270,.txt,e39c2d441b45bd77d7a0eb807497a9889264629c9a1c800488be85cf459ff4dd,Normal,No,
+faq.md,faq.md,5857,.md,028eff37c0e9e73059cde0e547de867c32b1e8f6a4efdd6bdd87d54fecec1020,Normal,Yes,docs/faq.md
+fat_controller_detector.py,fat_controller_detector.py,7469,.py,2aac2e983a902a76a7cd340fcbd1768008c67efb78233ca9179ef33076e6c0f2,Normal,Yes,apkg/smells/detectors/fat_controller_detector.py
+fbevents.js.descarga,fbevents.js.descarga,378758,.descarga,f9fe42e68a39622371e2656e6816a456ff75fe09357a2b26f7c3abdfb2b2c92b,Incomplete/Browser Download Artifact,No,
+file_hasher.py,file_hasher.py,8987,.py,aeebf30f09910d371523b1e75bfc4f3369f79aa3e3293db0e33f29bb4db0d66a,Normal,No,
+file_watcher.py,file_watcher.py,5481,.py,67412f67683883e6c8278bf1571120479fc58d33e8e77709069c729a90dafefe,Normal,No,
+fingerprint_calculator.py,fingerprint_calculator.py,1677,.py,f72dcc8c3d8327749cea662396018ae8d9de6d3c71669601cd23a889bff251af,Normal,Yes,apkg/fingerprint/fingerprint_calculator.py
+flow_analyzer.py,flow_analyzer.py,15421,.py,20124f21477fa5d20a2a47b88265bc6e3fc10d05e3606cc1f7186fa73895f1b1,Normal,Yes,apkg/analyzer/flow_analyzer.py
+flow_view.py,flow_view.py,8489,.py,0baf81ab272c090b04e83ea4e714f3dc2eed73bd85cadb8d47641bafc92bbfcb,Normal,No,
+fs.js.descarga,fs.js.descarga,303557,.descarga,b870f6b5ec916513acfbb46696efea4535e3746f3dbeb1462dc484140ac14606,Incomplete/Browser Download Artifact,No,
+generate-release-notes.py,generate-release-notes.py,3230,.py,c422875b71f35d50e8598c47b6c19f13a7ebe2f69ca15cc9435bac042fe11598,Normal,No,
+git_compare.py,git_compare.py,16058,.py,49bd08a94a977a2397a7b5b86692b2a75df958fd2abcd31ed1ed49ec91ede762,Normal,No,
+git_detector.py,git_detector.py,1753,.py,b9a78e93c471341e6d335a024d5874624cca2ec9aa6ae7e4eb61da081de5295c,Normal,No,
+git_hotspots.py,git_hotspots.py,3426,.py,eea10bd9c1998f9d8d5d7aa75a9ccf7bb6dd0d56de0e27ec68a2400195846e0b,Normal,No,
+git_info.py,git_info.py,6421,.py,5a919df4f5620f2503eea9a3ee53bb3459552c51978c3a5e102c991c67c5c91a,Normal,No,
+git_routes.py,git_routes.py,13022,.py,efcc83e4aca244b4662339da4eb0f9132663b5f1c20a6b9cb0b842e6fd07efec,Normal,No,
+god_class_detector.py,god_class_detector.py,7957,.py,346b8d900bcd5b8953f8905c1f8b8c098ed963a191866bf693c9c21e7e6277cc,Normal,Yes,apkg/smells/detectors/god_class_detector.py
+graph_analyzer.py,graph_analyzer.py,12983,.py,d3b20c7891baa490db004ac8c4b753359b2f7b1f6d03729b5f0e4fb9fcbaa720,Normal,Yes,apkg/analyzer/graph_analyzer.py
+graph_cache.py,graph_cache.py,8411,.py,e6ad026f17ed631eb92b58aa52c817740cf2abd2f0f64cc55e0c519606d0c1ed,Normal,No,
+graph_engine.py,graph_engine.py,11460,.py,851c3be0a2e2f6714caeb8a12553ab10a197af2a04c36f3207aa71223d8387d2,Normal,Yes,apkg/graph/graph_engine.py
+health.controller.ts,health.controller.ts,207,.ts,e35f26866caf5b63d0f421f295e78784bc31e313e6919c51002a0bb67e7e7787,Normal,No,
+html_report_exporter.py,html_report_exporter.py,31518,.py,078398b71e6ee8767c4687e208327ddf015fe9314a3f27eb859984e5b495f2a0,Normal,Yes,apkg/exporters/html_report_exporter.py
+identify_9ff9a7bf.js.descarga,identify_9ff9a7bf.js.descarga,155651,.descarga,c222a1fcf344eb3ba3ad51666992a44f004a5f7e8531e05e5eb253312134fc79,Incomplete/Browser Download Artifact,No,
+index.html,index.html,645,.html,0378c1a365fdb832ef2eba31949d1f8864fc219584778df766ff180dc8bbf223,Normal,Yes,site/specification/index.html
+index.js,index.js,45,.js,2dfbb047109cd85ed2d1badac32a83d266f1dcaef8e6134389077eac96b72b0f,Normal,Yes,dashboard-ui/src/components/ui/index.js
+index.md,index.md,2430,.md,d62847b0d6175bd21f7ce9be1bf42a85bc2d4e467556219150eb82e93f7486dd,Normal,Yes,docs/index.md
+inference_decisions.md,inference_decisions.md,4260,.md,11e1b82915c22e8916bd170aa43d82a51543f7e5fd429aac0208d088431a3b05,Normal,Yes,docs/inference_decisions.md
+inferredevents.js.descarga,inferredevents.js.descarga,44039,.descarga,62ffa69dbdb446fd8ddca04299fff5fbd815810cec3122b6d199ab45043030ee,Incomplete/Browser Download Artifact,No,
+insight.beta.min.js.descarga,insight.beta.min.js.descarga,60341,.descarga,ce853ff435facf9a9418406a3ffeb908755e0e78afa0b5c52cb0064ff6451158,Incomplete/Browser Download Artifact,No,
+insight.min.js.descarga,insight.min.js.descarga,54852,.descarga,6e187798f38903d98819498dfa7d58da47db4e8fcfd5f76bb27e6abe90bda262,Incomplete/Browser Download Artifact,No,
+insight_generator.py,insight_generator.py,21789,.py,4e1b30a1c669338a5fed9f137446323ae4442db949e6592a1d2f1c5d6020c08d,Normal,Yes,apkg/insights/insight_generator.py
+insights_cache.py,insights_cache.py,9220,.py,a1c6b3d4f3801b734c9c7b80d15ba71e4063b91c62794b0834aeb203c24204fc,Normal,No,
+integration_guide.md,integration_guide.md,2893,.md,3579f69ea6d2b7c737b097e8eb4ec7821a08c2a429cf17d124d15cc75d22682f,Normal,Yes,docs/integration_guide.md
+integrations,integrations,4021,,0bada1879d188944dbad1834f1b067efbb01395dbdfa4eee4ba67533377f19d9,Normal,No,
+integrations.py,integrations.py,5014,.py,0a2147e28e0222d1a937c495e23c2fa583f48e1033788a60da8d1533facacfb2,Normal,No,
+invalidation_engine.py,invalidation_engine.py,9054,.py,4be953f7eb6965f7d489686a25106a943f5a82b43455a6765b9caf9064735bc1,Normal,No,
+item.py,item.py,405,.py,a5cdbb9aa61878b443674bfaba95bdebfe1718c64e1b35b39433f62f9cc35dcd,Normal,No,
+item_repository.py,item_repository.py,818,.py,8aedbe4cb9c9a3fffc44cfc5984b3a6decb12259e0dccd6aa4c67803da5cf436,Normal,No,
+item_service.py,item_service.py,718,.py,d54f1e1e73ac1f9476c1328e6cc146d1dc81700bc3f0658320b14a9b3b25674e,Normal,No,
+items.py,items.py,777,.py,c5577035be683a94f5aeed9e6d83fbdff476c661a636d509cba9445c827fe651,Normal,No,
+java_parser.py,java_parser.py,22058,.py,98fc4bfb8502ff5c98f9306164db0a151128c6bec8767aaa0bef0e5451a87833,Normal,Yes,apkg/parsers/java_parser.py
+job_queue.py,job_queue.py,5209,.py,8aa91887bfcbaa50aa9af83978dbc9f579377554576eeaca434318dc71f1d13a,Normal,No,
+js,js,567187,,baeb23e9c4ab38a9d60205d8c14699099d91536671da2b8edefbb25f85d0560c,Normal,No,
+js(1),js,450088,,de127c54107e164022b9689ef2fbeced8a23056c5763dc3bca9406558c9bc964,Duplicate Version (Indexed with parens),No,
+json_exporter.py,json_exporter.py,1937,.py,94d6d1c0aa5305588d94f904129d2047fe3b1c7fc1f4463076823e5c38b8537f,Normal,Yes,apkg/exporters/json_exporter.py
+knowledge_graph.py,knowledge_graph.py,8399,.py,53cf9361ce941cd203831e4b7837bbc4049c6feb7293f3bc2d1673be3148edce,Normal,No,
+landscape_view.py,landscape_view.py,4121,.py,bd4c16b1b024a88cd53c6dcc0dea11ecf36c8abc05ce3f2477c474ec17e0975b,Normal,No,
+latest.js.descarga,latest.js.descarga,51719,.descarga,bcee3d110c5dbb19c9ff6709d9efcedf5ef62da30179c11f024ea35cd43850da,Incomplete/Browser Download Artifact,No,
+layer_violation_detector.py,layer_violation_detector.py,5325,.py,576af8a31888c5412aff6103299dfdd770fa1821aabb610d86a1666442137e21,Normal,Yes,apkg/smells/detectors/layer_violation_detector.py
+levantar.cmd,levantar.cmd,76,.cmd,59f73e089caeac8dffbba5d7cd0bed26c74af6f87a4f6fcb044cff72f8ab0fcc,Normal,No,
+levantar.ps1,levantar.ps1,5867,.ps1,731a78ba0a6a8c4b29dc1ca99211d127caacc7ea30a4d11f615df56838de55f3,Normal,No,
+lizard_runner.py,lizard_runner.py,3639,.py,82bc016b1e910b603b9c31fcf7f5efd72d770edf46108b68460a69b2e08f7a54,Normal,No,
+long_method_detector.py,long_method_detector.py,6871,.py,ffbf74cee65d6bdaea2e2d5b6448a16b41ff11b71611e01bae4c1b58766e1ab1,Normal,Yes,apkg/smells/detectors/long_method_detector.py
+lovable.js.descarga,lovable.js.descarga,393282,.descarga,7e7bf5a456bc6991c7b1b15264e8bf901b82d9bd95ff8524092abb42f7a98289,Incomplete/Browser Download Artifact,No,
+main.MTA0ZjhhMzAwMQ.js.descarga,main.MTA0ZjhhMzAwMQ.js.descarga,483669,.descarga,69cfc6b0256437b0ba369c2de57416703fc33c75f04b6e9c68e6e1b6e97cd58b,Incomplete/Browser Download Artifact,No,
+main.py,main.py,310,.py,c1377ae57b671950c832986b06a8993e0cea7649baa2238a7fb92d4b4edda1f1,Normal,No,
+main.ts,main.ts,361,.ts,79beae79fc4156b6ce56052d0d806a9c092ec5fad61ab5133206792dd7bdc017,Normal,No,
+main.tsx,main.tsx,512,.tsx,d1dd5dad86e3173cfb8ad3cb7bb67935c0002fbb6292ed86af0b665960e62110,Normal,No,
+manage_tags.py,manage_tags.py,5005,.py,382b1b673bc5fb35392687d099bca39e204fb220a5cd8145108daf20d1bf1127,Normal,No,
+manager.py,manager.py,21988,.py,9a52840c2ed8577d3da088597cc2cc34a2ebc23bd0646998f8512bade5dfa023,Normal,No,
+markdown_exporter.py,markdown_exporter.py,54635,.py,a82a831e871e67b679238d8cb8a056e75256ead84685da352e712022a216b764,Normal,Yes,apkg/exporters/markdown_exporter.py
+memory_optimizer.py,memory_optimizer.py,10173,.py,478e6d36ff0cc632104bbb60a58b19071e459b04b603775d776381918cb84e38,Normal,No,
+mermaid_exporter.py,mermaid_exporter.py,23647,.py,1e1ac769d7d6a38f54b1f0a18555561812cc687a19553973eb776d39c8ec386e,Normal,Yes,apkg/exporters/mermaid_exporter.py
+mermaid_standalone_exporter.py,mermaid_standalone_exporter.py,22583,.py,55e30e704e5faf193367e4e8aa50a47e78f70cd0b9d7b44c142448a2580846f5,Normal,Yes,apkg/exporters/mermaid_standalone_exporter.py
+method_complexity_analyzer.py,method_complexity_analyzer.py,13686,.py,868548b10b1d39a0369e2211729cac325a448c236c89880bab177a56f8ff6dfd,Normal,Yes,apkg/complexity/method_complexity_analyzer.py
+microdata.js.descarga,microdata.js.descarga,53407,.descarga,4ce8aa9643dc86148864a06848b15dc2c79d41a330802f39ec5a0fcf88843413,Incomplete/Browser Download Artifact,No,
+microdatacoverage.js.descarga,microdatacoverage.js.descarga,29832,.descarga,dccbc1813da26eb3d90490f3700c6e9eaed059228fce75a53ecf98b99b90dec0,Incomplete/Browser Download Artifact,No,
+microdatafieldtransmission.js.descarga,microdatafieldtransmission.js.descarga,29841,.descarga,981fa57c7c6636092718aedb43f4558102ab127c2e8b3528a9fb8919136b1aff,Incomplete/Browser Download Artifact,No,
+mkdocs.yml,mkdocs.yml,1744,.yml,b38d0e30ba0e41e5f8dcf97e7a9ff93aeca6961a0f3bc20c881c94cea406348a,Normal,Yes,mkdocs.yml
+mockModel.ts,mockModel.ts,143,.ts,9fbb256b13312d465fcdbffb98a4982b679331d418eeb5f6d951efb4f6646ec2,Normal,No,
+model_builder.py,model_builder.py,48598,.py,12250e85969ad88f984a78f3e54495105b093bc0cea7aab84a1c79e3b6eaf3e4,Normal,Yes,apkg/model/model_builder.py
+openapi_exporter.py,openapi_exporter.py,12794,.py,ed51370a6c8c2014782078bb869cb5bbdf2dd8dba93450791f9952947ee77504,Normal,Yes,apkg/exporters/openapi_exporter.py
+order-item.entity.ts,order-item.entity.ts,477,.ts,14adf5aca962db5bdf1f01ebacfdfda019c33ce868ba1c6759c757dc3c886198,Normal,No,
+order.dto.ts,order.dto.ts,520,.ts,2a221173dbb614a422db27dc365b1dc15eaa6e6476456e010768b8b983ff520a,Normal,No,
+order.entity.ts,order.entity.ts,646,.ts,5fe9d6f4d067246d2e2fd1cb6a99f0619a970ffc5cd91cb19cad4bb81ec69616,Normal,No,
+order.py,order.py,714,.py,8abed50f0eb2884fd3283844b6d8aa23130ac8b96983205005d249c0cb72a84a,Normal,No,
+order_repository.py,order_repository.py,823,.py,69e0b755bedf0216b4c82a99cc6405e54501e7ed758651fd56932dcabdbdceac,Normal,No,
+order_service.py,order_service.py,729,.py,82ecac598aa36880522301e48707a788cbb7b165eae98f21daec80d9708ee089,Normal,No,
+orders.controller.ts,orders.controller.ts,889,.ts,f42ed503b8b4a2d54c2a0cbdf725587e86c68dd3c9ac7b418d0f0ca806a2feca,Normal,No,
+orders.module.ts,orders.module.ts,558,.ts,66304cdb71ba5f6a8b2d2730c95cc49cc6815e58bbc0bf6c38ef073ec50c4b73,Normal,No,
+orders.py,orders.py,1102,.py,beb46688eb1776a7e000a4519b90bc45b20eac56deecb242c96faf71365bc53a,Normal,No,
+orders.repository.ts,orders.repository.ts,875,.ts,978393cd607271ca24e770f4851f5dadb7702db8719596ee11d6daab45affe38,Normal,No,
+orders.service.ts,orders.service.ts,988,.ts,47f5b3309dd8846f561a3c1ff566e022616a337f5d3c674545bdc9afcde511fe,Normal,No,
+pagemetadata.js.descarga,pagemetadata.js.descarga,29827,.descarga,2debfb5155b68de030c46fb5e955ba8acce13515d38f6a0027ba85307bc290e7,Incomplete/Browser Download Artifact,No,
+parallel_parser.py,parallel_parser.py,8625,.py,e559978e21e20d86df79231ec808738c2a6c2237d3ec43af61f76cb0b8138c95,Normal,No,
+pdf.md,pdf.md,11469,.md,3601e1a44a4ce05693e1743c932af3979a3f2576d78b3c6ae6a34e60389237d6,Normal,No,
+pdf_advanced_metrics.py,pdf_advanced_metrics.py,8631,.py,0f130309f7ea1610597e066144f9a0fef1f629ea42745890f286f1fae2fb7c24,Normal,Yes,apkg/exporters/pdf_advanced_metrics.py
+pdf_audit_report_exporter.py,pdf_audit_report_exporter.py,27606,.py,8dd434549ec7a30f77b5d8cdd8e5d7375e3ad1dde2454e183fb5734a426865e5,Normal,Yes,apkg/exporters/pdf_audit_report_exporter.py
+pdf_charts.py,pdf_charts.py,21063,.py,1f475cff6909fd3c1ab9c50cc4a8fde0c7b4342c7b925c4a3ffe368502ac2864,Normal,No,
+pdf_enhancements.py,pdf_enhancements.py,16368,.py,4d91117380fd5d19487a1a0b8266ed14f1c487e8b726167bf8265a1ef7efd5d0,Normal,No,
+pdf_enrichment_helper.py,pdf_enrichment_helper.py,6115,.py,b68facc03608ba3ad6e87780aec2c44a72b4ae9197775d282d4379e39c7df609,Normal,Yes,apkg/exporters/pdf_enrichment_helper.py
+pdf_onboarding_report_exporter.py,pdf_onboarding_report_exporter.py,58429,.py,579c11940d52e5a7581b402c0496e87b98af6e8962b690a260e42a1b5a0968fd,Normal,No,
+pdf_playwright_exporter.py,pdf_playwright_exporter.py,24581,.py,c554758733a60c1222c975aa8e72ee16d457e3f13e10f5b356b3c5c43e18eb91,Normal,No,
+pdf_report_exporter.py,pdf_report_exporter.py,166582,.py,93bc668d9f8f053c18232f4af81e406a4a3670263a9dae1a5477dbceb5e4fda8,Normal,Yes,apkg/exporters/pdf_report_exporter.py
+pdf_styles.py,pdf_styles.py,12020,.py,630d72f8b91d4a00248d11923dd6717a79ebadd6dab65b0819e2768b3fc3b59a,Normal,No,
+pdf_tables.py,pdf_tables.py,13662,.py,1d37c674959c38ded1593ea76396a3214904174f8bab9da21c6a3d3d829fed3e,Normal,No,
+pdf_technical_report_exporter.py,pdf_technical_report_exporter.py,48465,.py,5a802c723a260014b11b02c6a405a1ff5d472278b1795598c612517c3a3b3489,Normal,Yes,apkg/exporters/pdf_technical_report_exporter.py
+pdfmake.d.ts,pdfmake.d.ts,82,.ts,e7baf06cb3f9e3f513d80896fcce3577e3c7c045c62f0831d71cf49ecce764fd,Normal,No,
+pipeline.py,pipeline.py,21156,.py,c8ff46c988ecd4e770f45dc0e9d4704178f9994156e54d22c8fdaac1e7c2c17f,Normal,Yes,apkg/pipeline/pipeline.py
+pixels.js.descarga,pixels.js.descarga,8971,.descarga,1340417e7a3db80213c141cc4a49be677e70a267d250c9d4097a16a5a0482630,Incomplete/Browser Download Artifact,No,
+postcss.config.js,postcss.config.js,83,.js,fa650b380adfabb151a0b352f7135e107e6352345f899060f1c5c231228f94bf,Normal,Yes,dashboard-ui/postcss.config.js
+prepare-model.mjs,prepare-model.mjs,1799,.mjs,98faf83594527030177e953b7aeec1b52c6ab9df6fd4ecea6377b6c2a41401d7,Normal,Yes,dashboard-ui/scripts/prepare-model.mjs
+product.dto.ts,product.dto.ts,568,.ts,f145eba7b8f610b61580808822dca933220a84bcf6bd59cee7db132fdbad43e5,Normal,No,
+product.entity.ts,product.entity.ts,505,.ts,ea9f3c166d1c82119c3fc1733d8a4f98631204a980d769b7ff6e818c1f99cfb2,Normal,No,
+product.py,product.py,607,.py,90833f4aa5b4eec591c7fcd3a01dc46c7c848d8249e7567593ff9934ff9ffdb5,Normal,No,
+product_repository.py,product_repository.py,966,.py,8aea2d65f206b72780d01a4826a74a5d7451766cbe6eb1a3f6a847b095ff1016,Normal,No,
+product_service.py,product_service.py,917,.py,bb8fcf3fe752f9f00d36f52d389462a061b7a641005d81b1744c8ce22fb72d7c,Normal,No,
+products.controller.ts,products.controller.ts,989,.ts,bf6b017e26cd83c7e350d12d811665f83ae7a058fdc29cdad6d075da9361e0a4,Normal,No,
+products.module.ts,products.module.ts,545,.ts,2e59ef1ca042b8f9ae28d456a505ce7605c1d0a97455d6c1fa2fa43b2b14630f,Normal,No,
+products.py,products.py,1531,.py,496e2c6b5bd7d286b3788a336ad91394df8c242089377d6a9d17f57b25a12459,Normal,No,
+products.repository.ts,products.repository.ts,1022,.ts,cd6777021674618e74d095e93550fa2674f16b9a3855f87b0010266e32963463,Normal,No,
+products.service.ts,products.service.ts,922,.ts,3cf5115f49850fa5c62e6961a0bd3d0794c435331eb0e72f6ad6894beab09317,Normal,No,
+projects.py,projects.py,6296,.py,1b7f6940bab897b9ae94c48774e1c3e7655bedb90ce845b5ee4c62f6cbc99212,Normal,No,
+pyproject.toml,pyproject.toml,2968,.toml,fca3fb8206c3165f490fe686b274cd2c962f2caa098a6584ac3bfc665897587e,Normal,Yes,pyproject.toml
+pytest.ini,pytest.ini,152,.ini,d5d3444f1079144e2d7253cd4ea6ab26cae1198de708efc25a04ab747c22865b,Normal,Yes,pytest.ini
+python_parser.py,python_parser.py,20954,.py,727b7b09b5ce94a992afcb8a7d29a7bd54632a2182ab7316a68098bb854b77f1,Normal,Yes,apkg/parsers/python_parser.py
+recommendation_engine.py,recommendation_engine.py,30951,.py,6484d1688d9a523aec291a2b243a7aa99433da51dc89821d3dc2fe1ab67f4306,Normal,Yes,apkg/insights/recommendation_engine.py
+release.yml,release.yml,4078,.yml,3968e3a3f91d677f433b54b86be86af921abacc55aa5990315a36be13d8e61a6,Normal,No,
+reportExporter.ts,reportExporter.ts,18747,.ts,d76f800379e3e4e4b35d2230e8151c7b72e45c129f76c8e8f214b01bb6c86316,Normal,No,
+report_generator.py,report_generator.py,25001,.py,981ce4bc8304e67bf58a7398d6c1c6ee4d18b4dfb6413ee3de46c2c516e1e30d,Normal,Yes,apkg/insights/report_generator.py
+request_tracer.py,request_tracer.py,11036,.py,d928d2d9e2496bc0e7b70f2d629acf3a80f73bb88c815f579546f32a86e7193f,Normal,Yes,apkg/flows/request_tracer.py
+responsibility_inferrer.py,responsibility_inferrer.py,12039,.py,4f06f2190cd93c690a1992aa112a0db372afa00870007c111b1e247ce1a66a19,Normal,Yes,apkg/semantic/responsibility_inferrer.py
+rrweb-record.js.descarga,rrweb-record.js.descarga,182225,.descarga,375ba01ecf45a3f91f37cd6017d757b39e97831d755397cdf6d24c5b3b51bfc4,Incomplete/Browser Download Artifact,No,
+rw.js.descarga,rw.js.descarga,18631,.descarga,a1e9c6f323566dccaf48b24279014003bfb270e032c108c11b98e56965074195,Incomplete/Browser Download Artifact,No,
+saved_resource.html,saved_resource.html,38937,.html,e294a0c38248d7fa064eedf1f77d26b311f7fef7569e920c446a7f9514cd8fb2,Normal,No,
+scanner.py,scanner.py,4082,.py,83200f1c2f77acf4658c3b88421c72d098f2badf8f8a26158b08a764cb533b1f,Normal,No,
+script.conversion-tracking.js.descarga,script.conversion-tracking.js.descarga,5104,.descarga,5221fa7783b95eb20078eefdd5683007bbcc534dc1dc3b9cfa1773f3a974ca0b,Incomplete/Browser Download Artifact,No,
+scrolldepth.js.descarga,scrolldepth.js.descarga,29826,.descarga,ec4efa1e80d4279f60eefa86ec7161bb9a8472bed88611c2acab3ca28db8fc37,Incomplete/Browser Download Artifact,No,
+searchStore.ts,searchStore.ts,1881,.ts,d3ee2e398e9d7ba2e47ea149568d8df25ceb9f8bb8ce03ef5ac049ab6d5ae482,Normal,No,
+sequence_analyzer.py,sequence_analyzer.py,8315,.py,4654f5ce50bf12a7ab94a67f84589f73df98313c3a2db3a08385c15966367f54,Normal,Yes,apkg/flows/sequence_analyzer.py
+service.py,service.py,3987,.py,b0783f9a6da883b68a8e104cd30158b7ef75a2d5515d2f50847ada5c58bef0f6,Normal,Yes,apkg/service.py
+settings.py,settings.py,1843,.py,1eca1f959b4d4aaeb5a5cc7ca79fa6bdd5bab85b00f4e64c70bb7048fcb03396,Normal,No,
+setup-git-hooks.py,setup-git-hooks.py,4725,.py,4bdd135ad781fec18ece8a6fbbff7abd15cf2d41acea85aff97556a0cdb8b650,Normal,No,
+setup.ps1,setup.ps1,7142,.ps1,1f231daecd5fd9a4b1b1aff6f307baa3d41e6a6849941e300e8ef64dcc29de02,Normal,Yes,setup.ps1
+setup.py,setup.py,43,.py,7320c55745da7a97fe722dbf0622f82997826ce35498f10fbd1bd8b251a612cd,Normal,Yes,setup.py
+sheet.tsx,sheet.tsx,4428,.tsx,2fbef6b1fc7e7a92a67f8b57ddd67e76b90d612f839273cd1f2d60724fea5d6b,Normal,No,
+side_effects_detector.py,side_effects_detector.py,14096,.py,11cd6263561ab88409b2a2aff2524fa1538179ea0af43e0d339411b8519cd012,Normal,Yes,apkg/semantic/side_effects_detector.py
+smell_detector.py,smell_detector.py,12813,.py,f1b017cbc215f6f9d21633a9d9dc0ee2a2e3ab33e9f98711bb0cbf49d214dd12,Normal,Yes,apkg/smells/smell_detector.py
+smell_engine.py,smell_engine.py,8033,.py,d48ea77603f3195b23388192bd0bb3e2fa94460fbed740ccb24ff8abc5f93c03,Normal,Yes,apkg/smells/smell_engine.py
+sonar.py,sonar.py,3048,.py,634fbffd09cd3081ffdee1448741d6bf46dadd3938ea85d5859ec421aec75b51,Normal,No,
+spring-basic-model.json,spring-basic-model.json,4416,.json,7ca9af6a5f443e27f02c2ab854bae9a72d647fc7f2025ae04716b048cae9b7e4,Normal,No,
+spring-medium-model.json,spring-medium-model.json,6438,.json,5d76777685319bbaa27f7e739da9527b1109b449b638327ae43e3a3f5b2ea9ab,Normal,No,
+spring-rest-model.json,spring-rest-model.json,5744,.json,ce86cd1c97d527aab9b2dea4a15de5a1f650956c7586bf38761c940757d184ed,Normal,No,
+stack_detector.py,stack_detector.py,17923,.py,bbf5f4bb619b76d4a910a00a1edfbb06a1e63a25c98cc5dc497b33c79ddc7a99,Normal,Yes,apkg/enrichment/stack_detector.py
+staticMode.ts,staticMode.ts,4562,.ts,14edc03d158123563379cac7c3eb42a8fdc9059996ec63307431bc48ef047687,Normal,No,
+styles-CVQQFQIq.css,styles-CVQQFQIq.css,63042,.css,70d30fe8f07c3009c6e8ca58a633db332c2173986e4570e7ee84633d31f898bd,Normal,No,
+styles.css,styles.css,12567,.css,92ff62da612b97439ad271c00cdd1e882c0df92b66ea5dc31ff7840f0b6e4606,Normal,Yes,dashboard-ui/src/styles.css
+summary.ts,summary.ts,4990,.ts,904c5f345c5ed91af92e2911fd1b08656ea7ee2cff3dee95bdc71aa6cc26634d,Normal,No,
+summary_json_exporter.py,summary_json_exporter.py,81721,.py,a5ed5431c73d083716ca6d271f66f2323138b1587d2fd45fd15d47122aca78b9,Normal,Yes,apkg/exporters/summary_json_exporter.py
+system_view.py,system_view.py,3102,.py,ddd52724d8d52c78f1961055e979b9c4ffe0b093cab1beb8d4592de4b66178f7,Normal,No,
+tabs.tsx,tabs.tsx,1947,.tsx,cd1251b1bb62846d62c2a9d63d9eb4917e90e314d66a489dc353d55d60dfa82e,Normal,No,
+tailwind.config.js,tailwind.config.js,6135,.js,48487971ba2a1f8ae7a874e1cbc68a25ed0c1c712810d229b561f2035285f704,Normal,Yes,dashboard-ui/tailwind.config.js
+tasks.py,tasks.py,737,.py,d01ba1cd2ba48051cb66a41fd0fa9d053ac172c8369264f51f304ce890cc2b86,Normal,No,
+test.yml,test.yml,2950,.yml,9346d9a844cb7b44726bbddffb820f05fcdaad5aa0d8c261441d9168dafd0cdd,Normal,No,
+test_ai_routes.py,test_ai_routes.py,3683,.py,ae2e1da366de83faa1c58d4e9ab7837b4e28a5d475441e8bc0899856fadc2cbe,Normal,No,
+test_analyzer.py,test_analyzer.py,3949,.py,8e25e1d7517375fdb5d615e9b8f1b047ca8366f08df00ce425d5fd9d52d6122d,Normal,Yes,tests/unit/test_analyzer.py
+test_architecture_exporter.py,test_architecture_exporter.py,3828,.py,dafcf2338a8810636bdeb89d894f8e6ed1f91727c49af0af21d938e04e11a672,Normal,Yes,tests/unit/test_architecture_exporter.py
+test_architecture_scorer.py,test_architecture_scorer.py,17553,.py,f79b5fd9956384c408c29969e7a4bb123184b03b7db645095908ac4cf6057909,Normal,Yes,tests/unit/test_architecture_scorer.py
+test_architecture_validator.py,test_architecture_validator.py,16446,.py,550f32aeca5857c3511ca6ed69d15b822ac9a606bc6d5ea083b0ba968b0a0cc7,Normal,Yes,tests/unit/test_architecture_validator.py
+test_cache_file_hasher.py,test_cache_file_hasher.py,6289,.py,e81fb07b32c13baa53b91eacdbb4ca75dbd9a7a3003a210f76ba615cf5360603,Normal,No,
+test_cache_invalidation.py,test_cache_invalidation.py,7815,.py,6caed70ffe4a3e93f81300fd65329ae95e5fae19a0e5e4dea7c424efb8cb73dd,Normal,No,
+test_cache_manager.py,test_cache_manager.py,5953,.py,f44618a8ef9b68a8b2c103bede70324d10cd55dbf183a5976e1aff8f8da2291a,Normal,No,
+test_cache_pipeline.py,test_cache_pipeline.py,8942,.py,3a2985a6d11d8b940b58d78be6c2b279fd6664da08a2ccf8f64287867cd22c4c,Normal,No,
+test_cache_stores.py,test_cache_stores.py,9540,.py,2e48adba5433d526481fe3be3dfc05ee9214d76abb7210d93b5a63e91bc8f06b,Normal,No,
+test_call_graph.py,test_call_graph.py,16996,.py,b9352e269e32711ac531f67a82ef0b01ca37641683f718ae9c8db277514912d7,Normal,Yes,tests/unit/test_call_graph.py
+test_cli.py,test_cli.py,5454,.py,994e24d966cc9ad807053b130c53141ce60669bc3912060d65ee3df58e2a88b0,Normal,Yes,tests/unit/test_cli.py
+test_cohesion_analyzer.py,test_cohesion_analyzer.py,16492,.py,47a4150fba9dec47e754505dd3f5e869c703ae19116f4e18d6464569c3130ce4,Normal,Yes,tests/unit/test_cohesion_analyzer.py
+test_complexity_analyzer.py,test_complexity_analyzer.py,15677,.py,6cd48afba8553d4cf7e0133d6c8f92a81748a113d3b8e85164c4ff4fda6a38d4,Normal,Yes,tests/unit/test_complexity_analyzer.py
+test_components_exporter.py,test_components_exporter.py,3923,.py,77ec70656a7e160eb201ae95afe5454c76f56d859ca082e9225df062b3fec96f,Normal,Yes,tests/unit/test_components_exporter.py
+test_confidence.py,test_confidence.py,2007,.py,b3b6416474c688cd94413a51124e968600ffa9ebac5690c9bf05f388909c0153,Normal,Yes,tests/unit/test_confidence.py
+test_coupling_analyzer.py,test_coupling_analyzer.py,15258,.py,ccf06c885ad3b34fb591e091f9e3cc797e96dd236b584025c3b3c31a6af9c014,Normal,Yes,tests/unit/test_coupling_analyzer.py
+test_dashboard_ux_v1.spec.ts,test_dashboard_ux_v1.spec.ts,6973,.ts,f64095e1f35c8d031a076dbb957e3fb422c23897e8cbe4a8d4955130b1595060,Normal,No,
+test_dataflow_exporter.py,test_dataflow_exporter.py,1674,.py,d02f3265a1a0166cf4948df0975aab100c0251a62405ef7751114745002a57b0,Normal,Yes,tests/unit/test_dataflow_exporter.py
+test_description_generator.py,test_description_generator.py,18979,.py,a752a71a0fcbe088ed62618ffa6ef7fcdad2d6bec843e377dd13c05f17123ed6,Normal,Yes,tests/unit/test_description_generator.py
+test_detector.py,test_detector.py,2523,.py,7b7ddfe8d5ab04b9b532d2bb6eefbef55e9adeb1808cf531f820b082d0af11fd,Normal,Yes,tests/unit/test_detector.py
+test_endpoints_exporter.py,test_endpoints_exporter.py,1645,.py,de111fce3cf7d153670cf1ae966e31c1036bc007f10230bed1549318fe4cbe31,Normal,Yes,tests/unit/test_endpoints_exporter.py
+test_error_handling.py,test_error_handling.py,2671,.py,d0706630940f633a34c1f583c1517671951ebf0d48548da2d0f24cd0f943982a,Normal,Yes,tests/unit/test_error_handling.py
+test_events.py,test_events.py,1317,.py,139bfaea2f1c372ba89c92e7f371c6921e4f19d7a0f2846c4f5bba105853e0ec,Normal,Yes,tests/unit/test_events.py
+test_exporters.py,test_exporters.py,17459,.py,f8180bafa583f9fadafb9cacc84959f6159ba9c7bdd7dbed546ccf6240f7cd42,Normal,Yes,tests/unit/test_exporters.py
+test_fingerprint.py,test_fingerprint.py,2509,.py,e03064f2c5361450974758f296f12e03edbb80268223bac463e55c73f3d7989f,Normal,Yes,tests/unit/test_fingerprint.py
+test_flow_analyzer.py,test_flow_analyzer.py,21584,.py,d1e761923b228602fbe314221e73ed5a6576a2f0023ddd769a6187ce701f5975,Normal,Yes,tests/unit/test_flow_analyzer.py
+test_graph_analyzer.py,test_graph_analyzer.py,11649,.py,b735c9cc2bbc189895b0853e37d37813b704c55cb70aa08738b2f9eac62e161a,Normal,Yes,tests/unit/test_graph_analyzer.py
+test_imports.py,test_imports.py,412,.py,b4159562d68c4f736a81b6a15dd46b827c7d6d5e32fbba907c84027f9069cec1,Normal,Yes,tests/unit/test_imports.py
+test_language_registry.py,test_language_registry.py,7085,.py,2f00606654fc5a27911e129d8135e1095a082af241deef22385f660e2d72d8e5,Normal,Yes,tests/unit/test_language_registry.py
+test_model.py,test_model.py,8360,.py,320f7e887668f244385dc3299e0815fc1989dfef57865c0e72620c4a19ded432,Normal,Yes,tests/unit/test_model.py
+test_multilanguage.py,test_multilanguage.py,3251,.py,53d3c1524f5579d66b036f994805fa6c8d31059ef982dfbeee4a0e871e205082,Normal,Yes,tests/unit/test_multilanguage.py
+test_parser.py,test_parser.py,3195,.py,07021fd0f25047f77af47dce0f91a417bdd8568a06218220081c2f60bf360729,Normal,Yes,tests/unit/test_parser.py
+test_pipeline.py,test_pipeline.py,3679,.py,bb87b6c325723423500e1407df7a2f0d76b49c4c6d5c4cc1b9f1c17c3bca9992,Normal,Yes,tests/integration/test_pipeline.py
+test_python_endpoints.py,test_python_endpoints.py,767,.py,98e95fc6719487fc408358df798b57637a8a20250239ae1e2ee6ad2a0b88e2ae,Normal,Yes,tests/unit/test_python_endpoints.py
+test_python_parser.py,test_python_parser.py,2602,.py,3d96cf3dfbe1778e017592c0ba867536a9fd99bc32944562c238293a9abb7821,Normal,Yes,tests/unit/test_python_parser.py
+test_recommendation_engine.py,test_recommendation_engine.py,16235,.py,208e763ba3116be70183006d3b70b35360bf41e26bfc4c453ccb25e36c13d700,Normal,Yes,tests/unit/test_recommendation_engine.py
+test_report_generator.py,test_report_generator.py,18847,.py,746f5d037015880b4bfb4646d6971a2e69f555b65349410ec3adfd9fe94334ac,Normal,Yes,tests/unit/test_report_generator.py
+test_scanner.py,test_scanner.py,1342,.py,31ec5e9f750e9638b453419f0ce30325ce76148e403e422a17fdf8b75bbd7f7a,Normal,Yes,tests/unit/test_scanner.py
+test_semgrep_scanner.py,test_semgrep_scanner.py,3876,.py,79f7e861aafeb2e381a6b4be52818fb472b21f5ed9b08fb59ec13bb86108c4db,Normal,No,
+test_service.py,test_service.py,2992,.py,ea0707490a0a9b54a944c530be5257268aacad687278501773873896ad76fe6b,Normal,Yes,tests/unit/test_service.py
+test_smell_engine.py,test_smell_engine.py,12931,.py,fcf12cdcd7da233861bcb5c2f4f62e56c2e9b28a9095ebc638f409def385fb95,Normal,Yes,tests/unit/test_smell_engine.py
+test_snapshot_api.py,test_snapshot_api.py,4497,.py,6dd1302531c6b0df29d21d1534a5e490b3ecd0a2a0be3a68720dec76c4c31491,Normal,No,
+test_spring_basic.py,test_spring_basic.py,3260,.py,aa4d64bc24963c0f192da72f55cf1a7d3f0731963cfba4f08e086c7954630b71,Normal,Yes,tests/golden/test_spring_basic.py
+test_stack_detector.py,test_stack_detector.py,15527,.py,bb1e11f69e185a9eddb1f1d7b1e41c711ba4fe742a18f82fabb53c9f4b39fc8d,Normal,Yes,tests/unit/test_stack_detector.py
+test_worker.py,test_worker.py,13931,.py,b9a7511553938bcabed23184842b4cd5341579ee5802dbce45692fa09426c7bb,Normal,No,
+test_workspace_snapshots.py,test_workspace_snapshots.py,5096,.py,8bc5bc62c82bcd1e2b809f2776451304043f5595ad903a5b3f4ad9629b5007c8,Normal,No,
+tests.yaml,tests.yaml,586,.yaml,99cbddbabeb6cb77849d55b97414308631a84d1b39f702f2db8cff012650a6f0,Normal,No,
+theme.py,theme.py,1529,.py,18279fa6a40422f974c70c1e4a30dbbbb7639aa1ffe171eb4dadbb5d85d412df,Normal,Yes,apkg/ui/theme.py
+translations.ts,translations.ts,42795,.ts,665b06a8507964ef1f5138421f08b094b3b64a93ee7a38326e1df9c821bb9774,Normal,No,
+tsconfig.node.json,tsconfig.node.json,213,.json,9e2abb169ea87b7190613a1d4da57ca608463a453bd4231fa3aeee5e308370dd,Normal,No,
+turbopack-0fh_ggh641yos.js.descarga,turbopack-0fh_ggh641yos.js.descarga,11552,.descarga,e838c112f68cea8a07970edb1f73d977cf77b90f4d939d61b9def8b3b5301ac7,Incomplete/Browser Download Artifact,No,
+typescript_parser.py,typescript_parser.py,23269,.py,956d580f1490d9bb15510f095b356df44c748109a7d3f039744ad43b1243d607,Normal,No,
+update-changelog.py,update-changelog.py,7691,.py,9a4408870d60692e821ca6768b98da25a2187eb7ca3d13247d55167a1c5ef721,Normal,No,
+useAnalysisModel.ts,useAnalysisModel.ts,13547,.ts,75b2afb881f5b6c8e008c20253fd8404c988eb3dfc19f9a384875ead623bbac3,Normal,No,
+useDebounce.ts,useDebounce.ts,815,.ts,12b1ce90effd74e3942ac57c654c12bd7f9adb95f9c557d0db8a8ebdda5689d8,Normal,No,
+useEntityNavigation.ts,useEntityNavigation.ts,804,.ts,1ef6452c0f79a8d2e1342c5bb7f7e1c5f1643490b883822fa5d4fc0bf7273bc5,Normal,No,
+useGlobalSearch.ts,useGlobalSearch.ts,1005,.ts,0a587cc5a9f661dc33480c419844bb38ba8ab3d4c89cbd6d2cbb4e0ec09cc235,Normal,No,
+useTimeline.ts,useTimeline.ts,1130,.ts,22552039580a917c1a4525c9fb7d817791718fae17497e54d5f6083e677a43b7,Normal,No,
+useTranslation.ts,useTranslation.ts,1408,.ts,cac77d5aace3fc67d3be1042303bfaffda16eb745f6a9f57aac4916d550c2a79,Normal,No,
+user.dto.ts,user.dto.ts,332,.ts,49347e2a55978487520f09b9df6d0d802b5ff0013e1f2ad7d8df64c4f06525fd,Normal,No,
+user.entity.ts,user.entity.ts,620,.ts,938ab35a6f8608f35a94764e6d34a64d5112816895f3fc719181ffbfbbf4e9e0,Normal,No,
+users.controller.ts,users.controller.ts,929,.ts,341038e6b5808dbe78cd4cd0c8ed5686603c34de1887e3f1f64034cfbd240eab,Normal,No,
+users.module.ts,users.module.ts,503,.ts,5eb9df772e95bb5ff2abd851ccea0f7c5963962acd56fa1ad75e75a62b2e758b,Normal,No,
+users.repository.ts,users.repository.ts,1087,.ts,232b448ae90c4364273d842bb4fc25b7207512f2da9bf95a90d8d48462e76dab,Normal,No,
+users.service.ts,users.service.ts,859,.ts,5bc949d878d89ab0c479e1c5c60e57cc72b157d57c2fa904f0534e7ead872c59,Normal,No,
+utils.ts,utils.ts,269,.ts,b00026529f0751d2c91286759e2e491b0a8ca0de6dfb695f96641790ca2f625a,Normal,No,
+validate-workflows.py,validate-workflows.py,3899,.py,63743ec9965e643109470ee230adf7c412662283d14415a4ef2467151ecf0111,Normal,No,
+vite.config.ts,vite.config.ts,1366,.ts,eb68f712ed37b974d0f6a494613a4ae4a42ba3e9a058a46221f2d53a7b205593,Normal,No,
+vuln_scanner.py,vuln_scanner.py,5696,.py,a12f6e02f54a31fbb278f1302f45db906e6a26a7d7a535ef043f89dd24ab7152,Normal,No,
+vulnerabilities.py,vulnerabilities.py,1038,.py,27fd2e7504d8d5b79dfb933ffec11dd239d9000be2bca0106f3cd5a633b0cce6,Normal,No,
+webchat.js.descarga,webchat.js.descarga,29822,.descarga,42133e5681e5c7f627a429892536985516f609faf469c64ebaeccbecea080878,Incomplete/Browser Download Artifact,No,
+worker_manager.py,worker_manager.py,9668,.py,1ed2952c25d07b9999a3622a43d438261d7a4a0dda6facc2f534d64f31224d1b,Normal,No,
