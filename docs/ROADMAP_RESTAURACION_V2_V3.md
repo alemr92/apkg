@@ -43,9 +43,10 @@ La brecha principal no es el motor de análisis, sino **la capa de producto**:
 3. Hay cambios locales valiosos sin commit (fixes de normalización, export CSV/JSON, Mermaid,
    scroll de secciones). **No se sobrescribirán**; se integrarán o se mantendrán.
 4. El lockfile apunta a un registro privado (`inditex.jfrog.io`), lo que rompe instalaciones externas.
-5. `playwright` no está declarado en dependencias; los exportadores HTML→PDF necesitan fallback.
-6. El build actual inlinea todo el bundle (`inlineDynamicImports`), incompatible con el code-splitting
-   del shell recuperado. Se ajustará la configuración sin romper el HTML autocontenido.
+5. (resuelto) `playwright` está declarado en el extra `pdf-modern`; los exportadores HTML→PDF
+   mantienen fallback ReportLab y Chromium ya está instalado en este entorno.
+6. (decisión) Se mantiene `inlineDynamicImports` para que el HTML autocontenido siga funcionando;
+   el aviso de tamaño de chunk es esperado.
 
 ## 2. Fases
 
@@ -99,14 +100,15 @@ usa `alert()` como feedback principal.
 
 - [x] Integrar cache, Git y Semgrep en `pipeline.py`, con flags para desactivarlos y compatibilidad
       con el parse cache existente.
-- [ ] Portar la exportación agrupada y los artefactos restantes de `pipeline.py`; la preferencia de
-      endpoints universales para lenguajes no Java ya está restaurada.
+- [x] Exportación agrupada y artefactos de `apkg/pipeline/__init__.py` (`_export_artifacts`); la
+      preferencia de endpoints universales para lenguajes no Java también está restaurada.
 - [x] Portar `summary_json_exporter.py` y `insight_generator.py` con tests de regresión.
 - [x] Portar `python_parser.py`, `stack_detector.py`, `analyzer.py` y `architecture_scorer.py`
       preservando compatibilidad con los tests existentes.
 - [x] Integrar exportadores PDF Playwright de auditoría/técnico **con fallback ReportLab**
       cuando Playwright o Chromium no estén disponibles.
-- [ ] Integrar el exportador PDF de onboarding y selector agrupado en la UI.
+- [x] Integrar el exportador PDF de onboarding (con fallback ReportLab) y el selector agrupado
+      de exportación en la UI.
 - [ ] Exponer en API las capacidades que aún no tengan ruta (si falta alguna).
 - [ ] Completar tests de timeline y flujos UI; snapshots, IA y exportadores ya tienen cobertura backend.
 
@@ -179,11 +181,11 @@ Cada commit debe pasar, como mínimo, el test/build del área que toca. Los comm
 
 **Última validación:** 21 de octubre de 2026.
 
-- Backend: `1012 passed, 4 skipped` con `python -m pytest -q --disable-warnings`.
+- Backend: `1014 passed, 4 skipped` con `python -m pytest -q --disable-warnings`.
 - Frontend: build de Vite correcto (5.423 módulos; CSS ~137 KB; JS ~5,59 MB).
 - Rutas verificadas: hub, proyecto, 14 secciones, Integrations y `#/legacy`.
 - Backend de desarrollo activo en `http://127.0.0.1:4200`; `/api/health` responde `200`.
-- Playwright + Chromium instalados; auditoría y reporte técnico modernos generan PDF real.
+- Playwright + Chromium instalados; auditoría, onboarding y reporte técnico modernos generan PDF real.
 - Sin push al remoto.
 
 Commits funcionales de esta iteración:
@@ -201,6 +203,8 @@ Commits funcionales de esta iteración:
 11. `f124793` fix(export): campos clásicos en SUMMARY.json enriquecido.
 12. `bb24c69` docs: estado de la restauración.
 13. `fc2d26d` feat(pipeline): cache, Git y Semgrep integrados.
+14. `2d72dcb` feat(exporters): PDF de onboarding con fallback seguro.
 
-Pendiente de mayor valor: exportación agrupada/artefactos del pipeline, exportador PDF de onboarding,
-selector agrupado de exportación y una pasada de accesibilidad/responsive.
+Pendiente de mayor valor: tests de timeline/flujos UI, pasada de accesibilidad y responsive,
+revisión de rutas API sin cubrir, limpieza de los dos 404 opcionales en modo estático y
+actualización de `CHANGELOG`/versión.

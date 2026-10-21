@@ -5,8 +5,9 @@ does not require a browser or network access.
 
 ## PDF renderer selection
 
-`PDFAuditReportExporter` and `PDFTechnicalReportExporter` support an optional
-HTML/Playwright renderer for higher-fidelity reports:
+`PDFAuditReportExporter`, `PDFOnboardingReportExporter` and
+`PDFTechnicalReportExporter` support an optional HTML/Playwright renderer for
+higher-fidelity reports:
 
 | `APKG_PDF_RENDERER` | Behavior |
 |---|---|
@@ -30,4 +31,4 @@ back to the ReportLab renderer, so CI and air-gapped runs keep working.
 python -m pytest tests/test_exporters.py -q
 ```
 
-The fallback tests cover both audit and technical reports.
+The fallback tests cover audit, onboarding and technical reports.
