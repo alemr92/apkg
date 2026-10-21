@@ -10,10 +10,15 @@ from typing import Any, Callable
 
 from apkg.analyzer import Analyzer
 from apkg.detector import Detector
+from apkg.cache.cache_manager import CacheManager
+from apkg.cache.memory_optimizer import optimize_memory
 from apkg.errors import ErrorCode, ErrorCollector, write_error_report
+from apkg.git_integration.git_detector import GitDetector
+from apkg.git_integration.git_info import GitInfo
 from apkg.model import ModelBuilder
 from apkg.parsers import LanguageRegistry
 from apkg.scanner import Scanner
+from apkg.semgrep.scanner import SemgrepScanner
 from apkg.enrichment.enricher import enrich_model
 
 
@@ -253,7 +258,12 @@ class Pipeline:
     parser_registry: LanguageRegistry = field(default_factory=LanguageRegistry, repr=False)
     parse_workers: int = 1
     enable_cache: bool = True
+    # Kept for compatibility with the benchmark/CLI surface. Per-file parse
+    # cache entries already avoid reparsing unchanged files; the model still
+    # needs the complete file set to stay correct.
     incremental: bool = False
+    enable_semgrep: bool = True
+    enable_git: bool = True
 
     def run(self, repo_path: str | Path, output_dir: str | Path | None = None) -> dict[str, Any]:
         """
@@ -281,6 +291,14 @@ class Pipeline:
         entities: list[Any] = []
         parse_cache = _load_parse_cache(output_dir) if self.enable_cache else {}
 
+        cache_manager: CacheManager | None = None
+        if self.enable_cache and output_dir is not None:
+            try:
+                cache_manager = CacheManager(Path(output_dir) / "cache", base_path=repo_path)
+            except Exception:
+                # Caching is an optimization: a broken cache must not stop analysis.
+                cache_manager = None
+
         # Scanner(path) → list[Path]
         t0 = time.perf_counter()
         prog("Scanning project...")
@@ -292,6 +310,29 @@ class Pipeline:
             result = {"model": None, "errors": _legacy_errors(collector), "timing": timing}
             self._maybe_write_errors(collector, output_dir)
             return result
+
+        cache_changes: dict[str, Any] | None = None
+        if cache_manager is not None:
+            t0 = time.perf_counter()
+            prog("Detecting file changes...")
+            try:
+                changes = cache_manager.detect_changes(java_files)
+                cache_changes = {
+                    "changed_files": changes.changed_files,
+                    "added_files": changes.added_files,
+                    "deleted_files": changes.deleted_files,
+                    "invalidated_files": changes.invalidated_files,
+                    "reasons": changes.reasons,
+                }
+                if changes.total_changed:
+                    prog(
+                        f"Cache: {len(changes.changed_files)} modified, "
+                        f"{len(changes.added_files)} added, "
+                        f"{len(changes.deleted_files)} deleted"
+                    )
+            except Exception:
+                cache_changes = None
+            timing["cache_detection"] = time.perf_counter() - t0
 
         # Detector(path) → detection dict
         t0 = time.perf_counter()
@@ -327,6 +368,8 @@ class Pipeline:
             )
             if self.enable_cache:
                 _save_parse_cache(output_dir, parse_cache)
+            if cache_manager is not None:
+                optimize_memory()
         except Exception as e:
             collector.add_error(ErrorCode.PARSE_002, str(e), step="parser")
             timing["parser"] = time.perf_counter() - t0
@@ -374,6 +417,16 @@ class Pipeline:
         
         # Architecture Enrichment → add graph analysis, smells, scores, insights
         if model is not None:
+            if self.enable_semgrep:
+                t0 = time.perf_counter()
+                prog("Running Semgrep rules check...")
+                try:
+                    model["semgrep_findings"] = SemgrepScanner(repo_path).scan()
+                except Exception as e:
+                    model["semgrep_findings"] = []
+                    collector.add_error(ErrorCode.MODEL_001, f"Semgrep scan failed: {str(e)}", step="semgrep")
+                timing["semgrep"] = time.perf_counter() - t0
+
             t0 = time.perf_counter()
             prog("Enriching with architecture analysis...")
             try:
@@ -382,10 +435,43 @@ class Pipeline:
                 collector.add_error(ErrorCode.MODEL_001, f"Enrichment failed: {str(e)}", step="enrichment")
             timing["enrichment"] = time.perf_counter() - t0
 
+            if self.enable_git:
+                t0 = time.perf_counter()
+                try:
+                    if GitDetector.is_git_repo(str(repo_path)):
+                        prog("Detecting Git repository info...")
+                        repo = GitDetector.get_repo(str(repo_path))
+                        try:
+                            model["git"] = GitInfo(repo).get_full_info() if repo is not None else None
+                        finally:
+                            # GitPython may keep handles open on Windows; close
+                            # before the caller removes a temporary workspace.
+                            if repo is not None:
+                                repo.close()
+                    else:
+                        model["git"] = None
+                except Exception:
+                    model["git"] = None
+                timing["git"] = time.perf_counter() - t0
+
+        if cache_manager is not None and model is not None:
+            t0 = time.perf_counter()
+            prog("Updating cache...")
+            try:
+                cache_manager.update_signatures(java_files)
+                cache_manager.flush()
+                prog(f"Cache stats: {cache_manager.get_stats().overall_hit_rate * 100:.1f}% hit rate")
+            except Exception as e:
+                collector.add_error(ErrorCode.MODEL_001, f"Cache update failed: {str(e)}", step="cache")
+            timing["cache_update"] = time.perf_counter() - t0
+
         timing["total"] = time.perf_counter() - t_total
         prog("Done.")
 
         result = {"model": model, "errors": _legacy_errors(collector), "timing": timing}
+        if cache_manager is not None:
+            result["cache_stats"] = cache_manager.get_stats().to_dict()
+            result["cache_changes"] = cache_changes
         self._maybe_write_errors(collector, output_dir)
         return result
 
