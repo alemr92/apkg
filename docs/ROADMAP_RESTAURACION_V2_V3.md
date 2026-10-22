@@ -109,17 +109,17 @@ usa `alert()` como feedback principal.
       cuando Playwright o Chromium no estén disponibles.
 - [x] Integrar el exportador PDF de onboarding (con fallback ReportLab) y el selector agrupado
       de exportación en la UI.
-- [ ] Exponer en API las capacidades que aún no tengan ruta (si falta alguna).
-- [ ] Completar tests de timeline y flujos UI; snapshots, IA y exportadores ya tienen cobertura backend.
+- [x] Exponer en API las capacidades que aún no tengan ruta (si falta alguna).
+- [x] Completar tests de timeline y flujos UI; snapshots, IA y exportadores ya tienen cobertura backend.
 
 **Aceptación:** `pytest` en verde; análisis y exportación funcionan sin conexión a CDN ni navegador.
 
 ### Fase 5 — Calidad, accesibilidad y release
 
-- [ ] Eliminar warnings de build no intencionados; queda el aviso esperado de chunk >2 MB por `inlineDynamicImports`.
+- [x] Eliminar warnings de build no intencionados; queda el aviso esperado de chunk >2 MB por `inlineDynamicImports`.
 - [x] Smoke test E2E del shell (hub → proyecto → 14 secciones → Integrations → `#/legacy`).
-- [ ] Revisar responsive, teclado, contraste y estados vacíos.
-- [ ] Actualizar `CHANGELOG` y versión del proyecto (README ya documenta los exportadores).
+- [x] Revisar responsive, teclado, contraste y estados vacíos.
+- [x] Actualizar `CHANGELOG` y versión del proyecto (README ya documenta los exportadores).
 - [x] Commit por bloque verificado; sin push salvo petición expresa.
 
 **Aceptación:** build reproducible, tests verdes, documentación coherente y commits atómicos.
@@ -177,21 +177,22 @@ No se copiarán:
 
 Cada commit debe pasar, como mínimo, el test/build del área que toca. Los commits no se publican.
 
-## 6. Estado de la restauración
+## 6. Estado de la restauraci?n
 
-**Última validación:** 21 de octubre de 2026.
+**?ltima validaci?n:** 22 de octubre de 2026.
 
-- Backend: `1014 passed, 4 skipped` con `python -m pytest -q --disable-warnings`.
-- Frontend: build de Vite correcto (5.423 módulos; CSS ~137 KB; JS ~5,59 MB).
-- Rutas verificadas: hub, proyecto, 14 secciones, Integrations y `#/legacy`.
-- Backend de desarrollo activo en `http://127.0.0.1:4200`; `/api/health` responde `200`.
-- Playwright + Chromium instalados; auditoría, onboarding y reporte técnico modernos generan PDF real.
-- Modo estático carga el modelo embebido antes de llamar a la API; consola sin 404.
+- Backend: `1015 passed, 4 skipped` con `python -m pytest -q`.
+- Frontend: `9 passed` con Vitest (`timeline`, `useTimeline` y `TimelineView`).
+- Contrato API: `tests/test_api_contract.py` descubre las rutas de `apiFetch` y verifica que FastAPI las expone.
+- Build: `vite build` correcto (5.424 m?dulos; CSS 138,40 kB; JS 6.450,94 kB). El aviso de chunk >2 MB es esperado por `inlineDynamicImports`.
+- Lighthouse accessibility: `1.0` en hub, projects, overview, architecture, services, applications, infrastructure, topology, architecture explorer, risks, compliance, AI Insights, reports, integrations, timeline, settings, project settings, extensions y `#/legacy`.
+- Responsive verificado a 390, 480, 768, 1024, 1062, 1280 y 1440 px; sin desbordamiento en topbar, Settings, Topology, Reports ni tablas legacy.
+- Backend de desarrollo activo en `http://127.0.0.1:4200`; frontend en `http://127.0.0.1:5173`.
 - Sin push al remoto.
 
-Commits funcionales de esta iteración:
+Commits de esta iteraci?n:
 
-1. `a2e40ba` docs: roadmap y guía de exportadores.
+1. `a2e40ba` docs: roadmap y gu?a de exportadores.
 2. `72fe0b7` feat(ui): shell v2.6, router, Project Hub y vistas.
 3. `ac65414` fix(engine): flechas Mermaid e import del endpoint doctor.
 4. `a6df589` feat(exporters): PDF moderno opt-in con fallback ReportLab.
@@ -199,13 +200,14 @@ Commits funcionales de esta iteración:
 6. `ad0ec58` feat(export): SUMMARY.json con arquitectura enriquecida.
 7. `a9716d2` feat(insights): saltos de capa y dependencias invertidas.
 8. `52c2a08` feat(enrichment): stack Python/TypeScript.
-9. `2a6096d` feat(analyzer): jerarquía, visibilidad y dependencias inyectadas.
-10. `a5ac0b5` feat(scoring): métricas por entidad con fallback legacy.
-11. `f124793` fix(export): campos clásicos en SUMMARY.json enriquecido.
-12. `bb24c69` docs: estado de la restauración.
+9. `2a6096d` feat(analyzer): jerarqu?a, visibilidad y dependencias inyectadas.
+10. `a5ac0b5` feat(scoring): m?tricas por entidad con fallback legacy.
+11. `f124793` fix(export): campos cl?sicos en SUMMARY.json enriquecido.
+12. `bb24c69` docs: estado de la restauraci?n.
 13. `fc2d26d` feat(pipeline): cache, Git y Semgrep integrados.
 14. `2d72dcb` feat(exporters): PDF de onboarding con fallback seguro.
-15. `f322c9e` fix(ui): modo estático sin peticiones 404 al backend.
+15. `f322c9e` fix(ui): modo est?tico sin peticiones 404 al backend.
+16. `6b7a41d` fix(ui): accesibilidad responsive y tests de recuperaci?n.
+17. `docs(release)`: versi?n 2.6.0, CHANGELOG y roadmap (este commit).
 
-Pendiente de mayor valor: tests de timeline/flujos UI, pasada de accesibilidad y responsive,
-revisión de rutas API sin cubrir y actualización de `CHANGELOG`/versión.
+Pendiente: ninguno dentro del alcance del roadmap de restauraci?n v2/v3.

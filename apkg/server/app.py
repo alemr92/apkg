@@ -40,7 +40,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="APKG Studio API",
         description="Architecture analysis platform — API only",
-        version="2.1.0.dev",
+        version="2.6.0",
         lifespan=lifespan,
     )
 
@@ -72,7 +72,7 @@ def create_app() -> FastAPI:
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "version": "2.1.0.dev"}
+        return {"status": "ok", "version": "2.6.0"}
 
     return app
 

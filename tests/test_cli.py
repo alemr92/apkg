@@ -150,7 +150,7 @@ def test_cli_version_reports_package_version() -> None:
     result = runner.invoke(cli, ["--version"])
 
     assert result.exit_code == 0, result.output
-    assert "apkg, version 2.1.0.dev" in result.output
+    assert "apkg, version 2.6.0" in result.output
 
 
 def test_error_handling(tmp_path: Path) -> None:

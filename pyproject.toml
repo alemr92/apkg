@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "apkg"
-version = "2.1.0.dev"
+version = "2.6.0"
 description = "APKG - AI Project Knowledge Generator - Persistent Workspace Platform"
 authors = [{ name = "Your Name", email = "you@example.com" }]
 readme = { file = "README.md", content-type = "text/markdown" }

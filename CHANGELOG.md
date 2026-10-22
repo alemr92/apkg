@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.0] - 2026-10-22
+
+### Added
+- **Restored v2.6 workspace shell**: hash router, Project Hub, project/snapshot routes, 14 analysis sections, global Projects/Reports/Integrations/Settings pages, entity drawer, focus mode, and global `Ctrl+K` search.
+- **AI Insights actions**: chat, refactor recommendations, non-blocking toasts, and safe handling of incomplete insight payloads.
+- **Timeline workspace**: snapshot history, comparison targets, deterministic `buildTimelineVersions` helper, and `useTimeline` integration.
+- **Modern PDF exporters**: audit, technical, and onboarding reports with opt-in `APKG_PDF_RENDERER=modern|playwright|html` rendering and ReportLab fallback.
+- **Backend parity**: enriched `SUMMARY.json`, method serialization, hierarchy/visibility/dependency preservation, stack detection, layer-skip and inverted-dependency insights, entity-based scoring, Flask/FastAPI endpoints, DRF ViewSet CRUD, cache tracking, Git metadata, and Semgrep findings.
+- **Verification**: Vitest + Testing Library timeline/UI tests and `tests/test_api_contract.py`, which verifies every frontend `apiFetch` path exists in the FastAPI OpenAPI schema.
+
+### Changed
+- The v2.6 workspace remains at `/`; the classic dashboard remains available at `#/legacy`.
+- Solid accent surfaces use `--violet-solid` so white text meets WCAG contrast while icons and links keep the brighter `--violet`.
+- Aligned the Python package, frontend package, and UI version at `2.6.0`.
+- Static-mode dashboard still embeds the model and avoids backend requests; the self-contained artifact keeps `inlineDynamicImports`.
+
+### Fixed
+- Responsive overflow in the topbar, Settings, Topology, Reports, and legacy tables at mobile and intermediate widths.
+- Missing accessible names and label associations in buttons, selects, icon-only controls, dialogs, and form fields.
+- Heading hierarchy, decorative SVG exposure, focusable scroll regions, and dark-theme color contrast across workspace and legacy views.
+- Legacy KPI contrast, pie-sector labels, clickable risk cards, and settings navigation semantics.
+
+### Validation
+- Backend: `1015 passed, 4 skipped`.
+- Frontend: `9 passed` (Vitest) and a successful production build (5,424 modules; CSS 138.40 kB; JS 6,450.94 kB).
+- Lighthouse accessibility: `1.0` on hub, projects, overview, architecture, services, applications, infrastructure, topology, architecture explorer, risks, compliance, AI Insights, reports, integrations, timeline, settings, project settings, extensions, and legacy routes.
+
 ## [1.0.0] - 2026-05-20
 
 ### Added

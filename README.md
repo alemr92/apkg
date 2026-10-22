@@ -123,10 +123,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 | | |
 |---|---|
-| **Version** | 1.0.0 |
-| **Languages** | Java baseline, Python groundwork, static events |
-| **Frameworks** | Spring Boot (V1) |
-| **Status** | Stable baseline, V2 roadmap in progress |
+| **Version** | 2.6.0 |
+| **Languages** | Java, Python, TypeScript/JavaScript |
+| **Frameworks** | Spring Boot, Flask/FastAPI, Django REST Framework |
+| **Status** | v2.6 workspace restored and verified |
 
 ## Roadmap
 

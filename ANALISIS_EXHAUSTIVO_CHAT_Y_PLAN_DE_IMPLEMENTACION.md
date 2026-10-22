@@ -2,15 +2,25 @@
 
 ## APKG, la herramienta de tests y el contexto profesional de Alejandro
 
-**Archivo de entrega:** `ANALISIS_EXHAUSTIVO_CHAT_Y_PLAN_DE_IMPLEMENTACION.md`  
-**Fecha del análisis:** 2026-10-21  
-**Conversación analizada:** `https://chatgpt.com/share/6ad8c9ab-5e3c-83ed-8f97-55514d194754`  
-**Título confirmado:** `Explicación objetivos carrera`  
-**Periodo real de la conversación:** 2026-05-12 11:56 UTC a 2026-07-28 06:17 UTC  
-**Idioma del entregable:** español  
-**Destinatario:** otra IA o un equipo técnico que deba ejecutar el plan sin haber leído el chat.
+| Campo | Valor |
+|---|---|
+| **Archivo de entrega** | `ANALISIS_EXHAUSTIVO_CHAT_Y_PLAN_DE_IMPLEMENTACION.md` |
+| **Versión del documento** | 2.1 — 40 tareas, estado del repositorio y criterios globales de V1 |
+| **Fecha del análisis original** | 2026-10-21 |
+| **Fecha de esta revisión** | 2026-10-22 |
+| **Conversación analizada** | `https://chatgpt.com/share/6ad8c9ab-5e3c-83ed-8f97-55514d194754` |
+| **Título confirmado** | `Explicación objetivos carrera` |
+| **Periodo real de la conversación** | 2026-05-12 11:56 UTC a 2026-07-28 06:17 UTC |
+| **Cobertura** | 246 nodos lineales: 22 mensajes de usuario, 42 de asistente (24 visibles, 10 de contexto editable, 8 de código), 155 de herramienta y 26 de sistema |
+| **Fuente primaria** | Payload decodificado de la vista compartida (`chatgpt-decoded.json`) |
+| **Fuente auxiliar** | Export completo local `recovered/ChatGPT-Explicación objetivos carrera-20261021-1726.md` |
+| **Evidencia del repositorio** | `C:\dev\apkg`, versión `2.6.0`, validación E2E del 2026-10-21 |
+| **Idioma del entregable** | Español, UTF-8, Markdown |
+| **Destinatario** | Otra IA o un equipo técnico que deba ejecutar el plan sin haber leído el chat |
 
-> **Advertencia de alcance:** este documento no es una transcripción literal ni un resumen superficial. Es una reconstrucción razonada de requisitos, decisiones, contradicciones, tareas y criterios de verificación. No afirma que APKG esté implementado, desplegado o validado por el mero hecho de que el chat lo describa. La validación real del repositorio actual se trata como evidencia separada en la [sección 25](#25-anexos-evidencia-y-cierre).
+> **Advertencia de alcance:** este documento no es una transcripción literal ni un resumen superficial. Es una reconstrucción razonada de requisitos, decisiones, contradicciones, tareas y criterios de verificación. No afirma que APKG esté implementado, desplegado o validado por el mero hecho de que el chat lo describa. La validación real del repositorio actual se trata como evidencia separada en la [sección 26](#26-estado-actual-del-proyecto-y-del-repositorio).
+
+> **Nota de cobertura de la vista pública:** la página del enlace compartido renderiza en el DOM solo **6 mensajes** (los últimos del hilo). El payload de la vista compartida contiene la conversación completa de **246 nodos**, que es la fuente realmente analizada. El export local se usó para contraste legible. Esta distinción es importante: quien abra el enlace en un navegador sin inspeccionar el payload verá menos conversación de la que se analiza aquí. Los detalles están en la [sección 2](#2-fuentes-cobertura-y-límites-de-acceso).
 
 ---
 
@@ -25,7 +35,7 @@ La conversación contiene cuatro hilos que no deben confundirse:
 
 La decisión más importante es la congelación de V1 del 13 de mayo de 2026: **Java/Spring, tree-sitter exclusivamente, Python 3.10+, pipeline síncrono, máximo 5.000 archivos y 2 minutos, confidence determinista, fingerprints canónicos, migraciones, errores explícitos y ningún LLM**. Las propuestas anteriores de parser híbrido, async, multilingüismo, RAG o generación de tests quedan subordinadas a esa decisión.
 
-El entregable contiene **100 requisitos estables** y **33 tareas**, cada una con 16 apartados. La conclusión operativa es construir primero el núcleo determinista y verificable; la IA, la UI avanzada, el PDF, el multi-repo y el generador de tests son capas posteriores.
+El entregable contiene **100 requisitos estables** y **40 tareas** (33 recuperadas del chat y del análisis original, más 7 derivadas de esta auditoría), cada una con su ficha de 16 apartados. La conclusión operativa es construir primero el núcleo determinista y verificable; la IA, la UI avanzada, el PDF, el multi-repo y el generador de tests son capas posteriores.
 
 Los bloqueos principales son:
 
@@ -33,35 +43,84 @@ Los bloqueos principales son:
 - el canvas y los archivos `sandbox:` no se pueden auditar;
 - no hay decisión cerrada sobre PDF y dashboard en V1;
 - el repositorio actual está validado E2E, pero no certificado requisito por requisito;
-- la herramienta privada no se puede analizar sin fuente legible.
+- la herramienta privada no se puede analizar sin fuente legible;
+- **el repositorio actual (`2.6.0`) contradice la congelación de V1 del chat**: ya incluye LLM, multilingüismo, worker, PDF y dashboard, y no contiene la carpeta `schema/` que el prompt de V1 exige.
 
-### Contenido
+### Hallazgos críticos de la revisión 2026-10-22
 
-1. Propósito, alcance y método.
-2. Fuentes, cobertura y límites de acceso.
-3. Inventario cronológico.
-4. Mapa temático.
-5. Contexto profesional.
-6. Definición de APKG.
-7. Segunda herramienta de tests.
-8. Requisitos funcionales.
-9. Requisitos no funcionales.
-10. Requisitos técnicos.
-11. Knowledge model y datos.
-12. Seguridad y privacidad.
-13. Experiencia, operación y análisis competitivo.
-14. Calidad y testing.
-15. Roadmap y control de alcance.
-16. Matriz de decisiones.
-17. Contradicciones y cambios.
-18. Inventario de 33 tareas.
-19. Grafo de dependencias.
-20. Tarjetas de tareas con 16 apartados.
-21. Trazabilidad requisito → tarea → verificación.
-22. Matriz de verificación.
-23. Plan de ejecución por fases.
-24. Riesgos, vacíos y preguntas abiertas.
-25. Anexos, evidencia y cierre.
+1. **Cobertura real del enlace:** la vista pública renderiza 6 mensajes; el payload compartido contiene 246 nodos. El análisis se ha hecho sobre el payload completo, no solo sobre lo visible. No debe confundirse “lo que ve un visitante” con “lo que contiene la conversación”.
+2. **El repositorio no es el V1 del chat:** `pyproject.toml` declara `2.6.0`; existen `apkg/workspace/ai.py` y `apkg/server/routes/ai.py` con llamadas a OpenAI (`gpt-4o-mini`), un `LanguageRegistry` con parser Python, `worker/job_queue.py`, exportadores PDF y un dashboard React/Vite. El chat había congelado V1 como Java only, síncrono, sin LLM y sin PDF/UI obligatorios.
+3. **La carpeta `schema/` no existe en el repo:** el prompt de V1 exige un JSON Schema completo y validable. El repo declara un esquema mínimo embebido en `apkg/model/model_builder.py` (`schema_version` 1.0), pero no el contrato formal versionado que el plan requiere.
+4. **La validación E2E no equivale a cumplimiento de requisitos:** 36/36 API E2E, 29/29 auditoría visual y 991 tests pasados demuestran que el repo funciona en el escenario validado; no demuestran que los 100 requisitos del chat estén implementados ni que el producto sea el V1 congelado.
+5. **Los artefactos del chat siguen sin verificarse:** PDF, TXT, canvas y adjuntos no son descargables o están redactados. No se ha inventado su contenido.
+6. **Se añaden 7 tareas derivadas** (`TASK-034`–`TASK-040`) para cubrir huecos reales: política de datos, multi-módulo, accesibilidad, licencia/SBOM, caché, piloto real y doctor de entorno. Están marcadas como derivadas, no como peticiones del usuario.
+
+### Índice
+
+- [Resumen ejecutivo](#resumen-ejecutivo)
+- [1. Propósito, alcance y método](#1-propósito-alcance-y-método)
+- [2. Fuentes, cobertura y límites de acceso](#2-fuentes-cobertura-y-límites-de-acceso)
+- [3. Inventario cronológico de la conversación](#3-inventario-cronológico-de-la-conversación)
+- [4. Mapa temático](#4-mapa-temático-de-la-conversación)
+- [5. Contexto profesional: objetivos de carrera](#5-contexto-profesional-objetivos-de-carrera)
+- [6. Definición del producto APKG](#6-definición-del-producto-apkg)
+- [7. La segunda herramienta: generación de tests](#7-la-segunda-herramienta-generación-de-tests)
+- [8. Requisitos funcionales](#8-requisitos-funcionales)
+- [9. Requisitos no funcionales](#9-requisitos-no-funcionales)
+- [10. Requisitos técnicos y de arquitectura](#10-requisitos-técnicos-y-de-arquitectura)
+- [11. Requisitos del knowledge model y de datos](#11-requisitos-del-knowledge-model-y-de-datos)
+- [12. Requisitos de seguridad y privacidad](#12-requisitos-de-seguridad-y-privacidad)
+- [13. Requisitos de experiencia, operación y análisis competitivo](#13-requisitos-de-experiencia-operación-y-análisis-competitivo)
+- [14. Requisitos de calidad, testing y evaluación](#14-requisitos-de-calidad-testing-y-evaluación)
+- [15. Requisitos de roadmap y control de alcance](#15-requisitos-de-roadmap-y-control-de-alcance)
+- [16. Matriz de decisiones](#16-matriz-de-decisiones)
+- [17. Contradicciones, cambios y decisiones obsoletas](#17-contradicciones-cambios-y-decisiones-obsoletas)
+- [18. Inventario de tareas](#18-inventario-de-tareas)
+- [19. Grafo de dependencias](#19-grafo-de-dependencias)
+- [20. Tarjetas de tareas](#20-tarjetas-de-tareas)
+- [21. Matriz de trazabilidad requisito → tarea → verificación](#21-matriz-de-trazabilidad-requisito--tarea--verificación)
+- [22. Matriz de verificación](#22-matriz-de-verificación)
+- [23. Plan de ejecución por fases](#23-plan-de-ejecución-por-fases)
+- [24. Riesgos, vacíos y preguntas abiertas](#24-riesgos-vacíos-y-preguntas-abiertas)
+- [25. Anexos, evidencia y cierre](#25-anexos-evidencia-y-cierre)
+- [26. Estado actual del proyecto y del repositorio](#26-estado-actual-del-proyecto-y-del-repositorio)
+- [27. Restricciones y condiciones obligatorias consolidadas](#27-restricciones-y-condiciones-obligatorias-consolidadas)
+- [28. Errores conocidos y problemas pendientes](#28-errores-conocidos-y-problemas-pendientes)
+- [29. Funcionalidades y requisitos potencialmente olvidados](#29-funcionalidades-y-requisitos-potencialmente-olvidados)
+- [30. Criterios globales de aceptación de V1](#30-criterios-globales-de-aceptación-de-v1)
+- [31. Instrucciones maestras para la IA que continuará el proyecto](#31-instrucciones-maestras-para-la-ia-que-continuará-el-proyecto)
+- [32. Checklist global de finalización](#32-checklist-global-de-finalización)
+- [33. Glosario y referencias](#33-glosario-y-referencias)
+
+### Correspondencia con la estructura obligatoria del encargo
+
+| Sección exigida | Dónde se desarrolla | Cobertura |
+|---|---|---|
+| 1. Metadatos y alcance | Ficha inicial + [§1](#1-propósito-alcance-y-método) + [§2](#2-fuentes-cobertura-y-límites-de-acceso) | Completa |
+| 2. Resumen ejecutivo | [Resumen ejecutivo](#resumen-ejecutivo) | Completa |
+| 3. Estado actual del proyecto | [§26](#26-estado-actual-del-proyecto-y-del-repositorio) + [§22.2](#222-evidencia-del-repositorio-actual-separada-del-plan) | Completa, con evidencia separada |
+| 4. Objetivo final del usuario | [§1.1](#11-propósito) + [§5.3](#53-relación-con-apkg) + [§6](#6-definición-del-producto-apkg) | Completa |
+| 5. Contexto completo y antecedentes | [§5](#5-contexto-profesional-objetivos-de-carrera) + [§6](#6-definición-del-producto-apkg) + [§10](#10-requisitos-técnicos-y-de-arquitectura) | Completa |
+| 6. Inventario cronológico | [§3](#3-inventario-cronológico-de-la-conversación) | Completa |
+| 7. Requisitos funcionales | [§8](#8-requisitos-funcionales) | 18 requisitos |
+| 8. Requisitos no funcionales | [§9](#9-requisitos-no-funcionales) | 12 requisitos |
+| 9. Restricciones y condiciones obligatorias | [§27](#27-restricciones-y-condiciones-obligatorias-consolidadas) | Completa |
+| 10. Arquitectura y contexto técnico | [§10](#10-requisitos-técnicos-y-de-arquitectura) + [§6.4](#64-entradas-y-salidas) | Completa |
+| 11. Inventario completo de tareas | [§18](#18-inventario-de-tareas) | 40 tareas (33 originales + 7 derivadas) |
+| 12. Fichas de análisis de cada tarea | [§20](#20-tarjetas-de-tareas) | 40 fichas |
+| 13. Matriz de trazabilidad | [§21](#21-matriz-de-trazabilidad-requisito--tarea--verificación) | Completa |
+| 14. Dependencias y orden de ejecución | [§19](#19-grafo-de-dependencias) + [§23](#23-plan-de-ejecución-por-fases) | Completa |
+| 15. Decisiones y alternativas descartadas | [§16](#16-matriz-de-decisiones) + [§17](#17-contradicciones-cambios-y-decisiones-obsoletas) | Completa |
+| 16. Contradicciones y cambios de criterio | [§17](#17-contradicciones-cambios-y-decisiones-obsoletas) | Completa |
+| 17. Errores conocidos y problemas pendientes | [§28](#28-errores-conocidos-y-problemas-pendientes) | Completa |
+| 18. Riesgos técnicos y funcionales | [§24.1](#241-registro-de-riesgos) | 14 riesgos |
+| 19. Pruebas y estrategia de validación | [§14](#14-requisitos-de-calidad-testing-y-evaluación) + [§22](#22-matriz-de-verificación) | Completa |
+| 20. Criterios globales de aceptación | [§30](#30-criterios-globales-de-aceptación-de-v1) + [§23.4](#234-definition-of-done-de-v1) | Completa |
+| 21. Funcionalidades potencialmente olvidadas | [§29](#29-funcionalidades-y-requisitos-potencialmente-olvidados) | Completa |
+| 22. Preguntas abiertas | [§24.3](#243-preguntas-que-debe-responder-el-propietario) | Completa |
+| 23. Instrucciones maestras para la IA | [§31](#31-instrucciones-maestras-para-la-ia-que-continuará-el-proyecto) | Completa |
+| 24. Checklist global | [§32](#32-checklist-global-de-finalización) | Completa |
+| 25. Glosario y referencias | [§33](#33-glosario-y-referencias) | Completa |
 
 ---
 
@@ -156,7 +215,8 @@ Al terminar, el ejecutor debe poder responder sin ambigüedad:
 | Título | `Explicación objetivos carrera` |
 | IDs de conversación | `6ad8c9ab-5e3c-83ed-8f97-55514d194754` |
 | Nodo actual | `6150c2d7-96ae-4980-b16b-ef04a09d888e` |
-| Nodos lineales | 246 |
+| Nodos lineales del payload | 246 |
+| Mensajes renderizados en el DOM | **6** (solo la parte final del hilo) |
 | Mensajes de usuario | 22 |
 | Mensajes de asistente | 42 |
 | Mensajes de herramienta | 155 |
@@ -164,6 +224,8 @@ Al terminar, el ejecutor debe poder responder sin ambigüedad:
 | Nodo raíz | 1 (`client-created-root`) |
 | Fecha de creación | 2026-05-12 11:56 UTC, según el mensaje inicial |
 | Último mensaje | 2026-07-28 06:17 UTC |
+
+**Método de recuperación:** la página pública se abrió en un navegador real; el DOM solo mostró 6 mensajes. Para recuperar el resto se decodificó el payload de React Router de la propia vista compartida (`chatgpt-decoded.json`) y se contrastó con el export local. Los recuentos de 22/42/155/26 son la mitad de las apariciones de `role` en el JSON porque cada nodo declara el rol en `author` y en `message`; el total coincide con 245 nodos más la raíz. Esta explicación evita que el lector interprete los recuentos como una estimación.
 
 ### 2.2 Desglose de los 42 mensajes de asistente
 
@@ -708,7 +770,9 @@ Estos requisitos se planifican en `TASK-029`, no en V1.
 | `OPEN-04` | ¿Qué herramienta privada se está comparando? | Sin nombre ni contenido no hay análisis posible. | `NO DETERMINABLE` |
 | `OPEN-05` | ¿Se permite algún LLM local opcional en V1? | El prompt dice “no LLM”; no debe relativizarse. | `DESCARTADO` para V1. |
 | `OPEN-06` | ¿Qué métricas concretas demostrarán el objetivo profesional? | Sin métricas no se puede acreditar impacto. | `PENDIENTE DE VERIFICAR` |
-| `OPEN-07` | ¿El repositorio actual es la línea base o se reimplementa V1? | El repo ya está muy avanzado y no coincide exactamente con el V1 del chat. | `PENDIENTE DE VERIFICAR` |
+| `OPEN-07` | ¿El repositorio actual es la línea base o se reimplementa V1? | El repo ya está muy avanzado y no coincide exactamente con el V1 del chat. | `PENDIENTE DE VERIFICAR`; detalle en `OPEN-08`, no se resuelve por separado. |
+| `OPEN-08` | ¿Cuál de las tres hipótesis de línea base se adopta: H1 repo = V1, H2 repo = V2+ y V1 es un perfil, H3 re-scope de V1 a la realidad del repo? | Cambia todo el plan: alcance, requisitos, gates, esfuerzo y qué se conserva del repo. | `PENDIENTE DE VERIFICAR`; bloquea la ejecución de `TASK-001`, `TASK-032` y `TASK-034`–`TASK-040`. |
+| `OPEN-09` | ¿La llamada real a OpenAI del repo es una función aceptada, una deuda a retirar o una capacidad de V3 que debe quedar aislada y apagada por defecto? | Contradice `DEC-08` y `REQ-TEC-011`; no se puede declarar V1 sin resolverlo. | `CONTRADICTORIO`; requiere decisión del propietario. |
 
 ---
 
@@ -733,6 +797,9 @@ Estos requisitos se planifican en `TASK-029`, no en V1.
 | `C-13` | 2 minutos vs 5.000 archivos | MSG 80 fija ambos; no hay benchmark en el chat. | Es un objetivo de rendimiento, no una medición. | `PENDIENTE DE VERIFICAR`. |
 | `C-14` | “El producto no es GPT” vs provider abstraction futura | MSG 67/70 y MSG 80. | La abstracción es para V3, no para V1. | `RESUELTO` por alcance. |
 | `C-15` | “Herramienta privada” vs pedir que se la envíen | MSG 233/245. | El asistente no tenía acceso útil al contenido. | `NO DETERMINABLE`. |
+| `C-16` | “Ningún LLM en V1” vs llamada real a OpenAI en el repo | MSG 80 exige V1 sin LLM; `apkg/workspace/ai.py` y `apkg/server/routes/ai.py` leen un token y llaman a `https://api.openai.com/v1/chat/completions` con `gpt-4o-mini`. | No hay corrección posterior del usuario en el chat. El repo contradice el alcance congelado. | `CONTRADICTORIO`; requiere decisión del propietario (¿V1 obsoleto o función a retirar/aislar?). |
+| `C-17` | “Java only, síncrono, sin PDF/UI obligatorios” vs repo multilenguaje, worker, PDF y dashboard | MSG 80; repo con `LanguageRegistry`, `PythonParser`, `worker/job_queue.py`, exportadores PDF y `dashboard-ui/`. | El repo evolucionó más allá del V1 del chat, pero no hay ADR que lo declare. | `CONTRADICTORIO`; el repo es, de hecho, una línea V2+ o un prototipo ampliado. |
+| `C-18` | JSON Schema formal vs esquema embebido | MSG 80 exige `schema/` y JSON Schema completo; el repo no tiene `schema/` y declara un esquema mínimo en `apkg/model/model_builder.py`. | El contrato existe de forma parcial, pero no como artefacto versionado y validable independientemente. | `PENDIENTE DE VERIFICAR`; gap de arquitectura, no solo de documentación. |
 
 ### 17.2 Decisiones obsoletas que no deben resucitarse en V1
 
@@ -770,7 +837,7 @@ Estos requisitos se planifican en `TASK-029`, no en V1.
 - **V2/V3/V4:** explícitamente fuera de V1.
 - **BLOQUEADA:** requiere información o acceso inexistente.
 
-### 18.2 Las 33 tareas
+### 18.2 Las 40 tareas
 
 | ID | Tarea | Fase | Prioridad | Depende de | Requisitos principales | Estado real |
 |---|---|---|---|---|---|---|
@@ -807,6 +874,13 @@ Estos requisitos se planifican en `TASK-029`, no en V1.
 | `TASK-031` | Analizar la herramienta privada sin copiar código | Investigación | P2 | Acceso a TOOL-002 | TOOL-001–TOOL-004 | `BLOQUEADA`: falta contenido útil. |
 | `TASK-032` | Cerrar gaps del repositorio actual antes de producción | Hardening | P1 | TASK-024 | OPS-005, ROAD-006 | Parcialmente verificada; condiciones abiertas. |
 | `TASK-033` | Convertir objetivos de carrera en métricas y evidencia | Negocio | P1 | — | CAR-001–CAR-006, ROAD-006 | No ejecutada. |
+| `TASK-034` | Definir política de datos, retención y telemetría | Fase 4 | P1 | TASK-017, TASK-023 | NF-011, SEC-001, SEC-003, KM-012 | **Derivada.** No solicitada explícitamente; no ejecutada. |
+| `TASK-035` | Soportar repositorios Java multi-módulo | Fase 2 | P1 | TASK-006, TASK-007, TASK-009 | FUN-001, FUN-003, FUN-009, TEC-007 | **Derivada.** No ejecutada. |
+| `TASK-036` | Asegurar accesibilidad y legibilidad de las salidas | Fase 3 | P2 | TASK-015, TASK-016, TASK-018 | UX-002, UX-003, UX-005 | **Derivada y condicional** a `OPEN-02`. |
+| `TASK-037` | Declarar licencia, SBOM y cadena de suministro | Fase 5 | P1 | TASK-021, TASK-024 | TEC-002, OPS-002, NF-008 | **Derivada.** No ejecutada; `Q-09` abierta. |
+| `TASK-038` | Implementar caché incremental con invalidación verificable | Fase 4 | P2 | TASK-011, TASK-013, TASK-014 | TEC-014, NF-003, NF-006 | **Derivada.** Opcional en V1; no ejecutada. |
+| `TASK-039` | Ejecutar un piloto real con repositorio y usuario | Fase 5 | P1 | TASK-020, TASK-021, TASK-023, TASK-024 | CAL-001, CAL-005, ROAD-006, UX-005 | **Derivada.** No ejecutada. |
+| `TASK-040` | Implementar `apkg doctor` y autodiagnóstico de entorno | Fase 5 | P1 | TASK-021, TASK-023 | NF-008, OPS-005, UX-004, CAL-006 | **Derivada.** No ejecutada. |
 
 ---
 
@@ -849,6 +923,13 @@ flowchart TD
     T031[TASK-031<br/>Herramienta privada]
     T032[TASK-032<br/>Hardening repo]
     T033[TASK-033<br/>KPIs carrera]
+    T034[TASK-034<br/>Política de datos]
+    T035[TASK-035<br/>Multi-módulo]
+    T036[TASK-036<br/>Accesibilidad]
+    T037[TASK-037<br/>Licencia y SBOM]
+    T038[TASK-038<br/>Caché]
+    T039[TASK-039<br/>Piloto real]
+    T040[TASK-040<br/>Doctor]
 
     T001 --> T002
     T001 --> T003
@@ -917,6 +998,27 @@ flowchart TD
     T015 --> T025
     T016 --> T025
     T018 --> T025
+    T017 --> T034
+    T023 --> T034
+    T006 --> T035
+    T007 --> T035
+    T009 --> T035
+    T015 --> T036
+    T016 --> T036
+    T018 --> T036
+    T021 --> T037
+    T024 --> T037
+    T011 --> T038
+    T013 --> T038
+    T014 --> T038
+    T020 --> T039
+    T021 --> T039
+    T023 --> T039
+    T024 --> T039
+    T021 --> T040
+    T023 --> T040
+    T035 --> T039
+    T034 --> T039
 ```
 
 ### 19.2 Lectura del grafo
@@ -930,6 +1032,10 @@ flowchart TD
 - **La validación visual no sustituye la validación de datos:** `TASK-018` es P2.
 - **Las tareas V2–V4 no deben iniciarse hasta el gate de V1**, salvo investigación aislada como `TASK-031`.
 - **TASK-032 y TASK-033 pueden ejecutarse en paralelo**, pero no deben redefinir el alcance de V1.
+- **Carril derivado:** `TASK-034`–`TASK-040` no son peticiones literales del chat. Se añaden porque cubren riesgos reales de V1 y deben ejecutarse dentro de los gates, no como una fase infinita al final.
+- **`TASK-035` (multi-módulo) condiciona la calidad del grafo:** un repo Java real suele tener varios módulos; sin IDs de módulo, el grafo mezcla artefactos homónimos.
+- **`TASK-039` (piloto) no sustituye a los golden tests:** el piloto valida utilidad y fricción; los goldens validan corrección reproducible.
+- **`TASK-036` (accesibilidad) es condicional:** la parte documental puede ejecutarse siempre; la parte de dashboard depende de `OPEN-02`.
 
 ### 19.3 Dependencias prohibidas
 
@@ -1545,8 +1651,8 @@ No se permite:
 2. **Problema actual:** la validación del 2026-10-21 es PASS CON CONDICIONES; hay deuda de reproducibilidad y cobertura funcional.
 3. **Contexto técnico:** `docs/recovery/VISUAL_04_FINAL_VALIDATION.md`, sección 5.
 4. **Requisitos:** `REQ-OPS-005`, `REQ-ROAD-006`.
-5. **Análisis de solución:** corregir lockfile, declarar Plotly, exponer Doctor V2/C4/integraciones o documentar que son API, implementar Settings, resolver Grade, actualizar README y validar despliegue.
-6. **Plan paso a paso:** (1) reproducir `npm ci`; (2) corregir lockfile; (3) declarar Plotly; (4) revisar UI/API; (5) Settings; (6) Grade; (7) README; (8) despliegue.
+5. **Análisis de solución:** verificar el lockfile (la inspección actual muestra `registry.npmjs.org`, pero falta un `npm ci` limpio registrado), confirmar el alcance de Plotly, exponer Doctor V2/C4/integraciones o documentar que son API, implementar Settings, resolver Grade, actualizar README y validar despliegue.
+6. **Plan paso a paso:** (1) reproducir `npm ci`; (2) corregir el lockfile solo si falla; (3) confirmar Plotly; (4) revisar UI/API; (5) Settings; (6) Grade; (7) README; (8) despliegue.
 7. **Contratos:** `dashboard-ui/package-lock.json`, `pyproject.toml`/extra Plotly, `README.md`, `docs/recovery/VISUAL_05_*.md`.
 8. **Casos límite:** registry corporativo; sin red; C4 solo API; Settings sin backend; Grade sin fuente; Streamlit histórico.
 9. **Tests:** `npm ci` limpio; pytest; build; auditoría visual; health; documentación.
@@ -1576,6 +1682,139 @@ No se permite:
 14. **Resultado esperado:** narrativa profesional basada en evidencia.
 15. **Instrucciones al ejecutor:** no inventes porcentajes de ahorro; pide datos o marca el hueco.
 16. **Checklist:** `- [ ]` objetivos; `- [ ]` hipótesis; `- [ ]` métricas; `- [ ]` fuentes; `- [ ]` baseline; `- [ ]` evidencia; `- [ ]` revisión.
+
+### TASK-034 — Definir política de datos, retención y telemetría
+
+1. **Objetivo:** declarar qué datos lee, deriva, escribe, conserva y elimina APKG, con valores por defecto compatibles con `local-first`.
+2. **Problema actual:** el chat exige privacidad y no enviar código a la red, pero no define retención, caché, logs ni telemetría. El repo usa `APKG_HOME`, workspace, caché y snapshots sin una política única visible.
+3. **Contexto técnico:** `REQ-NF-011` (local-first/stateless), `REQ-SEC-001`, `REQ-SEC-003`; el repo contiene `apkg/cache/`, `apkg/workspace/` y artefactos de análisis.
+4. **Requisitos:** `REQ-NF-011`, `REQ-SEC-001`, `REQ-SEC-003`, `REQ-KM-012`.
+5. **Análisis de solución:** clasificar datos en (a) código fuente leído, (b) modelo derivado, (c) logs, (d) caché, (e) credenciales, (f) telemetría. Para cada clase: finalidad, ubicación, cifrado, retención, borrado y responsable. Telemetría desactivada por defecto y, si existe, opt-in explícito.
+6. **Plan paso a paso:** (1) inventariar escrituras reales; (2) clasificar datos; (3) fijar retención por clase; (4) definir `apkg purge`/`--no-cache`; (5) documentar; (6) añadir tests de no-persistencia de secretos; (7) revisar con seguridad.
+7. **Contratos:** `docs/security/DATA_POLICY.md`, `docs/security/RETENTION.md`, configuración de `APKG_HOME`, códigos de error de borrado.
+8. **Casos límite:** equipo compartido; CI efímera; crash dump; logs con rutas de usuario; caché con fragmentos de código; migración de workspace antiguo; borrado en Windows con archivos bloqueados.
+9. **Tests:** análisis sin red; no persistencia de tokens; `purge` deja el workspace limpio; logs redactados; caché eliminable sin romper el modelo.
+10. **Criterios de aceptación:** cada clase de dato tiene retención y borrado; no hay telemetría silenciosa; los secretos no se escriben; la política se puede auditar sin leer código.
+11. **Dependencias:** `TASK-017`, `TASK-023`; condiciona `TASK-038` y `TASK-039`.
+12. **Riesgos:** retención excesiva; fuga por logs; borrado incompleto; política teórica que no coincide con el código.
+13. **Estado real:** **derivada**, no ejecutada. No hay decisión del usuario sobre retención ni telemetría.
+14. **Resultado esperado:** política aplicable y verificable, no una declaración de intenciones.
+15. **Instrucciones al ejecutor:** no inventes una retención “razonable”; propón valores y marca los que requieran aprobación. No añadas telemetría.
+16. **Checklist:** `- [ ]` inventario; `- [ ]` clasificación; `- [ ]` retención; `- [ ]` borrado; `- [ ]` telemetría opt-in; `- [ ]` tests; `- [ ]` revisión.
+
+### TASK-035 — Soportar repositorios Java multi-módulo
+
+1. **Objetivo:** analizar un repo Maven/Gradle con varios módulos sin mezclar artefactos homónimos y sin inferir relaciones entre repositorios.
+2. **Problema actual:** el V1 del chat habla de “un proyecto” y fija 5.000 archivos, pero no define módulos. Un repo Spring real suele tener `parent`, `api`, `service`, `persistence` y `commons`; sin IDs de módulo, el grafo y los endpoints se contaminan.
+3. **Contexto técnico:** `REQ-FUN-001`, `REQ-FUN-003`, `REQ-FUN-009`, `REQ-TEC-007`; detectores Maven/Gradle y modelo de relaciones.
+4. **Requisitos:** `REQ-FUN-001`, `REQ-FUN-003`, `REQ-FUN-009`, `REQ-TEC-007`.
+5. **Análisis de solución:** descubrir módulos desde `<modules>` de `pom.xml` y `include` de `settings.gradle`; asignar `module_id` estable; registrar dependencias de build como aristas tipadas; agregar un módulo raíz; ordenar de forma determinista; no inferir módulos por carpetas.
+6. **Plan paso a paso:** (1) definir estructura de módulo; (2) implementar descubrimiento Maven; (3) implementar Gradle; (4) asignar cada archivo a un módulo; (5) construir aristas desde build files; (6) agregar fixtures multi-módulo; (7) actualizar schema y exporters.
+7. **Contratos:** `modules[]` en el knowledge model, `module_id` en entidades/endpoints, fixtures `examples/multi-module-*`, reglas de resolución.
+8. **Casos límite:** parent POM fuera de la raíz; perfiles y propiedades; `artifactId` duplicados; módulos generados; composite builds; módulo sin código; symlinks; raíz con varios builds.
+9. **Tests:** dos módulos con la misma clase no colisionan; arista de dependencia solo si está declarada; orden estable; módulo no detectado se marca `UNKNOWN`, no se inventa.
+10. **Criterios de aceptación:** cada archivo pertenece a exactamente un módulo o a `__root__`; las aristas de módulo tienen evidencia de build; el grafo sigue siendo determinista.
+11. **Dependencias:** `TASK-006`, `TASK-007`, `TASK-009`; mejora `TASK-012`, `TASK-015` y `TASK-039`.
+12. **Riesgos:** complejidad Maven/Gradle; falsos módulos; ruptura del schema; tiempo de análisis.
+13. **Estado real:** **derivada**, no ejecutada. No hay evidencia de que el repo actual analice multi-módulo correctamente.
+14. **Resultado esperado:** modelo con módulos explícitos y trazables.
+15. **Instrucciones al ejecutor:** no infieras módulos por nombres de carpeta; si el build no se puede interpretar, registra `PARTIAL` y explica por qué.
+16. **Checklist:** `- [ ]` Maven; `- [ ]` Gradle; `- [ ]` `module_id`; `- [ ]` aristas; `- [ ]` fixtures; `- [ ]` schema; `- [ ]` exporters; `- [ ]` determinismo.
+
+### TASK-036 — Asegurar accesibilidad y legibilidad de las salidas
+
+1. **Objetivo:** que la documentación generada y, si existe, el dashboard sean legibles por personas con distintas capacidades y por herramientas de asistencia.
+2. **Problema actual:** el chat pide onboarding y dashboard mínimo, pero no menciona accesibilidad. El repo tiene dashboard React con tema oscuro, modales y diagramas; no hay evidencia de auditoría WCAG.
+3. **Contexto técnico:** `REQ-UX-002`, `REQ-UX-003`, `REQ-UX-005`; dashboard condicionado por `OPEN-02`.
+4. **Requisitos:** `REQ-UX-002`, `REQ-UX-003`, `REQ-UX-005`.
+5. **Análisis de solución:** aplicar WCAG 2.2 AA al dashboard (semántica, foco, teclado, contraste, zoom, movimiento reducido); en documentación, jerarquía de encabezados, texto alternativo para diagramas, tablas con encabezados y ausencia de información solo por color.
+6. **Plan paso a paso:** (1) auditar salidas actuales; (2) definir checklist; (3) corregir semántica y foco; (4) añadir fallback textual a Mermaid; (5) probar contraste y zoom; (6) automatizar auditoría; (7) documentar límites.
+7. **Contratos:** `docs/ux/ACCESSIBILITY.md`, checklist de revisión, `audit` de accesibilidad, plantilla Markdown accesible.
+8. **Casos límite:** tema claro/oscuro; 200 % de zoom; lector de pantalla; `prefers-reduced-motion`; diagramas grandes; tablas anchas; PDF si se confirma.
+9. **Tests:** 0 violaciones críticas en `axe` si hay UI; navegación completa por teclado; contraste mínimo; encabezados sin saltos; diagrama con descripción textual.
+10. **Criterios de aceptación:** toda salida cumple el checklist; la información crítica no depende del color; el dashboard es operable sin ratón; se documenta lo no cubierto.
+11. **Dependencias:** `TASK-015`, `TASK-016`, `TASK-018`.
+12. **Riesgos:** scope creep visual; rehacer el dashboard; falsa sensación de cumplimiento por una sola herramienta.
+13. **Estado real:** **derivada**. La parte documental es ejecutable ya; la parte de UI queda bloqueada por `OPEN-02`.
+14. **Resultado esperado:** salidas utilizables y auditables, no solo “bonitas”.
+15. **Instrucciones al ejecutor:** no declares WCAG AA por usar una herramienta; documenta método, alcance y excepciones.
+16. **Checklist:** `- [ ]` auditoría; `- [ ]` semántica; `- [ ]` teclado; `- [ ]` contraste; `- [ ]` zoom; `- [ ]` diagramas; `- [ ]` checklist; `- [ ]` límites.
+
+### TASK-037 — Declarar licencia, SBOM y cadena de suministro
+
+1. **Objetivo:** que APKG se pueda distribuir con licencia clara, dependencias inventariadas y sin componentes incompatibles.
+2. **Problema actual:** `pyproject.toml` declara MIT, pero no hay evidencia de revisión de licencias transitivas, avisos de terceros ni SBOM. El repo incluye extras de PDF con dependencias pesadas.
+3. **Contexto técnico:** `REQ-TEC-002`, `REQ-OPS-002`, `REQ-NF-008`; wheel, Docker y publicación.
+4. **Requisitos:** `REQ-TEC-002`, `REQ-OPS-002`, `REQ-NF-008`.
+5. **Análisis de solución:** fijar SPDX de APKG; generar `THIRD_PARTY_NOTICES.md`; producir SBOM CycloneDX por release; comprobar licencias en CI; separar dependencias runtime, dev y extras; revisar base image y gramáticas tree-sitter.
+6. **Plan paso a paso:** (1) inventariar dependencias; (2) clasificar licencias; (3) detectar incompatibilidades; (4) generar avisos; (5) generar SBOM; (6) automatizar en release; (7) archivar evidencia.
+7. **Contratos:** `LICENSE`, `THIRD_PARTY_NOTICES.md`, `sbom/apkg-<version>.cdx.json`, job de CI, política de licencias.
+8. **Casos límite:** licencias transitivas; dual licensing; fuentes empaquetadas en PDF; base image Docker; dependencias solo dev; componentes sin licencia declarada; uso comercial.
+9. **Tests:** SBOM válido; toda dependencia runtime tiene licencia; el build falla ante denylist; los avisos coinciden con el lockfile.
+10. **Criterios de aceptación:** licencia única y explícita; SBOM reproducible; avisos completos; ninguna dependencia incomparable con distribución prevista.
+11. **Dependencias:** `TASK-021`, `TASK-024`; relacionada con `Q-09`.
+12. **Riesgos:** incumplimiento legal; SBOM desactualizado; falso positivo que bloquee el release.
+13. **Estado real:** **derivada**, no ejecutada. `Q-09` sigue abierta.
+14. **Resultado esperado:** release distribuible con cadena de suministro demostrable.
+15. **Instrucciones al ejecutor:** no cambies la licencia sin decisión del propietario; no inventes compatibilidades; marca `PENDIENTE` lo que requiera legal.
+16. **Checklist:** `- [ ]` inventario; `- [ ]` SPDX; `- [ ]` avisos; `- [ ]` SBOM; `- [ ]` CI; `- [ ]` Docker; `- [ ]` evidencia; `- [ ]` revisión legal.
+
+### TASK-038 — Implementar caché incremental con invalidación verificable
+
+1. **Objetivo:** acelerar análisis repetidos sin producir nunca resultados obsoletos ni romper el determinismo.
+2. **Problema actual:** el prompt permite caché solo con invalidación explícita; el repo tiene `apkg/cache/`, pero no hay evidencia de una matriz de invalidación probada.
+3. **Contexto técnico:** `REQ-TEC-014`, `REQ-NF-003`, `REQ-NF-006`; fingerprints y pipeline.
+4. **Requisitos:** `REQ-TEC-014`, `REQ-NF-003`, `REQ-NF-006`.
+5. **Análisis de solución:** clave de caché content-addressed con versión de herramienta, schema, parser, configuración, contenido del archivo y cierre de dependencias; caché por archivo y por fase; `--no-cache`; validación de integridad; purga; salida idéntica con y sin caché.
+6. **Plan paso a paso:** (1) definir clave; (2) definir layout; (3) implementar hit/miss; (4) invalidar por versión y configuración; (5) detectar corrupción; (6) probar matriz; (7) medir mejora.
+7. **Contratos:** `cache/manifest.json`, `apkg cache info`, `apkg cache purge`, códigos de error, documentación de invalidación.
+8. **Casos límite:** cambio solo de mtime; reloj; symlinks; escritura parcial; ejecución concurrente; caché corrupta; upgrade de parser; mismo contenido en rutas distintas.
+9. **Tests:** hit/miss correctos; invalidación por cada dimensión; caché corrupta se ignora y se reconstruye; JSON byte a byte idéntico con y sin caché; no se cachean secretos.
+10. **Criterios de aceptación:** nunca se sirve un resultado obsoleto; el ahorro se mide; la caché se puede desactivar y borrar; el determinismo se mantiene.
+11. **Dependencias:** `TASK-011`, `TASK-013`, `TASK-014`; alimenta `TASK-019`.
+12. **Riesgos:** resultados obsoletos silenciosos; corrupción; complejidad prematura; falsa mejora de rendimiento.
+13. **Estado real:** **derivada**, opcional en V1. No ejecutada.
+14. **Resultado esperado:** caché conservadora, medible y reversible.
+15. **Instrucciones al ejecutor:** si dudas, desactiva la caché. Es preferible un análisis lento y correcto a uno rápido y obsoleto.
+16. **Checklist:** `- [ ]` clave; `- [ ]` layout; `- [ ]` hit/miss; `- [ ]` invalidación; `- [ ]` corrupción; `- [ ]` purga; `- [ ]` determinismo; `- [ ]` benchmark.
+
+### TASK-039 — Ejecutar un piloto real con repositorio y usuario
+
+1. **Objetivo:** comprobar que APKG V1 es útil y comprensible en un repositorio real que no fue creado para la demo.
+2. **Problema actual:** la validación del repo actual es E2E de la aplicación, no un piloto del producto APKG V1. El chat no contiene ningún piloto con usuario real.
+3. **Contexto técnico:** `REQ-CAL-001`, `REQ-CAL-005`, `REQ-ROAD-006`, `REQ-UX-005`; gates de release.
+4. **Requisitos:** `REQ-CAL-001`, `REQ-CAL-005`, `REQ-ROAD-006`, `REQ-UX-005`.
+5. **Análisis de solución:** protocolo con consentimiento, anonimización, cuestionario previo, ejecución observada, medición de tiempo y errores, triaje de defectos y decisión go/no-go. Un solo repo y un solo usuario son suficientes para empezar, pero deben declararse.
+6. **Plan paso a paso:** (1) elegir repo y usuario; (2) obtener consentimiento; (3) definir métricas; (4) ejecutar; (5) observar fricción; (6) clasificar defectos; (7) escribir informe; (8) decidir.
+7. **Contratos:** `docs/pilot/PROTOCOL.md`, `docs/pilot/REPORT.md`, consentimiento, plantilla de incidencias, anexo de evidencias.
+8. **Casos límite:** código confidencial; sin red; usuario no disponible; repo >5.000 archivos; patrones no soportados; expectativas irreales; sesgo del autor.
+9. **Tests:** checklist de piloto; métricas registradas; ningún dato personal en el informe; cada defecto con severidad y tarea.
+10. **Criterios de aceptación:** al menos un repo real y un usuario; informe con evidencia; defectos priorizados; decisión go/no-go explícita.
+11. **Dependencias:** `TASK-020`, `TASK-021`, `TASK-023`, `TASK-024`, `TASK-035`.
+12. **Riesgos:** fuga de datos; conclusiones no generalizables; retraso del release; piloto de complacencia.
+13. **Estado real:** **derivada**, no ejecutada.
+14. **Resultado esperado:** evidencia de utilidad real, no una demo interna.
+15. **Instrucciones al ejecutor:** no conviertas el piloto en una demo guiada; observa, no ayudes, y registra los fallos.
+16. **Checklist:** `- [ ]` repo; `- [ ]` usuario; `- [ ]` consentimiento; `- [ ]` métricas; `- [ ]` ejecución; `- [ ]` defectos; `- [ ]` informe; `- [ ]` decisión.
+
+### TASK-040 — Implementar `apkg doctor` y autodiagnóstico de entorno
+
+1. **Objetivo:** diagnosticar por qué una instalación o un análisis falla, con códigos accionables y sin depender de soporte manual.
+2. **Problema actual:** el objetivo es >95 % de instalación correcta en menos de 2 minutos, pero no hay herramienta de diagnóstico. El repo tiene “Doctor V2” como función de producto, que no es lo mismo que un doctor de entorno.
+3. **Contexto técnico:** `REQ-NF-008`, `REQ-OPS-005`, `REQ-UX-004`, `REQ-CAL-006`; Windows y Linux.
+4. **Requisitos:** `REQ-NF-008`, `REQ-OPS-005`, `REQ-UX-004`, `REQ-CAL-006`.
+5. **Análisis de solución:** comprobar versión de Python, wheel, carga de tree-sitter, permisos, longitud de ruta, encoding, espacio en disco, extras opcionales, Docker y proxy. Salida humana y `--json`; exit codes; `--fix` solo para acciones seguras.
+6. **Plan paso a paso:** (1) enumerar fallos conocidos; (2) definir códigos; (3) implementar checks; (4) añadir `--json`; (5) documentar; (6) probar en entornos limpios; (7) enlazar desde errores.
+7. **Contratos:** `apkg doctor`, `apkg doctor --json`, `docs/TROUBLESHOOTING.md`, catálogo de códigos.
+8. **Casos límite:** proxy corporativo; antivirus; rutas largas Windows; falta de runtime C; ARM; home de solo lectura; Docker sin permisos; Python 3.9.
+9. **Tests:** simulación de cada fallo; exit code correcto; JSON estable; ningún falso `OK`; funciona sin red.
+10. **Criterios de aceptación:** cada fallo conocido tiene check y remedio; el doctor no modifica nada sin `--fix`; el informe es comprensible.
+11. **Dependencias:** `TASK-021`, `TASK-023`; apoya `TASK-039`.
+12. **Riesgos:** falsa confianza; checks que pasan en la máquina del autor; `--fix` destructivo.
+13. **Estado real:** **derivada**, no ejecutada.
+14. **Resultado esperado:** instalación diagnosticable y soporte reproducible.
+15. **Instrucciones al ejecutor:** no ocultes fallos para que el doctor “pase”; un doctor que siempre dice OK es peor que no tenerlo.
+16. **Checklist:** `- [ ]` checks; `- [ ]` códigos; `- [ ]` `--json`; `- [ ]` `--fix` seguro; `- [ ]` docs; `- [ ]` Windows; `- [ ]` Linux; `- [ ]` tests.
 
 ---
 
@@ -1671,10 +1910,25 @@ No se permite:
 
 ### 21.4 Comprobación de huérfanos
 
-- Las 33 tareas tienen al menos un requisito asociado.
+- Las 40 tareas tienen al menos un requisito asociado.
 - Los 100 requisitos tienen al menos una tarea o una decisión de no implementación.
 - Las tareas V2–V4 no se computan como cobertura de V1.
 - `TASK-031` no cubre nada hasta que se desbloquee.
+- Las 7 tareas derivadas se trazan en [§21.5](#215-trazabilidad-de-las-tareas-derivadas); no aumentan el número de requisitos.
+
+### 21.5 Trazabilidad de las tareas derivadas
+
+| Tarea derivada | Requisitos existentes que refuerza | Verificación | Por qué no crea requisito nuevo |
+|---|---|---|---|
+| `TASK-034` | `REQ-NF-011`, `REQ-SEC-001`, `REQ-SEC-003`, `REQ-KM-012` | `V-34` | La privacidad ya está exigida; falta hacerla operativa. |
+| `TASK-035` | `REQ-FUN-001`, `REQ-FUN-003`, `REQ-FUN-009`, `REQ-TEC-007` | `V-35` | “Proyecto” ya incluye repos multi-módulo; se explicita el contrato. |
+| `TASK-036` | `REQ-UX-002`, `REQ-UX-003`, `REQ-UX-005` | `V-36` | La legibilidad ya es objetivo de onboarding. |
+| `TASK-037` | `REQ-TEC-002`, `REQ-OPS-002`, `REQ-NF-008` | `V-37` | La distribución ya está en V1; falta su cadena de suministro. |
+| `TASK-038` | `REQ-TEC-014`, `REQ-NF-003`, `REQ-NF-006` | `V-38` | La caché ya era condicional con invalidación explícita. |
+| `TASK-039` | `REQ-CAL-001`, `REQ-CAL-005`, `REQ-ROAD-006`, `REQ-UX-005` | `V-39` | Los gates ya exigían evidencia; falta validación externa. |
+| `TASK-040` | `REQ-NF-008`, `REQ-OPS-005`, `REQ-UX-004`, `REQ-CAL-006` | `V-40` | La instalación y el troubleshooting ya son requisitos. |
+
+> **Regla:** una tarea derivada no puede introducir alcance funcional nuevo por la puerta de atrás. Si al ejecutarla aparece una capacidad que el chat no pidió, se registra como propuesta y se somete a `OPEN-08`/`OPEN-09` o a una nueva decisión.
 
 ---
 
@@ -1717,6 +1971,13 @@ No se permite:
 | `V-31` | Herramienta privada | Revisión de fuentes | `docs/competitive/` | Fuente citada y sin código copiado. | Bloqueado. |
 | `V-32` | Repo hardening | Auditoría | `VISUAL_05_*.md` | Condiciones cerradas. | Parcial. |
 | `V-33` | KPIs carrera | Revisión | `docs/career/EVIDENCE.md` | Cada objetivo con evidencia o pendiente. | No ejecutado. |
+| `V-34` | Política de datos | Auditoría + tests | `DATA_POLICY.md`, `tests/test_privacy.py` | Sin red, sin telemetría y purga verificada. | No ejecutado. |
+| `V-35` | Multi-módulo | Fixtures | `examples/multi-module-*`, `tests/test_modules.py` | Cada archivo en un módulo y aristas con evidencia. | No ejecutado. |
+| `V-36` | Accesibilidad | Auditoría | `ACCESSIBILITY.md`, `axe`/checklist | 0 críticas y navegación por teclado. | No ejecutado; UI condicional. |
+| `V-37` | Licencia y SBOM | Validación | `sbom/*.cdx.json`, `THIRD_PARTY_NOTICES.md` | SBOM válido y licencias declaradas. | No ejecutado. |
+| `V-38` | Caché | Matriz | `tests/test_cache.py` | Sin obsoletos; salida idéntica con/sin caché. | No ejecutado. |
+| `V-39` | Piloto | Estudio | `docs/pilot/REPORT.md` | Repo y usuario reales; go/no-go. | No ejecutado. |
+| `V-40` | Doctor | Simulación | `tests/test_doctor.py` | Cada fallo con código y remedio. | No ejecutado. |
 
 ### 22.2 Evidencia del repositorio actual, separada del plan
 
@@ -1740,8 +2001,8 @@ La validación del 2026-10-21 sobre `C:\dev\apkg` aporta:
 
 ### 22.3 Condiciones abiertas del repo actual
 
-1. `dashboard-ui/package-lock.json` contiene URLs de `inditex.jfrog.io`; `npm ci` no es reproducible con registry público.
-2. `plotly` no está declarado correctamente o hay un test heredado que lo requiere.
+1. `dashboard-ui/package-lock.json`: la validación previa reportó URLs de `inditex.jfrog.io`; la inspección del 2026-10-22 encuentra 157 entradas `resolved` apuntando a `registry.npmjs.org`. La condición parece resuelta, pero no hay un log de `npm ci` limpio posterior: `PENDIENTE DE VERIFICAR`.
+2. `plotly` figura en el extra `dev`; si algún test o ruta runtime lo requiere fuera de `dev`, falta declararlo: `PENDIENTE DE VERIFICAR`.
 3. Doctor V2, C4 e integraciones no están expuestos en la UI o no están documentados como solo API.
 4. Settings no implementa el flujo esperado.
 5. El “grade” de arquitectura no tiene fuente definida.
@@ -1771,6 +2032,12 @@ Estas condiciones se gestionan en `TASK-032`; no se resuelven declarándolas “
 - `TASK-023` (seguridad) debe empezar antes del release, no al final.
 - `TASK-032` (hardening del repo) puede ejecutarse en paralelo si no cambia el contrato de V1.
 - `TASK-033` (KPIs) puede ejecutarse desde el inicio, pero no debe inventar métricas.
+- `TASK-034` (política de datos) debe empezar con `TASK-023`; no se puede publicar sin ella.
+- `TASK-035` (multi-módulo) debe empezar en S3, antes de estabilizar el grafo y los exporters.
+- `TASK-036` (accesibilidad) se limita a documentación hasta que `OPEN-02` decida la UI.
+- `TASK-037` (licencia/SBOM) se ejecuta antes de `TASK-024`; es un gate de release, no un anexo.
+- `TASK-038` (caché) es P2 y se activa solo si `TASK-019` demuestra que hace falta.
+- `TASK-039` (piloto) y `TASK-040` (doctor) se preparan antes de `TASK-024` y se ejecutan en el release candidate.
 - `TASK-031` (herramienta privada) queda bloqueada hasta tener fuente.
 
 ### 23.3 Ruta mínima si el tiempo aprieta
@@ -1781,7 +2048,9 @@ Orden de recorte permitido:
 2. `TASK-025` (PDF) → opcional/no-goal.
 3. `TASK-016` (diagramas avanzados) → versión básica.
 4. `TASK-022` (observabilidad) → logs mínimos, no métricas.
-5. `TASK-028`–`TASK-030` → ya están fuera de V1.
+5. `TASK-036` (accesibilidad de UI) → solo checklist documental.
+6. `TASK-038` (caché) → desactivada por defecto.
+7. `TASK-028`–`TASK-030` → ya están fuera de V1.
 
 **No se puede recortar:**
 
@@ -1792,7 +2061,11 @@ Orden de recorte permitido:
 - golden tests;
 - seguridad;
 - benchmark;
-- instalación.
+- instalación;
+- `TASK-034` (política de datos);
+- `TASK-037` (licencia/SBOM);
+- `TASK-039` (piloto mínimo);
+- `TASK-040` (doctor).
 
 ### 23.4 Definition of Done de V1
 
@@ -1808,6 +2081,10 @@ Una tarea no está “done” hasta que:
 - [ ] Tiene evidencia ejecutada.
 - [ ] Está trazada a un requisito.
 - [ ] Está revisada por otra persona o por una comprobación independiente.
+- [ ] Está incluida en la política de datos y no persiste secretos.
+- [ ] Está inventoryada en el SBOM si añade dependencias.
+- [ ] Su salida es legible y, si tiene UI, pasa el checklist de accesibilidad.
+- [ ] Tiene evidencia de piloto o de benchmark cuando afecta a la experiencia.
 
 ### 23.5 Condiciones de parada
 
@@ -1843,6 +2120,10 @@ El ejecutor debe detenerse y preguntar si:
 | `R-12` | Documentación generada con secretos. | Media | Alto | Redacción y tests de fuga. | Seguridad. |
 | `R-13` | Gobierno del modelo se relaja. | Media | Alto | RFC, migraciones y revisión. | Arquitecto. |
 | `R-14` | Declarar producción con condiciones abiertas. | Media | Alto | `VISUAL_04` y `TASK-032`. | Release. |
+| `R-15` | Retención o caché que conserva código o secretos más de lo debido. | Media | Alto | `TASK-034`, `TASK-038`, purga y tests. | Seguridad. |
+| `R-16` | Repo multi-módulo mal modelado que mezcla artefactos homónimos. | Alta | Alto | `TASK-035`, `module_id` y fixtures. | Arquitectura. |
+| `R-17` | Dependencia con licencia incompatible o SBOM incompleto. | Media | Alto | `TASK-037`, revisión legal y CI. | Release/legal. |
+| `R-18` | Piloto que mide una demo guiada y no el producto real. | Media | Medio | `TASK-039`, protocolo observacional. | Producto. |
 
 ### 24.2 Vacíos de información
 
@@ -1856,6 +2137,9 @@ El ejecutor debe detenerse y preguntar si:
 | Nombre de la herramienta privada | No hay comparación posible. | `NO DETERMINABLE`. |
 | Métricas reales de negocio | No se puede afirmar impacto profesional. | `PENDIENTE DE VERIFICAR`. |
 | Decisión PDF/UI | No se puede cerrar el alcance de V1. | `PENDIENTE DE VERIFICAR`. |
+| Política de retención y telemetría | No se sabe qué datos persisten ni por cuánto tiempo. | `PENDIENTE DE VERIFICAR`; `TASK-034`. |
+| Semántica multi-módulo | No se sabe si “proyecto” incluye varios módulos o solo un build. | `PENDIENTE DE VERIFICAR`; `TASK-035`. |
+| Licencia y SBOM | No hay inventario legal ni decisión de distribución. | `PENDIENTE DE VERIFICAR`; `TASK-037`, `Q-09`. |
 
 ### 24.3 Preguntas que debe responder el propietario
 
@@ -1871,6 +2155,10 @@ El ejecutor debe detenerse y preguntar si:
 | `Q-08` | ¿Qué sistema operativo es el objetivo primario? | `TASK-021`. | Abierta. |
 | `Q-09` | ¿Qué licencia y propietario tendrá APKG? | Distribución. | Abierta. |
 | `Q-10` | ¿Se acepta que V1 no detecte reflexión/proxies/Lombok avanzado? | Expectativas. | Abierta. |
+| `Q-11` | ¿Qué datos puede conservar APKG y durante cuánto tiempo? | `TASK-034`. | Abierta. |
+| `Q-12` | ¿“Proyecto” incluye repos multi-módulo desde V1? | `TASK-035`. | Abierta; se recomienda que sí. |
+| `Q-13` | ¿Qué licencia y obligaciones de atribución tendrá la distribución? | `TASK-037`. | Abierta. |
+| `Q-14` | ¿Se acepta un piloto con un repo real, aunque sea confidencial? | `TASK-039`. | Abierta. |
 
 ### 24.4 Issue crítico: la herramienta privada
 
@@ -1929,7 +2217,8 @@ El último mensaje del usuario adjunta un TXT y pregunta qué puede adoptar. El 
 | Elemento | Cantidad |
 |---|---:|
 | Requisitos estables | **100** |
-| Tareas | **33** |
+| Tareas | **40** (33 originales + 7 derivadas) |
+| Tareas derivadas | **7** (`TASK-034`–`TASK-040`) |
 | Sprints V1 | **6** |
 | Matrices principales | **5** (decisiones, contradicciones, trazabilidad, verificación, riesgos) |
 | Mensajes de usuario analizados | **22** |
@@ -1950,13 +2239,14 @@ La validación del 2026-10-21 en `C:\dev\apkg` (rama `master`, HEAD `c48549e`) c
 - **Veredicto:** PASS CON CONDICIONES.
 - **No se creó commit, push ni publicación.**
 
-Condiciones pendientes: lockfile con registry privado, Plotly, Doctor V2/C4/integraciones en UI, Settings, Grade, README y despliegue real.
+Condiciones pendientes: verificar con log un `npm ci` limpio (el lockfile actual ya apunta a `registry.npmjs.org`), aclarar el alcance de `plotly` (`dev` frente a runtime), exposición de Doctor V2/C4/integraciones en UI, Settings, Grade, README y despliegue real.
 
 ### 25.5 Anexo E: qué puede hacer otra IA sin preguntar
 
 Puede:
 
 - leer este documento y ejecutar `TASK-001`–`TASK-024`;
+- ejecutar `TASK-032`, `TASK-034`–`TASK-040` dentro de los gates descritos;
 - crear ADR, schema, scanner, parser, analyzers, exporters y tests;
 - medir y documentar;
 - detenerse en los gates.
@@ -1980,7 +2270,10 @@ No puede:
 - [x] Se documentaron los `sandbox:` no descargables.
 - [x] Se separó la validación del repo de la evidencia del chat.
 - [x] Se asignaron 100 requisitos estables.
-- [x] Se asignaron 33 tareas con 16 apartados.
+- [x] Se asignaron 40 tareas con 16 apartados (33 originales + 7 derivadas).
+- [x] Se añadieron las 7 tareas derivadas con requisitos, dependencias y verificación.
+- [x] Se documentó el estado real del repositorio y sus divergencias con el V1 del chat.
+- [x] Se consolidaron restricciones, errores, huecos y criterios globales de aceptación.
 - [x] Se construyeron las matrices de decisiones, contradicciones, trazabilidad, verificación y riesgos.
 - [x] Se identificaron las decisiones obsoletas.
 - [x] Se identificaron las preguntas abiertas.
@@ -2003,6 +2296,694 @@ La prioridad absoluta es:
 6. medir, empaquetar y verificar.
 
 Todo lo demás puede esperar. Lo que no puede esperar es la honestidad sobre lo que no se ha verificado.
+
+---
+
+## 26. Estado actual del proyecto y del repositorio
+
+> **Separación de planos:** esta sección describe el repositorio `C:\dev\apkg` tal como existe el 2026-10-22. No describe el V1 congelado del chat. Confundir ambos planos es el error más caro que puede cometer el siguiente ejecutor.
+
+### 26.1 Ficha verificada del repositorio
+
+| Campo | Valor | Evidencia |
+|---|---|---|
+| Ruta | `C:\dev\apkg` | Inspección directa. |
+| Rama y HEAD de referencia | `master`, `6b7a41d` | `docs/recovery/VISUAL_04_FINAL_VALIDATION.md`. |
+| Versión declarada | `2.6.0` | `pyproject.toml`, campo `version`. |
+| Descripción declarada | `APKG - AI Project Knowledge Generator - Persistent Workspace Platform` | `pyproject.toml`. |
+| Python mínimo | `>=3.10` | `pyproject.toml`. |
+| Licencia declarada | MIT | `pyproject.toml` y `LICENSE`. |
+| Dependencias runtime | `click`, `pydantic`, `attrs`, `rich`, `reportlab`, `tree-sitter`, `tree-sitter-java`, `jsonschema`, `Pygments`, `fastapi`, `uvicorn`, `websockets`, `GitPython`, `networkx` | `pyproject.toml`. |
+| Extras | `dev` (incluye `plotly`), `pdf` (`weasyprint`, `Pillow`), `pdf-modern` (`playwright`) | `pyproject.toml`. |
+| CLI | Presente en `apkg/cli/` | Inspección del árbol. |
+| API local | FastAPI en `apkg/server/` | Inspección del árbol y validación E2E. |
+| Dashboard | React 18 + Vite 5 en `dashboard-ui/` | `dashboard-ui/package.json`. |
+| Tests | 48 archivos `test_*.py` en la raíz de `tests/` | Inspección del árbol. |
+| Validación E2E | PASS CON CONDICIONES | `VISUAL_04_FINAL_VALIDATION.md`, 2026-10-21. |
+| Estado de publicación | Sin commit, push ni despliegue en este trabajo | Restricción del encargo. |
+
+### 26.2 Qué está verificado y qué no
+
+| Afirmación | Estado | Base |
+|---|---|---|
+| El backend arranca y responde `health` | `VERIFICADO` | Validación 2026-10-21. |
+| La API E2E pasa 36/36 | `VERIFICADO` | `api-e2e-postfix.log`. |
+| La auditoría visual pasa 29/29 | `VERIFICADO` | `audit.json`. |
+| Pytest pasa 991 y omite 4 | `VERIFICADO` | `pytest-final.log`. |
+| Pytest de cierre v2.6 pasa 1015 y omite 4 | `VERIFICADO` | Ejecuci?n local del 2026-10-22. |
+| Vitest de timeline/UI pasa 9/9 | `VERIFICADO` | `dashboard-ui` (2026-10-22). |
+| Lighthouse accessibility alcanza 1.0 en las rutas verificadas | `VERIFICADO` | Auditor?a local del 2026-10-22. |
+| El build Vite termina con exit 0 | `VERIFICADO` | `VISUAL_04`. |
+| El pipeline real analiza 37 clases y 27 endpoints en 0,82 s | `VERIFICADO` en ese escenario | `VISUAL_04`. |
+| El repo cumple los 100 requisitos del chat | `NO VERIFICADO` | No existe matriz requisito→test. |
+| El repo es el V1 congelado del chat | `REFUTADO` | LLM, multi-language, worker, PDF y dashboard presentes. |
+| El repo tiene un JSON Schema formal versionado | `REFUTADO` | No existe `schema/`; hay esquema embebido. |
+| El repo no usa LLM | `REFUTADO` | `apkg/workspace/ai.py`, `apkg/server/routes/ai.py`. |
+| El repo es Java only | `REFUTADO` | `LanguageRegistry` registra Python. |
+| El repo es síncrono | `REFUTADO` | `apkg/worker/job_queue.py`, `worker_manager.py`. |
+| El repo no exporta PDF | `REFUTADO` | Múltiples `pdf_*_exporter.py`. |
+| El repo no tiene UI | `REFUTADO` | `dashboard-ui/`. |
+| El repo analiza 5.000 archivos en menos de 2 minutos | `NO VERIFICADO` | No hay benchmark de ese límite en la evidencia. |
+| El repo produce JSON byte a byte determinista | `NO VERIFICADO` | No se ejecutó doble análisis comparado en esta auditoría. |
+| El repo está listo para producción | `NO` | Veredicto PASS CON CONDICIONES. |
+
+### 26.3 Divergencias entre el V1 del chat y el repositorio
+
+| ID | Dimensión | V1 congelado (chat) | Repo actual | Evidencia | Estado |
+|---|---|---|---|---|---|
+| `D-01` | IA | Ningún LLM, embeddings ni RAG. | Llamada real a OpenAI con `gpt-4o-mini` y fallback determinista. | `apkg/workspace/ai.py`, `apkg/server/routes/ai.py`. | `CONTRADICTORIO` (`C-16`, `OPEN-09`). |
+| `D-02` | Lenguajes | Java/Spring only. | `LanguageRegistry` con Java y Python. | `apkg/parsers/__init__.py`. | `CONTRADICTORIO` (`C-17`). |
+| `D-03` | Ejecución | Pipeline síncrono. | Cola de jobs, worker manager y watcher. | `apkg/worker/`. | `CONTRADICTORIO` (`C-17`). |
+| `D-04` | Salidas | Markdown, Mermaid y JSON. | Además HTML, Confluence, OpenAPI y una familia de exporters PDF. | `apkg/exporters/`. | `EXCEDE EL ALCANCE`. |
+| `D-05` | Interfaz | CLI primero; dashboard opcional. | Dashboard React/Vite con once secciones y auditoría visual. | `dashboard-ui/`, `VISUAL_04`. | `EXCEDE EL ALCANCE` (`OPEN-02`). |
+| `D-06` | Contrato de datos | JSON Schema formal en `schema/`. | Esquema mínimo embebido `MODEL_SCHEMA_V1` con `schema_version` 1.0. | `apkg/model/model_builder.py`. | `PARCIAL` (`C-18`). |
+| `D-07` | Posicionamiento | “Generador de conocimiento y documentación”. | “Persistent Workspace Platform”. | `pyproject.toml`. | `DIVERGENTE`. |
+| `D-08` | Persistencia | Local-first y stateless por defecto. | Workspace, `APKG_HOME`, caché, snapshots e integración Git. | `apkg/workspace/`, `apkg/cache/`, `apkg/git_integration/`. | `TENSIÓN` (`REQ-NF-011`). |
+| `D-09` | Límites | 5.000 archivos y 2 minutos. | No hay evidencia de que esos límites estén aplicados y medidos. | Ausencia de benchmark del límite. | `PENDIENTE DE VERIFICAR`. |
+| `D-10` | Versión | V1 en 12 semanas. | `2.6.0`, sin ADR que declare qué es V1. | `pyproject.toml`, ausencia de `docs/adr/`. | `PENDIENTE DE VERIFICAR`. |
+
+### 26.4 Activos reutilizables del repositorio
+
+| Activo | Qué aporta | Reutilización en V1 | Riesgo |
+|---|---|---|---|
+| `apkg/scanner/` | Recorrido y exclusiones. | Alta, tras verificar `.apkgignore` y límites. | Puede no respetar el contrato exacto. |
+| `apkg/parsers/java_parser.py` | Parsing Java con tree-sitter. | Alta. | Cobertura Spring no verificada. |
+| `apkg/model/model_builder.py` | Construcción del modelo y validación embebida. | Media; sustituir por schema formal. | Esquema incompleto. |
+| `apkg/confidence/` | Scores y breakdown. | Alta, si las reglas son deterministas. | Reglas no auditadas contra el prompt. |
+| `apkg/fingerprint/` | Hashes. | Alta, si el JSON es canónico. | Canonicalización no verificada. |
+| `apkg/graph/` | Grafo y serialización. | Alta. | Relaciones multi-módulo pueden colisionar. |
+| `apkg/exporters/` | Markdown, Mermaid, JSON y más. | Media; recortar a V1. | Superficie excesiva y mantenimiento. |
+| `apkg/cli/` | Punto de entrada. | Alta. | Contratos y exit codes por verificar. |
+| `tests/` | 991 tests ejecutados. | Alta como base, no como prueba de V1. | Prueban el repo actual, no el contrato del chat. |
+| `apkg/worker/` | Async y jobs. | **No** para V1. | Contradice `DEC-03`. |
+| `apkg/workspace/ai.py` | LLM. | **No** para V1. | Contradice `DEC-08`. |
+
+> **Regla de reutilización:** un activo es reutilizable si cumple el contrato del V1, no porque ya exista. La existencia de código no es evidencia de conformidad.
+
+### 26.5 Hipótesis de línea base
+
+| Hipótesis | Definición | Qué implicaría | Coste | Riesgo | Valoración |
+|---|---|---|---|---|---|
+| `H1` | El repo actual **es** el V1 y el chat quedó obsoleto. | Reescribir requisitos, aceptar LLM/multi-language/worker/PDF/UI como V1 y renunciar a la congelación. | Bajo en código, alto en coherencia. | Pérdida de foco y de la promesa determinista. | `DESCARTABLE` salvo decisión explícita. |
+| `H2` | El repo es un laboratorio **V2+**; V1 es un **perfil** estricto del repo. | Congelar un perfil V1, aislar LLM/worker/multi-language/PDF/UI tras flags, validar el contrato y publicar el perfil. | Medio. | Complejidad de flags y deuda de dos productos. | **Recomendada como propuesta**, no decidida. |
+| `H3` | Se **re-scopea** V1 a la realidad del repo. | Aceptar el producto ampliado, re-baselinar requisitos, tests y calendario. | Alto. | Se pierde la ventaja de un núcleo pequeño y verificable. | `POSPUESTA` hasta que el propietario decida. |
+
+**Recomendación razonada (no decisión):** `H2`. Permite conservar el valor ya construido sin mentir sobre el alcance: el repo sigue siendo el laboratorio, y V1 se define como un perfil verificable con LLM, worker, multi-language, PDF y dashboard apagados o fuera del gate. La decisión corresponde al propietario (`OPEN-08`, `Q-05`).
+
+### 26.6 Lo que no se puede concluir
+
+- No se puede concluir que APKG V1 esté implementado.
+- No se puede concluir que el repo actual sea el producto del chat.
+- No se puede concluir que los 991 tests cubran los 100 requisitos.
+- No se puede concluir que el análisis sea determinista sin una prueba de doble ejecución.
+- No se puede concluir que los límites de 5.000 archivos y 2 minutos se cumplan.
+- No se puede concluir que el PDF, el canvas o los adjuntos del chat existan.
+- No se puede concluir nada sobre la herramienta privada.
+
+---
+
+## 27. Restricciones y condiciones obligatorias consolidadas
+
+> Esta sección no añade requisitos: consolida los que ya están en las secciones 8–15 y en el prompt de V1. Sirve como lista de control para que ninguna restricción se pierda entre tablas.
+
+### 27.1 Restricciones de alcance
+
+| ID | Restricción | Fuente | Cumplimiento | Consecuencia si se viola |
+|---|---|---|---|---|
+| `RES-01` | V1 solo Java/Spring Boot. | `DEC-04`, `REQ-NF-001` | El pipeline marca otros lenguajes como `UNSUPPORTED`. | Se rompe el foco y el presupuesto. |
+| `RES-02` | Entrada: carpeta local. ZIP/Git fuera de V1. | `REQ-FUN-001`, `OPEN-03` | El comando acepta una ruta de directorio. | Se añade superficie de red y seguridad. |
+| `RES-03` | Sin LLM, embeddings ni RAG en V1. | `DEC-08`, `REQ-TEC-011` | Sin claves ni llamadas a modelos. | Se pierde determinismo y privacidad. |
+| `RES-04` | Sin workers, colas ni async en V1. | `DEC-03`, `REQ-NF-005` | Un comando secuencial. | Se multiplican estados y fallos. |
+| `RES-05` | Sin multi-repo ni inferencia entre repos. | `DEC-15`, `ROAD-003` | Un repo por ejecución. | Relaciones especulativas. |
+| `RES-06` | Generación de tests fuera de V1. | `DEC-16`, `ROAD-004` | Producto separado, V4. | Contamina el núcleo. |
+| `RES-07` | PDF y dashboard son condicionales. | `DEC-09`, `DEC-17`, `OPEN-01`, `OPEN-02` | No bloquean la release. | Se promete lo no decidido. |
+| `RES-08` | No ejecutar código del repo analizado. | `REQ-TEC-012`, `REQ-SEC-002` | Solo lectura de archivos. | Riesgo de seguridad y reproducibilidad. |
+
+### 27.2 Restricciones técnicas
+
+| ID | Restricción | Fuente | Cumplimiento |
+|---|---|---|---|
+| `RES-09` | Parser único: `tree-sitter-java`. | `DEC-02`, `REQ-TEC-001` | Sin JavaParser, Spoon ni compilador Java. |
+| `RES-10` | Python 3.10+. | `REQ-NF-004` | CI en 3.10, 3.11 y 3.12. |
+| `RES-11` | Wheel precompilado de tree-sitter. | `REQ-TEC-002` | Sin toolchain C/C++ en instalación. |
+| `RES-12` | Máximo 5.000 archivos y 2 minutos. | `REQ-NF-002`, `REQ-NF-003` | Error claro al superar el límite. |
+| `RES-13` | Salida determinista. | `REQ-NF-006` | JSON canónico y fingerprints estables. |
+| `RES-14` | `schema_version` y migraciones. | `REQ-KM-003`, `REQ-KM-004` | Ningún modelo sin versión. |
+| `RES-15` | Procedencia y confidence por artefacto. | `REQ-FUN-014`, `REQ-FUN-015` | Sin archivo/línea no está completo. |
+| `RES-16` | Grafo en memoria, sin Neo4j. | `DEC-07`, `REQ-TEC-009` | JSON serializable. |
+
+### 27.3 Restricciones de seguridad y privacidad
+
+| ID | Restricción | Fuente | Cumplimiento |
+|---|---|---|---|
+| `RES-17` | Análisis local-first y sin red por defecto. | `REQ-NF-011`, `REQ-SEC-001` | Sin telemetría ni subida de código. |
+| `RES-18` | Sin secretos en logs, JSON ni documentación. | `REQ-SEC-003` | Redacción y tests de fuga. |
+| `RES-19` | Sin publicación, commit, push ni despliegue sin autorización. | `REQ-SEC-008` | Acción explícita del usuario. |
+| `RES-20` | No inventar contenido de adjuntos inaccesibles. | Encargo | Etiquetas `PENDIENTE`/`NO DETERMINABLE`. |
+| `RES-21` | No copiar código propietario de la herramienta privada. | `REQ-TOOL-001` | Solo ideas y comparación. |
+
+### 27.4 Restricciones de calidad y entrega
+
+| ID | Restricción | Fuente | Cumplimiento |
+|---|---|---|---|
+| `RES-22` | Golden tests escritos a mano, no generados por el propio parser. | `REQ-CAL-001`, `R-11` | Salidas ideales versionadas. |
+| `RES-23` | No perder archivos en silencio. | `REQ-NF-007` | Estado y código por archivo. |
+| `RES-24` | No declarar “done” sin evidencia ejecutada. | `REQ-CAL-008`, `§23.4` | Log, fecha y commit. |
+| `RES-25` | No usar el porcentaje de cobertura como sustituto de calidad. | `REQ-CAL-007` | Pruebas de comportamiento. |
+| `RES-26` | No declarar producción con condiciones abiertas. | `R-14`, `TASK-032` | Cierre documentado. |
+| `RES-27` | No introducir una dependencia sin inventariarla. | `TASK-037` | SBOM y avisos. |
+
+### 27.5 Restricciones del encargo actual
+
+| ID | Restricción | Cumplimiento |
+|---|---|---|
+| `RES-28` | El entregable es un Markdown UTF-8 con enlaces internos, IDs estables, tablas y bloques de código. | Este documento. |
+| `RES-29` | No se debe modificar el repositorio para “demostrar” el análisis. | Sin cambios de código en este trabajo. |
+| `RES-30` | Se debe distinguir `CONFIRMADO`, `DECLARADO`, `PROPUESTO`, `VERIFICADO`, `DESCARTADO`, `PENDIENTE DE VERIFICAR` y `NO DETERMINABLE`. | Etiquetas usadas en todo el documento. |
+| `RES-31` | Se debe poder ejecutar el plan sin haber leído el chat. | Tareas, contratos y criterios de aceptación explícitos. |
+
+### 27.6 Precedencia normativa
+
+Cuando dos fuentes choquen, se aplica este orden:
+
+1. **Declaración explícita y posterior del usuario** en la conversación.
+2. **Prompt de V1 del 13 de mayo de 2026** (MSG 80), por ser la congelación más específica.
+3. **Propuestas del asistente aceptadas o no rebatidas**, solo si no contradicen 1 o 2.
+4. **Comportamiento observado del repositorio**, que **nunca** prevalece sobre 1 o 2; solo informa del estado real.
+5. **Inferencias de este documento**, marcadas como `PROPUESTO` o `PENDIENTE`.
+
+> Si el repositorio hace algo distinto de lo que el usuario congeló, el repositorio es evidencia de deuda, no una enmienda silenciosa al alcance.
+
+### 27.7 Restricciones negociables y no negociables
+
+| No negociables en V1 | Negociables o condicionales |
+|---|---|
+| Java/Spring only | Dashboard mínimo |
+| tree-sitter only | PDF |
+| Sync | Diagramas avanzados |
+| Sin LLM | Observabilidad detallada |
+| 5.000 archivos / 2 minutos | Caché |
+| Determinismo | Accesibilidad de UI (la documental no es negociable) |
+| Schema versionado y migraciones | Piloto ampliado a más de un repo |
+| Errores explícitos | Formato exacto de los informes |
+| Local-first | Docker como único método de distribución |
+
+---
+
+## 28. Errores conocidos y problemas pendientes
+
+> **Definición:** un “error” aquí es una divergencia verificable entre lo que el proyecto declara y lo que el repositorio o la evidencia muestran. No es una lista de culpas; es una lista de trabajo.
+
+### 28.1 Registro de errores y deuda
+
+| ID | Error o deuda | Evidencia | Severidad | Estado | Tarea |
+|---|---|---|---|---|---|
+| `E-01` | Identidad del producto divergente: “Persistent Workspace Platform” frente a “generador de conocimiento”. | `pyproject.toml`. | Media | `CONFIRMADO` | `TASK-001` |
+| `E-02` | El repo incluye capacidades que el V1 congelado prohíbe. | `D-01`–`D-05`. | Alta | `CONFIRMADO` | `TASK-001`, `OPEN-08` |
+| `E-03` | No existe `schema/` ni JSON Schema formal versionado. | `Test-Path schema` = falso; esquema embebido. | Alta | `CONFIRMADO` | `TASK-004` |
+| `E-04` | Lógica de IA duplicada en `workspace/ai.py` y `server/routes/ai.py`. | Dos archivos con el mismo bloque OpenAI. | Media | `CONFIRMADO` | `TASK-027`, `OPEN-09` |
+| `E-05` | `LanguageRegistry` registra Python y contradice Java only. | `apkg/parsers/__init__.py`. | Alta | `CONFIRMADO` | `TASK-002`, `TASK-026` |
+| `E-06` | Worker y cola de jobs contradicen el pipeline síncrono. | `apkg/worker/`. | Alta | `CONFIRMADO` | `TASK-013`, `TASK-026` |
+| `E-07` | Superficie de exporters PDF/HTML/Confluence/OpenAPI muy superior a V1. | `apkg/exporters/`. | Media | `CONFIRMADO` | `TASK-001`, `TASK-025` |
+| `E-08` | Dashboard complejo y validado antes de estabilizar el contrato V1. | `dashboard-ui/`, `VISUAL_04`. | Media | `CONFIRMADO` | `TASK-018`, `OPEN-02` |
+| `E-09` | Condición de lockfile con registry privado. | `VISUAL_04` la declara; el lockfile actual muestra 157 URLs de `registry.npmjs.org`. | Media | `PENDIENTE DE VERIFICAR`: parece resuelta, falta un `npm ci` limpio registrado. | `TASK-032` |
+| `E-10` | `plotly` solo figura en el extra `dev`. | `pyproject.toml`. | Baja | `PENDIENTE DE VERIFICAR`: si es dependencia runtime, falta declararla. | `TASK-032` |
+| `E-11` | Doctor V2, C4 e integraciones no están expuestos en la UI o no se documentan como API. | `VISUAL_04`, sección 5. | Media | `PENDIENTE DE VERIFICAR` | `TASK-032` |
+| `E-12` | El flujo de Settings no implementa lo esperado. | `VISUAL_04`, sección 5. | Media | `PENDIENTE DE VERIFICAR` | `TASK-032` |
+| `E-13` | El “grade” de arquitectura (70) no tiene fuente definida. | `VISUAL_04`. | Media | `PENDIENTE DE VERIFICAR` | `TASK-032` |
+| `E-14` | README no distingue con claridad el dashboard React del Streamlit histórico. | `VISUAL_04`. | Baja | `PENDIENTE DE VERIFICAR` | `TASK-032` |
+| `E-15` | Despliegue real sin TLS, proxy, autenticación, CORS, límites ni observabilidad validados. | `VISUAL_04`. | Alta | `PENDIENTE DE VERIFICAR` | `TASK-032` |
+| `E-16` | Adjuntos del chat inaccesibles. | `Perfecto.odt`, PDF, TXT. | Media | `PENDIENTE DE VERIFICAR` | `TASK-031` |
+| `E-17` | La vista pública solo renderiza 6 mensajes. | DOM vs payload de 246 nodos. | Baja | `CONFIRMADO`; riesgo de análisis incompleto si no se decodifica. | Este documento |
+| `E-18` | Herramienta privada sin fuente útil. | MSG 233/245. | Media | `BLOQUEADA` | `TASK-031` |
+| `E-19` | La afirmación de “documento maestro completo” no es verificable. | MSG 75/232 frente a canvas redactado. | Media | `NO DETERMINABLE` | `TASK-001` |
+| `E-20` | No hay trazabilidad requisito→test en el repo. | Ausencia de matriz. | Alta | `CONFIRMADO` | `TASK-020`, `TASK-024` |
+
+### 28.2 Prioridad de corrección
+
+1. **Antes de escribir código:** `E-02`, `E-03`, `E-20` y la decisión `OPEN-08`/`OPEN-09`.
+2. **Antes de la release:** cerrar o documentar `E-01`, `E-09`–`E-15`; dejar `E-16` y `E-18` explícitamente bloqueadas.
+3. **Después de la release:** `E-04`–`E-08`, que son deuda de arquitectura del laboratorio, no del perfil V1.
+
+### 28.3 Lo que no es un error
+
+- Que el repo tenga más funciones que el V1: es deuda de alcance, no un bug.
+- Que el dashboard exista: es una decisión abierta, no una violación automática.
+- Que el esquema esté embebido: es un contrato parcial, no una ausencia total.
+- Que haya tests: es un activo, aunque no pruebe el contrato correcto.
+
+---
+
+## 29. Funcionalidades y requisitos potencialmente olvidados
+
+> **Criterio:** un hueco entra aquí si el chat lo exige de forma implícita, si un repo Java real lo necesita para no producir resultados engañosos, o si su ausencia invalida un gate. No entra si es una idea nueva sin anclaje en requisitos.
+
+### 29.1 Huecos cubiertos por tareas derivadas
+
+| ID | Hueco | Por qué se olvidó | Riesgo si no se cubre | Tarea |
+|---|---|---|---|---|
+| `H-01` | Política de datos, retención y telemetría. | El chat habla de privacidad, no de ciclo de vida del dato. | Persistencia indefinida de código o secretos. | `TASK-034` |
+| `H-02` | Repositorios Java multi-módulo. | “Proyecto” se asumió como un único build. | Artefactos homónimos mezclados y grafo incorrecto. | `TASK-035` |
+| `H-03` | Accesibilidad y legibilidad de salidas. | Se priorizó el contenido sobre la forma. | Documentación y UI inutilizables para parte del equipo. | `TASK-036` |
+| `H-04` | Licencia, avisos y SBOM. | Se asumió que `license = "MIT"` bastaba. | Release legalmente insegura. | `TASK-037` |
+| `H-05` | Caché con invalidación verificable. | Se mencionó como opción, sin contrato. | Resultados obsoletos silenciosos. | `TASK-038` |
+| `H-06` | Piloto con repo y usuario reales. | Se confundió validación E2E con validación de producto. | Se declara utilidad sin evidencia externa. | `TASK-039` |
+| `H-07` | Doctor de entorno y troubleshooting. | Se confió en que la instalación “funcionaría”. | Soporte manual y tasa de éxito desconocida. | `TASK-040` |
+
+### 29.2 Huecos menores absorbidos por tareas existentes
+
+| Hueco | Dónde se cubre | Nota |
+|---|---|---|
+| Symlinks, junctions y bucles de directorios. | `TASK-006` | Deben tener política explícita y no colgar el scanner. |
+| Encoding, BOM, CRLF y archivos binarios. | `TASK-006`, `TASK-014` | Un archivo no legible debe quedar `UNPARSEABLE`, no desaparecer. |
+| Exit codes y modo CI. | `TASK-017` | La CLI debe ser automatizable. |
+| Idioma de la documentación generada. | `TASK-015` | V1 puede ser español/inglés; no se decide aquí. |
+| Precedencia de configuración (CLI, env, archivo). | `TASK-017` | Sin precedencia clara, el resultado no es reproducible. |
+| Raíz de monorepo y módulo por defecto. | `TASK-035` | `__root__` explícito. |
+| Archivos gigantes y límites por archivo. | `TASK-006` | Presupuesto antes de parsear. |
+| Rutas largas en Windows. | `TASK-040` | Check y remedio. |
+
+### 29.3 Huecos que siguen abiertos
+
+| ID | Hueco | Estado | Qué falta |
+|---|---|---|---|
+| `H-08` | Migración de los modelos del repo `2.6.0` al schema V1. | `PENDIENTE DE VERIFICAR` | Inventario de campos y migrador. |
+| `H-09` | Línea base de hardware para el benchmark. | `PENDIENTE DE VERIFICAR` | CPU, RAM, disco y sistema operativo de referencia. |
+| `H-10` | Modelo de negocio, precio y soporte. | `NO DETERMINABLE` | Decisión del propietario. |
+| `H-11` | Residencia de datos y cumplimiento legal. | `PENDIENTE DE VERIFICAR` | Jurisdicción y datos reales. |
+| `H-12` | Licencia de la herramienta privada y de sus ideas. | `NO DETERMINABLE` | Fuente y revisión legal. |
+| `H-13` | Nombre comercial y marca. | `PENDIENTE DE VERIFICAR` | Decisión del propietario. |
+| `H-14` | Consentimiento y contenido de telemetría. | `PENDIENTE DE VERIFICAR` | `TASK-034`. |
+| `H-15` | SLA, soporte y política de deprecación. | `PENDIENTE DE VERIFICAR` | Fuera de V1 técnico, dentro de producto. |
+| `H-16` | Versionado de la documentación generada. | `PENDIENTE DE VERIFICAR` | ¿Se versiona con el repo o se regenera? |
+
+### 29.4 Regla de gestión de huecos
+
+Un hueco nuevo no se convierte en requisito por conveniencia. Se registra con:
+
+1. evidencia de que existe;
+2. requisito existente al que afecta;
+3. riesgo de no cubrirlo;
+4. tarea propuesta;
+5. decisión de incluirlo en V1, posponerlo o descartarlo.
+
+Si no hay evidencia, se marca `PENDIENTE DE VERIFICAR` y no se implementa.
+
+---
+
+## 30. Criterios globales de aceptación de V1
+
+> **Principio:** V1 no se acepta por “funcionar en la demo”. Se acepta cuando cada gate tiene evidencia ejecutada, reproducible y trazable a un requisito.
+
+### 30.1 Gates de aceptación
+
+| Gate | Criterio | Evidencia mínima | Bloquea |
+|---|---|---|---|
+| `G0` | Línea base decidida: `OPEN-08` y `OPEN-09` cerradas; alcance V1 firmado. | ADR con decisión, fecha y consecuencias. | Todo el proyecto. |
+| `G1` | Contrato de datos: schema formal, validación, versión y migración. | `schema/` + tests + modelo válido e inválido. | Parser y exporters. |
+| `G2` | Análisis: scanner, detectores, parser y analyzers con procedencia. | Fixtures Java/Spring y errores explícitos. | Grafo y documentación. |
+| `G3` | Determinismo y errores: doble ejecución idéntica; ningún archivo perdido. | JSON byte a byte + informe de estados. | Release. |
+| `G4` | Salidas: Markdown, Mermaid y JSON consistentes; CLI estable. | Golden tests y render de Mermaid. | Release. |
+| `G5` | Rendimiento e instalación: 5.000 archivos < 120 s; wheel limpio < 2 min; > 95 % de éxito. | Benchmark + instalación limpia Windows/Linux. | Release. |
+| `G6` | Calidad y entrega: goldens, CI 3.10–3.12, seguridad, política de datos, SBOM, accesibilidad documental, piloto y doctor. | Suite, logs, SBOM, informe de piloto y checklist de accesibilidad. | Release. |
+
+### 30.2 Criterios funcionales
+
+- [ ] Un comando analiza una carpeta local y produce `model.json`, Markdown y Mermaid.
+- [ ] El modelo incluye controllers, services, repositories, entities, DTOs y endpoints cuando existen.
+- [ ] Cada endpoint tiene método, ruta, controller, archivo y línea; lo desconocido se marca, no se inventa.
+- [ ] Cada dependencia y relación tiene evidencia y confianza.
+- [ ] El informe muestra escaneados, parseados, parciales, fallidos, ignorados y no soportados.
+- [ ] Los archivos de otros lenguajes se marcan `UNSUPPORTED` sin intentar parsearlos.
+- [ ] Un repo multi-módulo asigna cada archivo a un módulo y no mezcla homónimos.
+- [ ] La documentación generada permite onboarding sin leer todo el código.
+- [ ] Los diagramas respetan límites y se pueden renderizar.
+- [ ] El JSON es válido contra el schema y se puede volver a cargar.
+- [ ] La misma entrada y versión producen la misma salida.
+- [ ] Un fallo de parseo no elimina el archivo del informe.
+
+### 30.3 Criterios no funcionales
+
+- [ ] 5.000 archivos en menos de 120 s en el hardware de referencia.
+- [ ] Memoria pico y CPU dentro del presupuesto declarado.
+- [ ] Instalación limpia en Windows y Linux en menos de 2 minutos.
+- [ ] Sin red, sin ejecución de código del repo y sin secretos en salidas.
+- [ ] Python 3.10, 3.11 y 3.12 en CI.
+- [ ] `apkg doctor` diagnostica los fallos conocidos.
+- [ ] SBOM y avisos de terceros presentes en el artefacto.
+- [ ] Accesibilidad documental verificada; UI verificada si existe.
+
+### 30.4 V1 no se acepta si…
+
+- el alcance sigue abierto o el repo no tiene un perfil V1 declarado;
+- el schema no es formal o no hay migraciones;
+- se pierde un archivo sin estado ni motivo;
+- la doble ejecución produce JSON distinto;
+- el benchmark no se ha ejecutado en el límite;
+- la instalación depende de un registry privado o de compilar tree-sitter;
+- hay LLM, worker, multi-language o PDF dentro del gate V1 sin decisión;
+- el piloto no existe o se disfraza de demo;
+- no hay SBOM ni política de datos;
+- se declara producción con TLS, autenticación o proxy sin validar.
+
+### 30.5 Registro de aceptación
+
+```text
+ACEPTACIÓN V1 — REGISTRO
+Fecha:
+Commit:
+Perfil V1:
+Hipótesis de línea base (H1/H2/H3):
+OPEN-08: [cerrada / abierta]  OPEN-09: [cerrada / abierta]
+G0: [ ]  G1: [ ]  G2: [ ]  G3: [ ]  G4: [ ]  G5: [ ]  G6: [ ]
+Benchmark: ____ s / ____ MB / ____ CPU
+Instalación: ____ s / ____ % éxito
+Piloto: repo ____ / usuario ____ / veredicto ____
+Excepciones aceptadas:
+Riesgos residuales:
+Firmado por:
+```
+
+---
+
+## 31. Instrucciones maestras para la IA que continuará el proyecto
+
+> Este apartado está escrito para ser copiado tal cual en el contexto de otra IA. No requiere el chat original; requiere obedecer la evidencia.
+
+### 31.1 Orden de lectura obligatorio
+
+1. [§26](#26-estado-actual-del-proyecto-y-del-repositorio): qué existe realmente.
+2. [§27](#27-restricciones-y-condiciones-obligatorias-consolidadas): qué no se puede hacer.
+3. [§16](#16-matriz-de-decisiones) y [§17](#17-contradicciones-cambios-y-decisiones-obsoletas): qué se decidió y qué quedó obsoleto.
+4. [§18](#18-inventario-de-tareas)–[§22](#22-matriz-de-verificación): qué ejecutar y cómo verificarlo.
+5. [§30](#30-criterios-globales-de-aceptación-de-v1): cuándo se puede declarar terminado.
+
+### 31.2 Reglas epistémicas
+
+- No afirmes que algo está implementado sin evidencia ejecutada.
+- No inventes el contenido de adjuntos, canvas o archivos `sandbox:`.
+- Distingue siempre: `CONFIRMADO`, `DECLARADO`, `PROPUESTO`, `VERIFICADO`, `DESCARTADO`, `REFUTADO`, `PENDIENTE DE VERIFICAR`, `NO DETERMINABLE`.
+- Una propuesta del asistente no es una decisión del usuario.
+- Un test que pasa no demuestra un requisito si el test no prueba ese requisito.
+- Un documento que dice “completo” no es evidencia de que lo esté.
+
+### 31.3 Antes de escribir código
+
+1. Resolver `OPEN-08` (línea base) y `OPEN-09` (LLM). Sin esto, detenerse.
+2. Escribir un ADR con la hipótesis elegida y sus consecuencias.
+3. Crear el perfil V1: qué módulos, flags y dependencias entran y cuáles quedan fuera.
+4. Verificar que el perfil no importa LLM, worker, multi-language, PDF ni UI en el camino crítico.
+5. Definir el schema antes de tocar exporters.
+6. Escribir los golden tests ideales a mano antes de generar salidas.
+
+### 31.4 Prohibiciones absolutas
+
+- No añadir LLM, RAG, embeddings o claves a V1.
+- No añadir workers, colas o async a V1.
+- No añadir lenguajes distintos de Java/Spring a V1.
+- No inferir relaciones multi-repo.
+- No generar tests dentro de APKG V1.
+- No ejecutar `mvn`, `gradle`, `npm`, jars, scripts ni contenedores del repo analizado.
+- No enviar código a la red.
+- No copiar código de la herramienta privada.
+- No hacer commit, push, publicación o despliegue sin autorización.
+- No borrar funcionalidad del repo para “limpiar” sin ADR y tests.
+
+### 31.5 Flujo de trabajo por tarea
+
+1. Leer la ficha de 16 apartados de la tarea.
+2. Verificar dependencias y que el gate anterior esté cerrado.
+3. Escribir el contrato o actualizarlo.
+4. Escribir primero los tests que fallan.
+5. Implementar lo mínimo.
+6. Ejecutar tests, determinismo y análisis de regresión.
+7. Registrar evidencia: comando, salida, fecha, commit.
+8. Actualizar la matriz de trazabilidad y el estado real.
+9. Marcarla como hecha solo si cumple `§23.4`.
+
+### 31.6 Evidencia aceptable
+
+| Tipo | Aceptable | No aceptable |
+|---|---|---|
+| Test | Log con comando, fecha y resultado. | “Los tests pasan”. |
+| Benchmark | JSON con hardware, versión y percentiles. | Una cifra sin contexto. |
+| Instalación | Log limpio en máquina/entorno declarado. | “Funciona en mi máquina”. |
+| Schema | Validación de un válido y un inválido. | Captura de pantalla. |
+| Seguridad | Test de no-red, no-ejecución y redacción. | Declaración de intenciones. |
+| Piloto | Informe con repo, usuario, métricas y defectos. | Demo guiada. |
+
+### 31.7 Protocolo de parada
+
+Detente y pregunta si:
+
+- `OPEN-08` u `OPEN-09` siguen abiertas;
+- el repo contradice el perfil V1 que se intenta construir;
+- un fixture no se puede validar;
+- el PDF/UI bloquea la release sin decisión;
+- un requisito exige una capacidad prohibida;
+- una dependencia no tiene wheel o licencia clara;
+- el benchmark supera el presupuesto de forma estructural;
+- el piloto revela un fallo de seguridad o de privacidad;
+- se pretende declarar producción sin TLS, autenticación y proxy.
+
+### 31.8 Prompt de arranque
+
+```text
+Vas a continuar APKG V1. Antes de escribir código:
+1. Lee ANALISIS_EXHAUSTIVO_CHAT_Y_PLAN_DE_IMPLEMENTACION.md, secciones 26, 27, 16, 17, 18 y 30.
+2. Comprueba si OPEN-08 (línea base) y OPEN-09 (LLM) están cerradas. Si no lo están, detente y pide decisión.
+3. No asumas que el repositorio actual es el V1 del chat: inspecciona versión, dependencias y módulos.
+4. Trabaja solo con Java/Spring, tree-sitter, pipeline síncrono, sin LLM, sin PDF/UI en el camino crítico.
+5. Para cada tarea: lee su ficha, escribe tests, implementa, mide y adjunta evidencia.
+6. No inventes contenido de adjuntos ni declares terminado nada sin log reproducible.
+7. No hagas commit, push ni despliegue sin autorización.
+8. Si el repositorio contradice el alcance, registra la contradicción y para.
+```
+
+### 31.9 Criterio de terminación
+
+La IA puede declarar “V1 terminado” solo si:
+
+- `G0`–`G6` están cerrados con evidencia;
+- el registro de aceptación de `§30.5` está completo;
+- no hay contradicciones abiertas que afecten al alcance;
+- las tareas derivadas obligatorias (`TASK-034`, `TASK-035`, `TASK-037`, `TASK-039`, `TASK-040`) están cerradas;
+- el repositorio tiene un perfil V1 reproducible y separado del laboratorio.
+
+---
+
+## 32. Checklist global de finalización
+
+### 32.1 Cierre de este análisis
+
+- [x] Conversación identificada y titulada.
+- [x] 246 nodos del payload contabilizados.
+- [x] 22 mensajes de usuario, 42 de asistente, 155 de herramienta y 26 de sistema revisados.
+- [x] Adjuntos inaccesibles documentados sin inventar contenido.
+- [x] Canvas y `sandbox:` marcados como no determinables.
+- [x] 100 requisitos estables asignados.
+- [x] 40 tareas con ficha de 16 apartados.
+- [x] Matrices de decisiones, contradicciones, trazabilidad, verificación y riesgos.
+- [x] Estado real del repositorio separado del plan.
+- [x] Sin cambios de código, commit, push ni publicación.
+
+### 32.2 Decisiones del propietario
+
+- [ ] `OPEN-01` PDF cerrado.
+- [ ] `OPEN-02` dashboard cerrado.
+- [ ] `OPEN-03` entrada ZIP/Git cerrada.
+- [ ] `OPEN-04` herramienta privada identificada.
+- [ ] `OPEN-06` métricas de carrera definidas.
+- [ ] `OPEN-08` hipótesis de línea base elegida.
+- [ ] `OPEN-09` política de LLM del repo decidida.
+- [ ] `Q-09`/`Q-13` licencia y distribución decididas.
+- [ ] `Q-11` retención de datos aprobada.
+- [ ] `Q-14` piloto autorizado.
+
+### 32.3 Construcción de V1
+
+- [ ] `TASK-001` alcance y ADR.
+- [ ] `TASK-002` patrones y estados.
+- [ ] `TASK-003` repos de referencia.
+- [ ] `TASK-004` schema formal.
+- [ ] `TASK-005` validación y migraciones.
+- [ ] `TASK-006` scanner y límites.
+- [ ] `TASK-007` detectores.
+- [ ] `TASK-008` parser Java.
+- [ ] `TASK-009` endpoints y dependencias.
+- [ ] `TASK-010` confidence y procedencia.
+- [ ] `TASK-011` canonical y fingerprints.
+- [ ] `TASK-012` grafo.
+- [ ] `TASK-013` orquestador síncrono.
+- [ ] `TASK-014` errores e informe.
+- [ ] `TASK-015` Markdown.
+- [ ] `TASK-016` Mermaid.
+- [ ] `TASK-017` JSON y CLI.
+- [ ] `TASK-018` API/dashboard solo si `OPEN-02` lo aprueba.
+- [ ] `TASK-019` benchmarks.
+- [ ] `TASK-020` goldens y determinismo.
+- [ ] `TASK-021` packaging.
+- [ ] `TASK-022` observabilidad.
+- [ ] `TASK-023` seguridad.
+- [ ] `TASK-024` release candidate.
+- [ ] `TASK-025` PDF solo si `OPEN-01` lo aprueba.
+- [ ] `TASK-032` hardening del repo.
+- [ ] `TASK-033` métricas de carrera.
+
+### 32.4 Tareas derivadas
+
+- [ ] `TASK-034` política de datos.
+- [ ] `TASK-035` multi-módulo.
+- [ ] `TASK-036` accesibilidad documental; UI si aplica.
+- [ ] `TASK-037` licencia y SBOM.
+- [ ] `TASK-038` caché, si se activa.
+- [ ] `TASK-039` piloto real.
+- [ ] `TASK-040` doctor.
+
+### 32.5 Gates de release
+
+- [ ] `G0` línea base decidida.
+- [ ] `G1` schema y migraciones.
+- [ ] `G2` análisis con procedencia.
+- [ ] `G3` determinismo y errores.
+- [ ] `G4` salidas consistentes.
+- [ ] `G5` rendimiento e instalación.
+- [ ] `G6` calidad, SBOM, piloto y doctor.
+- [ ] Registro de aceptación firmado.
+
+### 32.6 Temas bloqueados o fuera de alcance
+
+- [ ] `TASK-026` V2 no iniciada.
+- [ ] `TASK-027`–`TASK-028` V3 no iniciadas.
+- [ ] `TASK-029`–`TASK-030` V4 no iniciadas.
+- [ ] `TASK-031` bloqueada hasta tener fuente.
+- [ ] PDF/UI no prometidos sin decisión.
+
+### 32.7 Calidad del entregable
+
+- [x] Enlaces internos revisados.
+- [x] IDs estables y sin duplicados.
+- [x] Recuentos coherentes (100 requisitos, 40 tareas).
+- [x] UTF-8 y Markdown válido.
+- [x] Sin afirmaciones inventadas sobre artefactos inaccesibles.
+- [x] Limitaciones declaradas.
+
+---
+
+## 33. Glosario y referencias
+
+### 33.1 Glosario
+
+| Término | Definición operativa en este documento |
+|---|---|
+| **APKG** | Herramienta que analiza un repositorio y genera un knowledge model, documentación y diagramas. |
+| **Knowledge model** | Representación estructurada y versionada del sistema analizado; es el producto central, no un subproducto. |
+| **Artefacto** | Entidad del modelo: clase, endpoint, dependencia, relación, evento, etc. |
+| **Entidad** | Nodo del modelo con tipo, nombre, archivo, línea y procedencia. |
+| **Relación** | Arista tipada entre entidades, con evidencia y confianza. |
+| **Endpoint** | Ruta HTTP detectada, con método, controller, request/response y estado de detección. |
+| **Confidence** | Score determinista que expresa la fiabilidad de un artefacto; se agrega con MIN. |
+| **Trust level** | Categoría cualitativa: verificado, inferencia fuerte, inferencia débil, desconocido. |
+| **Procedencia** | Archivo, línea y regla que justifican un artefacto. |
+| **Fingerprint** | Hash SHA-256 sobre JSON canónico, jerárquico y estable. |
+| **JSON canónico** | Serialización determinista: orden de claves, floats y encoding definidos. |
+| **`schema_version`** | Versión del contrato del knowledge model; obligatoria para migrar. |
+| **Migración** | Transformación automática de un modelo antiguo al schema actual. |
+| **Parse state** | Estado de un archivo: `DISCOVERED`, `PARSED`, `PARTIAL`, `UNPARSEABLE`, `IGNORED`, `UNSUPPORTED`. |
+| **Golden test** | Salida ideal escrita a mano y versionada para comparar el resultado del análisis. |
+| **Fixture** | Repositorio o archivo de prueba con resultado esperado. |
+| **Benchmark** | Medición reproducible de tiempo, memoria y CPU en un caso definido. |
+| **Gate** | Condición verificable que bloquea el avance a la siguiente fase. |
+| **DoD** | Definition of Done: criterios que una tarea debe cumplir para considerarse terminada. |
+| **Non-goal** | Capacidad explícitamente excluida del alcance. |
+| **ADR** | Architecture Decision Record: decisión, contexto, alternativas y consecuencias. |
+| **RFC** | Propuesta formal de cambio del modelo o del contrato. |
+| **Scope creep** | Expansión no controlada del alcance. |
+| **Línea base** | Conjunto de código y decisiones sobre el que se construye V1. |
+| **V1/V2/V3/V4** | Fases de producto: núcleo determinista, multi-language/async, IA/multi-repo, testgen/governance. |
+| **LLM** | Modelo de lenguaje; prohibido en V1. |
+| **RAG** | Retrieval-Augmented Generation; prohibido en V1. |
+| **tree-sitter** | Parser incremental; en V1 solo `tree-sitter-java`. |
+| **Módulo Maven/Gradle** | Unidad de build con su propio `pom.xml` o `build.gradle`; se identifica con `module_id`. |
+| **SBOM** | Software Bill of Materials; inventario de componentes y licencias. |
+| **SPDX** | Estándar de identificación de licencias. |
+| **CycloneDX** | Formato de SBOM usado como contrato de salida. |
+| **WCAG 2.2 AA** | Nivel de accesibilidad de referencia para la UI y la documentación. |
+| **Determinismo** | Misma entrada y versión producen exactamente la misma salida. |
+| **Local-first** | El análisis ocurre en la máquina del usuario; sin red por defecto. |
+| **Stateless** | El análisis no requiere estado persistente para producir salidas. |
+| **Redacción** | Ocultación de secretos y datos sensibles en logs y documentos. |
+| **Piloto** | Validación con un repo y un usuario reales, fuera del entorno del autor. |
+| **Doctor** | Comando de autodiagnóstico del entorno de instalación y ejecución. |
+| **Cache key** | Clave content-addressed que determina si una entrada de caché es válida. |
+| **Stale** | Resultado obsoleto que no corresponde a la entrada actual. |
+| **Manifest multi-repo** | Declaración explícita de repositorios y relaciones; nunca inferida. |
+| **Test generation** | Generación automática de tests; producto separado, V4. |
+
+### 33.2 Referencias internas del repositorio
+
+| Ruta | Uso |
+|---|---|
+| `pyproject.toml` | Versión, dependencias, extras y licencia. |
+| `apkg/workspace/ai.py` | LLM que contradice V1. |
+| `apkg/server/routes/ai.py` | Duplicado del LLM. |
+| `apkg/parsers/__init__.py` | `LanguageRegistry` con Java y Python. |
+| `apkg/worker/job_queue.py` | Async/worker que contradice V1. |
+| `apkg/model/model_builder.py` | Esquema embebido `MODEL_SCHEMA_V1`. |
+| `apkg/exporters/` | Exporters Markdown, Mermaid, JSON, PDF y otros. |
+| `dashboard-ui/` | Dashboard React/Vite. |
+| `tests/` | Suite de 48 archivos `test_*.py` en la raíz. |
+| `docs/recovery/VISUAL_04_FINAL_VALIDATION.md` | Validación E2E del 2026-10-21. |
+| `docs/recovery/evidence/logs/api-e2e-postfix.log` | Evidencia API. |
+| `docs/recovery/evidence/logs/pytest-final.log` | Evidencia pytest. |
+| `docs/recovery/evidence/visual/audit.json` | Evidencia visual. |
+| `recovered/ChatGPT-Explicación objetivos carrera-20261021-1726.md` | Export legible de la conversación. |
+| `chatgpt-decoded.json` | Payload completo de 246 nodos. |
+
+### 33.3 Referencias externas
+
+| Referencia | Uso |
+|---|---|
+| `https://chatgpt.com/share/6ad8c9ab-5e3c-83ed-8f97-55514d194754` | Conversación analizada. |
+| JSON Schema | Contrato del knowledge model. |
+| tree-sitter y `tree-sitter-java` | Parser de V1. |
+| Mermaid | Diagramas. |
+| WCAG 2.2 | Accesibilidad. |
+| SPDX y CycloneDX | Licencias y SBOM. |
+| Maven y Gradle | Build y módulos. |
+| Spring Boot | Framework objetivo de V1. |
+
+### 33.4 Etiquetas de estado
+
+| Etiqueta | Significado |
+|---|---|
+| `CONFIRMADO` | Decisión explícita o requisito aceptado. |
+| `DECLARADO` | El chat o un documento lo afirma, sin verificación independiente. |
+| `PROPUESTO` | Recomendación del asistente o de este documento, no decidida por el usuario. |
+| `VERIFICADO` | Comprobado con evidencia ejecutada o inspección directa. |
+| `DESCARTADO` | Evaluado y excluido. |
+| `PENDIENTE DE VERIFICAR` | Hay indicios, pero falta evidencia. |
+| `NO DETERMINABLE` | No se puede establecer con la información disponible. |
+| `BLOQUEADA` | Requiere una fuente o decisión inexistente. |
+| `CONTRADICTORIO` | Dos fuentes verificables no coinciden. |
+| `REFUTADO` | La evidencia demuestra lo contrario de lo que se afirma. |
+| `PARCIAL` | El contrato existe solo en parte. |
+| `TENSIÓN` | Dos principios compatibles en teoría chocan en la implementación actual. |
+| `DIVERGENTE` | Dos descripciones del mismo producto no coinciden. |
+| `EXCEDE EL ALCANCE` | La implementación va más allá de lo congelado, sin decisión que lo autorice. |
+
+### 33.5 Control del documento
+
+| Campo | Valor |
+|---|---|
+| Versión | 2.1 |
+| Fecha | 2026-10-22 |
+| Cambios principales | 7 tareas derivadas; secciones 26–33; estado del repositorio; criterios globales; glosario. |
+| Requisitos | 100 estables, sin cambios. |
+| Tareas | 40 (33 originales + 7 derivadas). |
+| Evidencia nueva | Inspección de `pyproject.toml`, `ai.py`, `parsers`, `worker`, `exporters`, `dashboard-ui` y `model_builder.py`. |
+| Evidencia no disponible | Adjuntos, canvas y `sandbox:` del chat. |
+| Próxima revisión | Cuando se cierren `OPEN-08` y `OPEN-09`. |
 
 ---
 
