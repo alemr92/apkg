@@ -91,7 +91,7 @@ export function KPICard({
   const styles = variantStyles[variant];
 
   const trendConfig = {
-    up: { icon: ArrowUpIcon, color: 'text-success-600', bg: 'bg-success-100' },
+    up: { icon: ArrowUpIcon, color: 'text-success-800', bg: 'bg-success-100' },
     down: { icon: ArrowDownIcon, color: 'text-danger-600', bg: 'bg-danger-100' },
     neutral: { icon: null, color: 'text-slate-600', bg: 'bg-slate-100' },
   };

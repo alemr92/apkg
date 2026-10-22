@@ -104,7 +104,7 @@ export function CompareView({ versionA = 'v7', versionB = 'v6', model }: Compare
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-bold" style={{ color: 'var(--foreground)' }}>Architecture Comparison</h2>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[var(--violet)] text-white">
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[var(--violet-solid)] text-white">
                 {compareMode === 'snapshots' ? `${versionA} vs ${versionB}` : `${selectedBranch1 || '...'} vs ${selectedBranch2 || '...'}`}
               </span>
             </div>
@@ -156,7 +156,7 @@ export function CompareView({ versionA = 'v7', versionB = 'v6', model }: Compare
               >
                 {tab.label}
                 {activeSubTab === tab.id && (
-                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--violet)]" />
+                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--violet-solid)]" />
                 )}
               </button>
             ))}
@@ -340,7 +340,7 @@ export function CompareView({ versionA = 'v7', versionB = 'v6', model }: Compare
               type="button"
               onClick={handleGitCompare}
               disabled={loading || !selectedBranch1 || !selectedBranch2}
-              className="flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-semibold text-white transition-all bg-[var(--violet)] hover:brightness-110 disabled:opacity-50"
+              className="flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-semibold text-white transition-all bg-[var(--violet-solid)] hover:brightness-110 disabled:opacity-50"
             >
               {loading ? <RefreshCw className="animate-spin" size={13} /> : <GitCompare size={13} />}
               Compare Branches

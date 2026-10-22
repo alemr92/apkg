@@ -110,7 +110,7 @@ export default function AdvancedMetricsPanel() {
         <h3 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">
           Métricas de Cohesión
         </h3>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" role="region" tabIndex={0} aria-label="Metrics table">
           <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead className="bg-gray-50 dark:bg-gray-700">
               <tr>
@@ -178,7 +178,7 @@ export default function AdvancedMetricsPanel() {
         <h3 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">
           Métricas de Acoplamiento
         </h3>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" role="region" tabIndex={0} aria-label="Metrics table">
           <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
             <thead className="bg-gray-50 dark:bg-gray-700">
               <tr>

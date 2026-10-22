@@ -23,6 +23,10 @@ export function AssetsDonut({ model }: AssetsDonutProps) {
   }, [model]);
 
   const total = useMemo(() => data.reduce((s, d) => s + d.value, 0), [data]);
+  const chartData = useMemo(
+    () => data.map((entry) => ({ ...entry, 'aria-label': `${entry.name}: ${entry.value}` })),
+    [data],
+  );
 
   if (total === 0) {
     return (
@@ -41,8 +45,8 @@ export function AssetsDonut({ model }: AssetsDonutProps) {
         <div className="relative w-28 h-28 flex-shrink-0">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
-              <Pie data={data} innerRadius={28} outerRadius={46} paddingAngle={2} dataKey="value" stroke="none" cx="50%" cy="50%">
-                {data.map((entry, i) => (
+              <Pie data={chartData} innerRadius={28} outerRadius={46} paddingAngle={2} dataKey="value" stroke="none" cx="50%" cy="50%">
+                {chartData.map((entry, i) => (
                   <Cell key={i} fill={entry.color} />
                 ))}
               </Pie>

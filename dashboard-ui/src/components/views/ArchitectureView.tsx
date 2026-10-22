@@ -264,7 +264,7 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
 
           <div className="rounded-xl p-5" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
             <div className="flex items-center gap-2 mb-3">
-              <div className="w-2.5 h-2.5 rounded-full" style={{ background: 'var(--violet)' }} />
+              <div className="w-2.5 h-2.5 rounded-full" style={{ background: 'var(--violet-solid)' }} />
               <span className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>Application Layer (Services)</span>
               <span className="text-xs ml-auto tabular-nums" style={{ color: 'var(--muted-foreground)' }}>{layers.services.length} services</span>
             </div>
@@ -321,9 +321,9 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
       {/* Sidebar - Layer Rules & Violations */}
       <div className="col-span-12 lg:col-span-4 space-y-4">
         <div className="rounded-xl p-5" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-          <h4 className="text-xs font-semibold uppercase tracking-[0.1em] mb-4" style={{ color: 'var(--muted-foreground)' }}>
+          <h3 className="text-xs font-semibold uppercase tracking-[0.1em] mb-4" style={{ color: 'var(--muted-foreground)' }}>
             Layer Rules
-          </h4>
+          </h3>
           <div className="space-y-3">
             {layerRules.length > 0 ? layerRules.map((lr) => (
               <div key={lr.id} className="flex items-center gap-2 text-xs">
@@ -345,9 +345,9 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
         <div className="rounded-xl p-5" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
           <button onClick={() => setShowViolations(!showViolations)}
             className="flex items-center justify-between w-full mb-3 focus:outline-none">
-            <h4 className="text-xs font-semibold uppercase tracking-[0.1em]" style={{ color: 'var(--muted-foreground)' }}>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.1em]" style={{ color: 'var(--muted-foreground)' }}>
               Detected Violations ({activeViolations.length})
-            </h4>
+            </h3>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}
               style={{ color: 'var(--muted-foreground)', transform: showViolations ? 'rotate(180deg)' : 'none', transition: 'transform 200ms' }}>
               <path d="M6 9l6 6 6-6" />
@@ -396,9 +396,9 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
     <div className="grid grid-cols-12 gap-4">
       <div className="col-span-12 lg:col-span-8 rounded-xl p-5"
         style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-        <h4 className="text-xs font-semibold uppercase tracking-[0.1em] mb-3" style={{ color: 'var(--muted-foreground)' }}>
+        <h3 className="text-xs font-semibold uppercase tracking-[0.1em] mb-3" style={{ color: 'var(--muted-foreground)' }}>
           Module Size (LOC) — colored by Architecture Score
-        </h4>
+        </h3>
         <ResponsiveContainer width="100%" height={400}>
           <Treemap
             data={treemapData}
@@ -440,9 +440,9 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
       </div>
     ) : (
     <div className="rounded-xl p-5" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-      <h4 className="text-xs font-semibold uppercase tracking-[0.1em] mb-4" style={{ color: 'var(--muted-foreground)' }}>
+      <h3 className="text-xs font-semibold uppercase tracking-[0.1em] mb-4" style={{ color: 'var(--muted-foreground)' }}>
         Dependency Matrix
-      </h4>
+      </h3>
       <div className="overflow-x-auto">
         <table className="w-full text-xs" style={{ borderCollapse: 'separate', borderSpacing: '4px' }}>
           <thead>
@@ -510,9 +510,9 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
   const renderHotspots = () => (
     <div className="rounded-xl" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
       <div className="p-4 pb-0">
-        <h4 className="text-xs font-semibold uppercase tracking-[0.1em]" style={{ color: 'var(--muted-foreground)' }}>
+        <h3 className="text-xs font-semibold uppercase tracking-[0.1em]" style={{ color: 'var(--muted-foreground)' }}>
           Hotspots — Files with most changes & complexity
-        </h4>
+        </h3>
       </div>
       <DataTable2026
         data={hotspots}

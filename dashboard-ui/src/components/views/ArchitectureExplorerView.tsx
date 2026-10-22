@@ -497,7 +497,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
               onClick={() => setActiveView(v.type)}
               className="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all"
               style={{
-                background: activeView === v.type ? 'var(--violet)' : 'var(--surface)',
+                background: activeView === v.type ? 'var(--violet-solid)' : 'var(--surface)',
                 color: activeView === v.type ? '#fff' : 'var(--foreground)',
                 border: activeView === v.type ? 'none' : '1px solid var(--border)',
               }}
@@ -509,6 +509,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
         {/* Format selector + Export button */}
         <div className="flex items-center gap-2">
           <select
+            aria-label="Export format"
             value={exportFormat}
             onChange={(e) => setExportFormat(e.target.value as any)}
             className="px-2 py-1 rounded text-xs"
@@ -520,7 +521,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
           <button
             onClick={handleExport}
             className="px-3 py-1 rounded-lg text-xs font-semibold"
-            style={{ background: 'var(--violet)', color: '#fff' }}
+            style={{ background: 'var(--violet-solid)', color: '#fff' }}
           >
             Export
           </button>
@@ -808,7 +809,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                   <button
                     onClick={copyToClipboard}
                     className="px-2 py-1 rounded text-xs font-semibold"
-                    style={{ background: 'var(--violet)', color: '#fff' }}
+                    style={{ background: 'var(--violet-solid)', color: '#fff' }}
                   >
                     Copy
                   </button>

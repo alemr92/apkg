@@ -111,6 +111,7 @@ function ScoreGauge({ score, grade, healthStatus }) {
     <div className="flex flex-col items-center justify-center space-y-4">
       {/* Radial Gauge */}
       <div className="relative">
+        <div aria-hidden="true">
         <ResponsiveContainer width={280} height={280}>
           <RadialBarChart
             cx="50%"
@@ -131,6 +132,7 @@ function ScoreGauge({ score, grade, healthStatus }) {
             />
           </RadialBarChart>
         </ResponsiveContainer>
+        </div>
         
         {/* Center Score Display */}
         <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -383,7 +385,7 @@ function ScoreTrend({ score, previousScore }) {
   
   const TrendIcon = isImproving ? ArrowTrendingUpIcon : ArrowTrendingDownIcon;
   const trendColor = isImproving
-    ? 'text-emerald-600 dark:text-emerald-400'
+    ? 'text-emerald-700 dark:text-emerald-300'
     : isStable
     ? 'text-slate-600 dark:text-slate-400'
     : 'text-red-600 dark:text-red-400';

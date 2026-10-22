@@ -38,7 +38,7 @@ export function AnalysisExtensionsView({ projectId }: AnalysisExtensionsViewProp
             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
               className="px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2"
               style={{
-                background: activeTab === tab.id ? 'var(--violet)' : 'var(--surface-muted)',
+                background: activeTab === tab.id ? 'var(--violet-solid)' : 'var(--surface-muted)',
                 color: activeTab === tab.id ? 'white' : 'var(--foreground)',
               }}>
               <Icon size={14} />

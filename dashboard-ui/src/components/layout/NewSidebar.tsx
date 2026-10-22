@@ -75,12 +75,14 @@ export function NewSidebar({ onClose }: NewSidebarProps) {
     }}>
       {/* Sidebar Header: Clickable to go back to Home */}
       <button 
+        type="button"
         onClick={() => navigate('/')} 
-        className="flex h-16 items-center gap-3 px-5 border-b flex-shrink-0 w-full text-left hover:bg-[var(--surface-muted)] transition-colors focus:outline-none" 
+        aria-label="APKG home"
+        className="flex h-16 items-center gap-3 px-5 border-b flex-shrink-0 w-full text-left hover:bg-[var(--surface-muted)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
         style={{ borderColor: 'var(--border)' }}
       >
         {/* Stylized APKG Logo Icon - Inverted chevron and inner nested upward triangle */}
-        <svg className="w-8 h-8 flex-shrink-0" viewBox="0 0 32 32" fill="none">
+        <svg aria-hidden="true" className="w-8 h-8 flex-shrink-0" viewBox="0 0 32 32" fill="none">
           <defs>
             <linearGradient id="logo-outer-grad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#38bdf8" />
@@ -128,8 +130,10 @@ export function NewSidebar({ onClose }: NewSidebarProps) {
               return (
                 <motion.div key={item.id} variants={itemVariants}>
                   <button
+                    type="button"
                     onClick={() => handleNav(item.id)}
-                    className="flex w-full items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold transition-all duration-150"
+                    aria-current={isActive ? 'page' : undefined}
+                    className="flex w-full items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
                     style={{
                       background: isActive ? 'color-mix(in oklch, var(--violet) 10%, transparent)' : 'transparent',
                       color: isActive ? 'var(--violet)' : 'var(--muted-foreground)',
@@ -141,7 +145,7 @@ export function NewSidebar({ onClose }: NewSidebarProps) {
                       color={isActive ? 'var(--violet)' : 'var(--muted-foreground)'} />
                     <span className="flex-1 text-left py-0.5">{translatedLabel}</span>
                     {isActive && (
-                      <motion.span layoutId="activeNav" className="w-[2px] h-3.5 rounded-full" style={{ background: 'var(--violet)' }} />
+                      <motion.span layoutId="activeNav" className="w-[2px] h-3.5 rounded-full" style={{ background: 'var(--violet-solid)' }} />
                     )}
                   </button>
                 </motion.div>
@@ -175,9 +179,10 @@ export function NewSidebar({ onClose }: NewSidebarProps) {
               },
             ].map((act) => (
               <button
+                type="button"
                 key={act.label}
                 onClick={act.onClick}
-                className="flex w-full items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold text-[var(--muted-foreground)] transition-all hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                className="flex w-full items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold text-[var(--muted-foreground)] transition-all hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
               >
                 <NavIcon name={act.icon} className="flex-shrink-0" style={{ width: '18px', height: '18px' }} color="var(--muted-foreground)" />
                 <span className="flex-1 text-left py-0.5">{act.label}</span>
@@ -207,7 +212,7 @@ export function NewSidebar({ onClose }: NewSidebarProps) {
             </div>
 
             {/* Sparkline Graph without bottom stroke */}
-            <svg className={`w-full h-10 mt-2 ${isOnline ? 'text-[var(--emerald)]' : 'text-[var(--coral)]'}`} viewBox="0 0 100 20" preserveAspectRatio="none">
+            <svg aria-hidden="true" className={`w-full h-10 mt-2 ${isOnline ? 'text-[var(--emerald)]' : 'text-[var(--coral)]'}`} viewBox="0 0 100 20" preserveAspectRatio="none">
               <path
                 d={isOnline 
                   ? "M0,15 L10,14 L20,16 L30,12 L40,15 L50,11 L60,13 L70,8 L80,14 L90,10 L100,12 L100,20 L0,20 Z"
@@ -261,7 +266,7 @@ function NavIcon({ name, className, color, style }: { name: string; className?: 
   const path = ICONS[name];
   if (!path) return null;
   return (
-    <svg className={className} style={style} fill="none" stroke={color || 'currentColor'}
+    <svg aria-hidden="true" className={className} style={style} fill="none" stroke={color || 'currentColor'}
       viewBox="0 0 24 24" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
       <path d={path} />
     </svg>

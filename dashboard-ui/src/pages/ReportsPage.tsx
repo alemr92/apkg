@@ -56,7 +56,7 @@ export function ReportsPage() {
 
       <div className="rounded-2xl border border-border/60 overflow-hidden" style={{ background: 'var(--surface)' }}>
         <div className="px-5 py-4 border-b border-border/60 flex items-center justify-between">
-          <h3 className="text-sm font-bold text-[var(--foreground)]">Project Reports</h3>
+          <h2 className="text-sm font-bold text-[var(--foreground)]">Project Reports</h2>
           {projects && <span className="text-[11px] text-[var(--muted-foreground)] font-medium">{projects.length} projects</span>}
         </div>
         {!projects ? (

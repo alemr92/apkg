@@ -63,8 +63,8 @@ export function SettingsPage() {
             <div key={section.title} className="rounded-2xl border border-border/60 overflow-hidden"
               style={{ background: 'var(--surface)' }}>
               <div className="px-5 py-4 border-b border-border/60 flex items-center gap-2.5">
-                <SectionIcon size={15} style={{ color: 'var(--violet)' }} />
-                <h3 className="text-sm font-bold text-[var(--foreground)]">{section.title}</h3>
+                <SectionIcon aria-hidden="true" size={15} style={{ color: 'var(--violet)' }} />
+                <h2 className="text-sm font-bold text-[var(--foreground)]">{section.title}</h2>
               </div>
               <div className="divide-y divide-border/60">
                 {section.fields.map((field) => (
@@ -73,10 +73,13 @@ export function SettingsPage() {
                     <div className="flex items-center gap-3">
                       <span className="text-sm text-[var(--muted-foreground)]">{field.value}</span>
                       {'action' in field && (
-                        <button onClick={field.action}
+                        <button
+                          type="button"
+                          aria-label={`Toggle ${field.label.toLowerCase()}`}
+                          onClick={field.action}
                           className="p-1.5 rounded-lg hover:bg-[var(--surface-muted)] transition-colors"
                           style={{ color: 'var(--violet)' }}>
-                          {'icon' in field ? <field.icon size={15} /> : null}
+                          {'icon' in field ? <field.icon aria-hidden="true" size={15} /> : null}
                         </button>
                       )}
                     </div>
@@ -92,7 +95,7 @@ export function SettingsPage() {
         style={{ background: 'var(--surface)' }}>
         <Shield size={20} className="mx-auto mb-2" style={{ color: 'var(--muted-foreground)' }} />
         <p className="text-xs text-[var(--muted-foreground)]">
-          APKG Architecture Platform v2.4.0
+          APKG Architecture Platform v2.6.0
         </p>
       </div>
     </div>

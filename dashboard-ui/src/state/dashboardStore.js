@@ -10,7 +10,7 @@ const DEFAULT_FILTERS = {
 
 export const ACCENT_VALUES = {
   light: {
-    violet: 'oklch(0.60 0.24 285)',
+    violet: 'oklch(0.54 0.22 285)',
     sky: 'oklch(0.68 0.15 230)',
     teal: 'oklch(0.70 0.12 190)',
     emerald: 'oklch(0.70 0.15 155)',

@@ -311,6 +311,7 @@ function SmellFilters({ filters, onFilterChange, availableLayers, availableTypes
               Severidad
             </label>
             <select
+              aria-label="Filter by severity"
               value={filters.severity}
               onChange={(e) => onFilterChange({ severity: e.target.value })}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
@@ -328,6 +329,7 @@ function SmellFilters({ filters, onFilterChange, availableLayers, availableTypes
               Capa
             </label>
             <select
+              aria-label="Filter by layer"
               value={filters.layer}
               onChange={(e) => onFilterChange({ layer: e.target.value })}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
@@ -344,6 +346,7 @@ function SmellFilters({ filters, onFilterChange, availableLayers, availableTypes
               Tipo de Smell
             </label>
             <select
+              aria-label="Filter by smell type"
               value={filters.smellType}
               onChange={(e) => onFilterChange({ smellType: e.target.value })}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"

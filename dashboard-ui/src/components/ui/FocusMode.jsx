@@ -113,6 +113,7 @@ export function FocusMode({ model }) {
                     Filter by Package
                   </label>
                   <select
+                    aria-label="Focus module"
                     value={focusModule || ''}
                     onChange={(e) => setFocusModule(e.target.value || null)}
                     className="input-field"

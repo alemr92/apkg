@@ -280,10 +280,10 @@ export function TopologyView({ model }: TopologyViewProps) {
   return (
     <div className="flex flex-col gap-6" style={{ height: 'calc(100vh - 220px)', minHeight: '600px' }}>
       {/* Page Header */}
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
           <h2 className="text-2xl font-bold flex items-center gap-2.5" style={{ color: 'var(--foreground)' }}>
-            <Zap className="h-6 w-6 text-[var(--violet)] animate-pulse" />
+            <Zap aria-hidden="true" className="h-6 w-6 text-[var(--violet)] animate-pulse" />
             <span>{t.get('topologyView.title', 'Interactive Architecture Topology')}</span>
           </h2>
           <p className="mt-1 text-sm" style={{ color: 'var(--muted-foreground)' }}>
@@ -291,10 +291,20 @@ export function TopologyView({ model }: TopologyViewProps) {
           </p>
         </div>
         {/* Topology tabs */}
-        <div className="flex p-1 rounded-xl border" style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)' }}>
+        <div
+          role="tablist"
+          aria-label="Topology views"
+          className="flex p-1 rounded-xl border w-full sm:w-fit max-w-full overflow-x-auto scrollbar-hide"
+          style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)' }}
+        >
           {TOPOLOGY_TABS.map((tab) => (
-            <button key={tab.id} onClick={() => { setActiveTopologyTab(tab.id); setSelectedNodeId(null); }}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activeTopologyTab === tab.id}
+              onClick={() => { setActiveTopologyTab(tab.id); setSelectedNodeId(null); }}
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap"
               style={{
                 background: activeTopologyTab === tab.id ? 'var(--surface)' : 'transparent',
                 color: activeTopologyTab === tab.id ? 'var(--foreground)' : 'var(--muted-foreground)',

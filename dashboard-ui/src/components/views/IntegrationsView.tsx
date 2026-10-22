@@ -68,7 +68,7 @@ export function IntegrationsView() {
                     {loading ? <Loader2 size={20} className="animate-spin" style={{ color: meta.color }} /> : <Icon size={20} style={{ color: meta.color }} />}
                   </div>
                   <div>
-                    <h3 className="font-bold text-sm text-[var(--foreground)]">{meta.name}</h3>
+                    <h2 className="font-bold text-sm text-[var(--foreground)]">{meta.name}</h2>
                     <p className="text-xs text-[var(--muted-foreground)] mt-0.5">{meta.description}</p>
                   </div>
                 </div>

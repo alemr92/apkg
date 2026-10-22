@@ -4,6 +4,7 @@ import { GitCommit, TrendingUp, TrendingDown, BarChart3, GitCompare, GitBranch, 
 import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import type { AnalysisModel } from '@/types';
 import { api } from '@/lib/api';
+import { buildTimelineVersions, type TimelineVersion } from '@/lib/timeline';
 
 interface TimelineViewProps {
   model: AnalysisModel;
@@ -11,9 +12,7 @@ interface TimelineViewProps {
 
 const VERSION_COLORS = ['var(--violet)', 'var(--sky)', 'var(--teal)', 'var(--emerald)', 'var(--amber)', 'var(--coral)', '#e879f9'];
 
-interface VersionData { version: string; score: number; date: string; author: string; commit: string; prevScore: number; changes: string[]; }
-
-function VersionNode({ v, idx, isCompareTarget, versionsLength }: { v: VersionData; idx: number; isCompareTarget: boolean; versionsLength: number }) {
+function VersionNode({ v, idx, isCompareTarget, versionsLength }: { v: TimelineVersion; idx: number; isCompareTarget: boolean; versionsLength: number }) {
   const color = VERSION_COLORS[idx % VERSION_COLORS.length];
   const delta = v.score - v.prevScore;
   return (
@@ -55,12 +54,12 @@ function VersionNode({ v, idx, isCompareTarget, versionsLength }: { v: VersionDa
           )}
         </div>
         <div className="flex gap-3 mt-1">
-          {['Complexity', 'Coupling', 'Risk', 'Compliance'].map((dim) => (
-            <div key={dim} className="flex items-center gap-1">
+          {v.metrics.map((metric) => (
+            <div key={metric.label} className="flex items-center gap-1" title={`${metric.label}: ${metric.value}`}>
               <div className="w-1 h-4 rounded-full" style={{ background: `color-mix(in oklch, ${color} 20%, transparent)` }}>
-                <div className="w-1 rounded-full" style={{ height: `${Math.random() * 60 + 20}%`, background: color }} />
+                <div className="w-1 rounded-full" style={{ height: `${metric.value}%`, background: color }} />
               </div>
-              <span className="text-[8px]" style={{ color: 'var(--muted-foreground)' }}>{dim.slice(0, 4)}</span>
+              <span className="text-[8px]" style={{ color: 'var(--muted-foreground)' }}>{metric.label}</span>
             </div>
           ))}
         </div>
@@ -85,36 +84,7 @@ export function TimelineView({ model: _model }: TimelineViewProps) {
 
   const { timeline } = useTimeline(projectId || 'ecommerce-api');
 
-  // Versions will be populated from model analysis history
-  const versions = useMemo<VersionData[]>(() => {
-    if (!timeline || timeline.length === 0) return [];
-    
-    // Filter to keep only the latest snapshot per calendar day
-    const dailyMap = new Map<string, typeof timeline[0]>();
-    timeline.forEach((t) => {
-      const dateKey = new Date(t.analyzed_at).toLocaleDateString();
-      dailyMap.set(dateKey, t);
-    });
-    const filteredTimeline = Array.from(dailyMap.values());
-
-    return filteredTimeline.map((t, idx) => {
-      const score = Math.round(t.score || 0);
-      const prevScore = idx > 0 ? Math.round(filteredTimeline[idx - 1]?.score || 0) : score;
-      return {
-        version: `v${idx + 1}`,
-        score,
-        date: new Date(t.analyzed_at).toLocaleDateString(),
-        author: 'Git Auditor',
-        commit: `Snapshot ${idx + 1}`,
-        prevScore,
-        changes: [
-          `Classes: ${t.classes_count}`,
-          `Endpoints: ${t.endpoints_count}`,
-          `Smells: ${t.smells_count}`
-        ]
-      };
-    });
-  }, [timeline]);
+  const versions = useMemo<TimelineVersion[]>(() => buildTimelineVersions(timeline), [timeline]);
 
   // Snapshot compare state
   const [compareA, setCompareA] = useState('');
@@ -216,9 +186,18 @@ export function TimelineView({ model: _model }: TimelineViewProps) {
         </div>
 
         {/* Tab Selector */}
-        <div className="flex p-1 rounded-xl border bg-[var(--surface)]" style={{ borderColor: 'var(--border)' }}>
+        <div
+          className="flex p-1 rounded-xl border bg-[var(--surface)]"
+          style={{ borderColor: 'var(--border)' }}
+          role="tablist"
+          aria-label="Timeline views"
+        >
           <button
             type="button"
+            id="timeline-versions-tab"
+            role="tab"
+            aria-selected={activeTab === 'versions'}
+            aria-controls="timeline-versions-panel"
             onClick={() => setActiveTab('versions')}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
             style={{
@@ -230,6 +209,10 @@ export function TimelineView({ model: _model }: TimelineViewProps) {
           </button>
           <button
             type="button"
+            id="timeline-branches-tab"
+            role="tab"
+            aria-selected={activeTab === 'branches'}
+            aria-controls="timeline-branches-panel"
             onClick={() => setActiveTab('branches')}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
             style={{
@@ -245,7 +228,12 @@ export function TimelineView({ model: _model }: TimelineViewProps) {
 
           {/* ─── TAB 1: VERSION HISTORY ─── */}
       {activeTab === 'versions' && (
-        <div className="space-y-6">
+        <div
+          className="space-y-6"
+          id="timeline-versions-panel"
+          role="tabpanel"
+          aria-labelledby="timeline-versions-tab"
+        >
           {versions.length === 0 ? (
             <div className="rounded-xl border p-12 text-center" style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--muted-foreground)' }}>
               <BarChart3 className="mx-auto mb-3 opacity-60" size={32} />
@@ -258,21 +246,21 @@ export function TimelineView({ model: _model }: TimelineViewProps) {
               <div className="flex items-center gap-3 rounded-xl p-4"
                 style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
                 <BarChart3 size={16} style={{ color: 'var(--violet)' }} />
-                <span className="text-xs font-semibold" style={{ color: 'var(--muted-foreground)' }}>Compare Analyses</span>
-                <select value={compareA} onChange={(e) => setCompareA(e.target.value)}
+                <label htmlFor="timeline-compare-a" className="text-xs font-semibold" style={{ color: 'var(--muted-foreground)' }}>Compare Analyses</label>
+                <select id="timeline-compare-a" aria-label="First version to compare" value={compareA} onChange={(e) => setCompareA(e.target.value)}
                   className="text-xs px-2 py-1 rounded-lg outline-none"
                   style={{ background: 'var(--surface-muted)', border: '1px solid var(--border)', color: 'var(--foreground)' }}>
                   {versions.map((v) => <option key={v.version} value={v.version}>{v.version}</option>)}
                 </select>
                 <span className="text-xs" style={{ color: 'var(--muted-foreground)' }}>vs</span>
-                <select value={compareB} onChange={(e) => setCompareB(e.target.value)}
+                <select id="timeline-compare-b" aria-label="Second version to compare" value={compareB} onChange={(e) => setCompareB(e.target.value)}
                   className="text-xs px-2 py-1 rounded-lg outline-none"
                   style={{ background: 'var(--surface-muted)', border: '1px solid var(--border)', color: 'var(--foreground)' }}>
                   {versions.filter((v) => v.version !== compareA).map((v) => <option key={v.version} value={v.version}>{v.version}</option>)}
                 </select>
-                <button onClick={handleCompareClick}
+                <button type="button" onClick={handleCompareClick}
                   className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition-all hover:brightness-110"
-                  style={{ background: 'var(--violet)' }}>
+                  style={{ background: 'var(--violet-solid)' }}>
                   <GitCompare size={13} />
                   Compare
                 </button>
@@ -341,12 +329,18 @@ export function TimelineView({ model: _model }: TimelineViewProps) {
 
       {/* ─── TAB 2: BRANCH COMPARISON ─── */}
       {activeTab === 'branches' && (
-        <div className="space-y-6 animate-in fade-in duration-200">
+        <div
+          className="space-y-6 animate-in fade-in duration-200"
+          id="timeline-branches-panel"
+          role="tabpanel"
+          aria-labelledby="timeline-branches-tab"
+        >
           {/* Selector bar */}
           <div className="rounded-xl border p-5 flex flex-col md:flex-row md:items-end gap-4" style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}>
             <div className="flex-1 space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Base Branch</label>
+              <label htmlFor="timeline-base-branch" className="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Base Branch</label>
               <select
+                id="timeline-base-branch"
                 value={selectedBranch1}
                 onChange={(e) => setSelectedBranch1(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg text-xs font-semibold outline-none cursor-pointer border"
@@ -364,8 +358,9 @@ export function TimelineView({ model: _model }: TimelineViewProps) {
             </div>
 
             <div className="flex-1 space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Compare Branch</label>
+              <label htmlFor="timeline-compare-branch" className="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Compare Branch</label>
               <select
+                id="timeline-compare-branch"
                 value={selectedBranch2}
                 onChange={(e) => setSelectedBranch2(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg text-xs font-semibold outline-none cursor-pointer border"
@@ -382,7 +377,7 @@ export function TimelineView({ model: _model }: TimelineViewProps) {
               type="button"
               onClick={handleGitCompare}
               disabled={loading || !selectedBranch1 || !selectedBranch2}
-              className="flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-semibold text-white transition-all bg-[var(--violet)] hover:brightness-110 disabled:opacity-50"
+              className="flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-semibold text-white transition-all bg-[var(--violet-solid)] hover:brightness-110 disabled:opacity-50"
             >
               {loading ? <RefreshCw className="animate-spin" size={13} /> : <GitCompare size={13} />}
               Compare Branches

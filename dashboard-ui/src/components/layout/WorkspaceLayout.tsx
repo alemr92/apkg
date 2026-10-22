@@ -55,7 +55,7 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
     <div className="min-h-screen relative overflow-hidden transition-colors duration-300 bg-[var(--background)] text-[var(--foreground)]">
       {/* ── Glow Backdrop Blobs ── */}
       <div className="fixed -z-10 inset-0 pointer-events-none overflow-hidden opacity-40 dark:opacity-20">
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-[var(--violet)] blur-[120px]" />
+        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-[var(--violet-solid)] blur-[120px]" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-[oklch(0.60_0.18_310)] blur-[120px]" />
         <div className="absolute top-[30%] right-[20%] w-[40%] h-[40%] rounded-full bg-[oklch(0.50_0.15_290)] blur-[120px]" />
       </div>

@@ -163,11 +163,15 @@ export function RisksView({ model }: RisksViewProps) {
       const s = r.severity?.toLowerCase() || 'low';
       if (counts[s] !== undefined) counts[s]++;
     });
-    return SEVERITY_KEYS.map((k) => ({
-      name: k.charAt(0).toUpperCase() + k.slice(1),
-      value: counts[k],
-      color: SEVERITY_COLORS[k],
-    }));
+    return SEVERITY_KEYS.map((k) => {
+      const name = k.charAt(0).toUpperCase() + k.slice(1);
+      return {
+        name,
+        value: counts[k],
+        color: SEVERITY_COLORS[k],
+        'aria-label': `${name}: ${counts[k]}`,
+      };
+    });
   }, [risks]);
 
   const KPIS = [
@@ -226,9 +230,10 @@ export function RisksView({ model }: RisksViewProps) {
       {/* Filters */}
       <div className="flex items-center gap-3">
         <div className="relative flex-1 max-w-xs">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--muted-foreground)' }} />
+          <Search aria-hidden="true" size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--muted-foreground)' }} />
           <input
             type="text"
+            aria-label="Search risks"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search risks..."
@@ -238,6 +243,7 @@ export function RisksView({ model }: RisksViewProps) {
         </div>
 
         <select
+          aria-label="Filter by severity"
           value={severityFilter}
           onChange={(e) => setSeverityFilter(e.target.value)}
           className="px-3 py-2 rounded-lg text-sm outline-none cursor-pointer"
@@ -275,8 +281,10 @@ export function RisksView({ model }: RisksViewProps) {
             const color = SEVERITY_COLORS[severity] || 'var(--muted-foreground)';
 
             return (
-              <div key={idx}
-                className="flex items-start gap-3 rounded-xl p-4 transition-all hover:shadow-md cursor-pointer"
+              <button
+                type="button"
+                key={idx}
+                className="flex w-full items-start gap-3 rounded-xl p-4 text-left transition-all hover:shadow-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
                 onClick={() => setSelectedRisk(risk)}
                 style={{
                   background: `color-mix(in oklch, ${color} 6%, transparent)`,
@@ -309,8 +317,8 @@ export function RisksView({ model }: RisksViewProps) {
                     </p>
                   )}
                 </div>
-                <Info size={14} style={{ color: 'var(--muted-foreground)', flexShrink: 0, marginTop: 2 }} />
-              </div>
+                <Info aria-hidden="true" size={14} style={{ color: 'var(--muted-foreground)', flexShrink: 0, marginTop: 2 }} />
+              </button>
             );
           })}
         </div>
@@ -391,7 +399,7 @@ export function RisksView({ model }: RisksViewProps) {
               <button 
                 onClick={handleApplyFix}
                 disabled={isApplyingFix}
-                className="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-[var(--violet)] text-white hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-1.5"
+                className="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-[var(--violet-solid)] text-white hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-1.5"
               >
                 {isApplyingFix ? (
                   <>

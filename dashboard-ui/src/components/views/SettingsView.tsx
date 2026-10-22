@@ -222,33 +222,38 @@ export function SettingsView() {
   };
 
   return (
-    <div className="flex gap-8">
+    <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
       {/* Sidebar nav */}
-      <nav className="w-48 flex-shrink-0 space-y-1">
+      <nav
+        aria-label="Settings sections"
+        className="w-full lg:w-48 flex-shrink-0 flex lg:block gap-1 overflow-x-auto pb-1 lg:pb-0"
+      >
         {TABS.map((tab) => (
           <button
             key={tab.id}
+            type="button"
+            aria-current={activeTab === tab.id ? 'page' : undefined}
             onClick={() => setActiveTab(tab.id)}
-            className="w-full text-left px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2"
+            className="w-auto lg:w-full flex-shrink-0 text-left px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
             style={{
               background: activeTab === tab.id ? 'color-mix(in oklch, var(--violet) 10%, transparent)' : 'transparent',
               color: activeTab === tab.id ? 'var(--violet)' : 'var(--muted-foreground)',
             }}
           >
-            {tab.id === 'profile' && <User size={14} />}
-            {tab.id === 'team' && <Users size={14} />}
-            {tab.id === 'billing' && <CreditCard size={14} />}
-            {tab.id === 'appearance' && <Shield size={14} />}
-            {tab.id === 'api-keys' && <Terminal size={14} />}
-            {tab.id === 'notifications' && <MessageSquare size={14} />}
-            {tab.id === 'integrations' && <Puzzle size={14} />}
+            {tab.id === 'profile' && <User aria-hidden="true" size={14} />}
+            {tab.id === 'team' && <Users aria-hidden="true" size={14} />}
+            {tab.id === 'billing' && <CreditCard aria-hidden="true" size={14} />}
+            {tab.id === 'appearance' && <Shield aria-hidden="true" size={14} />}
+            {tab.id === 'api-keys' && <Terminal aria-hidden="true" size={14} />}
+            {tab.id === 'notifications' && <MessageSquare aria-hidden="true" size={14} />}
+            {tab.id === 'integrations' && <Puzzle aria-hidden="true" size={14} />}
             {tab.label}
           </button>
         ))}
       </nav>
 
       {/* Content */}
-      <div className="flex-1 max-w-2xl space-y-6">
+      <div className="w-full min-w-0 flex-1 max-w-2xl space-y-6">
         {/* PROFILE TAB */}
         {activeTab === 'profile' && (
           <div className="rounded-xl p-5 space-y-4" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
@@ -256,7 +261,7 @@ export function SettingsView() {
             <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>Update your personal profile details</p>
             
             <div className="flex items-center gap-4 py-2">
-              <div className="w-12 h-12 rounded-full bg-[var(--violet)] text-white flex items-center justify-center font-bold text-lg shadow-sm">
+              <div className="w-12 h-12 rounded-full bg-[var(--violet-solid)] text-white flex items-center justify-center font-bold text-lg shadow-sm">
                 AM
               </div>
               <button className="px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }}>
@@ -264,19 +269,19 @@ export function SettingsView() {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Name</label>
-                <input type="text" defaultValue="Adrian Milan" className="w-full px-3 py-2 rounded-lg text-xs outline-none border bg-[var(--surface-muted)]" style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }} />
+                <label htmlFor="settings-profile-name" className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Name</label>
+                <input id="settings-profile-name" type="text" defaultValue="Adrian Milan" className="w-full px-3 py-2 rounded-lg text-xs outline-none border bg-[var(--surface-muted)]" style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }} />
               </div>
               <div>
-                <label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Email</label>
-                <input type="email" defaultValue="amilan@apkg.local" className="w-full px-3 py-2 rounded-lg text-xs outline-none border bg-[var(--surface-muted)]" style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }} />
+                <label htmlFor="settings-profile-email" className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Email</label>
+                <input id="settings-profile-email" type="email" defaultValue="amilan@apkg.local" className="w-full px-3 py-2 rounded-lg text-xs outline-none border bg-[var(--surface-muted)]" style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }} />
               </div>
             </div>
             
             <div className="pt-3 border-t flex justify-end" style={{ borderColor: 'var(--border)' }}>
-              <button className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--violet)]">Save Changes</button>
+              <button className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--violet-solid)]">Save Changes</button>
             </div>
           </div>
         )}
@@ -284,12 +289,12 @@ export function SettingsView() {
         {/* TEAM TAB */}
         {activeTab === 'team' && (
           <div className="rounded-xl p-5 space-y-4" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-            <div className="flex justify-between items-center">
+            <div className="flex flex-wrap justify-between items-center gap-3">
               <div>
                 <h3 className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>Team Management</h3>
                 <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>Manage workspace collaborators</p>
               </div>
-              <button className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[var(--violet)]">Invite Member</button>
+              <button type="button" className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[var(--violet-solid)]">Invite Member</button>
             </div>
 
             <div className="space-y-2.5">
@@ -318,13 +323,13 @@ export function SettingsView() {
             <h3 className="text-sm font-semibold mb-1" style={{ color: 'var(--foreground)' }}>Plan & Billing</h3>
             <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>Manage subscription plan and payment methods</p>
 
-            <div className="rounded-xl p-4 border flex justify-between items-center" style={{ borderColor: 'var(--border)', background: 'color-mix(in oklch, var(--violet) 5%, transparent)' }}>
+            <div className="rounded-xl p-4 border flex flex-wrap justify-between items-center gap-3" style={{ borderColor: 'var(--border)', background: 'color-mix(in oklch, var(--violet) 5%, transparent)' }}>
               <div>
-                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 bg-[var(--violet)] text-white rounded mb-2 inline-block">PRO PLAN</span>
+                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 bg-[var(--violet-solid)] text-white rounded mb-2 inline-block">PRO PLAN</span>
                 <p className="text-sm font-bold" style={{ color: 'var(--foreground)' }}>$49 / month</p>
                 <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>Next billing date: July 9, 2026</p>
               </div>
-              <button className="px-3 py-1.5 rounded-lg border text-xs font-semibold bg-[var(--surface)]" style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }}>
+              <button type="button" className="px-3 py-1.5 rounded-lg border text-xs font-semibold bg-[var(--surface)]" style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }}>
                 Upgrade Plan
               </button>
             </div>
@@ -409,10 +414,11 @@ export function SettingsView() {
             {/* Font & Density Selectors */}
             <div className="rounded-xl p-5" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
               <h3 className="text-sm font-semibold mb-3" style={{ color: 'var(--foreground)' }}>Typography & Layout Density</h3>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Font Family</label>
+                  <label htmlFor="settings-font-family" className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Font Family</label>
                   <select 
+                    id="settings-font-family"
                     value={font} 
                     onChange={(e) => {
                       setFont(e.target.value);
@@ -453,19 +459,21 @@ export function SettingsView() {
         {/* API KEYS TAB */}
         {activeTab === 'api-keys' && (
           <div className="rounded-xl" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)', overflow: 'hidden' }}>
-            <div className="flex items-center justify-between p-5 border-b" style={{ borderColor: 'var(--border)' }}>
+            <div className="flex flex-wrap items-center justify-between gap-3 p-5 border-b" style={{ borderColor: 'var(--border)' }}>
               <div>
                 <h3 className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>{t.get('settings.apiKeysTitle', 'API Keys')}</h3>
                 <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>{t.get('settings.apiKeysDesc', 'Manage your API keys')}</p>
               </div>
               <button 
+                type="button"
                 onClick={() => setShowKeyModal(true)} 
-                className="px-3 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--violet)]"
+                className="px-3 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--violet-solid)]"
               >
                 + Generate new key
               </button>
             </div>
-            <table className="w-full border-collapse">
+            <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] border-collapse">
               <thead>
                 <tr style={{ borderBottom: '1px solid var(--border)' }}>
                   {['Name', 'Key', 'Created', 'Last used', 'Scopes', ''].map((h, index) => (
@@ -493,6 +501,7 @@ export function SettingsView() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
 
@@ -590,14 +599,15 @@ export function SettingsView() {
           <div className="relative w-full max-w-sm rounded-xl p-5 shadow-2xl" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>Generate New API Key</h3>
-              <button onClick={() => setShowKeyModal(false)} className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-[var(--muted-foreground)]">
-                <X size={16} />
+              <button type="button" aria-label="Close dialog" onClick={() => setShowKeyModal(false)} className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-[var(--muted-foreground)]">
+                <X aria-hidden="true" size={16} />
               </button>
             </div>
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Key Name</label>
+                <label htmlFor="new-api-key-name" className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Key Name</label>
                 <input 
+                  id="new-api-key-name"
                   type="text" 
                   value={newKeyName} 
                   onChange={(e) => setNewKeyName(e.target.value)} 
@@ -628,13 +638,14 @@ export function SettingsView() {
               </div>
             </div>
             <div className="flex justify-end gap-2 mt-4 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
-              <button onClick={() => setShowKeyModal(false)} className="px-3 py-1.5 rounded-lg text-xs hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)]">
+              <button type="button" onClick={() => setShowKeyModal(false)} className="px-3 py-1.5 rounded-lg text-xs hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)]">
                 Cancel
               </button>
               <button 
+                type="button"
                 onClick={handleCreateApiKey}
                 disabled={!newKeyName.trim()}
-                className="px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-[var(--violet)] disabled:opacity-50"
+                className="px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-[var(--violet-solid)] disabled:opacity-50"
               >
                 Generate Key
               </button>
@@ -651,12 +662,12 @@ export function SettingsView() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `color-mix(in oklch, ${selectedIntegration.color} 15%, transparent)` }}>
-                  <selectedIntegration.icon size={16} style={{ color: selectedIntegration.color }} />
+                  <selectedIntegration.icon aria-hidden="true" size={16} style={{ color: selectedIntegration.color }} />
                 </div>
                 <h3 className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>Connect to {selectedIntegration.name}</h3>
               </div>
-              <button onClick={() => setShowConnectModal(false)} className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-[var(--muted-foreground)]">
-                <X size={16} />
+              <button type="button" aria-label="Close dialog" onClick={() => setShowConnectModal(false)} className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-[var(--muted-foreground)]">
+                <X aria-hidden="true" size={16} />
               </button>
             </div>
             
@@ -670,8 +681,9 @@ export function SettingsView() {
               {selectedIntegration.name === 'Jira' && (
                 <>
                   <div>
-                    <label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Jira Server URL</label>
+                    <label htmlFor="integration-jira-url" className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Jira Server URL</label>
                     <input 
+                      id="integration-jira-url"
                       type="url" 
                       required
                       value={integrationUrl} 
@@ -682,8 +694,9 @@ export function SettingsView() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Email Address</label>
+                    <label htmlFor="integration-jira-email" className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Email Address</label>
                     <input 
+                      id="integration-jira-email"
                       type="email" 
                       required
                       value={integrationEmail} 
@@ -697,10 +710,11 @@ export function SettingsView() {
               )}
 
               <div>
-                <label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>
+                <label htmlFor="integration-token" className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>
                   {selectedIntegration.name === 'Slack' ? 'Webhook URL' : 'API Token / Personal Access Token'}
                 </label>
                 <input 
+                  id="integration-token"
                   type="password" 
                   required
                   value={integrationToken} 
@@ -729,7 +743,7 @@ export function SettingsView() {
                 <button 
                   type="submit"
                   disabled={modalLoading || !integrationToken.trim()}
-                  className="px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-[var(--violet)] disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-[var(--violet-solid)] disabled:opacity-50 flex items-center gap-1.5"
                 >
                   {modalLoading ? (
                     <>

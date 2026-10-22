@@ -176,7 +176,7 @@ function MetricsChangeTable({ metrics }) {
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" role="region" tabIndex={0} aria-label="Changed metrics table">
       <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
         <thead className="bg-slate-50 dark:bg-slate-950/50">
           <tr>
@@ -307,7 +307,7 @@ function FingerprintsTable({ fingerprints }) {
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" role="region" tabIndex={0} aria-label="Changed fingerprints table">
       <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
         <thead className="bg-slate-50 dark:bg-slate-950/50">
           <tr>

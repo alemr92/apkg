@@ -314,7 +314,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
         <button
           onClick={() => setFilter(null)}
           className="tab-pill"
-          style={!filter ? { background: 'var(--violet)', color: 'white' } : {}}
+          style={!filter ? { background: 'var(--violet-solid)', color: 'white' } : {}}
         >
           {t.get('aiInsights.all', 'All')}
         </button>
@@ -387,7 +387,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                       style={{
                         borderColor: IMPACT_COLORS[rec.impact],
                         background: `color-mix(in oklch, ${IMPACT_COLORS[rec.impact]} 8%, transparent)`,
-                        color: IMPACT_COLORS[rec.impact]
+                        color: `color-mix(in oklch, ${IMPACT_COLORS[rec.impact]} 82%, var(--foreground))`
                       }}>
                       {t.replace(t.get('aiInsights.impact', 'Impact: {impact}'), { 
                         impact: isEs ? { high: 'Alto', medium: 'Medio', low: 'Bajo' }[rec.impact] || rec.impact : rec.impact 
@@ -434,7 +434,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                           <button 
                             onClick={() => handleApplyRecommendation(rec)}
                             disabled={refactoringIds.includes(rec.id)}
-                            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--violet)] text-white hover:opacity-95 disabled:opacity-50"
+                            className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--violet-solid)] text-white hover:opacity-95 disabled:opacity-50"
                           >
                             {refactoringIds.includes(rec.id) 
                               ? (isEs ? 'Aplicando...' : 'Applying...') 
@@ -521,6 +521,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
           <div className="flex items-center gap-2 px-4 py-3 border-t" style={{ borderColor: 'var(--border)' }}>
             <input
               type="text"
+              aria-label="Ask AI about the architecture"
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleChatSend()}
@@ -528,10 +529,10 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
               className="flex-1 text-xs px-3 py-2 rounded-lg outline-none border bg-[var(--surface-muted)]"
               style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }}
             />
-            <button onClick={() => handleChatSend()}
+            <button type="button" aria-label="Send message" onClick={() => handleChatSend()}
               className="p-2 rounded-lg transition-colors focus:outline-none"
               style={{ background: `color-mix(in oklch, var(--violet) 12%, transparent)`, color: 'var(--violet)' }}>
-              <Send size={14} />
+              <Send aria-hidden="true" size={14} />
             </button>
           </div>
         </div>
@@ -548,7 +549,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
           }}
         >
           <div className="w-2 h-2 rounded-full animate-pulse" 
-            style={{ background: toast.type === 'success' ? 'var(--emerald)' : toast.type === 'warning' ? 'var(--coral)' : 'var(--violet)' }} 
+            style={{ background: toast.type === 'success' ? 'color-mix(in oklch, var(--emerald) 45%, black)' : toast.type === 'warning' ? 'color-mix(in oklch, var(--coral) 55%, black)' : 'var(--violet-solid)' }}
           />
           <span className="text-xs font-semibold">{toast.message}</span>
           <button onClick={() => setToast(null)} className="text-[10px] font-bold ml-2 opacity-60 hover:opacity-100">✕</button>

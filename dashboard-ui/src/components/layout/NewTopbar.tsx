@@ -94,7 +94,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
 
   return (
     <header
-      className="flex h-16 items-center justify-between gap-4 px-5 border-b sticky top-0 z-40"
+      className="flex h-16 items-center justify-between gap-2 sm:gap-4 px-3 sm:px-5 border-b sticky top-0 z-40 min-w-0"
       style={{
         background: 'color-mix(in oklch, var(--surface) 90%, transparent)',
         borderColor: 'var(--border)',
@@ -104,9 +104,10 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
       }}
     >
       {/* Left section: Hamburger (mobile), Logo, and Project Selector */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
         {/* Mobile hamburger */}
         <button
+          type="button"
           onClick={() => { onToggleSidebar?.(); setMobileSidebarOpen(true); }}
           className="flex md:hidden items-center justify-center w-9 h-9 rounded-lg"
           style={{ color: 'var(--muted-foreground)' }}
@@ -118,24 +119,29 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
         </button>
 
         {/* Project Breadcrumb */}
-        <div className="flex items-center text-xs font-semibold">
+        <div className="flex items-center text-xs font-semibold min-w-0">
           <button 
+            type="button"
             onClick={() => navigate('/')}
-            className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
+            className="hidden sm:inline-flex text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
           >
             Workspace
           </button>
           
-          <span className="mx-2 text-[var(--muted-foreground)] opacity-50">/</span>
+          <span className="hidden sm:inline mx-2 text-[var(--muted-foreground)] opacity-50">/</span>
           
-          <div className="relative z-50">
+          <div className="relative z-50 min-w-0">
             <button 
+              type="button"
               onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="flex items-center gap-1.5 px-2 py-1 rounded bg-[var(--surface-muted)] text-[var(--foreground)] hover:bg-[var(--surface)] border border-transparent hover:border-[var(--border)] transition-all"
+              aria-haspopup="menu"
+              aria-expanded={dropdownOpen}
+              aria-label={`Project: ${projectName}`}
+              className="flex items-center gap-1.5 px-2 py-1 rounded bg-[var(--surface-muted)] text-[var(--foreground)] hover:bg-[var(--surface)] border border-transparent hover:border-[var(--border)] transition-all max-w-[42vw] sm:max-w-[200px] min-w-0"
             >
-              <div className="w-1.5 h-1.5 rounded-full bg-[var(--violet)]" />
-              <span className="truncate max-w-[150px]" title={projectName}>{projectName}</span>
-              <svg className="w-3 h-3 text-[var(--muted-foreground)] ml-1 transition-transform" style={{ transform: dropdownOpen ? 'rotate(180deg)' : 'none' }} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
+              <div className="w-1.5 h-1.5 rounded-full bg-[var(--violet-solid)] shrink-0" />
+              <span className="truncate max-w-[110px] sm:max-w-[150px]" title={projectName}>{projectName}</span>
+              <svg aria-hidden="true" className="w-3 h-3 text-[var(--muted-foreground)] ml-1 shrink-0 transition-transform" style={{ transform: dropdownOpen ? 'rotate(180deg)' : 'none' }} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
@@ -213,15 +219,15 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
             )}
           </div>
 
-          <span className="mx-2 text-[var(--muted-foreground)] opacity-50">/</span>
+          <span className="hidden md:inline mx-2 text-[var(--muted-foreground)] opacity-50">/</span>
 
-          <div className="flex items-center gap-1.5 text-[var(--muted-foreground)]">
-            <span className="truncate max-w-[150px]">Snapshot {version}</span>
+          <div className="hidden md:flex items-center gap-1.5 text-[var(--muted-foreground)] min-w-0">
+            <span className="truncate max-w-[100px]">Snapshot {version}</span>
           </div>
         </div>
 
         {currentBranch && (
-          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-mono font-bold"
+          <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-mono font-bold"
             style={{
               background: 'color-mix(in oklch, var(--teal) 10%, transparent)',
               color: 'var(--teal)',
@@ -280,9 +286,9 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
 
 
       {/* Right section: Status chips, lang selector, theme toggle, and profile */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
         {/* Analysis status chip */}
-        <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold border"
+        <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold border"
           style={{
             background: 'color-mix(in oklch, var(--emerald) 10%, transparent)',
             color: 'var(--emerald)',
@@ -294,8 +300,10 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
 
         {/* Language selector */}
         <button
+          type="button"
           onClick={() => setLocale(locale === 'es' ? 'en' : 'es')}
-          className="flex items-center justify-center w-9 h-9 rounded-lg font-extrabold text-xs hover:bg-[var(--surface-muted)] transition-colors border"
+          className="hidden sm:flex items-center justify-center w-9 h-9 rounded-lg font-extrabold text-xs hover:bg-[var(--surface-muted)] transition-colors border"
+          aria-label={locale === 'es' ? 'Switch to English' : 'Cambiar a español'}
           style={{
             color: 'var(--foreground)',
             borderColor: 'var(--border)',
@@ -308,10 +316,12 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
         {/* Notifications */}
         <div className="relative">
           <button
+            type="button"
             onClick={() => {
               setNotificationsOpen(!notificationsOpen);
               setHasNotifications(false); // Clear badge once clicked
             }}
+            aria-expanded={notificationsOpen}
             className="relative flex items-center justify-center w-9 h-9 rounded-lg border hover:bg-[var(--surface-muted)] transition-colors"
             style={{ color: 'var(--foreground)', borderColor: 'var(--border)' }}
             aria-label="Notifications"
@@ -369,6 +379,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
 
         {/* Theme toggle */}
         <button
+          type="button"
           onClick={toggleTheme}
           className="flex items-center justify-center w-9 h-9 rounded-lg transition-all border hover:bg-[var(--surface-muted)]"
           style={{ color: 'var(--foreground)', borderColor: 'var(--border)' }}

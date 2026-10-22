@@ -401,7 +401,7 @@ export function ServiceDetailPage() {
             <p className="text-sm text-[var(--muted-foreground)]">Service not found.</p>
             <button 
               onClick={() => navigate(`/project/${projectId}`)}
-              className="px-4 py-2 bg-[var(--violet)] text-white rounded-lg text-xs font-semibold"
+              className="px-4 py-2 bg-[var(--violet-solid)] text-white rounded-lg text-xs font-semibold"
             >
               Back to Dashboard
             </button>
@@ -435,7 +435,7 @@ export function ServiceDetailPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-xl font-bold">{service.name}</h1>
-                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[var(--violet)] text-white">
+                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[var(--violet-solid)] text-white">
                   {service.stereotype || service._category || 'Component'}
                 </span>
                 <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/10 text-[var(--emerald)] border border-emerald-500/20">

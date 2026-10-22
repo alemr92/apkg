@@ -108,12 +108,14 @@ export function AdvancedFilters({
     <div className="rounded-lg border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
       {/* Header */}
       <button
+        type="button"
+        aria-expanded={isExpanded}
         onClick={onToggle}
         className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
       >
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
           🔧 Filtros Avanzados
-        </h3>
+        </h2>
         <span className="text-xs text-slate-500">
           {isExpanded ? '▼' : '▶'}
         </span>

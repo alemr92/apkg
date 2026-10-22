@@ -758,6 +758,7 @@ export function CytoscapeGraph({ model, summary, onOpenEntity }: CytoscapeGraphP
           <div className="border-t border-slate-200 dark:border-slate-700 pt-4">
             <h3 className="text-sm font-semibold mb-3">Layout</h3>
             <select 
+              aria-label="Graph layout"
               value={filters.layout || 'dagre'}
               onChange={(e) => handleLayoutChange(e.target.value)}
               className="w-full px-2 py-1 rounded border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm"

@@ -118,7 +118,7 @@ export function ReportsView({ model }: ReportsViewProps) {
         </div>
         <button onClick={() => setShowNewModal(true)}
           className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition-all hover:brightness-110"
-          style={{ background: 'var(--violet)', color: '#fff' }}>
+          style={{ background: 'var(--violet-solid)', color: '#fff' }}>
           <Plus size={15} />
           {t.get('reportsView.newReport', 'New Report')}
         </button>
@@ -132,8 +132,8 @@ export function ReportsView({ model }: ReportsViewProps) {
           <p>{t.get('reportsView.emptyState', 'Generate reports from the Export tab.')}</p>
         </div>
       ) : (
-        <div className="rounded-xl overflow-hidden border animate-in fade-in duration-300" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-          <table className="w-full text-xs text-left">
+        <div className="rounded-xl overflow-x-auto border animate-in fade-in duration-300" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+          <table className="w-full min-w-[640px] text-xs text-left">
             <thead className="text-[10px] uppercase font-bold tracking-wider border-b" style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)', color: 'var(--muted-foreground)' }}>
               <tr>
                 <th className="px-5 py-3">{isEs ? 'Nombre del Informe' : 'Report Name'}</th>
@@ -150,7 +150,7 @@ export function ReportsView({ model }: ReportsViewProps) {
                   <td className="px-5 py-3.5">
                     <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase" style={{
                       background: rep.format === 'PDF' ? 'color-mix(in oklch, var(--coral) 12%, transparent)' : rep.format === 'CSV' ? 'color-mix(in oklch, var(--emerald) 12%, transparent)' : 'color-mix(in oklch, var(--violet) 12%, transparent)',
-                      color: rep.format === 'PDF' ? 'var(--coral)' : rep.format === 'CSV' ? 'var(--emerald)' : 'var(--violet)'
+                      color: rep.format === 'PDF' ? 'color-mix(in oklch, var(--coral) 82%, var(--foreground))' : rep.format === 'CSV' ? 'color-mix(in oklch, var(--emerald) 82%, var(--foreground))' : 'color-mix(in oklch, var(--violet) 82%, var(--foreground))'
                     }}>
                       {rep.format}
                     </span>
@@ -289,7 +289,7 @@ export function ReportsView({ model }: ReportsViewProps) {
                   </button>
                   <button onClick={handleGenerateReport}
                     disabled={generating}
-                    className="px-4 py-2 rounded-lg text-xs font-semibold text-white transition-all hover:brightness-110 bg-[var(--violet)] disabled:opacity-50">
+                    className="px-4 py-2 rounded-lg text-xs font-semibold text-white transition-all hover:brightness-110 bg-[var(--violet-solid)] disabled:opacity-50">
                     {generating ? t.get('reportsView.generating', 'Generating...') : t.get('reportsView.generateReport', 'Generate Report')}
                   </button>
                 </div>
@@ -307,7 +307,7 @@ export function ReportsView({ model }: ReportsViewProps) {
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: 'var(--border)' }}>
                         <div className="h-3 w-16 bg-slate-350 dark:bg-slate-700 rounded animate-pulse" />
-                        <div className="h-3.5 w-6 bg-[var(--violet)] rounded" />
+                        <div className="h-3.5 w-6 bg-[var(--violet-solid)] rounded" />
                       </div>
                       <div className="h-2 w-full bg-slate-300 dark:bg-slate-700 rounded" />
                       <div className="h-2 w-[80%] bg-slate-300 dark:bg-slate-700 rounded" />

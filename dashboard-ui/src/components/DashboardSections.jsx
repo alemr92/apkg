@@ -335,7 +335,7 @@ function FilterBlock() {
     <div className="space-y-4">
       <div>
         <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Component type</label>
-        <select value={filters.type} onChange={(event) => setFilters({ ...filters, type: event.target.value })} className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-900">
+        <select aria-label="Component type" value={filters.type} onChange={(event) => setFilters({ ...filters, type: event.target.value })} className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-900">
           {componentTypes.map((item) => (
             <option key={item} value={item}>{item}</option>
           ))}
@@ -343,7 +343,7 @@ function FilterBlock() {
       </div>
       <div>
         <label className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">HTTP method</label>
-        <select value={filters.httpMethod} onChange={(event) => setFilters({ ...filters, httpMethod: event.target.value })} className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-900">
+        <select aria-label="HTTP method" value={filters.httpMethod} onChange={(event) => setFilters({ ...filters, httpMethod: event.target.value })} className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-900">
           {methods.map((item) => (
             <option key={item} value={item}>{item}</option>
           ))}

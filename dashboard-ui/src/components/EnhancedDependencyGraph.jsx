@@ -569,6 +569,7 @@ export function EnhancedDependencyGraph({ model, summary, onOpenEntity }) {
             <div className="flex flex-wrap items-center gap-2">
               {/* Layer Filter */}
               <select
+                aria-label="Filter by layer"
                 value={filters.layer}
                 onChange={(e) => setFilters(f => ({ ...f, layer: e.target.value }))}
                 className="px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"
@@ -582,6 +583,7 @@ export function EnhancedDependencyGraph({ model, summary, onOpenEntity }) {
 
               {/* Layout Switcher */}
               <select
+                aria-label="Graph layout"
                 value={filters.layout}
                 onChange={(e) => setFilters(f => ({ ...f, layout: e.target.value }))}
                 className="px-3 py-1.5 text-xs rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100"

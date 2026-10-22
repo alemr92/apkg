@@ -51,6 +51,10 @@
     --surface-muted: var(--muted);
     --border-strong: oklch(0.86 0.015 280);
     --violet: var(--primary);
+    /* Solid accent backgrounds need a darker tone so white text stays legible
+       while --violet remains bright enough for links and icons. */
+    --violet-solid: var(--violet);
+    --violet-solid: oklch(from var(--violet) 0.48 c h);
     --sky: var(--accent);
     --teal: var(--chart-3);
     --coral: var(--destructive);
@@ -316,7 +320,7 @@
 
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-medium text-sm;
-    background: var(--violet);
+    background: var(--violet-solid);
     color: white;
     transition: all var(--transition-base);
   }
@@ -357,7 +361,7 @@
   }
   .tab-pill.active {
     color: white;
-    background: var(--violet);
+    background: var(--violet-solid);
     box-shadow: 0 2px 12px color-mix(in oklch, var(--violet) 30%, transparent);
   }
 

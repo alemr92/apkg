@@ -171,8 +171,8 @@ export function ProjectHub() {
         {/* ── Hero Section ── */}
         <section className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 pb-6">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[var(--violet)]/30 bg-[var(--violet)]/10 backdrop-blur text-xs font-bold text-[var(--violet)] shadow-lg shadow-[var(--violet)]/10">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--violet)] animate-pulse" />
+            <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[var(--violet)]/30 bg-[var(--violet-solid)]/10 backdrop-blur text-xs font-bold text-[var(--violet)] shadow-lg shadow-[var(--violet)]/10">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--violet-solid)] animate-pulse" />
               Tus proyectos, analizados por IA
             </div>
             <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
@@ -267,7 +267,7 @@ export function ProjectHub() {
               }}
               className="group border-2 border-dashed border-border/60 rounded-3xl bg-[var(--surface)] hover:border-[var(--violet)]/60 flex flex-col items-center justify-center text-center p-8 h-[220px] transition-all duration-300"
             >
-              <div className="h-12 w-12 rounded-2xl bg-[var(--violet)]/10 text-[var(--violet)] flex items-center justify-center mb-4 transition-transform group-hover:scale-110">
+              <div className="h-12 w-12 rounded-2xl bg-[var(--violet-solid)]/10 text-[var(--violet)] flex items-center justify-center mb-4 transition-transform group-hover:scale-110">
                 <Plus size={20} />
               </div>
               <h3 className="font-semibold text-sm text-[var(--foreground)]">Importar nuevo proyecto</h3>
@@ -427,7 +427,7 @@ export function ProjectHub() {
                 onClick={() => setImportType('github')}
                 className={`flex flex-col items-center justify-center p-4 rounded-xl border text-center transition-all ${
                   importType === 'github' 
-                    ? 'border-[var(--violet)] bg-[var(--violet)]/10 text-[var(--violet)]' 
+                    ? 'border-[var(--violet)] bg-[var(--violet-solid)]/10 text-[var(--violet)]'
                     : 'border-border/60 bg-secondary/20 hover:bg-secondary/40'
                 }`}
               >
@@ -441,7 +441,7 @@ export function ProjectHub() {
                 onClick={() => setImportType('zip')}
                 className={`flex flex-col items-center justify-center p-4 rounded-xl border text-center transition-all ${
                   importType === 'zip' 
-                    ? 'border-[var(--violet)] bg-[var(--violet)]/10 text-[var(--violet)]' 
+                    ? 'border-[var(--violet)] bg-[var(--violet-solid)]/10 text-[var(--violet)]'
                     : 'border-border/60 bg-secondary/20 hover:bg-secondary/40'
                 }`}
               >
