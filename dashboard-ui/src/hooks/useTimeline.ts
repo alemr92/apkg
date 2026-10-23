@@ -20,6 +20,29 @@ export function useTimeline(projectId: string): UseTimelineReturn {
       try {
         setIsLoading(true);
         setError(null);
+
+        // Standalone artifacts have no API. Build the timeline from the
+        // embedded static project instead of emitting a guaranteed 404.
+        if (sessionStorage.getItem('isStaticMode') === 'true' || projectId === 'static-project') {
+          const raw = sessionStorage.getItem('staticProject');
+          if (raw) {
+            const project = JSON.parse(raw);
+            if (project?.has_model) {
+              if (!cancelled) {
+                setTimeline([{
+                  analyzed_at: project.last_analysis_at || project.last_analysis || new Date().toISOString(),
+                  score: typeof project.score === 'number' ? project.score : null,
+                  grade: project.grade || null,
+                  classes_count: project.classes_count || 0,
+                  endpoints_count: project.endpoints_count || 0,
+                  smells_count: project.smells_count || 0,
+                }]);
+              }
+            }
+          }
+          return;
+        }
+
         const data = await api.getProjectTimeline(projectId);
         if (!cancelled) {
           setTimeline(data);

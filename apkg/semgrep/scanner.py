@@ -69,6 +69,7 @@ class SemgrepScanner:
     def __init__(self, project_path: Path):
         self.project_path = Path(project_path).resolve()
         self.executable = shutil.which("semgrep")
+        self.last_error: str | None = None
 
     def is_available(self) -> bool:
         """Check if semgrep CLI is installed on the system."""
@@ -76,7 +77,9 @@ class SemgrepScanner:
 
     def scan(self) -> list[dict[str, Any]]:
         """Run Semgrep scan and return normalized findings list."""
+        self.last_error = None
         if not self.is_available():
+            self.last_error = "Semgrep CLI is not installed; no Semgrep findings were collected."
             return []
 
         # Create temporary YAML file for the default ruleset
@@ -93,9 +96,24 @@ class SemgrepScanner:
                 "--json",
                 str(self.project_path)
             ]
-            result = subprocess.run(cmd, capture_output=True, text=True, check=False)
-            
+            result = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=120,
+            )
+
+            if isinstance(result.returncode, int) and result.returncode not in (0, 1):
+                detail = (result.stderr or result.stdout or "").strip()
+                self.last_error = (
+                    f"Semgrep exited with status {result.returncode}: {detail[:500]}"
+                )
+                return []
+
             if not result.stdout.strip():
+                if result.stderr.strip():
+                    self.last_error = result.stderr.strip()[:500]
                 return []
 
             data = json.loads(result.stdout)
@@ -122,8 +140,13 @@ class SemgrepScanner:
 
             return findings
 
+        except subprocess.TimeoutExpired:
+            self.last_error = "Semgrep scan timed out after 120 seconds."
+            return []
         except Exception as e:
-            # Silently log/return empty if semgrep fails to parse or execute
+            # Keep analysis running, but expose the failure to the caller
+            # instead of reporting a misleading zero findings count.
+            self.last_error = f"Semgrep scan failed: {e}"
             return []
         finally:
             # Cleanup rules temp file

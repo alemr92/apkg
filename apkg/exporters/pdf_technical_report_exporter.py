@@ -74,7 +74,7 @@ def _summary(model: dict[str, Any]) -> dict[str, Any]:
 def _cover_story(overview: dict[str, Any], traceability: dict[str, Any]) -> list[Any]:
     """Generate technical report cover page"""
     header = Table(
-        [[Paragraph(f"<b>APKG v{_escape(traceability['apkg_version'])}</b> · Documentación Técnica", STYLES["table_header"])]],
+        [[Paragraph(f"<b>APKG v{_escape(APKG_VERSION)}</b> · Documentación Técnica", STYLES["table_header"])]],
         colWidths=[178 * mm],
     )
     header.setStyle(TableStyle([
@@ -95,7 +95,7 @@ def _cover_story(overview: dict[str, Any], traceability: dict[str, Any]) -> list
         Spacer(1, 6),
         _key_value_table([
             ["Fecha de generación", traceability["generated_at"]],
-            ["Versión APKG", traceability["apkg_version"]],
+            ["Versión APKG", APKG_VERSION],
             ["Tipo de documento", "Documentación Técnica (Developers)"],
             ["Framework", ", ".join(overview.get("frameworks", [])) or "Desconocido"],
         ], [42 * mm, 130 * mm]),
@@ -170,6 +170,7 @@ class PDFTechnicalReportExporter:
             author="APKG",
             subject="Documentación técnica y onboarding",
             toc=toc,
+            page_title="Documentación Técnica APKG",
         )
         
         summary["toc"] = toc

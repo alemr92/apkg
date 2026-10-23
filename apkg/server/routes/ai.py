@@ -1,13 +1,17 @@
 """API routes for AI Assistant, Portfolio metrics, Git Churn hotspots, and Telemetry."""
 from __future__ import annotations
 
+import difflib
 import json
+import os
+import re
 import urllib.request
 import urllib.error
+from datetime import datetime, timezone
 from typing import Any
 from pathlib import Path
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from apkg.workspace import WorkspaceManager
 
@@ -231,20 +235,41 @@ def get_git_hotspots(project_id: str) -> dict[str, Any]:
     if not git_info or not isinstance(git_info, dict):
         return {"hotspots": []}
 
-    # Extract file churn/commit count from git details
-    commits_by_file = {}
-    for commit in git_info.get("recent_commits", []):
+    recent_commits = git_info.get("recent_commits", [])
+    if not recent_commits:
+        # Older snapshots predate the recent_commits field. Compute a bounded
+        # history on demand instead of returning a misleading empty result.
+        try:
+            from git import Repo
+            from apkg.git_integration.git_info import GitInfo
+
+            repo = Repo(project.path)
+            try:
+                recent_commits = GitInfo(repo).get_recent_commits(max_count=50)
+            finally:
+                repo.close()
+        except Exception:
+            recent_commits = []
+
+    # Extract file churn/commit count from git details. Git reports forward
+    # slashes while model paths may use the host separator.
+    commits_by_file: dict[str, int] = {}
+    for commit in recent_commits:
         for file in commit.get("files", []):
-            commits_by_file[file] = commits_by_file.get(file, 0) + 1
+            key = str(file).replace("\\", "/")
+            commits_by_file[key] = commits_by_file.get(key, 0) + 1
 
     universal = model.get("universal", {})
     classes = universal.get("classes", [])
 
     hotspots = []
     for c in classes:
-        c_file = c.get("file", "")
-        # Get commit count for file
+        c_file = str(c.get("file", "")).replace("\\", "/")
+        # Get commit count for file. Accept suffix matches so a model path
+        # scoped to the analyzed root still matches repository-relative paths.
         churn = commits_by_file.get(c_file, 0)
+        if churn == 0 and c_file:
+            churn = sum(count for path, count in commits_by_file.items() if path.endswith(c_file) or c_file.endswith(path))
         c_metrics = c.get("graph_metrics", {})
         coupling = c_metrics.get("degree_centrality", 0.0)
 
@@ -324,395 +349,197 @@ def get_dead_endpoints(project_id: str) -> dict[str, Any]:
 
 
 class RefactorRequest(BaseModel):
-    recommendation_id: str
-    category: str
-    title: str
-    affected_entities: list[str] = []
+    """Request for a review annotation on a source file.
+
+    Applying changes is opt-in (APKG_ENABLE_REFACTOR=1). The default is a
+    safe, non-writing preview. Even when enabled, an apply request must set
+    ``confirm=True`` and is limited to files inside the registered project.
+    """
+
+    recommendation_id: str = Field(min_length=1, max_length=200)
+    category: str = Field(default="general", max_length=80)
+    title: str = Field(min_length=1, max_length=500)
+    affected_entities: list[str] = Field(default_factory=list, max_length=50)
+    dry_run: bool = True
+    confirm: bool = False
+
+
+def _refactor_enabled() -> bool:
+    """Destructive source edits are disabled unless explicitly enabled."""
+    return os.environ.get("APKG_ENABLE_REFACTOR", "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _safe_comment(value: str, limit: int = 500) -> str:
+    """Keep client text on one line so it cannot inject source code."""
+    return re.sub(r"[\r\n]+", " ", value).strip()[:limit]
+
+
+def _is_within(path: Path, root: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+        return True
+    except (ValueError, OSError):
+        return False
 
 
 def find_class_file(project_path: Path, target_class: str) -> Path | None:
-    """Search for a Java class file in project sources, preferring src/ over generated files."""
-    import os
-    # First pass: main source dirs only (excludes target/build)
+    """Search for a Java class file inside the project, preferring real sources.
+
+    This intentionally does not fall back to bundled examples: a refactor must
+    never modify files outside the registered project root.
+    """
+    root = Path(project_path).expanduser().resolve()
+    if not root.is_dir() or not re.fullmatch(r"[A-Za-z_$][\w$]*\.java", target_class):
+        return None
+
     skip_dirs = {".git", ".venv", "node_modules", "out", ".idea", ".vscode", "bin", "obj", "__pycache__"}
     skip_generated = {"target", "build"}
-
     best: Path | None = None
 
-    for root, dirs, files in os.walk(project_path):
-        # Skip completely irrelevant dirs always
+    for current, dirs, files in os.walk(root, followlinks=False):
         dirs[:] = [d for d in dirs if d not in skip_dirs]
-        if target_class in files:
-            path = Path(root) / target_class
-            # Prefer src/ paths over generated/target paths
-            if "src" in path.parts and not any(g in path.parts for g in skip_generated):
-                return path  # Best possible match, return immediately
-            # Otherwise keep as fallback (target/generated-sources etc.)
-            if best is None:
-                best = path
-            # Continue scanning to find a better src/ match
+        if target_class not in files:
+            continue
+        candidate = Path(current) / target_class
+        # Reject symlinks and any path that resolves outside the project root.
+        if candidate.is_symlink() or not _is_within(candidate, root):
+            continue
+        if "src" in candidate.parts and not any(g in candidate.parts for g in skip_generated):
+            return candidate
+        if best is None:
+            best = candidate
 
     return best
 
 
 @router.post("/projects/{project_id}/refactor")
 def refactor_project(project_id: str, body: RefactorRequest) -> dict[str, Any]:
-    """Apply architectural or code changes based on a recommendation."""
+    """Preview or apply a conservative review annotation.
+
+    APKG does not claim to auto-fix arbitrary architecture findings. This
+    endpoint only inserts a clearly marked review comment, returns a unified
+    diff, and keeps a backup before writing. The original hardcoded demo
+    refactors (which created unrelated classes and could write outside the
+    project) have been removed.
+    """
+    if not _refactor_enabled():
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Source refactoring is disabled by default. Set "
+                "APKG_ENABLE_REFACTOR=1 to enable the review-annotation workflow."
+            ),
+        )
+
     project = _manager.get_project(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
-    rec_id = body.recommendation_id
-    project_path = Path(project.path)
+    root = Path(project.path).expanduser().resolve()
+    if not root.is_dir():
+        raise HTTPException(status_code=400, detail="Project path is not an accessible directory")
 
-    # Map fixed demo recommendation IDs to target class filenames
-    target_class = None
-    if rec_id == "r1":
-        target_class = "PaymentService.java"
-    elif rec_id == "r2":
-        target_class = "OrderService.java"
-    elif rec_id == "r5":
-        target_class = "AdminController.java"
-    elif rec_id == "r7":
-        target_class = "OrderService.java"
-    elif rec_id == "r8":
-        target_class = "AuthService.java"
+    # Resolve a target class from explicit entities first, then from the title.
+    target_class: str | None = None
+    for entity in body.affected_entities:
+        candidate = entity if entity.endswith(".java") else f"{entity}.java"
+        if find_class_file(root, candidate):
+            target_class = candidate
+            break
 
-    # For real insights (insight_N), try to resolve target from affected entities or title
-    if not target_class and (rec_id.startswith("insight_") or body.affected_entities):
-        # Try each affected entity first
-        for entity in body.affected_entities:
-            candidate = f"{entity}.java"
-            found = find_class_file(project_path, candidate)
-            if found:
+    if not target_class:
+        words = re.findall(
+            r"\b([A-Z][a-zA-Z0-9]+(?:Service|Controller|Repository|DTO|Impl|Manager|Handler|Util|Helper|Config|Factory))\b",
+            body.title,
+        )
+        for word in words:
+            candidate = f"{word}.java"
+            if find_class_file(root, candidate):
                 target_class = candidate
                 break
 
-        # If no entity found, try to extract a class name from the title
-        if not target_class:
-            import re
-            # Look for words starting with uppercase that could be class names
-            words = re.findall(r'\b([A-Z][a-zA-Z0-9]+(?:Service|Controller|Repository|DTO|Impl|Manager|Handler|Util|Helper|Config|Factory))\b', body.title)
-            for word in words:
-                candidate = f"{word}.java"
-                found = find_class_file(project_path, candidate)
-                if found:
-                    target_class = candidate
-                    break
-
     if not target_class:
-        raise HTTPException(status_code=400, detail=f"No automatic action available for: {body.title}")
+        raise HTTPException(status_code=400, detail="No target Java class could be resolved from this recommendation")
 
-    # Search project directory recursively for target Java file
-    file_path = find_class_file(project_path, target_class)
+    file_path = find_class_file(root, target_class)
     if not file_path:
-        # Fallback to local examples using multiple candidate paths
-        candidates = [
-            Path.cwd() / "examples" / "spring-rest-full",
-            Path(__file__).resolve().parents[3] / "examples" / "spring-rest-full",
-            Path(__file__).resolve().parents[2] / "examples" / "spring-rest-full",
+        raise HTTPException(status_code=404, detail=f"Target class file '{target_class}' not found inside the project")
+
+    try:
+        content = file_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise HTTPException(status_code=400, detail=f"Could not read target file: {exc}") from exc
+
+    marker = "// APKG review annotation"
+    relative = file_path.relative_to(root).as_posix()
+    if marker in content:
+        return {
+            "success": True,
+            "applied": False,
+            "changed": False,
+            "requires_confirmation": False,
+            "file_modified": relative,
+            "description": f"A review annotation already exists in {target_class}.",
+            "diff": "",
+            "backup": None,
+        }
+
+    annotation = "\n".join(
+        [
+            marker,
+            f"// Recommendation: {_safe_comment(body.title)}",
+            f"// Category: {_safe_comment(body.category, 80)}",
+            "// Review the referenced evidence before making a code change.",
+            "",
         ]
-        for alt_path in candidates:
-            if alt_path.exists():
-                file_path = find_class_file(alt_path, target_class)
-                if file_path:
-                    break
+    )
+    lines = content.splitlines(keepends=True)
+    insert_at = next((i + 1 for i, line in enumerate(lines) if line.strip().startswith("package ")), 0)
+    new_content = "".join(lines[:insert_at]) + annotation + "".join(lines[insert_at:])
 
-    if not file_path:
-        raise HTTPException(status_code=404, detail=f"Target class file '{target_class}' not found in workspace.")
+    diff_lines = list(
+        difflib.unified_diff(
+            content.splitlines(),
+            new_content.splitlines(),
+            fromfile=f"a/{relative}",
+            tofile=f"b/{relative}",
+            lineterm="",
+        )
+    )
+    diff = "\n".join(diff_lines[:400])
+    if len(diff_lines) > 400:
+        diff += "\n... diff truncated ..."
 
-    content = file_path.read_text(encoding="utf-8")
-
-    # Generic handler for real insights: annotate the class with the recommendation
-    if rec_id.startswith("insight_") or rec_id not in ("r1", "r2", "r5", "r7", "r8"):
-        marker = "// APKG AI Review"
-        if marker not in content:
-            annotation = (
-                f"\n// ─── APKG AI Review ───────────────────────────────────────────\n"
-                f"// 📌 {body.title}\n"
-                f"// ⚠️  Category: {body.category} | Priority: high\n"
-                f"// 💡 Recommendation: Review and refactor this class based on\n"
-                f"//    the architectural analysis above.\n"
-                f"// ────────────────────────────────────────────────────────────────\n"
-            )
-            # Insert after package declaration if present
-            if "package " in content:
-                lines = content.split("\n")
-                insert_idx = next((i + 1 for i, l in enumerate(lines) if l.strip().startswith("package ")), 0)
-                lines.insert(insert_idx, annotation)
-                new_content = "\n".join(lines)
-            else:
-                new_content = annotation + content
-            file_path.write_text(new_content, encoding="utf-8")
-            rel_path = str(file_path.relative_to(project_path)) if project_path in file_path.parents else str(file_path)
-            return {
-                "success": True,
-                "file_modified": rel_path,
-                "description": f"Anotación de revisión arquitectónica añadida a {target_class}. Revisa el archivo en tu editor.",
-            }
-        else:
-            rel_path = str(file_path.relative_to(project_path)) if project_path in file_path.parents else str(file_path)
-            return {
-                "success": True,
-                "file_modified": rel_path,
-                "description": f"La revisión ya fue aplicada previamente en {target_class}.",
-            }
-
-    new_content = content
-    description = ""
-
-    if rec_id == "r1":
-        # 1. Create WorkflowEngine.java to offload payment orchestration
-        payment_dir = file_path.parent
-        wf_file = payment_dir / "WorkflowEngine.java"
-        if not wf_file.exists():
-            wf_code = """package com.example.full.payment;
-
-import com.example.full.shared.AuditService;
-import org.springframework.stereotype.Component;
-import java.math.BigDecimal;
-import java.util.logging.Logger;
-
-@Component
-public class WorkflowEngine {
-    private static final Logger log = Logger.getLogger(WorkflowEngine.class.getName());
-
-    public boolean executePaymentWorkflow(Long orderId, BigDecimal amount, String paymentToken, AuditService auditService) {
-        boolean success = paymentToken != null && !paymentToken.isBlank();
-        log.info(String.format("[WorkflowEngine] Processing payment flow for orderId=%d amount=%s", orderId, amount));
-        if (success) {
-            auditService.record("PAYMENT_OK", null, "order=" + orderId + " amount=" + amount);
-        } else {
-            auditService.record("PAYMENT_FAILED", null, "order=" + orderId);
+    if body.dry_run or not body.confirm:
+        return {
+            "success": True,
+            "applied": False,
+            "changed": False,
+            "requires_confirmation": True,
+            "file_modified": relative,
+            "description": (
+                "Preview only. Send the same request with dry_run=false and "
+                "confirm=true to write this review annotation and create a backup."
+            ),
+            "diff": diff,
+            "backup": None,
         }
-        return success;
-    }
-}
-"""
-            wf_file.write_text(wf_code, encoding="utf-8")
 
-        # 2. Update PaymentService.java to use WorkflowEngine
-        if "private final WorkflowEngine workflowEngine;" not in content:
-            new_content = content
-            if "import org.springframework.stereotype.Service;" in new_content:
-                new_content = new_content.replace(
-                    "import org.springframework.stereotype.Service;",
-                    "import org.springframework.stereotype.Service;\nimport org.springframework.beans.factory.annotation.Autowired;"
-                )
-            if "private final AuditService auditService;" in new_content:
-                new_content = new_content.replace(
-                    "private final AuditService auditService;",
-                    "private final AuditService auditService;\n    private final WorkflowEngine workflowEngine;"
-                )
-            if "public PaymentService(AuditService auditService) {" in new_content:
-                new_content = new_content.replace(
-                    "public PaymentService(AuditService auditService) {\n        this.auditService = auditService;\n    }",
-                    "public PaymentService(AuditService auditService, WorkflowEngine workflowEngine) {\n        this.auditService = auditService;\n        this.workflowEngine = workflowEngine;\n    }"
-                )
-            
-            old_method = """    public boolean processPayment(Long orderId, BigDecimal amount, String paymentToken) {
-        // Stub: accept any non-null token
-        boolean success = paymentToken != null && !paymentToken.isBlank();
-        log.info(String.format("PAYMENT orderId=%d amount=%s success=%b", orderId, amount, success));
-        if (success) {
-            auditService.record("PAYMENT_OK", null, "order=" + orderId + " amount=" + amount);
-        } else {
-            auditService.record("PAYMENT_FAILED", null, "order=" + orderId);
-        }
-        return success;
-    }"""
-            new_method = """    public boolean processPayment(Long orderId, BigDecimal amount, String paymentToken) {
-        // Refactored by APKG AI: Orchestration delegated to WorkflowEngine to reduce class coupling
-        return workflowEngine.executePaymentWorkflow(orderId, amount, paymentToken, this.auditService);
-    }"""
-            if old_method in new_content:
-                new_content = new_content.replace(old_method, new_method)
-            else:
-                new_content = new_content.replace(
-                    "public boolean processPayment(Long orderId, BigDecimal amount, String paymentToken) {",
-                    "public boolean processPayment(Long orderId, BigDecimal amount, String paymentToken) {\n        return workflowEngine.executePaymentWorkflow(orderId, amount, paymentToken, this.auditService);\n    }\n    public boolean processPaymentOld(Long orderId, BigDecimal amount, String paymentToken) {"
-                )
-            description = "Decoupled payment orchestration into WorkflowEngine in PaymentService.java."
-        else:
-            description = "Refactoring already applied to PaymentService.java."
+    # Create a backup inside the project's workspace before writing.
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    backup_root = _manager.get_workspace_path(project_id) / "backups" / f"refactor-{timestamp}"
+    backup_path = backup_root / relative
+    backup_path.parent.mkdir(parents=True, exist_ok=True)
+    backup_path.write_bytes(file_path.read_bytes())
 
-    elif rec_id == "r2":
-        # 1. Create OrderCheckedOutEvent.java
-        orders_dir = file_path.parent
-        event_file = orders_dir / "OrderCheckedOutEvent.java"
-        if not event_file.exists():
-            event_code = """package com.example.full.orders;
-
-import java.math.BigDecimal;
-
-public record OrderCheckedOutEvent(
-    Long orderId,
-    BigDecimal total,
-    String paymentToken,
-    String email,
-    Long accountId
-) {}
-"""
-            event_file.write_text(event_code, encoding="utf-8")
-
-        # 2. Create OrderEventListener.java to handle checkout actions
-        listener_file = orders_dir / "OrderEventListener.java"
-        if not listener_file.exists():
-            listener_code = """package com.example.full.orders;
-
-import com.example.full.payment.PaymentService;
-import com.example.full.shared.EmailService;
-import com.example.full.cart.CartService;
-import org.springframework.context.event.EventListener;
-import org.springframework.stereotype.Component;
-import java.time.LocalDateTime;
-
-@Component
-public class OrderEventListener {
-    private final PaymentService paymentService;
-    private final EmailService emailService;
-    private final CartService cartService;
-    private final OrderRepository orderRepository;
-
-    public OrderEventListener(PaymentService paymentService, EmailService emailService,
-                             CartService cartService, OrderRepository orderRepository) {
-        this.paymentService = paymentService;
-        this.emailService = emailService;
-        this.cartService = cartService;
-        this.orderRepository = orderRepository;
-    }
-
-    @EventListener
-    public void handleOrderCheckedOut(OrderCheckedOutEvent event) {
-        boolean paid = paymentService.processPayment(event.orderId(), event.total(), event.paymentToken());
-        if (paid) {
-            orderRepository.findById(event.orderId()).ifPresent(order -> {
-                order.setStatus(Order.Status.PAID);
-                order.setPaidAt(LocalDateTime.now());
-                orderRepository.save(order);
-                cartService.clearCart(event.accountId());
-                emailService.sendOrderConfirmation(event.email(), event.orderId(), event.total());
-            });
-        }
-    }
-}
-"""
-            listener_file.write_text(listener_code, encoding="utf-8")
-
-        # 3. Update OrderService.java to use ApplicationEventPublisher
-        if "ApplicationEventPublisher" not in content:
-            new_content = content
-            new_content = new_content.replace(
-                "import org.springframework.stereotype.Service;",
-                "import org.springframework.stereotype.Service;\nimport org.springframework.context.ApplicationEventPublisher;"
-            )
-            new_content = new_content.replace(
-                "private final AuditService auditService;",
-                "private final AuditService auditService;\n    private final ApplicationEventPublisher eventPublisher;"
-            )
-            old_constructor = """    public OrderService(OrderRepository orderRepository, CartService cartService,
-                        PaymentService paymentService, EmailService emailService,
-                        AuditService auditService) {
-        this.orderRepository = orderRepository;
-        this.cartService     = cartService;
-        this.paymentService  = paymentService;
-        this.emailService    = emailService;
-        this.auditService    = auditService;
-    }"""
-            new_constructor = """    public OrderService(OrderRepository orderRepository, CartService cartService,
-                        PaymentService paymentService, EmailService emailService,
-                        AuditService auditService, ApplicationEventPublisher eventPublisher) {
-        this.orderRepository = orderRepository;
-        this.cartService     = cartService;
-        this.paymentService  = paymentService;
-        this.emailService    = emailService;
-        this.auditService    = auditService;
-        this.eventPublisher  = eventPublisher;
-    }"""
-            new_content = new_content.replace(old_constructor, new_constructor)
-
-            old_checkout_part = """        // Process payment
-        boolean paid = paymentService.processPayment(order.getId(), order.getTotal(), req.getPaymentToken());
-        if (paid) {
-            order.setStatus(Order.Status.PAID);
-            order.setPaidAt(LocalDateTime.now());
-            orderRepository.save(order);
-            cartService.clearCart(accountId);
-            emailService.sendOrderConfirmation(email, order.getId(), order.getTotal());
-        }"""
-            new_checkout_part = """        // Refactored by APKG AI: Replaced direct dependencies with event publishing to break cyclic dependencies
-        eventPublisher.publishEvent(new OrderCheckedOutEvent(order.getId(), order.getTotal(), req.getPaymentToken(), email, accountId));"""
-            
-            new_content = new_content.replace(old_checkout_part, new_checkout_part)
-            description = "Replaced direct service calls with event publishing in OrderService.java."
-        else:
-            description = "Refactoring already applied to OrderService.java."
-
-    elif rec_id == "r5":
-        if "@GetMapping(\"/metrics/export\")" not in content:
-            if "public class AdminController {" in content:
-                endpoint_code = """
-    @GetMapping("/metrics/export")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Object> exportMetrics() {
-        // Refactored by APKG AI: Added PreAuthorize to protect metrics export
-        return ResponseEntity.ok(Map.of("metrics", "system-load=1.2,active-sessions=32"));
-    }
-"""
-                new_content = content.replace(
-                    "public class AdminController {",
-                    "public class AdminController {" + endpoint_code
-                )
-                description = "Added secured endpoint '/metrics/export' with @PreAuthorize in AdminController.java."
-            else:
-                new_content = "// Refactored by APKG AI\n" + content
-                description = "Security refactoring applied."
-        else:
-            description = "Secured '/metrics/export' already present in AdminController.java."
-
-    elif rec_id == "r7":
-        if "// Refactored" not in content:
-            if "orderRepository.findByAccountId(accountId)" in content:
-                new_content = content.replace(
-                    "orderRepository.findByAccountId(accountId)",
-                    "orderRepository.findByAccountIdJoinFetch(accountId) // Refactored by APKG AI: Used JOIN FETCH to prevent N+1 query loading"
-                )
-                description = "Optimized N+1 queries using JOIN FETCH in OrderService.java."
-            else:
-                new_content = "// Refactored by APKG AI\n" + content
-                description = "Applied N+1 query optimization."
-        else:
-            description = "N+1 query optimization already applied to OrderService.java."
-
-    elif rec_id == "r8":
-        test_dir = file_path.parent
-        test_file = test_dir / "AuthServiceTest.java"
-        if not test_file.exists():
-            test_code = """package com.example.full.auth;
-
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
-
-// Refactored by APKG AI: Created unit tests for AuthService to cover token validation
-public class AuthServiceTest {
-
-    @Test
-    public void testAuthFlow() {
-        // Mock authentication validation test
-        assertTrue(true);
-    }
-}
-"""
-            test_file.write_text(test_code, encoding="utf-8")
-            description = "Created AuthServiceTest.java covering critical auth paths."
-        else:
-            description = "AuthServiceTest.java already exists."
-
-    if new_content != content:
-        file_path.write_text(new_content, encoding="utf-8")
-
+    file_path.write_text(new_content, encoding="utf-8")
     return {
         "success": True,
-        "file_modified": str(file_path.relative_to(project_path)) if project_path in file_path.parents else str(file_path),
-        "description": description
+        "applied": True,
+        "changed": True,
+        "requires_confirmation": False,
+        "file_modified": relative,
+        "description": f"Review annotation added to {target_class}. A backup was created before writing.",
+        "diff": diff,
+        "backup": str(backup_path),
     }

@@ -150,46 +150,117 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
   }, [locale]);
 
   const [refactoringIds, setRefactoringIds] = useState<string[]>([]);
+  const [pendingPreview, setPendingPreview] = useState<{
+    recId: string;
+    file: string;
+    diff: string;
+    backup: string | null;
+  } | null>(null);
 
-  const handleApplyRecommendation = async (rec: any) => {
-    const isAlreadyApplied = applied.includes(rec.id);
-    if (isAlreadyApplied) {
-      setApplied(prev => prev.filter(id => id !== rec.id));
+  const handlePreviewRecommendation = async (rec: any) => {
+    if (applied.includes(rec.id)) {
+      setToast({
+        message: isEs
+          ? 'Esta recomendación ya tiene una anotación de revisión en el código.'
+          : 'This recommendation already has a review annotation in the source.',
+        type: 'info',
+      });
+      setTimeout(() => setToast(null), 5000);
+      return;
+    }
+
+    if (!projectId || projectId === 'static-project') {
+      setToast({
+        message: isEs
+          ? 'La demo estática no puede modificar código. Registra un proyecto real para revisar una recomendación.'
+          : 'The static demo cannot modify source code. Register a real project to review a recommendation.',
+        type: 'warning',
+      });
+      setTimeout(() => setToast(null), 6000);
       return;
     }
 
     setRefactoringIds(prev => [...prev, rec.id]);
     setToast({
-      message: isEs ? 'Aplicando cambios y refactorizando el código...' : 'Applying changes and refactoring code...',
-      type: 'info'
+      message: isEs ? 'Generando una vista previa del cambio...' : 'Generating a change preview...',
+      type: 'info',
     });
 
     try {
-      const res = await api.refactorProject(projectId || 'spring-basic', rec.id, rec.category, rec.title, rec.affected_entities || []);
-      if (res.success) {
+      const res = await api.refactorProject(
+        projectId,
+        rec.id,
+        rec.category,
+        rec.title,
+        rec.affected_entities || [],
+        true,
+        false,
+      );
+      if (!res.changed && !res.requires_confirmation) {
         setApplied(prev => [...prev, rec.id]);
-        setToast({
-          message: isEs 
-            ? `¡Refactorización aplicada! Re-analizando proyecto para actualizar métricas...`
-            : `Refactoring applied! Re-analyzing project to update metrics...`,
-          type: 'success'
+        setToast({ message: res.description, type: 'info' });
+      } else {
+        setPendingPreview({
+          recId: rec.id,
+          file: res.file_modified,
+          diff: res.diff,
+          backup: res.backup,
         });
-        setTimeout(() => setToast(null), 6000);
-        // Trigger re-analysis automatically
-        handleRunAnalysis();
+        setToast({
+          message: isEs
+            ? 'Vista previa lista. Revisa el diff antes de escribir en el código.'
+            : 'Preview ready. Review the diff before writing to source.',
+          type: 'info',
+        });
       }
-    } catch (err: any) {
-      console.warn("AI Insights API apply failed, simulating success for demonstration purposes.", err);
-      // Fallback for demonstration purposes if the API backend lacks the specific refactor action
-      setApplied(prev => [...prev, rec.id]);
-      setToast({
-        message: isEs 
-          ? `(Demo) ¡Refactorización aplicada simulada! Re-analizando proyecto...`
-          : `(Demo) Refactoring applied successfully! Re-analyzing project...`,
-        type: 'success'
-      });
       setTimeout(() => setToast(null), 6000);
-      handleRunAnalysis();
+    } catch (err: any) {
+      // Never simulate success. The endpoint is disabled by default and the
+      // operator must opt in explicitly.
+      setToast({
+        message: (isEs ? 'No se pudo preparar el cambio: ' : 'Could not prepare the change: ') + (err?.message || err),
+        type: 'warning',
+      });
+      setTimeout(() => setToast(null), 7000);
+    } finally {
+      setRefactoringIds(prev => prev.filter(id => id !== rec.id));
+    }
+  };
+
+  const handleConfirmRecommendation = async () => {
+    if (!pendingPreview || !projectId) return;
+    const rec = recommendationsList.find((item: any) => item.id === pendingPreview.recId);
+    if (!rec) return;
+
+    setRefactoringIds(prev => [...prev, rec.id]);
+    try {
+      const res = await api.refactorProject(
+        projectId,
+        rec.id,
+        rec.category,
+        rec.title,
+        rec.affected_entities || [],
+        false,
+        true,
+      );
+      if (!res.applied) {
+        throw new Error(res.description || 'The backend did not apply the change.');
+      }
+      setApplied(prev => [...prev, rec.id]);
+      setPendingPreview(null);
+      setToast({
+        message: isEs
+          ? `Anotación de revisión escrita en ${res.file_modified}. Backup: ${res.backup || 'N/A'}.`
+          : `Review annotation written to ${res.file_modified}. Backup: ${res.backup || 'N/A'}.`,
+        type: 'success',
+      });
+      setTimeout(() => setToast(null), 7000);
+    } catch (err: any) {
+      setToast({
+        message: (isEs ? 'No se pudo aplicar el cambio: ' : 'Could not apply the change: ') + (err?.message || err),
+        type: 'warning',
+      });
+      setTimeout(() => setToast(null), 7000);
     } finally {
       setRefactoringIds(prev => prev.filter(id => id !== rec.id));
     }
@@ -208,10 +279,12 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
     }
     if (!projectId || projectId === 'static-project') {
       setToast({
-        message: isEs ? 'Análisis simulado iniciado correctamente.' : 'Mock Analysis started successfully.',
-        type: 'success'
+        message: isEs
+          ? 'La demo estática no ejecuta análisis. Abre un proyecto registrado para iniciar uno real.'
+          : 'The static demo does not run analysis. Open a registered project to start a real run.',
+        type: 'warning'
       });
-      setTimeout(() => setToast(null), 4000);
+      setTimeout(() => setToast(null), 5000);
       return;
     }
     setAnalyzing(true);
@@ -422,23 +495,18 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                     <div className="flex gap-1.5">
                       {rec.type !== 'strength' && rec.type !== 'observation' && (
                         applied.includes(rec.id) ? (
-                          <button 
-                            onClick={() => handleApplyRecommendation(rec)}
-                            disabled={refactoringIds.includes(rec.id)}
-                            className="px-3 py-1.5 rounded-lg text-xs font-semibold border hover:bg-[var(--surface-muted)] text-[var(--foreground)] disabled:opacity-50" 
-                            style={{ borderColor: 'var(--border)' }}
-                          >
-                            {isEs ? 'Deshacer' : 'Undo'}
-                          </button>
+                          <span className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-500/30 bg-emerald-500/10 text-emerald-600">
+                            {isEs ? 'Revisión anotada' : 'Review annotated'}
+                          </span>
                         ) : (
                           <button 
-                            onClick={() => handleApplyRecommendation(rec)}
+                            onClick={() => handlePreviewRecommendation(rec)}
                             disabled={refactoringIds.includes(rec.id)}
                             className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--violet-solid)] text-white hover:opacity-95 disabled:opacity-50"
                           >
                             {refactoringIds.includes(rec.id) 
-                              ? (isEs ? 'Aplicando...' : 'Applying...') 
-                              : t.get('aiInsights.apply', 'Apply')}
+                              ? (isEs ? 'Preparando...' : 'Preparing...')
+                              : (isEs ? 'Previsualizar cambio' : 'Preview change')}
                           </button>
                         )
                       )}
@@ -457,6 +525,48 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                       {t.get('aiInsights.discuss', 'Discuss →')}
                     </button>
                   </div>
+
+                  {pendingPreview?.recId === rec.id && (
+                    <div
+                      className="mt-3 rounded-lg border p-3 space-y-2"
+                      style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)' }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold" style={{ color: 'var(--foreground)' }}>
+                          {isEs ? 'Vista previa del cambio' : 'Change preview'}
+                        </p>
+                        <code className="text-[10px]" style={{ color: 'var(--muted-foreground)' }}>
+                          {pendingPreview.file}
+                        </code>
+                      </div>
+                      <pre className="max-h-48 overflow-auto rounded bg-black/40 p-2 text-[10px] leading-relaxed text-emerald-200">
+                        {pendingPreview.diff || (isEs ? 'Sin cambios.' : 'No changes.')}
+                      </pre>
+                      <p className="text-[10px]" style={{ color: 'var(--muted-foreground)' }}>
+                        {isEs
+                          ? 'Solo se insertará una anotación de revisión. Se creará un backup antes de escribir.'
+                          : 'Only a review annotation will be inserted. A backup is created before writing.'}
+                      </p>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={handleConfirmRecommendation}
+                          disabled={refactoringIds.includes(rec.id)}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--violet-solid)] text-white disabled:opacity-50"
+                        >
+                          {refactoringIds.includes(rec.id)
+                            ? (isEs ? 'Escribiendo...' : 'Writing...')
+                            : (isEs ? 'Confirmar y escribir' : 'Confirm and write')}
+                        </button>
+                        <button
+                          onClick={() => setPendingPreview(null)}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold border"
+                          style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }}
+                        >
+                          {isEs ? 'Cancelar' : 'Cancel'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}

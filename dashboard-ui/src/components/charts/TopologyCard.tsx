@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import ReactFlow, { Controls, Background, BackgroundVariant, MarkerType, Handle, Position, type NodeProps, type Edge } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { Globe, Server, Lock, Database, Radio, HardDrive, RefreshCw, X, ShieldCheck, Zap } from 'lucide-react';
+import { Globe, Server, Lock, Database, Radio, HardDrive, X, ShieldCheck, Zap } from 'lucide-react';
 import type { AnalysisModel } from '@/types';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDashboardStore } from '@/state/dashboardStore';
@@ -13,7 +13,6 @@ interface TopologyNode {
   icon: typeof Globe;
   accent: string;
   description: string;
-  health: number;
   requests: string;
   latency: string;
   dependencies: string[];
@@ -108,7 +107,6 @@ function buildSystemNodes(model: any) {
         id, label: item.name || id, tech: t.key.slice(0, -1).toUpperCase(),
         icon: ICON_MAP[t.icon] || Server, accent: t.accent,
         description: item.package || `${t.key} component`,
-        health: Math.max(50, 95 - (item.complexity || 0)),
         requests: `${item.LOC || 0} LOC`,
         latency: `${methodsCount} methods`,
         dependencies: item.dependencies || [],
@@ -130,12 +128,28 @@ function buildSystemNodes(model: any) {
       });
     });
   });
-  
+
+  // Internal relations live in model.relations, not in entity.dependencies
+  // (which are Java imports). Without this the graph reported 0 connections.
+  const addRelationEdges = (relations: any[] | undefined) => {
+    (relations || []).forEach((rel: any, i: number) => {
+      const srcId = `sys_${rel.from || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
+      const tgtId = `sys_${rel.to || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
+      if (nodes.some(n => n.id === srcId) && nodes.some(n => n.id === tgtId) && srcId !== tgtId) {
+        const id = `rel-${i}-${srcId}-${tgtId}`;
+        if (!edges.some(e => e.id === id)) {
+          edges.push({ id, source: srcId, target: tgtId, type: 'smoothstep' });
+        }
+      }
+    });
+  };
+  addRelationEdges((model as any)?.relations?.calls);
+  addRelationEdges((model as any)?.relations?.dependencies);
+
   return { nodes, positions, edges };
 }
 
 export function TopologyCard({ model }: { model?: AnalysisModel }) {
-  const [autoRefresh, setAutoRefresh] = useState(true);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const { t } = useTranslation();
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
@@ -193,8 +207,8 @@ export function TopologyCard({ model }: { model?: AnalysisModel }) {
               {t.get('topologyView.title', 'Architecture Topology')}
             </span>
           </div>
-          <span className="flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'color-mix(in oklch, var(--emerald) 15%, transparent)', color: 'var(--emerald)' }}>
-            <span className="w-1 h-1 rounded-full bg-current animate-pulse" />LIVE
+          <span className="flex items-center gap-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'color-mix(in oklch, var(--sky) 15%, transparent)', color: 'var(--sky)' }}>
+            STATIC MODEL
           </span>
         </div>
       </div>
@@ -266,17 +280,6 @@ export function TopologyCard({ model }: { model?: AnalysisModel }) {
                   </div>
                 </div>
 
-                {/* Health Index */}
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[9px] font-bold">
-                    <span style={{ color: 'var(--muted-foreground)' }}>Health</span>
-                    <span style={{ color: selectedNode.health >= 90 ? 'var(--emerald)' : 'var(--coral)' }}>{selectedNode.health}%</span>
-                  </div>
-                  <div className="h-1 w-full rounded-full" style={{ background: 'var(--surface-muted)' }}>
-                    <div className="h-full rounded-full" style={{ width: `${selectedNode.health}%`, backgroundColor: selectedNode.health >= 90 ? 'var(--emerald)' : 'var(--coral)' }} />
-                  </div>
-                </div>
-
                 {/* Dependencies list */}
                 <div className="flex-1 space-y-2 border-t pt-2" style={{ borderColor: 'var(--border)' }}>
                   <span className="text-[9px] font-bold uppercase tracking-wider block" style={{ color: 'var(--muted-foreground)' }}>
@@ -330,10 +333,6 @@ export function TopologyCard({ model }: { model?: AnalysisModel }) {
           <span className="text-[9px] font-medium px-1.5 py-0.5 rounded" style={{ background: 'var(--surface)', color: 'var(--muted-foreground)', border: '1px solid var(--border)' }}>
             {nodes.length} nodes · {edges.length} connections
           </span>
-          <button onClick={() => setAutoRefresh(!autoRefresh)} className="flex items-center gap-1 text-[9px] font-semibold transition-colors" style={{ color: autoRefresh ? 'var(--emerald)' : 'var(--muted-foreground)' }}>
-            <RefreshCw size={10} className={autoRefresh ? 'animate-spin' : ''} />
-            Auto
-          </button>
         </div>
       </div>
     </div>

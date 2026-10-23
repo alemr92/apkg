@@ -23,22 +23,10 @@ export function ArchitectureEvolutionChart({ timeline, summary }: ArchitectureEv
       }));
     }
 
-    const baseDate = new Date();
-    const data = [];
-    for (let i = 9; i >= 0; i--) {
-      const date = new Date(baseDate);
-      date.setDate(date.getDate() - i);
-      const currentScore = summary?.score?.overall || 75;
-      const randomVariation = (Math.random() - 0.5) * 15;
-      const score = Math.max(40, Math.min(100, currentScore + randomVariation - (i * 0.5)));
-      data.push({
-        date: date.toLocaleDateString('es-ES', { month: 'short', day: 'numeric' }),
-        score: Math.round(score),
-        fullDate: date.toISOString(),
-      });
-    }
-    return data;
-  }, [timeline, summary]);
+    // Never synthesize a history. Without snapshots there is no evolution to
+    // plot and the empty state is the honest answer.
+    return [];
+  }, [timeline]);
 
   const stats = useMemo(() => {
     if (chartData.length < 2) return { change: 0, trend: 'neutral', direction: '' };
@@ -52,6 +40,17 @@ export function ArchitectureEvolutionChart({ timeline, summary }: ArchitectureEv
       direction: change > 0 ? '+' : change < 0 ? '-' : '',
     };
   }, [chartData]);
+
+  if (chartData.length === 0) {
+    return (
+      <div className="glass-card p-6">
+        <h2 className="text-xl font-bold text-[var(--theme-text)]">Architecture Evolution</h2>
+        <p className="text-sm mt-2 text-[var(--theme-text-tertiary)]">
+          No snapshot history is available. Run another analysis to start an evolution timeline.
+        </p>
+      </div>
+    );
+  }
 
   const trendColor = stats.trend === 'improvement' ? 'var(--color-success)' : stats.trend === 'degradation' ? 'var(--color-danger)' : 'var(--color-brand-primary)';
   const trendBg = stats.trend === 'improvement' ? 'rgba(16,185,129,0.1)' : stats.trend === 'degradation' ? 'rgba(239,68,68,0.1)' : 'rgba(79,70,229,0.1)';

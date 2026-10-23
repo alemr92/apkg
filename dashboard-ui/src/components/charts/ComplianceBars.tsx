@@ -35,7 +35,7 @@ export function ComplianceBars({ model }: ComplianceBarsProps) {
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.5} />
             <XAxis dataKey="name" stroke="var(--muted-foreground)" style={{ fontSize: '9px', fontWeight: 600 }} tickLine={false} axisLine={false} />
             <YAxis domain={[0, 100]} stroke="var(--muted-foreground)" style={{ fontSize: '8px', fontWeight: 600 }} tickLine={false} axisLine={false} tickFormatter={(v) => `${v}%`} width={30} />
-            <Bar dataKey="score" radius={[4, 4, 0, 0]} barSize={16}>
+            <Bar dataKey="score" radius={[4, 4, 0, 0]} barSize={16} isAnimationActive={false}>
               {data.map((entry, i) => (
                 <Cell key={i} fill={entry.color} />
               ))}

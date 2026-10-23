@@ -131,14 +131,12 @@ export const api = {
     apiFetch<AnalysisStatus>(`/projects/${id}/analysis/status`),
 
   // Exports
-  exportPDF: async (id: string, type: 'onboarding' | 'audit' | 'technical' = 'onboarding', model?: any): Promise<Blob> => {
+  exportPDF: async (id: string, type: 'onboarding' | 'audit' | 'technical' = 'onboarding'): Promise<Blob> => {
     const url = `${API_BASE}/projects/${id}/export`;
-    const payload: any = { type };
-    if (model) payload.model = model;
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ type }),
     });
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
@@ -172,10 +170,34 @@ export const api = {
       body: JSON.stringify({ query }),
     }),
 
-  refactorProject: (projectId: string, recommendationId: string, category: string, title: string, affectedEntities: string[] = []) =>
-    apiFetch<{ success: boolean; file_modified: string; description: string }>(`/projects/${projectId}/refactor`, {
+  refactorProject: (
+    projectId: string,
+    recommendationId: string,
+    category: string,
+    title: string,
+    affectedEntities: string[] = [],
+    dryRun = true,
+    confirm = false,
+  ) =>
+    apiFetch<{
+      success: boolean;
+      applied: boolean;
+      changed: boolean;
+      requires_confirmation: boolean;
+      file_modified: string;
+      description: string;
+      diff: string;
+      backup: string | null;
+    }>(`/projects/${projectId}/refactor`, {
       method: 'POST',
-      body: JSON.stringify({ recommendation_id: recommendationId, category, title, affected_entities: affectedEntities }),
+      body: JSON.stringify({
+        recommendation_id: recommendationId,
+        category,
+        title,
+        affected_entities: affectedEntities,
+        dry_run: dryRun,
+        confirm,
+      }),
     }),
 
   getPortfolioSummary: () =>

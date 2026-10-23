@@ -21,11 +21,17 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: 'easeOut' } },
 };
 
-function serviceStatus(service: any): 'healthy' | 'degraded' | 'down' {
+// This is a static risk indicator, not runtime health. APKG does not connect
+// to the running services.
+function serviceRisk(service: any): 'low' | 'medium' | 'high' {
   const risk = service.risks?.length || 0;
-  if (risk > 3) return 'down';
-  if (risk > 0) return 'degraded';
-  return 'healthy';
+  if (risk > 3) return 'high';
+  if (risk > 0) return 'medium';
+  return 'low';
+}
+
+function riskColor(level: 'low' | 'medium' | 'high'): string {
+  return level === 'low' ? 'var(--emerald)' : level === 'medium' ? 'var(--amber)' : 'var(--coral)';
 }
 
 function domainColor(i: number): string {
@@ -34,8 +40,8 @@ function domainColor(i: number): string {
 }
 
 function ServiceGraphNode({ data }: { data?: any }) {
-  const st = data?.status || 'healthy';
-  const statusColor = st === 'healthy' ? 'var(--emerald)' : st === 'degraded' ? 'var(--amber)' : 'var(--coral)';
+  const st = data?.status || 'low';
+  const statusColor = riskColor(st);
   const color = data?.color || 'var(--violet)';
   return (
     <div className="rounded-xl px-3 py-2 text-xs font-semibold shadow-md cursor-pointer transition-shadow hover:shadow-lg"
@@ -96,7 +102,7 @@ export function ServicesView({ model }: ServicesViewProps) {
       },
       data: {
         label: svc.name || 'Service',
-        status: serviceStatus(svc),
+        status: serviceRisk(svc),
         color: domainColor(i),
       },
     }));
@@ -131,10 +137,10 @@ export function ServicesView({ model }: ServicesViewProps) {
     { key: 'layer', label: 'Layer', sortable: true, render: (r: any) => r.layer || '—' },
     { key: 'methods_count', label: 'Methods', sortable: true, render: (r: any) => r.methods?.length || r.methods_count || 0 },
     { key: 'dependencies_count', label: 'Deps', sortable: true, render: (r: any) => r.dependencies?.length || r.dependencies_count || 0 },
-    { key: 'status', label: 'Status', sortable: false, render: (r: any) => {
-      const st = serviceStatus(r);
-      const color = st === 'healthy' ? 'var(--emerald)' : st === 'degraded' ? 'var(--amber)' : 'var(--coral)';
-      return <span style={{ color }} className="text-xs font-semibold">● {st}</span>;
+    { key: 'status', label: 'Static risk', sortable: false, render: (r: any) => {
+      const st = serviceRisk(r);
+      const color = riskColor(st);
+      return <span style={{ color }} className="text-xs font-semibold">{st} risk</span>;
     }},
   ], []);
   return (
@@ -187,8 +193,8 @@ export function ServicesView({ model }: ServicesViewProps) {
           initial="hidden" animate="visible"
           variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.05 } } }}>
           {filtered.map((service: any, i: number) => {
-            const st = serviceStatus(service);
-            const statusColor = st === 'healthy' ? 'var(--emerald)' : st === 'degraded' ? 'var(--amber)' : 'var(--coral)';
+            const st = serviceRisk(service);
+            const statusColor = riskColor(st);
             const color = domainColor(i);
             return (
               <motion.div
@@ -207,19 +213,22 @@ export function ServicesView({ model }: ServicesViewProps) {
                       <p className="text-sm font-semibold truncate" style={{ color: 'var(--foreground)' }}>{service.name || 'Unnamed'}</p>
                       <p className="text-[11px]" style={{ color: 'var(--muted-foreground)' }}>{service.stereotype || service._category || 'Component'}</p>
                     </div>
-                    <span className="text-xs font-semibold" style={{ color: statusColor }}>● {st}</span>
+                    <span className="text-xs font-semibold" style={{ color: statusColor }}>● {st} risk</span>
                   </div>
                 </div>
                 <div className="flex gap-4 text-xs mb-3" style={{ color: 'var(--muted-foreground)' }}>
                   <span>{service.methods?.length || 0} methods</span>
                   <span>{service.dependencies?.length || 0} deps</span>
-                  {service.complexity !== undefined && <span>Score: {service.complexity}</span>}
+                  {service.complexity !== undefined && <span>Complexity: {service.complexity}</span>}
                 </div>
-                <div className="flex items-end gap-[2px] h-6">
-                  {Array.from({ length: 16 }, (_, j) => (
-                    <div key={j} className="w-[5px] rounded-full"
-                      style={{ height: `${30 + Math.sin(j * 0.7 + i) * 25 + Math.random() * 15}%`, background: `color-mix(in oklch, ${color} 35%, transparent)` }} />
-                  ))}
+                <div className="flex items-end gap-[2px] h-6" aria-hidden="true">
+                  {Array.from({ length: 16 }, (_, j) => {
+                    const staticSeed = (service.methods?.length || 0) * 7 + (service.dependencies?.length || 0) * 11 + i;
+                    return (
+                      <div key={j} className="w-[5px] rounded-full"
+                        style={{ height: `${20 + ((staticSeed + j * 13) % 70)}%`, background: `color-mix(in oklch, ${color} 35%, transparent)` }} />
+                    );
+                  })}
                 </div>
               </motion.div>
             );
@@ -271,9 +280,9 @@ export function ServicesView({ model }: ServicesViewProps) {
                 <DrawerSection label="Type">
                   <span className="text-sm font-medium" style={{ color: 'var(--violet)' }}>{drawerService.stereotype || drawerService._category || 'Component'}</span>
                 </DrawerSection>
-                <DrawerSection label="Status">
-                  <span className="text-xs font-semibold" style={{ color: serviceStatus(drawerService) === 'healthy' ? 'var(--emerald)' : serviceStatus(drawerService) === 'degraded' ? 'var(--amber)' : 'var(--coral)' }}>
-                    ● {serviceStatus(drawerService)}
+                <DrawerSection label="Static risk">
+                  <span className="text-xs font-semibold" style={{ color: riskColor(serviceRisk(drawerService)) }}>
+                    ● {serviceRisk(drawerService)} risk
                   </span>
                 </DrawerSection>
                 <DrawerSection label="Metrics">
@@ -363,13 +372,19 @@ export function ServicesView({ model }: ServicesViewProps) {
             {/* Metrics */}
             {drawerTab === 3 && (
               <div className="space-y-4">
-                <DrawerSection label="Complexity Trend">
-                  <div className="flex items-end gap-[2px] h-20">
-                    {Array.from({ length: 24 }, (_, j) => (
-                      <div key={j} className="flex-1 rounded-t-sm"
-                        style={{ height: `${20 + Math.sin(j * 0.4) * 30 + Math.random() * 25}%`, background: `color-mix(in oklch, var(--violet) 35%, transparent)` }} />
-                    ))}
+                <DrawerSection label="Complexity snapshot">
+                  <div className="flex items-end gap-[2px] h-20" aria-hidden="true">
+                    {Array.from({ length: 24 }, (_, j) => {
+                      const complexity = Number(drawerService.complexity || 0);
+                      return (
+                        <div key={j} className="flex-1 rounded-t-sm"
+                          style={{ height: `${15 + ((complexity + j * 7) % 80)}%`, background: `color-mix(in oklch, var(--violet) 35%, transparent)` }} />
+                      );
+                    })}
                   </div>
+                  <p className="text-[10px] mt-1" style={{ color: 'var(--muted-foreground)' }}>
+                    Static value: {drawerService.complexity ?? 'not measured'}. No historical measurements are available.
+                  </p>
                 </DrawerSection>
                 <DrawerSection label="Method Details">
                   {drawerService.methods && drawerService.methods.length > 0 ? (

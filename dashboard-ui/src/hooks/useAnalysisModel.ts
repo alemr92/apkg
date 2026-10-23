@@ -142,15 +142,19 @@ function transformModel(data: any): AnalysisModel {
         };
       });
     }
-    const scoreObj = data.architecture_analysis?.score || data.summary?.archScore || {};
+    const scoreObj =
+      data.architecture_analysis?.score ||
+      data.summary?.archScore ||
+      data.architecture_score ||
+      {};
     return {
       ...data,
       entities: enrichedEntities,
       architecture_analysis: {
         ...data.architecture_analysis,
         score: {
-          overall: scoreObj.overall ?? 0,
-          grade: scoreObj.grade || 'A',
+          overall: scoreObj.overall ?? scoreObj.overall_score ?? 0,
+          grade: scoreObj.grade || scoreObj.overall_grade || 'N/A',
           dimensions: scoreObj.dimensions || {},
         }
       }
@@ -200,7 +204,7 @@ function transformModel(data: any): AnalysisModel {
       };
     });
 
-  const scoreObj = data.summary?.archScore || {};
+  const scoreObj = data.summary?.archScore || data.architecture_score || {};
   return {
     project_name: projectName,
     metadata: {
@@ -221,8 +225,8 @@ function transformModel(data: any): AnalysisModel {
     summary,
     architecture_analysis: {
       score: {
-        overall: scoreObj.overall ?? 0,
-        grade: scoreObj.grade || 'B',
+        overall: scoreObj.overall ?? scoreObj.overall_score ?? 0,
+        grade: scoreObj.grade || scoreObj.overall_grade || 'N/A',
         dimensions: scoreObj.dimensions || {},
       },
       insights: data.insights || [],

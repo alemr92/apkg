@@ -123,7 +123,9 @@ export function KpiCard2026({
                   key={i}
                   className="w-[4px] rounded-full"
                   style={{
-                    height: `${30 + Math.sin(i * 1.2 + 1.5) * 45 + Math.random() * 20}%`,
+                    // Decorative, deterministic bars derived from the value.
+                    // No random data and no implied historical trend.
+                    height: `${20 + ((Math.round(chartValue) + i * 17) % 70)}%`,
                     background: color,
                     opacity: 0.85,
                   }}

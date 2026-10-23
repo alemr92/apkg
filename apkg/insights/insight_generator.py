@@ -359,16 +359,46 @@ class InsightGenerator:
         ))
     
     def _generate_score_insights(self, score: Any) -> None:
-        """Generate insights from architecture score."""
-        overall = getattr(score, "overall", 0)
-        grade = getattr(score, "grade", "F")
-        health = getattr(score, "health_status", "")
-        
+        """Generate insights from an architecture score.
+
+        ``generate_all`` receives the ``ArchitectureScore`` dataclass, whose
+        fields are ``overall_score`` and ``overall_grade``. Earlier versions
+        read ``overall`` and ``grade``, so every score insight reported 0/F
+        even when the real score was 39.8/F. Accept both the dataclass and the
+        serialized dictionary shape.
+        """
+        if score is None:
+            return
+
+        def read_value(source: Any, *names: str, default: float | None = None) -> float | None:
+            for name in names:
+                value = source.get(name) if isinstance(source, dict) else getattr(source, name, None)
+                if value is None:
+                    continue
+                if isinstance(value, dict):
+                    value = value.get("score")
+                if isinstance(value, (int, float)):
+                    return float(value)
+            return default
+
+        def read_text(source: Any, *names: str, default: str = "") -> str:
+            for name in names:
+                value = source.get(name) if isinstance(source, dict) else getattr(source, name, None)
+                if isinstance(value, str) and value:
+                    return value
+            return default
+
+        overall = read_value(score, "overall_score", "overall", default=0.0) or 0.0
+        grade = read_text(score, "overall_grade", "grade", default="N/A")
+        health = read_text(score, "health_status")
+        if not health:
+            health = "Critical" if overall < 60 else "Needs improvement" if overall < 80 else "Healthy"
+
         if overall >= 80:
             self.insights.append(Insight(
                 type="strength",
                 category="overall",
-                title=f"Arquitectura saludable (Score: {overall}/100, Grado: {grade})",
+                title=f"Arquitectura saludable (Score: {overall:.0f}/100, Grado: {grade})",
                 description=f"El sistema tiene buena salud arquitectónica: {health}.",
                 priority="low",
                 confidence=0.95,
@@ -379,44 +409,51 @@ class InsightGenerator:
             self.insights.append(Insight(
                 type="risk",
                 category="overall",
-                title=f"Arquitectura necesita mejoras (Score: {overall}/100, Grado: {grade})",
-                description=f"El score arquitectónico es bajo: {health}. Requiere refactoring.",
+                title=f"Arquitectura necesita mejoras (Score: {overall:.0f}/100, Grado: {grade})",
+                description=f"El estado arquitectónico es {health}. Requiere refactoring.",
                 priority="critical",
                 confidence=0.95,
                 affected_entities=[],
                 evidence={"score": overall, "grade": grade}
             ))
-        
-        # Check weakest dimension
-        dimensions = {
-            "maintainability": getattr(score, "maintainability", 100),
-            "modularity": getattr(score, "modularity", 100),
-            "complexity": getattr(score, "complexity", 100),
-            "layering": getattr(score, "layering", 100),
-            "coupling": getattr(score, "coupling", 100)
-        }
-        
-        weakest = min(dimensions.items(), key=lambda x: x[1])
-        
-        if weakest[1] < 65:
-            dimension_name = {
-                "maintainability": "Mantenibilidad",
-                "modularity": "Modularidad",
-                "complexity": "Complejidad",
-                "layering": "Separación de capas",
-                "coupling": "Acoplamiento"
-            }.get(weakest[0], weakest[0])
-            
-            self.insights.append(Insight(
-                type="recommendation",
-                category=weakest[0],
-                title=f"{dimension_name} es el punto más débil",
-                description=f"Score de {dimension_name}: {weakest[1]}/100. Priorizar mejoras en esta área.",
-                priority="high",
-                confidence=0.9,
-                affected_entities=[],
-                evidence={"dimension": weakest[0], "score": weakest[1]}
-            ))
+
+        # Read the dimensions that actually exist on ArchitectureScore. Do not
+        # invent defaults for dimensions that were not measured.
+        dimensions_source: Any = score
+        if isinstance(score, dict) and isinstance(score.get("dimensions"), dict):
+            dimensions_source = score["dimensions"]
+
+        dimension_fields = [
+            ("complexity", "Complejidad", ("complexity_score", "complexity")),
+            ("coupling", "Acoplamiento", ("coupling_score", "coupling")),
+            ("cohesion", "Cohesión", ("cohesion_score", "cohesion")),
+            ("smells", "Code smells", ("smells_score", "smells")),
+            ("architecture", "Arquitectura", ("architecture_score", "architecture")),
+        ]
+        dimensions: dict[str, tuple[str, float]] = {}
+        for key, label, names in dimension_fields:
+            value = read_value(dimensions_source, *names)
+            if value is not None:
+                dimensions[key] = (label, value)
+
+        if dimensions:
+            weakest_key, (weakest_label, weakest_value) = min(
+                dimensions.items(), key=lambda item: item[1][1]
+            )
+            if weakest_value < 65:
+                self.insights.append(Insight(
+                    type="recommendation",
+                    category=weakest_key,
+                    title=f"{weakest_label} es el punto más débil",
+                    description=(
+                        f"Score de {weakest_label}: {weakest_value:.0f}/100. "
+                        "Priorizar mejoras en esta área."
+                    ),
+                    priority="high",
+                    confidence=0.9,
+                    affected_entities=[],
+                    evidence={"dimension": weakest_key, "score": weakest_value}
+                ))
     
     def _generate_modularity_insights(
         self,

@@ -203,38 +203,14 @@ export function NewSidebar({ onClose }: NewSidebarProps) {
                 <span className={`relative inline-flex rounded-full h-2 w-2 ${isOnline ? 'bg-[var(--emerald)]' : 'bg-[var(--coral)]'}`}></span>
               </span>
               <span className="text-[10px] font-bold text-[var(--foreground)] truncate">
-                {isStatic ? 'Static Report Mode' : isOnline ? t.get('sidebar.allOperational', 'All Systems Operational') : 'APKG Core Offline'}
+                {isStatic ? 'Static Report Mode' : isOnline ? t.get('sidebar.allOperational', 'API Connected') : 'APKG Core Offline'}
               </span>
             </div>
             <div className="text-[9px] font-medium text-[var(--muted-foreground)] mt-1.5 flex items-center justify-between">
-              <span>Uptime</span>
-              <span className="font-bold text-[var(--foreground)]">{isStatic ? 'Offline bundle' : isOnline ? t.get('sidebar.uptime', '99.9% Uptime') : '0.0% (Unreachable)'}</span>
+              <span>{t.get('sidebar.connection', 'Connection')}</span>
+              <span className="font-bold text-[var(--foreground)]">{isStatic ? 'Offline bundle' : isOnline ? 'Online' : 'Unreachable'}</span>
             </div>
 
-            {/* Sparkline Graph without bottom stroke */}
-            <svg aria-hidden="true" className={`w-full h-10 mt-2 ${isOnline ? 'text-[var(--emerald)]' : 'text-[var(--coral)]'}`} viewBox="0 0 100 20" preserveAspectRatio="none">
-              <path
-                d={isOnline 
-                  ? "M0,15 L10,14 L20,16 L30,12 L40,15 L50,11 L60,13 L70,8 L80,14 L90,10 L100,12 L100,20 L0,20 Z"
-                  : "M0,18 L10,18 L20,18 L30,18 L40,18 L50,18 L60,18 L70,18 L80,18 L90,18 L100,18 L100,20 L0,20 Z"
-                }
-                fill={isOnline 
-                  ? "color-mix(in oklch, var(--emerald) 10%, transparent)"
-                  : "color-mix(in oklch, var(--coral) 10%, transparent)"
-                }
-              />
-              <path
-                d={isOnline
-                  ? "M0,15 L10,14 L20,16 L30,12 L40,15 L50,11 L60,13 L70,8 L80,14 L90,10 L100,12"
-                  : "M0,18 L10,18 L20,18 L30,18 L40,18 L50,18 L60,18 L70,18 L80,18 L90,18 L100,18"
-                }
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
           </div>
         </div>
       </div>

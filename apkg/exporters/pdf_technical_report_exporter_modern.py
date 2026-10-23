@@ -1,4 +1,4 @@
-﻿"""
+"""
 PDF Technical Report Exporter - Modern HTML-to-PDF via Playwright
 
 Generates a comprehensive +50-page technical architecture manual for developers and architects.
@@ -7,8 +7,13 @@ from __future__ import annotations
 
 import json
 from typing import Any
-from apkg.exporters.pdf_playwright_exporter import render_html_to_pdf, wrap_report_html
+from apkg.exporters.pdf_playwright_exporter import (
+    render_html_to_pdf,
+    sanitize_for_html,
+    wrap_report_html,
+)
 from apkg.exporters.summary_json_exporter import SummaryJSONExporter
+from apkg import __version__ as APKG_VERSION
 
 
 class ModernPDFTechnicalReportExporter:
@@ -17,14 +22,19 @@ class ModernPDFTechnicalReportExporter:
     def export(self, model: dict[str, Any]) -> bytes:
         """Generate PDF technical report from model using Playwright."""
         summary = json.loads(SummaryJSONExporter().export(model))
-        html_content = self._build_html(model, summary)
-        wrapped_html = wrap_report_html(f"EspecificaciÃ³n ArquitectÃ³nica - {summary.get('overview', {}).get('project_name', 'APKG Project')}", html_content)
+        safe_model = sanitize_for_html(model)
+        safe_summary = sanitize_for_html(summary)
+        html_content = self._build_html(safe_model, safe_summary)
+        wrapped_html = wrap_report_html(
+            f"Especificación Arquitectónica - {safe_summary.get('overview', {}).get('project_name', 'APKG Project')}",
+            html_content,
+        )
         return render_html_to_pdf(wrapped_html)
 
     def _build_html(self, model: dict[str, Any], summary: dict[str, Any]) -> str:
         overview = summary.get("overview", {})
         project_name = overview.get("project_name", "APKG Project")
-        version = summary.get("traceability", {}).get("apkg_version", "2.4.0")
+        version = APKG_VERSION
         generated_at = summary.get("traceability", {}).get("generated_at", "N/A")
         
         architecture = summary.get("architecture", {})
@@ -60,21 +70,21 @@ class ModernPDFTechnicalReportExporter:
             </div>
             
             <div class="my-auto py-12">
-                <span class="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-50/10 px-3 py-1 rounded">ESPECIFICACIÃ“N ARQUITECTÃ“NICA COMPLETA</span>
+                <span class="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-50/10 px-3 py-1 rounded">ESPECIFICACIÓN ARQUITECTÓNICA COMPLETA</span>
                 <h1 class="text-5xl font-black mt-4 leading-tight tracking-tight">{project_name}</h1>
-                <h2 class="text-xl font-light text-slate-300 mt-2">DocumentaciÃ³n del DiseÃ±o Estructural, TopologÃ­a de Capas e Inventario de Componentes (+50 PÃ¡ginas)</h2>
+                <h2 class="text-xl font-light text-slate-300 mt-2">Documentación del Diseño Estructural, Topología de Capas e Inventario de Componentes (+50 Páginas)</h2>
                 <div class="w-20 h-1 bg-gradient-to-r from-emerald-50 to-teal-50 mt-6 rounded"></div>
             </div>
             
             <div class="grid grid-cols-2 gap-8 border-t border-slate-700/50 pt-8 text-xs text-slate-400">
                 <div>
                     <p class="font-semibold text-slate-300 uppercase tracking-wider mb-2">Detalles del Documento</p>
-                    <p>Fecha EmisiÃ³n: <span class="text-white font-mono">{generated_at}</span></p>
-                    <p>ClasificaciÃ³n: <span class="text-white font-bold text-emerald-400">CONFIDENCIAL TÃ‰CNICO</span></p>
+                    <p>Fecha Emisión: <span class="text-white font-mono">{generated_at}</span></p>
+                    <p>Clasificación: <span class="text-white font-bold text-emerald-400">CONFIDENCIAL TÉCNICO</span></p>
                 </div>
                 <div class="text-right flex flex-col justify-end">
                     <p class="text-[10px] opacity-75">Generado por APKG - Automated Platform Governance Kit</p>
-                    <p class="text-[9px] opacity-50 mt-1">Â© 2026 APKG Studio. Reservados todos los derechos.</p>
+                    <p class="text-[9px] opacity-50 mt-1">© 2026 APKG Studio. Reservados todos los derechos.</p>
                 </div>
             </div>
         </div>
@@ -83,25 +93,25 @@ class ModernPDFTechnicalReportExporter:
         # Page 2: Table of Contents
         toc = """
         <div class="page-break p-12">
-            <h2 class="text-3xl font-black text-emerald-900 mb-8 border-b pb-4">Ãndice de la EspecificaciÃ³n</h2>
+            <h2 class="text-3xl font-black text-emerald-900 mb-8 border-b pb-4">Índice de la Especificación</h2>
             <div class="toc-list mt-8 max-w-2xl text-xs">
                 <div class="toc-item">
-                    <span class="toc-title font-semibold text-slate-700">1. IntroducciÃ³n Estructural del Sistema</span>
+                    <span class="toc-title font-semibold text-slate-700">1. Introducción Estructural del Sistema</span>
                     <span class="toc-dots"></span>
                     <span class="toc-page">3</span>
                 </div>
                 <div class="toc-item">
-                    <span class="toc-title font-semibold text-slate-700">2. AnÃ¡lisis del Stack TecnolÃ³gico y MÃ©tricas Generales</span>
+                    <span class="toc-title font-semibold text-slate-700">2. Análisis del Stack Tecnológico y Métricas Generales</span>
                     <span class="toc-dots"></span>
                     <span class="toc-page">4</span>
                 </div>
                 <div class="toc-item">
-                    <span class="toc-title font-semibold text-slate-700">3. Estructura de Paquetes y MÃ³dulos LÃ³gicos</span>
+                    <span class="toc-title font-semibold text-slate-700">3. Estructura de Paquetes y Módulos Lógicos</span>
                     <span class="toc-dots"></span>
                     <span class="toc-page">5</span>
                 </div>
                 <div class="toc-item">
-                    <span class="toc-title font-semibold text-slate-700">4. TopologÃ­a de Capas (Diagrama)</span>
+                    <span class="toc-title font-semibold text-slate-700">4. Topología de Capas (Diagrama)</span>
                     <span class="toc-dots"></span>
                     <span class="toc-page">6</span>
                 </div>
@@ -111,7 +121,7 @@ class ModernPDFTechnicalReportExporter:
                     <span class="toc-page">7</span>
                 </div>
                 <div class="toc-item">
-                    <span class="toc-title font-semibold text-slate-700">6. Modelo de Despliegue FÃ­sico</span>
+                    <span class="toc-title font-semibold text-slate-700">6. Modelo de Despliegue Físico</span>
                     <span class="toc-dots"></span>
                     <span class="toc-page">8</span>
                 </div>
@@ -131,22 +141,22 @@ class ModernPDFTechnicalReportExporter:
                     <span class="toc-page">11</span>
                 </div>
                 <div class="toc-item">
-                    <span class="toc-title font-semibold text-slate-700">10. CatÃ¡logo Detallado de Controladores (PresentaciÃ³n)</span>
+                    <span class="toc-title font-semibold text-slate-700">10. Catálogo Detallado de Controladores (Presentación)</span>
                     <span class="toc-dots"></span>
                     <span class="toc-page">12</span>
                 </div>
                 <div class="toc-item">
-                    <span class="toc-title font-semibold text-slate-700">11. CatÃ¡logo Detallado de Servicios (LÃ³gica de Negocio)</span>
+                    <span class="toc-title font-semibold text-slate-700">11. Catálogo Detallado de Servicios (Lógica de Negocio)</span>
                     <span class="toc-dots"></span>
                     <span class="toc-page">22</span>
                 </div>
                 <div class="toc-item">
-                    <span class="toc-title font-semibold text-slate-700">12. CatÃ¡logo Detallado de Repositorios (Persistencia)</span>
+                    <span class="toc-title font-semibold text-slate-700">12. Catálogo Detallado de Repositorios (Persistencia)</span>
                     <span class="toc-dots"></span>
                     <span class="toc-page">32</span>
                 </div>
                 <div class="toc-item">
-                    <span class="toc-title font-semibold text-slate-700">13. CatÃ¡logo Detallado de DTOs y Contratos de Datos</span>
+                    <span class="toc-title font-semibold text-slate-700">13. Catálogo Detallado de DTOs y Contratos de Datos</span>
                     <span class="toc-dots"></span>
                     <span class="toc-page">42</span>
                 </div>
@@ -156,7 +166,7 @@ class ModernPDFTechnicalReportExporter:
                     <span class="toc-page">48</span>
                 </div>
                 <div class="toc-item">
-                    <span class="toc-title font-semibold text-slate-700">15. Anexos y Lista de VerificaciÃ³n</span>
+                    <span class="toc-title font-semibold text-slate-700">15. Anexos y Lista de Verificación</span>
                     <span class="toc-dots"></span>
                     <span class="toc-page">53</span>
                 </div>
@@ -167,18 +177,18 @@ class ModernPDFTechnicalReportExporter:
         # Page 3: System Overview
         page_intro = f"""
         <div class="page-break p-12 space-y-6">
-            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">1. IntroducciÃ³n Estructural del Sistema</h2>
+            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">1. Introducción Estructural del Sistema</h2>
             <div class="space-y-4 text-sm text-slate-700 leading-relaxed font-sans">
                 <p>
-                    Este informe especifica el anÃ¡lisis estÃ¡tico y estructural detallado del proyecto <strong>{project_name}</strong>.
-                    El objetivo principal es auditar la cohesiÃ³n lÃ³gica de las clases y garantizar la mantenibilidad general mediante
+                    Este informe especifica el análisis estático y estructural detallado del proyecto <strong>{project_name}</strong>.
+                    El objetivo principal es auditar la cohesión lógica de las clases y garantizar la mantenibilidad general mediante
                     indicadores objetivos de acoplamiento.
                 </p>
                 <div class="p-4 rounded-xl border border-emerald-100 bg-emerald-50/20">
-                    <h4 class="font-bold text-emerald-950 mb-1">Resumen del Stack TecnolÃ³gico:</h4>
+                    <h4 class="font-bold text-emerald-950 mb-1">Resumen del Stack Tecnológico:</h4>
                     <p class="text-slate-600 text-xs leading-relaxed">
-                        El sistema ha sido clasificado e indexado segÃºn las reglas de dependencias del framework Spring Boot.
-                        Se detectaron mÃ³dulos de persistencia relacional y endpoints API REST controlados que conforman el nÃºcleo de la aplicaciÃ³n.
+                        El sistema ha sido clasificado e indexado según las reglas de dependencias del framework Spring Boot.
+                        Se detectaron módulos de persistencia relacional y endpoints API REST controlados que conforman el núcleo de la aplicación.
                     </p>
                 </div>
             </div>
@@ -188,11 +198,11 @@ class ModernPDFTechnicalReportExporter:
         # Page 4: Tech Stack & General Metrics
         page_metrics = f"""
         <div class="page-break p-12 space-y-6">
-            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">2. Stack TecnolÃ³gico y MÃ©tricas</h2>
+            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">2. Stack Tecnológico y Métricas</h2>
             <div class="space-y-4 text-sm text-slate-700 leading-relaxed font-sans">
                 <p>
-                    El anÃ¡lisis de componentes detectÃ³ una estructura basada en paquetes y mÃ³dulos Spring Framework de alta cohesiÃ³n.
-                    Los indicadores globales recopilados muestran la siguiente distribuciÃ³n de cÃ³digo fuente:
+                    El análisis de componentes detectó una estructura basada en paquetes y módulos Spring Framework de alta cohesión.
+                    Los indicadores globales recopilados muestran la siguiente distribución de código fuente:
                 </p>
                 <div class="grid grid-cols-2 gap-4 mt-4 text-xs">
                     <div class="p-4 rounded-xl border border-slate-200">
@@ -201,7 +211,7 @@ class ModernPDFTechnicalReportExporter:
                     </div>
                     <div class="p-4 rounded-xl border border-slate-200">
                         <strong class="text-slate-900 font-bold block mb-1">Servicios de Negocio</strong>
-                        <p class="text-slate-600 font-mono">{len(services)} clases de orquestaciÃ³n y transacciones.</p>
+                        <p class="text-slate-600 font-mono">{len(services)} clases de orquestación y transacciones.</p>
                     </div>
                     <div class="p-4 rounded-xl border border-slate-200">
                         <strong class="text-slate-900 font-bold block mb-1">Repositorios JPA</strong>
@@ -219,16 +229,16 @@ class ModernPDFTechnicalReportExporter:
         # Page 5: Package Structure
         page_packages = f"""
         <div class="page-break p-12 space-y-6">
-            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">3. Estructura de Paquetes y MÃ³dulos LÃ³gicos</h2>
+            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">3. Estructura de Paquetes y Módulos Lógicos</h2>
             <div class="space-y-4 text-sm text-slate-700 leading-relaxed font-sans">
                 <p>
-                    La organizaciÃ³n del cÃ³digo fuente sigue una estructura modular para facilitar la escalabilidad horizontal y el desacoplamiento:
+                    La organización del código fuente sigue una estructura modular para facilitar la escalabilidad horizontal y el desacoplamiento:
                 </p>
                 <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 font-mono text-xs space-y-1">
                     <p class="font-bold text-slate-900">/java/com/{project_name.lower().replace(" ", "")}</p>
-                    <p class="pl-4 text-slate-500">/config &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&mdash; Clases de configuraciÃ³n de beans y Spring Security</p>
-                    <p class="pl-4 text-slate-500">/controller &nbsp;&nbsp;&mdash; Capa de presentaciÃ³n (controladores REST)</p>
-                    <p class="pl-4 text-slate-500">/service &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&mdash; Capa de aplicaciÃ³n (lÃ³gica de negocio)</p>
+                    <p class="pl-4 text-slate-500">/config &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&mdash; Clases de configuración de beans y Spring Security</p>
+                    <p class="pl-4 text-slate-500">/controller &nbsp;&nbsp;&mdash; Capa de presentación (controladores REST)</p>
+                    <p class="pl-4 text-slate-500">/service &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&mdash; Capa de aplicación (lógica de negocio)</p>
                     <p class="pl-4 text-slate-500">/repository &nbsp;&nbsp;&mdash; Capa de infraestructura (persistencia JPA)</p>
                     <p class="pl-4 text-slate-500">/domain &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&mdash; Entidades relacionales y DTOs</p>
                 </div>
@@ -239,10 +249,10 @@ class ModernPDFTechnicalReportExporter:
         # Page 6: Layers Topology Diagram Page
         page_layers = f"""
         <div class="page-break landscape-page p-12 space-y-6">
-            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">4. TopologÃ­a de Capas</h2>
+            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">4. Topología de Capas</h2>
             <div class="space-y-4 text-sm text-slate-700 font-sans">
                 <p>
-                    El anÃ¡lisis estÃ¡tico verifica la conformidad del proyecto frente a una arquitectura de capas modular. Las llamadas
+                    El análisis estático verifica la conformidad del proyecto frente a una arquitectura de capas modular. Las llamadas
                     deben fluir estrictamente de manera descendente:
                 </p>
                 <div class="mermaid justify-center flex py-4 border rounded-xl bg-slate-50/30">
@@ -258,7 +268,7 @@ class ModernPDFTechnicalReportExporter:
             <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">5. Mapa de Componentes</h2>
             <div class="space-y-4 text-sm text-slate-700 font-sans">
                 <p>
-                    Malla detallada de dependencias fÃ­sicas entre los componentes inyectados de Spring:
+                    Malla detallada de dependencias físicas entre los componentes inyectados de Spring:
                 </p>
                 <div class="mermaid justify-center flex py-4 border rounded-xl bg-slate-50/30">
                 {comp_mermaid}
@@ -270,10 +280,10 @@ class ModernPDFTechnicalReportExporter:
         # Page 8: Physical Deployment Model Page
         page_deployment_map = f"""
         <div class="page-break landscape-page p-12 space-y-6">
-            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">6. Modelo de Despliegue FÃ­sico</h2>
+            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">6. Modelo de Despliegue Físico</h2>
             <div class="space-y-4 text-sm text-slate-700 font-sans">
                 <p>
-                    Esquema conceptual de la infraestructura fÃ­sica del sistema, contenedores de aplicaciÃ³n y bases de datos:
+                    Esquema conceptual de la infraestructura física del sistema, contenedores de aplicación y bases de datos:
                 </p>
                 <div class="mermaid justify-center flex py-4 border rounded-xl bg-slate-50/30">
                 {deploy_mermaid}
@@ -290,7 +300,7 @@ class ModernPDFTechnicalReportExporter:
                 desc = val.get("interpretation", "N/A")
             else:
                 score_val = val
-                desc = "CalificaciÃ³n general de la dimensiÃ³n estructural"
+                desc = "Calificación general de la dimensión estructural"
             
             badge_color = "bg-emerald-100 text-emerald-800" if score_val >= 85 else "bg-amber-100 text-amber-800" if score_val >= 70 else "bg-rose-100 text-rose-800"
             dimensions_rows += f"""
@@ -306,13 +316,13 @@ class ModernPDFTechnicalReportExporter:
             <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">7. Dimensiones de Calidad e Indicadores</h2>
             <div class="space-y-4 text-sm text-slate-700 font-sans">
                 <p>
-                    Las dimensiones de calidad evalÃºan diferentes facetas del diseÃ±o estructural del cÃ³digo fuente:
+                    Las dimensiones de calidad evalúan diferentes facetas del diseño estructural del código fuente:
                 </p>
                 <table class="w-full text-left border-collapse border border-slate-200 mt-4 rounded-lg overflow-hidden shadow-sm">
                     <thead>
                         <tr class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
-                            <th class="p-3">DimensiÃ³n</th>
-                            <th class="p-3">PuntuaciÃ³n</th>
+                            <th class="p-3">Dimensión</th>
+                            <th class="p-3">Puntuación</th>
                             <th class="p-3">Detalle</th>
                         </tr>
                     </thead>
@@ -327,7 +337,7 @@ class ModernPDFTechnicalReportExporter:
         # Page 10: Hotspots Table
         hotspots_rows = ""
         for h in hotspots[:15]:
-            path = h.get("path", "â€”")
+            path = h.get("path", "—")
             complexity = h.get("complexity", 0)
             authors = h.get("authors", 1)
             changes = h.get("changes_90d", 0)
@@ -348,8 +358,8 @@ class ModernPDFTechnicalReportExporter:
             <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">8. Puntos Calientes (Hotspots) de Complejidad</h2>
             <div class="space-y-4 text-sm text-slate-700 font-sans">
                 <p>
-                    Los hotspots representan archivos que combinan alta complejidad ciclomÃ¡tica acumulada con alta frecuencia de
-                    modificaciÃ³n temporal en el repositorio git. Estos archivos son prioritarios para refactorizaciÃ³n.
+                    Los hotspots representan archivos que combinan alta complejidad ciclomática acumulada con alta frecuencia de
+                    modificación temporal en el repositorio git. Estos archivos son prioritarios para refactorización.
                 </p>
                 <table class="w-full text-left border-collapse border border-slate-200 mt-4 rounded-lg overflow-hidden shadow-sm">
                     <thead>
@@ -373,7 +383,7 @@ class ModernPDFTechnicalReportExporter:
         rules_rows = ""
         for rule in rules:
             name = rule.get("name", "Regla")
-            desc = rule.get("description", "Sin descripciÃ³n")
+            desc = rule.get("description", "Sin descripción")
             enabled = rule.get("enabled", True)
             
             status = "<span class='px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800'>ACTIVA</span>" if enabled else "<span class='px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-500'>DESACTIVADA</span>"
@@ -396,12 +406,12 @@ class ModernPDFTechnicalReportExporter:
                     <thead>
                         <tr class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
                             <th class="p-3">Nombre de Regla</th>
-                            <th class="p-3">DescripciÃ³n</th>
+                            <th class="p-3">Descripción</th>
                             <th class="p-3 text-center">Estado</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
-                        {rules_rows or '<tr><td colspan="3" class="p-4 text-slate-400 text-center text-xs">No hay reglas de diseÃ±o configuradas.</td></tr>'}
+                        {rules_rows or '<tr><td colspan="3" class="p-4 text-slate-400 text-center text-xs">No hay reglas de diseño configuradas.</td></tr>'}
                     </tbody>
                 </table>
             </div>
@@ -442,11 +452,11 @@ class ModernPDFTechnicalReportExporter:
                 methods_list = comp.get("methods", [])
                 deps = comp.get("dependencies", [])
                 
-                deps_str = ", ".join(deps[:4]) + (f" (+{len(deps) - 4} mÃ¡s)" if len(deps) > 4 else "")
+                deps_str = ", ".join(deps[:4]) + (f" (+{len(deps) - 4} más)" if len(deps) > 4 else "")
                 
                 methods_html = ""
                 if methods_list:
-                    methods_html = '<div style="margin-top: 4px; width: 100%;"><span style="font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; display: block; margin-bottom: 4px;">MÃ©todos PÃºblicos:</span><div style="width: 100%;">'
+                    methods_html = '<div style="margin-top: 4px; width: 100%;"><span style="font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; display: block; margin-bottom: 4px;">Métodos Públicos:</span><div style="width: 100%;">'
                     for m in methods_list[:6]:
                         clean = _clean_method_name(m)
                         methods_html += f'<span style="display: inline-block; font-family: monospace; font-size: 9px; color: #065f46; background: #eef2ff; border: 1px solid #e0e7ff; border-radius: 4px; padding: 1px 6px; margin: 1px 2px; word-break: break-all; max-width: 100%;">{clean}</span>'
@@ -473,190 +483,190 @@ class ModernPDFTechnicalReportExporter:
 
         # Fallback Specifications for Controllers (Pages 12-18)
         ctrl_spec_1 = """
-        <h3 class="text-xl font-bold text-slate-800">EspecificaciÃ³n de Enrutamiento REST y Nombrado de Recursos</h3>
+        <h3 class="text-xl font-bold text-slate-800">Especificación de Enrutamiento REST y Nombrado de Recursos</h3>
         <p>Los controladores deben cumplir estrictamente la nomenclatura pluralizada para URIs:</p>
         <ul class="list-disc list-inside text-xs text-slate-600 space-y-2 mt-2">
             <li><strong>Colecciones de recursos:</strong> Usar sustantivos en plural (ej. <code>/api/orders</code> en lugar de <code>/api/order</code>).</li>
             <li><strong>Sub-recursos anidados:</strong> Expresar relaciones de pertenencia directa de forma anidada (ej. <code>/api/orders/{id}/items</code>).</li>
-            <li><strong>Nombres de parÃ¡metros:</strong> Usar camelCase para las variables expuestas en Spring Web (ej. <code>@RequestParam String orderStatus</code>).</li>
+            <li><strong>Nombres de parámetros:</strong> Usar camelCase para las variables expuestas en Spring Web (ej. <code>@RequestParam String orderStatus</code>).</li>
         </ul>
         """
 
         ctrl_spec_2 = """
-        <h3 class="text-xl font-bold text-slate-800">Uso de ParÃ¡metros HTTP en Spring Web MVC</h3>
-        <p>El paso de informaciÃ³n a los controladores REST de Spring debe seguir las siguientes convenciones:</p>
+        <h3 class="text-xl font-bold text-slate-800">Uso de Parámetros HTTP en Spring Web MVC</h3>
+        <p>El paso de información a los controladores REST de Spring debe seguir las siguientes convenciones:</p>
         <ul class="space-y-3 text-xs text-slate-600 mt-2">
-            <li><code>@PathVariable:</code> IdentificaciÃ³n Ãºnica obligatoria de un recurso individual dentro de la URI.</li>
-            <li><code>@RequestParam:</code> Filtros opcionales, parÃ¡metros de paginaciÃ³n y ordenamiento.</li>
-            <li><code>@RequestBody:</code> Carga Ãºtil compleja en formato JSON para la creaciÃ³n o modificaciÃ³n.</li>
+            <li><code>@PathVariable:</code> Identificación única obligatoria de un recurso individual dentro de la URI.</li>
+            <li><code>@RequestParam:</code> Filtros opcionales, parámetros de paginación y ordenamiento.</li>
+            <li><code>@RequestBody:</code> Carga útil compleja en formato JSON para la creación o modificación.</li>
         </ul>
         """
 
         ctrl_spec_3 = """
-        <h3 class="text-xl font-bold text-slate-800">EstÃ¡ndares de CÃ³digos de Respuesta HTTP</h3>
-        <p>Cada peticiÃ³n debe finalizar con el cÃ³digo de respuesta semÃ¡ntico correspondiente:</p>
+        <h3 class="text-xl font-bold text-slate-800">Estándares de Códigos de Respuesta HTTP</h3>
+        <p>Cada petición debe finalizar con el código de respuesta semántico correspondiente:</p>
         <ul class="list-disc list-inside text-xs text-slate-600 space-y-1">
-            <li><code>200 OK:</code> OperaciÃ³n de lectura o actualizaciÃ³n exitosa.</li>
-            <li><code>201 CREATED:</code> CreaciÃ³n exitosa de un recurso. Debe incluir la cabecera Location.</li>
-            <li><code>400 BAD REQUEST:</code> ValidaciÃ³n de DTO incorrecta o argumentos de negocio invÃ¡lidos.</li>
+            <li><code>200 OK:</code> Operación de lectura o actualización exitosa.</li>
+            <li><code>201 CREATED:</code> Creación exitosa de un recurso. Debe incluir la cabecera Location.</li>
+            <li><code>400 BAD REQUEST:</code> Validación de DTO incorrecta o argumentos de negocio inválidos.</li>
             <li><code>404 NOT FOUND:</code> El recurso solicitado con la PK provista no existe en base de datos.</li>
         </ul>
         """
 
         ctrl_spec_4 = """
-        <h3 class="text-xl font-bold text-slate-800">SerializaciÃ³n y Filtrado JSON con Jackson</h3>
-        <p>El intercambio de datos se formatea utilizando Jackson. Evita la exposiciÃ³n de datos internos:</p>
+        <h3 class="text-xl font-bold text-slate-800">Serialización y Filtrado JSON con Jackson</h3>
+        <p>El intercambio de datos se formatea utilizando Jackson. Evita la exposición de datos internos:</p>
         <ul class="list-disc list-inside text-xs text-slate-600 space-y-1">
             <li>Usa <code>@JsonProperty</code> para mapear nombres de variables diferentes entre Java y JSON.</li>
-            <li>Usa <code>@JsonIgnore</code> para ocultar informaciÃ³n sensible (contraseÃ±as, secretos, tokens) en las respuestas.</li>
+            <li>Usa <code>@JsonIgnore</code> para ocultar información sensible (contraseñas, secretos, tokens) en las respuestas.</li>
         </ul>
         """
 
         ctrl_spec_5 = """
-        <h3 class="text-xl font-bold text-slate-800">Filtros de Seguridad e IngestiÃ³n de Contexto</h3>
-        <p>La seguridad y autorizaciÃ³n de llamadas se evalÃºan mediante filtros de intercepciÃ³n en Spring Security:</p>
+        <h3 class="text-xl font-bold text-slate-800">Filtros de Seguridad e Ingestión de Contexto</h3>
+        <p>La seguridad y autorización de llamadas se evalúan mediante filtros de intercepción en Spring Security:</p>
         <p class="text-xs text-slate-600 leading-relaxed">
-            Cada peticiÃ³n debe incluir el token JWT en la cabecera <code>Authorization: Bearer &lt;token&gt;</code>. El filtro de seguridad correspondiente parsea el token, valida la firma criptogrÃ¡fica y carga los roles del usuario en el contexto local <code>SecurityContextHolder</code>.
+            Cada petición debe incluir el token JWT en la cabecera <code>Authorization: Bearer &lt;token&gt;</code>. El filtro de seguridad correspondiente parsea el token, valida la firma criptográfica y carga los roles del usuario en el contexto local <code>SecurityContextHolder</code>.
         </p>
         """
 
         ctrl_spec_6 = """
-        <h3 class="text-xl font-bold text-slate-800">Control de Tasa (Rate Limiting) y TrÃ¡fico del API</h3>
-        <p>ProtecciÃ³n frente a abuso y sobrecarga del backend mediante Bucket4j o limitaciÃ³n por proxy:</p>
+        <h3 class="text-xl font-bold text-slate-800">Control de Tasa (Rate Limiting) y Tráfico del API</h3>
+        <p>Protección frente a abuso y sobrecarga del backend mediante Bucket4j o limitación por proxy:</p>
         <p class="text-xs text-slate-600 leading-relaxed">
-            Se configura un lÃ­mite predeterminado de 100 peticiones por minuto por direcciÃ³n IP. Si se supera el lÃ­mite, el controlador devuelve un error <code>429 Too Many Requests</code> con la cabecera <code>Retry-After</code> detallando el tiempo de espera.
+            Se configura un límite predeterminado de 100 peticiones por minuto por dirección IP. Si se supera el límite, el controlador devuelve un error <code>429 Too Many Requests</code> con la cabecera <code>Retry-After</code> detallando el tiempo de espera.
         </p>
         """
 
         ctrl_spec_7 = """
-        <h3 class="text-xl font-bold text-slate-800">ConfiguraciÃ³n e Intercambio de Recursos de Origen Cruzado (CORS)</h3>
-        <p>PolÃ­ticas de seguridad CORS habilitadas para controlar el origen de las peticiones Web:</p>
+        <h3 class="text-xl font-bold text-slate-800">Configuración e Intercambio de Recursos de Origen Cruzado (CORS)</h3>
+        <p>Políticas de seguridad CORS habilitadas para controlar el origen de las peticiones Web:</p>
         <p class="text-xs text-slate-600 leading-relaxed">
-            Se habilitan de forma explÃ­cita Ãºnicamente los dominios de la intranet autorizados y servidores locales de desarrollo. Se prohÃ­be el uso de comodines <code>*</code> en combinaciÃ³n con <code>allowCredentials = true</code>.
+            Se habilitan de forma explícita únicamente los dominios de la intranet autorizados y servidores locales de desarrollo. Se prohíbe el uso de comodines <code>*</code> en combinación con <code>allowCredentials = true</code>.
         </p>
         """
 
         # Fallback Specifications for Services (Pages 22-31)
         serv_spec_1 = """
-        <h3 class="text-xl font-bold text-slate-800">PropagaciÃ³n Transaccional en Servicios</h3>
-        <p>ConfiguraciÃ³n de los lÃ­mites de transacciones lÃ³gicas mediante <code>@Transactional</code>:</p>
+        <h3 class="text-xl font-bold text-slate-800">Propagación Transaccional en Servicios</h3>
+        <p>Configuración de los límites de transacciones lógicas mediante <code>@Transactional</code>:</p>
         <ul class="space-y-3 text-xs text-slate-600 mt-2">
-            <li><code>REQUIRED:</code> PropagaciÃ³n por defecto. Se une a la transacciÃ³n activa o crea una nueva si no existe.</li>
-            <li><code>REQUIRES_NEW:</code> Suspende la transacciÃ³n activa y arranca una nueva independiente para operaciones crÃ­ticas como logs.</li>
+            <li><code>REQUIRED:</code> Propagación por defecto. Se une a la transacción activa o crea una nueva si no existe.</li>
+            <li><code>REQUIRES_NEW:</code> Suspende la transacción activa y arranca una nueva independiente para operaciones críticas como logs.</li>
         </ul>
         """
 
         serv_spec_2 = """
-        <h3 class="text-xl font-bold text-slate-800">Mapeo AutomÃ¡tico de Entidades y DTOs con MapStruct</h3>
-        <p>Para evitar cÃ³digo redundante de conversiÃ³n manual, se utiliza MapStruct en tiempo de compilaciÃ³n:</p>
+        <h3 class="text-xl font-bold text-slate-800">Mapeo Automático de Entidades y DTOs con MapStruct</h3>
+        <p>Para evitar código redundante de conversión manual, se utiliza MapStruct en tiempo de compilación:</p>
         <p class="text-xs text-slate-600 leading-relaxed">
-            Se genera clases mapeadoras automÃ¡ticas que convierten DTOs a Entidades y viceversa. Al estar basadas en llamadas de getters/setters directas de Java, el rendimiento es Ã³ptimo y libre de reflecciÃ³n runtime.
+            Se genera clases mapeadoras automáticas que convierten DTOs a Entidades y viceversa. Al estar basadas en llamadas de getters/setters directas de Java, el rendimiento es óptimo y libre de reflección runtime.
         </p>
         """
 
         serv_spec_3 = """
-        <h3 class="text-xl font-bold text-slate-800">Validaciones ProgramÃ¡ticas de Negocio</h3>
-        <p>AdemÃ¡s de la validaciÃ³n formal en el controlador, la capa de servicios inyecta validadores semÃ¡nticos:</p>
+        <h3 class="text-xl font-bold text-slate-800">Validaciones Programáticas de Negocio</h3>
+        <p>Además de la validación formal en el controlador, la capa de servicios inyecta validadores semánticos:</p>
         <ul class="list-disc list-inside text-xs text-slate-600 space-y-1">
-            <li>ValidaciÃ³n de existencia previa de registros Ãºnicos antes de la creaciÃ³n.</li>
-            <li>ComprobaciÃ³n de lÃ­mites lÃ³gicos de importes y estados lÃ³gicos de flujo.</li>
+            <li>Validación de existencia previa de registros únicos antes de la creación.</li>
+            <li>Comprobación de límites lógicos de importes y estados lógicos de flujo.</li>
         </ul>
         """
 
         serv_spec_4 = """
-        <h3 class="text-xl font-bold text-slate-800">Eventos de Dominio y PublicaciÃ³n AsÃ­ncrona</h3>
-        <p>Desacoplamiento interno de mÃ³dulos mediante el uso de eventos locales:</p>
+        <h3 class="text-xl font-bold text-slate-800">Eventos de Dominio y Publicación Asíncrona</h3>
+        <p>Desacoplamiento interno de módulos mediante el uso de eventos locales:</p>
         <p class="text-xs text-slate-600 leading-relaxed">
-            Los servicios publican eventos mediante <code>ApplicationEventPublisher</code>. Los oyentes (Listeners) procesan los eventos de forma sÃ­ncrona o asÃ­ncrona anotados con <code>@TransactionalEventListener</code> para que se ejecuten solo tras confirmar la transacciÃ³n SQL.
+            Los servicios publican eventos mediante <code>ApplicationEventPublisher</code>. Los oyentes (Listeners) procesan los eventos de forma síncrona o asíncrona anotados con <code>@TransactionalEventListener</code> para que se ejecuten solo tras confirmar la transacción SQL.
         </p>
         """
 
         serv_spec_5 = """
-        <h3 class="text-xl font-bold text-slate-800">Estrategias de CachÃ© y EvicciÃ³n de Datos</h3>
-        <p>ConfiguraciÃ³n de almacenamiento volÃ¡til para mejorar tiempos de respuesta:</p>
+        <h3 class="text-xl font-bold text-slate-800">Estrategias de Caché y Evicción de Datos</h3>
+        <p>Configuración de almacenamiento volátil para mejorar tiempos de respuesta:</p>
         <ul class="list-disc list-inside text-xs text-slate-600 space-y-1">
-            <li>Use <code>@Cacheable</code> con nombres de cachÃ© descriptivos como "users" o "orders".</li>
-            <li>AsegÃºrese de definir claves Ãºnicas coherentes basadas en los parÃ¡metros de entrada del mÃ©todo.</li>
+            <li>Use <code>@Cacheable</code> con nombres de caché descriptivos como "users" o "orders".</li>
+            <li>Asegúrese de definir claves únicas coherentes basadas en los parámetros de entrada del método.</li>
         </ul>
         """
 
         serv_spec_6 = """
-        <h3 class="text-xl font-bold text-slate-800">PolÃ­ticas de Reintento y Backoff Exponencial</h3>
-        <p>MitigaciÃ³n de errores transitorios de red en llamadas remotas mediante reintentos:</p>
+        <h3 class="text-xl font-bold text-slate-800">Políticas de Reintento y Backoff Exponencial</h3>
+        <p>Mitigación de errores transitorios de red en llamadas remotas mediante reintentos:</p>
         <p class="text-xs text-slate-600 leading-relaxed">
             El sistema reintenta operaciones fallidas de lectura hasta 3 veces con una espera exponencial que dobla el tiempo de pausa tras cada fallo, evitando congestionar el servicio remoto temporalmente inactivo.
         </p>
         """
 
         serv_spec_7 = """
-        <h3 class="text-xl font-bold text-slate-800">EstÃ¡ndares de Trazabilidad y Log de Eventos</h3>
+        <h3 class="text-xl font-bold text-slate-800">Estándares de Trazabilidad y Log de Eventos</h3>
         <p>Uso consistente de SLF4J con Logback para el registro de trazas:</p>
         <p class="text-xs text-slate-600 leading-relaxed">
-            Cada peticiÃ³n inyecta un identificador Ãºnico de traza (Trace ID / Correlation ID) en el MDC (Mapped Diagnostic Context). Este ID se propaga en cada lÃ­nea de log, permitiendo agrupar la secuencia completa de llamadas en los sistemas de logs agregados.
+            Cada petición inyecta un identificador único de traza (Trace ID / Correlation ID) en el MDC (Mapped Diagnostic Context). Este ID se propaga en cada línea de log, permitiendo agrupar la secuencia completa de llamadas en los sistemas de logs agregados.
         </p>
         """
 
         # Fallback Specifications for Repositories (Pages 32-41)
         repo_spec_1 = """
-        <h3 class="text-xl font-bold text-slate-800">Ãndices Relacionales en Entidades de Persistencia</h3>
-        <p>Mapeo fÃ­sico de Ã­ndices de base de datos para acelerar consultas frecuentes:</p>
+        <h3 class="text-xl font-bold text-slate-800">Índices Relacionales en Entidades de Persistencia</h3>
+        <p>Mapeo físico de índices de base de datos para acelerar consultas frecuentes:</p>
         <p class="text-xs text-slate-600 leading-relaxed">
-            Las entidades JPA deben declarar Ã­ndices explÃ­citos mediante <code>@Table(indexes = @Index(...))</code> en campos utilizados habitualmente en filtros de consultas, evitando bloqueos y escaneos de tabla completos en producciÃ³n.
+            Las entidades JPA deben declarar índices explícitos mediante <code>@Table(indexes = @Index(...))</code> en campos utilizados habitualmente en filtros de consultas, evitando bloqueos y escaneos de tabla completos en producción.
         </p>
         """
 
         repo_spec_2 = """
-        <h3 class="text-xl font-bold text-slate-800">Consultas DinÃ¡micas con JPA Specifications</h3>
-        <p>Para bÃºsquedas avanzadas con filtros opcionales mÃºltiples, evita encadenar sentencias if/else:</p>
+        <h3 class="text-xl font-bold text-slate-800">Consultas Dinámicas con JPA Specifications</h3>
+        <p>Para búsquedas avanzadas con filtros opcionales múltiples, evita encadenar sentencias if/else:</p>
         <p class="text-xs text-slate-600 leading-relaxed">
-            Implementa la interfaz <code>JpaSpecificationExecutor</code>. Permite combinar criterios de bÃºsqueda de forma dinÃ¡mica en tiempo de ejecuciÃ³n, generando consultas SQL parametrizadas limpias y protegidas ante inyecciÃ³n SQL.
+            Implementa la interfaz <code>JpaSpecificationExecutor</code>. Permite combinar criterios de búsqueda de forma dinámica en tiempo de ejecución, generando consultas SQL parametrizadas limpias y protegidas ante inyección SQL.
         </p>
         """
 
         repo_spec_3 = """
-        <h3 class="text-xl font-bold text-slate-800">AuditorÃ­a AutomÃ¡tica de Entidades</h3>
-        <p>Registro histÃ³rico de la autorÃ­a y modificaciÃ³n de datos:</p>
+        <h3 class="text-xl font-bold text-slate-800">Auditoría Automática de Entidades</h3>
+        <p>Registro histórico de la autoría y modificación de datos:</p>
         <p class="text-xs text-slate-600 leading-relaxed">
-            Se utiliza Spring Data Auditing. Al activar <code>@EnableJpaAuditing</code>, las clases marcadas con <code>@EntityListeners(AuditingEntityListener.class)</code> registrarÃ¡n automÃ¡ticamente los metadatos de creaciÃ³n y Ãºltima actualizaciÃ³n.
+            Se utiliza Spring Data Auditing. Al activar <code>@EnableJpaAuditing</code>, las clases marcadas con <code>@EntityListeners(AuditingEntityListener.class)</code> registrarán automáticamente los metadatos de creación y última actualización.
         </p>
         """
 
         repo_spec_4 = """
         <h3 class="text-xl font-bold text-slate-800">Ajuste del Pool de Conexiones a Base de Datos</h3>
-        <p>ConfiguraciÃ³n del rendimiento de red fÃ­sica mediante HikariCP:</p>
+        <p>Configuración del rendimiento de red física mediante HikariCP:</p>
         <p class="text-xs text-slate-600 leading-relaxed">
-            Se establecen lÃ­mites estrictos para evitar conexiones huÃ©rfanas: <code>maximumPoolSize = 10</code>, <code>idleTimeout = 600000</code> y <code>connectionTimeout = 30000</code>. Esto mitiga bloqueos por falta de hilos de base de datos.
+            Se establecen límites estrictos para evitar conexiones huérfanas: <code>maximumPoolSize = 10</code>, <code>idleTimeout = 600000</code> y <code>connectionTimeout = 30000</code>. Esto mitiga bloqueos por falta de hilos de base de datos.
         </p>
         """
 
         repo_spec_5 = """
         <h3 class="text-xl font-bold text-slate-800">Bloqueo Optimista en Concurrencia de Escritura</h3>
-        <p>GarantÃ­a de consistencia de datos ante actualizaciones simultÃ¡neas:</p>
+        <p>Garantía de consistencia de datos ante actualizaciones simultáneas:</p>
         <p class="text-xs text-slate-600 leading-relaxed">
-            La anotaciÃ³n <code>@Version</code> en un entero de la entidad activa la comprobaciÃ³n optimista de Hibernate. Si dos transacciones intentan actualizar el mismo registro a la vez, una de ellas fallarÃ¡ inmediatamente con una excepciÃ³n controlada, protegiendo los datos.
+            La anotación <code>@Version</code> en un entero de la entidad activa la comprobación optimista de Hibernate. Si dos transacciones intentan actualizar el mismo registro a la vez, una de ellas fallará inmediatamente con una excepción controlada, protegiendo los datos.
         </p>
         """
 
         repo_spec_6 = """
-        <h3 class="text-xl font-bold text-slate-800">OptimizaciÃ³n de Consultas N+1 con Entity Graph</h3>
-        <p>PrevenciÃ³n de sobrecarga de peticiones SQL en relaciones Lazy:</p>
+        <h3 class="text-xl font-bold text-slate-800">Optimización de Consultas N+1 con Entity Graph</h3>
+        <p>Prevención de sobrecarga de peticiones SQL en relaciones Lazy:</p>
         <p class="text-xs text-slate-600 leading-relaxed">
-            Al consultar entidades con colecciones anidadas, utiliza la anotaciÃ³n <code>@EntityGraph</code>. Esto fuerza una Ãºnica consulta SQL de uniÃ³n (JOIN FETCH) en lugar de ejecutar una peticiÃ³n independiente por cada elemento de la colecciÃ³n.
+            Al consultar entidades con colecciones anidadas, utiliza la anotación <code>@EntityGraph</code>. Esto fuerza una única consulta SQL de unión (JOIN FETCH) en lugar de ejecutar una petición independiente por cada elemento de la colección.
         </p>
         """
 
         repo_spec_7 = """
-        <h3 class="text-xl font-bold text-slate-800">ConfiguraciÃ³n de Bases de Datos de Lectura-Escritura (Read-Write Split)</h3>
+        <h3 class="text-xl font-bold text-slate-800">Configuración de Bases de Datos de Lectura-Escritura (Read-Write Split)</h3>
         <p>Desacoplamiento del motor SQL principal en entornos de alta disponibilidad:</p>
         <p class="text-xs text-slate-600 leading-relaxed">
-            Se habilita una base de datos rÃ©plica de solo lectura. Los servicios anotados con transacciones de lectura consultan automÃ¡ticamente el nodo rÃ©plica, mientras que las transacciones de escritura dirigen los cambios al nodo maestro principal.
+            Se habilita una base de datos réplica de solo lectura. Los servicios anotados con transacciones de lectura consultan automáticamente el nodo réplica, mientras que las transacciones de escritura dirigen los cambios al nodo maestro principal.
         </p>
         """
 
         # Consolidated Specifications sections
         page_specs_ctrl = f"""
         <div class="page-break p-12 space-y-6">
-            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">Especificaciones de DiseÃ±o: Controladores REST</h2>
+            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">Especificaciones de Diseño: Controladores REST</h2>
             <div class="space-y-6 mt-4">
                 <div class="avoid-break p-5 rounded-xl border border-slate-200 bg-slate-50/50">{ctrl_spec_1}</div>
                 <div class="avoid-break p-5 rounded-xl border border-slate-200 bg-slate-50/50">{ctrl_spec_2}</div>
@@ -671,7 +681,7 @@ class ModernPDFTechnicalReportExporter:
 
         page_specs_serv = f"""
         <div class="page-break p-12 space-y-6">
-            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">Especificaciones de DiseÃ±o: Servicios</h2>
+            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">Especificaciones de Diseño: Servicios</h2>
             <div class="space-y-6 mt-4">
                 <div class="avoid-break p-5 rounded-xl border border-slate-200 bg-slate-50/50">{serv_spec_1}</div>
                 <div class="avoid-break p-5 rounded-xl border border-slate-200 bg-slate-50/50">{serv_spec_2}</div>
@@ -686,7 +696,7 @@ class ModernPDFTechnicalReportExporter:
 
         page_specs_repo = f"""
         <div class="page-break p-12 space-y-6">
-            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">Especificaciones de DiseÃ±o: Repositorios</h2>
+            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">Especificaciones de Diseño: Repositorios</h2>
             <div class="space-y-6 mt-4">
                 <div class="avoid-break p-5 rounded-xl border border-slate-200 bg-slate-50/50">{repo_spec_1}</div>
                 <div class="avoid-break p-5 rounded-xl border border-slate-200 bg-slate-50/50">{repo_spec_2}</div>
@@ -701,22 +711,22 @@ class ModernPDFTechnicalReportExporter:
 
         # Generate component pages dynamically
         catalog_pages = []
-        catalog_pages.extend(render_components_dynamic(controllers, "10. CatÃ¡logo de Controladores", "Controller"))
-        catalog_pages.extend(render_components_dynamic(services, "11. CatÃ¡logo de Servicios", "Service"))
-        catalog_pages.extend(render_components_dynamic(repositories, "12. CatÃ¡logo de Repositorios", "Repository"))
-        catalog_pages.extend(render_components_dynamic(dtos, "13. CatÃ¡logo de DTOs", "DTO"))
+        catalog_pages.extend(render_components_dynamic(controllers, "10. Catálogo de Controladores", "Controller"))
+        catalog_pages.extend(render_components_dynamic(services, "11. Catálogo de Servicios", "Service"))
+        catalog_pages.extend(render_components_dynamic(repositories, "12. Catálogo de Repositorios", "Repository"))
+        catalog_pages.extend(render_components_dynamic(dtos, "13. Catálogo de DTOs", "DTO"))
 
         # Pages 48-52: Call graph relations and dependency matrix
         relations_list = model.get("relations", {}).get("calls", [])
         relations_rows = ""
         for rel in relations_list[:25]:
-            frm = rel.get("from", "â€”")
-            to = rel.get("to", "â€”")
+            frm = rel.get("from", "—")
+            to = rel.get("to", "—")
             relations_rows += f"""
             <tr class="hover:bg-slate-50 transition-colors">
                 <td class="font-mono text-xs text-indigo-950 font-medium p-3">{frm}</td>
                 <td class="font-mono text-xs text-emerald-950 font-medium p-3">&rarr; {to}</td>
-                <td class="text-xs text-slate-500 p-3">InyecciÃ³n directa</td>
+                <td class="text-xs text-slate-500 p-3">Inyección directa</td>
             </tr>
             """
 
@@ -725,7 +735,7 @@ class ModernPDFTechnicalReportExporter:
             <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">14. Matriz de Dependencias (1 - 25)</h2>
             <div class="space-y-4 text-sm text-slate-700">
                 <p>
-                    Relaciones dirigidas directas de llamadas y dependencias fÃ­sicas registradas en el grafo estÃ¡tico del proyecto:
+                    Relaciones dirigidas directas de llamadas y dependencias físicas registradas en el grafo estático del proyecto:
                 </p>
                 <table class="w-full text-left border-collapse border border-slate-200 mt-4 rounded-lg overflow-hidden shadow-sm">
                     <thead>
@@ -746,10 +756,10 @@ class ModernPDFTechnicalReportExporter:
         # Page 53: Verification Checklist & Governance
         page_checklist = """
         <div class="page-break p-12 space-y-6">
-            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">15. Anexos y Lista de VerificaciÃ³n</h2>
+            <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">15. Anexos y Lista de Verificación</h2>
             <div class="space-y-4 text-sm text-slate-700 leading-relaxed font-sans">
                 <p>
-                    Utiliza esta checklist en cada revisiÃ³n de diseÃ±o o previa al despliegue para garantizar la salud arquitectÃ³nica:
+                    Utiliza esta checklist en cada revisión de diseño o previa al despliegue para garantizar la salud arquitectónica:
                 </p>
                 <div class="space-y-3 mt-4 text-xs font-sans">
                     <label class="flex items-start gap-3 text-slate-700 cursor-pointer">
@@ -769,8 +779,8 @@ class ModernPDFTechnicalReportExporter:
                     <label class="flex items-start gap-3 text-slate-700 cursor-pointer">
                         <input type="checkbox" checked disabled class="rounded border-slate-300 text-emerald-600 focus:ring-0 mt-0.5" />
                         <div>
-                            <strong>Checklist 3: Acoplamiento eferente por debajo de los lÃ­mites</strong>
-                            <p class="text-[10px] text-slate-500 mt-0.5">Las clases de servicios no deben inyectar mÃ¡s de 5 repositorios o servicios externos.</p>
+                            <strong>Checklist 3: Acoplamiento eferente por debajo de los límites</strong>
+                            <p class="text-[10px] text-slate-500 mt-0.5">Las clases de servicios no deben inyectar más de 5 repositorios o servicios externos.</p>
                         </div>
                     </label>
                 </div>

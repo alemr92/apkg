@@ -21,15 +21,20 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
 
   const kpiData = useMemo(() => {
     const score = summary?.score || {};
-    const architectureScore = typeof score.overall === 'number' ? Math.round(score.overall) : 82;
-    const complexityScore = Math.round(getScore(score.dimensions?.complexity, 78));
-    const couplingScore = Math.round(getScore(score.dimensions?.coupling, 82));
-    const maintainabilityScore = Math.round(getScore(score.dimensions?.maintainability, 86));
-    const hotspots = score.dimensions?.hotspots || 2;
+    // Do not invent fallback values. A missing metric is shown as 0 and the
+    // surrounding report can explain that the dimension was not measured.
+    const architectureScore = typeof score.overall === 'number' ? Math.round(score.overall) : 0;
+    const complexityScore = Math.round(getScore(score.dimensions?.complexity, 0));
+    const couplingScore = Math.round(getScore(score.dimensions?.coupling, 0));
+    const maintainabilityScore = Math.round(getScore(score.dimensions?.maintainability, 0));
+    const hotspots = score.dimensions?.hotspots || 0;
     const risks = score.dimensions?.criticalRisks || (model?.summary?.risks?.length || 0);
     return { architectureScore, complexityScore, couplingScore, maintainabilityScore, hotspots, risks };
   }, [summary, model]);
 
+  // Deltas are intentionally omitted. The dashboard does not have a reliable
+  // previous-period baseline here, and the old hardcoded percentages were
+  // presented as measured trends.
   const cards = [
     { 
       label: t.get('kpi.architectureScore', 'Architecture Score'), 
@@ -37,23 +42,22 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
       chart: 'donut' as const, 
       chartValue: kpiData.architectureScore, 
       domain: 'coral' as const,
-      delta: { value: '6.4% vs last analysis', positive: true },
       tooltip: t.get('kpi.tooltips.architectureScore', 'Calidad general de la arquitectura. Combina métricas de complejidad, acoplamiento, mantenibilidad y salud del código.')
     },
     { 
       label: t.get('kpi.complexity', 'Complexity'), 
       value: kpiData.complexityScore, 
       chart: 'sparkline' as const, 
+      chartValue: kpiData.complexityScore,
       domain: 'coral' as const,
-      delta: { value: '2.4% vs last week', positive: true },
       tooltip: t.get('kpi.tooltips.complexity', 'Métrica de complejidad del código. Cuanto más bajo mejor. Mide complejidad ciclomática y volumen de código.')
     },
     { 
       label: t.get('kpi.coupling', 'Coupling'), 
       value: kpiData.couplingScore, 
       chart: 'sparkline' as const, 
+      chartValue: kpiData.couplingScore,
       domain: 'coral' as const,
-      delta: { value: '1.2% vs last week', positive: false },
       tooltip: t.get('kpi.tooltips.coupling', 'Nivel de acoplamiento entre componentes. Cuanto más alto, más dependencias entre componentes. Busca bajo acoplamiento.')
     },
     { 
@@ -62,15 +66,14 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
       chart: 'donut' as const, 
       chartValue: kpiData.maintainabilityScore, 
       domain: 'coral' as const,
-      delta: { value: '4.1% vs last week', positive: true },
       tooltip: t.get('kpi.tooltips.maintainability', 'Índice de mantenibilidad del código. Basado en legibilidad, duplicación de código y documentación.')
     },
     { 
       label: t.get('kpi.hotspots', 'Hotspots'), 
       value: kpiData.hotspots, 
       chart: 'sparkline' as const, 
+      chartValue: Math.min(100, kpiData.hotspots * 10),
       domain: 'coral' as const,
-      delta: { value: '1 vs last analysis', positive: true },
       tooltip: t.get('kpi.tooltips.hotspots', 'Áreas de preocupación que necesitan refactorización. Puntuaciones altas indican problemas de calidad de código.')
     },
     { 
@@ -79,7 +82,6 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
       chart: 'donut' as const, 
       chartValue: Math.max(0, 100 - kpiData.risks * 10), 
       domain: 'coral' as const,
-      delta: { value: 'Stable', positive: true },
       tooltip: t.get('kpi.tooltips.criticalRisks', 'Problemas críticos detectados: Clases Dios, Dependencias Circulares, Vulnerabilidades de Seguridad, etc.')
     },
   ];
@@ -106,7 +108,6 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
               domain={card.domain}
               chart={card.chart}
               chartValue={'chartValue' in card ? card.chartValue : undefined}
-              delta={card.delta}
               tooltip={card.tooltip}
             />
           </motion.div>

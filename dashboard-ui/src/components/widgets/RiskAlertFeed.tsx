@@ -46,7 +46,7 @@ export function RiskAlertFeed({ model }: RiskAlertFeedProps) {
             {alerts.length}
           </span>
         </div>
-        <span className="text-[10px] font-medium" style={{ color: 'var(--muted-foreground)' }}>Live</span>
+        <span className="text-[10px] font-medium" style={{ color: 'var(--muted-foreground)' }}>Static model</span>
       </div>
       <div className="flex-1 divide-y overflow-y-auto" style={{ borderColor: 'var(--border)' }}>
         {alerts.map((alert) => {

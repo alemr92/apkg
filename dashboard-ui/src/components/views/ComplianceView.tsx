@@ -35,26 +35,26 @@ export function ComplianceView({ model }: ComplianceViewProps) {
   const [pdfError, setPdfError] = useState('');
   
   // Extract overall metrics to drive compliance decisions
-  const overallScore = Math.round(model?.architecture_analysis?.score?.overall || model?.summary?.archScore?.overall || 75);
+  const overallScore = Math.round(model?.architecture_analysis?.score?.overall || model?.summary?.archScore?.overall || 0);
   const smells = model?.architecture_analysis?.smells?.detected || [];
   const criticalSmellsCount = smells.filter((s: any) => s.severity === 'critical' || s.severity === 'high').length;
   
   const complexityScore = Math.round(
     typeof model?.architecture_analysis?.score?.dimensions?.complexity === 'number'
       ? model.architecture_analysis.score.dimensions.complexity
-      : (model?.architecture_analysis?.score?.dimensions?.complexity as any)?.score || 75
+      : (model?.architecture_analysis?.score?.dimensions?.complexity as any)?.score || 0
   );
 
   const couplingScore = Math.round(
     typeof model?.architecture_analysis?.score?.dimensions?.coupling === 'number'
       ? model.architecture_analysis.score.dimensions.coupling
-      : (model?.architecture_analysis?.score?.dimensions?.coupling as any)?.score || 70
+      : (model?.architecture_analysis?.score?.dimensions?.coupling as any)?.score || 0
   );
 
   const layeringScore = Math.round(
     typeof model?.architecture_analysis?.score?.dimensions?.layering === 'number'
       ? model.architecture_analysis.score.dimensions.layering
-      : (model?.architecture_analysis?.score?.dimensions?.layering as any)?.score || 80
+      : (model?.architecture_analysis?.score?.dimensions?.layering as any)?.score || 0
   );
 
   // Check if Spring Security annotations are present in controllers

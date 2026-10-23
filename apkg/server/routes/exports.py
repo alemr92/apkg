@@ -1,24 +1,30 @@
 """Export API routes — generate PDFs on demand."""
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from apkg.workspace import WorkspaceManager
-from typing import Any, Optional
 
 router = APIRouter(tags=["exports"])
 _manager = WorkspaceManager()
 
 
 class ExportRequest(BaseModel):
-    """Request body for PDF export."""
+    """Request body for PDF export.
+
+    The model is always loaded from the persisted workspace snapshot. Accepting
+    a client-supplied model would let a caller inject arbitrary HTML into the
+    optional Playwright renderer and would let the PDF diverge from the
+    evidence stored for the analyzed project.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
     type: Literal["audit", "onboarding", "technical"] = "onboarding"
-    model: Optional[dict[str, Any]] = None
 
 
 @router.post("/projects/{project_id}/export")
@@ -28,8 +34,7 @@ def export_pdf(project_id: str, body: ExportRequest):
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
-    # Use model from request if provided, otherwise load from workspace
-    model = body.model or _manager.load_model(project_id)
+    model = _manager.load_model(project_id)
     if not model:
         raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
 

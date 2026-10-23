@@ -527,15 +527,17 @@ def _footer(canvas, doc) -> None:
     canvas.saveState()
     canvas.setFillColor(LIGHT)
     canvas.setFont("Helvetica", 8)
-    canvas.drawString(18 * mm, 10 * mm, f"{PAGE_TITLE} · {PDF_LABEL}")
+    page_title = getattr(doc, "report_page_title", PAGE_TITLE)
+    canvas.drawString(18 * mm, 10 * mm, f"{page_title} · {PDF_LABEL}")
     canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"Página {canvas.getPageNumber()}")
     canvas.restoreState()
 
 
 class _ReportDocTemplate(SimpleDocTemplate):
-    def __init__(self, *args, toc: TableOfContents | None = None, **kwargs):
+    def __init__(self, *args, toc: TableOfContents | None = None, page_title: str = PAGE_TITLE, **kwargs):
         super().__init__(*args, **kwargs)
         self._toc = toc
+        self.report_page_title = page_title
         self._bookmark_index = 0
 
     def afterFlowable(self, flowable):  # type: ignore[override]

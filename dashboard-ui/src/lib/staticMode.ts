@@ -31,18 +31,33 @@ export interface StaticProject {
  * Check if we're in static mode (no API server)
  */
 export async function isStaticMode(): Promise<boolean> {
+  // Artifact builds embed the model and are static by construction. Avoid a
+  // guaranteed /api/health 404 in the standalone HTML/bundle.
+  if (apkgModel) {
+    return true;
+  }
   try {
     // Create an AbortController with a timeout
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 2000); // 2 second timeout
     
     try {
-      const response = await fetch('/api/health', { 
+      const response = await fetch('/api/health', {
         method: 'GET',
         signal: controller.signal,
+        headers: { Accept: 'application/json' },
       });
       clearTimeout(timeoutId);
-      return !response.ok;
+
+      // A static host may answer every path (including /api/health) with
+      // index.html. A 200 HTML response is not a running API.
+      const contentType = response.headers.get('content-type') || '';
+      if (!response.ok || !contentType.includes('application/json')) {
+        return true;
+      }
+
+      const payload = await response.json().catch(() => null);
+      return payload?.status !== 'ok';
     } finally {
       clearTimeout(timeoutId);
     }
@@ -63,17 +78,19 @@ export async function loadStaticModel(): Promise<StaticProject> {
   try {
     let data: any = null;
 
-    // Try relative path from dashboard to analysis
-    try {
-      const response = await fetch('../../analysis/model.json');
-      if (response.ok) {
-        const contentType = response.headers.get('content-type');
-        if (!contentType || !contentType.includes('text/html')) {
-          data = await response.json();
+    // Try a sibling analysis/model.json only when no model was embedded.
+    if (!apkgModel) {
+      try {
+        const response = await fetch('../../analysis/model.json');
+        if (response.ok) {
+          const contentType = response.headers.get('content-type');
+          if (!contentType || !contentType.includes('text/html')) {
+            data = await response.json();
+          }
         }
+      } catch {
+        // The pipeline embeds model.json in the generated bundle.
       }
-    } catch {
-      // The pipeline embeds model.json in the generated bundle.
     }
 
     if (!data && apkgModel) {
@@ -87,7 +104,17 @@ export async function loadStaticModel(): Promise<StaticProject> {
     // Extract stats from model
     const components = data.components || [];
     const endpoints = data.endpoints || [];
-    const smells = data.risks?.architectural_smells || [];
+    const smells =
+      data.risks?.architectural_smells ||
+      data.smell_analysis?.detected ||
+      data.smell_analysis?.smells ||
+      [];
+    const archScore = data.architecture_score || data.architecture_analysis?.score || {};
+    const entityCount = Object.values(data.entities || {}).reduce(
+      (total: number, list: unknown) => total + (Array.isArray(list) ? list.length : 0),
+      0,
+    );
+    const classCount = data.universal?.classes?.length || components.length || entityCount;
     
     // Convert to format expected by dashboard
     return {
@@ -101,9 +128,9 @@ export async function loadStaticModel(): Promise<StaticProject> {
       has_model: true,
       model: data,
       analysis_count: 1,
-      score: data.summary?.overall_score || 0,
-      grade: data.summary?.grade || 'N/A',
-      classes_count: components.length,
+      score: archScore.overall_score ?? archScore.overall ?? 0,
+      grade: archScore.overall_grade ?? archScore.grade ?? 'N/A',
+      classes_count: classCount,
       endpoints_count: endpoints.length,
       smells_count: smells.length,
     };

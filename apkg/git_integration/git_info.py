@@ -119,6 +119,33 @@ class GitInfo:
             pass
         return commits
 
+    def get_recent_commits(self, max_count: int = 50) -> List[Dict[str, Any]]:
+        """Return recent commits with the source files each commit touched.
+
+        The hotspot endpoint previously expected a ``recent_commits`` key that
+        ``get_full_info`` never produced, so every project returned an empty
+        hotspot list. GitPython is already a dependency; keeping this bounded
+        avoids adding PyDriller and limits history walks.
+        """
+        commits: List[Dict[str, Any]] = []
+        try:
+            for commit in self.repo.iter_commits(max_count=max_count):
+                try:
+                    files = list((commit.stats.files or {}).keys())
+                except Exception:
+                    files = []
+                commits.append({
+                    "hash": commit.hexsha[:8],
+                    "hash_full": commit.hexsha,
+                    "message": commit.message.strip().split("\n")[0],
+                    "author": commit.author.name,
+                    "date": datetime.fromtimestamp(commit.committed_date).isoformat(),
+                    "files": files,
+                })
+        except Exception:
+            return []
+        return commits
+
     def get_repo_status(self) -> Dict[str, Any]:
         """
         Get repository status (modified files, untracked, etc.).
@@ -153,6 +180,7 @@ class GitInfo:
             "current_branch": self.get_current_branch(),
             "last_commit": self.get_last_commit(),
             "status": self.get_repo_status(),
+            "recent_commits": self.get_recent_commits(max_count=50),
             "repo_root": str(self.repo.working_dir),
         }
 

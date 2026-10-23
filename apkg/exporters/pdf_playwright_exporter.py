@@ -14,11 +14,12 @@ Features:
 from __future__ import annotations
 
 import asyncio
+import html
 import json
 import tempfile
 from io import BytesIO
 from pathlib import Path
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 try:
     from playwright.async_api import async_playwright
@@ -31,6 +32,22 @@ from apkg import __version__ as APKG_VERSION
 if TYPE_CHECKING:
     from apkg.model import AnalysisModel
     from apkg.exporters.summary_json_exporter import Summary
+
+
+def sanitize_for_html(value: Any) -> Any:
+    """Recursively HTML-escape model strings before interpolating into HTML.
+
+    Project names, entity names and source snippets come from untrusted
+    repositories. The optional Playwright renderer executes JavaScript, so
+    every model-derived string must be treated as text, never markup.
+    """
+    if isinstance(value, str):
+        return html.escape(value, quote=True)
+    if isinstance(value, dict):
+        return {key: sanitize_for_html(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [sanitize_for_html(item) for item in value]
+    return value
 
 
 class PlaywrightPDFExporter:
@@ -559,18 +576,19 @@ def render_html_to_pdf(html_content: str) -> bytes:
 
 def wrap_report_html(title: str, content: str) -> str:
     """Wrap content in HTML layout with Tailwind CSS and Mermaid JS."""
+    safe_title = html.escape(str(title), quote=True)
     return f"""<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>{title}</title>
+    <title>{safe_title}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
     <script>
         mermaid.initialize({{
             startOnLoad: true,
             theme: 'neutral',
-            securityLevel: 'loose',
+            securityLevel: 'strict',
             maxTextSize: 1000000,
             flowchart: {{ useWidth: true, htmlLabels: true, rankSpacing: 60, nodeSpacing: 40 }},
             sequence: {{ useMaxWidth: true }},

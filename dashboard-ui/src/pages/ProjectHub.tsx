@@ -110,16 +110,18 @@ export function ProjectHub() {
         queryClient.invalidateQueries({ queryKey: ['projects'] });
       } else {
         // Static fallback: add to sessionStorage project list
+        // Static mode has no analyzer. Create an honest empty project entry
+        // instead of inventing scores and class counts.
         const mockNewProj = {
           id: `proj-${crypto.randomUUID()}`,
           name: manualName.trim(),
           path: finalPath,
           language: 'Java',
-          score: Math.floor(Math.random() * 15) + 80,
-          smells_count: Math.floor(Math.random() * 10),
-          classes_count: Math.floor(Math.random() * 12) + 3,
-          last_analysis_at: new Date().toISOString(),
-          has_model: true,
+          score: 0,
+          smells_count: 0,
+          classes_count: 0,
+          last_analysis_at: null,
+          has_model: false,
         };
         const existing = JSON.parse(sessionStorage.getItem('staticProjects') || '[]');
         existing.push(mockNewProj);

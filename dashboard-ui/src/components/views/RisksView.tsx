@@ -46,41 +46,29 @@ export function RisksView({ model }: RisksViewProps) {
       return next;
     });
   };
-  const [isApplyingFix, setIsApplyingFix] = useState(false);
-  const [isAssigning, setIsAssigning] = useState(false);
-
   const showToast = (message: string, type: 'success' | 'info' | 'warning' = 'success') => {
-    const id = Math.random().toString(36).substring(2, 9);
+    const id = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 4000);
   };
 
-  const handleApplyFix = async () => {
-    if (!selectedRisk || isApplyingFix) return;
-    setIsApplyingFix(true);
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-    setIsApplyingFix(false);
-    const riskKey = selectedRisk.type + '-' + selectedRisk.component;
-    setResolvedRisks((prev) => [...prev, riskKey]);
-    showToast(`Successfully applied fix for ${selectedRisk.type} in ${selectedRisk.component.split('.').pop()}!`, 'success');
-    setSelectedRisk(null);
-  };
-
-  const handleAssign = async () => {
-    if (!selectedRisk || isAssigning) return;
-    setIsAssigning(true);
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    setIsAssigning(false);
-    showToast(`Assigned risk to @amilan`, 'info');
-  };
-
-  const handleIgnore = () => {
+  // Risk review is local to this browser session. APKG does not apply code
+  // fixes or assign work items; claiming that it did was misleading.
+  const handleMarkReviewed = () => {
     if (!selectedRisk) return;
     const riskKey = selectedRisk.type + '-' + selectedRisk.component;
     setResolvedRisks((prev) => [...prev, riskKey]);
-    showToast(`Risk ignored: ${selectedRisk.type}`, 'warning');
+    showToast('Marked as reviewed in this browser session. Source code was not modified.', 'info');
+    setSelectedRisk(null);
+  };
+
+  const handleDismiss = () => {
+    if (!selectedRisk) return;
+    const riskKey = selectedRisk.type + '-' + selectedRisk.component;
+    setResolvedRisks((prev) => [...prev, riskKey]);
+    showToast(`Dismissed from this session: ${selectedRisk.type}`, 'warning');
     setSelectedRisk(null);
   };
 
@@ -397,47 +385,21 @@ export function RisksView({ model }: RisksViewProps) {
 
             <div className="flex gap-2 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
               <button 
-                onClick={handleApplyFix}
-                disabled={isApplyingFix}
-                className="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-[var(--violet-solid)] text-white hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-1.5"
+                onClick={handleMarkReviewed}
+                className="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-[var(--violet-solid)] text-white hover:opacity-90"
               >
-                {isApplyingFix ? (
-                  <>
-                    <span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Applying...
-                  </>
-                ) : 'Apply Fix'}
+                Mark reviewed
               </button>
               <button 
-                onClick={handleAssign}
-                disabled={isAssigning}
-                className="py-1.5 px-3 rounded-lg text-xs font-semibold border hover:bg-[var(--surface-muted)] text-[var(--foreground)] disabled:opacity-50" 
-                style={{ borderColor: 'var(--border)' }}
-              >
-                {isAssigning ? 'Assigning...' : 'Assign...'}
-              </button>
-              <button 
-                onClick={handleIgnore}
+                onClick={handleDismiss}
                 className="py-1.5 px-3 rounded-lg text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
               >
-                Ignore
+                Dismiss
               </button>
             </div>
-
-            <DrawerSection label="Activity Timeline">
-              <div className="space-y-3 pl-3 border-l ml-1.5 text-[11px] relative" style={{ borderColor: 'var(--border)', color: 'var(--muted-foreground)' }}>
-                <div className="relative">
-                  <div className="absolute -left-[17px] top-1 w-2.5 h-2.5 rounded-full bg-[var(--coral)]" />
-                  <p className="font-semibold text-[var(--foreground)]">Risk detected</p>
-                  <p className="text-[9px]">3 days ago · Automatic static analysis scan</p>
-                </div>
-                <div className="relative">
-                  <div className="absolute -left-[17px] top-1 w-2.5 h-2.5 rounded-full bg-[var(--sky)]" />
-                  <p className="font-semibold text-[var(--foreground)]">Assigned to @amilan</p>
-                  <p className="text-[9px]">2 days ago · AI agent routing</p>
-                </div>
-              </div>
-            </DrawerSection>
+            <p className="text-[10px]" style={{ color: 'var(--muted-foreground)' }}>
+              Review state is stored only in this browser session. No code is changed and no work item is created.
+            </p>
           </div>
         )}
       </Drawer2026>

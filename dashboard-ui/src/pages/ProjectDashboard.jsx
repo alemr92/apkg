@@ -149,21 +149,24 @@ export default function ProjectDashboard() {
             ? model.architecture_analysis.score.dimensions.complexity
             : model.architecture_analysis?.score?.dimensions?.complexity?.score
               || model.summary?.archScore?.dimensions?.complexity
-              || 75
+              || 0
         ),
         coupling: Math.round(
           typeof model.architecture_analysis?.score?.dimensions?.coupling === 'number'
             ? model.architecture_analysis.score.dimensions.coupling
             : model.architecture_analysis?.score?.dimensions?.coupling?.score
               || model.summary?.archScore?.dimensions?.coupling
-              || 70
+              || 0
         ),
         maintainability: Math.round(
           typeof model.architecture_analysis?.score?.dimensions?.maintainability === 'number'
             ? model.architecture_analysis.score.dimensions.maintainability
             : model.architecture_analysis?.score?.dimensions?.maintainability?.score
+              || (typeof model.architecture_analysis?.score?.dimensions?.cohesion === 'number'
+                ? model.architecture_analysis.score.dimensions.cohesion
+                : model.architecture_analysis?.score?.dimensions?.cohesion?.score)
               || model.summary?.archScore?.dimensions?.maintainability
-              || 80
+              || 0
         ),
         hotspots: Math.round(
           model.architecture_analysis?.score?.dimensions?.hotspots
@@ -216,7 +219,7 @@ export default function ProjectDashboard() {
       {/* ════════ INFRASTRUCTURE ════════ */}
       {activeTab === 'infrastructure' && (
         <PageTransition key="infrastructure">
-          <InfrastructureView />
+          <InfrastructureView model={model} />
         </PageTransition>
       )}
 

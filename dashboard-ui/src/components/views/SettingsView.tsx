@@ -16,19 +16,24 @@ const TABS: { id: SettingsTab; label: string }[] = [
   { id: 'integrations', label: 'Integrations' },
 ];
 
+// Only providers with a real server-side validation routine are listed here.
+// GitLab, Bitbucket, Linear, Datadog, SonarQube, OpenAI, Anthropic, and
+// Terraform previously appeared connectable even though the backend merely
+// stored any string longer than three characters.
 const INTEGRATIONS_LIST = [
   { name: 'GitHub', icon: GitBranch, color: '#24292f', connected: false },
-  { name: 'GitLab', icon: Globe, color: '#fc6d26', connected: false },
-  { name: 'Bitbucket', icon: Puzzle, color: '#0052cc', connected: false },
   { name: 'Jira', icon: Layout, color: '#0052cc', connected: false },
-  { name: 'Linear', icon: Terminal, color: '#5e6ad2', connected: false },
   { name: 'Slack', icon: MessageSquare, color: '#4a154b', connected: false },
-  { name: 'Datadog', icon: Cloud, color: '#632ca6', connected: false },
-  { name: 'SonarQube', icon: Code2, color: '#4e9bcd', connected: false },
-  { name: 'OpenAI', icon: Bot, color: '#10a37f', connected: false },
-  { name: 'Anthropic', icon: Bot, color: '#5436d3', connected: false },
-  { name: 'Terraform', icon: Database, color: '#7b42bc', connected: false },
 ];
+
+function UnavailablePanel({ title, description }: { title: string; description: string }) {
+  return (
+    <div className="rounded-xl p-5 space-y-2" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
+      <h3 className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>{title}</h3>
+      <p className="text-xs leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>{description}</p>
+    </div>
+  );
+}
 
 const ACCENT_COLORS = [
   { name: 'violet', label: 'Violet' },
@@ -256,84 +261,26 @@ export function SettingsView() {
       <div className="w-full min-w-0 flex-1 max-w-2xl space-y-6">
         {/* PROFILE TAB */}
         {activeTab === 'profile' && (
-          <div className="rounded-xl p-5 space-y-4" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-            <h3 className="text-sm font-semibold mb-1" style={{ color: 'var(--foreground)' }}>User Profile</h3>
-            <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>Update your personal profile details</p>
-            
-            <div className="flex items-center gap-4 py-2">
-              <div className="w-12 h-12 rounded-full bg-[var(--violet-solid)] text-white flex items-center justify-center font-bold text-lg shadow-sm">
-                AM
-              </div>
-              <button className="px-3 py-1.5 rounded-lg border text-xs font-semibold" style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }}>
-                Upload Avatar
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="settings-profile-name" className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Name</label>
-                <input id="settings-profile-name" type="text" defaultValue="Adrian Milan" className="w-full px-3 py-2 rounded-lg text-xs outline-none border bg-[var(--surface-muted)]" style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }} />
-              </div>
-              <div>
-                <label htmlFor="settings-profile-email" className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Email</label>
-                <input id="settings-profile-email" type="email" defaultValue="amilan@apkg.local" className="w-full px-3 py-2 rounded-lg text-xs outline-none border bg-[var(--surface-muted)]" style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }} />
-              </div>
-            </div>
-            
-            <div className="pt-3 border-t flex justify-end" style={{ borderColor: 'var(--border)' }}>
-              <button className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--violet-solid)]">Save Changes</button>
-            </div>
-          </div>
+          <UnavailablePanel
+            title="User profile"
+            description="APKG has no local user accounts, authentication layer, or profile persistence. The previous profile form showed invented identity data and a Save button that discarded every edit."
+          />
         )}
 
         {/* TEAM TAB */}
         {activeTab === 'team' && (
-          <div className="rounded-xl p-5 space-y-4" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-            <div className="flex flex-wrap justify-between items-center gap-3">
-              <div>
-                <h3 className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>Team Management</h3>
-                <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>Manage workspace collaborators</p>
-              </div>
-              <button type="button" className="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[var(--violet-solid)]">Invite Member</button>
-            </div>
-
-            <div className="space-y-2.5">
-              {[
-                { name: 'Adrian Milan', email: 'amilan@apkg.local', role: 'Owner' },
-                { name: 'Alice Smith', email: 'alice@apkg.local', role: 'Developer' },
-                { name: 'Bob Johnson', email: 'bob@apkg.local', role: 'Viewer' },
-              ].map((m, i) => (
-                <div key={i} className="flex justify-between items-center p-3 rounded-lg border bg-[var(--surface-muted)]" style={{ borderColor: 'var(--border)' }}>
-                  <div>
-                    <p className="text-xs font-semibold" style={{ color: 'var(--foreground)' }}>{m.name}</p>
-                    <p className="text-[10px]" style={{ color: 'var(--muted-foreground)' }}>{m.email}</p>
-                  </div>
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded border" style={{ borderColor: 'var(--border)', color: 'var(--muted-foreground)' }}>
-                    {m.role}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <UnavailablePanel
+            title="Team management"
+            description="There is no team, invitation, or role backend in APKG 2.6.0. The previous screen listed fictitious collaborators and an Invite Member button that did nothing."
+          />
         )}
 
         {/* BILLING TAB */}
         {activeTab === 'billing' && (
-          <div className="rounded-xl p-5 space-y-4" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-            <h3 className="text-sm font-semibold mb-1" style={{ color: 'var(--foreground)' }}>Plan & Billing</h3>
-            <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>Manage subscription plan and payment methods</p>
-
-            <div className="rounded-xl p-4 border flex flex-wrap justify-between items-center gap-3" style={{ borderColor: 'var(--border)', background: 'color-mix(in oklch, var(--violet) 5%, transparent)' }}>
-              <div>
-                <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 bg-[var(--violet-solid)] text-white rounded mb-2 inline-block">PRO PLAN</span>
-                <p className="text-sm font-bold" style={{ color: 'var(--foreground)' }}>$49 / month</p>
-                <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>Next billing date: July 9, 2026</p>
-              </div>
-              <button type="button" className="px-3 py-1.5 rounded-lg border text-xs font-semibold bg-[var(--surface)]" style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }}>
-                Upgrade Plan
-              </button>
-            </div>
-          </div>
+          <UnavailablePanel
+            title="Plan and billing"
+            description="APKG 2.6.0 is a local, MIT-licensed tool with no billing service. The previous PRO PLAN card ($49/month, next billing date, Upgrade Plan) was static demo content."
+          />
         )}
 
         {/* APPEARANCE TAB */}
@@ -458,58 +405,19 @@ export function SettingsView() {
 
         {/* API KEYS TAB */}
         {activeTab === 'api-keys' && (
-          <div className="rounded-xl" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)', overflow: 'hidden' }}>
-            <div className="flex flex-wrap items-center justify-between gap-3 p-5 border-b" style={{ borderColor: 'var(--border)' }}>
-              <div>
-                <h3 className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>{t.get('settings.apiKeysTitle', 'API Keys')}</h3>
-                <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>{t.get('settings.apiKeysDesc', 'Manage your API keys')}</p>
-              </div>
-              <button 
-                type="button"
-                onClick={() => setShowKeyModal(true)} 
-                className="px-3 py-2 rounded-lg text-xs font-semibold text-white bg-[var(--violet-solid)]"
-              >
-                + Generate new key
-              </button>
-            </div>
-            <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse">
-              <thead>
-                <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                  {['Name', 'Key', 'Created', 'Last used', 'Scopes', ''].map((h, index) => (
-                    <th key={index} className="text-left px-4 py-3 text-[11px] font-semibold uppercase tracking-wider"
-                      style={{ color: 'var(--muted-foreground)' }}>
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {apiKeys.map((k, i) => (
-                  <tr key={i} style={{ borderBottom: '1px solid var(--border)' }}
-                    onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--surface-muted)'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
-                    <td className="px-4 py-3 text-sm font-medium" style={{ color: 'var(--foreground)' }}>{k.name}</td>
-                    <td className="px-4 py-3 text-sm font-mono" style={{ color: 'var(--muted-foreground)' }}>{k.key}</td>
-                    <td className="px-4 py-3 text-sm" style={{ color: 'var(--muted-foreground)' }}>{k.created}</td>
-                    <td className="px-4 py-3 text-sm" style={{ color: 'var(--muted-foreground)' }}>{k.lastUsed}</td>
-                    <td className="px-4 py-3 text-sm" style={{ color: 'var(--muted-foreground)' }}>{k.scopes.join(', ')}</td>
-                    <td className="px-4 py-3 text-right">
-                      <button onClick={() => handleRevokeKey(k.name)} className="text-xs font-semibold hover:underline mr-4" style={{ color: 'var(--coral)' }}>Revoke</button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            </div>
-          </div>
+          <UnavailablePanel
+            title="API keys"
+            description="APKG has no authentication or API-key backend. The previous generator created a random display string in browser memory and lost it on reload; it did not grant or revoke access to anything."
+          />
         )}
 
         {/* INTEGRATIONS TAB */}
         {activeTab === 'integrations' && (
           <div className="rounded-xl p-5" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
             <h3 className="text-sm font-semibold mb-1" style={{ color: 'var(--foreground)' }}>{t.get('settings.integrationsTitle', 'Integrations')}</h3>
-            <p className="text-xs mb-4" style={{ color: 'var(--muted-foreground)' }}>{t.get('settings.integrationsDesc', 'Connect your tools and services')}</p>
+            <p className="text-xs mb-4" style={{ color: 'var(--muted-foreground)' }}>
+              Provider credentials are validated by the API. No background synchronization or notification worker is implemented.
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {integrations.map((int) => {
                 const Icon = int.icon;
@@ -554,41 +462,10 @@ export function SettingsView() {
 
         {/* NOTIFICATIONS TAB */}
         {activeTab === 'notifications' && (
-          <div className="rounded-xl p-5" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-            <h3 className="text-sm font-semibold mb-1" style={{ color: 'var(--foreground)' }}>{t.get('settings.notificationsTitle', 'Notifications')}</h3>
-            <p className="text-xs mb-4" style={{ color: 'var(--muted-foreground)' }}>{t.get('settings.notificationsDesc', 'Configure notification channels')}</p>
-            <div className="space-y-3">
-              {notifications.map((item, index) => {
-                const getEventName = (evt: string) => {
-                  if (evt.includes('Critical')) return t.get('settings.events.critical', evt);
-                  if (evt.includes('Weekly')) return t.get('settings.events.weekly', evt);
-                  if (evt.includes('Member')) return t.get('settings.events.member', evt);
-                  if (evt.includes('Analysis')) return t.get('settings.events.completed', evt);
-                  return evt;
-                };
-
-                return (
-                  <div key={item.event} className="flex items-center justify-between py-2" style={{ borderBottom: '1px solid var(--border)' }}>
-                    <span className="text-sm" style={{ color: 'var(--foreground)' }}>{getEventName(item.event)}</span>
-                    <div className="flex gap-4">
-                      {(['email', 'inApp', 'slack'] as const).map((ch) => (
-                        <label key={ch} className="flex items-center gap-1.5 text-xs cursor-pointer select-none" style={{ color: 'var(--muted-foreground)' }}>
-                          <input
-                            type="checkbox"
-                            checked={item[ch]}
-                            onChange={() => handleToggleNotification(index, ch)}
-                            className="w-3.5 h-3.5 rounded cursor-pointer"
-                            style={{ accentColor: 'var(--violet)' }}
-                          />
-                          {ch === 'inApp' ? 'In-App' : ch.charAt(0).toUpperCase() + ch.slice(1)}
-                        </label>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <UnavailablePanel
+            title="Notifications"
+            description="No email, in-app, or Slack delivery worker exists in APKG 2.6.0, so these preferences were previously stored in sessionStorage and never sent. Configure credentials under Integrations only if you need to test provider validation."
+          />
         )}
       </div>
 

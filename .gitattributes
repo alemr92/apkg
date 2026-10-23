@@ -1,0 +1,18 @@
+# Keep binary evidence byte-exact on Windows (core.autocrlf=true).
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.mp4 binary
+*.zip binary
+*.gz binary
+
+# Generated model artifacts are data, not source; do not normalize line endings.
+dashboard-ui/src/generated/*.js -text

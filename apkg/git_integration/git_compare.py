@@ -121,11 +121,12 @@ class GitCompare:
                 depth=1  # Shallow clone for speed
             )
 
-            # Analyze the branch
+            # Analyze the branch. Pipeline.run returns a result envelope
+            # ({"model": ..., "errors": ..., "timing": ...}); the comparison
+            # code needs the model itself, otherwise every metric is zero.
             pipeline = Pipeline()
             result = pipeline.run(str(temp_repo_path))
-
-            return result
+            return result.get("model") if isinstance(result, dict) else None
 
         except Exception as e:
             print(f"Error analyzing branch {branch_name}: {e}")
@@ -163,11 +164,10 @@ class GitCompare:
             )
             temp_repo.git.checkout(commit_hash)
 
-            # Analyze
+            # Analyze and unwrap the pipeline result envelope.
             pipeline = Pipeline()
             result = pipeline.run(str(temp_repo_path))
-
-            return result
+            return result.get("model") if isinstance(result, dict) else None
 
         except Exception as e:
             print(f"Error analyzing commit {commit_hash}: {e}")
@@ -179,28 +179,66 @@ class GitCompare:
 
     @staticmethod
     def _extract_summary(analysis: Dict[str, Any]) -> Dict[str, Any]:
-        """Extract key metrics from full analysis."""
+        """Extract key metrics from the model produced by Pipeline.run.
+
+        The pipeline returns an envelope; tolerate both the envelope and a bare
+        model so callers cannot silently turn a real comparison into zeros.
+        """
         try:
-            # Extract components count
-            components_count = len(analysis.get("components", []))
+            if not isinstance(analysis, dict):
+                return {}
+            if isinstance(analysis.get("model"), dict):
+                analysis = analysis["model"]
+
+            entities = analysis.get("entities") or {}
+            universal = analysis.get("universal") or {}
+            arch = analysis.get("architecture_analysis") or {}
+            score_data = arch.get("score") or {}
+            smells_data = arch.get("smells") or {}
+
+            classes = universal.get("classes") or []
+            components_count = len(classes)
             if components_count == 0:
-                # Fallback: count from entities
-                entities = analysis.get("entities", {})
-                components_count = (
-                    len(entities.get("controllers", [])) +
-                    len(entities.get("services", [])) +
-                    len(entities.get("repositories", []))
+                components_count = sum(
+                    len(entities.get(key, []) or [])
+                    for key in ("controllers", "services", "repositories", "dtos", "events")
                 )
-            
+
+            methods = universal.get("methods") or []
+            total_methods = len(methods)
+            if total_methods == 0:
+                total_methods = sum(
+                    len(entity.get("methods", []) or [])
+                    for key in ("controllers", "services", "repositories", "dtos", "events")
+                    for entity in (entities.get(key, []) or [])
+                )
+
+            detected = smells_data.get("detected") or smells_data.get("smells") or []
+            if not isinstance(detected, list):
+                detected = []
+            if not detected:
+                detected = (analysis.get("risks") or {}).get("architectural_smells", []) or []
+
+            layers = analysis.get("layers") or arch.get("layers") or []
+
+            score = score_data.get("overall_score")
+            if score is None:
+                score = score_data.get("overall")
+            if score is None:
+                score = (analysis.get("summary") or {}).get("overall_score", 0)
+
             return {
-                "score": analysis.get("summary", {}).get("overall_score", 0),
-                "components": components_count,  # Total components
-                "total_classes": analysis.get("summary", {}).get("total_classes", 0),
-                "total_methods": analysis.get("summary", {}).get("total_methods", 0),
-                "avg_complexity": analysis.get("summary", {}).get("average_complexity", 0),
-                "smells": len(analysis.get("risks", {}).get("architectural_smells", [])),  # Changed key
-                "endpoints": len(analysis.get("endpoints", [])),
-                "layers": len(analysis.get("layers", [])),
+                "score": score or 0,
+                "components": components_count,
+                "total_classes": len(classes) or components_count,
+                "total_methods": total_methods,
+                "avg_complexity": (
+                    (analysis.get("summary") or {}).get("average_complexity")
+                    or score_data.get("average_complexity", 0)
+                ),
+                "smells": len(detected),
+                "endpoints": len(analysis.get("endpoints") or []),
+                "layers": len(layers),
             }
         except Exception as e:
             print(f"Error extracting summary: {e}")

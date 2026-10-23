@@ -19,7 +19,7 @@ import {
   HardDrive,
   Activity,
   Cpu,
-  RefreshCw,
+
   X,
   ShieldCheck,
   Zap,
@@ -35,7 +35,6 @@ interface TopologyNode {
   icon: typeof Globe;
   accent: string;
   description: string;
-  health: number;
   requests: string;
   latency: string;
   dependencies: string[];
@@ -94,6 +93,24 @@ const ICON_MAP: Record<string, typeof Globe> = {
   Globe, Server, Lock, Database, Radio, HardDrive,
 };
 
+/** Add edges from model.relations (internal calls), not Java imports. */
+function addInternalRelations(model: any, nodes: TopologyNode[], edges: Edge[], prefix: string, edgePrefix: string) {
+  const add = (relations: any[] | undefined) => {
+    (relations || []).forEach((rel: any, i: number) => {
+      const srcId = `${prefix}_${rel.from || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
+      const tgtId = `${prefix}_${rel.to || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
+      if (nodes.some(n => n.id === srcId) && nodes.some(n => n.id === tgtId) && srcId !== tgtId) {
+        const id = `${edgePrefix}-${i}-${srcId}-${tgtId}`;
+        if (!edges.some(e => e.id === id)) {
+          edges.push({ id, source: srcId, target: tgtId, type: 'smoothstep' });
+        }
+      }
+    });
+  };
+  add(model?.relations?.calls);
+  add(model?.relations?.dependencies);
+}
+
 function buildSystemNodes(model: any) {
   const entities = model?.entities || {};
   const types = [
@@ -118,7 +135,6 @@ function buildSystemNodes(model: any) {
         id, label: item.name || id, tech: t.label,
         icon: ICON_MAP[t.icon] || Server, accent: t.accent,
         description: item.package || `${t.label} component`,
-        health: Math.max(50, 95 - (item.complexity || 0)),
         requests: `${item.LOC || 0} LOC`, latency: `${Array.isArray(item.methods) ? item.methods.length : (parseInt(item.methods) || 0)} methods`,
         dependencies: item.dependencies || [],
       });
@@ -138,6 +154,7 @@ function buildSystemNodes(model: any) {
       });
     });
   });
+  addInternalRelations(model, nodes, edges, 'sys', 'se');
   return { nodes, positions, edges };
 }
 
@@ -161,7 +178,7 @@ function buildLayerNodes(model: any) {
         id, label: item.name || id, tech: t.label,
         icon: ICON_MAP[t.icon] || Server, accent: t.accent,
         description: item.package || `${t.label} component`,
-        health: Math.max(50, 95 - (item.complexity || 0)), requests: `${item.LOC || 0} LOC`,
+        requests: `${item.LOC || 0} LOC`,
         latency: `${Array.isArray(item.methods) ? item.methods.length : (parseInt(item.methods) || 0)} methods`, dependencies: item.dependencies || [],
       });
       positions[id] = { x: 50 + colIdx * 340, y: 50 + i * 130 };
@@ -180,6 +197,7 @@ function buildLayerNodes(model: any) {
       });
     });
   });
+  addInternalRelations(model, nodes, edges, 'layer', 'le');
   return { nodes, positions, edges };
 }
 
@@ -198,7 +216,6 @@ interface TopologyViewProps {
 export function TopologyView({ model }: TopologyViewProps) {
   const { t } = useTranslation();
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-  const [autoRefresh, setAutoRefresh] = useState(true);
   const [activeTopologyTab, setActiveTopologyTab] = useState('system');
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
 
@@ -227,7 +244,7 @@ export function TopologyView({ model }: TopologyViewProps) {
         id, label: item.name || id, tech: kind.slice(0, -1).replace('ies', 'y') || 'Component',
         icon: ICON_MAP[iconKey] || Server, accent: accentMap[kind] || 'sky',
         description: item.package || `${kind} component`,
-        health: 90, requests: `${item.LOC || 0} LOC`,
+        requests: `${item.LOC || 0} LOC`,
         latency: `${Array.isArray(item.methods) ? item.methods.length : (parseInt(item.methods) || 0)} methods`, dependencies: item.dependencies || [],
       });
       positions[id] = { x: 50 + (i % 5) * 320, y: 50 + Math.floor(i / 5) * 180 };
@@ -370,19 +387,11 @@ export function TopologyView({ model }: TopologyViewProps) {
           {/* Legend and top refresh */}
           <div className="absolute top-4 left-4 z-10 flex items-center gap-3 p-2 rounded-lg bg-[var(--surface)] border shadow-md" style={{ borderColor: 'var(--border)' }}>
             <span className="flex items-center gap-1.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full" style={{
-              background: `color-mix(in oklch, var(--emerald) 15%, transparent)`,
-              color: 'var(--emerald)',
+              background: `color-mix(in oklch, var(--sky) 15%, transparent)`,
+              color: 'var(--sky)',
             }}>
-              <span className="w-1 h-1 rounded-full bg-current animate-pulse" />
-              {t.get('topologyView.live', 'LIVE')}
+              {t.get('topologyView.live', 'STATIC MODEL')}
             </span>
-            <button
-              onClick={() => setAutoRefresh(!autoRefresh)}
-              className="flex items-center gap-1 text-[9px] font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
-            >
-              <RefreshCw size={10} className={autoRefresh ? 'animate-spin' : ''} />
-              {autoRefresh ? t.get('topologyView.autoSync', 'Auto Sync') : t.get('topologyView.static', 'Static')}
-            </button>
           </div>
 
           {/* ReactFlow fills the entire parent container */}
@@ -443,38 +452,21 @@ export function TopologyView({ model }: TopologyViewProps) {
                 {selectedNode.description}
               </p>
 
-              {/* Stats / Performance meters */}
+              {/* Static code metrics */}
               <div className="grid grid-cols-2 gap-3 mt-5">
                 <div className="rounded-lg p-2.5 border" style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)' }}>
                   <div className="flex items-center gap-1 text-[10px] font-bold" style={{ color: 'var(--muted-foreground)' }}>
                     <Activity size={12} />
-                    <span>{t.get('topologyView.loadRatio', 'LOAD RATIO')}</span>
+                    <span>{t.get('topologyView.loadRatio', 'LINES OF CODE')}</span>
                   </div>
                   <p className="text-xs font-black mt-1 text-[var(--foreground)]">{selectedNode.requests}</p>
                 </div>
                 <div className="rounded-lg p-2.5 border" style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)' }}>
                   <div className="flex items-center gap-1 text-[10px] font-bold" style={{ color: 'var(--muted-foreground)' }}>
                     <Cpu size={12} />
-                    <span>{t.get('topologyView.latencyLabel', 'LATENCY')}</span>
+                    <span>{t.get('topologyView.latencyLabel', 'METHODS')}</span>
                   </div>
                   <p className="text-xs font-black mt-1 text-[var(--foreground)]">{selectedNode.latency}</p>
-                </div>
-              </div>
-
-              {/* Health Meter bar */}
-              <div className="mt-5 space-y-1">
-                <div className="flex items-center justify-between text-[10px] font-bold">
-                  <span style={{ color: 'var(--muted-foreground)' }}>{t.get('topologyView.healthIndex', 'Node Health Index')}</span>
-                  <span style={{ color: selectedNode.health >= 90 ? 'var(--emerald)' : 'var(--coral)' }}>{selectedNode.health}%</span>
-                </div>
-                <div className="h-1.5 w-full rounded-full" style={{ background: 'var(--surface-muted)' }}>
-                  <div 
-                    className="h-full rounded-full transition-all duration-300"
-                    style={{ 
-                      width: `${selectedNode.health}%`, 
-                      backgroundColor: selectedNode.health >= 90 ? 'var(--emerald)' : 'var(--coral)' 
-                    }}
-                  />
                 </div>
               </div>
             </div>

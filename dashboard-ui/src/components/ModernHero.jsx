@@ -35,10 +35,8 @@ export function ModernHero({ model, summary }) {
   const graph = summary?.graph || {};
   const cycleCount = graph.cycleCount || 0;
   
-  // Mock sparkline data (in real app, get from historical analysis)
-  const classesSparkline = [32, 35, 38, 40, 42, 45, totalClasses];
-  const endpointsSparkline = [18, 20, 22, 20, 21, 24, totalEndpoints];
-  const scoreSparkline = [75, 76, 78, 80, 82, 85, scoreValue];
+  // No historical series is available here. Do not render invented
+  // sparklines or percentage trends.
   
   return (
     <div className="space-y-6">
@@ -66,9 +64,7 @@ export function ModernHero({ model, summary }) {
             value={totalClasses}
             subtitle="Analyzed components"
             icon={CubeIcon}
-            trend="up"
-            trendValue="+12%"
-            sparklineData={classesSparkline}
+            trend="neutral"
           />
           
           <KPICard
@@ -76,9 +72,7 @@ export function ModernHero({ model, summary }) {
             value={totalEndpoints}
             subtitle="HTTP endpoints exposed"
             icon={BoltIcon}
-            trend="up"
-            trendValue="+8%"
-            sparklineData={endpointsSparkline}
+            trend="neutral"
           />
           
           <KPICard
@@ -87,9 +81,7 @@ export function ModernHero({ model, summary }) {
             subtitle={`Grade: ${grade}`}
             icon={ShieldCheckIcon}
             variant={scoreValue >= 80 ? 'gradient-success' : scoreValue >= 60 ? 'gradient-warning' : 'gradient-danger'}
-            trend={scoreValue >= 70 ? 'up' : 'down'}
-            trendValue={scoreValue >= 70 ? '+5 pts' : '-3 pts'}
-            sparklineData={scoreSparkline}
+            trend="neutral"
           />
           
           <KPICard
@@ -98,7 +90,7 @@ export function ModernHero({ model, summary }) {
             subtitle="Issues detected"
             icon={ExclamationTriangleIcon}
             variant={smells.total === 0 ? 'gradient-success' : smells.total <= 5 ? 'default' : 'gradient-warning'}
-            trend={smells.total === 0 ? 'neutral' : 'up'}
+            trend="neutral"
             trendValue={smells.total > 0 ? `${smells.total} found` : 'Clean'}
           />
         </KPIGrid>
@@ -157,7 +149,7 @@ export function ModernHero({ model, summary }) {
               subtitle="Critical components"
               icon={FireIcon}
               variant={hotspots.length > 5 ? 'gradient-danger' : hotspots.length > 0 ? 'gradient-warning' : 'gradient-success'}
-              trend={hotspots.length > 0 ? 'up' : 'neutral'}
+              trend="neutral"
               trendValue={hotspots.length > 0 ? 'Attention needed' : 'All good'}
             />
             

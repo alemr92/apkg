@@ -25,6 +25,11 @@ function StaticModeHandler({ children }: { children: ReactNode }) {
         } catch (error) {
           console.error('Failed to load static project:', error);
         }
+      } else {
+        // A live API must clear a stale static flag left by an artifact or a
+        // previous server outage in this tab.
+        sessionStorage.removeItem('isStaticMode');
+        sessionStorage.removeItem('staticProject');
       }
       setChecking(false);
     }

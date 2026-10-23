@@ -34,9 +34,9 @@ export function TrendsChart({ model, timeline }: TrendsChartProps) {
     return [
       { 
         date: 'Current', 
-        Complexity: extract(dims.complexity) || 70, 
-        Dependencies: extract(dims.coupling) || 65, 
-        Risks: dims.criticalRisks || 0 
+        Complexity: extract(dims.complexity),
+        Dependencies: extract(dims.coupling),
+        Risks: dims.criticalRisks || 0
       },
     ];
   }, [model, timeline]);

@@ -11,7 +11,11 @@ import logging
 from typing import Any
 
 from apkg.exporters.pdf_modern_selection import modern_pdf_requested
-from apkg.exporters.pdf_playwright_exporter import render_html_to_pdf, wrap_report_html
+from apkg.exporters.pdf_playwright_exporter import (
+    render_html_to_pdf,
+    sanitize_for_html,
+    wrap_report_html,
+)
 from apkg.exporters.summary_json_exporter import SummaryJSONExporter
 
 logger = logging.getLogger(__name__)
@@ -25,9 +29,11 @@ class PDFOnboardingReportExporter:
         if modern_pdf_requested():
             try:
                 summary = json.loads(SummaryJSONExporter().export(model))
-                html_content = self._build_html(model, summary)
+                safe_model = sanitize_for_html(model)
+                safe_summary = sanitize_for_html(summary)
+                html_content = self._build_html(safe_model, safe_summary)
                 wrapped_html = wrap_report_html(
-                    f"Guía de Onboarding - {summary.get('overview', {}).get('project_name', 'APKG Project')}",
+                    f"Guía de Onboarding - {safe_summary.get('overview', {}).get('project_name', 'APKG Project')}",
                     html_content,
                 )
                 return render_html_to_pdf(wrapped_html)

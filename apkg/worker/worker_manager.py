@@ -144,18 +144,28 @@ class WorkerManager:
         """
         if project_id in self._watchers:
             await self._watchers[project_id].stop()
-        
+
+        # Capture the loop that owns this manager. FileWatcher invokes the
+        # callback from that loop today, but resolving the loop lazily inside
+        # the callback is fragile (and Python 3.14 may raise when no loop is
+        # current). The captured loop also makes the callback safe if the
+        # watcher implementation later moves to a worker thread.
+        loop = asyncio.get_running_loop()
+
         def on_change(changed_files: Set[Path]) -> None:
             """Queue re-analysis when files change."""
-            asyncio.run_coroutine_threadsafe(
-                self.submit(
-                    job_type="analysis",
-                    params={"project_id": project_id, "path": str(path), "trigger": "watcher"},
-                    priority=JobPriority.NORMAL,
-                    deduplicate=True,
-                ),
-                asyncio.get_event_loop(),
-            )
+            try:
+                asyncio.run_coroutine_threadsafe(
+                    self.submit(
+                        job_type="analysis",
+                        params={"project_id": project_id, "path": str(path), "trigger": "watcher"},
+                        priority=JobPriority.NORMAL,
+                        deduplicate=True,
+                    ),
+                    loop,
+                )
+            except RuntimeError as exc:
+                logger.warning("Could not queue watcher analysis for %s: %s", project_id, exc)
 
         watcher = FileWatcher(path, on_change=on_change)
         self._watchers[project_id] = watcher

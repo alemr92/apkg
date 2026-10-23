@@ -28,25 +28,17 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
       .map(mt => {
         const items = (entities as any)[mt.id] || [];
         
-        let score = 80;
+        // Use only measured architecture dimensions. Do not average in a
+        // synthetic per-class score when metrics are missing.
+        let score = 0;
         if (mt.id === 'controllers') {
-          score = Math.round(typeof dims.coupling === 'number' ? dims.coupling : (dims.coupling as any)?.score || 85);
+          score = Math.round(typeof dims.coupling === 'number' ? dims.coupling : (dims.coupling as any)?.score || 0);
         } else if (mt.id === 'services') {
-          score = Math.round(typeof dims.complexity === 'number' ? dims.complexity : (dims.complexity as any)?.score || 78);
+          score = Math.round(typeof dims.complexity === 'number' ? dims.complexity : (dims.complexity as any)?.score || 0);
         } else if (mt.id === 'repositories') {
-          score = Math.round(typeof dims.maintainability === 'number' ? dims.maintainability : (dims.maintainability as any)?.score || 82);
+          score = Math.round(typeof dims.maintainability === 'number' ? dims.maintainability : (dims.maintainability as any)?.score || 0);
         } else {
-          score = Math.round(model?.architecture_analysis?.score?.overall || 80);
-        }
-
-        if (items.length > 0) {
-          const classAvg = items.reduce((sum: number, item: any) => {
-            const itemComplexity = item.complexity || 0;
-            const itemCoupling = item.coupling || 0;
-            const itemScore = Math.max(40, 100 - (itemComplexity * 2) - (itemCoupling * 1.5));
-            return sum + itemScore;
-          }, 0) / items.length;
-          score = Math.round((score + classAvg) / 2);
+          score = Math.round(model?.architecture_analysis?.score?.overall || 0);
         }
 
         return {

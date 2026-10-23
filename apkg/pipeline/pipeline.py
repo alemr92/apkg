@@ -421,9 +421,21 @@ class Pipeline:
                 t0 = time.perf_counter()
                 prog("Running Semgrep rules check...")
                 try:
-                    model["semgrep_findings"] = SemgrepScanner(repo_path).scan()
+                    scanner = SemgrepScanner(repo_path)
+                    model["semgrep_findings"] = scanner.scan()
+                    model["semgrep_status"] = {
+                        "available": scanner.is_available(),
+                        "error": scanner.last_error,
+                    }
+                    if scanner.last_error and scanner.is_available():
+                        collector.add_error(
+                            ErrorCode.MODEL_001,
+                            scanner.last_error,
+                            step="semgrep",
+                        )
                 except Exception as e:
                     model["semgrep_findings"] = []
+                    model["semgrep_status"] = {"available": False, "error": str(e)}
                     collector.add_error(ErrorCode.MODEL_001, f"Semgrep scan failed: {str(e)}", step="semgrep")
                 timing["semgrep"] = time.perf_counter() - t0
 
