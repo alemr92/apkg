@@ -37,7 +37,8 @@ The gap is not backend latency. It is **client-side JavaScript weight and parse/
 
 | Asset | Raw | Gzip |
 |---|---:|---:|
-| `index-*.js` | **6,439.61 kB** | **1,592.82 kB** |
+| `index-*.js` (static model) | **6,439.65 kB** | **1,593.03 kB** |
+| `index-*.js` (API mode, no model) | 5,530.39 kB | 1,522.49 kB |
 | `index-*.css` | 138.39 kB | 22.05 kB |
 | Total transfer reported by Lighthouse | 6,613 KiB | — |
 

@@ -80,8 +80,17 @@ export function ProjectsPage() {
       {/* Project Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {filteredProjects.map((project: any, idx: number) => {
-          const score = Math.round(project.score || 88);
-          const healthColor = score >= 85 ? 'var(--emerald)' : score >= 70 ? 'var(--amber)' : 'var(--coral)';
+          const hasAnalysis = project.has_model !== false;
+          const scoreValue = Number(project.score);
+          const hasScore = hasAnalysis && Number.isFinite(scoreValue);
+          const score = hasScore ? Math.round(scoreValue) : 0;
+          const smellsValue = Number(project.smells_count);
+          const smellsCount = hasAnalysis && Number.isFinite(smellsValue) ? Math.round(smellsValue) : null;
+          const classesValue = Number(project.classes_count);
+          const classesCount = hasAnalysis && Number.isFinite(classesValue) ? Math.round(classesValue) : null;
+          const healthColor = !hasScore
+            ? 'var(--muted-foreground)'
+            : score >= 85 ? 'var(--emerald)' : score >= 70 ? 'var(--amber)' : 'var(--coral)';
           const accent = cardAccents[idx % cardAccents.length]!;
 
           return (
@@ -112,17 +121,17 @@ export function ProjectsPage() {
               <div className="grid grid-cols-3 gap-2 relative z-10 my-4">
                 <div className="flex flex-col items-center justify-center rounded-2xl py-3"
                   style={{ background: `color-mix(in oklch, ${healthColor} 18%, transparent)`, border: `1px solid color-mix(in oklch, ${healthColor} 25%, transparent)` }}>
-                  <span className="text-base font-bold" style={{ color: healthColor }}>{score}%</span>
+                  <span className="text-base font-bold" style={{ color: healthColor }}>{hasScore ? `${score}%` : '—'}</span>
                   <span className="text-[8px] uppercase tracking-widest font-semibold mt-1" style={{ color: healthColor }}>Health</span>
                 </div>
                 <div className="flex flex-col items-center justify-center rounded-2xl py-3"
                   style={{ background: `color-mix(in oklch, var(--coral) 15%, transparent)`, border: `1px solid color-mix(in oklch, var(--coral) 25%, transparent)` }}>
-                  <span className="text-base font-bold" style={{ color: 'var(--coral)' }}>{Math.round(project.smells_count || 3)}</span>
+                  <span className="text-base font-bold" style={{ color: 'var(--coral)' }}>{smellsCount ?? '—'}</span>
                   <span className="text-[8px] uppercase tracking-widest font-semibold mt-1" style={{ color: 'var(--coral)' }}>Risks</span>
                 </div>
                 <div className="flex flex-col items-center justify-center rounded-2xl py-3"
                   style={{ background: `color-mix(in oklch, var(--primary) 15%, transparent)`, border: `1px solid color-mix(in oklch, var(--primary) 25%, transparent)` }}>
-                  <span className="text-base font-bold" style={{ color: 'var(--primary)' }}>{Math.round(project.classes_count || 14)}</span>
+                  <span className="text-base font-bold" style={{ color: 'var(--primary)' }}>{classesCount ?? '—'}</span>
                   <span className="text-[8px] uppercase tracking-widest font-semibold mt-1" style={{ color: 'var(--primary)' }}>Services</span>
                 </div>
               </div>
@@ -130,7 +139,7 @@ export function ProjectsPage() {
               <div className="pt-2 flex items-center justify-between relative z-10 border-t border-[var(--border)]/50 mt-1">
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--muted-foreground)]">
                   <span className="w-2 h-2 rounded-full" style={{ backgroundColor: accent.text }} />
-                  <span>{project.language || 'TypeScript'}</span>
+                  <span>{project.language || 'Desconocido'}</span>
                 </div>
                 <button className="px-4 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 bg-[var(--surface-muted)] text-[var(--foreground)] hover:bg-white/10">
                   <span>Open</span>

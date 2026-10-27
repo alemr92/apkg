@@ -15,9 +15,10 @@
 | Concurrency | Fair | Single-process assumptions; worker lifecycle fixed; no stress test |
 | Persistence | Fair | SQLite + files; no migrations; no multi-process locking |
 | Frontend structure | Fair | Feature-rich but monolithic; one 6.4 MB bundle |
-| Test depth | Fair | 1,029 tests, 63% coverage; server/workspace gaps |
+| Test depth | Fair | 1,053 tests, ~63% coverage; server/workspace gaps |
 | Build/release | Fair | Deterministic build; tracked generated artifacts are easy to dirty |
 | Dependency posture | Fair | MIT/Apache/BSD mostly; no SCA or lockfile audit run |
+| Security boundary | Partial | Optional bearer token and path allowlist; no RBAC/audit log |
 | Maintainability | Fair | Good core; large legacy/duplicate exporters and root clutter |
 
 ---
@@ -30,14 +31,7 @@
 - Model shape differs across generations: some code expects `score.overall`, others `overall_score`; some dimensions are objects `{score}`, others numbers. This caused the insight bug and the static-mode bugs.
 - **Recommendation:** define one canonical serialized schema and validate it with JSON Schema at persistence boundaries. The repo already depends on `jsonschema`.
 
-**Bug found:** `enrichment._serialize_score()` maps:
-
-```python
-"maintainability": score.complexity_score.score
-"modularity": score.cohesion_score.score
-```
-
-This makes “maintainability” a duplicate of complexity and can show 100% maintainability while cohesion is 3%. It is not fixed in this audit because changing score semantics affects reports and tests; it is recorded as **P1**. The UI now falls back to cohesion when maintainability is absent, but live enriched models still carry the duplicated field.
+**Bug found and fixed:** `enrichment._serialize_score()` mapped maintainability directly to complexity. It now exposes an explicit proxy: the mean of complexity and cohesion, with `cohesion` serialized separately. The UI tooltip states that this is not a full maintainability index. A canonical schema is still recommended because legacy and enriched shapes differ.
 
 ### 2.2 Error handling and optional analysis
 
@@ -56,11 +50,11 @@ Remaining:
 
 ### 2.3 Persistence and concurrency
 
-- `WorkspaceManager` stores projects and snapshots in SQLite and files. A PostgreSQL adapter exists behind `DATABASE_URL`, but `psycopg2` is not declared in `pyproject.toml`.
+- `WorkspaceManager` stores projects and snapshots in SQLite and files. A PostgreSQL adapter exists behind `DATABASE_URL`; `psycopg2-binary` is declared in the optional `postgres` extra but the path is not tested.
 - A minimal migration framework exists (`schema_info`, `SCHEMA_VERSION = 2`) with one defined migration; it is not a full upgrade story.
 - No file lock or transaction strategy for concurrent analyses of the same project.
 - Worker manager processes are in-process; a crash can leave job status stale.
-- Snapshot writes are not atomic (write directly to final path). A crash during write can leave a partial `model.json`.
+- Snapshot/model/metadata writes are now atomic (same-directory temp + `os.replace`); a crash cannot leave truncated JSON. A per-project lock is still missing, so concurrent writers can lose updates even though files are not torn.
 
 **Recommendations:**
 1. Expand the existing migration framework and test upgrades from v1/v2 fixtures.
@@ -99,7 +93,7 @@ Risks:
 
 ### 2.6 Performance characteristics
 
-- The production bundle is **6,439.61 kB JS** (1,592.82 kB gzip). The embedded model is a large fraction; charts/graph libraries are the rest.
+- The production bundle is **6,439.65 kB JS** (1,593.03 kB gzip) with the embedded model; **5,530.39 kB** (1,522.49 kB gzip) in API mode. The embedded model is a large fraction; charts/graph libraries are the rest.
 - Mobile Lighthouse: performance **25**, LCP **34.7 s**, TBT **4,150 ms**, unused JS **3,821 KiB**.
 - Desktop: performance **55**, LCP **5.7 s**, TBT **120 ms**.
 - Server analysis of a small project is fast; large-repo throughput is claimed in README (<120 s for 5K files) but was not verified here.
@@ -178,6 +172,6 @@ The backend core is the strongest part of the product. The main technical risks 
 2. **Server/workspace test gaps** — persistence and API boundaries are the least tested and most dangerous.
 3. **Schema drift** — multiple model shapes cause subtle, user-visible wrongness.
 4. **Optional dependency semantics** — “not installed” must never look like “clean”.
-5. **No security boundary** — a local tool can defer auth, but the UI/API should not imply shared deployment readiness.
+5. **Mandatory auth and RBAC** - token auth exists but is opt-in; the UI/API should not imply shared deployment readiness until roles and audit logging exist.
 
 None of these require a rewrite. They require disciplined hardening.

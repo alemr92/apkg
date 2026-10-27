@@ -12,13 +12,11 @@ import {
   Activity, 
   Search, 
   ArrowUpRight,
-  X,
-  Upload
+  X
 } from 'lucide-react';
 import { WorkspaceLayout } from '@/components/layout/WorkspaceLayout';
 
 export function ProjectHub() {
-  console.log('🏠 ProjectHub component rendering...');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [showNewModal, setShowNewModal] = useState(false);
@@ -27,7 +25,6 @@ export function ProjectHub() {
   // Form State for manual import
   const [manualName, setManualName] = useState('');
   const [manualPath, setManualPath] = useState('');
-  const [importType, setImportType] = useState<'github' | 'zip' | 'manual'>('manual');
 
   const isStatic = sessionStorage.getItem('isStaticMode') === 'true';
   const staticProjectsStr = sessionStorage.getItem('staticProjects');
@@ -48,7 +45,6 @@ export function ProjectHub() {
   const { data: projects = [], isLoading, error } = useQuery<Project[]>({
     queryKey: ['projects'],
     queryFn: async () => {
-      console.log('📡 Fetching projects from API...');
       return await api.getProjects();
     },
     refetchInterval: 5000,
@@ -85,11 +81,16 @@ export function ProjectHub() {
 
   // Aggregate stats
   const kpiStats = useMemo(() => {
+    const numeric = (value: unknown) => {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
     const totalProjects = allProjects.length;
-    const totalServices = allProjects.reduce((sum, p: any) => sum + (p.classes_count || 14), 0);
-    const totalRisks = allProjects.reduce((sum, p: any) => sum + (p.smells_count || 3), 0);
-    const avgHealth = totalProjects > 0 
-      ? Math.round(allProjects.reduce((sum, p: any) => sum + (p.score || 88), 0) / totalProjects)
+    const totalServices = allProjects.reduce((sum, p: any) => sum + numeric(p.classes_count), 0);
+    const totalRisks = allProjects.reduce((sum, p: any) => sum + numeric(p.smells_count), 0);
+    const scored = allProjects.filter((p: any) => p.score !== null && p.score !== undefined && Number.isFinite(Number(p.score)));
+    const avgHealth = scored.length > 0
+      ? Math.round(scored.reduce((sum, p: any) => sum + Number(p.score), 0) / scored.length)
       : 0;
 
     return { totalProjects, totalServices, totalRisks, avgHealth };
@@ -112,11 +113,11 @@ export function ProjectHub() {
         // Static fallback: add to sessionStorage project list
         // Static mode has no analyzer. Create an honest empty project entry
         // instead of inventing scores and class counts.
-        const mockNewProj = {
+        const emptyProject = {
           id: `proj-${crypto.randomUUID()}`,
           name: manualName.trim(),
           path: finalPath,
-          language: 'Java',
+          language: null,
           score: 0,
           smells_count: 0,
           classes_count: 0,
@@ -124,7 +125,7 @@ export function ProjectHub() {
           has_model: false,
         };
         const existing = JSON.parse(sessionStorage.getItem('staticProjects') || '[]');
-        existing.push(mockNewProj);
+        existing.push(emptyProject);
         sessionStorage.setItem('staticProjects', JSON.stringify(existing));
       }
       setShowNewModal(false);
@@ -199,10 +200,7 @@ export function ProjectHub() {
             {!isStatic && (
               <button
                 type="button"
-                onClick={() => {
-                  setImportType('manual');
-                  setShowNewModal(true);
-                }}
+                onClick={() => setShowNewModal(true)}
                 className="btn-primary rounded-full px-5 py-2.5 shadow-lg shadow-[var(--violet)]/20"
               >
                 <Plus size={16} />
@@ -263,10 +261,7 @@ export function ProjectHub() {
             {/* Import Tile (First) */}
             <button
               type="button"
-              onClick={() => {
-                setImportType('manual');
-                setShowNewModal(true);
-              }}
+              onClick={() => setShowNewModal(true)}
               className="group border-2 border-dashed border-border/60 rounded-3xl bg-[var(--surface)] hover:border-[var(--violet)]/60 flex flex-col items-center justify-center text-center p-8 h-[220px] transition-all duration-300"
             >
               <div className="h-12 w-12 rounded-2xl bg-[var(--violet-solid)]/10 text-[var(--violet)] flex items-center justify-center mb-4 transition-transform group-hover:scale-110">
@@ -289,11 +284,18 @@ export function ProjectHub() {
 
             {/* Project Cards */}
             {filteredProjects.map((project: any, idx: number) => {
-              const score = Math.round(project.score || 88);
-              const smellsCount = Math.round(project.smells_count !== undefined ? project.smells_count : 3);
-              const classesCount = Math.round(project.classes_count !== undefined ? project.classes_count : 14);
+              const hasAnalysis = project.has_model !== false;
+              const scoreValue = Number(project.score);
+              const hasScore = hasAnalysis && Number.isFinite(scoreValue);
+              const score = hasScore ? Math.round(scoreValue) : 0;
+              const smellsValue = Number(project.smells_count);
+              const smellsCount = hasAnalysis && Number.isFinite(smellsValue) ? Math.round(smellsValue) : null;
+              const classesValue = Number(project.classes_count);
+              const classesCount = hasAnalysis && Number.isFinite(classesValue) ? Math.round(classesValue) : null;
 
-              const healthColor = score >= 85 ? 'var(--emerald)' : score >= 70 ? 'var(--amber)' : 'var(--coral)';
+              const healthColor = !hasScore
+                ? 'var(--muted-foreground)'
+                : score >= 85 ? 'var(--emerald)' : score >= 70 ? 'var(--amber)' : 'var(--coral)';
 
               const accent = cardAccents[idx % cardAccents.length]!;
 
@@ -359,17 +361,17 @@ export function ProjectHub() {
                   <div className="grid grid-cols-3 gap-2 relative z-10 my-4">
                     <div className="flex flex-col items-center justify-center rounded-2xl py-3"
                       style={{ background: `color-mix(in oklch, ${healthColor} 18%, transparent)`, border: `1px solid color-mix(in oklch, ${healthColor} 25%, transparent)` }}>
-                      <span className="text-base font-bold" style={{ color: healthColor }}>{score}%</span>
+                      <span className="text-base font-bold" style={{ color: healthColor }}>{hasScore ? `${score}%` : '—'}</span>
                       <span className="text-[8px] uppercase tracking-widest font-semibold mt-1" style={{ color: healthColor }}>Salud</span>
                     </div>
                     <div className="flex flex-col items-center justify-center rounded-2xl py-3"
                       style={{ background: `color-mix(in oklch, var(--coral) 15%, transparent)`, border: `1px solid color-mix(in oklch, var(--coral) 25%, transparent)` }}>
-                      <span className="text-base font-bold" style={{ color: 'var(--coral)' }}>{smellsCount}</span>
+                      <span className="text-base font-bold" style={{ color: 'var(--coral)' }}>{smellsCount ?? '—'}</span>
                       <span className="text-[8px] uppercase tracking-widest font-semibold" style={{ color: 'var(--coral)' }}>Riesgos</span>
                     </div>
                     <div className="flex flex-col items-center justify-center rounded-2xl py-3"
                       style={{ background: `color-mix(in oklch, var(--primary) 15%, transparent)`, border: `1px solid color-mix(in oklch, var(--primary) 25%, transparent)` }}>
-                      <span className="text-base font-bold" style={{ color: 'var(--primary)' }}>{classesCount}</span>
+                      <span className="text-base font-bold" style={{ color: 'var(--primary)' }}>{classesCount ?? '—'}</span>
                       <span className="text-[8px] uppercase tracking-widest font-semibold" style={{ color: 'var(--primary)' }}>Servicios</span>
                     </div>
                   </div>
@@ -378,9 +380,9 @@ export function ProjectHub() {
                   <div className="pt-2 flex items-center justify-between relative z-10 border-t border-[var(--border)]/50 mt-1">
                     <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--muted-foreground)]">
                       <span className="w-2 h-2 rounded-full" style={{ backgroundColor: accent.text }} />
-                      <span>{project.language || 'TypeScript'}</span>
-                      <span>-</span>
-                      <span>hace 2 h</span>
+                      <span>{project.language || 'Desconocido'}</span>
+                      <span>·</span>
+                      <span>{project.last_analysis_at ? new Date(project.last_analysis_at).toLocaleDateString() : 'sin análisis'}</span>
                     </div>
                     <button
                       type="button"
@@ -417,40 +419,10 @@ export function ProjectHub() {
               <X size={15} />
             </button>
 
-            <h2 className="text-lg font-bold text-[var(--foreground)]">Importar Proyecto</h2>
+            <h2 className="text-lg font-bold text-[var(--foreground)]">Registrar proyecto local</h2>
             <p className="text-xs text-[var(--muted-foreground)] mt-1">
-              Conecta tu cuenta de Github o sube una carpeta con tu repositorio para empezar el análisis.
+              APKG analiza una ruta local accesible por el servidor. La importación desde GitHub o ZIP todavía no está implementada.
             </p>
-
-            {/* Selector Grid */}
-            <div className="grid grid-cols-2 gap-3 my-4">
-              <button
-                type="button"
-                onClick={() => setImportType('github')}
-                className={`flex flex-col items-center justify-center p-4 rounded-xl border text-center transition-all ${
-                  importType === 'github' 
-                    ? 'border-[var(--violet)] bg-[var(--violet-solid)]/10 text-[var(--violet)]'
-                    : 'border-border/60 bg-secondary/20 hover:bg-secondary/40'
-                }`}
-              >
-                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" className="mb-1.5">
-                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
-                </svg>
-                <span className="text-xs font-semibold">Conectar GitHub</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setImportType('zip')}
-                className={`flex flex-col items-center justify-center p-4 rounded-xl border text-center transition-all ${
-                  importType === 'zip' 
-                    ? 'border-[var(--violet)] bg-[var(--violet-solid)]/10 text-[var(--violet)]'
-                    : 'border-border/60 bg-secondary/20 hover:bg-secondary/40'
-                }`}
-              >
-                <Upload size={18} className="mb-1.5" />
-                <span className="text-xs font-semibold">Subir ZIP</span>
-              </button>
-            </div>
 
             {/* Manual Form */}
             <form onSubmit={handleImportSubmit} className="space-y-4">

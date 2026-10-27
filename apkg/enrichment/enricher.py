@@ -143,7 +143,15 @@ def _serialize_insight(insight) -> dict[str, Any]:
 
 
 def _serialize_score(score) -> dict[str, Any]:
-    """Convert ArchitectureScore dataclass to dict."""
+    """Convert ArchitectureScore dataclass to dict.
+
+    APKG does not compute a full maintainability index. The exposed value is an
+    explicit proxy: the mean of the measured complexity and cohesion scores.
+    """
+    maintainability = round(
+        (score.complexity_score.score + score.cohesion_score.score) / 2,
+        2,
+    )
     return {
         "overall": score.overall_score,
         "overall_score": score.overall_score,
@@ -151,8 +159,9 @@ def _serialize_score(score) -> dict[str, Any]:
         "grade": score.overall_grade,
         "health_status": _get_health_status(score.overall_score),
         "dimensions": {
-            "maintainability": score.complexity_score.score,
+            "maintainability": maintainability,
             "modularity": score.cohesion_score.score,
+            "cohesion": score.cohesion_score.score,
             "complexity": score.complexity_score.score,
             "layering": score.architecture_score.score,
             "coupling": score.coupling_score.score

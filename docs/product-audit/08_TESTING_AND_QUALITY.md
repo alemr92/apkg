@@ -9,10 +9,10 @@
 
 | Suite | Result | Duration |
 |---|---|---|
-| Python | **1,029 passed, 4 skipped** | 74.64 s |
-| Python coverage | **63%** (`21,224` statements, `7,902` missed) | — |
-| Frontend | **12 passed, 4 files** | 3.12 s |
-| Production build | Success; single 6.4 MB JS chunk | 21.3 s |
+| Python | **1,053 passed, 4 skipped** | 84.44 s |
+| Python coverage | **63%** (`21,302` statements, `7,833` missed) | - |
+| Frontend | **12 passed, 4 files** | 3.71 s |
+| Production build | Success; single 6.4 MB JS chunk (static model) / 5.5 MB (API mode) | 23.47 s / 30.34 s |
 | Static artifact smoke test | No console errors; score 86/B; 22 nodes/5 connections | Manual |
 
 ### Test files
@@ -22,6 +22,7 @@
 - Integration pipeline tests.
 - API contract tests.
 - Analyzer, parser, scoring, smells, exporters, workspace, worker, Git, security regressions.
+- API auth, path policy, integration boundary, analysis WebSocket, and atomic workspace writes.
 - Frontend: `staticMode`, `timeline`, `useTimeline`, `TimelineView`.
 
 ### Skips
@@ -68,6 +69,17 @@ Coverage is a proxy, not a quality guarantee. The most concerning gap is that th
 10. Worker watcher lifecycle and Semgrep status propagation.
 
 `tests/test_insight_generator.py` adds two tests for `overall_score`/`overall_grade` and dataclass/dict dimension shapes.
+
+Post-audit hardening tests:
+
+- `tests/test_api_auth.py`: token disabled/enabled, health public, 401 on wrong/absent token, CORS preflight, wildcard-origin credential guard.
+- `tests/test_path_policy.py`: allowlist parsing, inside/outside project registration, Git endpoint rejection, path normalization.
+- `tests/test_integrations.py`: mock tokens rejected by default, explicit opt-in, unsupported providers rejected, provider list limited to GitHub/Jira/Slack, Slack validation sends no test message, and Jira rejects cleartext HTTP.
+- `tests/test_analysis_websocket.py`: `/ws/analysis/{id}` is available outside `/api`; token is required and accepted when configured.
+- `tests/test_workspace_atomic_writes.py`: atomic replacement leaves complete JSON and no temp files; model and snapshot writes use the same path.
+- `tests/test_enricher_score.py`: maintainability is the documented complexity+cohesion proxy, not a duplicate of complexity.
+- `tests/test_cli.py`: `apkg open` launches the generated dashboard and fails clearly when the artifact is missing.
+- `tests/test_analysis_trigger.py`: a worker submission failure marks the project failed instead of leaving it stuck in `running`.
 
 `dashboard-ui/src/lib/staticMode.test.ts` covers:
 - embedded-model detection,

@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import asyncio
+import os
+import secrets
 import time
 from pathlib import Path
 from typing import Any
@@ -13,6 +15,9 @@ from apkg.pipeline import Pipeline
 from apkg.worker.job_queue import Job, JobPriority, JobStatus
 
 router = APIRouter(tags=["analysis"])
+# WebSockets are exposed at /ws, outside the /api prefix, so the Vite proxy and
+# the production reverse proxy can route upgrades independently.
+ws_router = APIRouter(tags=["analysis"])
 _manager = WorkspaceManager()
 
 # Simple in-memory job tracking (single-user app)
@@ -33,12 +38,25 @@ async def trigger_analysis(project_id: str):
 
     # Submit to worker queue (high priority for user-triggered)
     from apkg.server.app import worker_manager
-    job_id = await worker_manager.submit(
-        job_type="analysis",
-        params={"project_id": project_id, "path": project.path},
-        priority=JobPriority.CRITICAL,
-        deduplicate=True,
-    )
+    try:
+        job_id = await worker_manager.submit(
+            job_type="analysis",
+            params={"project_id": project_id, "path": project.path},
+            priority=JobPriority.CRITICAL,
+            deduplicate=True,
+        )
+    except Exception as exc:
+        # Do not leave the project stuck in "running" when the queue rejects
+        # the job (for example, because the worker is not running).
+        _active_jobs[project_id] = {
+            "status": "failed",
+            "error": "Could not start analysis",
+            "started_at": time.time(),
+        }
+        raise HTTPException(
+            status_code=500,
+            detail="Could not start analysis",
+        ) from exc
 
     return {"status": "started", "project_id": project_id, "job_id": job_id}
 
@@ -52,9 +70,16 @@ def get_analysis_status(project_id: str):
     return job
 
 
-@router.websocket("/ws/analysis/{project_id}")
+@ws_router.websocket("/ws/analysis/{project_id}")
 async def analysis_websocket(websocket: WebSocket, project_id: str):
     """WebSocket for real-time analysis progress."""
+    api_token = os.environ.get("APKG_API_TOKEN", "").strip()
+    if api_token:
+        supplied = websocket.query_params.get("token", "")
+        if not secrets.compare_digest(supplied, api_token):
+            await websocket.close(code=1008)
+            return
+
     await websocket.accept()
 
     try:

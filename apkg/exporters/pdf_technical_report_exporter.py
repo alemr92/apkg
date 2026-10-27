@@ -94,7 +94,7 @@ def _cover_story(overview: dict[str, Any], traceability: dict[str, Any]) -> list
                  STYLES["cover_body"]),
         Spacer(1, 6),
         _key_value_table([
-            ["Fecha de generación", traceability["generated_at"]],
+            ["Fecha del análisis", traceability["generated_at"]],
             ["Versión APKG", APKG_VERSION],
             ["Tipo de documento", "Documentación Técnica (Developers)"],
             ["Framework", ", ".join(overview.get("frameworks", [])) or "Desconocido"],

@@ -8,6 +8,7 @@ import git
 from apkg.git_integration.git_detector import GitDetector
 from apkg.git_integration.git_compare import GitCompare
 from apkg.worker.job_queue import Job
+from ..path_policy import ensure_path_allowed
 
 router = APIRouter(tags=["git"])
 
@@ -29,7 +30,7 @@ async def analyze_pr(
     - Impact score and review recommendation
     """
     try:
-        project_path = Path(path)
+        project_path = ensure_path_allowed(path)
         if not project_path.exists():
             raise HTTPException(status_code=404, detail=f"Project path not found: {path}")
 
@@ -85,7 +86,7 @@ async def compare_branches(
     """
     try:
         # Validate path
-        project_path = Path(path)
+        project_path = ensure_path_allowed(path)
         if not project_path.exists():
             raise HTTPException(
                 status_code=404,
@@ -139,6 +140,8 @@ async def compare_branches(
             status_code=400,
             detail="Invalid Git repository"
         )
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=500,
@@ -165,7 +168,7 @@ async def analyze_evolution(
     """
     try:
         # Validate path
-        project_path = Path(path)
+        project_path = ensure_path_allowed(path)
         if not project_path.exists():
             raise HTTPException(
                 status_code=404,
@@ -214,6 +217,8 @@ async def analyze_evolution(
             status_code=400,
             detail="Invalid Git repository"
         )
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=500,
@@ -236,7 +241,7 @@ async def list_branches(
     """
     try:
         # Validate path
-        project_path = Path(path)
+        project_path = ensure_path_allowed(path)
         if not project_path.exists():
             raise HTTPException(
                 status_code=404,
@@ -274,6 +279,8 @@ async def list_branches(
             status_code=400,
             detail="Invalid Git repository"
         )
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=500,
@@ -297,6 +304,7 @@ async def compare_branches_async(
     from apkg.server.app import worker_manager
     from apkg.worker.job_queue import JobPriority
 
+    ensure_path_allowed(path)
     job_id = await worker_manager.submit(
         job_type="git_compare",
         params={"path": path, "branch1": branch1, "branch2": branch2, "language": language},
@@ -315,6 +323,7 @@ async def evolution_async(
     from apkg.server.app import worker_manager
     from apkg.worker.job_queue import JobPriority
 
+    ensure_path_allowed(path)
     job_id = await worker_manager.submit(
         job_type="git_evolution",
         params={"path": path, "max_commits": max_commits, "language": language},

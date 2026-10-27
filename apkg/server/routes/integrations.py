@@ -1,9 +1,9 @@
 """API routes for integrations settings and credentials validation."""
 from __future__ import annotations
 
-import json
+import os
 import urllib.request
-import urllib.error
+from urllib.parse import urlparse
 from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
@@ -35,32 +35,27 @@ def _validate_github(token: str) -> bool:
         with urllib.request.urlopen(req, timeout=5) as response:
             return response.status == 200
     except Exception:
-        # Fallback to true if it's a mock token for local testing (starts with apkg_mock_)
-        return token.startswith("apkg_mock_")
+        # Mock tokens are only accepted when explicitly enabled for tests/dev.
+        allow_mock = os.environ.get("APKG_ALLOW_MOCK_INTEGRATIONS") == "1"
+        return allow_mock and token.startswith("apkg_mock_")
 
 
 def _validate_slack(webhook_url: str) -> bool:
-    """Validate Slack webhook by sending a lightweight payload."""
-    if not webhook_url.startswith("https://hooks.slack.com/"):
-        return webhook_url.startswith("https://mock-hooks.slack.com/")
-    
-    data = json.dumps({"text": "🔌 APKG Integration Verification Successful!"}).encode("utf-8")
-    req = urllib.request.Request(
-        webhook_url,
-        data=data,
-        headers={"Content-Type": "application/json"}
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=5) as response:
-            return response.status in [200, 201]
-    except Exception:
-        return False
+    """Validate the Slack webhook host without sending a test message."""
+    if webhook_url.startswith("https://hooks.slack.com/"):
+        return True
+    allow_mock = os.environ.get("APKG_ALLOW_MOCK_INTEGRATIONS") == "1"
+    return allow_mock and webhook_url.startswith("https://mock-hooks.slack.com/")
 
 
 def _validate_jira(url: str, email: str, token: str) -> bool:
-    """Validate Jira credentials."""
-    # Mock validation for Jira (if credentials start with mock or are correct)
-    if "atlassian.net" not in url and not url.startswith("http://"):
+    """Validate Jira credential shape without making a network call.
+
+    Credentials are only stored; APKG does not sync with Jira yet. Requiring
+    HTTPS prevents an operator from saving a token for a cleartext endpoint.
+    """
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or not parsed.hostname:
         return False
     return len(token) > 5 and "@" in email
 
@@ -68,7 +63,7 @@ def _validate_jira(url: str, email: str, token: str) -> bool:
 @router.get("/settings/integrations")
 def get_integrations() -> dict[str, Any]:
     """Get status of all configured integrations."""
-    integrations = ["GitHub", "GitLab", "Jira", "Slack", "SonarQube", "OpenAI"]
+    integrations = ["GitHub", "Jira", "Slack"]
     status_list = []
     
     for name in integrations:
@@ -109,8 +104,10 @@ def save_integration(body: SaveIntegrationRequest) -> dict[str, Any]:
         else:
             raise HTTPException(status_code=400, detail="Jira url and email are required")
     else:
-        # Default fallback/mock validation for other integrations
-        valid = len(body.token) > 3
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported integration: {body.name}",
+        )
         
     if not valid:
         raise HTTPException(

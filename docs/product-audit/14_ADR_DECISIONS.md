@@ -1,14 +1,14 @@
 # Architecture Decision Records (ADRs)
 
 **Project:** APKG 2.6.0  
-**Date:** 2026-10-22  
+**Date:** 2026-10-24  
 **Status vocabulary:** Accepted, Superseded, Deferred.
 
 ---
 
 ## ADR-001 — Keep APKG local-first and defer authentication to a dedicated milestone
 
-**Status:** Accepted (with explicit risk).
+**Status:** Superseded by ADR-016 for authentication; the local-first and no-RBAC posture remains accepted with risk.
 
 **Context:** APKG exposes 42 API operations with no auth. The server binds to loopback, and the product is used by a single developer/consultant on a trusted machine.
 
@@ -236,11 +236,72 @@
 
 ---
 
+## ADR-016 — Optional bearer token rather than a half-built user system
+
+**Status:** Accepted.
+
+**Context:** ADR-001 deferred auth, but an API with destructive operations is unsafe if accidentally exposed. A full user/RBAC system is not justified for the current single-user product.
+
+**Decision:** Add an opt-in `APKG_API_TOKEN` bearer check on `/api/*` and the analysis WebSocket. Keep health/docs public for readiness and exploration. Expose `VITE_APKG_API_TOKEN` to the dashboard. Do not claim multi-user authorization; RBAC and audit logging remain roadmap items.
+
+**Consequences:**
+- Local default behavior is unchanged.
+- Operators can add a real authentication boundary without a schema migration.
+- Tokens are static and sent in a WebSocket query string; both need improvement before shared deployment.
+- A token is only authentication, not authorization: any token holder can access every project.
+
+---
+
+## ADR-017 — Optional filesystem allowlist for project and Git paths
+
+**Status:** Accepted.
+
+**Context:** Project registration and Git endpoints accept arbitrary local paths, which is convenient on a trusted laptop and dangerous on a shared host.
+
+**Decision:** Add `APKG_ALLOWED_ROOTS` (comma/semicolon separated). When set, resolve the requested path and reject anything outside those roots with HTTP 403. Apply it to project creation and all synchronous/async Git endpoints. Leave it unset by default.
+
+**Consequences:**
+- Existing local workflows keep working.
+- Exposed deployments can constrain readable/analyzable paths without code changes.
+- A registered project ID is still preferable to an arbitrary path; symlink rejection at registration remains future work.
+
+---
+
+## ADR-018 — Atomic JSON writes for workspace state
+
+**Status:** Accepted.
+
+**Context:** Model, snapshot, and metadata writes used `Path.write_text`, which can leave truncated JSON after a crash or full disk.
+
+**Decision:** Write to a same-directory temp file, flush/fsync, and `os.replace` the target. Apply to model, snapshot, and project metadata writes. Tests verify complete replacement and temp cleanup.
+
+**Consequences:**
+- No partial JSON visible to readers after a crash.
+- Same-directory temp files require write permission in the workspace (already required).
+- Concurrent writers still need a per-project lock; atomic replace prevents torn files, not lost updates.
+
+---
+
+## ADR-019 — Maintainability is an explicit proxy, not a measured index
+
+**Status:** Accepted.
+
+**Context:** `_serialize_score()` mapped `maintainability` directly to `complexity`, so a high complexity score inflated maintainability and contradicted cohesion. APKG has no Halstead/readability/duplication model that would justify a full maintainability index.
+
+**Decision:** Expose `maintainability` as the mean of the measured complexity and cohesion scores, add `cohesion` explicitly to the serialized dimensions, and state the proxy in the UI tooltip and documentation. Do not claim a full maintainability index.
+
+**Consequences:**
+- The value is no longer a duplicate of complexity and responds to cohesion.
+- It is still a proxy, not a standards-based maintainability index.
+- A future schema should either compute a real index or rename the field.
+
+---
+
 ## Decision summary
 
 | ADR | Decision | Status |
 |---|---|---|
-| 001 | Local-first, defer auth | Accepted with risk |
+| 001 | Local-first, defer auth | Superseded by 016 (auth); local-first retained |
 | 002 | Keep `#/legacy` | Accepted |
 | 003 | Retain React + Vite | Accepted |
 | 004 | ReportLab default, Playwright opt-in | Accepted |
@@ -255,3 +316,7 @@
 | 013 | Weighted tech scoring | Accepted |
 | 014 | No recovery/generated commits | Accepted |
 | 015 | Recovery docs are historical | Accepted |
+| 016 | Optional bearer token | Accepted |
+| 017 | Optional path allowlist | Accepted |
+| 018 | Atomic workspace JSON writes | Accepted |
+| 019 | Maintainability is an explicit proxy | Accepted |

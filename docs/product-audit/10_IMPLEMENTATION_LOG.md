@@ -171,10 +171,9 @@ Changes:
 
 | Item | Why |
 |---|---|
-| Auth/RBAC | Large cross-cutting feature; needs product decision and migration plan |
-| Score serialization (`maintainability = complexity`) | Changes report semantics and tests; documented as P1 |
+| Auth/RBAC | Token auth added, but full RBAC is a large cross-cutting feature that needs a product decision and migration plan |
+| Full maintainability index | Now an explicit proxy (complexity+cohesion); a standards-based index would need Halstead/readability inputs |
 | Full bundle split | Requires route refactor and performance budget; documented as top roadmap item |
-| Postgres driver declaration | Optional path; should be added with tests |
 | Real Semgrep/PyDriller installation | Environment/tooling decision; status is now explicit |
 | Removal of legacy dashboard | Product decision; kept at `#/legacy` |
 | Report branding/templates | Cosmetic; lower priority than correctness |
@@ -203,7 +202,7 @@ lighthouse http://127.0.0.1:8000/#/project/static-project/snapshot/latest/overvi
   --output=json --output-path=docs/product-audit/evidence/lighthouse-overview-mobile-final.json
 ```
 
-**Final results:** 1,029 Python tests passed / 4 skipped; 12 Vitest tests passed; build succeeded; static artifact had zero console errors.
+**Final results:** 1,053 Python tests passed / 4 skipped; 12 Vitest tests passed; build succeeded; static artifact had zero console errors.
 
 ---
 
@@ -221,6 +220,11 @@ lighthouse http://127.0.0.1:8000/#/project/static-project/snapshot/latest/overvi
 | UI fabrication removal | Low/Medium | Visual review; honest empty states |
 | Topology edges | Low | Static 5 connections verified |
 | PDF text fixes | Low | Text extraction verified |
+| Optional bearer auth | Low/Medium | Off by default; 4 regression tests; no RBAC |
+| Path allowlist | Low | Opt-in; 5 tests; resolves symlinks |
+| Atomic writes | Low | 2 tests; same-directory replace |
+| Integration gating | Low | 4 tests; no sync worker |
+| WebSocket path/auth | Low | TestClient connect/auth tests |
 
 ---
 
@@ -248,3 +252,101 @@ Atomic commits are preferred:
 6. `docs(product-audit): add 15-part audit and evidence`
 
 No push.
+
+---
+
+## 10. Post-audit hardening (after `84d2640`)
+
+These changes were made in a second iteration after the audit commit.
+
+### 10.1 Optional bearer authentication
+
+**Files:** `apkg/server/app.py`, `apkg/server/routes/analysis.py`, `dashboard-ui/src/lib/api.ts`, `dashboard-ui/.env.example`, `tests/test_api_auth.py`, `tests/test_analysis_websocket.py`
+
+- `APKG_API_TOKEN` protects `/api/*` with an exact `Bearer` token.
+- `/api/health`, `/docs`, `/openapi.json`, and `/redoc` remain public.
+- CORS preflight is allowed before the token check.
+- The dashboard forwards `VITE_APKG_API_TOKEN` on REST and WebSocket calls.
+- WebSocket auth uses a query parameter because browsers cannot set custom headers on upgrades; this is documented as a follow-up (short-lived tickets preferred).
+- Disabled by default; all existing tests still pass.
+
+### 10.2 Optional filesystem allowlist
+
+**Files:** `apkg/server/path_policy.py`, `apkg/server/routes/projects.py`, `apkg/server/routes/git_routes.py`, `tests/test_path_policy.py`
+
+- `APKG_ALLOWED_ROOTS` accepts comma- or semicolon-separated roots.
+- Project creation and every synchronous/async Git endpoint resolve the path and reject anything outside the roots with HTTP 403.
+- `HTTPException` is re-raised instead of being converted to a generic 500.
+- Unset by default to preserve local behavior.
+
+### 10.3 Atomic workspace writes
+
+**Files:** `apkg/workspace/manager.py`, `tests/test_workspace_atomic_writes.py`
+
+- Model, snapshot, and project metadata JSON use a same-directory temp file, `fsync`, and `os.replace`.
+- A crash or full disk cannot leave a half-written JSON document that later parses as corrupt.
+- Tests verify replacement and absence of temp files.
+
+### 10.4 Integration boundary
+
+**Files:** `apkg/server/routes/integrations.py`, `apkg/workspace/integrations.py`, `tests/test_integrations.py`
+
+- Mock GitHub/Slack tokens require `APKG_ALLOW_MOCK_INTEGRATIONS=1`.
+- Providers are limited to GitHub/Jira/Slack; unknown names return HTTP 400.
+- Integration list matches the UI.
+- Slack validation is host/format-only; it never sends a test webhook message.
+- Jira validation is shape-only and rejects cleartext `http://` endpoints; it stores credentials without claiming a live connection test.
+- The duplicate `apkg/workspace/integrations.py` router received the same hardening so it cannot bypass the boundary if it is ever mounted.
+- Plaintext token storage remains open.
+
+### 10.5 WebSocket path and CORS
+
+- Moved the analysis WebSocket to `/ws/analysis/{project_id}` via a separate router included without the `/api` prefix, matching the client and Vite proxy.
+- `CORS_ORIGINS=*` now disables credentials instead of combining wildcard origins with credentialed requests.
+
+### 10.6 PDF and UI honesty
+
+- Modern/classic report date labels now say “Fecha del análisis” because the value is the model’s analysis timestamp.
+- Regenerated `technical-report.pdf` (66 pages, 184,641 bytes) and `audit-modern-fallback.pdf` (10 pages, 437,476 bytes).
+- Maintainability tooltip now states that APKG derives the indicator from cohesion/complexity and does not compute a full maintainability index.
+
+### 10.7 Dependency and test updates
+
+- Added `postgres = ["psycopg2-binary>=2.9.0"]` optional extra.
+- Added 24 Python regression tests across auth, path policy, integrations, WebSocket, atomic writes, score serialization, analysis startup, and CLI open.
+- Final results: **1,053 passed, 4 skipped**; **12 Vitest tests passed**; static build **6,439.65 kB** JS / **1,593.03 kB** gzip.
+
+### 10.8 Maintainability semantics
+
+**Files:** `apkg/enrichment/enricher.py`, `dashboard-ui/src/i18n/translations.ts`, `tests/test_enricher_score.py`
+
+- Removed the `maintainability = complexity` duplicate.
+- `maintainability` is now the mean of measured complexity and cohesion, and `cohesion` is serialized explicitly.
+- UI tooltip states that this is a proxy and that APKG does not compute a full maintainability index.
+- Regression test asserts the value differs from complexity and follows cohesion.
+
+### 10.9 Analysis startup failure
+
+**Files:** `apkg/server/routes/analysis.py`, `tests/test_analysis_trigger.py`
+
+- A rejected worker submission (for example, a full or stopped queue) now marks the project as `failed` and returns HTTP 500 with a stable message.
+- Previously the project stayed in `running`, so every retry returned HTTP 409 and progress looked permanently stuck.
+- Regression test mocks a failing submit and asserts the failed status is observable.
+
+### 10.10 Legacy chart honesty
+
+**Files:** `dashboard-ui/src/components/ChartsSection.jsx`, `dashboard-ui/src/components/DashboardHome.jsx`, `dashboard-ui/src/lib/uiCopy.js`
+
+- Removed `maintainability: 100 - index * 4` from the legacy trend chart.
+- The chart now plots measured confidence and per-entity TCC cohesion.
+- The radar uses real score dimensions and no longer includes hardcoded benchmark values.
+- Technology chips come from `technology_stack`/detected languages, not a fixed React/Tailwind list.
+- Production static build regenerated with the demo model: **6,439.65 kB** JS / **1,593.03 kB** gzip.
+
+### 10.11 Project-card defaults
+
+**Files:** `dashboard-ui/src/pages/ProjectHub.tsx`, `dashboard-ui/src/pages/ProjectsPage.tsx`
+
+- Removed fallbacks that displayed `88%` health, `3` risks, `14` services/classes, and `hace 2 h` when the API had no value.
+- Missing values now render as `—`; the language falls back to `Desconocido`; the timestamp uses `last_analysis_at`.
+- KPI aggregation ignores unscored projects instead of injecting `88`, `14`, or `3`.

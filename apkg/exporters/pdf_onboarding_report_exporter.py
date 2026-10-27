@@ -90,7 +90,7 @@ class PDFOnboardingReportExporter:
             <div class="grid grid-cols-2 gap-8 border-t border-slate-700/50 pt-8 text-xs text-slate-400">
                 <div>
                     <p class="font-semibold text-slate-300 uppercase tracking-wider mb-2">Detalles del Documento</p>
-                    <p>Fecha Generación: <span class="text-white font-mono">{generated_at}</span></p>
+                    <p>Fecha del análisis: <span class="text-white font-mono">{generated_at}</span></p>
                     <p>Audiencia: <span class="text-white">Desarrolladores & Arquitectos</span></p>
                     <p>Tipo: <span class="text-white">Onboarding e Inducción Técnica</span></p>
                 </div>

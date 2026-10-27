@@ -33,7 +33,7 @@
 | Settings | Profile/team/billing/API keys/notifications | Missing | Replaced with honest “not implemented” panels |
 | Integrations | GitHub/Jira/Slack credential validation | Partial | Server validation; no sync/notification worker |
 | Refactor | Safe review annotation | Partial, opt-in | Disabled by default; preview/confirm/backup |
-| Admin | Auth/RBAC/audit log | Missing | No authentication layer |
+| Admin | Auth/RBAC/audit log | Partial | Optional bearer token; no RBAC or audit log |
 | Ops | Worker/watcher | Partial | Lifecycle fixed; no soak test |
 | Ops | Multi-project portfolio | Partial | Basic summary; no scheduled analysis |
 | Ops | Vulnerability/SCA | Missing | No dependency scanner |
@@ -102,6 +102,7 @@ Before the audit, several screens simulated features that did not exist:
 **Current state:**
 - Profile/team/billing/API keys/notifications show explicit “not implemented” panels.
 - Integrations list only **GitHub, Jira, Slack** (providers with server validation) and state that no sync/notification worker exists.
+- The project import modal only offers the implemented local-path flow; the former GitHub/ZIP selectors were removed and the limitation is stated.
 - Infrastructure shows a deterministic stack inventory and “No runtime telemetry”.
 
 This is more honest but less “complete”. The product decision is deliberate: **do not fake enterprise features**.
@@ -123,10 +124,10 @@ This is more honest but less “complete”. The product decision is deliberate:
 **Verified artifacts:**
 - Audit PDF: 6 pages, 14,067 bytes.
 - Onboarding PDF: 52 pages, 130,441 bytes.
-- Technical PDF: 66 pages, 184,636 bytes; footer/version fixed.
-- Modern audit PDF: 10 pages, 437,482 bytes; mojibake and stale `v1.1.0` fixed.
+- Technical PDF: 66 pages, 184,641 bytes; footer/version fixed; date labelled “Fecha del análisis”.
+- Modern audit PDF: 10 pages, 437,476 bytes; mojibake and stale `v1.1.0` fixed; date labelled “Fecha del análisis”.
 
-**Remaining:** classic reports use model timestamps, so a stale model produces a stale “generated at” date. PDFs are functional but not brand-polished.
+**Remaining:** reports use the model’s analysis timestamp, which can be stale if the model is old; the label is now accurate. PDFs are functional but not brand-polished.
 
 ### 2.7 Refactor assistant
 

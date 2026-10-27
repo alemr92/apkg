@@ -1,8 +1,8 @@
 # APKG Product Audit — Executive Summary
 
 **Product:** APKG — AI Project Knowledge Generator  
-**Version audited:** 2.6.0 (`9c662c9`, working tree with audit fixes)  
-**Audit date:** 2026-10-22  
+**Version audited:** 2.6.0 (`84d2640` plus post-audit hardening in the working tree)  
+**Audit date:** 2026-10-24  
 **License:** MIT  
 **Audit type:** Source, runtime, API, browser, PDF, accessibility, performance, and security review.
 
@@ -12,7 +12,9 @@
 
 APKG is a **credible local architecture-intelligence workbench** with a genuinely useful deterministic core. It can analyze Java/Spring repositories, produce a structured model, render an interactive workspace, compare snapshots, and export reports without requiring an LLM.
 
-It is **not yet a production-ready multi-user platform**. The most important blockers are the absence of authentication/authorization, a 6.4 MB single-page bundle that produces poor mobile performance, incomplete test coverage in server/workspace code, optional-analysis features that are silently unavailable in this environment, and several product surfaces that previously displayed invented data.
+It is **not yet a production-ready multi-user platform**. The most important blockers are the absence of authorization/RBAC, a 6.4 MB single-page bundle that produces poor mobile performance, incomplete test coverage in server/workspace code, optional-analysis features that are silently unavailable in this environment, and several product surfaces that previously displayed invented data.
+
+Optional bearer authentication (`APKG_API_TOKEN`) and an optional filesystem allowlist (`APKG_ALLOWED_ROOTS`) now exist, but both are opt-in and neither replaces project-scoped authorization.
 
 **Recommendation:** conditional go for **single-user, local, or consultant-controlled use**. No-go for an internet-exposed or multi-tenant deployment until the P0/P1 items in the roadmap are closed.
 
@@ -20,11 +22,11 @@ It is **not yet a production-ready multi-user platform**. The most important blo
 |---|---|---|
 | Functional value | Good | 42 API operations, deterministic Java analysis, dashboard, exports, Git comparison |
 | Correctness / trust | Fair → Good | Several silent-zero and fabricated-data defects fixed in this audit |
-| Security | Fair (local only) | No auth layer; refactor endpoint hardened; local-only binding is the main control |
+| Security | Fair (local only) | Optional bearer token, path allowlist, hardened refactor; no RBAC or audit log |
 | UX / visual | Good | Coherent dark workspace; Lighthouse accessibility 100; small-text and mobile performance issues |
-| Performance | Poor | 6,439.61 kB JS; mobile Lighthouse performance 25, LCP 34.7 s |
-| Test depth | Fair | 1,029 Python tests pass, 63% coverage; 12 frontend tests; critical UI paths not covered |
-| Operability | Fair | Workspace-local storage, minimal schema migrations, no auth, optional dependencies fail softly unless surfaced |
+| Performance | Poor | 6,439.65 kB static JS; mobile Lighthouse performance 25, LCP 34.7 s |
+| Test depth | Fair | 1,053 Python tests pass, ~63% coverage; 12 frontend tests; critical UI paths not covered |
+| Operability | Fair | Workspace-local storage, minimal schema migrations, optional auth/allowlist, soft-failing optional dependencies |
 | Documentation | Fair | Strong README/architecture docs, but large amounts of root-level debug/session clutter |
 
 ---
@@ -47,6 +49,19 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 12. **Static artifact fixed.** Embedded model detection no longer probes `/api/health`; score/grade/entity counts derive from the embedded model; stale static flags are cleared when a live API is present; static timeline works without API calls.
 13. **Topology now renders internal calls.** Edges come from `model.relations.calls/dependencies`, not Java import lists. Verified static artifact: **22 nodes, 5 connections** (previously 0).
 14. **Deterministic chart rendering.** Compliance bars disable animation so exported/screenshot artifacts are reproducible.
+15. **Optional API authentication.** `APKG_API_TOKEN` protects `/api/*` and the analysis WebSocket; the dashboard forwards `VITE_APKG_API_TOKEN`. Health/docs stay public for readiness and local exploration.
+16. **Optional filesystem allowlist.** `APKG_ALLOWED_ROOTS` confines project registration and synchronous/async Git endpoints. Symlinks are resolved before comparison.
+17. **Atomic workspace writes.** Model, snapshot, and project metadata JSON are written to a same-directory temp file and `os.replace`d, preventing truncated files after a crash.
+18. **Integration boundary tightened.** Mock tokens require `APKG_ALLOW_MOCK_INTEGRATIONS=1`; providers are limited to GitHub/Jira/Slack; unsupported names return HTTP 400; Slack validation no longer sends a test message.
+19. **WebSocket path corrected.** The analysis socket is now exposed at `/ws/analysis/{id}` (matching the Vite proxy and client) instead of the accidental `/api/ws/...` path, and it honors the API token.
+20. **CORS wildcard guarded.** `CORS_ORIGINS=*` no longer combines with credentials; the response omits `Access-Control-Allow-Credentials`.
+21. **PDF dates relabelled honestly.** Report date fields now say “Fecha del análisis” because they show the model’s analysis timestamp, not the PDF generation time.
+22. **Maintainability no longer duplicates complexity.** The serialized value is now the explicit mean of complexity and cohesion (`cohesion` is also exposed), and the UI tooltip states that it is a proxy rather than a full index.
+23. **`apkg open` now opens the artifact it names.** It resolves the generated dashboard/report, launches the default browser, and fails with a clear message when nothing exists.
+24. **README describes the current UI.** Replaced the obsolete Streamlit command with the React/Vite workspace and fixed the unclosed code fence in the API example.
+25. **Analysis startup failures are visible.** If the worker queue rejects a job, the project is marked failed and the API returns 500 instead of leaving it permanently “running”.
+26. **Legacy charts no longer fabricate data.** `#/legacy` now plots measured confidence and per-entity TCC cohesion, uses real score dimensions in its radar, and shows the detected stack instead of hardcoded technology chips.
+27. **Project cards no longer invent scores.** Missing score/risk/class values render as `—`, and the hardcoded “hace 2 h” timestamp is replaced by the real analysis date.
 
 ---
 
@@ -56,10 +71,11 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 
 | Check | Result | Status |
 |---|---|---|
-| Python suite | **1,029 passed, 4 skipped** in 74.64 s | Verified |
-| Python coverage | **63%** overall (`21,224` statements, `7,902` missed) | Verified |
+| Python suite | **1,053 passed, 4 skipped** in 84.44 s | Verified |
+| Python coverage | **63%** overall (`21,302` statements, `7,833` missed; full run after hardening) | Verified |
 | Frontend tests | **12 passed** across 4 Vitest files | Verified |
-| Production build | JS **6,439.61 kB** (1,592.82 kB gzip), CSS 138.39 kB | Verified |
+| Production build (embedded model) | JS **6,439.65 kB** (1,593.03 kB gzip), CSS 138.39 kB | Verified |
+| Production build (API mode) | JS **5,530.39 kB** (1,522.49 kB gzip) | Verified |
 | Chunk warning | Single chunk > 2,000 kB | Verified |
 
 ### Static dashboard artifact
@@ -93,8 +109,8 @@ The gap is dominated by the monolithic embedded-model bundle, not by server late
 |---|---:|---:|---|
 | `audit-report.pdf` (ReportLab) | 6 | 14,067 | Text extraction verified |
 | `onboarding-report.pdf` | 52 | 130,441 | Text extraction verified; header says onboarding correctly |
-| `technical-report.pdf` | 66 | 184,636 | Footer/version fixed during audit |
-| `audit-modern-fallback.pdf` (Playwright) | 10 | 437,482 | Mojibake and stale `v1.1.0` fixed; text extraction verified |
+| `technical-report.pdf` | 66 | 184,641 | Footer/version/date-label corrected; regenerated |
+| `audit-modern-fallback.pdf` (Playwright) | 10 | 437,476 | Mojibake and stale `v1.1.0` fixed; date label corrected; regenerated |
 
 The PDFs prove that optional Playwright rendering works in this environment. The default remains ReportLab/offline-first.
 
@@ -103,7 +119,7 @@ The PDFs prove that optional Playwright rendering works in this environment. The
 ## Top five next improvements
 
 1. **Split the dashboard bundle and lazy-load the embedded model.** Target initial JS < 1.5 MB and mobile LCP < 4 s. Move React Flow, Cytoscape, Mermaid, Recharts, and the model behind route-level dynamic imports; add a compressed model loader.
-2. **Add an authentication and authorization boundary.** Require a local token at minimum; add project-scoped roles before advertising multi-user use. Today any local process that can reach the API can read/delete projects and mutate workspace state.
+2. **Make authentication mandatory and add authorization.** Token auth now exists but is opt-in. Generate a token on first run, require it for non-loopback binds, add project-scoped roles, audit logging, and short-lived WebSocket tickets instead of query-string tokens.
 3. **Make optional analysis trustworthy.** Install/verify Semgrep in CI or expose an explicit “not installed” badge in the UI; add SCA/dependency vulnerability scanning; add a real Java parser fixture matrix (records, sealed classes, annotations, generics, multi-module builds).
 4. **Raise test depth on the server and workspace layers.** `workspace/*` and several server modules are at 0–32% coverage. Add contract tests for every one of the 42 operations, persistence migrations, worker crash/restart, and export boundaries.
 5. **Finish or remove the half-built product surfaces.** Replace the remaining mock/partial settings and integration screens with real workflows or remove them from navigation. Add runtime telemetry only when a real collector exists; otherwise keep the current “No runtime telemetry” state.
@@ -116,7 +132,7 @@ The PDFs prove that optional Playwright rendering works in this environment. The
 |---|---|
 | Local developer analyzes their own Spring repository | **Go** |
 | Consultant runs APKG on a trusted laptop and exports PDFs | **Go**, with refactor disabled |
-| Shared internal server used by multiple teams | **No-go** until auth/RBAC, audit logging, and Postgres storage exist |
+| Shared internal server used by multiple teams | **No-go** until RBAC, audit logging, mandatory token/allowlist configuration, and Postgres storage are verified |
 | Internet-facing SaaS | **No-go** |
 
 No push, tag, release, or deployment was performed. The audit changes are committed locally after the 15 documents are written.

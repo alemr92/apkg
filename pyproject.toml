@@ -58,6 +58,9 @@ pdf = [
 pdf-modern = [
 	"playwright>=1.40.0",
 ]
+postgres = [
+	"psycopg2-binary>=2.9.0",
+]
 dashboard = [
 	"streamlit>=1.30.0",
 	"plotly>=5.0.0",

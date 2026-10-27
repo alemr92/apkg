@@ -161,3 +161,25 @@ def test_error_handling(tmp_path: Path) -> None:
     result = runner.invoke(cli, ["analyze", str(missing), "--out", str(out_dir)])
 
     assert result.exit_code != 0
+
+
+def test_open_command_opens_stable_dashboard_file(tmp_path: Path, monkeypatch) -> None:
+    target = tmp_path / "documentation" / "APKG_DASHBOARD.html"
+    target.parent.mkdir(parents=True)
+    target.write_text("<!doctype html>", encoding="utf-8")
+    opened: list[str] = []
+    monkeypatch.setattr("apkg.cli.webbrowser.open", opened.append)
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["open", "--path", str(tmp_path)])
+
+    assert result.exit_code == 0, result.output
+    assert opened == [target.resolve().as_uri()]
+
+
+def test_open_command_reports_missing_artifact(tmp_path: Path) -> None:
+    runner = CliRunner()
+    result = runner.invoke(cli, ["open", "--path", str(tmp_path)])
+
+    assert result.exit_code != 0
+    assert "No dashboard or report found" in result.output

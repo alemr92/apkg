@@ -2,18 +2,21 @@
 from __future__ import annotations
 
 import os
+import secrets
 import webbrowser
 import threading
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from .routes import projects, analysis, exports, git_routes, integrations, ai
 from .routes.analysis_ext import router as analysis_ext_router
 from .routes.vulnerabilities import router as vulnerabilities_router
 from .routes.architecture_views import router as architecture_views_router
 from apkg.worker import WorkerManager
+from apkg import __version__ as APKG_VERSION
 
 
 # Singleton worker manager (accessible from routes)
@@ -40,9 +43,30 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="APKG Studio API",
         description="Architecture analysis platform — API only",
-        version="2.6.0",
+        version=APKG_VERSION,
         lifespan=lifespan,
     )
+
+    # Optional local bearer token. It is disabled by default for backwards
+    # compatibility with the single-user workflow; set APKG_API_TOKEN to
+    # require authentication before exposing the API beyond loopback.
+    api_token = os.environ.get("APKG_API_TOKEN", "").strip()
+    if api_token:
+        public_paths = {"/api/health", "/docs", "/openapi.json", "/redoc"}
+
+        @app.middleware("http")
+        async def require_api_token(request: Request, call_next):
+            if request.method == "OPTIONS" or request.url.path in public_paths:
+                return await call_next(request)
+
+            supplied = request.headers.get("authorization", "")
+            if not secrets.compare_digest(supplied, f"Bearer {api_token}"):
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "Authentication required"},
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
+            return await call_next(request)
 
     # CORS — allow frontend dev server and production nginx
     origins_raw = os.environ.get(
@@ -50,11 +74,15 @@ def create_app() -> FastAPI:
         "http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000",
     )
     allow_origins = [o.strip() for o in origins_raw.split(",") if o.strip()]
+    # Credentials and a wildcard origin cannot be combined safely. If an
+    # operator explicitly chooses "*", drop credentials rather than silently
+    # reflecting any origin with cookies.
+    allow_credentials = "*" not in allow_origins
 
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allow_origins,
-        allow_credentials=True,
+        allow_credentials=allow_credentials,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -62,6 +90,7 @@ def create_app() -> FastAPI:
     # API routes
     app.include_router(projects.router, prefix="/api")
     app.include_router(analysis.router, prefix="/api")
+    app.include_router(analysis.ws_router)
     app.include_router(exports.router, prefix="/api")
     app.include_router(git_routes.router, prefix="/api")
     app.include_router(integrations.router, prefix="/api")
@@ -72,7 +101,7 @@ def create_app() -> FastAPI:
 
     @app.get("/api/health")
     def health():
-        return {"status": "ok", "version": "2.6.0"}
+        return {"status": "ok", "version": APKG_VERSION}
 
     return app
 

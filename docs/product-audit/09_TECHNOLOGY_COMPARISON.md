@@ -117,7 +117,7 @@ Scores are rounded to one decimal. A ±1 change in any criterion shifts the tota
 
 **Retain: SQLite (91).** Perfect for a local single-user tool; zero operations; file-based backup.
 
-**Defer: PostgreSQL (90).** The adapter exists, but `psycopg2` is undeclared and there is no multi-user auth/RBAC. Adopt only when APKG becomes a shared service.
+**Defer: PostgreSQL (90).** The adapter exists and `psycopg2-binary` is now declared in the `postgres` extra, but there is no multi-user RBAC and the path is untested. Adopt only when APKG becomes a shared service.
 
 ---
 

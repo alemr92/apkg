@@ -1,6 +1,6 @@
 # Validation Evidence
 
-**Date:** 2026-10-22  
+**Date:** 2026-10-24  
 **Host:** Windows, local workspace `C:\dev\apkg`  
 **Principle:** every claim is labeled by the strongest evidence available: source, test, runtime, HTTP, PDF, screenshot, or inference.
 
@@ -48,7 +48,7 @@ python -m pytest -q
 Result:
 
 ```text
-1029 passed, 4 skipped, 1 warning in 74.64s
+1053 passed, 4 skipped, 1 warning in 84.44s
 ```
 
 ### Python coverage
@@ -57,7 +57,7 @@ Result:
 python -m pytest -q --cov=apkg --cov-report=term:skip-covered
 ```
 
-Result: **63%** total (`21,224` statements, `7,902` missed). Full output: `evidence/pytest-coverage.txt`.
+Result: **63%** total (`21,302` statements, `7,833` missed). Full output: `evidence/pytest-coverage.txt`.
 
 ### Frontend
 
@@ -85,8 +85,8 @@ Result:
 ```text
 dist/index.html                 0.76 kB
 dist/assets/index-*.css       138.39 kB (22.05 kB gzip)
-dist/assets/index-*.js      6,439.61 kB (1,592.82 kB gzip)
-built in 21.04s
+dist/assets/index-*.js      6,439.65 kB (1,593.03 kB gzip)
+built in 23.47s
 ```
 
 Vite warned that the chunk exceeds 2,000 kB.
@@ -119,6 +119,7 @@ The live topology screenshot was captured with Playwright at 1600×1200 in dark 
 - Maintainability KPI: **3%** (cohesion-derived fallback, not `NaN`)
 - Risk feed: **“Static model”**, no active alerts
 - Console errors: **0**
+- Home and `#/legacy` smoke test after the chart/project-card honesty fixes: **0 console errors**; legacy renders the measured dashboard with no missing-model crash.
 
 **Evidence:** `static-overview.png` (final, 1600×1200).
 
@@ -148,6 +149,14 @@ Playwright viewport measurement at **390 × 844**:
 - Export boundary: legacy payload with a `model` field returns **422** (`extra="forbid"`).
 - Refactor: disabled by default returns **403**; preview returns a diff without writing; apply requires confirmation and creates a backup.
 - Static artifact does not call `/api/health` because `apkgModel` is embedded.
+
+Post-audit endpoint checks (automated with `TestClient`):
+
+- `APKG_API_TOKEN` set: `/api/projects` returns **401** without a token and **200** with `Authorization: Bearer …`; `/api/health` stays **200**.
+- `APKG_ALLOWED_ROOTS` set: project registration and `/api/git/branches` return **403** outside the root and succeed inside it.
+- Integration API rejects mock tokens unless `APKG_ALLOW_MOCK_INTEGRATIONS=1`; unsupported provider names return **400**.
+- `/ws/analysis/{id}` connects on the client path and returns `{"status":"idle"}`; with a token configured, an unauthenticated upgrade is closed and a tokenized upgrade succeeds.
+- CORS wildcard: `Access-Control-Allow-Origin: *` is returned without `Access-Control-Allow-Credentials`.
 
 **Evidence:** regression tests plus live browser console/network inspection.
 
@@ -187,8 +196,8 @@ These are partly environment/deployment issues, but the performance and font-siz
 |---|---:|---:|---|
 | `audit-report.pdf` | 6 | 14,067 | Text extraction succeeds; title “AUDITORÍA ARQUITECTÓNICA”; version 2.6.0 |
 | `onboarding-report.pdf` | 52 | 130,441 | Text extraction succeeds; correct onboarding header |
-| `technical-report.pdf` | 66 | 184,636 | Text extraction succeeds; footer “Documentación Técnica APKG”; cover v2.6.0 |
-| `audit-modern-fallback.pdf` | 10 | 437,482 | Text extraction succeeds; Spanish accents correct; version v2.6.0 |
+| `technical-report.pdf` | 66 | 184,641 | Text extraction succeeds; footer “Documentación Técnica APKG”; cover v2.6.0; date label “Fecha del análisis” |
+| `audit-modern-fallback.pdf` | 10 | 437,476 | Text extraction succeeds; Spanish accents correct; version v2.6.0; date label “Fecha del análisis” |
 
 The modern audit PDF was regenerated after fixing mojibake and version metadata. Its text extraction now begins:
 
@@ -200,7 +209,7 @@ spring-rest-full
 Auditoría Arquitectónica, Gestión de Deuda Técnica y Análisis de Riesgos Estructurales
 ```
 
-The PDF still uses model metadata for the “Fecha Generación” value (`2026-05-27`), which is older than this audit. That is expected because the embedded `demo-output` model is old; it is a documentation/data-freshness issue, not a renderer failure.
+The PDFs now label the model timestamp as “Fecha del análisis” (`2026-05-27`), not “Fecha de generación”. The embedded `demo-output` model is old; the label is now accurate about what the value represents. This is a data-freshness issue, not a renderer failure.
 
 ---
 
@@ -237,7 +246,7 @@ All in `docs/product-audit/evidence/`:
 | Screen-reader walkthrough | Untested | No NVDA/VoiceOver session |
 | WCAG 2.2 AA | Not certified | Lighthouse + manual source review only |
 | Dependency CVEs | Not scanned | No SCA/pip-audit run |
-| Postgres path | Not exercised | `psycopg2` not declared/installed |
+| Postgres path | Not exercised | `psycopg2-binary` declared in optional `postgres` extra; not installed/tested here |
 | PDF visual parity across fonts | Not certified | Text extraction + rendered page inspection only |
 
 ---

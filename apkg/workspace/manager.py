@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import tempfile
 import uuid
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
@@ -10,6 +12,28 @@ from pathlib import Path
 from typing import Any
 
 from .database import get_apkg_home, get_connection, init_database
+
+
+def _atomic_write_text(path: Path, text: str) -> None:
+    """Write a UTF-8 file atomically, so a crash cannot leave a partial JSON file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.",
+        suffix=".tmp",
+        dir=str(path.parent),
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp_name, path)
+    except BaseException:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
 
 
 @dataclass
@@ -240,9 +264,9 @@ class WorkspaceManager:
         """Save model.json to workspace."""
         self._model_cache[project_id] = model
         path = self.get_model_path(project_id)
-        path.write_text(
+        _atomic_write_text(
+            path,
             json.dumps(model, indent=2, ensure_ascii=False, default=str),
-            encoding="utf-8",
         )
         return path
 
@@ -276,9 +300,9 @@ class WorkspaceManager:
             "endpoints_count": len(model.get("endpoints", [])),
             "smells": model.get("architecture_analysis", {}).get("smells", {}).get("summary", {}),
         }
-        snapshot_path.write_text(
+        _atomic_write_text(
+            snapshot_path,
             json.dumps(snapshot, indent=2, ensure_ascii=False, default=str),
-            encoding="utf-8",
         )
         return snapshot_path
 
@@ -504,9 +528,9 @@ class WorkspaceManager:
         """Write metadata.json to workspace."""
         workspace = self.get_workspace_path(project.id)
         metadata_path = workspace / "metadata.json"
-        metadata_path.write_text(
+        _atomic_write_text(
+            metadata_path,
             json.dumps(project.to_dict(), indent=2, ensure_ascii=False),
-            encoding="utf-8",
         )
 
     # ─── Credentials / Integrations ─────────────────────────────────

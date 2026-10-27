@@ -1,5 +1,5 @@
 import React from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, BarChart, Bar, CartesianGrid, XAxis, YAxis, LineChart, Line, AreaChart, Area, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from 'recharts';
+import { ResponsiveContainer, Tooltip, CartesianGrid, XAxis, YAxis, Line, AreaChart, Area, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from 'recharts';
 import { useDashboardStore } from '../state/dashboardStore';
 import { getUICopy } from '../lib/uiCopy';
 import { DependencyGraph } from './DependencyGraph';
@@ -20,6 +20,7 @@ export function ChartsSection({ model, summary, onOpenEntity }) {
   const locale = useDashboardStore((state) => state.locale);
   const focusModule = useDashboardStore((state) => state.focusModule);
   const copy = getUICopy(locale);
+  const dimensions = architectureDimensions(model);
 
   return (
     <section id="section-charts" className="grid gap-6 scroll-mt-24 xl:grid-cols-[1.35fr_0.95fr]">
@@ -33,19 +34,19 @@ export function ChartsSection({ model, summary, onOpenEntity }) {
                 <YAxis tick={{ fill: '#64748b' }} />
                 <Tooltip />
                 <Area type="monotone" dataKey="confidence" stroke="#206bc4" fill="#e9f2ff" />
-                <Line type="monotone" dataKey="maintainability" stroke="#f59f00" strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="cohesion" stroke="#f59f00" strokeWidth={2} dot={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
           <div className="space-y-3">
-            <MiniStat label="Testability" value={model.statistics.testability ?? 0} />
-            <MiniStat label="Documentation" value={model.statistics.documentation ?? 0} />
-            <MiniStat label="Maintainability" value={model.statistics.maintainability ?? 0} />
-            <MiniStat label="Confidence" value={`${model.statistics.confidence ?? 0}%`} />
+            <MiniStat label={locale === 'es' ? 'Complejidad' : 'Complexity'} value={dimensions.complexity} />
+            <MiniStat label={locale === 'es' ? 'Acoplamiento' : 'Coupling'} value={dimensions.coupling} />
+            <MiniStat label={locale === 'es' ? 'Cohesión' : 'Cohesion'} value={dimensions.cohesion} />
+            <MiniStat label={locale === 'es' ? 'Mantenibilidad (proxy)' : 'Maintainability (proxy)'} value={dimensions.maintainability} />
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
-                <p className="mb-2 font-semibold text-slate-700 dark:text-slate-100">{locale === 'es' ? 'Tecnologías' : 'Tech stack'}</p>
+                <p className="mb-2 font-semibold text-slate-700 dark:text-slate-100">{locale === 'es' ? 'Tecnologías detectadas' : 'Detected stack'}</p>
               <div className="flex flex-wrap gap-2">
-                {['React', 'Tailwind', 'Recharts', 'Mermaid', 'Zustand', 'TanStack Query'].map((tech) => (
+                {technologyChips(model).map((tech) => (
                   <span key={tech} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 shadow-sm dark:border-slate-700 dark:bg-slate-950/60">{tech}</span>
                 ))}
               </div>
@@ -60,13 +61,11 @@ export function ChartsSection({ model, summary, onOpenEntity }) {
       <div className="space-y-6">
         <Panel title={copy.charts.radar} subtitle={copy.charts.radarSubtitle}>
           <ResponsiveContainer width="100%" height={280}>
-            <RadarChart data={radarData(model)}>
+            <RadarChart data={radarData(model, locale)}>
               <PolarGrid />
               <PolarAngleAxis dataKey="subject" />
               <PolarRadiusAxis angle={30} domain={[0, 100]} />
-              <Radar dataKey="A" stroke="#206bc4" fill="#206bc4" fillOpacity={0.2} />
-              <Radar dataKey="B" stroke="#f59f00" fill="#f59f00" fillOpacity={0.16} />
-              <Legend />
+              <Radar name={locale === 'es' ? 'Dimensiones medidas' : 'Measured dimensions'} dataKey="A" stroke="#206bc4" fill="#206bc4" fillOpacity={0.2} />
             </RadarChart>
           </ResponsiveContainer>
             <p className="mt-4 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-200">
@@ -221,19 +220,69 @@ function graphStats(model) {
 }
 
 function trendData(model) {
-  return [...model.entities.controllers, ...model.entities.services, ...model.entities.repositories, ...model.entities.dtos].map((entity, index) => ({
+  return [...(model.entities?.controllers || []), ...(model.entities?.services || []), ...(model.entities?.repositories || []), ...(model.entities?.dtos || [])].map((entity) => ({
     name: entity.name,
-    confidence: entity.confidence,
-    maintainability: 100 - index * 4,
+    confidence: normalizedConfidence(entity),
+    cohesion: entityCohesion(entity),
   }));
 }
 
-function radarData(model) {
-  const statistics = model.statistics || {};
+function architectureDimensions(model) {
+  const raw = model?.architecture_analysis?.score?.dimensions
+    || model?.architecture_score?.dimensions
+    || {};
+  const value = (entry) => {
+    if (typeof entry === 'number') return entry;
+    const numeric = Number(entry?.score);
+    return Number.isFinite(numeric) ? numeric : 0;
+  };
+  const complexity = value(raw.complexity);
+  const coupling = value(raw.coupling);
+  const cohesion = value(raw.cohesion ?? raw.modularity);
+  const maintainability = raw.maintainability === undefined
+    ? Math.round(((complexity + cohesion) / 2) * 100) / 100
+    : value(raw.maintainability);
+  return {
+    complexity,
+    coupling,
+    cohesion,
+    maintainability,
+  };
+}
+
+function normalizedConfidence(entity) {
+  const numeric = Number(entity?.confidence);
+  if (!Number.isFinite(numeric)) return 0;
+  return Math.round(numeric <= 1 ? numeric * 100 : numeric);
+}
+
+function entityCohesion(entity) {
+  const tcc = Number(entity?.cohesion_metrics?.tcc);
+  return Number.isFinite(tcc) ? Math.round(tcc * 100) : 0;
+}
+
+function radarData(model, locale) {
+  const dimensions = architectureDimensions(model);
+  const label = (es, en) => (locale === 'es' ? es : en);
   return [
-    { subject: 'Testability', A: statistics.testability ?? 0, B: 74 },
-    { subject: 'Documentation', A: statistics.documentation ?? 0, B: 81 },
-    { subject: 'Maintainability', A: statistics.maintainability ?? 0, B: 89 },
-    { subject: 'Confidence', A: statistics.confidence ?? 0, B: 92 },
+    { subject: label('Complejidad', 'Complexity'), A: dimensions.complexity },
+    { subject: label('Acoplamiento', 'Coupling'), A: dimensions.coupling },
+    { subject: label('Cohesión', 'Cohesion'), A: dimensions.cohesion },
+    { subject: label('Mantenibilidad (proxy)', 'Maintainability (proxy)'), A: dimensions.maintainability },
   ];
+}
+
+function technologyChips(model) {
+  const stack = model?.technology_stack || {};
+  const detectedLanguages = (model?.metadata?.detection?.languages || [])
+    .map((language) => language?.name)
+    .filter(Boolean);
+  const values = [
+    ...(stack.frameworks || []),
+    ...(stack.platforms || []),
+    ...(stack.libraries || []),
+    ...detectedLanguages,
+  ].filter(Boolean);
+  const unique = [...new Set(values)].slice(0, 8);
+  return unique.length > 0 ? unique : ['No detectado'];
 }

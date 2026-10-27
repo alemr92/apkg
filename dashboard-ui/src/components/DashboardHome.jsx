@@ -367,7 +367,7 @@ export function DashboardHome({ model, summary }) {
           </div>
           <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/60">
             <div className="flex flex-wrap gap-2 text-xs text-slate-500 dark:text-slate-300">
-              {['React', 'Tailwind', 'Recharts', 'Mermaid', 'Zustand', 'Tanstack Query', 'Shadcn/ui'].map((tech) => (
+              {detectedStack(model).map((tech) => (
                 <span key={tech} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
                   {tech}
                 </span>
@@ -375,7 +375,7 @@ export function DashboardHome({ model, summary }) {
             </div>
           </div>
         </Panel>
-        <Panel title="Line / area analytics" subtitle={locale === 'es' ? 'Cruza confianza medida con mantenibilidad estimada.' : 'Crosses measured confidence with estimated maintainability.'}>
+        <Panel title="Line / area analytics" subtitle={locale === 'es' ? 'Cruza confianza medida con cohesión TCC por entidad.' : 'Crosses measured confidence with per-entity TCC cohesion.'}>
           <ResponsiveContainer width="100%" height={280}>
             <AreaChart data={trendData(model)}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
@@ -383,7 +383,7 @@ export function DashboardHome({ model, summary }) {
               <YAxis tick={{ fill: '#64748b' }} />
               <Tooltip />
               <Area type="monotone" dataKey="confidence" stroke="#4f46e5" fill="#eef2ff" />
-              <Line type="monotone" dataKey="maintainability" stroke="#fbbf24" strokeWidth={2} dot={false} />
+              <Line type="monotone" dataKey="cohesion" stroke="#fbbf24" strokeWidth={2} dot={false} />
             </AreaChart>
           </ResponsiveContainer>
         </Panel>
@@ -526,9 +526,10 @@ function barData(model) {
 }
 
 function lineData(model) {
-  return [...model.entities.controllers, ...model.entities.services, ...model.entities.repositories, ...model.entities.dtos].map((entity, index) => ({
+  return [...(model.entities?.controllers || []), ...(model.entities?.services || []), ...(model.entities?.repositories || []), ...(model.entities?.dtos || [])].map((entity, index) => ({
     name: entity.name,
-    value: entity.confidence,
+    value: normalizedConfidence(entity),
+    cohesion: entityCohesion(entity),
     index,
   }));
 }
@@ -537,8 +538,34 @@ function trendData(model) {
   return lineData(model).map((item) => ({
     name: item.name,
     confidence: item.value,
-    maintainability: 100 - item.index * 4,
+    cohesion: item.cohesion,
   }));
+}
+
+function normalizedConfidence(entity) {
+  const numeric = Number(entity?.confidence);
+  if (!Number.isFinite(numeric)) return 0;
+  return Math.round(numeric <= 1 ? numeric * 100 : numeric);
+}
+
+function entityCohesion(entity) {
+  const tcc = Number(entity?.cohesion_metrics?.tcc);
+  return Number.isFinite(tcc) ? Math.round(tcc * 100) : 0;
+}
+
+function detectedStack(model) {
+  const stack = model?.technology_stack || {};
+  const languages = (model?.metadata?.detection?.languages || [])
+    .map((language) => language?.name)
+    .filter(Boolean);
+  const values = [
+    ...(stack.frameworks || []),
+    ...(stack.platforms || []),
+    ...(stack.libraries || []),
+    ...languages,
+  ].filter(Boolean);
+  const unique = [...new Set(values)].slice(0, 8);
+  return unique.length > 0 ? unique : ['No detectado'];
 }
 
 function countSummary(model) {

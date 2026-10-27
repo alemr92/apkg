@@ -59,6 +59,11 @@ declare global {
 }
 
 const API_BASE = window.electronAPI?.apiBaseUrl || import.meta.env.VITE_API_URL || '/api';
+const API_TOKEN = (import.meta.env.VITE_APKG_API_TOKEN || '').trim();
+
+function authHeaders(): Record<string, string> {
+  return API_TOKEN ? { Authorization: `Bearer ${API_TOKEN}` } : {};
+}
 
 // ─── Fetch Wrapper ────────────────────────────────────────────────────────────
 
@@ -71,6 +76,7 @@ async function apiFetch<T = any>(endpoint: string, options: RequestInit = {}): P
     signal: options.signal || controller.signal,
     headers: {
       'Content-Type': 'application/json',
+      ...authHeaders(),
       ...options.headers,
     },
   });
@@ -135,7 +141,7 @@ export const api = {
     const url = `${API_BASE}/projects/${id}/export`;
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
       body: JSON.stringify({ type }),
     });
     if (!response.ok) {
@@ -271,7 +277,7 @@ export const api = {
 
   exportArchitectureView: async (id: string, viewType: string, format: 'mermaid' | 'plantuml'): Promise<string> => {
     const url = `${API_BASE}/projects/${id}/views/${viewType}/export/${format}`;
-    const response = await fetch(url);
+    const response = await fetch(url, { headers: authHeaders() });
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       throw new APIError(
@@ -307,7 +313,8 @@ export function createAnalysisWebSocket(
 ): WebSocket {
   const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   const wsHost = window.location.host;
-  const ws = new WebSocket(`${wsProtocol}//${wsHost}/ws/analysis/${projectId}`);
+  const tokenQuery = API_TOKEN ? `?token=${encodeURIComponent(API_TOKEN)}` : '';
+  const ws = new WebSocket(`${wsProtocol}//${wsHost}/ws/analysis/${projectId}${tokenQuery}`);
 
   ws.onmessage = (event) => {
     try {

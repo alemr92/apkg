@@ -90,7 +90,7 @@ class ModernPDFAuditReportExporter:
             <div class="grid grid-cols-2 gap-8 border-t border-slate-700/50 pt-8 text-xs text-slate-400">
                 <div>
                     <p class="font-semibold text-slate-300 uppercase tracking-wider mb-2">Detalles del Informe</p>
-                    <p>Fecha Generación: <span class="text-white font-mono">{generated_at}</span></p>
+                    <p>Fecha del análisis: <span class="text-white font-mono">{generated_at}</span></p>
                     <p>Estado de Salud: <span class="text-rose-400 font-bold">{health_status}</span></p>
                 </div>
                 <div class="text-right flex flex-col justify-end">

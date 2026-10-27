@@ -1,0 +1,75 @@
+# Iteration Notes — Compact Working Record
+
+**Purpose:** keep the current audit/iteration state in one short file so future work does not require rereading the whole repository. Update this file instead of duplicating long analysis in chat.
+
+## Current verified state
+
+| Item | Value |
+|---|---|
+| Base commit | `84d2640` on `master`; no push |
+| Working tree | Hardening changes below are uncommitted |
+| Python | **1,053 passed, 4 skipped** in 84.44 s |
+| Coverage | **63%** (`21,302` statements, `7,833` missed) |
+| Frontend | **12 Vitest tests passed**, 4 files, 3.89 s |
+| Static artifact | `dashboard-ui/dist/`; JS 6,439.65 kB (1,593.03 kB gzip) |
+| Live project | `spring-basic-audit`: 40/F, 3 nodes/2 connections, zero console errors |
+| Static model | 86/B, maintainability proxy 3%, 22 nodes/5 connections |
+
+Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse JSON, screenshots, PDFs.
+
+## Hardening completed in this iteration
+
+1. Optional bearer auth for `/api/*`; health/docs public; CORS preflight allowed.
+2. Optional `APKG_ALLOWED_ROOTS` path confinement for project/Git endpoints.
+3. Atomic workspace JSON writes.
+4. WebSocket moved to `/ws/analysis/{id}` and token-checked.
+5. Integration provider allowlist, mock-token gate, no Slack test-message side effect, HTTPS-only Jira shape check.
+6. Duplicate `apkg/workspace/integrations.py` hardened too.
+7. CORS wildcard no longer enables credentials.
+8. Optional `postgres` extra.
+9. Honest PDF date labels; PDFs regenerated.
+10. Maintainability is an explicit complexity+cohesion proxy (`cohesion` serialized), not a duplicate of complexity.
+11. `apkg open --path` actually opens the artifact.
+12. README now documents the React/Vite workspace, not Streamlit.
+13. Analysis worker-submission failures mark the project failed instead of leaving it `running`.
+14. Legacy charts use measured dimensions, TCC cohesion, and detected stack.
+15. Project cards show `—` for missing metrics instead of invented 88%/3/14 values and “hace 2 h”.
+16. Project import modal only offers the implemented local-path flow; GitHub/ZIP selector removed and the limitation is stated.
+
+## Residual blockers / not verified
+
+- Semgrep CLI and PyDriller are not installed; Semgrep is mock-tested; Git hotspots use the GitPython fallback.
+- OpenAI chat path is not tested (no token/network); deterministic fallback is source-verified.
+- Large-repository performance and concurrency/soak are not measured.
+- Screen-reader WCAG audit not performed; Lighthouse is the accessibility source of truth.
+- Remote Git comparison not exercised.
+- PostgreSQL path is declared but not installed/exercised.
+- Browser/dev-server state is not persistent; static artifact exists.
+
+## Next safe candidates (ranked)
+
+| Candidate | Risk | Notes |
+|---|---|---|
+| Canonical `AnalysisModel` JSON Schema + round-trip validation | Medium | Legacy/enriched dimension shapes still drift; do not silently coerce. |
+| Per-project analysis lock / stale-job reconciliation | Medium | In-memory check is not process-safe; needs worker lease design. |
+| Per-route authorization/RBAC | High | Out of single-user scope; needs product decision. |
+| Bundle split / route lazy loading | Medium | 6.4 MB static JS; requires build/visual revalidation. |
+| Dependency scanner (SCA) | Medium | Currently explicitly missing; do not fake results. |
+| PDF timestamp vs model timestamp in demo data | Low | Evidence PDFs use old demo model; label is now honest. |
+
+## Do not commit
+
+- `recovered/`
+- `docs/recovery/`
+- `APKG_REIMPLEMENTATION_GUIDE.md`
+- `node_modules/`
+- Generated `dashboard-ui/src/generated/*` changes from builds (restore tracked sample)
+
+## Finalization checklist
+
+1. Run `pytest -q --cov=apkg --cov-report=term-missing`, then convert evidence to UTF-8 (PowerShell `Tee-Object` writes UTF-16).
+2. Run `npm test -- --run` in `dashboard-ui`.
+3. Update test counts/coverage in `00`, `04`, `08`, `10`, `11`.
+4. `git status`; restore generated model files if dirty.
+5. Stage only curated source/tests/docs/evidence; verify PDFs show `- -` in `git diff --cached --numstat`.
+6. Commit locally; do not push/tag/release.

@@ -98,7 +98,9 @@ FastAPI (`/api`) ── React workspace (`dashboard-ui`)
 - AI: chat, portfolio summary, hotspots, trace ingest, dead endpoints, refactor.
 - Architecture views and vulnerabilities.
 
-**No authentication middleware** exists. The server binds to loopback by default, which is the primary security boundary.
+**Optional authentication middleware** protects `/api/*` when `APKG_API_TOKEN` is set; health/docs stay public. The server binds to loopback by default. `APKG_ALLOWED_ROOTS` optionally constrains project and Git paths.
+
+The analysis WebSocket is exposed at `/ws/analysis/{project_id}` (outside `/api`) so the Vite and production proxies can route upgrades independently. It accepts the same token as a query parameter.
 
 ### Frontend routes
 
@@ -117,7 +119,7 @@ The app supports Spanish and English. The default model/UI language can appear m
 ## 3. Storage model
 
 - **SQLite** (`workspace/database.py`) is the default store for project and snapshot metadata. Connection handling is simple and synchronous.
-- **PostgreSQL** is supported through `DATABASE_URL` and a thin psycopg2 adapter. `psycopg2` is **not declared** in `pyproject.toml`, so this path fails at import unless it is installed separately.
+- **PostgreSQL** is supported through `DATABASE_URL` and a thin psycopg2 adapter. `psycopg2-binary` is declared in the optional `postgres` extra; the path is not exercised in tests.
 - **A small migration framework exists** (`schema_info` + `SCHEMA_VERSION = 2`). It is real but minimal: only migration 2 is defined, and older SQLite databases are upgraded in place.
 - **Files** under the workspace store `model.json`, `summary.json`, comparisons, and report artifacts.
 - **Credentials** for GitHub/Jira/Slack/OpenAI are stored via the workspace manager. There is no encryption-at-rest key management; treat the workspace as sensitive.
@@ -134,7 +136,7 @@ The app supports Spanish and English. The default model/UI language can appear m
 - `pip install -e ".[dev]"`; entry point `apkg`.
 - Python `>=3.10`; tested here on **Python 3.14.0**.
 - Core dependencies: FastAPI, Uvicorn, Pydantic, attrs, tree-sitter, tree-sitter-java, NetworkX, GitPython, ReportLab.
-- Optional extras: `pdf` (WeasyPrint), `pdf-modern` (Playwright), `dashboard` (Streamlit).
+- Optional extras: `pdf` (WeasyPrint), `pdf-modern` (Playwright), `postgres` (`psycopg2-binary`), `dashboard` (Streamlit).
 
 ### Frontend
 
@@ -167,14 +169,14 @@ The app supports Spanish and English. The default model/UI language can appear m
 
 | Finding | Severity | Evidence | Impact |
 |---|---|---|---|
-| Monolithic frontend bundle | High | 6,439.61 kB JS; unused JS 3,821 KiB | Poor mobile load, Lighthouse 25 |
-| No auth/RBAC | High | 42 operations, no dependency/middleware | Any local process or misconfigured bind exposes data and mutations |
-| Minimal migration/concurrency story | Medium | `workspace/database.py`, `manager.py` | Upgrades are possible but sparse; concurrent writers are not protected |
+| Monolithic frontend bundle | High | 6,439.65 kB JS; unused JS 3,821 KiB | Poor mobile load, Lighthouse 25 |
+| No authorization/RBAC | High | 42 operations; optional token but no roles/project scoping | Any token holder or unauthenticated caller on an exposed bind can read/delete data |
+| Minimal migration/concurrency story | Medium | `workspace/database.py`, `manager.py` | Upgrades are possible but sparse; atomic writes prevent torn files, not lost updates |
 | Server/workspace coverage 0–32% | Medium | Coverage report | Regressions in persistence/API boundaries are under-tested |
 | Optional tools fail softly | Medium | Semgrep absent; PyDriller absent; Playwright optional | Users may believe “no findings” means “clean” |
 | Root-level debug/session clutter | Low | ~70 root files (`debug_*.py`, `check_*.py`, session summaries) | Onboarding and release hygiene suffer |
 | Mixed i18n/hardcoded strings | Low | English labels inside Spanish UI | Inconsistent product polish |
-| Model metadata can be stale | Low | PDF dated `2026-05-27`, version `v1.1.0` before fix | Reports can look older than the analysis |
+| Model metadata can be stale | Low | Analysis date `2026-05-27` in the demo model; label corrected to “Fecha del análisis” | Reports can look older than the analysis |
 | No SCA/vulnerability depth | Medium | `vulnerabilities` route is basic; no dependency scanner | Supply-chain risk is not covered |
 
 ---

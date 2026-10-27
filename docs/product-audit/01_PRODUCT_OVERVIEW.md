@@ -28,7 +28,7 @@ The product’s strongest claim is also its most defensible one: **the core does
 | Tech lead / architect | “Is the architecture degrading?” | Score, dimensions, smells, risks, Git comparison, trends | Some metrics are proxies; scoring semantics need documentation. |
 | Consultant / auditor | “Produce an evidence-backed report.” | Audit PDF, onboarding PDF, technical PDF, screenshots | PDF styling/branding is limited; model timestamps can be stale. |
 | Engineering manager | “Which projects need attention?” | Portfolio summary, project hub | Portfolio metrics are basic; no teams, RBAC, or scheduled analysis. |
-| Platform engineer | “Run this in CI or on a server.” | CLI, JSON model, API | No auth, no migrations, optional tools (Semgrep, PyDriller, Playwright) are not bundled. |
+| Platform engineer | “Run this in CI or on a server.” | CLI, JSON model, API | Optional token/allowlist; no migrations; optional tools (Semgrep, PyDriller, Playwright) are not bundled. |
 
 ---
 
@@ -40,7 +40,7 @@ Status definitions: **Verified** = exercised in this audit against source/runtim
 |---|---|---|
 | Java/Spring source scanning | Verified | Tree-sitter Java; deterministic pipeline; `spring-basic-audit` analyzed in ~seconds |
 | Structured knowledge model | Verified | `universal.classes`, entities, endpoints, relations, architecture analysis |
-| Architecture score (0–100, grade) | Verified / Partial | Works; dimension semantics are inconsistent between legacy and enriched models |
+| Architecture score (0–100, grade) | Verified / Partial | Works; maintainability is now a documented complexity+cohesion proxy, but legacy/enriched shapes still differ |
 | Smell detection | Verified | God class, fat controller, long method, cyclic dependency, layer violation |
 | Graph metrics / hotspots | Verified | NetworkX centrality; `graph_metrics` present |
 | Interactive workspace | Verified | Live API and static artifact both load |
@@ -58,7 +58,7 @@ Status definitions: **Verified** = exercised in this audit against source/runtim
 | Semgrep scanning | Environment-blocked | CLI not installed; failure is now surfaced instead of silently returning zero |
 | PyDriller history | Missing / not used | GitPython fallback used; PyDriller absent |
 | Runtime telemetry | Missing | Infrastructure view explicitly says no runtime telemetry |
-| Authentication / RBAC | Missing | 42 API operations, no auth middleware; loopback binding is the only boundary |
+| Authentication / RBAC | Partial | Optional `APKG_API_TOKEN` bearer auth and `APKG_ALLOWED_ROOTS`; no RBAC/audit log; loopback binding remains the default boundary |
 | Multi-user / teams | Missing | No user model, invitations, roles, or audit log |
 | Billing | Missing | Removed from UI as unavailable |
 | Dependency/SCA scanning | Missing | No OWASP Dependency-Check, Trivy, or equivalent |

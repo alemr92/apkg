@@ -9,14 +9,14 @@
 
 | Control | Status | Assessment |
 |---|---|---|
-| Authentication | **Missing** | No API keys, sessions, OAuth, or middleware |
-| Authorization / RBAC | **Missing** | Any caller can read/delete any project |
+| Authentication | **Optional bearer token** | `APKG_API_TOKEN` protects `/api/*` when set; disabled by default for loopback workflows |
+| Authorization / RBAC | **Missing** | Any authenticated caller can read/delete any project |
 | Network binding | Loopback by default | Primary mitigation; must not be changed casually |
-| CORS | Explicit localhost defaults | `allow_credentials=True`; wildcard env is risky |
+| CORS | Explicit localhost defaults | Wildcard origin automatically disables credentials |
 | TLS | Not provided | Expected to be terminated by a reverse proxy |
 | Source-write safety | **Hardened** | Refactor disabled by default, project-confined, preview/confirm, backup |
 | HTML/PDF injection | **Hardened** | Escaping + Mermaid strict; client model rejected |
-| Path traversal | **Partially hardened** | Refactor confined; project/Git APIs still accept arbitrary local paths |
+| Path traversal | **Partially hardened** | Refactor confined; optional `APKG_ALLOWED_ROOTS` now guards project/Git APIs |
 | Secrets at rest | **Plaintext** | SQLite `credentials.value`; no encryption/KMS |
 | Audit logging | **Missing** | No record of who changed/deleted what |
 | Rate limiting / DoS | **Missing** | Analysis and PDF endpoints can consume CPU/disk |
@@ -27,9 +27,9 @@
 
 ## 2. Findings
 
-### S1 — No authentication or authorization (Critical if exposed, High locally)
+### S1 — No authorization/RBAC; optional bearer token now available (Critical if exposed, High locally)
 
-**Evidence:** `apkg/server/app.py` registers routers without auth dependencies. The OpenAPI schema exposes **42 operations**, including destructive routes:
+**Evidence:** `apkg/server/app.py` registers routers without per-route authorization. The OpenAPI schema exposes **42 operations**, including destructive routes:
 
 - `DELETE /api/projects/{project_id}`
 - `POST /api/projects/{project_id}/analyze`
@@ -37,15 +37,20 @@
 - `POST /api/settings/integrations`
 - `DELETE /api/settings/integrations/{name}`
 
-**Impact:** Any local process, browser extension, or LAN client that can reach the port can enumerate projects, read models, delete data, store credentials, and trigger analysis.
+An optional bearer-token middleware now protects `/api/*` when `APKG_API_TOKEN` is set. `/api/health`, `/docs`, `/openapi.json`, and `/redoc` stay public; CORS preflight is allowed; the dashboard sends `VITE_APKG_API_TOKEN`; the analysis WebSocket accepts the same token as a query parameter.
 
-**Status:** open. Loopback binding is the only effective control.
+`VITE_APKG_API_TOKEN` is compiled into the frontend bundle. Use it only for trusted local/private builds, and do not publish a token-bearing static artifact. The WebSocket token is carried in the query string, so a reverse proxy may log it; use TLS and redact query strings if the API is remote.
+
+**Impact:** Without a token, any local process, browser extension, or LAN client that can reach the port can enumerate projects, read models, delete data, store credentials, and trigger analysis. With a token, the boundary is authentication only: there are still no users, roles, project scoping, or audit records.
+
+**Status:** **Partially mitigated.** Token auth is opt-in and off by default. Multi-user authorization remains open.
 
 **Remediation:**
-1. Add a local API token generated on first run; require it on `/api/*`.
+1. Generate a token on first run and require it by default before any non-loopback bind.
 2. Add project-scoped roles before multi-user operation.
 3. Bind to `127.0.0.1` explicitly in all launch scripts and document the risk of `0.0.0.0`.
 4. Add audit logging for destructive and credential operations.
+5. Move tokens out of query strings (short-lived WebSocket tickets or subprotocol auth).
 
 ---
 
@@ -96,9 +101,9 @@
 
 **Impact:** An exposed API can be used to inspect arbitrary Git repositories readable by the service account, and analysis can be pointed at sensitive directories.
 
-**Status:** open. Acceptable for a trusted local tool; not acceptable for shared deployment.
+**Status:** **Partially hardened.** `APKG_ALLOWED_ROOTS` now restricts project registration and all synchronous/async Git endpoints to configured roots (comma- or semicolon-separated). It is opt-in; when unset, any local path is accepted for backwards compatibility.
 
-**Remediation:** restrict paths to an allowlisted workspace root, reject symlinks, and require a registered project ID instead of an arbitrary path.
+**Remediation:** set `APKG_ALLOWED_ROOTS` before exposing the API, reject symlinks in project paths, and prefer a registered project ID over an arbitrary path. Regression tests cover inside/outside roots.
 
 ---
 
@@ -106,25 +111,25 @@
 
 **Evidence:** `apkg/server/routes/integrations.py`:
 
-- GitHub validation accepts any token starting with `apkg_mock_`.
-- Jira validation only checks `atlassian.net`/`http://`, token length, and `@` in email; it makes no network request.
-- Any provider name not GitHub/Slack/Jira falls through to `len(token) > 3` and is stored.
+- GitHub validation accepts mock tokens only when `APKG_ALLOW_MOCK_INTEGRATIONS=1`.
+- Jira validation is shape-only: it requires an `https://` URL with a host, a token longer than five characters, and an email containing `@`. It makes no network request.
+- Provider names are now allowlisted to GitHub/Jira/Slack; unknown providers return HTTP 400.
 - Tokens are stored in plaintext in SQLite.
-- Slack validation sends a test message to a webhook (a side effect), although the host is restricted to `hooks.slack.com` or a mock host.
+- Slack validation is host/format-only and does not send a test message.
 
-**Status:** partially mitigated by UI now listing only GitHub/Jira/Slack. The API remains permissive.
+**Status:** **Partially mitigated.** Mock acceptance, provider allowlisting, and the Slack side effect are fixed; plaintext storage remains.
 
-**Remediation:** allowlist provider names, remove mock-token acceptance outside tests, store secrets in the OS keychain or encrypt with a local key, and never send test messages without explicit consent.
+**Remediation:** store secrets in the OS keychain or encrypt with a local key. Use a real OAuth/API verification call only when the user explicitly requests a connection test.
 
 ---
 
 ### S7 — CORS configuration can become unsafe (Medium)
 
-**Evidence:** `CORS_ORIGINS` defaults to explicit localhost origins, but accepts a comma-separated env value. `allow_credentials=True` with `allow_methods=["*"]`.
+**Evidence:** `CORS_ORIGINS` defaults to explicit localhost origins, but accepts a comma-separated env value.
 
-**Impact:** A misconfigured wildcard origin plus credentials would allow hostile web origins to call the API from a browser.
+**Fix applied:** when the configured list contains `*`, credentials are automatically disabled instead of combining wildcard origins with credentialed requests. Regression test added.
 
-**Remediation:** reject `*` when credentials are enabled; default to no CORS in production; document reverse-proxy origin.
+**Remaining:** default to no CORS in production and document the reverse-proxy origin.
 
 ---
 
@@ -138,9 +143,9 @@
 
 ### S9 — Supply chain visibility is missing (Medium)
 
-**Evidence:** No SCA result, SBOM, lockfile audit, or CI dependency scan was found. `psycopg2` is imported by the PostgreSQL path but not declared in `pyproject.toml`.
+**Evidence:** No SCA result, SBOM, lockfile audit, or CI dependency scan was found. `psycopg2-binary` is now declared in the optional `postgres` extra, but the path is not exercised in tests.
 
-**Remediation:** add `pip-audit`/`npm audit`/Trivy to CI, generate an SBOM, pin dependencies, and declare optional DB drivers in an extra.
+**Remediation:** add `pip-audit`/`npm audit`/Trivy to CI, generate an SBOM, pin dependencies, and exercise the PostgreSQL path in a service container.
 
 ---
 
@@ -157,9 +162,14 @@
 ## 3. Positive security changes from this audit
 
 - Source-writing endpoint now has a real safety model.
+- Optional bearer-token auth protects the API and WebSocket when enabled.
+- Optional filesystem allowlist constrains project and Git paths.
+- Workspace JSON writes are atomic, so interrupted writes cannot leave truncated models.
 - Client model injection blocked at the API boundary.
 - HTML escaping and strict Mermaid.
 - Refactor path containment and backup.
+- Integration mock tokens require explicit opt-in; unsupported providers are rejected.
+- CORS wildcard no longer enables credentials.
 - Semgrep failures no longer masquerade as clean scans.
 - UI no longer claims integrations/settings that do not exist.
 
@@ -167,8 +177,8 @@
 
 ## 4. Security verdict
 
-**For a local, single-user tool:** acceptable with refactor disabled and the API bound to loopback.
+**For a local, single-user tool:** acceptable with refactor disabled and the API bound to loopback. Set `APKG_API_TOKEN` when another local process or user shares the machine.
 
-**For a shared server:** **not acceptable**. Authentication, project-scoped authorization, path allowlisting, secret protection, audit logging, and rate limits are mandatory before exposure.
+**For a shared server:** **not acceptable**. Project-scoped authorization, audit logging, secret protection, rate limits, and a mandatory path allowlist are still required before exposure.
 
 No penetration test, dependency CVE scan, or fuzzing was performed. Those remain recommended next steps.

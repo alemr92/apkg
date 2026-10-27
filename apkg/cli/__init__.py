@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import webbrowser
 from pathlib import Path
 
 import click
@@ -167,7 +168,22 @@ def compare(current: Path, baseline: Path, out: Path | None) -> None:
 )
 def open_cmd(path: Path) -> None:
     """Open the APKG dashboard or report in browser."""
-    click.echo(f"Opening dashboard for {path}...")
+    resolved = path.expanduser().resolve()
+    candidates = [
+        resolved / "documentation" / "APKG_DASHBOARD.html",
+        resolved / "documentation" / "index.html",
+        resolved / "documentation" / "REPORT.html",
+        resolved,
+    ]
+    target = next((candidate for candidate in candidates if candidate.is_file()), None)
+    if target is None:
+        raise click.ClickException(
+            f"No dashboard or report found at {resolved}. "
+            "Run 'apkg analyze' first or pass --path to the generated output."
+        )
+
+    click.echo(f"Opening {target}...")
+    webbrowser.open(target.as_uri())
 
 
 def main() -> None:

@@ -11,8 +11,8 @@
 | Rank | Improvement | Why | Effort | Acceptance |
 |---|---|---|---|---|
 | 1 | **Split the dashboard bundle** | Mobile performance 25 / LCP 34.7 s; blocks usability | M | Initial JS < 1.5 MB raw / < 450 kB gzip; mobile LCP < 2.5 s; Lighthouse perf ≥ 70 |
-| 2 | **Add authentication + project-scoped authorization** | 42 unauthenticated operations; shared use unsafe | M | All `/api/*` requires a local token; project roles enforced; audit log for destructive actions |
-| 3 | **Canonical model/score schema** | Maintainability duplicates complexity; shapes drift | S/M | One JSON Schema; round-trip tests; `maintainability` measured or explicitly `null` |
+| 2 | **Make authentication mandatory and add project-scoped authorization** | Token auth exists but is opt-in; 42 operations still lack RBAC | M | Token required for non-loopback binds; project roles enforced; audit log for destructive actions; WebSocket uses short-lived tickets |
+| 3 | **Canonical model/score schema** | Maintainability proxy is documented, but dimension shapes still drift | S/M | One JSON Schema; round-trip tests; measured maintainability or an explicitly named proxy |
 | 4 | **Make optional analysis visible and reliable** | Semgrep/PyDriller absence can look like “clean” | S | UI badge with available/unavailable/error; CI installs Semgrep; “0 findings” only when tool ran |
 | 5 | **Raise server/workspace test depth** | 0–35% coverage where data loss lives | M | Workspace/server ≥ 70%; contract tests for all 42 ops; migration tests |
 
@@ -22,13 +22,14 @@
 
 ### P0 security
 
-- [ ] Local API token generated on first run; `Authorization: Bearer` required.
+- [x] Local API token available (`APKG_API_TOKEN`); still needs to be generated/required by default.
 - [ ] Bind explicitly to `127.0.0.1` in launch scripts; document `0.0.0.0` risk.
-- [ ] Reject `CORS_ORIGINS=*` when credentials are enabled.
-- [ ] Path allowlist for project/Git APIs.
+- [x] `CORS_ORIGINS=*` no longer enables credentials.
+- [x] Optional path allowlist for project/Git APIs (`APKG_ALLOWED_ROOTS`); still opt-in.
 - [ ] Add audit log for delete/analyze/refactor/integration changes.
+- [ ] Replace WebSocket query-string token with a short-lived ticket.
 
-**Acceptance:** unauthenticated request → 401; token request → 200; traversal attempt → 400; audit row written.
+**Acceptance:** unauthenticated request → 401; token request → 200; traversal attempt → 403; audit row written.
 
 ### P0 performance
 
@@ -42,7 +43,7 @@
 
 ### P1 correctness and trust
 
-- [ ] Fix `_serialize_score()` semantics; separate `maintainability` and `complexity`.
+- [x] Fix `_serialize_score()` semantics; maintainability is now an explicit complexity+cohesion proxy and `cohesion` is serialized.
 - [ ] Define `AnalysisModel` JSON Schema and validate at workspace write/read.
 - [ ] Add `semgrep_status` badge to overview/reports.
 - [ ] Add SCA (`pip-audit`, `npm audit`, Trivy) and SBOM.
@@ -63,7 +64,8 @@
 
 ### Reliability
 
-- [ ] Atomic snapshot writes (temp dir + rename).
+- [x] Atomic snapshot writes (same-directory temp + `os.replace`).
+- [x] Mark worker-submission failures as failed instead of leaving a stale `running` state.
 - [ ] Per-project analysis lock.
 - [ ] Worker leases/heartbeats and startup reconciliation for stale jobs.
 - [ ] Retry/cancel for analysis and PDF jobs.
@@ -87,14 +89,15 @@
 - [ ] Optional-feature availability panel (Semgrep, PyDriller, Playwright, OpenAI).
 - [ ] “Why is this score 40?” drill-down with weights and dimension evidence.
 - [ ] Empty-state copy for infrastructure/settings that points to a real next action.
-- [ ] PDF “generated at” uses actual generation time, not model metadata.
+- [x] PDF date labels now say “Fecha del análisis” instead of implying generation time.
+- [ ] Optionally add a separate “PDF generated at” field with the real generation timestamp.
 
 ---
 
 ## 4. Days 61–90 — shared readiness (only if approved)
 
 - [ ] RBAC: owner/editor/viewer per project.
-- [ ] Postgres production path (`psycopg2` extra, migrations, pooling).
+- [x] Declare the Postgres extra (`psycopg2-binary`); production path still needs migrations, pooling, and a service-container test.
 - [ ] Encrypted credential storage (OS keychain or app key).
 - [ ] Scheduled/CI analysis and notification worker (only if implemented end-to-end).
 - [ ] Report branding/templates (logo, palette, cover).
@@ -127,7 +130,7 @@
 | Mobile LCP | 34.7 s | 6 s | < 2.5 s |
 | Python coverage | 63% | 68% | 75% |
 | Workspace/server coverage | 0–35% | 50% | 70% |
-| Unauthenticated API ops | 42 | 0 | 0 |
+| Unauthenticated API ops | 42 by default; 0 when token configured | 0 for non-loopback | 0 |
 | Optional-tool status visible | No | Yes | Yes |
 | E2E journeys | 0 | 1 | 4 |
 | SCA in CI | No | Yes | Yes |

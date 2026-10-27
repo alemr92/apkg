@@ -93,17 +93,57 @@ If you already have two generated outputs, you can compare them without re-runni
 ```bash
 apkg compare ./docs ./baseline-output --out ./docs
 ```
-### Interactive dashboard
+### Interactive workspace
+
+The primary UI is the React/Vite workspace in `dashboard-ui/`. Start the API in one terminal:
 
 ```bash
-streamlit run apkg/dashboard/app.py
+uvicorn apkg.server.app:create_app --factory --host 127.0.0.1 --port 4200
 ```
 
-The dashboard reuses the generated analysis model and gives you an app-like way to explore KPIs, entity tables, communication flow and the generated HTML/PDF artifacts.
-It also includes a dependency graph and sidebar filters so you can focus on specific entity types, names or method-heavy classes.
-The graph groups nodes by layer and colors calls and dependencies differently, which makes cross-layer movement easier to spot.
-If you select a baseline output, the dashboard also shows metric deltas and persists `analysis/comparison_report.json` and `analysis/comparison_summary.md` next to the other artifacts.
-The static HTML dashboard is written as a single file, so you can open `documentation/APKG_DASHBOARD.html` directly from disk without a local server.
+Then start the workspace in another terminal:
+
+```bash
+cd dashboard-ui
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173>. Use `#/legacy` only when you explicitly need the classic dashboard.
+
+`apkg analyze` also writes a self-contained static dashboard to `documentation/APKG_DASHBOARD.html`. Open it directly, or run `apkg open --path ./docs`, without a local server.
+
+## Configuration
+
+APKG is local-first and works without environment variables. The following opt-in controls are available when the API or static dashboard is exposed beyond a trusted loopback session:
+
+| Variable | Applies to | Purpose |
+|---|---|---|
+| `APKG_API_TOKEN` | API server | Require `Authorization: Bearer <token>` on `/api/*`. Health and API docs stay public. |
+| `APKG_ALLOWED_ROOTS` | API server | Comma- or semicolon-separated roots allowed for project registration and Git endpoints. Requests outside them return HTTP 403. |
+| `CORS_ORIGINS` | API server | Comma-separated allowed origins. If `*` is present, credentials are automatically disabled. |
+| `VITE_APKG_API_TOKEN` | Dashboard build/dev | Token sent by the dashboard; must match `APKG_API_TOKEN`. It is compiled into the bundle, so use it only for trusted local/private builds. See `dashboard-ui/.env.example`. |
+| `APKG_PDF_RENDERER` | Exports | `modern`, `playwright`, or `html` to opt into Playwright; ReportLab remains the default. |
+| `APKG_ENABLE_REFACTOR` | API server | Enables the annotation-only refactor preview endpoint. Disabled by default. |
+| `DATABASE_URL` | Workspace | PostgreSQL connection string. Install the optional driver with `pip install -e ".[postgres]"`. |
+
+Example local API with a token:
+
+```bash
+export APKG_API_TOKEN="replace-with-a-long-random-value"
+export APKG_ALLOWED_ROOTS="$HOME/projects"
+uvicorn apkg.server.app:create_app --factory --host 127.0.0.1 --port 4200
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:APKG_API_TOKEN = "replace-with-a-long-random-value"
+$env:APKG_ALLOWED_ROOTS = "C:\dev"
+uvicorn apkg.server.app:create_app --factory --host 127.0.0.1 --port 4200
+```
+
+The token is authentication only; it does not add users, roles, or project-level authorization. Keep the server bound to `127.0.0.1` unless a reverse proxy and RBAC are in place.
 
 ## Documentation
 
@@ -115,6 +155,11 @@ The static HTML dashboard is written as a single file, so you can open `document
 ```bash
 pip install -e ".[dev]"
 pytest tests/ -v
+
+cd dashboard-ui
+npm install
+npm test -- --run
+npm run build
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.

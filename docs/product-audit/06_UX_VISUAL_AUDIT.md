@@ -106,6 +106,9 @@ The visual audit found that several screens looked more capable than the product
 | Infrastructure | Hardcoded CPU/memory/latency telemetry | Static stack inventory + “No runtime telemetry” |
 | Settings | Fake profile/team/billing/API keys/notifications | Explicit “not implemented” panels |
 | Integrations | Placeholder tokens and unvalidated providers | GitHub/Jira/Slack validation only; no sync claim |
+| Legacy charts | Index-based “maintainability” and hardcoded stack chips | Score dimensions, per-entity TCC cohesion, detected stack; invented radar benchmark removed |
+| Project cards | Missing metrics defaulted to 88% health, 3 risks, 14 services and “hace 2 h” | Missing values show `—`; timestamp uses `last_analysis_at` |
+| Project import modal | GitHub/ZIP selectors had no implementation | Only the implemented local-path flow is offered; the limitation is stated |
 | Services | “Score: 0” implying quality | “Complexity: 0” |
 | Static mode | “Live” / broken score / 0 connections | Honest static badge, score 86/B, 5 connections |
 
@@ -124,7 +127,7 @@ This is the single biggest UX improvement in the audit: **the interface no longe
 7. **Mobile Chrome headless crop.** Not a product bug; validated with Playwright.
 
 Remaining visual defects:
-- `MANTENIBILIDAD` is sometimes a proxy (cohesion/complexity) rather than a directly measured dimension. The label should be documented or renamed.
+- `MANTENIBILIDAD` is still a proxy (cohesion/complexity) rather than a directly measured dimension, but the tooltip now says so explicitly. A future schema should either measure it or rename it.
 - The static overview still shows a one-point “Trends over time” chart, which is truthful but visually uninformative.
 - Empty infrastructure/settings panels are honest but aesthetically unfinished.
 - PDF covers are functional but not brand-consistent with the dark UI.

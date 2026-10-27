@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel
 
 from apkg.workspace import WorkspaceManager
+from ..path_policy import ensure_path_allowed
 
 router = APIRouter(tags=["projects"])
 _manager = WorkspaceManager()
@@ -52,8 +53,8 @@ def list_projects():
 @router.post("/projects", response_model=ProjectResponse, status_code=201)
 def create_project(body: ProjectCreate):
     """Register a new project."""
-    # Validate path exists
-    project_path = Path(body.path)
+    # Validate path exists and is inside the optional allowlist.
+    project_path = ensure_path_allowed(body.path)
     if not project_path.exists():
         raise HTTPException(status_code=400, detail=f"Path does not exist: {body.path}")
     if not project_path.is_dir():
