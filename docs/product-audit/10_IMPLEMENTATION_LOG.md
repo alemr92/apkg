@@ -314,7 +314,7 @@ These changes were made in a second iteration after the audit commit.
 
 - Added `postgres = ["psycopg2-binary>=2.9.0"]` optional extra.
 - Added 24 Python regression tests across auth, path policy, integrations, WebSocket, atomic writes, score serialization, analysis startup, and CLI open.
-- Final results: **1,053 passed, 4 skipped**; **16 Vitest tests passed**; static build **6,439.84 kB** JS / **1,593.14 kB** gzip.
+- Final results: **1,053 passed, 4 skipped**; **16 Vitest tests passed**; static build **6,439.94 kB** JS / **1,593.16 kB** gzip.
 
 ### 10.8 Maintainability semantics
 
@@ -341,7 +341,7 @@ These changes were made in a second iteration after the audit commit.
 - The chart now plots measured confidence and per-entity TCC cohesion.
 - The radar uses real score dimensions and no longer includes hardcoded benchmark values.
 - Technology chips come from `technology_stack`/detected languages, not a fixed React/Tailwind list.
-- Production static build regenerated with the demo model: **6,439.84 kB** JS / **1,593.14 kB** gzip.
+- Production static build regenerated with the demo model: **6,439.94 kB** JS / **1,593.16 kB** gzip.
 
 ### 10.11 Project-card defaults
 
@@ -366,3 +366,11 @@ These changes were made in a second iteration after the audit commit.
 - Loading a project whose analysis had already failed now restores `analysisStatus = failed` and the server-provided reason.
 - Previously the hook only checked `running`; a page reload fell through to an empty model with no error.
 - The new hook test mocks a 404 model and a failed status with `message: 'queue is full'` and asserts the error is surfaced.
+
+### 10.14 Static projects page
+
+**Files:** `dashboard-ui/src/pages/ProjectsPage.tsx`
+
+- Static artifacts store the embedded project in `staticProject`; `ProjectsPage` only read `staticProjects`, so `/projects` reported “0 projects imported”.
+- The page now falls back to `staticProject` when the list is empty in static mode.
+- Playwright confirms `/projects` shows `spring-rest-full`, 86%, and zero console errors.

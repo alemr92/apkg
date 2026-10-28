@@ -109,6 +109,7 @@ The visual audit found that several screens looked more capable than the product
 | Legacy charts | Index-based “maintainability” and hardcoded stack chips | Score dimensions, per-entity TCC cohesion, detected stack; invented radar benchmark removed |
 | Project cards | Missing metrics defaulted to 88% health, 3 risks, 14 services and “hace 2 h” | Missing values show `—`; timestamp uses `last_analysis_at` |
 | Project import modal | GitHub/ZIP selectors had no implementation | Only the implemented local-path flow is offered; the limitation is stated |
+| Static projects page | Reported “0 projects imported” despite the embedded model | Reads the `staticProject` fallback and lists the embedded project |
 | Services | “Score: 0” implying quality | “Complexity: 0” |
 | Static mode | “Live” / broken score / 0 connections | Honest static badge, score 86/B, 5 connections |
 

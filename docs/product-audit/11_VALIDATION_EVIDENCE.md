@@ -85,7 +85,7 @@ Result:
 ```text
 dist/index.html                 0.76 kB
 dist/assets/index-*.css       138.39 kB (22.05 kB gzip)
-dist/assets/index-*.js      6,439.84 kB (1,593.14 kB gzip)
+dist/assets/index-*.js      6,439.94 kB (1,593.16 kB gzip)
 built in 43.69s
 ```
 
@@ -119,7 +119,7 @@ The live topology screenshot was captured with Playwright at 1600×1200 in dark 
 - Maintainability KPI: **3%** (cohesion-derived fallback, not `NaN`)
 - Risk feed: **“Static model”**, no active alerts
 - Console errors: **0**
-- Home and `#/legacy` smoke test after the chart/project-card honesty fixes: **0 console errors**; legacy renders the measured dashboard with no missing-model crash.
+- Home, `/projects`, static project overview, and `#/legacy` smoke test after the chart/project-card/import/analysis-state fixes: **0 console errors**. `/projects` lists `spring-rest-full` at 86%.
 
 **Evidence:** `static-overview.png` (final, 1600×1200).
 

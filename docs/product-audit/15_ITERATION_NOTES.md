@@ -10,8 +10,8 @@
 | Working tree | Hardening changes below are uncommitted |
 | Python | **1,053 passed, 4 skipped** in 84.44 s |
 | Coverage | **63%** (`21,302` statements, `7,833` missed) |
-| Frontend | **16 Vitest tests passed**, 5 files, 17.41 s |
-| Static artifact | `dashboard-ui/dist/`; JS 6,439.84 kB (1,593.14 kB gzip) |
+| Frontend | **16 Vitest tests passed**, 5 files, 8.19 s |
+| Static artifact | `dashboard-ui/dist/`; JS 6,439.94 kB (1,593.16 kB gzip) |
 | Live project | `spring-basic-audit`: 40/F, 3 nodes/2 connections, zero console errors |
 | Static model | 86/B, maintainability proxy 3%, 22 nodes/5 connections |
 
@@ -37,6 +37,7 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 16. Project import modal only offers the implemented local-path flow; GitHub/ZIP selector removed and the limitation is stated.
 17. Analysis failure `error` is normalized to `message`, so the UI shows the real reason instead of a generic failure.
 18. Loading a project with a failed analysis restores the failed state and reason instead of falling through to an empty model.
+19. Static `/projects` now lists the embedded project instead of reporting zero imports.
 
 ## Residual blockers / not verified
 

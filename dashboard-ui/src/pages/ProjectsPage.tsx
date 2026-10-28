@@ -18,6 +18,14 @@ export function ProjectsPage() {
       if (!Array.isArray(staticProjects)) staticProjects = [staticProjects];
     }
   } catch(e) {}
+  // Static artifacts store the embedded project under `staticProject`; older
+  // builds used `staticProjects`. Keep both readable so /projects is not empty.
+  if (isStatic && staticProjects.length === 0) {
+    try {
+      const legacyProject = sessionStorage.getItem('staticProject');
+      if (legacyProject) staticProjects = [JSON.parse(legacyProject)];
+    } catch (e) {}
+  }
 
   const { data: projects = [] } = useQuery<Project[]>({
     queryKey: ['projects'],
