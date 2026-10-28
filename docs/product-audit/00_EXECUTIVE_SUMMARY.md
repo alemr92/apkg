@@ -24,8 +24,8 @@ Optional bearer authentication (`APKG_API_TOKEN`) and an optional filesystem all
 | Correctness / trust | Fair → Good | Several silent-zero and fabricated-data defects fixed in this audit |
 | Security | Fair (local only) | Optional bearer token, path allowlist, hardened refactor; no RBAC or audit log |
 | UX / visual | Good | Coherent dark workspace; Lighthouse accessibility 100; small-text and mobile performance issues |
-| Performance | Poor | 6,439.72 kB static JS; mobile Lighthouse performance 25, LCP 34.7 s |
-| Test depth | Fair | 1,053 Python tests pass, ~63% coverage; 15 frontend tests; critical UI paths not covered |
+| Performance | Poor | 6,439.84 kB static JS; mobile Lighthouse performance 25, LCP 34.7 s |
+| Test depth | Fair | 1,053 Python tests pass, ~63% coverage; 16 frontend tests; critical UI paths not covered |
 | Operability | Fair | Workspace-local storage, minimal schema migrations, optional auth/allowlist, soft-failing optional dependencies |
 | Documentation | Fair | Strong README/architecture docs, but large amounts of root-level debug/session clutter |
 
@@ -63,6 +63,7 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 26. **Legacy charts no longer fabricate data.** `#/legacy` now plots measured confidence and per-entity TCC cohesion, uses real score dimensions in its radar, and shows the detected stack instead of hardcoded technology chips.
 27. **Project cards no longer invent scores.** Missing score/risk/class values render as `—`, and the hardcoded “hace 2 h” timestamp is replaced by the real analysis date.
 28. **Analysis failures show the real reason.** The API’s `error` field is normalized into the `message` the UI already reads, instead of falling back to “Analysis failed”.
+29. **Failed analyses survive a reload.** Loading a project with a failed analysis restores the failed state and reason instead of showing an empty model.
 
 ---
 
@@ -74,8 +75,8 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 |---|---|---|
 | Python suite | **1,053 passed, 4 skipped** in 84.44 s | Verified |
 | Python coverage | **63%** overall (`21,302` statements, `7,833` missed; full run after hardening) | Verified |
-| Frontend tests | **15 passed** across 5 Vitest files | Verified |
-| Production build (embedded model) | JS **6,439.72 kB** (1,593.08 kB gzip), CSS 138.39 kB | Verified |
+| Frontend tests | **16 passed** across 6 Vitest files | Verified |
+| Production build (embedded model) | JS **6,439.84 kB** (1,593.14 kB gzip), CSS 138.39 kB | Verified |
 | Production build (API mode) | JS **5,530.39 kB** (1,522.49 kB gzip) | Verified |
 | Chunk warning | Single chunk > 2,000 kB | Verified |
 

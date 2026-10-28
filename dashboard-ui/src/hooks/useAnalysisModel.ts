@@ -350,12 +350,18 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
       }
     }
 
-    // 2. Check if analysis is already running
+    // 2. Check if analysis is already running or failed
     try {
       const status = await api.getAnalysisStatus(id);
-      if (status.status === 'running') {
+      if (status.status === 'running' || status.status === 'pending') {
         setAnalysisStatus('running');
         setIsLoading(true);
+        return;
+      }
+      if (status.status === 'failed') {
+        setAnalysisStatus('failed');
+        setError(new Error(status.message || 'Analysis failed'));
+        setIsLoading(false);
         return;
       }
     } catch {}

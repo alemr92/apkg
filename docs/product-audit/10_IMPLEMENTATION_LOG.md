@@ -202,7 +202,7 @@ lighthouse http://127.0.0.1:8000/#/project/static-project/snapshot/latest/overvi
   --output=json --output-path=docs/product-audit/evidence/lighthouse-overview-mobile-final.json
 ```
 
-**Final results:** 1,053 Python tests passed / 4 skipped; 15 Vitest tests passed; build succeeded; static artifact had zero console errors.
+**Final results:** 1,053 Python tests passed / 4 skipped; 16 Vitest tests passed; build succeeded; static artifact had zero console errors.
 
 ---
 
@@ -314,7 +314,7 @@ These changes were made in a second iteration after the audit commit.
 
 - Added `postgres = ["psycopg2-binary>=2.9.0"]` optional extra.
 - Added 24 Python regression tests across auth, path policy, integrations, WebSocket, atomic writes, score serialization, analysis startup, and CLI open.
-- Final results: **1,053 passed, 4 skipped**; **15 Vitest tests passed**; static build **6,439.72 kB** JS / **1,593.08 kB** gzip.
+- Final results: **1,053 passed, 4 skipped**; **16 Vitest tests passed**; static build **6,439.84 kB** JS / **1,593.14 kB** gzip.
 
 ### 10.8 Maintainability semantics
 
@@ -341,7 +341,7 @@ These changes were made in a second iteration after the audit commit.
 - The chart now plots measured confidence and per-entity TCC cohesion.
 - The radar uses real score dimensions and no longer includes hardcoded benchmark values.
 - Technology chips come from `technology_stack`/detected languages, not a fixed React/Tailwind list.
-- Production static build regenerated with the demo model: **6,439.72 kB** JS / **1,593.08 kB** gzip.
+- Production static build regenerated with the demo model: **6,439.84 kB** JS / **1,593.14 kB** gzip.
 
 ### 10.11 Project-card defaults
 
@@ -358,3 +358,11 @@ These changes were made in a second iteration after the audit commit.
 - The server reports failed analyses in `error`; the hook read `message`, so users saw only the generic “Analysis failed”.
 - `getAnalysisStatus` now normalizes `error` into `message`, preserving an explicit `message` when present.
 - Three Vitest cases cover failure normalization, explicit messages, and successful status without a message.
+
+### 10.13 Persisted failure on reload
+
+**Files:** `dashboard-ui/src/hooks/useAnalysisModel.ts`, `dashboard-ui/src/hooks/useAnalysisModel.test.ts`
+
+- Loading a project whose analysis had already failed now restores `analysisStatus = failed` and the server-provided reason.
+- Previously the hook only checked `running`; a page reload fell through to an empty model with no error.
+- The new hook test mocks a 404 model and a failed status with `message: 'queue is full'` and asserts the error is surfaced.

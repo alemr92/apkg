@@ -169,7 +169,7 @@ The app supports Spanish and English. The default model/UI language can appear m
 
 | Finding | Severity | Evidence | Impact |
 |---|---|---|---|
-| Monolithic frontend bundle | High | 6,439.72 kB JS; unused JS 3,821 KiB | Poor mobile load, Lighthouse 25 |
+| Monolithic frontend bundle | High | 6,439.84 kB JS; unused JS 3,821 KiB | Poor mobile load, Lighthouse 25 |
 | No authorization/RBAC | High | 42 operations; optional token but no roles/project scoping | Any token holder or unauthenticated caller on an exposed bind can read/delete data |
 | Minimal migration/concurrency story | Medium | `workspace/database.py`, `manager.py` | Upgrades are possible but sparse; atomic writes prevent torn files, not lost updates |
 | Server/workspace coverage 0–32% | Medium | Coverage report | Regressions in persistence/API boundaries are under-tested |

@@ -11,8 +11,8 @@
 |---|---|---|
 | Python | **1,053 passed, 4 skipped** | 84.44 s |
 | Python coverage | **63%** (`21,302` statements, `7,833` missed) | - |
-| Frontend | **15 passed, 5 files** | 3.71 s |
-| Production build | Success; single 6.4 MB JS chunk (static model) / 5.5 MB (API mode) | 23.47 s / 30.34 s |
+| Frontend | **16 passed, 6 files** | 3.71 s |
+| Production build | Success; single 6.4 MB JS chunk (static model) / 5.5 MB (API mode) | 217.41 s / 30.34 s |
 | Static artifact smoke test | No console errors; score 86/B; 22 nodes/5 connections | Manual |
 
 ### Test files
@@ -23,7 +23,7 @@
 - API contract tests.
 - Analyzer, parser, scoring, smells, exporters, workspace, worker, Git, security regressions.
 - API auth, path policy, integration boundary, analysis WebSocket, and atomic workspace writes.
-- Frontend: `staticMode`, `timeline`, `useTimeline`, `TimelineView`, `analysisStatus`.
+- Frontend: `staticMode`, `timeline`, `useTimeline`, `TimelineView`, `analysisStatus`, `useAnalysisModel`.
 
 ### Skips
 

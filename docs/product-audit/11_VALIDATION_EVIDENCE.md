@@ -69,8 +69,8 @@ npm test
 Result:
 
 ```text
-Test Files  4 passed (4)
-Tests       15 passed (15)
+Test Files  6 passed (6)
+Tests       16 passed (16)
 ```
 
 ### Production build
@@ -85,8 +85,8 @@ Result:
 ```text
 dist/index.html                 0.76 kB
 dist/assets/index-*.css       138.39 kB (22.05 kB gzip)
-dist/assets/index-*.js      6,439.72 kB (1,593.08 kB gzip)
-built in 23.47s
+dist/assets/index-*.js      6,439.84 kB (1,593.14 kB gzip)
+built in 43.69s
 ```
 
 Vite warned that the chunk exceeds 2,000 kB.
