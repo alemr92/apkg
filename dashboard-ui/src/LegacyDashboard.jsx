@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { mockModel } from './data/mockModel';
 import { apkgModel } from './generated/apkg-model';
 import { apkgSummary } from './generated/apkg-summary';
 import { apkgComparison } from './generated/apkg-comparison';
@@ -29,7 +28,7 @@ function DashboardShell() {
   const selectedComponent = useDashboardStore((state) => state.selectedComponent);
   const setSelectedComponent = useDashboardStore((state) => state.setSelectedComponent);
   const setAnalysisData = useDashboardStore((state) => state.setAnalysisData);
-  const [model, setModel] = useState(normalizeAnalysisModel(mockModel));
+  const [model, setModel] = useState(normalizeAnalysisModel({}));
   const summary = useMemo(() => normalizeSummary(apkgSummary), []);
   const comparison = useMemo(() => apkgComparison, []);
   const [loading, setLoading] = useState(true);
@@ -38,7 +37,7 @@ function DashboardShell() {
 
   useEffect(() => {
     const controller = new AbortController();
-    loadAnalysisModel({ inlineModel: apkgModel, fallbackModel: mockModel, signal: controller.signal })
+    loadAnalysisModel({ inlineModel: apkgModel, signal: controller.signal })
       .then((nextModel) => {
         setModel(normalizeAnalysisModel(nextModel));
         setAnalysisData(nextModel);
