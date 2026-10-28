@@ -10,8 +10,8 @@
 | Working tree | Hardening changes below are uncommitted |
 | Python | **1,053 passed, 4 skipped** in 84.44 s |
 | Coverage | **63%** (`21,302` statements, `7,833` missed) |
-| Frontend | **12 Vitest tests passed**, 4 files, 3.89 s |
-| Static artifact | `dashboard-ui/dist/`; JS 6,439.65 kB (1,593.03 kB gzip) |
+| Frontend | **15 Vitest tests passed**, 5 files, 3.47 s |
+| Static artifact | `dashboard-ui/dist/`; JS 6,439.72 kB (1,593.08 kB gzip) |
 | Live project | `spring-basic-audit`: 40/F, 3 nodes/2 connections, zero console errors |
 | Static model | 86/B, maintainability proxy 3%, 22 nodes/5 connections |
 
@@ -31,10 +31,11 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 10. Maintainability is an explicit complexity+cohesion proxy (`cohesion` serialized), not a duplicate of complexity.
 11. `apkg open --path` actually opens the artifact.
 12. README now documents the React/Vite workspace, not Streamlit.
-13. Analysis worker-submission failures mark the project failed instead of leaving it `running`.
+13. Analysis worker-submission failures mark the analysis status `failed` instead of leaving it `running`.
 14. Legacy charts use measured dimensions, TCC cohesion, and detected stack.
 15. Project cards show `—` for missing metrics instead of invented 88%/3/14 values and “hace 2 h”.
 16. Project import modal only offers the implemented local-path flow; GitHub/ZIP selector removed and the limitation is stated.
+17. Analysis failure `error` is normalized to `message`, so the UI shows the real reason instead of a generic failure.
 
 ## Residual blockers / not verified
 

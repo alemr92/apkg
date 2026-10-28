@@ -11,7 +11,7 @@
 |---|---|---|
 | Python | **1,053 passed, 4 skipped** | 84.44 s |
 | Python coverage | **63%** (`21,302` statements, `7,833` missed) | - |
-| Frontend | **12 passed, 4 files** | 3.71 s |
+| Frontend | **15 passed, 5 files** | 3.71 s |
 | Production build | Success; single 6.4 MB JS chunk (static model) / 5.5 MB (API mode) | 23.47 s / 30.34 s |
 | Static artifact smoke test | No console errors; score 86/B; 22 nodes/5 connections | Manual |
 
@@ -23,7 +23,7 @@
 - API contract tests.
 - Analyzer, parser, scoring, smells, exporters, workspace, worker, Git, security regressions.
 - API auth, path policy, integration boundary, analysis WebSocket, and atomic workspace writes.
-- Frontend: `staticMode`, `timeline`, `useTimeline`, `TimelineView`.
+- Frontend: `staticMode`, `timeline`, `useTimeline`, `TimelineView`, `analysisStatus`.
 
 ### Skips
 
@@ -79,7 +79,7 @@ Post-audit hardening tests:
 - `tests/test_workspace_atomic_writes.py`: atomic replacement leaves complete JSON and no temp files; model and snapshot writes use the same path.
 - `tests/test_enricher_score.py`: maintainability is the documented complexity+cohesion proxy, not a duplicate of complexity.
 - `tests/test_cli.py`: `apkg open` launches the generated dashboard and fails clearly when the artifact is missing.
-- `tests/test_analysis_trigger.py`: a worker submission failure marks the project failed instead of leaving it stuck in `running`.
+- `tests/test_analysis_trigger.py`: a worker submission failure marks the analysis status `failed` instead of leaving it stuck in `running`.
 
 `dashboard-ui/src/lib/staticMode.test.ts` covers:
 - embedded-model detection,

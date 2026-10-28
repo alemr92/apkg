@@ -3,6 +3,7 @@
  */
 
 import type { AnalysisModel, TimelineEntry, SnapshotSummary, SnapshotCompare } from '@/types';
+import { normalizeAnalysisStatus } from './analysisStatus';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -133,8 +134,10 @@ export const api = {
       body: JSON.stringify({}),
     }),
   
-  getAnalysisStatus: (id: string) => 
-    apiFetch<AnalysisStatus>(`/projects/${id}/analysis/status`),
+  getAnalysisStatus: async (id: string) =>
+    normalizeAnalysisStatus(
+      await apiFetch<AnalysisStatus>(`/projects/${id}/analysis/status`),
+    ),
 
   // Exports
   exportPDF: async (id: string, type: 'onboarding' | 'audit' | 'technical' = 'onboarding'): Promise<Blob> => {

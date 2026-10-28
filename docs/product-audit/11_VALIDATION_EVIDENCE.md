@@ -70,7 +70,7 @@ Result:
 
 ```text
 Test Files  4 passed (4)
-Tests       12 passed (12)
+Tests       15 passed (15)
 ```
 
 ### Production build
@@ -85,7 +85,7 @@ Result:
 ```text
 dist/index.html                 0.76 kB
 dist/assets/index-*.css       138.39 kB (22.05 kB gzip)
-dist/assets/index-*.js      6,439.65 kB (1,593.03 kB gzip)
+dist/assets/index-*.js      6,439.72 kB (1,593.08 kB gzip)
 built in 23.47s
 ```
 

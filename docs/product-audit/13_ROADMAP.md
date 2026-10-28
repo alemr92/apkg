@@ -65,7 +65,7 @@
 ### Reliability
 
 - [x] Atomic snapshot writes (same-directory temp + `os.replace`).
-- [x] Mark worker-submission failures as failed instead of leaving a stale `running` state.
+- [x] Mark worker-submission failures as `failed` instead of leaving a stale `running` analysis status.
 - [ ] Per-project analysis lock.
 - [ ] Worker leases/heartbeats and startup reconciliation for stale jobs.
 - [ ] Retry/cancel for analysis and PDF jobs.

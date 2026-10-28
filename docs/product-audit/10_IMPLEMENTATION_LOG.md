@@ -202,7 +202,7 @@ lighthouse http://127.0.0.1:8000/#/project/static-project/snapshot/latest/overvi
   --output=json --output-path=docs/product-audit/evidence/lighthouse-overview-mobile-final.json
 ```
 
-**Final results:** 1,053 Python tests passed / 4 skipped; 12 Vitest tests passed; build succeeded; static artifact had zero console errors.
+**Final results:** 1,053 Python tests passed / 4 skipped; 15 Vitest tests passed; build succeeded; static artifact had zero console errors.
 
 ---
 
@@ -314,7 +314,7 @@ These changes were made in a second iteration after the audit commit.
 
 - Added `postgres = ["psycopg2-binary>=2.9.0"]` optional extra.
 - Added 24 Python regression tests across auth, path policy, integrations, WebSocket, atomic writes, score serialization, analysis startup, and CLI open.
-- Final results: **1,053 passed, 4 skipped**; **12 Vitest tests passed**; static build **6,439.65 kB** JS / **1,593.03 kB** gzip.
+- Final results: **1,053 passed, 4 skipped**; **15 Vitest tests passed**; static build **6,439.72 kB** JS / **1,593.08 kB** gzip.
 
 ### 10.8 Maintainability semantics
 
@@ -329,8 +329,8 @@ These changes were made in a second iteration after the audit commit.
 
 **Files:** `apkg/server/routes/analysis.py`, `tests/test_analysis_trigger.py`
 
-- A rejected worker submission (for example, a full or stopped queue) now marks the project as `failed` and returns HTTP 500 with a stable message.
-- Previously the project stayed in `running`, so every retry returned HTTP 409 and progress looked permanently stuck.
+- A rejected worker submission (for example, a full or stopped queue) now marks the analysis status as `failed` and returns HTTP 500 with a stable message.
+- Previously the analysis status stayed in `running`, so every retry returned HTTP 409 and progress looked permanently stuck.
 - Regression test mocks a failing submit and asserts the failed status is observable.
 
 ### 10.10 Legacy chart honesty
@@ -341,7 +341,7 @@ These changes were made in a second iteration after the audit commit.
 - The chart now plots measured confidence and per-entity TCC cohesion.
 - The radar uses real score dimensions and no longer includes hardcoded benchmark values.
 - Technology chips come from `technology_stack`/detected languages, not a fixed React/Tailwind list.
-- Production static build regenerated with the demo model: **6,439.65 kB** JS / **1,593.03 kB** gzip.
+- Production static build regenerated with the demo model: **6,439.72 kB** JS / **1,593.08 kB** gzip.
 
 ### 10.11 Project-card defaults
 
@@ -350,3 +350,11 @@ These changes were made in a second iteration after the audit commit.
 - Removed fallbacks that displayed `88%` health, `3` risks, `14` services/classes, and `hace 2 h` when the API had no value.
 - Missing values now render as `—`; the language falls back to `Desconocido`; the timestamp uses `last_analysis_at`.
 - KPI aggregation ignores unscored projects instead of injecting `88`, `14`, or `3`.
+
+### 10.12 Analysis failure reason
+
+**Files:** `dashboard-ui/src/lib/analysisStatus.ts`, `dashboard-ui/src/lib/api.ts`, `dashboard-ui/src/lib/analysisStatus.test.ts`
+
+- The server reports failed analyses in `error`; the hook read `message`, so users saw only the generic “Analysis failed”.
+- `getAnalysisStatus` now normalizes `error` into `message`, preserving an explicit `message` when present.
+- Three Vitest cases cover failure normalization, explicit messages, and successful status without a message.
