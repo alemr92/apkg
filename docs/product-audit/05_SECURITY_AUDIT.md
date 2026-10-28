@@ -101,7 +101,7 @@ An optional bearer-token middleware now protects `/api/*` when `APKG_API_TOKEN` 
 
 **Impact:** An exposed API can be used to inspect arbitrary Git repositories readable by the service account, and analysis can be pointed at sensitive directories.
 
-**Status:** **Partially hardened.** `APKG_ALLOWED_ROOTS` now restricts project registration and all synchronous/async Git endpoints to configured roots (comma- or semicolon-separated). It is opt-in; when unset, any local path is accepted for backwards compatibility.
+**Status:** **Partially hardened.** `APKG_ALLOWED_ROOTS` now restricts project registration, analysis/watch triggers, and all synchronous/async Git endpoints to configured roots (comma- or semicolon-separated). Analysis re-checks the stored path, so adding the allowlist after registration or editing the workspace directly cannot bypass it. It is opt-in; when unset, any local path is accepted for backwards compatibility.
 
 **Remediation:** set `APKG_ALLOWED_ROOTS` before exposing the API, reject symlinks in project paths, and prefer a registered project ID over an arbitrary path. Regression tests cover inside/outside roots.
 

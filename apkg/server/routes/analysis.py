@@ -13,6 +13,7 @@ from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from apkg.workspace import WorkspaceManager
 from apkg.pipeline import Pipeline
 from apkg.worker.job_queue import Job, JobPriority, JobStatus
+from apkg.server.path_policy import ensure_path_allowed
 
 router = APIRouter(tags=["analysis"])
 # WebSockets are exposed at /ws, outside the /api prefix, so the Vite proxy and
@@ -31,6 +32,10 @@ async def trigger_analysis(project_id: str):
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
+    # Re-check the stored path: an allowlist may have been added after the
+    # project was registered, or the workspace may have been edited directly.
+    project_path = ensure_path_allowed(project.path)
+
     if project_id in _active_jobs and _active_jobs[project_id].get("status") == "running":
         raise HTTPException(status_code=409, detail="Analysis already running")
 
@@ -41,7 +46,7 @@ async def trigger_analysis(project_id: str):
     try:
         job_id = await worker_manager.submit(
             job_type="analysis",
-            params={"project_id": project_id, "path": project.path},
+            params={"project_id": project_id, "path": str(project_path)},
             priority=JobPriority.CRITICAL,
             deduplicate=True,
         )
@@ -102,9 +107,11 @@ async def start_watching(project_id: str):
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
+    project_path = ensure_path_allowed(project.path)
+
     from apkg.server.app import worker_manager
-    await worker_manager.watch_project(project_id, project.path)
-    return {"status": "watching", "project_id": project_id, "path": project.path}
+    await worker_manager.watch_project(project_id, str(project_path))
+    return {"status": "watching", "project_id": project_id, "path": str(project_path)}
 
 
 @router.delete("/projects/{project_id}/watch")

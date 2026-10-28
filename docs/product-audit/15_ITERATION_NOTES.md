@@ -8,8 +8,8 @@
 |---|---|
 | Base commit | `cd6d3e6` on `master`; no push |
 | Working tree | Iteration changes committed; only intentional untracked inputs remain |
-| Python | **1,053 passed, 4 skipped** in 84.44 s |
-| Coverage | **63%** (`21,302` statements, `7,833` missed) |
+| Python | **1,054 passed, 4 skipped** in 173.87 s |
+| Coverage | **63%** (`21,305` statements, `7,833` missed) |
 | Frontend | **16 Vitest tests passed**, 6 files, 9.57 s |
 | Static artifact | `dashboard-ui/dist/`; JS 6,439.65 kB (1,593.02 kB gzip) |
 | Live project | `spring-basic-audit`: 40/F, 3 nodes/2 connections, zero console errors |
@@ -40,6 +40,7 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 19. Static `/projects` now lists the embedded project instead of reporting zero imports.
 20. Legacy mode no longer falls back to the fictional “Spring Basic” mock model; failures show an empty model and the error.
 21. Project cards show the real `project.path` and hide delete in static mode, where no delete API exists.
+22. Analysis/watch triggers re-check `APKG_ALLOWED_ROOTS` against the stored project path before submitting work.
 
 ## Residual blockers / not verified
 

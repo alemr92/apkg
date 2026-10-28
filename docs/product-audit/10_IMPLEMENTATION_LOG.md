@@ -202,7 +202,7 @@ lighthouse http://127.0.0.1:8000/#/project/static-project/snapshot/latest/overvi
   --output=json --output-path=docs/product-audit/evidence/lighthouse-overview-mobile-final.json
 ```
 
-**Final results:** 1,053 Python tests passed / 4 skipped; 16 Vitest tests passed; build succeeded; static artifact had zero console errors.
+**Final results:** 1,054 Python tests passed / 4 skipped; 16 Vitest tests passed; build succeeded; static artifact had zero console errors.
 
 ---
 
@@ -314,7 +314,7 @@ These changes were made in a second iteration after the audit commit.
 
 - Added `postgres = ["psycopg2-binary>=2.9.0"]` optional extra.
 - Added 24 Python regression tests across auth, path policy, integrations, WebSocket, atomic writes, score serialization, analysis startup, and CLI open.
-- Final results: **1,053 passed, 4 skipped**; **16 Vitest tests passed**; static build **6,439.65 kB** JS / **1,593.02 kB** gzip.
+- Final results: **1,054 passed, 4 skipped**; **16 Vitest tests passed**; static build **6,439.65 kB** JS / **1,593.02 kB** gzip.
 
 ### 10.8 Maintainability semantics
 
@@ -390,3 +390,12 @@ These changes were made in a second iteration after the audit commit.
 - Cards displayed `apkg/<name>` regardless of the real project path; they now render `project.path` or `—`.
 - Static cards no longer show the delete menu, which previously called the API and failed silently.
 - Playwright confirms `/projects` shows `examples\spring-rest-full` and zero console errors.
+
+### 10.17 Analysis allowlist re-check
+
+**Files:** `apkg/server/routes/analysis.py`, `tests/test_path_policy.py`
+
+- `APKG_ALLOWED_ROOTS` was enforced when registering a project and on Git endpoints, but not when triggering analysis or watching an already-registered project.
+- `trigger_analysis` and `start_watching` now resolve and validate the stored path before submitting work.
+- Regression test registers a project outside the allowlist and asserts HTTP 403, no worker submission, and no stale active job.
+- Python suite: **1,054 passed, 4 skipped**; coverage **63%** (`21,305` statements).

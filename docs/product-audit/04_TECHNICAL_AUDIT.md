@@ -15,7 +15,7 @@
 | Concurrency | Fair | Single-process assumptions; worker lifecycle fixed; no stress test |
 | Persistence | Fair | SQLite + files; no migrations; no multi-process locking |
 | Frontend structure | Fair | Feature-rich but monolithic; one 6.4 MB bundle |
-| Test depth | Fair | 1,053 tests, ~63% coverage; server/workspace gaps |
+| Test depth | Fair | 1,054 tests, ~63% coverage; server/workspace gaps |
 | Build/release | Fair | Deterministic build; tracked generated artifacts are easy to dirty |
 | Dependency posture | Fair | MIT/Apache/BSD mostly; no SCA or lockfile audit run |
 | Security boundary | Partial | Optional bearer token and path allowlist; no RBAC/audit log |
