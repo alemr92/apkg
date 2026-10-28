@@ -121,7 +121,7 @@ export function ProjectsPage() {
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-bold text-sm text-[var(--foreground)] truncate">{project.name}</h3>
-                    <p className="text-[11px] text-[var(--muted-foreground)] truncate mt-0.5">apkg/{project.name}</p>
+                    <p className="text-[11px] text-[var(--muted-foreground)] truncate mt-0.5">{project.path || '—'}</p>
                   </div>
                 </div>
               </div>

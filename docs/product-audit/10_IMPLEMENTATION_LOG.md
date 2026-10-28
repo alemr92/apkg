@@ -314,7 +314,7 @@ These changes were made in a second iteration after the audit commit.
 
 - Added `postgres = ["psycopg2-binary>=2.9.0"]` optional extra.
 - Added 24 Python regression tests across auth, path policy, integrations, WebSocket, atomic writes, score serialization, analysis startup, and CLI open.
-- Final results: **1,053 passed, 4 skipped**; **16 Vitest tests passed**; static build **6,439.66 kB** JS / **1,593.03 kB** gzip.
+- Final results: **1,053 passed, 4 skipped**; **16 Vitest tests passed**; static build **6,439.65 kB** JS / **1,593.02 kB** gzip.
 
 ### 10.8 Maintainability semantics
 
@@ -341,7 +341,7 @@ These changes were made in a second iteration after the audit commit.
 - The chart now plots measured confidence and per-entity TCC cohesion.
 - The radar uses real score dimensions and no longer includes hardcoded benchmark values.
 - Technology chips come from `technology_stack`/detected languages, not a fixed React/Tailwind list.
-- Production static build regenerated with the demo model: **6,439.66 kB** JS / **1,593.03 kB** gzip.
+- Production static build regenerated with the demo model: **6,439.65 kB** JS / **1,593.02 kB** gzip.
 
 ### 10.11 Project-card defaults
 
@@ -382,3 +382,11 @@ These changes were made in a second iteration after the audit commit.
 - `#/legacy` started with a fictional “Spring Basic” model and reused it whenever `/analysis/model.json` failed.
 - The initial state is now an empty normalized model, and `loadAnalysisModel` no longer receives a fallback.
 - A failed load shows the empty state and error instead of invented scores, counts, or maintainability values.
+
+### 10.16 Project-card path and static delete
+
+**Files:** `dashboard-ui/src/pages/ProjectHub.tsx`, `dashboard-ui/src/pages/ProjectsPage.tsx`
+
+- Cards displayed `apkg/<name>` regardless of the real project path; they now render `project.path` or `—`.
+- Static cards no longer show the delete menu, which previously called the API and failed silently.
+- Playwright confirms `/projects` shows `examples\spring-rest-full` and zero console errors.

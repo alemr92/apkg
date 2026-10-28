@@ -334,27 +334,29 @@ export function ProjectHub() {
                           {project.name}
                         </h3>
                         <p className="text-[11px] text-[var(--muted-foreground)] truncate mt-0.5" title={project.path}>
-                          apkg/{project.name}
+                          {project.path || '—'}
                         </p>
                       </div>
                     </div>
                     {/* More Menu (Three dots) instead of Trash by default to match design */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        // Instead of immediate delete, maybe show a dropdown. For now, it will delete to keep functionality.
-                        handleDelete(project.id, e);
-                      }}
-                      className="p-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors opacity-60 hover:opacity-100"
-                      title="Opciones"
-                    >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <circle cx="12" cy="12" r="1"></circle>
-                        <circle cx="19" cy="12" r="1"></circle>
-                        <circle cx="5" cy="12" r="1"></circle>
-                      </svg>
-                    </button>
+                    {!isStatic && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          // Instead of immediate delete, maybe show a dropdown. For now, it will delete to keep functionality.
+                          handleDelete(project.id, e);
+                        }}
+                        className="p-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors opacity-60 hover:opacity-100"
+                        title="Opciones"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="1"></circle>
+                          <circle cx="19" cy="12" r="1"></circle>
+                          <circle cx="5" cy="12" r="1"></circle>
+                        </svg>
+                      </button>
+                    )}
                   </div>
 
                   {/* Card Body Stats - rellenas de color como topología */}
