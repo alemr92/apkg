@@ -207,7 +207,7 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
         <div className="flex items-center gap-3">
           <h2 className="text-lg font-bold" style={{ color: 'var(--foreground)' }}>Architecture</h2>
           <span className="text-xs font-mono" style={{ color: 'var(--muted-foreground)' }}>
-            {model?.project_name || 'ecommerce-api'} / {model?.metadata?.version || model?.summary?.archScore?.grade || 'N/A'}
+            {model?.project_name || '—'} / {model?.metadata?.version || model?.summary?.archScore?.grade || '—'}
           </span>
         </div>
         <div className="rounded-xl p-12 text-center"
@@ -527,7 +527,7 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
       <div className="flex items-center gap-3">
         <h2 className="text-lg font-bold" style={{ color: 'var(--foreground)' }}>Architecture</h2>
         <span className="text-xs font-mono" style={{ color: 'var(--muted-foreground)' }}>
-          {model?.project_name || 'ecommerce-api'} / {model?.metadata?.version || model?.summary?.archScore?.grade || 'N/A'}
+          {model?.project_name || '—'} / {model?.metadata?.version || model?.summary?.archScore?.grade || '—'}
         </span>
       </div>
 

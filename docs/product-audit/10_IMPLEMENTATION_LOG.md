@@ -314,7 +314,7 @@ These changes were made in a second iteration after the audit commit.
 
 - Added `postgres = ["psycopg2-binary>=2.9.0"]` optional extra.
 - Added 24 Python regression tests across auth, path policy, integrations, WebSocket, atomic writes, score serialization, analysis startup, and CLI open.
-- Final results: **1,054 passed, 4 skipped**; **16 Vitest tests passed**; static build **6,439.53 kB** JS / **1,593.02 kB** gzip.
+- Final results: **1,054 passed, 4 skipped**; **16 Vitest tests passed**; static build **6,439.53 kB** JS / **1,593.04 kB** gzip.
 
 ### 10.8 Maintainability semantics
 
@@ -341,7 +341,7 @@ These changes were made in a second iteration after the audit commit.
 - The chart now plots measured confidence and per-entity TCC cohesion.
 - The radar uses real score dimensions and no longer includes hardcoded benchmark values.
 - Technology chips come from `technology_stack`/detected languages, not a fixed React/Tailwind list.
-- Production static build regenerated with the demo model: **6,439.53 kB** JS / **1,593.02 kB** gzip.
+- Production static build regenerated with the demo model: **6,439.53 kB** JS / **1,593.04 kB** gzip.
 
 ### 10.11 Project-card defaults
 
@@ -416,3 +416,11 @@ These changes were made in a second iteration after the audit commit.
 - An empty path silently became `C:\dev\projects\<name>`, registering a directory the user never chose.
 - The path is now required, the server call receives only the typed value, and the dead static branch was removed because the artifact is read-only.
 - The folder picker no longer pretends to supply a path: browsers only expose the folder name, so it fills the name and asks for the path to be pasted.
+
+### 10.20 Honest project KPIs
+
+**Files:** `dashboard-ui/src/pages/ProjectHub.tsx`, `dashboard-ui/src/components/views/ArchitectureView.tsx`
+
+- The “Servicios” KPI summed `classes_count`, so it showed classes under the wrong label; it is now “Clases analizadas”.
+- Average health rendered `0%` when no project had a score; it now renders `—`.
+- Architecture headers fell back to the literal project name `ecommerce-api`; they now render `—`.

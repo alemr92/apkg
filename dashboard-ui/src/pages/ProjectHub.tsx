@@ -92,7 +92,7 @@ export function ProjectHub() {
     const scored = allProjects.filter((p: any) => p.score !== null && p.score !== undefined && Number.isFinite(Number(p.score)));
     const avgHealth = scored.length > 0
       ? Math.round(scored.reduce((sum, p: any) => sum + Number(p.score), 0) / scored.length)
-      : 0;
+      : null;
 
     return { totalProjects, totalServices, totalRisks, avgHealth };
   }, [allProjects]);
@@ -195,9 +195,9 @@ export function ProjectHub() {
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-5">
           {[
             { label: 'Proyectos', value: kpiStats.totalProjects, icon: FolderGit2, color: 'var(--violet)', bg: 'from-violet-500/30 to-fuchsia-400/10' },
-            { label: 'Servicios', value: Math.round(kpiStats.totalServices), icon: Boxes, color: 'oklch(0.68 0.18 310)', bg: 'from-pink-500/30 to-purple-400/10' },
+            { label: 'Clases analizadas', value: Math.round(kpiStats.totalServices), icon: Boxes, color: 'oklch(0.68 0.18 310)', bg: 'from-pink-500/30 to-purple-400/10' },
             { label: 'Riesgos Detectados', value: Math.round(kpiStats.totalRisks), icon: ShieldAlert, color: 'var(--coral)', bg: 'from-rose-500/30 to-orange-400/10' },
-            { label: 'Salud Promedio', value: `${Math.round(kpiStats.avgHealth)}%`, icon: Activity, color: 'var(--emerald)', bg: 'from-emerald-500/30 to-teal-400/10' }
+            { label: 'Salud Promedio', value: kpiStats.avgHealth === null ? '—' : `${kpiStats.avgHealth}%`, icon: Activity, color: 'var(--emerald)', bg: 'from-emerald-500/30 to-teal-400/10' }
           ].map((stat, i) => {
             const Icon = stat.icon;
             return (

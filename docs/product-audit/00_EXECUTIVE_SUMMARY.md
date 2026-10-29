@@ -70,6 +70,7 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 33. **Analysis and watch re-check the path allowlist.** Stored project paths are revalidated at trigger time, closing the gap where a project registered before `APKG_ALLOWED_ROOTS` was set could still be analyzed.
 34. **Static mode no longer offers fake project creation.** The import tile is hidden in the read-only artifact, and opening a user-created static entry no longer substitutes the embedded model.
 35. **Project import requires a real local path.** The form no longer invents `C:\dev\projects\<name>`; the path is required, and the folder picker explains that browsers hide absolute paths.
+36. **Dashboard KPIs match what they count.** “Servicios” actually summed classes and is now “Clases analizadas”; average health shows `—` instead of `0%` when no project has a score.
 
 ---
 
@@ -82,7 +83,7 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 | Python suite | **1,054 passed, 4 skipped** in 173.87 s | Verified |
 | Python coverage | **63%** overall (`21,305` statements, `7,833` missed; full run after hardening) | Verified |
 | Frontend tests | **16 passed** across 6 Vitest files | Verified |
-| Production build (embedded model) | JS **6,439.53 kB** (1,593.02 kB gzip), CSS 138.39 kB | Verified |
+| Production build (embedded model) | JS **6,439.53 kB** (1,593.04 kB gzip), CSS 138.39 kB | Verified |
 | Production build (API mode) | JS **5,530.39 kB** (1,522.49 kB gzip) | Verified |
 | Chunk warning | Single chunk > 2,000 kB | Verified |
 
