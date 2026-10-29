@@ -280,10 +280,7 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
             ? staticProjects.find((p: any) => p.id === id)
             : null;
           if (projObj) {
-            let baseStatic = await tryStaticModel(id);
-            if (!baseStatic) {
-              baseStatic = await tryStaticModel('static-project');
-            }
+            const baseStatic = await tryStaticModel(id);
             if (baseStatic) {
               const customizedData = {
                 ...baseStatic,

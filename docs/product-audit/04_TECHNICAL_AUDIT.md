@@ -93,7 +93,7 @@ Risks:
 
 ### 2.6 Performance characteristics
 
-- The production bundle is **6,439.65 kB JS** (1,593.02 kB gzip) with the embedded model; **5,530.39 kB** (1,522.49 kB gzip) in API mode. The embedded model is a large fraction; charts/graph libraries are the rest.
+- The production bundle is **6,439.68 kB JS** (1,593.05 kB gzip) with the embedded model; **5,530.39 kB** (1,522.49 kB gzip) in API mode. The embedded model is a large fraction; charts/graph libraries are the rest.
 - Mobile Lighthouse: performance **25**, LCP **34.7 s**, TBT **4,150 ms**, unused JS **3,821 KiB**.
 - Desktop: performance **55**, LCP **5.7 s**, TBT **120 ms**.
 - Server analysis of a small project is fast; large-repo throughput is claimed in README (<120 s for 5K files) but was not verified here.

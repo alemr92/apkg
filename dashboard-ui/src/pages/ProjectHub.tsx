@@ -259,26 +259,32 @@ export function ProjectHub() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {/* Import Tile (First) */}
-            <button
-              type="button"
-              onClick={() => setShowNewModal(true)}
-              className="group border-2 border-dashed border-border/60 rounded-3xl bg-[var(--surface)] hover:border-[var(--violet)]/60 flex flex-col items-center justify-center text-center p-8 h-[220px] transition-all duration-300"
-            >
-              <div className="h-12 w-12 rounded-2xl bg-[var(--violet-solid)]/10 text-[var(--violet)] flex items-center justify-center mb-4 transition-transform group-hover:scale-110">
-                <Plus size={20} />
-              </div>
-              <h3 className="font-semibold text-sm text-[var(--foreground)]">Importar nuevo proyecto</h3>
-              <p className="text-xs text-[var(--muted-foreground)] mt-1 max-w-[200px]">
-                Conecta GitHub o sube un repositorio local para analizar
-              </p>
-            </button>
+            {!isStatic && (
+              <button
+                type="button"
+                onClick={() => setShowNewModal(true)}
+                className="group border-2 border-dashed border-border/60 rounded-3xl bg-[var(--surface)] hover:border-[var(--violet)]/60 flex flex-col items-center justify-center text-center p-8 h-[220px] transition-all duration-300"
+              >
+                <div className="h-12 w-12 rounded-2xl bg-[var(--violet-solid)]/10 text-[var(--violet)] flex items-center justify-center mb-4 transition-transform group-hover:scale-110">
+                  <Plus size={20} />
+                </div>
+                <h3 className="font-semibold text-sm text-[var(--foreground)]">Importar nuevo proyecto</h3>
+                <p className="text-xs text-[var(--muted-foreground)] mt-1 max-w-[200px]">
+                  Registra una ruta local accesible por el servidor
+                </p>
+              </button>
+            )}
 
             {/* Empty Search State */}
             {filteredProjects.length === 0 && (
               <div className="col-span-full rounded-3xl border border-border/60 bg-[var(--surface)] p-12 text-center text-[var(--muted-foreground)]">
                 <FolderGit2 className="mx-auto mb-3 opacity-60" size={32} />
                 <p className="text-sm font-semibold">No se encontraron proyectos</p>
-                <p className="text-xs mt-1">Prueba a buscar con otro término o importa un nuevo proyecto.</p>
+                <p className="text-xs mt-1">
+                  {isStatic
+                    ? 'El artefacto estático solo incluye el análisis embebido.'
+                    : 'Prueba a buscar con otro término o importa un nuevo proyecto.'}
+                </p>
               </div>
             )}
 

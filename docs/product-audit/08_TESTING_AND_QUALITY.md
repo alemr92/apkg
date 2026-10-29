@@ -12,7 +12,7 @@
 | Python | **1,054 passed, 4 skipped** | 173.87 s |
 | Python coverage | **63%** (`21,305` statements, `7,833` missed) | - |
 | Frontend | **16 passed, 6 files** | 3.71 s |
-| Production build | Success; single 6.4 MB JS chunk (static model) / 5.5 MB (API mode) | 29.57 s / 30.34 s |
+| Production build | Success; single 6.4 MB JS chunk (static model) / 5.5 MB (API mode) | 25.37 s / 30.34 s |
 | Static artifact smoke test | No console errors; score 86/B; 22 nodes/5 connections | Manual |
 
 ### Test files

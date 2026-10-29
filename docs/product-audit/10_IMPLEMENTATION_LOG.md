@@ -314,7 +314,7 @@ These changes were made in a second iteration after the audit commit.
 
 - Added `postgres = ["psycopg2-binary>=2.9.0"]` optional extra.
 - Added 24 Python regression tests across auth, path policy, integrations, WebSocket, atomic writes, score serialization, analysis startup, and CLI open.
-- Final results: **1,054 passed, 4 skipped**; **16 Vitest tests passed**; static build **6,439.65 kB** JS / **1,593.02 kB** gzip.
+- Final results: **1,054 passed, 4 skipped**; **16 Vitest tests passed**; static build **6,439.68 kB** JS / **1,593.05 kB** gzip.
 
 ### 10.8 Maintainability semantics
 
@@ -341,7 +341,7 @@ These changes were made in a second iteration after the audit commit.
 - The chart now plots measured confidence and per-entity TCC cohesion.
 - The radar uses real score dimensions and no longer includes hardcoded benchmark values.
 - Technology chips come from `technology_stack`/detected languages, not a fixed React/Tailwind list.
-- Production static build regenerated with the demo model: **6,439.65 kB** JS / **1,593.02 kB** gzip.
+- Production static build regenerated with the demo model: **6,439.68 kB** JS / **1,593.05 kB** gzip.
 
 ### 10.11 Project-card defaults
 
@@ -399,3 +399,12 @@ These changes were made in a second iteration after the audit commit.
 - `trigger_analysis` and `start_watching` now resolve and validate the stored path before submitting work.
 - Regression test registers a project outside the allowlist and asserts HTTP 403, no worker submission, and no stale active job.
 - Python suite: **1,054 passed, 4 skipped**; coverage **63%** (`21,305` statements).
+
+### 10.18 Static mode is read-only
+
+**Files:** `dashboard-ui/src/pages/ProjectHub.tsx`, `dashboard-ui/src/hooks/useAnalysisModel.ts`
+
+- The import tile and its GitHub/local copy were still shown in static mode, even though the artifact cannot analyze or persist projects.
+- Static mode now hides the tile, and the empty state explains that only the embedded analysis exists.
+- Opening a user-created static entry no longer falls back to the embedded model under another project’s name.
+- Playwright confirms the embedded project still loads with zero console errors.
