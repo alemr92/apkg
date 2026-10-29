@@ -116,6 +116,7 @@ The visual audit found that several screens looked more capable than the product
 | Import path | Empty path silently defaulted to `C:\dev\projects\<name>` | Path is required; no invented location; picker explains the browser limit |
 | Dashboard KPIs | “Servicios” counted classes; health showed `0%` with no scores | Relabeled to “Clases analizadas”; missing average renders `—` |
 | Settings | Invented admin identity and “Connected” notifications | Shows real mode/origin and states that sign-in is not implemented |
+| AI insights | Missing reasoning was labeled “AI-generated” even in deterministic runs | Labeled as derived from the architecture analysis |
 | Services | “Score: 0” implying quality | “Complexity: 0” |
 | Static mode | “Live” / broken score / 0 connections | Honest static badge, score 86/B, 5 connections |
 

@@ -10,8 +10,8 @@
 | Working tree | Iteration changes committed; only intentional untracked inputs remain |
 | Python | **1,054 passed, 4 skipped** in 173.87 s |
 | Coverage | **63%** (`21,305` statements, `7,833` missed) |
-| Frontend | **16 Vitest tests passed**, 6 files, 3.27 s |
-| Static artifact | `dashboard-ui/dist/`; JS 6,439.51 kB (1,593.03 kB gzip) |
+| Frontend | **16 Vitest tests passed**, 6 files, 3.69 s |
+| Static artifact | `dashboard-ui/dist/`; JS 6,439.53 kB (1,593.04 kB gzip) |
 | Live project | `spring-basic-audit`: 40/F, 3 nodes/2 connections, zero console errors |
 | Static model | 86/B, maintainability proxy 3%, 22 nodes/5 connections |
 
@@ -45,6 +45,7 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 24. Project import requires an explicit local path; the `C:\dev\projects\<name>` fallback and the dead static-creation branch are gone.
 25. Project KPIs now match what they count: “Clases analizadas” instead of an incorrect “Servicios”, and `—` instead of `0%` for missing average health.
 26. Settings no longer invents an admin identity or “Connected” notifications; it reports the real mode, origin, and missing sign-in.
+27. Insight text no longer claims AI authorship when the deterministic pipeline produced it.
 
 ## Residual blockers / not verified
 

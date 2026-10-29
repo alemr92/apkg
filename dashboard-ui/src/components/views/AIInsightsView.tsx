@@ -94,10 +94,10 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
       description: ins.description || ins.message || ins.title || '',
       impact: ins.priority === 'critical' || ins.severity === 'critical' ? 'high' : ins.priority === 'high' || ins.severity === 'high' ? 'high' : ins.priority === 'medium' ? 'medium' : 'low',
       effort: ins.effort || (ins.priority === 'critical' ? 'large' : ins.priority === 'high' ? 'medium' : 'quick'),
-      reasoning: ins.recommendation || ins.reasoning || 'AI-generated recommendation based on architecture analysis.',
+      reasoning: ins.recommendation || ins.reasoning || (isEs ? 'Derivada del análisis de arquitectura.' : 'Derived from architecture analysis.'),
       affected_entities: Array.isArray(ins.affected_entities) ? ins.affected_entities : [],
     }));
-  }, [modelInsights]);
+  }, [modelInsights, isEs]);
   const effortLabels = isEs ? EFFORT_LABELS_ES : EFFORT_LABELS;
 
   const [chatMessages, setChatMessages] = useState<{ role: string; text: string }[]>([]);
