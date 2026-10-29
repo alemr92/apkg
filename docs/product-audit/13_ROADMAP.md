@@ -128,7 +128,7 @@
 | Mobile Lighthouse performance | 25 | 55 | 70+ |
 | Initial JS (raw) | 6.44 MB | 2.5 MB | < 1.5 MB |
 | Mobile LCP | 34.7 s | 6 s | < 2.5 s |
-| Python coverage | 63% | 68% | 75% |
+| Python coverage | 65% | 68% | 75% |
 | Workspace/server coverage | 0–35% | 50% | 70% |
 | Unauthenticated API ops | 42 by default; 0 when token configured | 0 for non-loopback | 0 |
 | Optional-tool status visible | No | Yes | Yes |

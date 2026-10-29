@@ -296,7 +296,7 @@ These changes were made in a second iteration after the audit commit.
 - Integration list matches the UI.
 - Slack validation is host/format-only; it never sends a test webhook message.
 - Jira validation is shape-only and rejects cleartext `http://` endpoints; it stores credentials without claiming a live connection test.
-- The duplicate `apkg/workspace/integrations.py` router received the same hardening so it cannot bypass the boundary if it is ever mounted.
+- The duplicate `apkg/workspace/integrations.py` router received the same hardening so it cannot bypass the boundary if it is ever mounted. (Superseded: all dead `apkg/workspace/*` route copies were deleted in 10.23.)
 - Plaintext token storage remains open.
 
 ### 10.5 WebSocket path and CORS
@@ -398,7 +398,7 @@ These changes were made in a second iteration after the audit commit.
 - `APKG_ALLOWED_ROOTS` was enforced when registering a project and on Git endpoints, but not when triggering analysis or watching an already-registered project.
 - `trigger_analysis` and `start_watching` now resolve and validate the stored path before submitting work.
 - Regression test registers a project outside the allowlist and asserts HTTP 403, no worker submission, and no stale active job.
-- Python suite: **1,054 passed, 4 skipped**; coverage **63%** (`21,305` statements).
+- Python suite: **1,054 passed, 4 skipped**; coverage **65%** (`20,587` statements).
 
 ### 10.18 Static mode is read-only
 
@@ -438,3 +438,11 @@ These changes were made in a second iteration after the audit commit.
 
 - Insights without a reasoning field were filled with “AI-generated recommendation based on architecture analysis”, even when the deterministic pipeline produced them.
 - The fallback is now “Derived from architecture analysis” (ES/EN) and follows the active locale.
+
+### 10.23 Remove dead duplicate route modules
+
+**Files:** `apkg/workspace/{ai,analysis,analysis_ext,exports,integrations,projects,vulnerabilities}.py` (deleted)
+
+- These seven modules were stale copies of the routers in `apkg/server/routes/`; nothing imported them, but three were byte-identical and the rest had drifted, creating a risk that future fixes would patch the wrong copy.
+- `apkg/workspace/database.py` and `manager.py` remain: they are the real persistence layer and are imported by the server.
+- Python suite: **1,054 passed, 4 skipped**; coverage rises from **63% to 65%** (`20,587` statements, `7,115` missed) because uncovered dead code is gone.

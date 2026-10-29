@@ -9,8 +9,8 @@
 
 | Suite | Result | Duration |
 |---|---|---|
-| Python | **1,054 passed, 4 skipped** | 173.87 s |
-| Python coverage | **63%** (`21,305` statements, `7,833` missed) | - |
+| Python | **1,054 passed, 4 skipped** | 81.53 s |
+| Python coverage | **65%** (`20,587` statements, `7,115` missed) | - |
 | Frontend | **16 passed, 6 files** | 3.71 s |
 | Production build | Success; single 6.4 MB JS chunk (static model) / 5.5 MB (API mode) | 23.69 s / 30.34 s |
 | Static artifact smoke test | No console errors; score 86/B; 22 nodes/5 connections | Manual |
@@ -35,7 +35,7 @@ Four tests are skipped. They were not individually triaged in this audit; skippe
 
 | Area | Coverage | Assessment |
 |---|---:|---|
-| **Total** | **63%** | Fair |
+| **Total** | **65%** | Fair |
 | Core analysis / scoring / smells | 70–96% | Good |
 | Legacy PDF exporter | 82% | Good |
 | Audit PDF (ReportLab) | 96% | Good |
@@ -44,10 +44,6 @@ Four tests are skipped. They were not individually triaged in this audit; skippe
 | `server/routes/ai.py` | 59% | Weak |
 | `server/routes/exports.py` | 35% | Boundary-only |
 | `server/routes/git_routes.py` | 17% | High risk |
-| `workspace/projects.py` | 0% | High risk |
-| `workspace/ai.py` | 0% | High risk |
-| `workspace/exports.py` | 0% | High risk |
-| `workspace/integrations.py` | 0% | High risk |
 
 Coverage is a proxy, not a quality guarantee. The most concerning gap is that the **persistence and API boundary** — where data loss and security bugs live — is the least covered.
 

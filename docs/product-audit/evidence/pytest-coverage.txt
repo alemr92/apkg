@@ -285,15 +285,8 @@ apkg\worker\file_watcher.py                                 94     13    86%   6
 apkg\worker\job_queue.py                                    84      2    98%   105, 109
 apkg\worker\worker_manager.py                              140     28    80%   64, 92-93, 146, 167-168, 177-179, 192, 210, 214-216, 241-244, 248-250, 261-262, 269-271, 274-275
 apkg\workspace\__init__.py                                   3      0   100%
-apkg\workspace\ai.py                                       317    317     0%   2-714
-apkg\workspace\analysis.py                                 107    107     0%   2-200
-apkg\workspace\analysis_ext.py                              45     45     0%   2-65
 apkg\workspace\database.py                                 119     52    56%   80, 89, 104-107, 110-113, 116-120, 123, 126, 129, 134-140, 144-149, 153-158, 167, 234-235, 259-268, 272, 281-283
-apkg\workspace\exports.py                                   42     42     0%   2-68
-apkg\workspace\integrations.py                              74     74     0%   2-140
 apkg\workspace\manager.py                                  271     67    75%   31-36, 67-68, 105, 140-144, 153, 200-224, 231-247, 261, 275-285, 318-322, 333-340, 373-375
-apkg\workspace\projects.py                                 110    110     0%   2-178
-apkg\workspace\vulnerabilities.py                           23     23     0%   2-35
 --------------------------------------------------------------------------------------
-TOTAL                                                    21305   7833    63%
-=========== 1054 passed, 4 skipped, 1 warning in 173.87s (0:02:53) ============
+TOTAL                                                    20587   7115    65%
+============ 1054 passed, 4 skipped, 1 warning in 81.53s (0:01:21) ============

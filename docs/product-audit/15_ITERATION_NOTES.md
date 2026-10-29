@@ -8,8 +8,8 @@
 |---|---|
 | Base commit | `cd6d3e6` on `master`; no push |
 | Working tree | Iteration changes committed; only intentional untracked inputs remain |
-| Python | **1,054 passed, 4 skipped** in 173.87 s |
-| Coverage | **63%** (`21,305` statements, `7,833` missed) |
+| Python | **1,054 passed, 4 skipped** in 81.53 s |
+| Coverage | **65%** (`20,587` statements, `7,115` missed) |
 | Frontend | **16 Vitest tests passed**, 6 files, 3.69 s |
 | Static artifact | `dashboard-ui/dist/`; JS 6,439.53 kB (1,593.04 kB gzip) |
 | Live project | `spring-basic-audit`: 40/F, 3 nodes/2 connections, zero console errors |
@@ -24,7 +24,7 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 3. Atomic workspace JSON writes.
 4. WebSocket moved to `/ws/analysis/{id}` and token-checked.
 5. Integration provider allowlist, mock-token gate, no Slack test-message side effect, HTTPS-only Jira shape check.
-6. Duplicate `apkg/workspace/integrations.py` hardened too.
+6. Duplicate `apkg/workspace/integrations.py` hardened too (later deleted with the other dead route copies).
 7. CORS wildcard no longer enables credentials.
 8. Optional `postgres` extra.
 9. Honest PDF date labels; PDFs regenerated.
@@ -46,6 +46,7 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 25. Project KPIs now match what they count: “Clases analizadas” instead of an incorrect “Servicios”, and `—` instead of `0%` for missing average health.
 26. Settings no longer invents an admin identity or “Connected” notifications; it reports the real mode, origin, and missing sign-in.
 27. Insight text no longer claims AI authorship when the deterministic pipeline produced it.
+28. Removed seven dead `apkg/workspace/*` route copies that duplicated `apkg/server/routes/*`, eliminating a wrong-file fix trap and lifting coverage to 65%.
 
 ## Residual blockers / not verified
 

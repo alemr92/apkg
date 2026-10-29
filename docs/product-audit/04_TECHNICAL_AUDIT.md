@@ -15,7 +15,7 @@
 | Concurrency | Fair | Single-process assumptions; worker lifecycle fixed; no stress test |
 | Persistence | Fair | SQLite + files; no migrations; no multi-process locking |
 | Frontend structure | Fair | Feature-rich but monolithic; one 6.4 MB bundle |
-| Test depth | Fair | 1,054 tests, ~63% coverage; server/workspace gaps |
+| Test depth | Fair | 1,054 tests, ~65% coverage; server/workspace gaps |
 | Build/release | Fair | Deterministic build; tracked generated artifacts are easy to dirty |
 | Dependency posture | Fair | MIT/Apache/BSD mostly; no SCA or lockfile audit run |
 | Security boundary | Partial | Optional bearer token and path allowlist; no RBAC/audit log |
@@ -143,17 +143,13 @@ Coverage (Python, `--cov=apkg`):
 
 | Area | Coverage | Assessment |
 |---|---:|---|
-| **Total** | **63%** | Fair |
+| **Total** | **65%** | Fair |
 | Core analyzers/scoring/smells | 70–96% | Good |
 | PDF classic exporters | 82–99% | Good |
 | Modern PDF/Playwright | 5–14% | Environment-dependent, under-tested |
 | `server/routes/ai.py` | 59% | Needs contract tests |
 | `server/routes/git_routes.py` | 17% | High risk |
 | `server/routes/exports.py` | 35% | Boundary tests exist, not full matrix |
-| `workspace/projects.py` | 0% | High risk |
-| `workspace/ai.py` | 0% | Missing |
-| `workspace/exports.py` | 0% | Missing |
-| `workspace/integrations.py` | 0% | Missing |
 
 Frontend:
 - 6 Vitest files, 16 tests: timeline, static mode, `useTimeline`, timeline view empty state.
