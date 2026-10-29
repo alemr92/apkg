@@ -6,7 +6,7 @@
 
 | Item | Value |
 |---|---|
-| Base commit | `cd6d3e6` on `master`; no push |
+| Base commit | Current `master` HEAD; no push |
 | Working tree | Iteration changes committed; only intentional untracked inputs remain |
 | Python | **1,054 passed, 4 skipped** in 81.53 s |
 | Coverage | **65%** (`20,587` statements, `7,115` missed) |
@@ -20,7 +20,7 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 ## Hardening completed in this iteration
 
 1. Optional bearer auth for `/api/*`; health/docs public; CORS preflight allowed.
-2. Optional `APKG_ALLOWED_ROOTS` path confinement for project/Git endpoints.
+2. Optional `APKG_ALLOWED_ROOTS` path confinement for project, analysis/watch, and Git endpoints.
 3. Atomic workspace JSON writes.
 4. WebSocket moved to `/ws/analysis/{id}` and token-checked.
 5. Integration provider allowlist, mock-token gate, no Slack test-message side effect, HTTPS-only Jira shape check.
