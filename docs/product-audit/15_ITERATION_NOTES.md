@@ -10,8 +10,8 @@
 | Working tree | Iteration changes committed; only intentional untracked inputs remain |
 | Python | **1,054 passed, 4 skipped** in 173.87 s |
 | Coverage | **63%** (`21,305` statements, `7,833` missed) |
-| Frontend | **16 Vitest tests passed**, 6 files, 5.37 s |
-| Static artifact | `dashboard-ui/dist/`; JS 6,439.68 kB (1,593.05 kB gzip) |
+| Frontend | **16 Vitest tests passed**, 6 files, 5.08 s |
+| Static artifact | `dashboard-ui/dist/`; JS 6,439.53 kB (1,593.02 kB gzip) |
 | Live project | `spring-basic-audit`: 40/F, 3 nodes/2 connections, zero console errors |
 | Static model | 86/B, maintainability proxy 3%, 22 nodes/5 connections |
 
@@ -42,6 +42,7 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 21. Project cards show the real `project.path` and hide delete in static mode, where no delete API exists.
 22. Analysis/watch triggers re-check `APKG_ALLOWED_ROOTS` against the stored project path before submitting work.
 23. Static mode is read-only: the import tile is hidden and arbitrary static entries no longer inherit the embedded model.
+24. Project import requires an explicit local path; the `C:\dev\projects\<name>` fallback and the dead static-creation branch are gone.
 
 ## Residual blockers / not verified
 

@@ -25,6 +25,7 @@ export function ProjectHub() {
   // Form State for manual import
   const [manualName, setManualName] = useState('');
   const [manualPath, setManualPath] = useState('');
+  const [pathHint, setPathHint] = useState('');
 
   const isStatic = sessionStorage.getItem('isStaticMode') === 'true';
   const staticProjectsStr = sessionStorage.getItem('staticProjects');
@@ -99,38 +100,18 @@ export function ProjectHub() {
   // Handle Form Submission for Create Project
   const handleImportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!manualName.trim()) return;
+    const name = manualName.trim();
+    const path = manualPath.trim();
+    // The server analyzes a real local path, so never invent one.
+    if (!name || !path || isStatic) return;
 
-    const finalPath = manualPath.trim() || `C:\\dev\\projects\\${manualName.trim()}`;
     try {
-      if (!isStatic) {
-        await api.createProject({
-          name: manualName.trim(),
-          path: finalPath,
-        });
-        queryClient.invalidateQueries({ queryKey: ['projects'] });
-      } else {
-        // Static fallback: add to sessionStorage project list
-        // Static mode has no analyzer. Create an honest empty project entry
-        // instead of inventing scores and class counts.
-        const emptyProject = {
-          id: `proj-${crypto.randomUUID()}`,
-          name: manualName.trim(),
-          path: finalPath,
-          language: null,
-          score: 0,
-          smells_count: 0,
-          classes_count: 0,
-          last_analysis_at: null,
-          has_model: false,
-        };
-        const existing = JSON.parse(sessionStorage.getItem('staticProjects') || '[]');
-        existing.push(emptyProject);
-        sessionStorage.setItem('staticProjects', JSON.stringify(existing));
-      }
+      await api.createProject({ name, path });
+      queryClient.invalidateQueries({ queryKey: ['projects'] });
       setShowNewModal(false);
       setManualName('');
       setManualPath('');
+      setPathHint('');
     } catch (err) {
       console.error('Failed to create project:', err);
     }
@@ -447,13 +428,17 @@ export function ProjectHub() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] uppercase font-bold tracking-wider text-[var(--muted-foreground)]">Repositorio / Ruta Local</label>
+                <label className="text-[10px] uppercase font-bold tracking-wider text-[var(--muted-foreground)]">Ruta local *</label>
                 <div className="flex gap-2">
                   <input
                     type="text"
+                    required
                     value={manualPath}
-                    onChange={(e) => setManualPath(e.target.value)}
-                    placeholder="Ej. apkg/checkout-platform o C:\dev\repo"
+                    onChange={(e) => {
+                      setManualPath(e.target.value);
+                      if (pathHint) setPathHint('');
+                    }}
+                    placeholder="Ej. C:\dev\repos\checkout-platform"
                     className="w-full px-3 py-2 rounded-xl text-xs outline-none border border-border/60 bg-secondary/10 focus:border-[var(--violet)] transition-colors"
                   />
                   <button
@@ -461,18 +446,26 @@ export function ProjectHub() {
                     onClick={async () => {
                       try {
                         const dirHandle = await (window as any).showDirectoryPicker();
-                        setManualPath(dirHandle.name);
+                        // Browsers deliberately hide absolute paths; use the picker
+                        // only to suggest a name and let the user paste the real path.
                         if (!manualName) setManualName(dirHandle.name);
+                        if (!manualPath) {
+                          setManualPath('');
+                          setPathHint('El navegador no revela la ruta completa. Pégala manualmente.');
+                        }
                       } catch (err) {
                         console.error('Directory picker cancelled or failed', err);
                       }
                     }}
                     className="px-3 py-2 rounded-xl border border-border/60 bg-secondary/10 hover:bg-secondary/40 text-[var(--foreground)] transition-colors flex items-center justify-center shrink-0"
-                    title="Seleccionar carpeta local"
+                    title="Usar el nombre de una carpeta local"
                   >
                     <FolderGit2 size={16} />
                   </button>
                 </div>
+                {pathHint && (
+                  <p className="text-[10px] text-[var(--amber)]">{pathHint}</p>
+                )}
               </div>
 
               {/* Action Buttons */}

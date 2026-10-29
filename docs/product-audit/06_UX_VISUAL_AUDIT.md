@@ -113,6 +113,7 @@ The visual audit found that several screens looked more capable than the product
 | Legacy fallback | Fictional “Spring Basic” model shown when loading failed | Empty model plus error; mock data file removed |
 | Project-card path | Synthetic `apkg/<name>` path and a static delete that called the API | Real `project.path`; delete hidden in static mode |
 | Static creation | Import tile implied analysis was possible in the read-only artifact | Tile and empty-state copy now explain the embedded-only limit |
+| Import path | Empty path silently defaulted to `C:\dev\projects\<name>` | Path is required; no invented location; picker explains the browser limit |
 | Services | “Score: 0” implying quality | “Complexity: 0” |
 | Static mode | “Live” / broken score / 0 connections | Honest static badge, score 86/B, 5 connections |
 
