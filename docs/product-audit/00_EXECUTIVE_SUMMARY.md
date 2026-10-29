@@ -73,7 +73,7 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 36. **Dashboard KPIs match what they count.** “Servicios” actually summed classes and is now “Clases analizadas”; average health shows `—` instead of `0%` when no project has a score.
 37. **Settings shows real workspace facts.** Removed the invented “Admin User / admin@apkg.io” profile and the “Slack Connected / Email Enabled” notification claims; the page now reports mode, origin, and that sign-in is not implemented.
 38. **Recommendations no longer claim AI authorship.** A missing reasoning string now says it was derived from the architecture analysis, which matches deterministic runs.
-39. **Dead duplicate routers removed.** Seven unused copies under `apkg/workspace/` (AI, analysis, exports, integrations, projects, vulnerabilities) duplicated the real server routes; deleting them removes a security trap and raises measured coverage to 65%.
+39. **Dead duplicate routers removed.** Seven unused copies under `apkg/workspace/` (AI, analysis, analysis-ext, exports, integrations, projects, vulnerabilities) duplicated the real server routes; deleting them removes a security trap and raises measured coverage to 65%.
 
 ---
 
