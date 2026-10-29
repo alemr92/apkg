@@ -85,7 +85,7 @@ Result:
 ```text
 dist/index.html                 0.76 kB
 dist/assets/index-*.css       138.39 kB (22.05 kB gzip)
-dist/assets/index-*.js      6,439.53 kB (1,593.04 kB gzip)
+dist/assets/index-*.js      6,439.51 kB (1,593.03 kB gzip)
 built in 43.69s
 ```
 

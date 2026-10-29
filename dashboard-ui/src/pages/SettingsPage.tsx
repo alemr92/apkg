@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useDashboardStore } from '@/state/dashboardStore';
-import { Sun, Moon, Globe, User, Bell, Shield, Palette } from 'lucide-react';
+import { Sun, Moon, Globe, User, Shield, Palette } from 'lucide-react';
 import { WorkspaceLayout } from '@/components/layout/WorkspaceLayout';
 
 export function SettingsPage() {
@@ -18,14 +18,15 @@ export function SettingsPage() {
     localStorage.setItem('apkg-theme', nextDark ? 'dark' : 'light');
   };
 
+  const isFile = typeof window !== 'undefined' && window.location.protocol === 'file:';
   const sections = [
     {
-      title: 'Profile',
+      title: 'Workspace',
       icon: User,
       fields: [
-        { label: 'Name', value: 'Admin User' },
-        { label: 'Email', value: 'admin@apkg.io' },
-        { label: 'Role', value: 'Workspace Owner' },
+        { label: 'Mode', value: isFile ? 'Static artifact' : 'Local server' },
+        { label: 'Location', value: isFile ? 'Local file' : window.location.origin },
+        { label: 'Sign-in', value: 'Not implemented' },
       ],
     },
     {
@@ -34,14 +35,6 @@ export function SettingsPage() {
       fields: [
         { label: 'Theme', value: theme === 'dark' ? 'Dark' : 'Light', action: toggleTheme, icon: dark ? Sun : Moon },
         { label: 'Language', value: locale === 'es' ? 'Spanish' : 'English', action: () => setLocale(locale === 'es' ? 'en' : 'es'), icon: Globe },
-      ],
-    },
-    {
-      title: 'Notifications',
-      icon: Bell,
-      fields: [
-        { label: 'Email Alerts', value: 'Enabled' },
-        { label: 'Slack Notifications', value: 'Connected' },
       ],
     },
   ];

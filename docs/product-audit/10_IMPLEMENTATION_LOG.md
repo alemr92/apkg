@@ -314,7 +314,7 @@ These changes were made in a second iteration after the audit commit.
 
 - Added `postgres = ["psycopg2-binary>=2.9.0"]` optional extra.
 - Added 24 Python regression tests across auth, path policy, integrations, WebSocket, atomic writes, score serialization, analysis startup, and CLI open.
-- Final results: **1,054 passed, 4 skipped**; **16 Vitest tests passed**; static build **6,439.53 kB** JS / **1,593.04 kB** gzip.
+- Final results: **1,054 passed, 4 skipped**; **16 Vitest tests passed**; static build **6,439.51 kB** JS / **1,593.03 kB** gzip.
 
 ### 10.8 Maintainability semantics
 
@@ -341,7 +341,7 @@ These changes were made in a second iteration after the audit commit.
 - The chart now plots measured confidence and per-entity TCC cohesion.
 - The radar uses real score dimensions and no longer includes hardcoded benchmark values.
 - Technology chips come from `technology_stack`/detected languages, not a fixed React/Tailwind list.
-- Production static build regenerated with the demo model: **6,439.53 kB** JS / **1,593.04 kB** gzip.
+- Production static build regenerated with the demo model: **6,439.51 kB** JS / **1,593.03 kB** gzip.
 
 ### 10.11 Project-card defaults
 
@@ -424,3 +424,10 @@ These changes were made in a second iteration after the audit commit.
 - The “Servicios” KPI summed `classes_count`, so it showed classes under the wrong label; it is now “Clases analizadas”.
 - Average health rendered `0%` when no project had a score; it now renders `—`.
 - Architecture headers fell back to the literal project name `ecommerce-api`; they now render `—`.
+
+### 10.21 Settings without invented identity
+
+**Files:** `dashboard-ui/src/pages/SettingsPage.tsx`
+
+- The page claimed a user (`Admin User`, `admin@apkg.io`, `Workspace Owner`) and notification state (`Email Alerts: Enabled`, `Slack Notifications: Connected`) that APKG does not store or implement.
+- It now reports runtime facts: static artifact vs local server, the current origin, and that sign-in is not implemented. The fake notifications section is gone.
