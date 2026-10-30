@@ -11,7 +11,7 @@
 |---|---|---|
 | Authentication | **Optional bearer token** | `APKG_API_TOKEN` protects `/api/*` when set; disabled by default for loopback workflows |
 | Authorization / RBAC | **Missing** | Any authenticated caller can read/delete any project |
-| Network binding | Loopback by default | Primary mitigation; must not be changed casually |
+| Network binding | Loopback by default; guarded | `start_server` refuses a non-loopback host unless `APKG_API_TOKEN` is set |
 | CORS | Explicit localhost defaults | Wildcard origin automatically disables credentials |
 | TLS | Not provided | Expected to be terminated by a reverse proxy |
 | Source-write safety | **Hardened** | Refactor disabled by default, project-confined, preview/confirm, backup |
@@ -46,9 +46,9 @@ An optional bearer-token middleware now protects `/api/*` when `APKG_API_TOKEN` 
 **Status:** **Partially mitigated.** Token auth is opt-in and off by default. Multi-user authorization remains open.
 
 **Remediation:**
-1. Generate a token on first run and require it by default before any non-loopback bind.
+1. Generate a token on first run and require it by default before any non-loopback bind. (Non-loopback binds now fail closed without a token.)
 2. Add project-scoped roles before multi-user operation.
-3. Bind to `127.0.0.1` explicitly in all launch scripts and document the risk of `0.0.0.0`.
+3. Bind to `127.0.0.1` explicitly in all launch scripts and document the risk of `0.0.0.0`. (Default is `127.0.0.1`; non-loopback now requires a token.)
 4. Add audit logging for destructive and credential operations.
 5. Move tokens out of query strings (short-lived WebSocket tickets or subprotocol auth).
 

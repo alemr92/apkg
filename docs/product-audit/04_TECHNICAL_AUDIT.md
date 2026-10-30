@@ -15,7 +15,7 @@
 | Concurrency | Fair | Single-process assumptions; worker lifecycle fixed; no stress test |
 | Persistence | Fair | SQLite + files; no migrations; no multi-process locking |
 | Frontend structure | Fair | Feature-rich but monolithic; one 6.4 MB bundle |
-| Test depth | Fair | 1,054 tests, ~65% coverage; server/workspace gaps |
+| Test depth | Fair | 1,059 tests, ~65% coverage; server/workspace gaps |
 | Build/release | Fair | Deterministic build; tracked generated artifacts are easy to dirty |
 | Dependency posture | Fair | MIT/Apache/BSD mostly; no SCA or lockfile audit run |
 | Security boundary | Partial | Optional bearer token and path allowlist; no RBAC/audit log |
@@ -93,7 +93,7 @@ Risks:
 
 ### 2.6 Performance characteristics
 
-- The static single-file artifact is **6,439.94 kB JS** (1,593.59 kB gzip); its embedded model is a large fraction. Server-served API builds now split: initial `index-*.js` is **203.83 kB** (65.89 kB gzip), and the legacy dashboard is a separate 791.48 kB lazy chunk.
+- The static single-file artifact is **6,440.36 kB JS** (1,593.73 kB gzip); its embedded model is a large fraction. Server-served API builds now split: initial `index-*.js` is **203.83 kB** (65.89 kB gzip), and the legacy dashboard is a separate 791.48 kB lazy chunk.
 - Mobile Lighthouse: performance **25**, LCP **34.7 s**, TBT **4,150 ms**, unused JS **3,821 KiB**.
 - Desktop: performance **55**, LCP **5.7 s**, TBT **120 ms**.
 - Server analysis of a small project is fast; large-repo throughput is claimed in README (<120 s for 5K files) but was not verified here.

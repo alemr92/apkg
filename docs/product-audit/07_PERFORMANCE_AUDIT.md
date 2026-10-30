@@ -37,7 +37,7 @@ The gap is not backend latency. It is **client-side JavaScript weight and parse/
 
 | Asset | Raw | Gzip |
 |---|---:|---:|
-| `index-*.js` (static model) | **6,439.94 kB** | **1,593.59 kB** |
+| `index-*.js` (static model) | **6,440.36 kB** | **1,593.73 kB** |
 | `index-*.js` (API mode, no model) | **203.83 kB** | **65.89 kB** |
 | `LegacyDashboard-*.js` (lazy) | 791.48 kB | 219.72 kB |
 | `index-*.css` | 138.39 kB | 22.05 kB |

@@ -32,9 +32,27 @@ const itemVariants = {
 export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
   const { projectId } = useParams<{ projectId: string }>();
   const { timeline } = useTimeline(projectId || 'ecommerce-api');
+  const semgrep = (model as any)?.semgrep_status as
+    | { available?: boolean; error?: string }
+    | undefined;
 
   return (
     <motion.div variants={containerVariants} initial="hidden" animate="visible" className="space-y-6">
+      {semgrep?.available === false && (
+        <motion.div
+          variants={itemVariants}
+          className="rounded-xl border px-4 py-3 text-xs"
+          style={{
+            borderColor: 'var(--amber)',
+            background: 'color-mix(in oklch, var(--amber) 10%, transparent)',
+            color: 'var(--foreground)',
+          }}
+        >
+          <strong>Semgrep no disponible.</strong> Los hallazgos de seguridad pueden estar incompletos.
+          {semgrep.error ? ` (${semgrep.error})` : ''}
+        </motion.div>
+      )}
+
       <motion.div variants={itemVariants}>
         <KPICardsSection model={model} summary={summary} />
       </motion.div>

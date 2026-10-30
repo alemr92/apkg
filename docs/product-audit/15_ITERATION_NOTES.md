@@ -8,10 +8,10 @@
 |---|---|
 | Base commit | Current `master` HEAD; no push |
 | Working tree | Iteration changes committed; only intentional untracked inputs remain |
-| Python | **1,054 passed, 4 skipped** in 81.53 s |
-| Coverage | **65%** (`20,587` statements, `7,115` missed) |
-| Frontend | **16 Vitest tests passed**, 6 files, 3.69 s |
-| Static artifact | `dashboard-ui/dist/`; JS 6,439.94 kB (1,593.59 kB gzip) |
+| Python | **1,059 passed, 4 skipped** in 79.19 s |
+| Coverage | **65%** (`20,601` statements, `7,118` missed) |
+| Frontend | **16 Vitest tests passed**, 6 files, 4.41 s |
+| Static artifact | `dashboard-ui/dist/`; JS 6,440.36 kB (1,593.73 kB gzip) |
 | Live project | `spring-basic-audit`: 40/F, 3 nodes/2 connections, zero console errors |
 | Static model | 86/B, maintainability proxy 3%, 22 nodes/5 connections |
 
@@ -50,6 +50,8 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 29. Server builds now split route chunks and lazy-load the legacy dashboard: initial JS drops to **203.83 kB** (65.89 kB gzip).
 30. Added `npm run build:static`, which refuses to build without `APKG_MODEL_PATH` and prints the generated-file restore command.
 31. Fixed the legacy dashboard crash when no embedded summary/model exists; it now renders an empty state instead of throwing.
+32. Non-loopback binds now fail closed unless `APKG_API_TOKEN` is set.
+33. Overview shows an “incomplete security findings” banner when Semgrep is unavailable.
 
 ## Residual blockers / not verified
 

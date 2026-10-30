@@ -23,7 +23,7 @@
 ### P0 security
 
 - [x] Local API token available (`APKG_API_TOKEN`); still needs to be generated/required by default.
-- [ ] Bind explicitly to `127.0.0.1` in launch scripts; document `0.0.0.0` risk.
+- [x] Bind explicitly to `127.0.0.1`; non-loopback binds now require `APKG_API_TOKEN`.
 - [x] `CORS_ORIGINS=*` no longer enables credentials.
 - [x] Optional path allowlist for project/Git APIs (`APKG_ALLOWED_ROOTS`); still opt-in.
 - [ ] Add audit log for delete/analyze/refactor/integration changes.
@@ -46,7 +46,7 @@
 
 - [x] Fix `_serialize_score()` semantics; maintainability is now an explicit complexity+cohesion proxy and `cohesion` is serialized.
 - [ ] Define `AnalysisModel` JSON Schema and validate at workspace write/read.
-- [ ] Add `semgrep_status` badge to overview/reports.
+- [x] Add `semgrep_status` badge to overview/reports (overview banner; reports still pending).
 - [ ] Add SCA (`pip-audit`, `npm audit`, Trivy) and SBOM.
 - [ ] Regenerate demo model so PDF timestamps/version reflect current data.
 

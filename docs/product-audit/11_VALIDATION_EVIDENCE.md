@@ -48,7 +48,7 @@ python -m pytest -q
 Result:
 
 ```text
-1054 passed, 4 skipped, 1 warning in 81.53s
+1054 passed, 4 skipped, 1 warning in 79.19s
 ```
 
 ### Python coverage
@@ -57,7 +57,7 @@ Result:
 python -m pytest -q --cov=apkg --cov-report=term:skip-covered
 ```
 
-Result: **65%** total (`20,587` statements, `7,115` missed). Full output: `evidence/pytest-coverage.txt`.
+Result: **65%** total (`20,601` statements, `7,118` missed). Full output: `evidence/pytest-coverage.txt`.
 
 ### Frontend
 
@@ -87,8 +87,8 @@ Result:
 ```text
 dist/index.html                 0.76 kB
 dist/assets/index-*.css       138.39 kB (22.05 kB gzip)
-dist/assets/index-*.js      6,439.94 kB (1,593.59 kB gzip)
-built in 21.15s
+dist/assets/index-*.js      6,440.36 kB (1,593.73 kB gzip)
+built in 23.22s
 ```
 
 Server build (no embedded model, route chunks):

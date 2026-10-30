@@ -106,6 +106,29 @@ def create_app() -> FastAPI:
     return app
 
 
+def is_loopback_host(host: str) -> bool:
+    """Return True for loopback names and addresses."""
+    import ipaddress
+
+    if host in {"localhost", ""}:
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def ensure_safe_bind(host: str) -> None:
+    """Refuse a non-loopback bind unless API authentication is configured."""
+    if is_loopback_host(host):
+        return
+    if not os.environ.get("APKG_API_TOKEN", "").strip():
+        raise SystemExit(
+            f"Refusing to bind to {host} without APKG_API_TOKEN. "
+            "Set a bearer token or bind to 127.0.0.1."
+        )
+
+
 def start_server(
     host: str = "127.0.0.1",
     port: int = 4200,
@@ -113,6 +136,8 @@ def start_server(
 ) -> None:
     """Start the APKG Studio API server."""
     import uvicorn
+
+    ensure_safe_bind(host)
 
     if open_browser:
         url = f"http://{host}:{port}"

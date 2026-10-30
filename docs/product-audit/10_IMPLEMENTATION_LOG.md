@@ -463,3 +463,19 @@ These changes were made in a second iteration after the audit commit.
 - `npm run build:static` fails clearly without `APKG_MODEL_PATH` and reminds to restore `src/generated/*`.
 - Legacy mode crashed with `Cannot read properties of null (reading 'hasEnrichedAnalysis')` when `apkgSummary` was absent; it now falls back to an empty normalized summary.
 - Verified with a Playwright run against the API-mode build: `/legacy` renders its empty state, no page error.
+
+### 10.26 Fail closed on non-loopback binds
+
+**Files:** `apkg/server/app.py`, `tests/test_server_bind.py`
+
+- `start_server` defaulted to `127.0.0.1` but accepted `--host 0.0.0.0` without requiring authentication.
+- `ensure_safe_bind` now raises `SystemExit` for any non-loopback host when `APKG_API_TOKEN` is empty.
+- Tests cover IPv4/IPv6/localhost detection, rejection without a token, and acceptance with one.
+
+### 10.27 Surface Semgrep availability
+
+**Files:** `dashboard-ui/src/components/views/OverviewDashboard.tsx`
+
+- The model already records `semgrep_status`, but the dashboard never showed it, so a missing scanner looked like a clean result.
+- The overview now renders an amber banner when `available === false`, including the reported error.
+- Python suite: **1,059 passed, 4 skipped**, coverage **65%** (`20,601` statements).
