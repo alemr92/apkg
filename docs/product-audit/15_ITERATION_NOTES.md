@@ -11,7 +11,7 @@
 | Python | **1,054 passed, 4 skipped** in 81.53 s |
 | Coverage | **65%** (`20,587` statements, `7,115` missed) |
 | Frontend | **16 Vitest tests passed**, 6 files, 3.69 s |
-| Static artifact | `dashboard-ui/dist/`; JS 6,439.53 kB (1,593.04 kB gzip) |
+| Static artifact | `dashboard-ui/dist/`; JS 6,439.94 kB (1,593.59 kB gzip) |
 | Live project | `spring-basic-audit`: 40/F, 3 nodes/2 connections, zero console errors |
 | Static model | 86/B, maintainability proxy 3%, 22 nodes/5 connections |
 
@@ -47,6 +47,9 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 26. Settings no longer invents an admin identity or “Connected” notifications; it reports the real mode, origin, and missing sign-in.
 27. Insight text no longer claims AI authorship when the deterministic pipeline produced it.
 28. Removed seven dead `apkg/workspace/*` route copies that duplicated `apkg/server/routes/*`, eliminating a wrong-file fix trap and lifting coverage to 65%.
+29. Server builds now split route chunks and lazy-load the legacy dashboard: initial JS drops to **203.83 kB** (65.89 kB gzip).
+30. Added `npm run build:static`, which refuses to build without `APKG_MODEL_PATH` and prints the generated-file restore command.
+31. Fixed the legacy dashboard crash when no embedded summary/model exists; it now renders an empty state instead of throwing.
 
 ## Residual blockers / not verified
 
@@ -65,7 +68,7 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 | Canonical `AnalysisModel` JSON Schema + round-trip validation | Medium | Legacy/enriched dimension shapes still drift; do not silently coerce. |
 | Per-project analysis lock / stale-job reconciliation | Medium | In-memory check is not process-safe; needs worker lease design. |
 | Per-route authorization/RBAC | High | Out of single-user scope; needs product decision. |
-| Bundle split / route lazy loading | Medium | 6.4 MB static JS; requires build/visual revalidation. |
+| Static artifact size / lazy model | Medium | Server split is done; the single-file artifact is still 6.4 MB and needs a compressed or multi-file mode. |
 | Dependency scanner (SCA) | Medium | Currently explicitly missing; do not fake results. |
 | PDF timestamp vs model timestamp in demo data | Low | Evidence PDFs use old demo model; label is now honest. |
 

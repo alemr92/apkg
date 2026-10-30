@@ -37,8 +37,9 @@ The gap is not backend latency. It is **client-side JavaScript weight and parse/
 
 | Asset | Raw | Gzip |
 |---|---:|---:|
-| `index-*.js` (static model) | **6,439.53 kB** | **1,593.04 kB** |
-| `index-*.js` (API mode, no model) | 5,530.39 kB | 1,522.49 kB |
+| `index-*.js` (static model) | **6,439.94 kB** | **1,593.59 kB** |
+| `index-*.js` (API mode, no model) | **203.83 kB** | **65.89 kB** |
+| `LegacyDashboard-*.js` (lazy) | 791.48 kB | 219.72 kB |
 | `index-*.css` | 138.39 kB | 22.05 kB |
 | Total transfer reported by Lighthouse | 6,613 KiB | — |
 
@@ -59,7 +60,7 @@ The gap is not backend latency. It is **client-side JavaScript weight and parse/
 - Framer Motion
 - Radix, cmdk, lucide, html-to-image
 
-Several of these are only needed on specific routes (topology, reports, legacy), but the build produces one chunk with no dynamic boundaries.
+Several of these are only needed on specific routes (topology, reports, legacy). Server-served API builds now split route and vendor chunks; the static artifact inlines them into one file by design.
 
 ### Build warning
 
@@ -109,10 +110,12 @@ Not benchmarked in depth during this audit. Observations:
 
 ### P0 — Split the bundle
 
-- Convert routes/views to `React.lazy()` dynamic imports.
-- Create vendor chunks: `react`, `charts`, `topology`, `mermaid`, `legacy`.
-- Keep the overview path free of Cytoscape/vis-network/Mermaid.
-- Target initial JS **< 1.5 MB raw / < 450 kB gzip**.
+- [x] Convert routes/views to `React.lazy()` dynamic imports (API builds split; artifact stays single-file).
+- [x] Keep the legacy dashboard out of the initial chunk.
+- [ ] Create explicit vendor chunks for charts/topology/mermaid.
+- [ ] Reduce the static artifact's embedded-model cost.
+- Target met for server mode: initial JS **203.83 kB raw / 65.89 kB gzip**.
+- Static artifact remains ~6.4 MB because the model and all views are inlined in one file.
 
 ### P0 — Load the model outside the main bundle
 

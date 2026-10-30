@@ -446,3 +446,20 @@ These changes were made in a second iteration after the audit commit.
 - These seven modules were stale copies of the routers in `apkg/server/routes/`; nothing imported them, but three were byte-identical and the rest had drifted, creating a risk that future fixes would patch the wrong copy.
 - `apkg/workspace/database.py` and `manager.py` remain: they are the real persistence layer and are imported by the server.
 - Python suite: **1,054 passed, 4 skipped**; coverage rises from **63% to 65%** (`20,587` statements, `7,115` missed) because uncovered dead code is gone.
+
+### 10.24 Split server bundles, lazy-load legacy
+
+**Files:** `dashboard-ui/vite.config.js`, `dashboard-ui/src/App.jsx`
+
+- `inlineDynamicImports` is now enabled only when `APKG_MODEL_PATH` is set (static artifact); server builds split route chunks.
+- `LegacyDashboard` is loaded with `React.lazy()` and a Suspense fallback.
+- API-mode initial JS: **6,439 kB → 203.83 kB** raw (**65.89 kB** gzip); legacy is a 791.48 kB on-demand chunk.
+- Static artifact remains one 6,439.94 kB file because it embeds the model and must stay self-contained.
+
+### 10.25 Static build script and legacy null-summary crash
+
+**Files:** `dashboard-ui/scripts/build-static.mjs`, `dashboard-ui/package.json`, `dashboard-ui/src/LegacyDashboard.jsx`
+
+- `npm run build:static` fails clearly without `APKG_MODEL_PATH` and reminds to restore `src/generated/*`.
+- Legacy mode crashed with `Cannot read properties of null (reading 'hasEnrichedAnalysis')` when `apkgSummary` was absent; it now falls back to an empty normalized summary.
+- Verified with a Playwright run against the API-mode build: `/legacy` renders its empty state, no page error.

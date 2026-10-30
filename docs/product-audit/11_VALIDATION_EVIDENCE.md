@@ -75,9 +75,11 @@ Tests       16 passed (16)
 
 ### Production build
 
+Static artifact (single file):
+
 ```powershell
 $env:APKG_MODEL_PATH='C:\dev\apkg\demo-output\analysis\model.json'
-npm run build
+npm run build:static
 ```
 
 Result:
@@ -85,11 +87,17 @@ Result:
 ```text
 dist/index.html                 0.76 kB
 dist/assets/index-*.css       138.39 kB (22.05 kB gzip)
-dist/assets/index-*.js      6,439.53 kB (1,593.04 kB gzip)
-built in 24.27s
+dist/assets/index-*.js      6,439.94 kB (1,593.59 kB gzip)
+built in 21.15s
 ```
 
-Vite warned that the chunk exceeds 2,000 kB.
+Server build (no embedded model, route chunks):
+
+```text
+dist/assets/index-*.js          203.83 kB (65.89 kB gzip)
+dist/assets/LegacyDashboard-*.js 791.48 kB (219.72 kB gzip)
+built in 21.72s
+```
 
 ---
 

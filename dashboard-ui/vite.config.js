@@ -16,9 +16,10 @@ export default defineConfig({
     outDir,
     rollupOptions: {
       output: {
-        // The APKG pipeline inlines the generated bundle into a single HTML
-        // artifact, so keep dynamic imports in one chunk.
-        inlineDynamicImports: true,
+        // Static artifacts are inlined into a single HTML file by the APKG
+        // pipeline, so dynamic imports must stay in one chunk. Regular API
+        // builds can split route/view chunks for a smaller initial load.
+        inlineDynamicImports: Boolean(process.env.APKG_MODEL_PATH),
       },
     },
     chunkSizeWarningLimit: 2000,

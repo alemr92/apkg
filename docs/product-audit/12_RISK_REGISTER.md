@@ -7,7 +7,7 @@
 | ID | Risk | L | I | Score | Status | Owner | Mitigation / next action |
 |---|---|---:|---:|---:|---|---|---|
 | R1 | No authorization/RBAC on 42 API operations; bearer token is opt-in | 4 | 5 | **20** | Partial | Backend | Token exists; require it for non-loopback, add project-scoped RBAC + audit log |
-| R2 | 6.4 MB monolithic bundle causes 25 mobile Lighthouse / 34.7 s LCP | 5 | 4 | **20** | Open | Frontend | Route-level dynamic imports, split vendors, lazy model, performance budgets |
+| R2 | 6.4 MB single-file artifact causes 25 mobile Lighthouse / 34.7 s LCP; server mode now starts at 203.83 kB | 4 | 4 | **16** | Partial | Frontend | Lazy model/artifact mode, compressed model, performance budgets |
 | R3 | Score schema shapes drift; maintainability is a proxy, not a measured index | 3 | 4 | **12** | Partial | Analysis | Proxy documented; define canonical JSON Schema and round-trip tests |
 | R4 | Project/Git APIs accept arbitrary local paths by default | 3 | 5 | **15** | Partial | Backend | `APKG_ALLOWED_ROOTS` exists; set it before exposure; registered project IDs only |
 | R5 | Credentials stored in plaintext SQLite | 3 | 4 | **12** | Open | Backend | OS keychain or encrypted store; document workspace sensitivity |

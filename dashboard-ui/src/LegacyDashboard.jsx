@@ -29,7 +29,7 @@ function DashboardShell() {
   const setSelectedComponent = useDashboardStore((state) => state.setSelectedComponent);
   const setAnalysisData = useDashboardStore((state) => state.setAnalysisData);
   const [model, setModel] = useState(normalizeAnalysisModel({}));
-  const summary = useMemo(() => normalizeSummary(apkgSummary), []);
+  const summary = useMemo(() => normalizeSummary(apkgSummary) || normalizeSummary({}), []);
   const comparison = useMemo(() => apkgComparison, []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

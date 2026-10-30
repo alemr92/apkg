@@ -93,7 +93,7 @@ Risks:
 
 ### 2.6 Performance characteristics
 
-- The production bundle is **6,439.53 kB JS** (1,593.04 kB gzip) with the embedded model; **5,530.39 kB** (1,522.49 kB gzip) in API mode. The embedded model is a large fraction; charts/graph libraries are the rest.
+- The static single-file artifact is **6,439.94 kB JS** (1,593.59 kB gzip); its embedded model is a large fraction. Server-served API builds now split: initial `index-*.js` is **203.83 kB** (65.89 kB gzip), and the legacy dashboard is a separate 791.48 kB lazy chunk.
 - Mobile Lighthouse: performance **25**, LCP **34.7 s**, TBT **4,150 ms**, unused JS **3,821 KiB**.
 - Desktop: performance **55**, LCP **5.7 s**, TBT **120 ms**.
 - Server analysis of a small project is fast; large-repo throughput is claimed in README (<120 s for 5K files) but was not verified here.
@@ -115,7 +115,8 @@ Risks:
 
 | Problem | Evidence | Impact |
 |---|---|---|
-| Single huge bundle | 6.4 MB JS | Slow first load; mobile Lighthouse 25 |
+| Static artifact is one huge chunk | 6.4 MB JS with embedded model | Slow first load; mobile Lighthouse 25 |
+| API-mode initial load | 203.83 kB JS (65.89 kB gzip) after splitting | Good; legacy/chart chunks load on demand |
 | Embedded model in JS | 1.5 MB+ minified | Must parse/compile before render |
 | Multiple graph libraries | React Flow + Cytoscape + vis-network | Bloat and inconsistent interaction models |
 | Mixed JS/TS/JSX | Many `.jsx` files in a TS project | Weaker type safety |

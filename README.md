@@ -162,6 +162,14 @@ npm test -- --run
 npm run build
 ```
 
+`npm run build` produces split chunks for the API server. The self-contained single-file artifact requires a model and a dedicated script:
+
+```bash
+APKG_MODEL_PATH=/path/to/model.json npm run build:static
+```
+
+Restore `src/generated/*` after a static build with `git checkout -- src/generated/apkg-model.js src/generated/apkg-summary.js src/generated/apkg-comparison.js`.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## Status

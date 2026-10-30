@@ -12,7 +12,7 @@
 
 APKG is a **credible local architecture-intelligence workbench** with a genuinely useful deterministic core. It can analyze Java/Spring repositories, produce a structured model, render an interactive workspace, compare snapshots, and export reports without requiring an LLM.
 
-It is **not yet a production-ready multi-user platform**. The most important blockers are the absence of authorization/RBAC, a 6.4 MB single-page bundle that produces poor mobile performance, incomplete test coverage in server/workspace code, optional-analysis features that are silently unavailable in this environment, and several product surfaces that previously displayed invented data.
+It is **not yet a production-ready multi-user platform**. The most important blockers are the absence of authorization/RBAC, the 6.4 MB single-file static artifact that produces poor mobile performance, incomplete test coverage in server/workspace code, optional-analysis features that are silently unavailable in this environment, and several product surfaces that previously displayed invented data. Server-served builds now split into route chunks: initial JS is **203.83 kB** raw / **65.89 kB** gzip.
 
 Optional bearer authentication (`APKG_API_TOKEN`) and an optional filesystem allowlist (`APKG_ALLOWED_ROOTS`) now exist, but both are opt-in and neither replaces project-scoped authorization.
 
@@ -24,7 +24,7 @@ Optional bearer authentication (`APKG_API_TOKEN`) and an optional filesystem all
 | Correctness / trust | Fair → Good | Several silent-zero and fabricated-data defects fixed in this audit |
 | Security | Fair (local only) | Optional bearer token, path allowlist, hardened refactor; no RBAC or audit log |
 | UX / visual | Good | Coherent dark workspace; Lighthouse accessibility 100; small-text and mobile performance issues |
-| Performance | Poor | 6,439.53 kB static JS; mobile Lighthouse performance 25, LCP 34.7 s |
+| Performance | Fair | Server mode initial JS **203.83 kB** (65.89 kB gzip); static single-file artifact **6,439.94 kB**; mobile Lighthouse still poor for the artifact |
 | Test depth | Fair | 1,054 Python tests pass, ~65% coverage; 16 frontend tests; critical UI paths not covered |
 | Operability | Fair | Workspace-local storage, minimal schema migrations, optional auth/allowlist, soft-failing optional dependencies |
 | Documentation | Fair | Strong README/architecture docs, but large amounts of root-level debug/session clutter |
@@ -74,6 +74,8 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 37. **Settings shows real workspace facts.** Removed the invented “Admin User / admin@apkg.io” profile and the “Slack Connected / Email Enabled” notification claims; the page now reports mode, origin, and that sign-in is not implemented.
 38. **Recommendations no longer claim AI authorship.** A missing reasoning string now says it was derived from the architecture analysis, which matches deterministic runs.
 39. **Dead duplicate routers removed.** Seven unused copies under `apkg/workspace/` (AI, analysis, analysis-ext, exports, integrations, projects, vulnerabilities) duplicated the real server routes; deleting them removes a security trap and raises measured coverage to 65%.
+40. **Server builds split their JavaScript.** Route-level lazy loading and a lazy legacy dashboard cut initial API-mode JS from 6,439 kB to **203.83 kB** (65.89 kB gzip); the single-file artifact stays monolithic by design.
+41. **Legacy no longer crashes without an embedded summary.** It renders an empty state instead of throwing on `hasEnrichedAnalysis`, and `npm run build:static` makes the artifact build explicit and reminds to restore generated files.
 
 ---
 
@@ -86,7 +88,7 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 | Python suite | **1,054 passed, 4 skipped** in 81.53 s | Verified |
 | Python coverage | **65%** overall (`20,587` statements, `7,115` missed; full run after hardening) | Verified |
 | Frontend tests | **16 passed** across 6 Vitest files | Verified |
-| Production build (embedded model) | JS **6,439.53 kB** (1,593.04 kB gzip), CSS 138.39 kB | Verified |
+| Production build (embedded model) | JS **6,439.94 kB** (1,593.59 kB gzip), CSS 138.39 kB | Verified |
 | Production build (API mode) | JS **5,530.39 kB** (1,522.49 kB gzip) | Verified |
 | Chunk warning | Single chunk > 2,000 kB | Verified |
 
@@ -130,7 +132,7 @@ The PDFs prove that optional Playwright rendering works in this environment. The
 
 ## Top five next improvements
 
-1. **Split the dashboard bundle and lazy-load the embedded model.** Target initial JS < 1.5 MB and mobile LCP < 4 s. Move React Flow, Cytoscape, Mermaid, Recharts, and the model behind route-level dynamic imports; add a compressed model loader.
+1. **Shrink the single-file static artifact.** Server builds are now split (203.83 kB initial JS); the artifact still embeds the whole model and every view in one 6.4 MB chunk by design. Add a compressed/lazy model loader or a multi-file artifact mode, then re-measure mobile LCP.
 2. **Make authentication mandatory and add authorization.** Token auth now exists but is opt-in. Generate a token on first run, require it for non-loopback binds, add project-scoped roles, audit logging, and short-lived WebSocket tickets instead of query-string tokens.
 3. **Make optional analysis trustworthy.** Install/verify Semgrep in CI or expose an explicit “not installed” badge in the UI; add SCA/dependency vulnerability scanning; add a real Java parser fixture matrix (records, sealed classes, annotations, generics, multi-module builds).
 4. **Raise test depth on the server and workspace layers.** `workspace/*` and several server modules are at 0–32% coverage. Add contract tests for every one of the 42 operations, persistence migrations, worker crash/restart, and export boundaries.

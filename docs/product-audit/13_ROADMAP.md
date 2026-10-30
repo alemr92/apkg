@@ -10,7 +10,7 @@
 
 | Rank | Improvement | Why | Effort | Acceptance |
 |---|---|---|---|---|
-| 1 | **Split the dashboard bundle** | Mobile performance 25 / LCP 34.7 s; blocks usability | M | Initial JS < 1.5 MB raw / < 450 kB gzip; mobile LCP < 2.5 s; Lighthouse perf ≥ 70 |
+| 1 | **Shrink the static artifact** | Server builds now split (203.83 kB initial), but the single-file artifact is still 6.4 MB | M | Artifact initial JS < 1.5 MB or a documented multi-file mode; mobile LCP < 2.5 s |
 | 2 | **Make authentication mandatory and add project-scoped authorization** | Token auth exists but is opt-in; 42 operations still lack RBAC | M | Token required for non-loopback binds; project roles enforced; audit log for destructive actions; WebSocket uses short-lived tickets |
 | 3 | **Canonical model/score schema** | Maintainability proxy is documented, but dimension shapes still drift | S/M | One JSON Schema; round-trip tests; measured maintainability or an explicitly named proxy |
 | 4 | **Make optional analysis visible and reliable** | Semgrep/PyDriller absence can look like “clean” | S | UI badge with available/unavailable/error; CI installs Semgrep; “0 findings” only when tool ran |
@@ -33,7 +33,8 @@
 
 ### P0 performance
 
-- [ ] `React.lazy()` route/view imports.
+- [x] `React.lazy()` route/view imports (server builds split; artifact stays single-file).
+- [x] Keep the legacy dashboard in its own chunk.
 - [ ] Manual vendor chunks: react, charts, topology, mermaid, legacy.
 - [ ] Lazy-load model (runtime JSON or separate chunk).
 - [ ] Remove vis-network or make it lazy; choose one graph library per view.
