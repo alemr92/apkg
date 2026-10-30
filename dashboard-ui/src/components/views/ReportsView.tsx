@@ -33,23 +33,8 @@ export function ReportsView({ model }: ReportsViewProps) {
       const saved = sessionStorage.getItem(`generated_reports_${projectId || 'default'}`);
       if (saved) return JSON.parse(saved);
     } catch {}
-    
-    return [
-      {
-        id: 'rep-1',
-        name: isEs ? 'Informe Ejecutivo de Arquitectura' : 'Executive Architecture Report',
-        format: 'PDF',
-        date: new Date(Date.now() - 3600000 * 24 * 2).toLocaleDateString(),
-        size: '1.2 MB'
-      },
-      {
-        id: 'rep-2',
-        name: isEs ? 'Análisis de Acoplamiento y Dependencias Cíclicas' : 'Coupling & Circular Dependency Analysis',
-        format: 'PDF',
-        date: new Date(Date.now() - 3600000 * 24 * 5).toLocaleDateString(),
-        size: '850 KB'
-      }
-    ];
+
+    return [];
   });
 
   const saveReports = (newReports: GeneratedReport[]) => {
@@ -64,26 +49,26 @@ export function ReportsView({ model }: ReportsViewProps) {
     const templateId = selectedTemplate?.id || 'exec';
     
     try {
+      let blob: Blob;
       if (templateId === 'exec') {
-        const blob = await api.exportPDF(projectId, 'audit', model);
+        blob = await api.exportPDF(projectId, 'audit', model);
         downloadBlob(blob, `${activeProjectName}-executive-summary.pdf`);
       } else if (templateId === 'tech') {
-        const blob = await api.exportPDF(projectId, 'technical', model);
+        blob = await api.exportPDF(projectId, 'technical', model);
         downloadBlob(blob, `${activeProjectName}-technical-report.pdf`);
       } else if (templateId === 'onboarding') {
-        const blob = await api.exportPDF(projectId, 'onboarding', model);
+        blob = await api.exportPDF(projectId, 'onboarding', model);
         downloadBlob(blob, `${activeProjectName}-onboarding-guide.pdf`);
       } else if (templateId === 'compliance') {
         const csvContent = buildCSV(model!, activeProjectName);
-        downloadBlob(new Blob([csvContent], { type: 'text/csv' }), `${activeProjectName}-compliance-report.csv`);
+        blob = new Blob([csvContent], { type: 'text/csv' });
+        downloadBlob(blob, `${activeProjectName}-compliance-report.csv`);
       } else if (templateId === 'risk') {
-        const blob = await api.exportPDF(projectId, 'audit', model);
+        blob = await api.exportPDF(projectId, 'audit', model);
         downloadBlob(blob, `${activeProjectName}-risk-assessment.pdf`);
-      } else if (templateId === 'arch') {
-        downloadBlob(
-          new Blob([JSON.stringify(model || {}, null, 2)], { type: 'application/json' }),
-          `${activeProjectName}-architecture-review.json`
-        );
+      } else {
+        blob = new Blob([JSON.stringify(model || {}, null, 2)], { type: 'application/json' });
+        downloadBlob(blob, `${activeProjectName}-architecture-review.json`);
       }
 
       const reportName = selectedTemplate ? `${selectedTemplate.name} - ${new Date().toLocaleDateString()}` : (isEs ? "Informe de Auditoría Personalizado" : "Custom Audit Report");
@@ -92,7 +77,7 @@ export function ReportsView({ model }: ReportsViewProps) {
         name: reportName,
         format: templateId === 'compliance' ? 'CSV' : templateId === 'arch' ? 'JSON' : 'PDF',
         date: new Date().toLocaleDateString(),
-        size: templateId === 'compliance' ? '12 KB' : templateId === 'arch' ? '45 KB' : '1.4 MB'
+        size: formatBytes(blob.size),
       };
       saveReports([newRep, ...reports]);
 
@@ -123,6 +108,22 @@ export function ReportsView({ model }: ReportsViewProps) {
           {t.get('reportsView.newReport', 'New Report')}
         </button>
       </div>
+
+      {(model as any)?.semgrep_status?.available === false && (
+        <div
+          className="rounded-xl border px-4 py-3 text-xs"
+          style={{
+            borderColor: 'var(--amber)',
+            background: 'color-mix(in oklch, var(--amber) 10%, transparent)',
+            color: 'var(--foreground)',
+          }}
+        >
+          <strong>{isEs ? 'Semgrep no disponible.' : 'Semgrep unavailable.'}</strong>{' '}
+          {isEs
+            ? 'Los hallazgos de seguridad de estos informes pueden estar incompletos.'
+            : 'Security findings in these reports may be incomplete.'}
+        </div>
+      )}
 
       {/* Reports List */}
       {reports.length === 0 ? (
@@ -338,6 +339,13 @@ export function ReportsView({ model }: ReportsViewProps) {
       })()}
     </div>
   );
+}
+
+function formatBytes(bytes: number): string {
+  if (!bytes) return '—';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function downloadBlob(blob: Blob, filename: string) {

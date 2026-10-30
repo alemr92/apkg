@@ -488,3 +488,11 @@ These changes were made in a second iteration after the audit commit.
 - Entries carry a UTC timestamp, action, optional project id, and a 500-character detail; **tokens and credential values are never written**.
 - `record_event` accepts the manager's home so tests and alternative homes never write to the real user directory; failures are logged and do not break the completed action.
 - Six tests cover appending, ordering, truncation, the `APKG_HOME` fallback, and a route-level check that the GitHub token never appears in the log.
+
+### 10.29 Remove fabricated report rows and show Semgrep status in Reports
+
+**Files:** `dashboard-ui/src/components/views/ReportsView.tsx`
+
+- The reports table started with two invented rows (fixed names, dates, and sizes) even though nothing had been generated.
+- It now starts empty, and every generated row's size comes from the actual blob length instead of template-specific constants.
+- Reports shows the same amber "Semgrep unavailable" warning as the overview, because its PDFs include security findings.

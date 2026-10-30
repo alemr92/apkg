@@ -46,7 +46,7 @@
 
 - [x] Fix `_serialize_score()` semantics; maintainability is now an explicit complexity+cohesion proxy and `cohesion` is serialized.
 - [ ] Define `AnalysisModel` JSON Schema and validate at workspace write/read.
-- [x] Add `semgrep_status` badge to overview/reports (overview banner; reports still pending).
+- [x] Add `semgrep_status` badge to overview/reports (banner in both).
 - [ ] Add SCA (`pip-audit`, `npm audit`, Trivy) and SBOM.
 - [ ] Regenerate demo model so PDF timestamps/version reflect current data.
 
