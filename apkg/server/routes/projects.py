@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel
 
 from apkg.workspace import WorkspaceManager
+from apkg.workspace.audit import record_event
 from ..path_policy import ensure_path_allowed
 
 router = APIRouter(tags=["projects"])
@@ -83,6 +84,7 @@ def delete_project(project_id: str):
     success = _manager.delete_project(project_id)
     if not success:
         raise HTTPException(status_code=404, detail="Project not found")
+    record_event("project.deleted", project_id=project_id, home=_manager.home)
     return {"status": "deleted"}
 
 

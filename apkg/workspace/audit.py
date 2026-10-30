@@ -1,0 +1,50 @@
+"""Append-only JSONL audit log for destructive workspace actions."""
+from __future__ import annotations
+
+import json
+import logging
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from .database import get_apkg_home
+
+logger = logging.getLogger(__name__)
+
+
+def audit_path(home: Path | None = None) -> Path:
+    """Return the audit log location inside the APKG home."""
+    return (home or get_apkg_home()) / "audit.log"
+
+
+def record_event(
+    action: str,
+    *,
+    project_id: str | None = None,
+    detail: str | None = None,
+    home: Path | None = None,
+) -> None:
+    """Append one audit entry. Never include credentials in ``detail``.
+
+    Logging is best-effort: a read-only home must not break the action that
+    was already performed, but the failure is reported to the logger.
+    """
+    entry: dict[str, Any] = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "action": action,
+    }
+    if project_id:
+        entry["project_id"] = project_id
+    if detail:
+        entry["detail"] = detail[:500]
+
+    path = audit_path(home)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(entry, ensure_ascii=False, sort_keys=True) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+    except OSError:
+        logger.exception("Could not write audit entry %s", action)

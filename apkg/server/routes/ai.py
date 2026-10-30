@@ -14,6 +14,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from apkg.workspace import WorkspaceManager
+from apkg.workspace.audit import record_event
 
 router = APIRouter(tags=["ai"])
 _manager = WorkspaceManager()
@@ -533,6 +534,7 @@ def refactor_project(project_id: str, body: RefactorRequest) -> dict[str, Any]:
     backup_path.write_bytes(file_path.read_bytes())
 
     file_path.write_text(new_content, encoding="utf-8")
+    record_event("refactor.applied", project_id=project_id, detail=relative, home=_manager.home)
     return {
         "success": True,
         "applied": True,

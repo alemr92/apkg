@@ -8,8 +8,8 @@
 |---|---|
 | Base commit | Current `master` HEAD; no push |
 | Working tree | Iteration changes committed; only intentional untracked inputs remain |
-| Python | **1,059 passed, 4 skipped** in 79.19 s |
-| Coverage | **65%** (`20,601` statements, `7,118` missed) |
+| Python | **1,064 passed, 4 skipped** in 67.99 s |
+| Coverage | **65%** (`20,636` statements, `7,121` missed) |
 | Frontend | **16 Vitest tests passed**, 6 files, 4.41 s |
 | Static artifact | `dashboard-ui/dist/`; JS 6,440.36 kB (1,593.73 kB gzip) |
 | Live project | `spring-basic-audit`: 40/F, 3 nodes/2 connections, zero console errors |
@@ -52,6 +52,7 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 31. Fixed the legacy dashboard crash when no embedded summary/model exists; it now renders an empty state instead of throwing.
 32. Non-loopback binds now fail closed unless `APKG_API_TOKEN` is set.
 33. Overview shows an “incomplete security findings” banner when Semgrep is unavailable.
+34. Destructive actions now append a JSONL audit entry to `~/.apkg/audit.log` (project delete, analysis start, refactor apply, integration save/delete) without storing credentials.
 
 ## Residual blockers / not verified
 
@@ -71,6 +72,7 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 | Per-project analysis lock / stale-job reconciliation | Medium | In-memory check is not process-safe; needs worker lease design. |
 | Per-route authorization/RBAC | High | Out of single-user scope; needs product decision. |
 | Static artifact size / lazy model | Medium | Server split is done; the single-file artifact is still 6.4 MB and needs a compressed or multi-file mode. |
+| Audit log identity/query API | Low | JSONL exists; entries lack user identity and there is no read endpoint. |
 | Dependency scanner (SCA) | Medium | Currently explicitly missing; do not fake results. |
 | PDF timestamp vs model timestamp in demo data | Low | Evidence PDFs use old demo model; label is now honest. |
 

@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from apkg.workspace import WorkspaceManager
+from apkg.workspace.audit import record_event
 from apkg.workspace.database import get_connection
 
 router = APIRouter(tags=["integrations"])
@@ -121,7 +122,8 @@ def save_integration(body: SaveIntegrationRequest) -> dict[str, Any]:
         _manager.set_credential(f"{name_key}_url", body.url)
     if body.email:
         _manager.set_credential(f"{name_key}_email", body.email)
-        
+
+    record_event("integration.saved", detail=body.name, home=_manager.home)
     return {
         "status": "success",
         "message": f"Successfully connected to {body.name}",
@@ -137,6 +139,7 @@ def delete_integration(name: str) -> dict[str, Any]:
     with get_connection(_manager.db_path) as conn:
         conn.execute("DELETE FROM credentials WHERE key LIKE ?", (f"{name_key}_%",))
         
+    record_event("integration.deleted", detail=name, home=_manager.home)
     return {
         "status": "success",
         "message": f"Successfully disconnected from {name}",

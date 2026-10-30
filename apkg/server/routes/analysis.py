@@ -14,6 +14,7 @@ from apkg.workspace import WorkspaceManager
 from apkg.pipeline import Pipeline
 from apkg.worker.job_queue import Job, JobPriority, JobStatus
 from apkg.server.path_policy import ensure_path_allowed
+from apkg.workspace.audit import record_event
 
 router = APIRouter(tags=["analysis"])
 # WebSockets are exposed at /ws, outside the /api prefix, so the Vite proxy and
@@ -63,6 +64,7 @@ async def trigger_analysis(project_id: str):
             detail="Could not start analysis",
         ) from exc
 
+    record_event("analysis.started", project_id=project_id, home=_manager.home)
     return {"status": "started", "project_id": project_id, "job_id": job_id}
 
 

@@ -18,7 +18,7 @@
 | HTML/PDF injection | **Hardened** | Escaping + Mermaid strict; client model rejected |
 | Path traversal | **Partially hardened** | Refactor confined; optional `APKG_ALLOWED_ROOTS` now guards project/Git APIs |
 | Secrets at rest | **Plaintext** | SQLite `credentials.value`; no encryption/KMS |
-| Audit logging | **Missing** | No record of who changed/deleted what |
+| Audit logging | **Partial** | Destructive actions append JSONL to `~/.apkg/audit.log` (project delete, analysis start, refactor apply, integration save/delete); no user identity or query endpoint |
 | Rate limiting / DoS | **Missing** | Analysis and PDF endpoints can consume CPU/disk |
 | Security headers | Missing | No CSP/HSTS/X-Content-Type-Options on the app |
 | Dependency scanning | Missing | No SCA in product or CI evidence |
@@ -49,7 +49,7 @@ An optional bearer-token middleware now protects `/api/*` when `APKG_API_TOKEN` 
 1. Generate a token on first run and require it by default before any non-loopback bind. (Non-loopback binds now fail closed without a token.)
 2. Add project-scoped roles before multi-user operation.
 3. Bind to `127.0.0.1` explicitly in all launch scripts and document the risk of `0.0.0.0`. (Default is `127.0.0.1`; non-loopback now requires a token.)
-4. Add audit logging for destructive and credential operations.
+4. Add audit logging for destructive and credential operations. (Partial: local JSONL exists; identity and querying are still missing.)
 5. Move tokens out of query strings (short-lived WebSocket tickets or subprotocol auth).
 
 ---

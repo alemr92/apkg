@@ -25,7 +25,7 @@ Optional bearer authentication (`APKG_API_TOKEN`) and an optional filesystem all
 | Security | Fair (local only) | Optional bearer token, path allowlist, hardened refactor; no RBAC or audit log |
 | UX / visual | Good | Coherent dark workspace; Lighthouse accessibility 100; small-text and mobile performance issues |
 | Performance | Fair | Server mode initial JS **203.83 kB** (65.89 kB gzip); static single-file artifact **6,440.36 kB**; mobile Lighthouse still poor for the artifact |
-| Test depth | Fair | 1,059 Python tests pass, ~65% coverage; 16 frontend tests; critical UI paths not covered |
+| Test depth | Fair | 1,064 Python tests pass, ~65% coverage; 16 frontend tests; critical UI paths not covered |
 | Operability | Fair | Workspace-local storage, minimal schema migrations, optional auth/allowlist, soft-failing optional dependencies |
 | Documentation | Fair | Strong README/architecture docs, but large amounts of root-level debug/session clutter |
 
@@ -78,6 +78,7 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 41. **Legacy no longer crashes without an embedded summary.** It renders an empty state instead of throwing on `hasEnrichedAnalysis`, and `npm run build:static` makes the artifact build explicit and reminds to restore generated files.
 42. **Non-loopback binds fail closed without a token.** `start_server` refuses `0.0.0.0`/LAN hosts unless `APKG_API_TOKEN` is set; five unit tests cover loopback detection and the guard.
 43. **Semgrep absence is visible in the UI.** When the model reports `semgrep_status.available === false`, the overview shows an “incomplete security findings” banner instead of implying a clean scan.
+44. **Destructive actions are auditable.** Project deletion, analysis starts, refactor writes, and integration changes append JSONL entries to `~/.apkg/audit.log`; tokens are never recorded, and failures cannot break the action.
 
 ---
 
@@ -87,8 +88,8 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 
 | Check | Result | Status |
 |---|---|---|
-| Python suite | **1,059 passed, 4 skipped** in 79.19 s | Verified |
-| Python coverage | **65%** overall (`20,601` statements, `7,118` missed; full run after hardening) | Verified |
+| Python suite | **1,064 passed, 4 skipped** in 67.99 s | Verified |
+| Python coverage | **65%** overall (`20,636` statements, `7,121` missed; full run after hardening) | Verified |
 | Frontend tests | **16 passed** across 6 Vitest files | Verified |
 | Production build (embedded model) | JS **6,440.36 kB** (1,593.73 kB gzip), CSS 138.39 kB | Verified |
 | Production build (API mode) | JS **5,530.39 kB** (1,522.49 kB gzip) | Verified |

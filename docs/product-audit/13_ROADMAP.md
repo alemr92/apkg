@@ -26,7 +26,7 @@
 - [x] Bind explicitly to `127.0.0.1`; non-loopback binds now require `APKG_API_TOKEN`.
 - [x] `CORS_ORIGINS=*` no longer enables credentials.
 - [x] Optional path allowlist for project/Git APIs (`APKG_ALLOWED_ROOTS`); still opt-in.
-- [ ] Add audit log for delete/analyze/refactor/integration changes.
+- [x] Add audit log for delete/analyze/refactor/integration changes (JSONL in `~/.apkg/audit.log`; no identity/query API yet).
 - [ ] Replace WebSocket query-string token with a short-lived ticket.
 
 **Acceptance:** unauthenticated request → 401; token request → 200; traversal attempt → 403; audit row written.

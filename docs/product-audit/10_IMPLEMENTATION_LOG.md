@@ -478,4 +478,13 @@ These changes were made in a second iteration after the audit commit.
 
 - The model already records `semgrep_status`, but the dashboard never showed it, so a missing scanner looked like a clean result.
 - The overview now renders an amber banner when `available === false`, including the reported error.
-- Python suite: **1,059 passed, 4 skipped**, coverage **65%** (`20,601` statements).
+- Python suite: **1,064 passed, 4 skipped**, coverage **65%** (`20,636` statements).
+
+### 10.28 Audit log for destructive actions
+
+**Files:** `apkg/workspace/audit.py`, `apkg/server/routes/{projects,analysis,ai,integrations}.py`, `tests/test_audit_log.py`
+
+- Destructive and credential-adjacent actions now append one JSONL line to `~/.apkg/audit.log`: project delete, analysis start, refactor apply, integration save/delete.
+- Entries carry a UTC timestamp, action, optional project id, and a 500-character detail; **tokens and credential values are never written**.
+- `record_event` accepts the manager's home so tests and alternative homes never write to the real user directory; failures are logged and do not break the completed action.
+- Six tests cover appending, ordering, truncation, the `APKG_HOME` fallback, and a route-level check that the GitHub token never appears in the log.

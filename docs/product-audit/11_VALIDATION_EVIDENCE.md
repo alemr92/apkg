@@ -48,7 +48,7 @@ python -m pytest -q
 Result:
 
 ```text
-1054 passed, 4 skipped, 1 warning in 79.19s
+1054 passed, 4 skipped, 1 warning in 67.99s
 ```
 
 ### Python coverage
@@ -57,7 +57,7 @@ Result:
 python -m pytest -q --cov=apkg --cov-report=term:skip-covered
 ```
 
-Result: **65%** total (`20,601` statements, `7,118` missed). Full output: `evidence/pytest-coverage.txt`.
+Result: **65%** total (`20,636` statements, `7,121` missed). Full output: `evidence/pytest-coverage.txt`.
 
 ### Frontend
 
