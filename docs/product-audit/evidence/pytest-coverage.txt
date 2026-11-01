@@ -5,7 +5,7 @@ configfile: pytest.ini (WARNING: ignoring pytest config in pyproject.toml!)
 testpaths: tests
 plugins: anyio-4.15.1, platformdirs-4.12.4, asyncio-1.4.0, cov-7.1.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 1078 items
+collected 1079 items
 
 tests\golden\test_spring_basic.py .....                                  [  0%]
 tests\integration\test_pipeline.py .....                                 [  0%]
@@ -18,7 +18,7 @@ tests\test_api_contract.py .                                             [  3%]
 tests\test_architecture_exporter.py ...                                  [  3%]
 tests\test_architecture_scorer.py .................                      [  5%]
 tests\test_architecture_validator.py ...........................s        [  7%]
-tests\test_audit_log.py .........                                        [  8%]
+tests\test_audit_log.py .........s                                       [  8%]
 tests\test_cache_file_hasher.py ..................                       [ 10%]
 tests\test_cache_invalidation.py ...............                         [ 11%]
 tests\test_cache_manager.py ..................                           [ 13%]
@@ -29,7 +29,7 @@ tests\test_cli.py .........                                              [ 19%]
 tests\test_cohesion_analyzer.py ..............................           [ 22%]
 tests\test_complexity_analyzer.py ....................                   [ 24%]
 tests\test_components_exporter.py ..                                     [ 24%]
-tests\test_confidence.py ....                                            [ 24%]
+tests\test_confidence.py ....                                            [ 25%]
 tests\test_coupling_analyzer.py ...........................              [ 27%]
 tests\test_dataflow_exporter.py ..                                       [ 27%]
 tests\test_description_generator.py ...........................          [ 30%]
@@ -39,7 +39,7 @@ tests\test_enricher_score.py .                                           [ 30%]
 tests\test_error_handling.py ....                                        [ 31%]
 tests\test_events.py .                                                   [ 31%]
 tests\test_exporters.py ....................................             [ 34%]
-tests\test_fingerprint.py ....                                           [ 34%]
+tests\test_fingerprint.py ....                                           [ 35%]
 tests\test_flow_analyzer.py .........................                    [ 37%]
 tests\test_graph_analyzer.py .....................s                      [ 39%]
 tests\test_imports.py ...                                                [ 39%]
@@ -63,13 +63,13 @@ tests\test_server_bind.py .....                                          [ 50%]
 tests\test_service.py ...                                                [ 50%]
 tests\test_smell_engine.py ................                              [ 52%]
 tests\test_snapshot_api.py .....                                         [ 52%]
-tests\test_spring_basic.py .....                                         [ 52%]
+tests\test_spring_basic.py .....                                         [ 53%]
 tests\test_stack_detector.py ........................                    [ 55%]
 tests\test_worker.py .........................                           [ 57%]
 tests\test_workspace_atomic_writes.py ..                                 [ 57%]
 tests\test_workspace_snapshots.py .......                                [ 58%]
 tests\unit\test_analyzer.py ....                                         [ 58%]
-tests\unit\test_architecture_exporter.py ...                             [ 58%]
+tests\unit\test_architecture_exporter.py ...                             [ 59%]
 tests\unit\test_architecture_scorer.py ..............                    [ 60%]
 tests\unit\test_architecture_validator.py ...........................s   [ 62%]
 tests\unit\test_call_graph.py .......................                    [ 65%]
@@ -83,7 +83,7 @@ tests\unit\test_dashboard.py ........................................... [ 77%]
 ........                                                                 [ 78%]
 tests\unit\test_dashboard_html_export.py .                               [ 78%]
 tests\unit\test_dataflow_exporter.py ..                                  [ 78%]
-tests\unit\test_description_generator.py ...........................     [ 80%]
+tests\unit\test_description_generator.py ...........................     [ 81%]
 tests\unit\test_detector.py ....                                         [ 81%]
 tests\unit\test_endpoints_exporter.py ..                                 [ 81%]
 tests\unit\test_error_handling.py ....                                   [ 81%]
@@ -289,9 +289,9 @@ apkg\worker\file_watcher.py                                 94     13    86%   6
 apkg\worker\job_queue.py                                    84      2    98%   105, 109
 apkg\worker\worker_manager.py                              140     28    80%   64, 92-93, 146, 167-168, 177-179, 192, 210, 214-216, 241-244, 248-250, 261-262, 269-271, 274-275
 apkg\workspace\__init__.py                                   3      0   100%
-apkg\workspace\audit.py                                     47      6    87%   49-50, 68, 75-77
-apkg\workspace\database.py                                 119     51    57%   89, 104-107, 110-113, 116-120, 123, 126, 129, 134-140, 144-149, 153-158, 167, 234-235, 259-268, 272, 281-283
+apkg\workspace\audit.py                                     48      6    88%   50-51, 69, 76-78
+apkg\workspace\database.py                                 127     55    57%   89, 104-107, 110-113, 116-120, 123, 126, 129, 134-140, 144-149, 153-158, 167, 234-237, 247-248, 273-282, 286, 295-297
 apkg\workspace\manager.py                                  271     66    76%   31-36, 67-68, 140-144, 153, 200-224, 231-247, 261, 275-285, 318-322, 333-340, 373-375
 --------------------------------------------------------------------------------------
-TOTAL                                                    20703   7126    66%
-=========== 1074 passed, 4 skipped, 1 warning in 206.20s (0:03:26) ============
+TOTAL                                                    20712   7130    66%
+=========== 1074 passed, 5 skipped, 1 warning in 196.96s (0:03:16) ============

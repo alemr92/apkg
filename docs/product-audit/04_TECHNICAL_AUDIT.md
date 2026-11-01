@@ -93,7 +93,7 @@ Risks:
 
 ### 2.6 Performance characteristics
 
-- The static single-file artifact is **6,440.36 kB JS** (1,593.73 kB gzip); its embedded model is a large fraction. Server-served API builds now split: initial `index-*.js` is **203.83 kB** (65.89 kB gzip), and the legacy dashboard is a separate 791.48 kB lazy chunk.
+- The static single-file artifact is **6,440.68 kB JS** (1,593.78 kB gzip); its embedded model is a large fraction. Server-served API builds now split: initial `index-*.js` is **203.83 kB** (65.89 kB gzip), and the legacy dashboard is a separate 791.48 kB lazy chunk.
 - Mobile Lighthouse: performance **25**, LCP **34.7 s**, TBT **4,150 ms**, unused JS **3,821 KiB**.
 - Desktop: performance **55**, LCP **5.7 s**, TBT **120 ms**.
 - Server analysis of a small project is fast; large-repo throughput is claimed in README (<120 s for 5K files) but was not verified here.

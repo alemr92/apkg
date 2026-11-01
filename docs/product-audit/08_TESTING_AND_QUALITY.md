@@ -9,10 +9,10 @@
 
 | Suite | Result | Duration |
 |---|---|---|
-| Python | **1,074 passed, 4 skipped** | 206.20 s |
-| Python coverage | **66%** (`20,703` statements, `7,126` missed) | - |
+| Python | **1,074 passed, 5 skipped** | 196.96 s |
+| Python coverage | **66%** (`20,712` statements, `7,130` missed) | - |
 | Frontend | **16 passed, 6 files** | 4.41 s |
-| Production build | Success; single 6.4 MB JS chunk (static artifact) / 203.83 kB initial JS (API mode) | 23.22 s / 21.72 s |
+| Production build | Success; single 6.4 MB JS chunk (static artifact) / 203.83 kB initial JS (API mode) | 25.00 s / 21.19 s |
 | Static artifact smoke test | No console errors; score 86/B; 22 nodes/5 connections | Manual |
 
 ### Test files

@@ -8,10 +8,10 @@
  --- --- 
   Base commit   Current `master` HEAD; no push  
   Working tree   Iteration changes committed; only intentional untracked inputs remain  
-  Python   **1,074 passed, 4 skipped** in 206.20 s  
-  Coverage   **65%** (`20,703` statements, `7,126` missed)  
+  Python   **1,074 passed, 5 skipped** in 196.96 s  
+  Coverage   **65%** (`20,712` statements, `7,130` missed)  
   Frontend   **16 Vitest tests passed**, 6 files, 4.41 s  
-  Static artifact   `dashboard-ui/dist/`; JS 6,440.36 kB (1,593.73 kB gzip)  
+  Static artifact   `dashboard-ui/dist/`; JS 6,440.68 kB (1,593.78 kB gzip)  
   Live project   `spring-basic-audit`: 40/F, 3 nodes/2 connections, zero console errors  
   Static model   86/B, maintainability proxy 3%, 22 nodes/5 connections  
 

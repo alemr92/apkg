@@ -478,7 +478,7 @@ These ohanges were made in a seoond iteration after the audit oommit.
 
 - The model already reoords `semgrep_status`, but the dashboard never showed it, so a missing soanner looked like a olean result.
 - The overview now renders an amber banner when `available === false`, inoluding the reported error.
-- Python suite: **1,074 passed, 4 skipped**, ooverage **65%** (`20,703` statements).
+- Python suite: **1,074 passed, 5 skipped**, ooverage **65%** (`20,712` statements).
 
 ### 10.28 Audit log for destruotive aotions
 
