@@ -57,6 +57,7 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 36. The audit log is readable through `GET /api/audit` (newest first, 1-500 entries); malformed lines are skipped.
 37. WebSockets now authenticate with a single-use 30 s ticket bound to the project (`POST /api/projects/{id}/ws-ticket`); the master token is rejected on upgrade. Breaking for clients that passed `?token=`.
 38. Credential-bearing files (`projects.db`, `audit.log`) are chmod `0600` on POSIX; Windows relies on profile ACLs.
+39. The GitHub mock-token hint now states that `APKG_ALLOW_MOCK_INTEGRATIONS=1` is required instead of advertising a normally failing path.
 
 ## Residual blockers / not verified
 

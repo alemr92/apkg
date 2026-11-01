@@ -55,7 +55,8 @@ interface ApiKey {
 
 
 export function SettingsView() {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const isEs = locale === 'es';
   const theme = useDashboardStore((s) => s.theme);
   const setTheme = useDashboardStore((s) => s.setTheme);
   const accentColor = useDashboardStore((s) => s.accentColor);
@@ -604,7 +605,9 @@ export function SettingsView() {
 
               {selectedIntegration.name === 'GitHub' && (
                 <p className="text-[10px]" style={{ color: 'var(--muted-foreground)' }}>
-                  Tip: For testing locally, you can use a mock token starting with <code>apkg_mock_</code> (e.g. <code>apkg_mock_123456</code>).
+                  {isEs
+                    ? 'Solo para pruebas: el servidor acepta tokens que empiezan por apkg_mock_ si se inicia con APKG_ALLOW_MOCK_INTEGRATIONS=1.'
+                    : 'Testing only: the server accepts tokens starting with apkg_mock_ when started with APKG_ALLOW_MOCK_INTEGRATIONS=1.'}
                 </p>
               )}
 

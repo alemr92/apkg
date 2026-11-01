@@ -522,3 +522,10 @@ These ohanges were made in a seoond iteration after the audit oommit.
 - SQLite stores integration tokens in plaintext; the file and the audit log are now chmod `0600` after creation/append on POSIX.
 - Best-effort: a filesystem that rejects chmod does not break database initialization or logging. Windows keeps profile ACLs.
 - A POSIX-only test asserts both files are owner-only; it is skipped on Windows.
+
+### 10.33 Honest mock-token hint in Settings
+
+**Files:** `dashboard-ui/src/components/views/SettingsView.tsx`
+
+- The GitHub connection dialog advertised `apkg_mock_*` tokens unconditionally; the backend only accepts them with `APKG_ALLOW_MOCK_INTEGRATIONS=1`, so the hint promised a path that normally fails.
+- The hint now states the required server flag (localized ES/EN) instead of giving a token example.
