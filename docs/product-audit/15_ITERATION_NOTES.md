@@ -54,6 +54,7 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 33. Overview shows an “incomplete security findings” banner when Semgrep is unavailable.
 34. Destructive actions now append a JSONL audit entry to `~/.apkg/audit.log` (project delete, analysis start, refactor apply, integration save/delete) without storing credentials.
 35. Reports no longer lists two invented example reports or fabricated sizes; sizes come from the generated blob and the empty state is real. Reports also shows the Semgrep-unavailable banner.
+36. The audit log is readable through `GET /api/audit` (newest first, 1-500 entries); malformed lines are skipped.
 
 ## Residual blockers / not verified
 

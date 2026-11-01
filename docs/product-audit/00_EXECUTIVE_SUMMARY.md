@@ -80,6 +80,7 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 43. **Semgrep absence is visible in the UI.** When the model reports `semgrep_status.available === false`, the overview shows an “incomplete security findings” banner instead of implying a clean scan.
 44. **Destructive actions are auditable.** Project deletion, analysis starts, refactor writes, and integration changes append JSONL entries to `~/.apkg/audit.log`; tokens are never recorded, and failures cannot break the action.
 45. **Reports no longer invent history.** The table starts empty, sizes are measured from the generated file, and the Semgrep-unavailable warning appears next to the reports it affects.
+46. **The audit trail is readable.** `GET /api/audit` returns the newest entries so operators can inspect destructive actions without opening the JSONL file.
 
 ---
 

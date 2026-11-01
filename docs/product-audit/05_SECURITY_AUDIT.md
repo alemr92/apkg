@@ -18,7 +18,7 @@
 | HTML/PDF injection | **Hardened** | Escaping + Mermaid strict; client model rejected |
 | Path traversal | **Partially hardened** | Refactor confined; optional `APKG_ALLOWED_ROOTS` now guards project/Git APIs |
 | Secrets at rest | **Plaintext** | SQLite `credentials.value`; no encryption/KMS |
-| Audit logging | **Partial** | Destructive actions append JSONL to `~/.apkg/audit.log` (project delete, analysis start, refactor apply, integration save/delete); no user identity or query endpoint |
+| Audit logging | **Partial** | Destructive actions append JSONL to `~/.apkg/audit.log` (project delete, analysis start, refactor apply, integration save/delete); readable via ``GET /api/audit`` (limit 1-500); no user identity yet |
 | Rate limiting / DoS | **Missing** | Analysis and PDF endpoints can consume CPU/disk |
 | Security headers | Missing | No CSP/HSTS/X-Content-Type-Options on the app |
 | Dependency scanning | Missing | No SCA in product or CI evidence |

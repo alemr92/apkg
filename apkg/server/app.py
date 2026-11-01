@@ -11,7 +11,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .routes import projects, analysis, exports, git_routes, integrations, ai
+from .routes import projects, analysis, exports, git_routes, integrations, ai, audit
 from .routes.analysis_ext import router as analysis_ext_router
 from .routes.vulnerabilities import router as vulnerabilities_router
 from .routes.architecture_views import router as architecture_views_router
@@ -95,6 +95,7 @@ def create_app() -> FastAPI:
     app.include_router(git_routes.router, prefix="/api")
     app.include_router(integrations.router, prefix="/api")
     app.include_router(ai.router, prefix="/api")
+    app.include_router(audit.router, prefix="/api")
     app.include_router(analysis_ext_router, prefix="/api")
     app.include_router(vulnerabilities_router, prefix="/api")
     app.include_router(architecture_views_router, prefix="/api")

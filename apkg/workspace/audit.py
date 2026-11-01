@@ -48,3 +48,32 @@ def record_event(
             os.fsync(handle.fileno())
     except OSError:
         logger.exception("Could not write audit entry %s", action)
+
+
+def read_events(*, limit: int = 100, home: Path | None = None) -> list[dict[str, Any]]:
+    """Return the newest audit entries, oldest first.
+
+    Malformed lines are skipped so a partial write cannot break observability.
+    """
+    path = audit_path(home)
+    if not path.exists():
+        return []
+
+    entries: list[dict[str, Any]] = []
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    entry = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(entry, dict):
+                    entries.append(entry)
+    except OSError:
+        logger.exception("Could not read audit log")
+        return []
+
+    return entries[-limit:]

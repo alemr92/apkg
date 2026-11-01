@@ -496,3 +496,11 @@ These changes were made in a second iteration after the audit commit.
 - The reports table started with two invented rows (fixed names, dates, and sizes) even though nothing had been generated.
 - It now starts empty, and every generated row's size comes from the actual blob length instead of template-specific constants.
 - Reports shows the same amber "Semgrep unavailable" warning as the overview, because its PDFs include security findings.
+
+### 10.30 Read-only audit log endpoint
+
+**Files:** `apkg/workspace/audit.py`, `apkg/server/routes/audit.py`, `apkg/server/app.py`, `tests/test_audit_log.py`
+
+- `read_events` parses the JSONL log, skips malformed or non-object lines, and returns the newest entries in chronological order.
+- `GET /api/audit?limit=100` exposes them (1-500), behind the same bearer-token middleware as every other `/api` route.
+- Tests cover ordering/limits, a corrupt line, a missing log, the endpoint response, and limit validation.

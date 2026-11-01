@@ -3,9 +3,13 @@ from __future__ import annotations
 
 import json
 
+from fastapi.testclient import TestClient
+
+from apkg.server.app import create_app
+from apkg.server.routes import audit as audit_routes
 from apkg.server.routes import integrations
 from apkg.workspace import WorkspaceManager
-from apkg.workspace.audit import audit_path, record_event
+from apkg.workspace.audit import audit_path, read_events, record_event
 
 
 def _read_entries(home):
@@ -64,3 +68,41 @@ def test_integration_log_never_contains_the_token(monkeypatch, tmp_path):
 
     assert "integration.saved" in log
     assert token not in log
+
+
+def test_read_events_returns_newest_entries_and_skips_bad_lines(tmp_path):
+    record_event("project.deleted", project_id="p1", home=tmp_path)
+    record_event("analysis.started", project_id="p1", home=tmp_path)
+    with (tmp_path / "audit.log").open("a", encoding="utf-8") as handle:
+        handle.write("{not json}\n")
+
+    events = read_events(limit=1, home=tmp_path)
+
+    assert [event["action"] for event in events] == ["analysis.started"]
+
+
+def test_read_events_on_missing_log_returns_empty(tmp_path):
+    assert read_events(home=tmp_path) == []
+
+
+def test_audit_endpoint_returns_events(monkeypatch, tmp_path):
+    manager = WorkspaceManager(apkg_home=tmp_path)
+    monkeypatch.setattr(audit_routes, "_manager", manager)
+    record_event("project.deleted", project_id="p1", home=tmp_path)
+    record_event("analysis.started", project_id="p1", home=tmp_path)
+
+    client = TestClient(create_app())
+
+    response = client.get("/api/audit", params={"limit": 1})
+
+    assert response.status_code == 200
+    assert [event["action"] for event in response.json()["events"]] == [
+        "analysis.started"
+    ]
+
+
+def test_audit_endpoint_validates_limit(tmp_path):
+    client = TestClient(create_app())
+
+    assert client.get("/api/audit", params={"limit": 0}).status_code == 422
+    assert client.get("/api/audit", params={"limit": 501}).status_code == 422
