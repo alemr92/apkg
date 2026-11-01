@@ -9,8 +9,8 @@
 
 | Suite | Result | Duration |
 |---|---|---|
-| Python | **1,064 passed, 4 skipped** | 67.99 s |
-| Python coverage | **65%** (`20,636` statements, `7,121` missed) | - |
+| Python | **1,074 passed, 4 skipped** | 206.20 s |
+| Python coverage | **66%** (`20,703` statements, `7,126` missed) | - |
 | Frontend | **16 passed, 6 files** | 4.41 s |
 | Production build | Success; single 6.4 MB JS chunk (static artifact) / 203.83 kB initial JS (API mode) | 23.22 s / 21.72 s |
 | Static artifact smoke test | No console errors; score 86/B; 22 nodes/5 connections | Manual |
@@ -35,7 +35,7 @@ Four tests are skipped. They were not individually triaged in this audit; skippe
 
 | Area | Coverage | Assessment |
 |---|---:|---|
-| **Total** | **65%** | Fair |
+| **Total** | **66%** | Fair |
 | Core analysis / scoring / smells | 70–96% | Good |
 | Legacy PDF exporter | 82% | Good |
 | Audit PDF (ReportLab) | 96% | Good |

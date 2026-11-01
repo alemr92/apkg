@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import asyncio
 import os
-import secrets
 import time
 from pathlib import Path
 from typing import Any
@@ -14,6 +13,7 @@ from apkg.workspace import WorkspaceManager
 from apkg.pipeline import Pipeline
 from apkg.worker.job_queue import Job, JobPriority, JobStatus
 from apkg.server.path_policy import ensure_path_allowed
+from apkg.server.ws_tickets import DEFAULT_TTL_SECONDS, consume_ticket, issue_ticket
 from apkg.workspace.audit import record_event
 
 router = APIRouter(tags=["analysis"])
@@ -77,13 +77,25 @@ def get_analysis_status(project_id: str):
     return job
 
 
+@router.post("/projects/{project_id}/ws-ticket")
+def create_ws_ticket(project_id: str) -> dict[str, Any]:
+    """Exchange the bearer token for a short-lived WebSocket ticket."""
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    return {
+        "ticket": issue_ticket(project_id),
+        "expires_in": int(DEFAULT_TTL_SECONDS),
+    }
+
+
 @ws_router.websocket("/ws/analysis/{project_id}")
 async def analysis_websocket(websocket: WebSocket, project_id: str):
     """WebSocket for real-time analysis progress."""
     api_token = os.environ.get("APKG_API_TOKEN", "").strip()
     if api_token:
-        supplied = websocket.query_params.get("token", "")
-        if not secrets.compare_digest(supplied, api_token):
+        ticket = websocket.query_params.get("ticket", "")
+        if not consume_ticket(ticket, project_id):
             await websocket.close(code=1008)
             return
 

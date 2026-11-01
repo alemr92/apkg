@@ -26,7 +26,7 @@
 | R18 | PDF/report branding is weak compared with UI | 3 | 1 | **3** | Accepted | Product | Template/brand pass after performance work |
 | R19 | Model/analysis timestamps stale in demo artifact | 3 | 1 | **3** | Accepted | Docs | Regenerate demo model or label as sample |
 | R20 | No multi-process concurrency test | 3 | 3 | **9** | Open | QA | Soak test two analyses + two API workers |
-| R21 | WebSocket token is passed in the query string | 2 | 3 | **6** | Accepted (local) | Backend | Prefer short-lived tickets/subprotocol auth before shared deployment |
+| R21 | WebSocket token was passed in the query string | 1 | 3 | **3** | Mitigated | Backend | Single-use 30 s tickets bound to one project; master token rejected on the upgrade |
 
 ---
 

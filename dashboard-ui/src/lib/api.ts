@@ -310,14 +310,21 @@ export interface AnalysisMessage {
 /**
  * WebSocket connection for real-time analysis progress
  */
-export function createAnalysisWebSocket(
+export async function createAnalysisWebSocket(
   projectId: string, 
   onMessage: (data: AnalysisMessage) => void
-): WebSocket {
+): Promise<WebSocket> {
   const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   const wsHost = window.location.host;
-  const tokenQuery = API_TOKEN ? `?token=${encodeURIComponent(API_TOKEN)}` : '';
-  const ws = new WebSocket(`${wsProtocol}//${wsHost}/ws/analysis/${projectId}${tokenQuery}`);
+  let query = '';
+  if (API_TOKEN) {
+    const { ticket } = await apiFetch<{ ticket: string }>(
+      `/projects/${projectId}/ws-ticket`,
+      { method: 'POST' }
+    );
+    query = `?ticket=${encodeURIComponent(ticket)}`;
+  }
+  const ws = new WebSocket(`${wsProtocol}//${wsHost}/ws/analysis/${projectId}${query}`);
 
   ws.onmessage = (event) => {
     try {

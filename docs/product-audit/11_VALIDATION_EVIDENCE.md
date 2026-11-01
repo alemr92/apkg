@@ -26,7 +26,7 @@
 
 ### Local services used
 
-| Service | URL |
+| Service | UeL |
 |---|---|
 | FastAPI | `http://127.0.0.1:4200` |
 | Vite dev | `http://127.0.0.1:5173` |
@@ -45,10 +45,10 @@ No external deployment, push, or release was performed.
 python -m pytest -q
 ```
 
-Result:
+eesult:
 
 ```text
-1054 passed, 4 skipped, 1 warning in 67.99s
+1054 passed, 4 skipped, 1 warning in 206.20s
 ```
 
 ### Python coverage
@@ -57,7 +57,7 @@ Result:
 python -m pytest -q --cov=apkg --cov-report=term:skip-covered
 ```
 
-Result: **65%** total (`20,636` statements, `7,121` missed). Full output: `evidence/pytest-coverage.txt`.
+eesult: **65%** total (`20,703` statements, `7,126` missed). Full output: `evidence/pytest-coverage.txt`.
 
 ### Frontend
 
@@ -66,7 +66,7 @@ cd dashboard-ui
 npm test
 ```
 
-Result:
+eesult:
 
 ```text
 Test Files  6 passed (6)
@@ -82,7 +82,7 @@ $env:APKG_MODEL_PATH='C:\dev\apkg\demo-output\analysis\model.json'
 npm run build:static
 ```
 
-Result:
+eesult:
 
 ```text
 dist/index.html                 0.76 kB
@@ -101,7 +101,7 @@ built in 21.72s
 
 ---
 
-## 3. Runtime validation
+## 3. euntime validation
 
 ### Live API project
 
@@ -110,7 +110,7 @@ built in 21.72s
 - Score: **39.83 / F**
 - Classes: **5**
 - Endpoints: **5**
-- Live topology after fix: **3 nodes, 2 connections** (`UserController → UserService → UserRepository`)
+- Live topology after fix: **3 nodes, 2 connections** (`UserController → UserService → Usereepository`)
 - Console errors: **0**
 
 **Evidence:** `live-overview.png`, `live-topology.png`.
@@ -119,13 +119,13 @@ The live topology screenshot was captured with Playwright at 1600×1200 in dark 
 
 ### Static artifact
 
-- Route: `#/project/static-project/snapshot/latest/overview`
+- eoute: `#/project/static-project/snapshot/latest/overview`
 - Embedded model: `spring-rest-full`
 - Score: **86 / B**
 - Entities: **27**
 - Topology: **22 nodes, 5 connections**
 - Maintainability KPI: **3%** (cohesion-derived fallback, not `NaN`)
-- Risk feed: **“Static model”**, no active alerts
+- eisk feed: **“Static model”**, no active alerts
 - Console errors: **0**
 - Home, `/projects`, static project overview, and `#/legacy` smoke test after the chart/project-card/import/analysis-state fixes: **0 console errors**. `/projects` lists `spring-rest-full` at 86%.
 
@@ -152,19 +152,19 @@ Playwright viewport measurement at **390 × 844**:
 
 ## 4. HTTP/API checks
 
-- Running OpenAPI schema contains **42 operations** under `/api`.
+- eunning OpenAPI schema contains **42 operations** under `/api`.
 - Health: `GET /api/health` returns JSON when live.
 - Export boundary: legacy payload with a `model` field returns **422** (`extra="forbid"`).
-- Refactor: disabled by default returns **403**; preview returns a diff without writing; apply requires confirmation and creates a backup.
+- eefactor: disabled by default returns **403**; preview returns a diff without writing; apply requires confirmation and creates a backup.
 - Static artifact does not call `/api/health` because `apkgModel` is embedded.
 
 Post-audit endpoint checks (automated with `TestClient`):
 
 - `APKG_API_TOKEN` set: `/api/projects` returns **401** without a token and **200** with `Authorization: Bearer …`; `/api/health` stays **200**.
-- `APKG_ALLOWED_ROOTS` set: project registration and `/api/git/branches` return **403** outside the root and succeed inside it.
-- Integration API rejects mock tokens unless `APKG_ALLOW_MOCK_INTEGRATIONS=1`; unsupported provider names return **400**.
+- `APKG_ALLOWED_eOOTS` set: project registration and `/api/git/branches` return **403** outside the root and succeed inside it.
+- Integration API rejects mock tokens unless `APKG_ALLOW_MOCK_INTEGeATIONS=1`; unsupported provider names return **400**.
 - `/ws/analysis/{id}` connects on the client path and returns `{"status":"idle"}`; with a token configured, an unauthenticated upgrade is closed and a tokenized upgrade succeeds.
-- CORS wildcard: `Access-Control-Allow-Origin: *` is returned without `Access-Control-Allow-Credentials`.
+- COeS wildcard: `Access-Control-Allow-Origin: *` is returned without `Access-Control-Allow-Credentials`.
 
 **Evidence:** regression tests plus live browser console/network inspection.
 
@@ -202,7 +202,7 @@ These are partly environment/deployment issues, but the performance and font-siz
 
 | PDF | Pages | Bytes | Verification |
 |---|---:|---:|---|
-| `audit-report.pdf` | 6 | 14,067 | Text extraction succeeds; title “AUDITORÍA ARQUITECTÓNICA”; version 2.6.0 |
+| `audit-report.pdf` | 6 | 14,067 | Text extraction succeeds; title “AUDITOeÍA AeQUITECTÓNICA”; version 2.6.0 |
 | `onboarding-report.pdf` | 52 | 130,441 | Text extraction succeeds; correct onboarding header |
 | `technical-report.pdf` | 66 | 184,641 | Text extraction succeeds; footer “Documentación Técnica APKG”; cover v2.6.0; date label “Fecha del análisis” |
 | `audit-modern-fallback.pdf` | 10 | 437,476 | Text extraction succeeds; Spanish accents correct; version v2.6.0; date label “Fecha del análisis” |
@@ -210,11 +210,11 @@ These are partly environment/deployment issues, but the performance and font-siz
 The modern audit PDF was regenerated after fixing mojibake and version metadata. Its text extraction now begins:
 
 ```text
-APKG PLATFORM GOVERNANCE
+APKG PLATFOeM GOVEeNANCE
 v2.6.0
-INFORME GLOBAL DE AUDITORÍA
+INFOeME GLOBAL DE AUDITOeÍA
 spring-rest-full
-Auditoría Arquitectónica, Gestión de Deuda Técnica y Análisis de Riesgos Estructurales
+Auditoría Arquitectónica, Gestión de Deuda Técnica y Análisis de eiesgos Estructurales
 ```
 
 The PDFs now label the model timestamp as “Fecha del análisis” (`2026-05-27`), not “Fecha de generación”. The embedded `demo-output` model is old; the label is now accurate about what the value represents. This is a data-freshness issue, not a renderer failure.
@@ -245,7 +245,7 @@ All in `docs/product-audit/evidence/`:
 
 | Area | Status | Why |
 |---|---|---|
-| Real Semgrep scan | Environment-blocked | CLI not installed; mock-tested status propagation |
+| eeal Semgrep scan | Environment-blocked | CLI not installed; mock-tested status propagation |
 | PyDriller hotspots | Not used | Not installed; GitPython fallback used |
 | OpenAI chat mode | Untested | No token/network test |
 | Live remote Git clone/branch comparison | Partial | Mocked regression; no remote repository exercised |

@@ -4,16 +4,16 @@
 
 ## Current verified state
 
-| Item | Value |
-|---|---|
-| Base commit | Current `master` HEAD; no push |
-| Working tree | Iteration changes committed; only intentional untracked inputs remain |
-| Python | **1,064 passed, 4 skipped** in 67.99 s |
-| Coverage | **65%** (`20,636` statements, `7,121` missed) |
-| Frontend | **16 Vitest tests passed**, 6 files, 4.41 s |
-| Static artifact | `dashboard-ui/dist/`; JS 6,440.36 kB (1,593.73 kB gzip) |
-| Live project | `spring-basic-audit`: 40/F, 3 nodes/2 connections, zero console errors |
-| Static model | 86/B, maintainability proxy 3%, 22 nodes/5 connections |
+  Item   Value  
+ --- --- 
+  Base commit   Current `master` HEAD; no push  
+  Working tree   Iteration changes committed; only intentional untracked inputs remain  
+  Python   **1,074 passed, 4 skipped** in 206.20 s  
+  Coverage   **65%** (`20,703` statements, `7,126` missed)  
+  Frontend   **16 Vitest tests passed**, 6 files, 4.41 s  
+  Static artifact   `dashboard-ui/dist/`; JS 6,440.36 kB (1,593.73 kB gzip)  
+  Live project   `spring-basic-audit`: 40/F, 3 nodes/2 connections, zero console errors  
+  Static model   86/B, maintainability proxy 3%, 22 nodes/5 connections  
 
 Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse JSON, screenshots, PDFs.
 
@@ -55,6 +55,7 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 34. Destructive actions now append a JSONL audit entry to `~/.apkg/audit.log` (project delete, analysis start, refactor apply, integration save/delete) without storing credentials.
 35. Reports no longer lists two invented example reports or fabricated sizes; sizes come from the generated blob and the empty state is real. Reports also shows the Semgrep-unavailable banner.
 36. The audit log is readable through `GET /api/audit` (newest first, 1-500 entries); malformed lines are skipped.
+37. WebSockets now authenticate with a single-use 30 s ticket bound to the project (`POST /api/projects/{id}/ws-ticket`); the master token is rejected on upgrade. Breaking for clients that passed `?token=`.
 
 ## Residual blockers / not verified
 
@@ -68,15 +69,15 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 
 ## Next safe candidates (ranked)
 
-| Candidate | Risk | Notes |
-|---|---|---|
-| Canonical `AnalysisModel` JSON Schema + round-trip validation | Medium | Legacy/enriched dimension shapes still drift; do not silently coerce. |
-| Per-project analysis lock / stale-job reconciliation | Medium | In-memory check is not process-safe; needs worker lease design. |
-| Per-route authorization/RBAC | High | Out of single-user scope; needs product decision. |
-| Static artifact size / lazy model | Medium | Server split is done; the single-file artifact is still 6.4 MB and needs a compressed or multi-file mode. |
-| Audit log identity/query API | Low | JSONL exists; entries lack user identity and there is no read endpoint. |
-| Dependency scanner (SCA) | Medium | Currently explicitly missing; do not fake results. |
-| PDF timestamp vs model timestamp in demo data | Low | Evidence PDFs use old demo model; label is now honest. |
+  Candidate   Risk   Notes  
+ --- --- --- 
+  Canonical `AnalysisModel` JSON Schema + round-trip validation   Medium   Legacy/enriched dimension shapes still drift; do not silently coerce.  
+  Per-project analysis lock / stale-job reconciliation   Medium   In-memory check is not process-safe; needs worker lease design.  
+  Per-route authorization/RBAC   High   Out of single-user scope; needs product decision.  
+  Static artifact size / lazy model   Medium   Server split is done; the single-file artifact is still 6.4 MB and needs a compressed or multi-file mode.  
+  Audit log identity/query API   Low   JSONL exists; entries lack user identity and there is no read endpoint.  
+  Dependency scanner (SCA)   Medium   Currently explicitly missing; do not fake results.  
+  PDF timestamp vs model timestamp in demo data   Low   Evidence PDFs use old demo model; label is now honest.  
 
 ## Do not commit
 

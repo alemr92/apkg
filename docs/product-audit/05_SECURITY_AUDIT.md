@@ -37,9 +37,9 @@
 - `POST /api/settings/integrations`
 - `DELETE /api/settings/integrations/{name}`
 
-An optional bearer-token middleware now protects `/api/*` when `APKG_API_TOKEN` is set. `/api/health`, `/docs`, `/openapi.json`, and `/redoc` stay public; CORS preflight is allowed; the dashboard sends `VITE_APKG_API_TOKEN`; the analysis WebSocket accepts the same token as a query parameter.
+An optional bearer-token middleware now protects `/api/*` when `APKG_API_TOKEN` is set. `/api/health`, `/docs`, `/openapi.json`, and `/redoc` stay public; CORS preflight is allowed; the dashboard sends `VITE_APKG_API_TOKEN`; the analysis WebSocket requires a short-lived, single-use ticket issued by `POST /api/projects/{id}/ws-ticket`.
 
-`VITE_APKG_API_TOKEN` is compiled into the frontend bundle. Use it only for trusted local/private builds, and do not publish a token-bearing static artifact. The WebSocket token is carried in the query string, so a reverse proxy may log it; use TLS and redact query strings if the API is remote.
+`VITE_APKG_API_TOKEN` is compiled into the frontend bundle. Use it only for trusted local/private builds, and do not publish a token-bearing static artifact. The WebSocket ticket is short-lived and single-use, so a logged URL is no longer a durable credential; the master token must not be placed in query strings.
 
 **Impact:** Without a token, any local process, browser extension, or LAN client that can reach the port can enumerate projects, read models, delete data, store credentials, and trigger analysis. With a token, the boundary is authentication only: there are still no users, roles, project scoping, or audit records.
 
@@ -50,7 +50,7 @@ An optional bearer-token middleware now protects `/api/*` when `APKG_API_TOKEN` 
 2. Add project-scoped roles before multi-user operation.
 3. Bind to `127.0.0.1` explicitly in all launch scripts and document the risk of `0.0.0.0`. (Default is `127.0.0.1`; non-loopback now requires a token.)
 4. Add audit logging for destructive and credential operations. (Partial: local JSONL exists; identity and querying are still missing.)
-5. Move tokens out of query strings (short-lived WebSocket tickets or subprotocol auth).
+5. Move tokens out of query strings (short-lived WebSocket tickets or subprotocol auth). (Done: 30 s single-use tickets.)
 
 ---
 
@@ -162,7 +162,7 @@ An optional bearer-token middleware now protects `/api/*` when `APKG_API_TOKEN` 
 ## 3. Positive security changes from this audit
 
 - Source-writing endpoint now has a real safety model.
-- Optional bearer-token auth protects the API and WebSocket when enabled.
+- Optional bearer-token auth protects the API; WebSockets use single-use 30 s tickets when a token is configured.
 - Optional filesystem allowlist constrains project and Git paths.
 - Workspace JSON writes are atomic, so interrupted writes cannot leave truncated models.
 - Client model injection blocked at the API boundary.

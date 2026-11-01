@@ -8,13 +8,13 @@
 
 ## 1. Top five next improvements
 
-| Rank | Improvement | Why | Effort | Acceptance |
-|---|---|---|---|---|
-| 1 | **Shrink the static artifact** | Server builds now split (203.83 kB initial), but the single-file artifact is still 6.4 MB | M | Artifact initial JS < 1.5 MB or a documented multi-file mode; mobile LCP < 2.5 s |
-| 2 | **Make authentication mandatory and add project-scoped authorization** | Token auth exists but is opt-in; 42 operations still lack RBAC | M | Token required for non-loopback binds; project roles enforced; audit log for destructive actions; WebSocket uses short-lived tickets |
-| 3 | **Canonical model/score schema** | Maintainability proxy is documented, but dimension shapes still drift | S/M | One JSON Schema; round-trip tests; measured maintainability or an explicitly named proxy |
-| 4 | **Make optional analysis visible and reliable** | Semgrep/PyDriller absence can look like “clean” | S | UI badge with available/unavailable/error; CI installs Semgrep; “0 findings” only when tool ran |
-| 5 | **Raise server/workspace test depth** | 0–35% coverage where data loss lives | M | Workspace/server ≥ 70%; contract tests for all 42 ops; migration tests |
+  Rank   Improvement   Why   Effort   Acceptance  
+ --- --- --- --- --- 
+  1   **Shrink the static artifact**   Server builds now split (203.83 kB initial), but the single-file artifact is still 6.4 MB   M   Artifact initial JS < 1.5 MB or a documented multi-file mode; mobile LCP < 2.5 s  
+  2   **Make authentication mandatory and add project-scoped authorization**   Token auth exists but is opt-in; 42 operations still lack RBAC   M   Token required for non-loopback binds; project roles enforced; audit log for destructive actions; WebSocket uses short-lived tickets  
+  3   **Canonical model/score schema**   Maintainability proxy is documented, but dimension shapes still drift   S/M   One JSON Schema; round-trip tests; measured maintainability or an explicitly named proxy  
+  4   **Make optional analysis visible and reliable**   Semgrep/PyDriller absence can look like “clean”   S   UI badge with available/unavailable/error; CI installs Semgrep; “0 findings” only when tool ran  
+  5   **Raise server/workspace test depth**   0–35% coverage where data loss lives   M   Workspace/server ≥ 70%; contract tests for all 42 ops; migration tests  
 
 ---
 
@@ -27,7 +27,7 @@
 - [x] `CORS_ORIGINS=*` no longer enables credentials.
 - [x] Optional path allowlist for project/Git APIs (`APKG_ALLOWED_ROOTS`); still opt-in.
 - [x] Add audit log for delete/analyze/refactor/integration changes (JSONL in `~/.apkg/audit.log`; no identity/query API yet).
-- [ ] Replace WebSocket query-string token with a short-lived ticket.
+- [x] Replace WebSocket query-string token with a short-lived ticket.
 
 **Acceptance:** unauthenticated request → 401; token request → 200; traversal attempt → 403; audit row written.
 
@@ -111,30 +111,30 @@
 
 ## 5. What not to build yet
 
-| Idea | Why defer |
-|---|---|
-| Full automatic refactoring | Current annotation workflow is safe; real refactors need semantic parsing and review UX |
-| Multi-tenant SaaS | Auth/RBAC/ops not ready |
-| More dashboard screens | Performance and trust are the bottlenecks, not screen count |
-| Another graph library | Already too many |
-| LLM-first analysis | Contradicts the deterministic/offline differentiator |
-| Mobile-native app | Web performance must be fixed first |
+  Idea   Why defer  
+ --- --- 
+  Full automatic refactoring   Current annotation workflow is safe; real refactors need semantic parsing and review UX  
+  Multi-tenant SaaS   Auth/RBAC/ops not ready  
+  More dashboard screens   Performance and trust are the bottlenecks, not screen count  
+  Another graph library   Already too many  
+  LLM-first analysis   Contradicts the deterministic/offline differentiator  
+  Mobile-native app   Web performance must be fixed first  
 
 ---
 
 ## 6. Success metrics
 
-| Metric | Current | 30 days | 90 days |
-|---|---:|---:|---:|
-| Mobile Lighthouse performance | 25 | 55 | 70+ |
-| Initial JS (raw) | 6.44 MB | 2.5 MB | < 1.5 MB |
-| Mobile LCP | 34.7 s | 6 s | < 2.5 s |
-| Python coverage | 65% | 68% | 75% |
-| Workspace/server coverage | 0–35% | 50% | 70% |
-| Unauthenticated API ops | 42 by default; 0 when token configured | 0 for non-loopback | 0 |
-| Optional-tool status visible | No | Yes | Yes |
-| E2E journeys | 0 | 1 | 4 |
-| SCA in CI | No | Yes | Yes |
+  Metric   Current   30 days   90 days  
+ --- ---: ---: ---: 
+  Mobile Lighthouse performance   25   55   70+  
+  Initial JS (raw)   6.44 MB   2.5 MB   < 1.5 MB  
+  Mobile LCP   34.7 s   6 s   < 2.5 s  
+  Python coverage   65%   68%   75%  
+  Workspace/server coverage   0–35%   50%   70%  
+  Unauthenticated API ops   42 by default; 0 when token configured   0 for non-loopback   0  
+  Optional-tool status visible   No   Yes   Yes  
+  E2E journeys   0   1   4  
+  SCA in CI   No   Yes   Yes  
 
 ---
 

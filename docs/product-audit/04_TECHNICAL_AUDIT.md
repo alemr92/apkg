@@ -15,7 +15,7 @@
 | Concurrency | Fair | Single-process assumptions; worker lifecycle fixed; no stress test |
 | Persistence | Fair | SQLite + files; no migrations; no multi-process locking |
 | Frontend structure | Fair | Feature-rich but monolithic; one 6.4 MB bundle |
-| Test depth | Fair | 1,064 tests, ~65% coverage; server/workspace gaps |
+| Test depth | Fair | 1,074 tests, ~66% coverage; server/workspace gaps |
 | Build/release | Fair | Deterministic build; tracked generated artifacts are easy to dirty |
 | Dependency posture | Fair | MIT/Apache/BSD mostly; no SCA or lockfile audit run |
 | Security boundary | Partial | Optional bearer token and path allowlist; no RBAC/audit log |
@@ -144,7 +144,7 @@ Coverage (Python, `--cov=apkg`):
 
 | Area | Coverage | Assessment |
 |---|---:|---|
-| **Total** | **65%** | Fair |
+| **Total** | **66%** | Fair |
 | Core analyzers/scoring/smells | 70–96% | Good |
 | PDF classic exporters | 82–99% | Good |
 | Modern PDF/Playwright | 5–14% | Environment-dependent, under-tested |

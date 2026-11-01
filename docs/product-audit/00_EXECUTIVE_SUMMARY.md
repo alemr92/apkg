@@ -25,7 +25,7 @@ Optional bearer authentication (`APKG_API_TOKEN`) and an optional filesystem all
 | Security | Fair (local only) | Optional bearer token, path allowlist, hardened refactor; no RBAC or audit log |
 | UX / visual | Good | Coherent dark workspace; Lighthouse accessibility 100; small-text and mobile performance issues |
 | Performance | Fair | Server mode initial JS **203.83 kB** (65.89 kB gzip); static single-file artifact **6,440.36 kB**; mobile Lighthouse still poor for the artifact |
-| Test depth | Fair | 1,064 Python tests pass, ~65% coverage; 16 frontend tests; critical UI paths not covered |
+| Test depth | Fair | 1,074 Python tests pass, ~66% coverage; 16 frontend tests; critical UI paths not covered |
 | Operability | Fair | Workspace-local storage, minimal schema migrations, optional auth/allowlist, soft-failing optional dependencies |
 | Documentation | Fair | Strong README/architecture docs, but large amounts of root-level debug/session clutter |
 
@@ -81,6 +81,7 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 44. **Destructive actions are auditable.** Project deletion, analysis starts, refactor writes, and integration changes append JSONL entries to `~/.apkg/audit.log`; tokens are never recorded, and failures cannot break the action.
 45. **Reports no longer invent history.** The table starts empty, sizes are measured from the generated file, and the Semgrep-unavailable warning appears next to the reports it affects.
 46. **The audit trail is readable.** `GET /api/audit` returns the newest entries so operators can inspect destructive actions without opening the JSONL file.
+47. **WebSockets no longer carry the master token in URLs.** They exchange it for a 30-second single-use ticket bound to one project; the direct token is rejected. This is a breaking change for old clients.
 
 ---
 
@@ -90,8 +91,8 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 
 | Check | Result | Status |
 |---|---|---|
-| Python suite | **1,064 passed, 4 skipped** in 67.99 s | Verified |
-| Python coverage | **65%** overall (`20,636` statements, `7,121` missed; full run after hardening) | Verified |
+| Python suite | **1,074 passed, 4 skipped** in 206.20 s | Verified |
+| Python coverage | **66%** overall (`20,703` statements, `7,126` missed; full run after hardening) | Verified |
 | Frontend tests | **16 passed** across 6 Vitest files | Verified |
 | Production build (embedded model) | JS **6,440.36 kB** (1,593.73 kB gzip), CSS 138.39 kB | Verified |
 | Production build (API mode) | JS **5,530.39 kB** (1,522.49 kB gzip) | Verified |
