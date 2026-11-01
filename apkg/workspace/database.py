@@ -224,6 +224,19 @@ MIGRATIONS: dict[int, str] = {
 # ─── Unified entry point ─────────────────────────────────────────────────
 
 
+def restrict_permissions(path: Path) -> None:
+    """Best-effort owner-only permissions for files holding credentials.
+
+    POSIX only; Windows ACLs are left to the platform's user-profile defaults.
+    """
+    if os.name != "posix":
+        return
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+
+
 def init_database(db_path: Path | None = None) -> None:
     """Initialize the database with schema and run migrations.
 
@@ -243,6 +256,7 @@ def init_database(db_path: Path | None = None) -> None:
         conn.commit()
     finally:
         conn.close()
+    restrict_permissions(path)
 
 
 @contextmanager

@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from .database import get_apkg_home
+from .database import get_apkg_home, restrict_permissions
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +46,7 @@ def record_event(
             handle.write(json.dumps(entry, ensure_ascii=False, sort_keys=True) + "\n")
             handle.flush()
             os.fsync(handle.fileno())
+        restrict_permissions(path)
     except OSError:
         logger.exception("Could not write audit entry %s", action)
 

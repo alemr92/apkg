@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
 
+import pytest
 from fastapi.testclient import TestClient
 
 from apkg.server.app import create_app
@@ -106,3 +108,12 @@ def test_audit_endpoint_validates_limit(tmp_path):
 
     assert client.get("/api/audit", params={"limit": 0}).status_code == 422
     assert client.get("/api/audit", params={"limit": 501}).status_code == 422
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX permissions only")
+def test_sensitive_files_are_owner_only(tmp_path):
+    record_event("project.deleted", project_id="p1", home=tmp_path)
+    WorkspaceManager(apkg_home=tmp_path)
+
+    assert (tmp_path / "audit.log").stat().st_mode & 0o777 == 0o600
+    assert (tmp_path / "projects.db").stat().st_mode & 0o777 == 0o600

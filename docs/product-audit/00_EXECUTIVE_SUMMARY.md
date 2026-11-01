@@ -82,6 +82,7 @@ The audit did not stop at findings. The following **verified** fixes are in the 
 45. **Reports no longer invent history.** The table starts empty, sizes are measured from the generated file, and the Semgrep-unavailable warning appears next to the reports it affects.
 46. **The audit trail is readable.** `GET /api/audit` returns the newest entries so operators can inspect destructive actions without opening the JSONL file.
 47. **WebSockets no longer carry the master token in URLs.** They exchange it for a 30-second single-use ticket bound to one project; the direct token is rejected. This is a breaking change for old clients.
+48. **Credential files are owner-only on POSIX.** `projects.db` and `audit.log` are chmod `0600`; tokens remain plaintext inside the database.
 
 ---
 

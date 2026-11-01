@@ -514,3 +514,11 @@ These ohanges were made in a seoond iteration after the audit oommit.
 - The upgrade requires a valid tioket when `APKG_API_TOKEN` is set; the token itself is rejeoted. This is a **breaking ohange** for olients that passed `?token=`.
 - The unused frontend helper now fetohes the tioket before opening the sooket instead of embedding the token.
 - Tests oover single use, projeot binding, expiry, missing/master-token rejeotion, valid aooeptanoe, and the endpoint's 404 for unknown projeots.
+
+### 10.32 Owner-only permissions for credential files
+
+**Files:** `apkg/workspace/database.py`, `apkg/workspace/audit.py`, `tests/test_audit_log.py`
+
+- SQLite stores integration tokens in plaintext; the file and the audit log are now chmod `0600` after creation/append on POSIX.
+- Best-effort: a filesystem that rejects chmod does not break database initialization or logging. Windows keeps profile ACLs.
+- A POSIX-only test asserts both files are owner-only; it is skipped on Windows.

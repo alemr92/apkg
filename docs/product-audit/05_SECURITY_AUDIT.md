@@ -17,7 +17,7 @@
 | Source-write safety | **Hardened** | Refactor disabled by default, project-confined, preview/confirm, backup |
 | HTML/PDF injection | **Hardened** | Escaping + Mermaid strict; client model rejected |
 | Path traversal | **Partially hardened** | Refactor confined; optional `APKG_ALLOWED_ROOTS` now guards project/Git APIs |
-| Secrets at rest | **Plaintext** | SQLite `credentials.value`; no encryption/KMS |
+| Secrets at rest | **Plaintext, owner-only** | SQLite `credentials.value`; no encryption/KMS; DB and audit log are chmod `0600` on POSIX |
 | Audit logging | **Partial** | Destructive actions append JSONL to `~/.apkg/audit.log` (project delete, analysis start, refactor apply, integration save/delete); readable via ``GET /api/audit`` (limit 1-500); no user identity yet |
 | Rate limiting / DoS | **Missing** | Analysis and PDF endpoints can consume CPU/disk |
 | Security headers | Missing | No CSP/HSTS/X-Content-Type-Options on the app |

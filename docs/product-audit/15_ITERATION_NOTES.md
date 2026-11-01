@@ -56,6 +56,7 @@ Evidence: `docs/product-audit/evidence/pytest-coverage.txt` (UTF-8), Lighthouse 
 35. Reports no longer lists two invented example reports or fabricated sizes; sizes come from the generated blob and the empty state is real. Reports also shows the Semgrep-unavailable banner.
 36. The audit log is readable through `GET /api/audit` (newest first, 1-500 entries); malformed lines are skipped.
 37. WebSockets now authenticate with a single-use 30 s ticket bound to the project (`POST /api/projects/{id}/ws-ticket`); the master token is rejected on upgrade. Breaking for clients that passed `?token=`.
+38. Credential-bearing files (`projects.db`, `audit.log`) are chmod `0600` on POSIX; Windows relies on profile ACLs.
 
 ## Residual blockers / not verified
 

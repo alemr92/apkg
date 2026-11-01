@@ -10,7 +10,7 @@
 | R2 | 6.4 MB single-file artifact causes 25 mobile Lighthouse / 34.7 s LCP; server mode now starts at 203.83 kB | 4 | 4 | **16** | Partial | Frontend | Lazy model/artifact mode, compressed model, performance budgets |
 | R3 | Score schema shapes drift; maintainability is a proxy, not a measured index | 3 | 4 | **12** | Partial | Analysis | Proxy documented; define canonical JSON Schema and round-trip tests |
 | R4 | Project/Git APIs accept arbitrary local paths by default | 3 | 5 | **15** | Partial | Backend | `APKG_ALLOWED_ROOTS` exists; set it before exposure; registered project IDs only |
-| R5 | Credentials stored in plaintext SQLite | 3 | 4 | **12** | Open | Backend | OS keychain or encrypted store; document workspace sensitivity |
+| R5 | Credentials stored in plaintext SQLite (owner-only files) | 2 | 4 | **8** | Partial | Backend | DB and audit log are chmod 0600 on POSIX; OS keychain/encryption still pending |
 | R6 | Optional Semgrep/PyDriller absence looks like “clean” | 4 | 3 | **12** | Mitigated (visibility) | Analysis | `semgrep_status` now propagates; add UI badge and CI install |
 | R7 | Server/workspace coverage 0–32% | 4 | 3 | **12** | Partial | QA | Contract tests + migration tests + coverage gates |
 | R8 | Worker crash leaves stale running jobs | 3 | 4 | **12** | Partial | Backend | Startup reconciliation; job leases/heartbeats |
