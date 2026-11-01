@@ -10,7 +10,7 @@
 
 **Status:** Superseded by ADR-016 for authentication; the local-first and no-RBAC posture remains accepted with risk.
 
-**Context:** APKG exposes 42 API operations with no auth. The server binds to loopback, and the product is used by a single developer/consultant on a trusted machine.
+**Context:** APKG exposes 44 API operations with no auth. The server binds to loopback, and the product is used by a single developer/consultant on a trusted machine.
 
 **Decision:** Do not bolt on a half-designed auth system during this audit. Keep loopback binding as the control, document the risk, and make authentication the #2 roadmap item.
 

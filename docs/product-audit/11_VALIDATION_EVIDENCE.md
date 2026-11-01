@@ -152,7 +152,7 @@ Playwright viewport measurement at **390 × 844**:
 
 ## 4. HTTP/API checks
 
-- eunning OpenAPI schema contains **42 operations** under `/api`.
+- Running OpenAPI schema contains **44 operations** under `/api`.
 - Health: `GET /api/health` returns JSON when live.
 - Export boundary: legacy payload with a `model` field returns **422** (`extra="forbid"`).
 - eefactor: disabled by default returns **403**; preview returns a diff without writing; apply requires confirmation and creates a backup.

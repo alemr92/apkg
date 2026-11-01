@@ -20,7 +20,7 @@ Optional bearer authentication (`APKG_API_TOKEN`) and an optional filesystem all
 
 | Dimension | Rating | Basis |
 |---|---|---|
-| Functional value | Good | 42 API operations, deterministic Java analysis, dashboard, exports, Git comparison |
+| Functional value | Good | 44 API operations, deterministic Java analysis, dashboard, exports, Git comparison |
 | Correctness / trust | Fair → Good | Several silent-zero and fabricated-data defects fixed in this audit |
 | Security | Fair (local only) | Optional bearer token, path allowlist, hardened refactor; no RBAC or audit log |
 | UX / visual | Good | Coherent dark workspace; Lighthouse accessibility 100; small-text and mobile performance issues |
@@ -142,7 +142,7 @@ The PDFs prove that optional Playwright rendering works in this environment. The
 1. **Shrink the single-file static artifact.** Server builds are now split (203.83 kB initial JS); the artifact still embeds the whole model and every view in one 6.4 MB chunk by design. Add a compressed/lazy model loader or a multi-file artifact mode, then re-measure mobile LCP.
 2. **Make authentication mandatory and add authorization.** Token auth now exists but is opt-in. Generate a token on first run, require it for non-loopback binds, add project-scoped roles, audit logging, and short-lived WebSocket tickets instead of query-string tokens.
 3. **Make optional analysis trustworthy.** Install/verify Semgrep in CI or expose an explicit “not installed” badge in the UI; add SCA/dependency vulnerability scanning; add a real Java parser fixture matrix (records, sealed classes, annotations, generics, multi-module builds).
-4. **Raise test depth on the server and workspace layers.** `workspace/*` and several server modules are at 0–32% coverage. Add contract tests for every one of the 42 operations, persistence migrations, worker crash/restart, and export boundaries.
+4. **Raise test depth on the server and workspace layers.** `workspace/*` and several server modules are at 0–32% coverage. Add contract tests for every one of the 44 operations, persistence migrations, worker crash/restart, and export boundaries.
 5. **Finish or remove the half-built product surfaces.** Replace the remaining mock/partial settings and integration screens with real workflows or remove them from navigation. Add runtime telemetry only when a real collector exists; otherwise keep the current “No runtime telemetry” state.
 
 ---

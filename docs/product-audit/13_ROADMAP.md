@@ -11,10 +11,10 @@
   Rank   Improvement   Why   Effort   Acceptance  
  --- --- --- --- --- 
   1   **Shrink the static artifact**   Server builds now split (203.83 kB initial), but the single-file artifact is still 6.4 MB   M   Artifact initial JS < 1.5 MB or a documented multi-file mode; mobile LCP < 2.5 s  
-  2   **Make authentication mandatory and add project-scoped authorization**   Token auth exists but is opt-in; 42 operations still lack RBAC   M   Token required for non-loopback binds; project roles enforced; audit log for destructive actions; WebSocket uses short-lived tickets  
+  2   **Make authentication mandatory and add project-scoped authorization**   Token auth exists but is opt-in; 44 operations still lack RBAC   M   Token required for non-loopback binds; project roles enforced; audit log for destructive actions; WebSocket uses short-lived tickets  
   3   **Canonical model/score schema**   Maintainability proxy is documented, but dimension shapes still drift   S/M   One JSON Schema; round-trip tests; measured maintainability or an explicitly named proxy  
   4   **Make optional analysis visible and reliable**   Semgrep/PyDriller absence can look like “clean”   S   UI badge with available/unavailable/error; CI installs Semgrep; “0 findings” only when tool ran  
-  5   **Raise server/workspace test depth**   0–35% coverage where data loss lives   M   Workspace/server ≥ 70%; contract tests for all 42 ops; migration tests  
+  5   **Raise server/workspace test depth**   0–35% coverage where data loss lives   M   Workspace/server ≥ 70%; contract tests for all 44 ops; migration tests  
 
 ---
 
@@ -76,7 +76,7 @@
 
 ### Testing
 
-- [ ] Contract tests for all 42 API operations (success + error).
+- [ ] Contract tests for all 44 API operations (success + error).
 - [ ] Migration tests from v1/v2 SQLite fixtures; Postgres smoke test.
 - [ ] Playwright E2E: import → analyze → overview → topology → export.
 - [ ] axe accessibility checks on overview/settings/reports.
@@ -131,7 +131,7 @@
   Mobile LCP   34.7 s   6 s   < 2.5 s  
   Python coverage   65%   68%   75%  
   Workspace/server coverage   0–35%   50%   70%  
-  Unauthenticated API ops   42 by default; 0 when token configured   0 for non-loopback   0  
+  Unauthenticated API ops   44 by default; 0 when token configured   0 for non-loopback   0  
   Optional-tool status visible   No   Yes   Yes  
   E2E journeys   0   1   4  
   SCA in CI   No   Yes   Yes  

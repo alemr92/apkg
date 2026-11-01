@@ -29,7 +29,7 @@
 
 ### S1 — No authorization/RBAC; optional bearer token now available (Critical if exposed, High locally)
 
-**Evidence:** `apkg/server/app.py` registers routers without per-route authorization. The OpenAPI schema exposes **42 operations**, including destructive routes:
+**Evidence:** `apkg/server/app.py` registers routers without per-route authorization. The OpenAPI schema exposes **44 operations**, including destructive routes:
 
 - `DELETE /api/projects/{project_id}`
 - `POST /api/projects/{project_id}/analyze`

@@ -107,7 +107,7 @@ Post-audit hardening tests:
 | Layer | Status | Risk |
 |---|---|---|
 | Unit tests | Good in core | Some modules untested |
-| API contract tests | Partial | 42 operations, not all covered |
+| API contract tests | Partial | 44 operations, not all covered |
 | Persistence/migration tests | Missing | Upgrades and data loss |
 | Worker crash/restart tests | Partial | Stale jobs |
 | E2E browser tests | Missing | UI regressions |
@@ -123,7 +123,7 @@ Post-audit hardening tests:
 ## 6. Quality recommendations
 
 1. **Set package-level coverage gates:** `apkg/workspace` ≥ 70%, `apkg/server` ≥ 70%, global ≥ 70%.
-2. **Add API contract tests for all 42 operations**, including error paths and `extra="forbid"` boundaries.
+2. **Add API contract tests for all 44 operations**, including error paths and `extra="forbid"` boundaries.
 3. **Add migration tests** from v1 and v2 fixtures.
 4. **Add Playwright E2E** for import → analyze → overview → topology → export.
 5. **Add axe accessibility checks** for overview, settings, and reports.

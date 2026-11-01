@@ -88,7 +88,7 @@ FastAPI (`/api`) ── React workspace (`dashboard-ui`)
 
 ### API
 
-**42 operations** exposed under `/api` (confirmed from the running OpenAPI schema). Main groups:
+**44 operations** exposed under `/api` (confirmed from the running OpenAPI schema). Main groups:
 
 - Projects and snapshots: list/create/delete, model, history, timeline, compare.
 - Analysis: start, status, watcher start/stop, worker status, doctor.
@@ -170,7 +170,7 @@ The app supports Spanish and English. The default model/UI language can appear m
 | Finding | Severity | Evidence | Impact |
 |---|---|---|---|
 | Static artifact remains one large chunk | Medium | 6,439.94 kB JS in the single-file artifact; API builds now start at 203.83 kB | Artifact mobile load is still slow; server mode no longer is |
-| No authorization/RBAC | High | 42 operations; optional token but no roles/project scoping | Any token holder or unauthenticated caller on an exposed bind can read/delete data |
+| No authorization/RBAC | High | 44 operations; optional token but no roles/project scoping | Any token holder or unauthenticated caller on an exposed bind can read/delete data |
 | Minimal migration/concurrency story | Medium | `workspace/database.py`, `manager.py` | Upgrades are possible but sparse; atomic writes prevent torn files, not lost updates |
 | Server/workspace coverage 0–32% | Medium | Coverage report | Regressions in persistence/API boundaries are under-tested |
 | Optional tools fail softly | Medium | Semgrep absent; PyDriller absent; Playwright optional | Users may believe “no findings” means “clean” |
