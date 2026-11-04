@@ -8,41 +8,52 @@ const DEFAULT_FILTERS = {
   riskLevel: null,
 };
 
+// Premium accent set. The signal colour is gold by default; the data palette
+// (teal / rose / sky / emerald / coral) is used for charts and status, never as
+// a second competing brand colour.
 export const ACCENT_VALUES = {
   light: {
-    violet: 'oklch(0.54 0.22 285)',
-    sky: 'oklch(0.68 0.15 230)',
-    teal: 'oklch(0.70 0.12 190)',
-    emerald: 'oklch(0.70 0.15 155)',
-    amber: 'oklch(0.78 0.15 75)',
-    coral: 'oklch(0.66 0.20 25)',
+    gold: '#9a6f13',
+    teal: '#0f766e',
+    rose: '#b03a72',
+    sky: '#1d4ed8',
+    emerald: '#047857',
+    coral: '#b42318',
+    // Legacy name kept so an existing saved preference still resolves.
+    violet: '#9a6f13',
   },
   dark: {
-    violet: 'oklch(0.72 0.22 295)',
-    sky: 'oklch(0.75 0.18 220)',
-    teal: 'oklch(0.78 0.16 185)',
-    emerald: 'oklch(0.76 0.18 155)',
-    amber: 'oklch(0.82 0.18 70)',
-    coral: 'oklch(0.72 0.22 25)',
+    gold: '#e9c46a',
+    teal: '#5eead4',
+    rose: '#f9a8d4',
+    sky: '#93c5fd',
+    emerald: '#6ee7b7',
+    coral: '#f87171',
+    violet: '#e9c46a',
   },
 };
 
 export function applyAccentColor(theme, accent) {
   if (typeof document === 'undefined') return;
-  const palette = ACCENT_VALUES[theme] || ACCENT_VALUES.light;
-  const color = palette[accent] || palette.violet;
-  document.documentElement.style.setProperty('--violet', color);
+  const palette = ACCENT_VALUES[theme] || ACCENT_VALUES.dark;
+  const color = palette[accent] || palette.gold;
+  const root = document.documentElement;
+  root.style.setProperty('--violet', color);
+  root.style.setProperty('--primary', color);
+  root.style.setProperty('--violet-solid', color);
+  root.style.setProperty('--primary-solid', color);
+  root.style.setProperty('--ring', color);
 }
 
 function readInitialState() {
   if (typeof window === 'undefined') {
-    return { theme: 'light', locale: 'es', accentColor: 'violet' };
+    return { theme: 'dark', locale: 'es', accentColor: 'gold' };
   }
-  const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  // The premium identity is dark-first. A saved explicit preference still wins.
   return {
-    theme: localStorage.getItem('theme') || (prefersDark ? 'dark' : 'light'),
+    theme: localStorage.getItem('theme') || 'dark',
     locale: localStorage.getItem('locale') || 'es',
-    accentColor: localStorage.getItem('accent') || 'violet',
+    accentColor: localStorage.getItem('accent') || 'gold',
   };
 }
 

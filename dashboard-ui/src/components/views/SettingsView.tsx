@@ -36,11 +36,11 @@ function UnavailablePanel({ title, description }: { title: string; description: 
 }
 
 const ACCENT_COLORS = [
-  { name: 'violet', label: 'Violet' },
-  { name: 'sky', label: 'Sky' },
+  { name: 'gold', label: 'Gold' },
   { name: 'teal', label: 'Teal' },
+  { name: 'rose', label: 'Rose' },
+  { name: 'sky', label: 'Sky' },
   { name: 'emerald', label: 'Emerald' },
-  { name: 'amber', label: 'Amber' },
   { name: 'coral', label: 'Coral' },
 ];
 
@@ -298,6 +298,7 @@ export function SettingsView() {
                     onClick={() => {
                       setTheme(tVal);
                       document.documentElement.classList.toggle('dark', tVal === 'dark');
+                      document.documentElement.classList.toggle('light', tVal === 'light');
                     }}
                     className="flex-1 h-20 rounded-xl flex items-center justify-center text-sm font-semibold transition-all"
                     style={{
@@ -324,19 +325,19 @@ export function SettingsView() {
                 {ACCENT_COLORS.map((c) => {
                   const isActive = c.name === accentColor;
                   const colorMap = theme === 'dark' ? {
-                    violet: '#7c83ff',
-                    sky: '#38bdf8',
-                    teal: '#2dd4bf',
-                    emerald: '#34d399',
-                    amber: '#fbbf24',
+                    gold: '#e9c46a',
+                    teal: '#5eead4',
+                    rose: '#f9a8d4',
+                    sky: '#93c5fd',
+                    emerald: '#6ee7b7',
                     coral: '#f87171',
                   } : {
-                    violet: '#6366f1',
-                    sky: '#0284c7',
-                    teal: '#0d9488',
-                    emerald: '#059669',
-                    amber: '#d97706',
-                    coral: '#dc2626',
+                    gold: '#9a6f13',
+                    teal: '#0f766e',
+                    rose: '#b03a72',
+                    sky: '#1d4ed8',
+                    emerald: '#047857',
+                    coral: '#b42318',
                   };
                   const colorVal = colorMap[c.name as keyof typeof colorMap];
 
