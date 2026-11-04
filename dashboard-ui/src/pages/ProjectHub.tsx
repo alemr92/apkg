@@ -1,20 +1,119 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import {
+  Activity,
+  ArrowUpRight,
+  Boxes,
+  FolderGit2,
+  Plus,
+  Search,
+  ShieldAlert,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { api } from '@/lib/api';
 import type { Project } from '@/lib/api';
-
-import { 
-  Plus, 
-  FolderGit2, 
-  Boxes, 
-  ShieldAlert, 
-  Activity, 
-  Search, 
-  ArrowUpRight,
-  X
-} from 'lucide-react';
 import { WorkspaceLayout } from '@/components/layout/WorkspaceLayout';
+import {
+  EmptyState,
+  ErrorState,
+  GlassPanel,
+  PageHeader,
+  PremiumCard,
+  SectionHeader,
+  StatusPill,
+} from '@/components/premium';
+
+/**
+ * Original APKG welcome illustration: a quiet ridge line at night with a
+ * constellation of service nodes above it. It is deliberately drawn with
+ * simple geometry (no stock art, no copied reference composition).
+ */
+function WelcomeBackdrop() {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <svg
+        className="absolute inset-0 h-full w-full"
+        viewBox="0 0 1440 620"
+        preserveAspectRatio="xMidYMid slice"
+        role="presentation"
+      >
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#07110f" />
+            <stop offset="52%" stopColor="#0a1a21" />
+            <stop offset="100%" stopColor="#0d1420" />
+          </linearGradient>
+          <linearGradient id="ridgeBack" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#163a3a" />
+            <stop offset="100%" stopColor="#0a1c1d" />
+          </linearGradient>
+          <linearGradient id="ridgeMid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#0f2c2b" />
+            <stop offset="100%" stopColor="#081716" />
+          </linearGradient>
+          <linearGradient id="ridgeFront" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#0a1f1e" />
+            <stop offset="100%" stopColor="#06100f" />
+          </linearGradient>
+          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#e9c46a" stopOpacity="0.5" />
+            <stop offset="55%" stopColor="#e9c46a" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="#e9c46a" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="fog" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#5eead4" stopOpacity="0" />
+            <stop offset="50%" stopColor="#5eead4" stopOpacity="0.09" />
+            <stop offset="100%" stopColor="#5eead4" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+
+        <rect width="1440" height="620" fill="url(#sky)" />
+
+        {/* Warm moon and ambient wash */}
+        <circle cx="1120" cy="132" r="180" fill="url(#moonGlow)" />
+        <circle cx="1120" cy="132" r="30" fill="#f3dc9c" opacity="0.85" />
+
+        {/* Constellation of service nodes: reads as a system, not decoration. */}
+        <g stroke="#5eead4" strokeOpacity="0.26" strokeWidth="1" fill="none">
+          <path d="M180 120 L300 78 L410 140 L520 96 L640 168" />
+          <path d="M300 78 L330 188 L520 96" />
+          <path d="M640 168 L760 108 L880 166" />
+          <path d="M410 140 L470 226 L330 188" />
+        </g>
+        <g fill="#e9c46a">
+          {[
+            [180, 120], [300, 78], [410, 140], [520, 96], [640, 168],
+            [760, 108], [880, 166], [330, 188], [470, 226],
+          ].map(([cx, cy], i) => (
+            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={i % 3 === 0 ? 2.6 : 1.7} opacity={i % 3 === 0 ? 0.9 : 0.55} />
+          ))}
+        </g>
+
+        {/* Ridge layers */}
+        <path
+          d="M0 430 L140 352 L252 404 L372 292 L488 384 L604 318 L726 408 L842 330 L960 400 L1090 322 L1208 396 L1320 348 L1440 412 L1440 620 L0 620 Z"
+          fill="url(#ridgeBack)"
+        />
+        <path
+          d="M0 500 L120 440 L244 492 L360 414 L470 486 L590 430 L704 504 L828 438 L950 502 L1074 442 L1198 506 L1318 452 L1440 510 L1440 620 L0 620 Z"
+          fill="url(#ridgeMid)"
+        />
+        <path
+          d="M0 566 L150 512 L286 556 L420 504 L548 560 L690 512 L820 566 L958 516 L1090 562 L1226 518 L1350 560 L1440 536 L1440 620 L0 620 Z"
+          fill="url(#ridgeFront)"
+        />
+
+        {/* Fog band */}
+        <rect x="0" y="470" width="1440" height="90" fill="url(#fog)" />
+      </svg>
+
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,17,15,0.86)_0%,rgba(7,17,15,0.5)_48%,rgba(7,17,15,0.2)_100%)]" />
+      <div className="blueprint-grid absolute inset-0 opacity-40" />
+    </div>
+  );
+}
 
 export function ProjectHub() {
   const navigate = useNavigate();
@@ -22,32 +121,30 @@ export function ProjectHub() {
   const [showNewModal, setShowNewModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Form State for manual import
   const [manualName, setManualName] = useState('');
   const [manualPath, setManualPath] = useState('');
   const [pathHint, setPathHint] = useState('');
+  const [submitError, setSubmitError] = useState('');
 
   const isStatic = sessionStorage.getItem('isStaticMode') === 'true';
-  const staticProjectsStr = sessionStorage.getItem('staticProjects');
-  let staticProjects: Project[] = [];
-  try {
-    if (staticProjectsStr) {
-      staticProjects = JSON.parse(staticProjectsStr);
-      if (!Array.isArray(staticProjects)) {
-        staticProjects = [staticProjects]; // migration
+  const staticProjects = useMemo<Project[]>(() => {
+    try {
+      const staticProjectsStr = sessionStorage.getItem('staticProjects');
+      if (staticProjectsStr) {
+        const parsed = JSON.parse(staticProjectsStr);
+        return Array.isArray(parsed) ? parsed : [parsed];
       }
-    } else {
       const legacyProj = sessionStorage.getItem('staticProject');
-      if (legacyProj) staticProjects = [JSON.parse(legacyProj)];
+      if (legacyProj) return [JSON.parse(legacyProj)];
+    } catch {
+      /* ignore malformed session state */
     }
-  } catch(e) {}
+    return [];
+  }, []);
 
-  // Fetch projects
-  const { data: projects = [], isLoading, error } = useQuery<Project[]>({
+  const { data: projects = [], isLoading, error, refetch } = useQuery<Project[]>({
     queryKey: ['projects'],
-    queryFn: async () => {
-      return await api.getProjects();
-    },
+    queryFn: async () => api.getProjects(),
     refetchInterval: 5000,
     enabled: !isStatic,
   });
@@ -57,8 +154,22 @@ export function ProjectHub() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['projects'] }),
   });
 
-  const handleDelete = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+  useEffect(() => {
+    if (!showNewModal) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowNewModal(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previous;
+    };
+  }, [showNewModal]);
+
+  const handleDelete = (id: string, event: React.MouseEvent) => {
+    event.stopPropagation();
     if (confirm('¿Eliminar este proyecto? Se perderán todos los análisis guardados.')) {
       deleteMutation.mutate(id);
     }
@@ -69,42 +180,43 @@ export function ProjectHub() {
     navigate(`/project/${id}`);
   };
 
+  const allProjects = isStatic ? staticProjects : projects.filter((p) => p.id !== 'no-project');
 
-  // Filter projects by search
-  const allProjects = isStatic ? staticProjects : projects.filter(p => p.id !== 'no-project');
   const filteredProjects = useMemo(() => {
-    return allProjects.filter(p => {
-      const nameMatch = (p.name || '').toLowerCase().includes(searchQuery.toLowerCase());
-      const pathMatch = (p.path || '').toLowerCase().includes(searchQuery.toLowerCase());
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return allProjects;
+    return allProjects.filter((p) => {
+      const nameMatch = (p.name || '').toLowerCase().includes(query);
+      const pathMatch = (p.path || '').toLowerCase().includes(query);
       return nameMatch || pathMatch;
     });
   }, [allProjects, searchQuery]);
 
-  // Aggregate stats
   const kpiStats = useMemo(() => {
     const numeric = (value: unknown) => {
       const parsed = Number(value);
       return Number.isFinite(parsed) ? parsed : 0;
     };
     const totalProjects = allProjects.length;
-    const totalServices = allProjects.reduce((sum, p: any) => sum + numeric(p.classes_count), 0);
+    const totalClasses = allProjects.reduce((sum, p: any) => sum + numeric(p.classes_count), 0);
     const totalRisks = allProjects.reduce((sum, p: any) => sum + numeric(p.smells_count), 0);
-    const scored = allProjects.filter((p: any) => p.score !== null && p.score !== undefined && Number.isFinite(Number(p.score)));
-    const avgHealth = scored.length > 0
-      ? Math.round(scored.reduce((sum, p: any) => sum + Number(p.score), 0) / scored.length)
-      : null;
-
-    return { totalProjects, totalServices, totalRisks, avgHealth };
+    const scored = allProjects.filter(
+      (p: any) => p.score !== null && p.score !== undefined && Number.isFinite(Number(p.score)),
+    );
+    const avgHealth =
+      scored.length > 0
+        ? Math.round(scored.reduce((sum, p: any) => sum + Number(p.score), 0) / scored.length)
+        : null;
+    return { totalProjects, totalClasses, totalRisks, avgHealth };
   }, [allProjects]);
 
-  // Handle Form Submission for Create Project
-  const handleImportSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleImportSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     const name = manualName.trim();
     const path = manualPath.trim();
-    // The server analyzes a real local path, so never invent one.
     if (!name || !path || isStatic) return;
 
+    setSubmitError('');
     try {
       await api.createProject({ name, path });
       queryClient.invalidateQueries({ queryKey: ['projects'] });
@@ -112,325 +224,444 @@ export function ProjectHub() {
       setManualName('');
       setManualPath('');
       setPathHint('');
-    } catch (err) {
-      console.error('Failed to create project:', err);
+    } catch (err: any) {
+      setSubmitError(err?.message || 'No se pudo registrar el proyecto.');
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--background)]">
-        <div className="animate-spin rounded-full h-12 w-12 border-2" style={{ borderColor: 'var(--violet)', borderTopColor: 'transparent' }} />
-        <p className="mt-4 text-sm font-semibold text-[var(--muted-foreground)]">Loading projects...</p>
-      </div>
-    );
-  }
-
-  if (error && !isStatic) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--background)]">
-        <div className="rounded-2xl border p-8 max-w-md w-full text-center shadow-xl" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-          <p className="text-4xl mb-4">⚠️</p>
-          <h2 className="text-lg font-bold mb-2 text-[var(--foreground)]">Connection Error</h2>
-          <p className="text-sm mb-4 text-[var(--muted-foreground)]">Could not connect to APKG server. Make sure the server is running.</p>
-          <p className="text-xs font-mono p-3 rounded-lg overflow-x-auto text-left" style={{ background: 'var(--surface-muted)', color: 'var(--coral)', border: '1px solid var(--border)' }}>{error.message}</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Define premium color palettes matching the mockups
-  const cardAccents = [
-    { from: 'rgba(167, 139, 250, 0.25)', to: 'rgba(244, 114, 182, 0.12)', border: 'rgba(167, 139, 250, 0.4)', text: 'var(--violet)' },
-    { from: 'rgba(56, 189, 248, 0.25)', to: 'rgba(34, 211, 238, 0.12)', border: 'rgba(56, 189, 248, 0.4)', text: 'var(--sky)' },
-    { from: 'rgba(52, 211, 153, 0.25)', to: 'rgba(45, 212, 191, 0.12)', border: 'rgba(52, 211, 153, 0.4)', text: 'var(--emerald)' },
-    { from: 'rgba(251, 191, 36, 0.25)', to: 'rgba(251, 146, 60, 0.12)', border: 'rgba(251, 191, 36, 0.4)', text: 'var(--amber)' },
-  ];
+  const healthTone =
+    kpiStats.avgHealth === null ? 'neutral' : kpiStats.avgHealth >= 80 ? 'emerald' : kpiStats.avgHealth >= 60 ? 'gold' : 'coral';
 
   return (
     <WorkspaceLayout>
-      {/* ── Main Container ── */}
       <div className="space-y-10">
-        
-        {/* ── Hero Section ── */}
-        <section className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 pb-6">
-          <div className="space-y-3">
-            <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[var(--violet)]/30 bg-[var(--violet-solid)]/10 backdrop-blur text-xs font-bold text-[var(--violet)] shadow-lg shadow-[var(--violet)]/10">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--violet-solid)] animate-pulse" />
-              Tus proyectos, analizados por IA
-            </div>
-            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
-              Bienvenido a <span className="gradient-text">APKG</span>
-            </h1>
-            <p className="text-sm text-[var(--muted-foreground)] max-w-xl">
-              Plataforma de análisis de arquitectura inteligente para Java y Spring Boot. Descubre dependencias, smells de diseño y riesgos críticos.
-            </p>
-          </div>
+        {/* ---------------------------------------------------------------- */}
+        {/* Welcome / project entry                                          */}
+        {/* ---------------------------------------------------------------- */}
+        <section className="relative overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border)]">
+          <WelcomeBackdrop />
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <div className="relative">
-              <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Buscar proyecto..."
-                className="pl-10 pr-4 py-2.5 rounded-full text-xs font-semibold outline-none border border-border/40 bg-transparent focus:border-[var(--violet)] focus:ring-1 focus:ring-[var(--violet)] w-full sm:w-64 transition-all"
-              />
-            </div>
-            {!isStatic && (
-              <button
-                type="button"
-                onClick={() => setShowNewModal(true)}
-                className="btn-primary rounded-full px-5 py-2.5 shadow-lg shadow-[var(--violet)]/20"
-              >
-                <Plus size={16} />
-                <span>Importar proyecto</span>
-              </button>
-            )}
-          </div>
-        </section>
- 
-        {/* ── KPI Bento Grid ── */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 gap-5">
-          {[
-            { label: 'Proyectos', value: kpiStats.totalProjects, icon: FolderGit2, color: 'var(--violet)', bg: 'from-violet-500/30 to-fuchsia-400/10' },
-            { label: 'Clases analizadas', value: Math.round(kpiStats.totalServices), icon: Boxes, color: 'oklch(0.68 0.18 310)', bg: 'from-pink-500/30 to-purple-400/10' },
-            { label: 'Riesgos Detectados', value: Math.round(kpiStats.totalRisks), icon: ShieldAlert, color: 'var(--coral)', bg: 'from-rose-500/30 to-orange-400/10' },
-            { label: 'Salud Promedio', value: kpiStats.avgHealth === null ? '—' : `${kpiStats.avgHealth}%`, icon: Activity, color: 'var(--emerald)', bg: 'from-emerald-500/30 to-teal-400/10' }
-          ].map((stat, i) => {
-            const Icon = stat.icon;
-            return (
-              <div 
-                key={i}
-                className="relative overflow-hidden rounded-2xl border border-border/60 bg-card/70 backdrop-blur p-5 flex flex-col justify-between h-32 hover:-translate-y-0.5 hover:shadow-md hover:border-transparent transition-all duration-300 group"
-              >
-                {/* Haz de luz - dual glow halos */}
-                <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full blur-[56px] pointer-events-none opacity-60 group-hover:opacity-90 transition-opacity duration-500"
-                  style={{ background: `color-mix(in oklch, ${stat.color} 25%, transparent)` }} />
-                <div className="absolute -left-6 -bottom-6 h-24 w-24 rounded-full blur-[40px] pointer-events-none opacity-30 group-hover:opacity-50 transition-opacity duration-500"
-                  style={{ background: `color-mix(in oklch, ${stat.color} 20%, transparent)` }} />
+          <div className="relative z-10 grid gap-8 px-5 py-10 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] lg:items-center lg:px-12 lg:py-16">
+            <div className="max-w-2xl">
+              <p className="eyebrow text-[var(--primary)]">Architecture Intelligence</p>
+              <h1 className="display-serif mt-3 text-4xl text-[#f7f4ee] sm:text-5xl lg:text-[3.4rem]">
+                Comprende el sistema
+                <br />
+                antes de cambiarlo.
+              </h1>
+              <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#c9d6d1] sm:text-base">
+                APKG analiza repositorios reales con herramientas deterministas: estructura,
+                dependencias, arquitectura, calidad y documentación. Sin cajas negras y sin
+                inventar lo que el código no dice.
+              </p>
 
-                <div className="flex items-center justify-between relative z-10">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-[var(--muted-foreground)]">{stat.label}</span>
-                  <div className="h-7 w-7 rounded-lg flex items-center justify-center bg-secondary/50 text-[var(--foreground)]" style={{ color: stat.color }}>
-                    <Icon size={14} />
-                  </div>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                {!isStatic && (
+                  <button type="button" onClick={() => setShowNewModal(true)} className="btn-primary">
+                    <Plus size={16} aria-hidden="true" />
+                    Importar proyecto
+                  </button>
+                )}
+                <a href="#projects" className="btn-secondary">
+                  Ver proyectos
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-[#a9bab4]">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#5eead4]" aria-hidden="true" />
+                  Análisis local
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#e9c46a]" aria-hidden="true" />
+                  Sin IA obligatoria
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#f9a8d4]" aria-hidden="true" />
+                  3 informes PDF
+                </span>
+              </div>
+            </div>
+
+            <GlassPanel
+              className="p-5 sm:p-6"
+              style={{
+                background: 'rgb(9 24 26 / 0.62)',
+                borderColor: 'rgb(247 244 238 / 0.18)',
+                boxShadow: '0 24px 80px rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.08) inset',
+              }}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="eyebrow text-[#a9bab4]">Estado del workspace</p>
+                <StatusPill tone={kpiStats.avgHealth === null ? 'neutral' : healthTone as any} dot>
+                  {kpiStats.avgHealth === null ? 'Sin datos' : `${kpiStats.avgHealth}/100`}
+                </StatusPill>
+              </div>
+
+              <div className="mt-5 grid grid-cols-3 gap-3">
+                <div>
+                  <p className="display-serif text-3xl text-[#f7f4ee]">{kpiStats.totalProjects}</p>
+                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[#8fa19c]">Proyectos</p>
                 </div>
-
-                <div className="text-3xl font-extrabold tracking-tight relative z-10 mt-auto" style={{ color: stat.color }}>
-                  {stat.value}
+                <div>
+                  <p className="display-serif text-3xl text-[#f7f4ee]">{kpiStats.totalClasses}</p>
+                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[#8fa19c]">Clases</p>
+                </div>
+                <div>
+                  <p className="display-serif text-3xl text-[#f7f4ee]">{kpiStats.totalRisks}</p>
+                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[#8fa19c]">Riesgos</p>
                 </div>
               </div>
+
+              <div className="mt-5 h-px w-full bg-white/10" role="presentation" />
+
+              <div className="mt-5 space-y-3">
+                {[
+                  { icon: Boxes, label: 'Analiza la estructura y las dependencias reales' },
+                  { icon: ShieldAlert, label: 'Prioriza hallazgos, hotspots y deuda técnica' },
+                  { icon: Sparkles, label: 'Genera resumen, onboarding y arquitectura' },
+                ].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div key={item.label} className="flex items-start gap-2.5 text-[11px] leading-relaxed text-[#c9d6d1]">
+                      <Icon size={14} className="mt-0.5 flex-shrink-0 text-[#e9c46a]" aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </GlassPanel>
+          </div>
+        </section>
+
+        {error && !isStatic && (
+          <ErrorState
+            title="No se pudo conectar con el servidor APKG"
+            description={error.message}
+            onRetry={() => refetch()}
+          />
+        )}
+
+        {/* ---------------------------------------------------------------- */}
+        {/* Real workspace metrics                                           */}
+        {/* ---------------------------------------------------------------- */}
+        <section aria-label="Resumen del workspace" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[
+            { label: 'Proyectos', value: kpiStats.totalProjects, icon: FolderGit2, tone: 'gold' as const },
+            { label: 'Clases analizadas', value: kpiStats.totalClasses, icon: Boxes, tone: 'teal' as const },
+            { label: 'Riesgos detectados', value: kpiStats.totalRisks, icon: ShieldAlert, tone: 'coral' as const },
+            {
+              label: 'Salud media',
+              value: kpiStats.avgHealth === null ? '—' : `${kpiStats.avgHealth}%`,
+              icon: Activity,
+              tone: healthTone as any,
+            },
+          ].map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <PremiumCard key={stat.label} className="flex items-start justify-between gap-3 p-4 sm:p-5">
+                <div className="min-w-0">
+                  <p className="eyebrow truncate">{stat.label}</p>
+                  <p
+                    className="mt-2 text-2xl font-semibold tabular-nums tracking-tight sm:text-3xl"
+                    style={{
+                      color:
+                        stat.tone === 'gold'
+                          ? 'var(--gold)'
+                          : stat.tone === 'teal'
+                            ? 'var(--teal)'
+                            : stat.tone === 'coral'
+                              ? 'var(--coral)'
+                              : stat.tone === 'emerald'
+                                ? 'var(--emerald)'
+                                : 'var(--foreground)',
+                    }}
+                  >
+                    {stat.value}
+                  </p>
+                </div>
+                <span
+                  className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-muted)]"
+                  style={{ color: `var(--${stat.tone === 'gold' ? 'gold' : stat.tone})` }}
+                >
+                  <Icon size={16} aria-hidden="true" />
+                </span>
+              </PremiumCard>
             );
           })}
         </section>
 
-        {/* ── Projects List & Grid ── */}
-        <section className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[var(--foreground)] flex items-center gap-2">
-              <FolderGit2 size={16} className="text-[var(--violet)]" />
-              <span>Proyectos Importados</span>
-            </h2>
-            <span className="text-xs text-[var(--muted-foreground)] font-medium">
-              Mostrando {filteredProjects.length} de {allProjects.length}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {/* Import Tile (First) */}
-            {!isStatic && (
-              <button
-                type="button"
-                onClick={() => setShowNewModal(true)}
-                className="group border-2 border-dashed border-border/60 rounded-3xl bg-[var(--surface)] hover:border-[var(--violet)]/60 flex flex-col items-center justify-center text-center p-8 h-[220px] transition-all duration-300"
-              >
-                <div className="h-12 w-12 rounded-2xl bg-[var(--violet-solid)]/10 text-[var(--violet)] flex items-center justify-center mb-4 transition-transform group-hover:scale-110">
-                  <Plus size={20} />
+        {/* ---------------------------------------------------------------- */}
+        {/* Projects                                                         */}
+        {/* ---------------------------------------------------------------- */}
+        <section id="projects" className="scroll-mt-24 space-y-5">
+          <PageHeader
+            eyebrow="Workspace"
+            title="Tus proyectos"
+            description="Cada proyecto conserva su último análisis. Abre uno para explorar arquitectura, calidad y documentación."
+            actions={
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+                <div className="relative">
+                  <Search
+                    size={15}
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--faint-foreground)]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Buscar por nombre o ruta…"
+                    aria-label="Buscar proyectos"
+                    className="input-field w-full py-2 pl-9 pr-3 text-xs sm:w-64"
+                  />
                 </div>
-                <h3 className="font-semibold text-sm text-[var(--foreground)]">Importar nuevo proyecto</h3>
-                <p className="text-xs text-[var(--muted-foreground)] mt-1 max-w-[200px]">
-                  Registra una ruta local accesible por el servidor
-                </p>
-              </button>
-            )}
-
-            {/* Empty Search State */}
-            {filteredProjects.length === 0 && (
-              <div className="col-span-full rounded-3xl border border-border/60 bg-[var(--surface)] p-12 text-center text-[var(--muted-foreground)]">
-                <FolderGit2 className="mx-auto mb-3 opacity-60" size={32} />
-                <p className="text-sm font-semibold">No se encontraron proyectos</p>
-                <p className="text-xs mt-1">
-                  {isStatic
-                    ? 'El artefacto estático solo incluye el análisis embebido.'
-                    : 'Prueba a buscar con otro término o importa un nuevo proyecto.'}
-                </p>
+                {!isStatic && (
+                  <button type="button" onClick={() => setShowNewModal(true)} className="btn-primary px-4 py-2 text-xs">
+                    <Plus size={14} aria-hidden="true" />
+                    Importar
+                  </button>
+                )}
               </div>
-            )}
+            }
+          />
 
-            {/* Project Cards */}
-            {filteredProjects.map((project: any, idx: number) => {
-              const hasAnalysis = project.has_model !== false;
-              const scoreValue = Number(project.score);
-              const hasScore = hasAnalysis && Number.isFinite(scoreValue);
-              const score = hasScore ? Math.round(scoreValue) : 0;
-              const smellsValue = Number(project.smells_count);
-              const smellsCount = hasAnalysis && Number.isFinite(smellsValue) ? Math.round(smellsValue) : null;
-              const classesValue = Number(project.classes_count);
-              const classesCount = hasAnalysis && Number.isFinite(classesValue) ? Math.round(classesValue) : null;
+          <SectionHeader
+            title="Proyectos importados"
+            description={`${filteredProjects.length} de ${allProjects.length} proyectos`}
+          />
 
-              const healthColor = !hasScore
-                ? 'var(--muted-foreground)'
-                : score >= 85 ? 'var(--emerald)' : score >= 70 ? 'var(--amber)' : 'var(--coral)';
-
-              const accent = cardAccents[idx % cardAccents.length]!;
-
-              return (
-                <div
-                  key={project.id}
-                  onClick={() => handleOpenProject(project.id)}
-                  className="group relative overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5 flex flex-col justify-between h-[220px] cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-transparent"
-                  style={{ 
-                    backgroundColor: 'var(--surface)',
-                  }}
+          {isLoading ? (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" role="status" aria-live="polite">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="skeleton h-[212px]" />
+              ))}
+              <span className="sr-only">Cargando proyectos…</span>
+            </div>
+          ) : filteredProjects.length === 0 ? (
+            <EmptyState
+              title={searchQuery ? 'No hay proyectos que coincidan' : 'Todavía no hay proyectos'}
+              description={
+                searchQuery
+                  ? 'Prueba con otro nombre o ruta.'
+                  : isStatic
+                    ? 'Este artefacto estático solo incluye el análisis embebido.'
+                    : 'Registra una ruta local accesible por el servidor para ejecutar el primer análisis.'
+              }
+              action={
+                !isStatic && !searchQuery ? (
+                  <button type="button" onClick={() => setShowNewModal(true)} className="btn-primary px-4 py-2 text-xs">
+                    <Plus size={14} aria-hidden="true" />
+                    Importar proyecto
+                  </button>
+                ) : undefined
+              }
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {!isStatic && (
+                <button
+                  type="button"
+                  onClick={() => setShowNewModal(true)}
+                  className="group flex min-h-[212px] flex-col items-center justify-center rounded-[var(--radius-lg)] border border-dashed border-[var(--border)] bg-[var(--surface)] p-6 text-center transition-colors hover:border-[var(--primary)]"
                 >
-                  {/* Subtle Halo / Glow in Top Right and Bottom Left */}
-                  <div 
-                    className="absolute -right-16 -top-16 h-72 w-72 rounded-full blur-[64px] pointer-events-none opacity-30 group-hover:opacity-60 transition-opacity duration-500" 
-                    style={{ background: accent.text }}
-                  />
-                  <div 
-                    className="absolute -left-10 -bottom-10 h-40 w-40 rounded-full blur-[48px] pointer-events-none opacity-10 group-hover:opacity-30 transition-opacity duration-500" 
-                    style={{ background: accent.text }}
-                  />
-                  {/* Hover Border Glow effect */}
-                  <div 
-                    className="absolute inset-0 rounded-3xl border-2 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                    style={{ borderColor: accent.text }}
-                  />
+                  <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--primary)] transition-transform ">
+                    <Plus size={18} aria-hidden="true" />
+                  </span>
+                  <span className="text-sm font-semibold text-[var(--foreground)]">Importar proyecto</span>
+                  <span className="mt-1 max-w-[210px] text-xs leading-relaxed text-[var(--muted-foreground)]">
+                    Registra una ruta local accesible por el servidor
+                  </span>
+                </button>
+              )}
 
-                  {/* Card Header */}
-                  <div className="flex items-start justify-between gap-3 relative z-10">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="h-10 w-10 rounded-2xl flex items-center justify-center transition-colors" style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--foreground)' }}>
-                        <FolderGit2 size={18} />
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="font-bold text-sm text-[var(--foreground)] truncate">
-                          {project.name}
-                        </h3>
-                        <p className="text-[11px] text-[var(--muted-foreground)] truncate mt-0.5" title={project.path}>
-                          {project.path || '—'}
-                        </p>
-                      </div>
-                    </div>
-                    {/* More Menu (Three dots) instead of Trash by default to match design */}
-                    {!isStatic && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          // Instead of immediate delete, maybe show a dropdown. For now, it will delete to keep functionality.
-                          handleDelete(project.id, e);
-                        }}
-                        className="p-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors opacity-60 hover:opacity-100"
-                        title="Opciones"
-                      >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <circle cx="12" cy="12" r="1"></circle>
-                          <circle cx="19" cy="12" r="1"></circle>
-                          <circle cx="5" cy="12" r="1"></circle>
-                        </svg>
-                      </button>
-                    )}
-                  </div>
+              {filteredProjects.map((project: any) => {
+                const hasAnalysis = project.has_model !== false;
+                const scoreValue = Number(project.score);
+                const hasScore = hasAnalysis && Number.isFinite(scoreValue);
+                const score = hasScore ? Math.round(scoreValue) : null;
+                const smellsValue = Number(project.smells_count);
+                const smellsCount = hasAnalysis && Number.isFinite(smellsValue) ? Math.round(smellsValue) : null;
+                const classesValue = Number(project.classes_count);
+                const classesCount = hasAnalysis && Number.isFinite(classesValue) ? Math.round(classesValue) : null;
+                const healthColor =
+                  score === null ? 'var(--muted-foreground)' : score >= 85 ? 'var(--emerald)' : score >= 70 ? 'var(--gold)' : 'var(--coral)';
 
-                  {/* Card Body Stats - rellenas de color como topología */}
-                  <div className="grid grid-cols-3 gap-2 relative z-10 my-4">
-                    <div className="flex flex-col items-center justify-center rounded-2xl py-3"
-                      style={{ background: `color-mix(in oklch, ${healthColor} 18%, transparent)`, border: `1px solid color-mix(in oklch, ${healthColor} 25%, transparent)` }}>
-                      <span className="text-base font-bold" style={{ color: healthColor }}>{hasScore ? `${score}%` : '—'}</span>
-                      <span className="text-[8px] uppercase tracking-widest font-semibold mt-1" style={{ color: healthColor }}>Salud</span>
-                    </div>
-                    <div className="flex flex-col items-center justify-center rounded-2xl py-3"
-                      style={{ background: `color-mix(in oklch, var(--coral) 15%, transparent)`, border: `1px solid color-mix(in oklch, var(--coral) 25%, transparent)` }}>
-                      <span className="text-base font-bold" style={{ color: 'var(--coral)' }}>{smellsCount ?? '—'}</span>
-                      <span className="text-[8px] uppercase tracking-widest font-semibold" style={{ color: 'var(--coral)' }}>Riesgos</span>
-                    </div>
-                    <div className="flex flex-col items-center justify-center rounded-2xl py-3"
-                      style={{ background: `color-mix(in oklch, var(--primary) 15%, transparent)`, border: `1px solid color-mix(in oklch, var(--primary) 25%, transparent)` }}>
-                      <span className="text-base font-bold" style={{ color: 'var(--primary)' }}>{classesCount ?? '—'}</span>
-                      <span className="text-[8px] uppercase tracking-widest font-semibold" style={{ color: 'var(--primary)' }}>Servicios</span>
-                    </div>
-                  </div>
-
-                  {/* Card Footer */}
-                  <div className="pt-2 flex items-center justify-between relative z-10 border-t border-[var(--border)]/50 mt-1">
-                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-[var(--muted-foreground)]">
-                      <span className="w-2 h-2 rounded-full" style={{ backgroundColor: accent.text }} />
-                      <span>{project.language || 'Desconocido'}</span>
-                      <span>·</span>
-                      <span>{project.last_analysis_at ? new Date(project.last_analysis_at).toLocaleDateString() : 'sin análisis'}</span>
-                    </div>
-                    <button
-                      type="button"
-                      className="px-4 py-1.5 rounded-full text-[11px] font-bold transition-colors flex items-center gap-1.5 bg-[var(--surface-muted)] text-[var(--foreground)] hover:bg-white/10"
+                return (
+                  <PremiumCard
+                    key={project.id}
+                    as="article"
+                    interactive
+                    className="flex min-h-[212px] cursor-pointer flex-col justify-between gap-4 p-5"
+                  >
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => handleOpenProject(project.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleOpenProject(project.id);
+                        }
+                      }}
+                      className="flex h-full flex-col justify-between gap-4 rounded-lg focus-visible:outline-none"
                     >
-                      <span>Abrir</span>
-                      <ArrowUpRight size={12} strokeWidth={2.5} />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--teal)]">
+                            <FolderGit2 size={17} aria-hidden="true" />
+                          </span>
+                          <div className="min-w-0">
+                            <h3 className="truncate text-sm font-semibold text-[var(--foreground)]">{project.name}</h3>
+                            <p className="mt-0.5 truncate text-[11px] text-[var(--muted-foreground)]" title={project.path}>
+                              {project.path || 'Ruta no registrada'}
+                            </p>
+                          </div>
+                        </div>
+                        {!isStatic && (
+                          <button
+                            type="button"
+                            onClick={(e) => handleDelete(project.id, e)}
+                            className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--coral)]"
+                            aria-label={`Eliminar ${project.name}`}
+                            title="Eliminar proyecto"
+                          >
+                            <X size={14} aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-2">
+                        {[
+                          { label: 'Salud', value: score === null ? '—' : `${score}%`, color: healthColor },
+                          { label: 'Riesgos', value: smellsCount ?? '—', color: 'var(--coral)' },
+                          { label: 'Clases', value: classesCount ?? '—', color: 'var(--teal)' },
+                        ].map((metric) => (
+                          <div
+                            key={metric.label}
+                            className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-2 text-center"
+                          >
+                            <p className="text-sm font-semibold tabular-nums" style={{ color: metric.color }}>
+                              {metric.value}
+                            </p>
+                            <p className="mt-0.5 text-[9px] font-medium tracking-[0.01em] text-[var(--faint-foreground)]">
+                              {metric.label}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center justify-between border-t border-[var(--border)] pt-3">
+                        <span className="flex items-center gap-1.5 text-[10px] text-[var(--muted-foreground)]">
+                          <span className="h-1.5 w-1.5 rounded-full" style={{ background: healthColor }} aria-hidden="true" />
+                          {project.language || 'Lenguaje no detectado'}
+                          <span aria-hidden="true">·</span>
+                          {project.last_analysis_at
+                            ? new Date(project.last_analysis_at).toLocaleDateString()
+                            : 'Sin análisis'}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[var(--primary)]">
+                          Abrir
+                          <ArrowUpRight size={12} aria-hidden="true" />
+                        </span>
+                      </div>
+                    </div>
+                  </PremiumCard>
+                );
+              })}
+            </div>
+          )}
         </section>
 
-        {/* ── Footer ── */}
-        <footer className="border-t border-border/60 pt-6 text-center text-[var(--muted-foreground)] text-xs">
-          APKG · Architecture Platform · v0.1
-        </footer>
+        {/* ---------------------------------------------------------------- */}
+        {/* How the product works — real capabilities only                    */}
+        {/* ---------------------------------------------------------------- */}
+        <section aria-label="Cómo funciona APKG" className="grid gap-4 md:grid-cols-3">
+          {[
+            {
+              step: '01',
+              title: 'Analiza',
+              body: 'Registra una ruta local. APKG recorre el repositorio y extrae clases, endpoints, dependencias y métricas reales.',
+            },
+            {
+              step: '02',
+              title: 'Comprende',
+              body: 'Explora arquitectura, C4, topología, riesgos, hotspots y cumplimiento con vistas conectadas a los mismos datos.',
+            },
+            {
+              step: '03',
+              title: 'Documenta',
+              body: 'Genera resumen del proyecto, guía de onboarding e informe de arquitectura en PDF, listos para compartir.',
+            },
+          ].map((item) => (
+            <PremiumCard key={item.step} flat className="p-5">
+              <p className="display-serif text-2xl text-[var(--primary)]">{item.step}</p>
+              <h3 className="mt-2 text-sm font-semibold text-[var(--foreground)]">{item.title}</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted-foreground)]">{item.body}</p>
+            </PremiumCard>
+          ))}
+        </section>
       </div>
 
-      {/* ── Custom Styled Import Modal ── */}
+      {/* ------------------------------------------------------------------ */}
+      {/* Import dialog                                                      */}
+      {/* ------------------------------------------------------------------ */}
       {showNewModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200">
-          <div 
-            className="w-full max-w-md rounded-2xl border border-border/60 bg-card/95 backdrop-blur-xl p-6 shadow-2xl relative"
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          style={{ background: 'rgb(0 0 0 / 0.62)', backdropFilter: 'blur(6px)' }}
+          onClick={() => setShowNewModal(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="import-project-title"
+            className="relative w-full max-w-md rounded-[var(--radius-lg)] border border-[var(--border)] p-6 shadow-2xl"
+            style={{ background: 'var(--surface-elevated)' }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Close */}
             <button
+              type="button"
               onClick={() => setShowNewModal(false)}
-              className="absolute right-4 top-4 p-1.5 rounded-lg hover:bg-secondary/50 text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
+              className="absolute right-4 top-4 rounded-lg p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+              aria-label="Cerrar"
             >
-              <X size={15} />
+              <X size={15} aria-hidden="true" />
             </button>
 
-            <h2 className="text-lg font-bold text-[var(--foreground)]">Registrar proyecto local</h2>
-            <p className="text-xs text-[var(--muted-foreground)] mt-1">
-              APKG analiza una ruta local accesible por el servidor. La importación desde GitHub o ZIP todavía no está implementada.
+            <p className="eyebrow">Nuevo proyecto</p>
+            <h2 id="import-project-title" className="mt-1 text-lg font-semibold text-[var(--foreground)]">
+              Registrar proyecto local
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-[var(--muted-foreground)]">
+              APKG analiza una ruta local accesible por el servidor. La importación desde GitHub o ZIP
+              todavía no está implementada.
             </p>
 
-            {/* Manual Form */}
-            <form onSubmit={handleImportSubmit} className="space-y-4">
+            <form onSubmit={handleImportSubmit} className="mt-5 space-y-4">
               <div className="space-y-1.5">
-                <label className="text-[10px] uppercase font-bold tracking-wider text-[var(--muted-foreground)]">Nombre del proyecto *</label>
+                <label htmlFor="project-name" className="text-[11px] font-semibold tracking-[0.01em] text-[var(--muted-foreground)]">
+                  Nombre del proyecto *
+                </label>
                 <input
+                  id="project-name"
                   type="text"
                   required
                   value={manualName}
                   onChange={(e) => setManualName(e.target.value)}
                   placeholder="Ej. e-commerce-checkout"
-                  className="w-full px-3 py-2 rounded-xl text-xs outline-none border border-border/60 bg-secondary/10 focus:border-[var(--violet)] transition-colors"
+                  className="input-field text-xs"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] uppercase font-bold tracking-wider text-[var(--muted-foreground)]">Ruta local *</label>
+                <label htmlFor="project-path" className="text-[11px] font-semibold tracking-[0.01em] text-[var(--muted-foreground)]">
+                  Ruta local *
+                </label>
                 <div className="flex gap-2">
                   <input
+                    id="project-path"
                     type="text"
                     required
                     value={manualPath}
@@ -439,48 +670,54 @@ export function ProjectHub() {
                       if (pathHint) setPathHint('');
                     }}
                     placeholder="Ej. C:\dev\repos\checkout-platform"
-                    className="w-full px-3 py-2 rounded-xl text-xs outline-none border border-border/60 bg-secondary/10 focus:border-[var(--violet)] transition-colors"
+                    className="input-field text-xs"
                   />
                   <button
                     type="button"
                     onClick={async () => {
                       try {
                         const dirHandle = await (window as any).showDirectoryPicker();
-                        // Browsers deliberately hide absolute paths; use the picker
-                        // only to suggest a name and let the user paste the real path.
                         if (!manualName) setManualName(dirHandle.name);
                         if (!manualPath) {
                           setManualPath('');
                           setPathHint('El navegador no revela la ruta completa. Pégala manualmente.');
                         }
-                      } catch (err) {
-                        console.error('Directory picker cancelled or failed', err);
+                      } catch {
+                        /* picker cancelled */
                       }
                     }}
-                    className="px-3 py-2 rounded-xl border border-border/60 bg-secondary/10 hover:bg-secondary/40 text-[var(--foreground)] transition-colors flex items-center justify-center shrink-0"
+                    className="flex flex-shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)]"
                     title="Usar el nombre de una carpeta local"
+                    aria-label="Seleccionar carpeta local"
                   >
-                    <FolderGit2 size={16} />
+                    <FolderGit2 size={16} aria-hidden="true" />
                   </button>
                 </div>
-                {pathHint && (
-                  <p className="text-[10px] text-[var(--amber)]">{pathHint}</p>
-                )}
+                {pathHint && <p className="text-[10px] text-[var(--gold)]">{pathHint}</p>}
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-2 pt-2">
+              {submitError && (
+                <p
+                  className="rounded-lg border px-3 py-2 text-[11px] text-[var(--coral)]"
+                  role="alert"
+                  style={{
+                    borderColor: 'color-mix(in oklch, var(--coral) 28%, transparent)',
+                    background: 'color-mix(in oklch, var(--coral) 10%, transparent)',
+                  }}
+                >
+                  {submitError}
+                </p>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setShowNewModal(false)}
-                  className="px-4 py-2 rounded-full text-xs font-semibold text-[var(--muted-foreground)] hover:bg-secondary/50 transition-colors"
+                  className="btn-ghost px-4 py-2 text-xs"
                 >
                   Cancelar
                 </button>
-                <button
-                  type="submit"
-                  className="btn-primary rounded-full px-5 py-2"
-                >
+                <button type="submit" className="btn-primary px-5 py-2 text-xs">
                   Crear proyecto
                 </button>
               </div>
