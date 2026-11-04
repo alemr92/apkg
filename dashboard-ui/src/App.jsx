@@ -9,7 +9,7 @@ const LegacyDashboard = lazy(() => import('./LegacyDashboard'));
 
 function LegacyLoading() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--background)]">
+    <div className="app-shell flex min-h-screen items-center justify-center">
       <p className="text-sm text-[var(--muted-foreground)]">Cargando dashboard clásico…</p>
     </div>
   );

@@ -96,18 +96,22 @@ export default function ProjectDashboard() {
 
   if (isLoading || !model) {
     const loadingMain = (
-      <div className="px-3 sm:px-6 md:px-8 py-4 sm:py-8 space-y-6 sm:space-y-8 w-full max-w-none min-w-0">
-        {/* KPI row skeleton */}
+      <div className="w-full min-w-0 space-y-6 px-3 py-5 sm:px-6 sm:py-8" role="status" aria-live="polite">
+        <div className="space-y-2">
+          <div className="skeleton h-3 w-32" />
+          <div className="skeleton h-9 w-72 max-w-full" />
+          <div className="skeleton h-3 w-96 max-w-full" />
+        </div>
         <div className="grid grid-cols-12 gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-28 col-span-12 md:col-span-6 lg:col-span-4 xl:col-span-2 rounded-xl animate-pulse" style={{ background: 'color-mix(in oklch, var(--border) 50%, transparent)' }} />
+            <div key={i} className="skeleton col-span-12 h-28 md:col-span-6 lg:col-span-4 xl:col-span-2" />
           ))}
         </div>
-        {/* Chart area skeleton */}
-        <div className="grid grid-cols-12 gap-4 h-96">
-          <div className="col-span-12 lg:col-span-8 rounded-xl animate-pulse" style={{ background: 'color-mix(in oklch, var(--border) 50%, transparent)' }} />
-          <div className="col-span-12 lg:col-span-4 rounded-xl animate-pulse" style={{ background: 'color-mix(in oklch, var(--border) 50%, transparent)' }} />
+        <div className="grid grid-cols-12 gap-4">
+          <div className="skeleton col-span-12 h-96 lg:col-span-8" />
+          <div className="skeleton col-span-12 h-96 lg:col-span-4" />
         </div>
+        <span className="sr-only">Cargando análisis del proyecto…</span>
       </div>
     );
 

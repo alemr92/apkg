@@ -15,6 +15,7 @@ export function SettingsPage() {
     setDark(nextDark);
     setTheme(nextDark ? 'dark' : 'light');
     document.documentElement.classList.toggle('dark', nextDark);
+    document.documentElement.classList.toggle('light', !nextDark);
     localStorage.setItem('apkg-theme', nextDark ? 'dark' : 'light');
   };
 

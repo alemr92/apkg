@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { useTranslation } from '@/hooks/useTranslation';
-import { Search, Play } from 'lucide-react';
+import { Bell, ChevronDown, GitBranch, Menu, Moon, Play, Search, Sun } from 'lucide-react';
 import { useSearchStore } from '@/state/searchStore';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
@@ -29,34 +29,30 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [projectSearchQuery, setProjectSearchQuery] = useState('');
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [hasNotifications, setHasNotifications] = useState(true);
 
   const { projectId, '*': section } = useParams();
+  const isDark = theme !== 'light';
 
-  const handleAnalyze = useCallback(async () => {
-    if (onRunAnalysis) {
-      onRunAnalysis();
-    }
+  const handleAnalyze = useCallback(() => {
+    onRunAnalysis?.();
   }, [onRunAnalysis]);
 
   const isStatic = sessionStorage.getItem('isStaticMode') === 'true';
-  
-  // Read all static projects from sessionStorage
-  const staticProjectsList = (() => {
+
+  const staticProjectsList = useMemo(() => {
     try {
       const staticProjectsStr = sessionStorage.getItem('staticProjects');
       if (staticProjectsStr) {
         const parsed = JSON.parse(staticProjectsStr);
-        if (Array.isArray(parsed)) return parsed;
-        return [parsed];
+        return Array.isArray(parsed) ? parsed : [parsed];
       }
-    } catch (e) {}
-    try {
       const legacyProj = sessionStorage.getItem('staticProject');
       if (legacyProj) return [JSON.parse(legacyProj)];
-    } catch (e) {}
+    } catch {
+      /* ignore malformed session state */
+    }
     return [];
-  })();
+  }, []);
 
   const { data: projects = [] } = useQuery({
     queryKey: ['projects'],
@@ -73,123 +69,134 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
   }, []);
 
   const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
+    const next = isDark ? 'light' : 'dark';
     setTheme(next);
     document.documentElement.classList.toggle('dark', next === 'dark');
+    document.documentElement.classList.toggle('light', next === 'light');
   };
 
-  const isDark = theme === 'dark';
   const analysisDate = git?.latest_commit?.date
     ? new Date(git.latest_commit.date).toLocaleDateString()
-    : '22 May 2026';
+    : null;
 
   const currentProject = allProjects.find((p: any) => p.id === projectId);
-  const projectName = currentProject?.name || model?.metadata?.project_name || model?.project_name || 'APKG Project';
-  const version = model?.metadata?.version || model?.summary?.archScore?.grade || '-';
-  const currentBranch = git?.current_branch || model?.git?.current_branch || 'develop';
+  const projectName =
+    currentProject?.name || model?.metadata?.project_name || model?.project_name || 'Proyecto';
+  const version = model?.metadata?.version || model?.summary?.archScore?.grade || '—';
+  const currentBranch = git?.current_branch || model?.git?.current_branch || null;
 
   const filteredProjects = allProjects.filter((p: any) =>
-    (p.name || p.project_name || '').toLowerCase().includes(projectSearchQuery.toLowerCase())
+    (p.name || p.project_name || '').toLowerCase().includes(projectSearchQuery.toLowerCase()),
   );
 
   return (
     <header
-      className="flex h-16 items-center justify-between gap-2 sm:gap-4 px-3 sm:px-5 border-b sticky top-0 z-40 min-w-0"
+      className={`sticky top-0 z-40 flex h-16 min-w-0 items-center justify-between gap-2 border-b border-[var(--border)] px-3 transition-shadow sm:gap-4 sm:px-5 ${
+        scrolled ? 'shadow-[var(--shadow-card)]' : ''
+      }`}
       style={{
-        background: 'color-mix(in oklch, var(--surface) 90%, transparent)',
-        borderColor: 'var(--border)',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
-        boxShadow: scrolled ? 'var(--shadow-card)' : 'none',
+        background: 'color-mix(in oklch, var(--background) 86%, transparent)',
+        backdropFilter: 'blur(16px) saturate(1.1)',
+        WebkitBackdropFilter: 'blur(16px) saturate(1.1)',
       }}
     >
-      {/* Left section: Hamburger (mobile), Logo, and Project Selector */}
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-        {/* Mobile hamburger */}
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
         <button
           type="button"
-          onClick={() => { onToggleSidebar?.(); setMobileSidebarOpen(true); }}
-          className="flex md:hidden items-center justify-center w-9 h-9 rounded-lg"
-          style={{ color: 'var(--muted-foreground)' }}
-          aria-label="Toggle sidebar"
+          onClick={() => {
+            onToggleSidebar?.();
+            setMobileSidebarOpen(true);
+          }}
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] lg:hidden"
+          aria-label="Abrir navegación"
         >
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5} className="w-5 h-5">
-            <path d="M3 12h18M3 6h18M3 18h18" />
-          </svg>
+          <Menu size={18} aria-hidden="true" />
         </button>
 
-        {/* Project Breadcrumb */}
-        <div className="flex items-center text-xs font-semibold min-w-0">
-          <button 
+        <div className="flex min-w-0 items-center text-xs font-semibold">
+          <button
             type="button"
             onClick={() => navigate('/')}
-            className="hidden sm:inline-flex text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
+            className="hidden text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)] sm:inline"
           >
             Workspace
           </button>
-          
-          <span className="hidden sm:inline mx-2 text-[var(--muted-foreground)] opacity-50">/</span>
-          
+          <span className="mx-2 hidden text-[var(--faint-foreground)] sm:inline" aria-hidden="true">
+            /
+          </span>
+
           <div className="relative z-50 min-w-0">
-            <button 
+            <button
               type="button"
               onClick={() => setDropdownOpen(!dropdownOpen)}
               aria-haspopup="menu"
               aria-expanded={dropdownOpen}
-              aria-label={`Project: ${projectName}`}
-              className="flex items-center gap-1.5 px-2 py-1 rounded bg-[var(--surface-muted)] text-[var(--foreground)] hover:bg-[var(--surface)] border border-transparent hover:border-[var(--border)] transition-all max-w-[42vw] sm:max-w-[200px] min-w-0"
+              aria-label={`Proyecto: ${projectName}`}
+              className="flex min-w-0 max-w-[46vw] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] sm:max-w-[220px]"
             >
-              <div className="w-1.5 h-1.5 rounded-full bg-[var(--violet-solid)] shrink-0" />
-              <span className="truncate max-w-[110px] sm:max-w-[150px]" title={projectName}>{projectName}</span>
-              <svg aria-hidden="true" className="w-3 h-3 text-[var(--muted-foreground)] ml-1 shrink-0 transition-transform" style={{ transform: dropdownOpen ? 'rotate(180deg)' : 'none' }} fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
+              <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--primary)]" aria-hidden="true" />
+              <span className="max-w-[110px] truncate sm:max-w-[170px]" title={projectName}>
+                {projectName}
+              </span>
+              <ChevronDown
+                size={12}
+                className="ml-1 flex-shrink-0 text-[var(--muted-foreground)] transition-transform"
+                style={{ transform: dropdownOpen ? 'rotate(180deg)' : 'none' }}
+                aria-hidden="true"
+              />
             </button>
 
             {dropdownOpen && (
               <>
-                <div className="fixed inset-0 z-40 cursor-default" onClick={() => setDropdownOpen(false)} />
-                <div className="absolute left-0 mt-2 w-64 rounded-xl border shadow-xl p-2.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
-                  style={{
-                    background: 'var(--surface)',
-                    borderColor: 'var(--border)',
-                    boxShadow: 'var(--shadow-card)',
-                  }}
+                <button
+                  type="button"
+                  aria-label="Cerrar selector de proyecto"
+                  className="fixed inset-0 z-40 cursor-default"
+                  onClick={() => setDropdownOpen(false)}
+                />
+                <div
+                  role="menu"
+                  className="absolute left-0 z-50 mt-2 w-72 rounded-xl border p-2.5 shadow-xl"
+                  style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
                 >
-                  <div className="text-[9px] font-bold text-[var(--muted-foreground)] uppercase px-2.5 py-1.5">
-                    {t.get('sidebar.projects', 'Projects')}
-                  </div>
+                  <p className="px-2.5 py-1.5 text-[10px] font-semibold text-[var(--faint-foreground)]">
+                    {t.get('sidebar.projects', 'Proyectos')}
+                  </p>
                   <div className="px-2 py-1.5">
                     <input
                       type="text"
-                      placeholder="Buscar proyecto..."
+                      placeholder="Buscar proyecto…"
                       value={projectSearchQuery}
                       onChange={(e) => setProjectSearchQuery(e.target.value)}
-                      className="w-full px-2 py-1 rounded-md text-[11px] outline-none border border-border/60 bg-[var(--surface-muted)] focus:border-[var(--violet)] transition-colors text-[var(--foreground)]"
+                      className="input-field px-2.5 py-1.5 text-[11px]"
+                      aria-label="Buscar proyecto"
                     />
                   </div>
-                  <div className="max-h-60 overflow-y-auto space-y-0.5">
+                  <div className="max-h-60 space-y-0.5 overflow-y-auto">
                     {filteredProjects.map((p: any) => {
-                      const isCurrent = p.id === projectId || p.id === model?.project_name || p.name === projectName;
+                      const isCurrent = p.id === projectId;
                       return (
                         <button
                           key={p.id}
+                          type="button"
+                          role="menuitem"
                           onClick={() => {
                             navigate(`/project/${p.id}/snapshot/latest/${section || 'overview'}`);
                             setDropdownOpen(false);
                             setProjectSearchQuery('');
                           }}
-                          className="flex w-full items-center justify-between px-2.5 py-2 rounded-lg text-xs font-semibold text-left transition-colors hover:bg-[var(--surface-muted)]"
-                          style={{
-                            color: isCurrent ? 'var(--violet)' : 'var(--foreground)',
-                          }}
+                          className="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition-colors hover:bg-[var(--surface-muted)]"
+                          style={{ color: isCurrent ? 'var(--primary)' : 'var(--foreground)' }}
                         >
-                          <div className="flex items-center gap-2 truncate">
-                            <div className="w-1.5 h-1.5 rounded-full" style={{ background: isCurrent ? 'var(--violet)' : 'var(--muted-foreground)' }} />
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span
+                              className="h-1.5 w-1.5 flex-shrink-0 rounded-full"
+                              style={{ background: isCurrent ? 'var(--primary)' : 'var(--faint-foreground)' }}
+                            />
                             <span className="truncate">{p.name || p.project_name}</span>
-                          </div>
+                          </span>
                           {p.language && (
-                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[var(--surface-muted)] text-[var(--muted-foreground)]">
+                            <span className="ml-2 rounded bg-[var(--surface-muted)] px-1.5 py-0.5 text-[9px] font-bold text-[var(--muted-foreground)]">
                               {p.language}
                             </span>
                           )}
@@ -197,179 +204,160 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
                       );
                     })}
                     {filteredProjects.length === 0 && (
-                      <div className="text-[11px] text-[var(--muted-foreground)] text-center py-3">
+                      <p className="py-3 text-center text-[11px] text-[var(--muted-foreground)]">
                         No se encontraron proyectos
-                      </div>
+                      </p>
                     )}
                   </div>
-                  <div className="border-t my-1.5" style={{ borderColor: 'var(--border)' }} />
+                  <div className="my-1.5 h-px bg-[var(--border)]" role="presentation" />
                   <button
+                    type="button"
+                    role="menuitem"
                     onClick={() => {
                       sessionStorage.setItem('openNewProjectModal', 'true');
                       navigate('/');
                       setDropdownOpen(false);
                     }}
-                    className="flex w-full items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-[var(--violet)] transition-colors hover:bg-violet-50 dark:hover:bg-violet-950/20"
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-[var(--primary)] transition-colors hover:bg-[var(--surface-muted)]"
                   >
-                    <span className="text-base font-normal">+</span>
-                    <span>{t.get('sidebar.newProject', 'Register New Project')}</span>
+                    <span className="text-base font-normal" aria-hidden="true">
+                      +
+                    </span>
+                    <span>{t.get('sidebar.newProject', 'Registrar proyecto')}</span>
                   </button>
                 </div>
               </>
             )}
           </div>
 
-          <span className="hidden md:inline mx-2 text-[var(--muted-foreground)] opacity-50">/</span>
-
-          <div className="hidden md:flex items-center gap-1.5 text-[var(--muted-foreground)] min-w-0">
-            <span className="truncate max-w-[100px]">Snapshot {version}</span>
+          <span className="mx-2 hidden text-[var(--faint-foreground)] md:inline" aria-hidden="true">
+            /
+          </span>
+          <div className="hidden min-w-0 items-center gap-1.5 text-[var(--muted-foreground)] md:flex">
+            <span className="max-w-[100px] truncate">Snapshot {version}</span>
           </div>
         </div>
 
         {currentBranch && (
-          <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-mono font-bold"
+          <div
+            className="hidden items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-bold xl:flex"
             style={{
-              background: 'color-mix(in oklch, var(--teal) 10%, transparent)',
+              background: 'color-mix(in oklch, var(--teal) 9%, transparent)',
               color: 'var(--teal)',
-              borderColor: 'color-mix(in oklch, var(--teal) 25%, transparent)',
-            }}>
-            <svg fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" className="w-3.5 h-3.5">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 19.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm0-12a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm6 6a1.5 1.5 0 110-3 1.5 1.5 0 010 3z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 5.25v10.5m0-10.5A3.75 3.75 0 0115.75 9H18" />
-            </svg>
+              borderColor: 'color-mix(in oklch, var(--teal) 24%, transparent)',
+            }}
+          >
+            <GitBranch size={12} aria-hidden="true" />
             <span>{currentBranch}</span>
           </div>
         )}
+
         <button
+          type="button"
           onClick={handleAnalyze}
           disabled={!projectId || analysisStatus === 'running'}
-          className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-all hover:brightness-110 disabled:opacity-40 ${analysisStatus === 'running' ? 'animate-pulse' : ''}`}
-          style={{
-            background: analysisStatus === 'running' 
-              ? 'color-mix(in oklch, var(--violet) 20%, transparent)' 
-              : 'color-mix(in oklch, var(--violet) 12%, transparent)',
-            color: 'var(--violet)',
-            borderColor: 'color-mix(in oklch, var(--violet) 25%, transparent)',
-          }}
-          title="Run architecture analysis"
+          className="hidden items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] font-bold text-[var(--primary)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-40 sm:flex"
+          title="Ejecutar análisis de arquitectura"
         >
           {analysisStatus === 'running' ? (
-            <span className="w-3 h-3 border-[1.5px] border-[var(--violet)] border-t-transparent rounded-full animate-spin shrink-0" />
+            <span className="h-3 w-3 flex-shrink-0 animate-spin rounded-full border-[1.5px] border-[var(--primary)] border-t-transparent" />
           ) : (
-            <Play size={11} fill="currentColor" />
+            <Play size={11} fill="currentColor" aria-hidden="true" />
           )}
-          <span>{analysisStatus === 'running' ? 'Analizando...' : 'Analizar'}</span>
+          <span>{analysisStatus === 'running' ? 'Analizando…' : 'Analizar'}</span>
         </button>
       </div>
 
-      {/* Center section: Search bar */}
-      <div className="hidden lg:flex items-center justify-center flex-1 max-w-md">
+      <div className="hidden max-w-md flex-1 items-center justify-center lg:flex">
         <button
+          type="button"
           onClick={openSearch}
-          className="flex items-center gap-2 h-9 px-3 rounded-lg text-sm w-full transition-colors hover:bg-[var(--surface-muted)] hover:border-[var(--border-strong)]"
-          style={{
-            background: 'var(--surface-muted)',
-            color: 'var(--muted-foreground)',
-            border: '1px solid var(--border)',
-          }}
+          className="flex h-9 w-full items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 text-[var(--muted-foreground)] transition-colors hover:border-[var(--border-strong)]"
         >
-          <Search size={14} className="flex-shrink-0" />
-          <span className="flex-1 text-left text-xs font-semibold truncate">
-            {t.get('common.searchPlaceholder', 'Search classes, services, endpoints, dependencies...')}
+          <Search size={14} className="flex-shrink-0" aria-hidden="true" />
+          <span className="flex-1 truncate text-left text-xs font-semibold">
+            {t.get('common.searchPlaceholder', 'Buscar clases, servicios, endpoints…')}
           </span>
-          <kbd className="flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium"
-            style={{ background: 'var(--surface)', color: 'var(--muted-foreground)', border: '1px solid var(--border)' }}>
-            <span>⌘</span>K
+          <kbd className="rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-medium">
+            Ctrl K
           </kbd>
         </button>
       </div>
 
-
-      {/* Right section: Status chips, lang selector, theme toggle, and profile */}
-      <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
-        {/* Analysis status chip */}
-        <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-bold border"
-          style={{
-            background: 'color-mix(in oklch, var(--emerald) 10%, transparent)',
-            color: 'var(--emerald)',
-            borderColor: 'color-mix(in oklch, var(--emerald) 20%, transparent)',
-          }}>
-          <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
-          Analysis: {analysisDate}
+      <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
+        <div
+          className="hidden items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-bold xl:flex"
+          style={
+            analysisDate
+              ? {
+                  background: 'color-mix(in oklch, var(--teal) 9%, transparent)',
+                  color: 'var(--teal)',
+                  borderColor: 'color-mix(in oklch, var(--teal) 20%, transparent)',
+                }
+              : {
+                  background: 'var(--surface-muted)',
+                  color: 'var(--muted-foreground)',
+                  borderColor: 'var(--border)',
+                }
+          }
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+          {analysisDate ? `Análisis: ${analysisDate}` : 'Sin análisis reciente'}
         </div>
 
-        {/* Language selector */}
         <button
           type="button"
           onClick={() => setLocale(locale === 'es' ? 'en' : 'es')}
-          className="hidden sm:flex items-center justify-center w-9 h-9 rounded-lg font-extrabold text-xs hover:bg-[var(--surface-muted)] transition-colors border"
+          className="hidden h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-xs font-extrabold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)] sm:flex"
           aria-label={locale === 'es' ? 'Switch to English' : 'Cambiar a español'}
-          style={{
-            color: 'var(--foreground)',
-            borderColor: 'var(--border)',
-          }}
           title={locale === 'es' ? 'Switch to English' : 'Cambiar a Español'}
         >
           {locale === 'es' ? 'EN' : 'ES'}
         </button>
 
-        {/* Notifications */}
         <div className="relative">
           <button
             type="button"
-            onClick={() => {
-              setNotificationsOpen(!notificationsOpen);
-              setHasNotifications(false); // Clear badge once clicked
-            }}
+            onClick={() => setNotificationsOpen(!notificationsOpen)}
             aria-expanded={notificationsOpen}
-            className="relative flex items-center justify-center w-9 h-9 rounded-lg border hover:bg-[var(--surface-muted)] transition-colors"
-            style={{ color: 'var(--foreground)', borderColor: 'var(--border)' }}
-            aria-label="Notifications"
+            className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
+            aria-label="Notificaciones"
           >
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5} className="w-[18px] h-[18px]">
-              <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" />
-            </svg>
-            {hasNotifications && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full animate-pulse" style={{ background: 'var(--coral)' }} />
-            )}
+            <Bell size={17} aria-hidden="true" />
           </button>
 
           {notificationsOpen && (
             <>
-              <div className="fixed inset-0 z-40 cursor-default" onClick={() => setNotificationsOpen(false)} />
-              <div className="absolute right-0 mt-2 w-80 rounded-xl border shadow-xl p-2.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
-                style={{
-                  background: 'var(--surface)',
-                  borderColor: 'var(--border)',
-                  boxShadow: 'var(--shadow-card)',
-                }}
+              <button
+                type="button"
+                aria-label="Cerrar notificaciones"
+                className="fixed inset-0 z-40 cursor-default"
+                onClick={() => setNotificationsOpen(false)}
+              />
+              <div
+                role="dialog"
+                aria-label="Notificaciones"
+                className="absolute right-0 z-50 mt-2 w-80 rounded-xl border p-2.5 shadow-xl"
+                style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
               >
-                <div className="flex items-center justify-between px-2.5 py-1.5 border-b mb-1.5" style={{ borderColor: 'var(--border)' }}>
-                  <span className="text-[10px] font-bold text-[var(--foreground)] uppercase tracking-wider">
-                    {t.get('topbar.notifications', 'Notifications')}
+                <div className="flex items-center justify-between border-b border-[var(--border)] px-2.5 py-1.5">
+                  <span className="text-[10px] font-semibold text-[var(--foreground)]">
+                    {t.get('topbar.notifications', 'Notificaciones')}
                   </span>
-                  <button 
-                    onClick={() => setHasNotifications(false)}
-                    className="text-[9px] font-semibold text-[var(--violet)] hover:underline"
-                  >
-                    {t.get('topbar.markAsRead', 'Mark as read')}
-                  </button>
                 </div>
-                <div className="max-h-60 overflow-y-auto space-y-1.5 scrollbar-hide">
-                  <div className="text-xs text-center py-6" style={{ color: 'var(--muted-foreground)' }}>
-                    No notifications
-                  </div>
-                </div>
-                <div className="border-t mt-2 pt-1.5 text-center" style={{ borderColor: 'var(--border)' }}>
+                <p className="py-6 text-center text-xs text-[var(--muted-foreground)]">
+                  No hay notificaciones
+                </p>
+                <div className="border-t border-[var(--border)] pt-1.5 text-center">
                   <button
+                    type="button"
                     onClick={() => {
-                      const setActiveSection = useDashboardStore.getState().setActiveSection;
-                      setActiveSection('risks');
+                      useDashboardStore.getState().setActiveSection('risks');
                       setNotificationsOpen(false);
                     }}
-                    className="text-[10px] font-bold text-[var(--violet)] hover:underline"
+                    className="text-[10px] font-bold text-[var(--primary)] hover:underline"
                   >
-                    {t.get('topbar.viewAllRisks', 'View all risk alerts')}
+                    {t.get('topbar.viewAllRisks', 'Ver alertas de riesgo')}
                   </button>
                 </div>
               </div>
@@ -377,33 +365,21 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
           )}
         </div>
 
-        {/* Theme toggle */}
         <button
           type="button"
           onClick={toggleTheme}
-          className="flex items-center justify-center w-9 h-9 rounded-lg transition-all border hover:bg-[var(--surface-muted)]"
-          style={{ color: 'var(--foreground)', borderColor: 'var(--border)' }}
-          aria-label="Toggle theme"
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
+          aria-label={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
         >
-          <div className="transition-transform duration-500" style={{ transform: isDark ? 'rotate(0deg)' : 'rotate(360deg)' }}>
-            {isDark ? (
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5} className="w-[18px] h-[18px]">
-                <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-              </svg>
-            ) : (
-              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5} className="w-[18px] h-[18px]">
-                <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42M12 6a6 6 0 100 12 6 6 0 000-12z" />
-              </svg>
-            )}
-          </div>
+          {isDark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
         </button>
 
-        {/* Avatar */}
         <div
-          className="flex items-center justify-center w-9 h-9 rounded-full text-xs font-bold shadow-sm"
-          style={{ background: 'color-mix(in oklch, var(--violet) 15%, transparent)', color: 'var(--violet)' }}
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[10px] font-bold text-[var(--primary)]"
+          style={{ background: 'var(--surface-muted)' }}
+          title="Workspace local"
         >
-          ADM
+          AP
         </div>
       </div>
     </header>

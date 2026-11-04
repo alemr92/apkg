@@ -1,5 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
-import { Sun, Moon, LayoutDashboard, FolderGit2, FileText, Puzzle, Settings, User, LogOut, ChevronDown } from 'lucide-react';
+import {
+  Sun,
+  Moon,
+  LayoutDashboard,
+  FolderGit2,
+  FileText,
+  Puzzle,
+  Settings,
+  ChevronDown,
+  Activity,
+} from 'lucide-react';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { useNavigate, useLocation } from 'react-router-dom';
 
@@ -8,21 +18,31 @@ interface WorkspaceLayoutProps {
 }
 
 const GLOBAL_TABS = [
-  { id: '/', label: 'Home', icon: LayoutDashboard },
-  { id: '/projects', label: 'Projects', icon: FolderGit2 },
-  { id: '/reports', label: 'Reports', icon: FileText },
-  { id: '/integrations', label: 'Integrations', icon: Puzzle },
-  { id: '/settings', label: 'Settings', icon: Settings },
+  { id: '/', label: 'Inicio', icon: LayoutDashboard },
+  { id: '/projects', label: 'Proyectos', icon: FolderGit2 },
+  { id: '/reports', label: 'Informes', icon: FileText },
+  { id: '/integrations', label: 'Integraciones', icon: Puzzle },
+  { id: '/settings', label: 'Ajustes', icon: Settings },
 ];
+
+function BrandMark() {
+  return (
+    <svg className="h-9 w-9 flex-shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect width="32" height="32" rx="9" fill="var(--surface-muted)" stroke="var(--border)" />
+      <path d="M16 5.5L26.5 25h-6L16 14.9 11.5 25h-6L16 5.5z" fill="var(--primary)" />
+      <path d="M16 16.2l4.7 8.8h-9.4l4.7-8.8z" fill="var(--accent)" fillOpacity="0.72" />
+    </svg>
+  );
+}
 
 export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
   const theme = useDashboardStore((s) => s.theme);
   const setTheme = useDashboardStore((s) => s.setTheme);
-  const [dark, setDark] = useState(theme === 'dark');
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const location = useLocation();
+  const isDark = theme !== 'light';
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -35,139 +55,164 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
   }, []);
 
   useEffect(() => {
-    const prefers = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
-    const saved = localStorage.getItem('apkg-theme');
-    const isDark = saved ? saved === 'dark' : !!prefers;
-    setDark(isDark);
-    setTheme(isDark ? 'dark' : 'light');
     document.documentElement.classList.toggle('dark', isDark);
-  }, []);
+    document.documentElement.classList.toggle('light', !isDark);
+  }, [isDark]);
 
   const toggleTheme = () => {
-    const nextDark = !dark;
-    setDark(nextDark);
-    setTheme(nextDark ? 'dark' : 'light');
-    document.documentElement.classList.toggle('dark', nextDark);
-    localStorage.setItem('apkg-theme', nextDark ? 'dark' : 'light');
+    const next = isDark ? 'light' : 'dark';
+    setTheme(next);
+    document.documentElement.classList.toggle('dark', next === 'dark');
+    document.documentElement.classList.toggle('light', next === 'light');
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden transition-colors duration-300 bg-[var(--background)] text-[var(--foreground)]">
-      {/* ── Glow Backdrop Blobs ── */}
-      <div className="fixed -z-10 inset-0 pointer-events-none overflow-hidden opacity-40 dark:opacity-20">
-        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-[var(--violet-solid)] blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-[oklch(0.60_0.18_310)] blur-[120px]" />
-        <div className="absolute top-[30%] right-[20%] w-[40%] h-[40%] rounded-full bg-[oklch(0.50_0.15_290)] blur-[120px]" />
+    <div className="app-shell relative min-h-screen overflow-x-hidden">
+      {/* Ambient light: two restrained gradients, no decorative card halos. */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <div className="absolute -top-40 right-[-10%] h-[420px] w-[560px] rounded-full bg-[var(--teal)] opacity-[0.06] blur-[140px]" />
+        <div className="absolute bottom-[-20%] left-[-10%] h-[420px] w-[520px] rounded-full bg-[var(--gold)] opacity-[0.05] blur-[150px]" />
       </div>
 
-      {/* ── Sticky Header (glass) ── */}
-      <header className="sticky top-0 z-30 border-b border-border/60 bg-background/70 backdrop-blur-xl transition-all">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          
-          {/* Left - Brand + Nav Tabs */}
-          <div className="flex items-center gap-6">
-            {/* APKG Logo - clickable → home */}
-            <button onClick={() => navigate('/')} className="flex items-center gap-3 cursor-pointer">
-              <svg className="w-9 h-9 flex-shrink-0" viewBox="0 0 32 32" fill="none">
-                <defs>
-                  <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#38bdf8" />
-                    <stop offset="100%" stopColor="#4f46e5" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M16 4L28 25h-6.5L16 14l-5.5 11H4L16 4z"
-                  fill="url(#logo-grad)"
-                />
-                <path
-                  d="M16 14l5.5 11h-11L16 14z"
-                  fill="url(#logo-grad)"
-                  opacity="0.5"
-                />
-              </svg>
-              <div className="flex flex-col">
-                <span className="font-semibold text-sm leading-none tracking-tight text-[var(--foreground)]">APKG</span>
-                <span className="text-[10px] text-[var(--muted-foreground)]">Architecture Platform</span>
-              </div>
-            </button>
-
-            {/* Global Navigation Tabs */}
-            <nav className="hidden md:flex items-center gap-1">
-              {GLOBAL_TABS.map((tab) => {
-                const Icon = tab.icon;
-                const isActive = tab.id === '/' ? location.pathname === '/' : location.pathname.startsWith(tab.id);
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => navigate(tab.id)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
-                    style={{
-                      background: isActive ? `color-mix(in oklch, var(--violet) 12%, transparent)` : 'transparent',
-                      color: isActive ? 'var(--violet)' : 'var(--muted-foreground)',
-                    }}
-                  >
-                    <Icon size={14} />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
-          {/* Right - Profile & Theme */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle theme"
-              className="p-2.5 rounded-xl border border-border/60 hover:bg-secondary/50 text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
-            >
-              {dark ? <Sun size={15} /> : <Moon size={15} />}
-            </button>
-            <div className="relative" ref={menuRef}>
+      <header className="app-topbar sticky top-0 z-30">
+        <div className="app-content px-4 sm:px-6">
+          <div className="flex h-16 items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-6">
               <button
-                onClick={() => setMenuOpen(!menuOpen)}
-                className="flex items-center gap-1.5 h-8 pl-1 pr-2 rounded-full border border-border/60 hover:bg-secondary/50 transition-colors cursor-pointer"
+                type="button"
+                onClick={() => navigate('/')}
+                className="flex items-center gap-3 rounded-lg text-left"
+                aria-label="APKG · Inicio"
               >
-                <div className="h-7 w-7 rounded-full bg-gradient-to-br from-[oklch(0.68_0.18_315)] to-[var(--violet)] flex items-center justify-center text-white text-[10px] font-bold">
-                  AM
-                </div>
-                <ChevronDown size={12} className="text-[var(--muted-foreground)]" />
+                <BrandMark />
+                <span className="flex flex-col">
+                  <span className="text-sm font-semibold leading-none tracking-tight text-[var(--foreground)]">
+                    APKG
+                  </span>
+                  <span className="mt-1 text-[10px] tracking-[0.02em] text-[var(--faint-foreground)]">
+                    Architecture Intelligence
+                  </span>
+                </span>
               </button>
-              {menuOpen && (
-                <div className="absolute right-0 mt-2 w-48 rounded-xl border shadow-xl p-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150"
-                  style={{
-                    background: 'var(--surface)',
-                    borderColor: 'var(--border)',
-                    boxShadow: 'var(--shadow-card)',
-                  }}>
-                  <button onClick={() => { navigate('/settings'); setMenuOpen(false); }}
-                    className="flex w-full items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--surface-muted)] transition-colors">
-                    <User size={14} />
-                    <span>Profile</span>
-                  </button>
-                  <button onClick={() => { navigate('/settings'); setMenuOpen(false); }}
-                    className="flex w-full items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-[var(--foreground)] hover:bg-[var(--surface-muted)] transition-colors">
-                    <Settings size={14} />
-                    <span>Settings</span>
-                  </button>
-                  <div className="my-1 border-t" style={{ borderColor: 'var(--border)' }} />
-                  <button onClick={() => { navigate('/'); setMenuOpen(false); }}
-                    className="flex w-full items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-[var(--coral)] hover:bg-[var(--surface-muted)] transition-colors">
-                    <LogOut size={14} />
-                    <span>Sign out</span>
-                  </button>
-                </div>
-              )}
+
+              <nav className="hidden items-center gap-1 md:flex" aria-label="Navegación principal">
+                {GLOBAL_TABS.map((tab) => {
+                  const Icon = tab.icon;
+                  const isActive = tab.id === '/' ? location.pathname === '/' : location.pathname.startsWith(tab.id);
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => navigate(tab.id)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors"
+                      style={{
+                        color: isActive ? 'var(--primary)' : 'var(--muted-foreground)',
+                        background: isActive ? 'color-mix(in oklch, var(--primary) 10%, transparent)' : 'transparent',
+                      }}
+                    >
+                      <Icon size={14} aria-hidden="true" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 py-1 text-[10px] font-semibold text-[var(--muted-foreground)] lg:inline-flex">
+                <Activity size={11} className="text-[var(--teal)]" aria-hidden="true" />
+                Local-first
+              </span>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+              >
+                {isDark ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
+              </button>
+              <div className="relative" ref={menuRef}>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(!menuOpen)}
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  className="flex h-9 items-center gap-1.5 rounded-full border border-[var(--border)] pl-1 pr-2 transition-colors hover:bg-[var(--surface-muted)]"
+                >
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[10px] font-bold text-[var(--primary)]">
+                    AP
+                  </span>
+                  <ChevronDown size={12} className="text-[var(--muted-foreground)]" aria-hidden="true" />
+                </button>
+                {menuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 z-50 mt-2 w-52 rounded-xl border p-1.5 shadow-xl"
+                    style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
+                  >
+                    <div className="px-3 py-2">
+                      <p className="text-xs font-semibold text-[var(--foreground)]">Workspace local</p>
+                      <p className="mt-0.5 text-[10px] text-[var(--faint-foreground)]">Sin autenticación configurada</p>
+                    </div>
+                    <div className="my-1 h-px bg-[var(--border)]" role="presentation" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => { navigate('/settings'); setMenuOpen(false); }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
+                    >
+                      <Settings size={14} aria-hidden="true" />
+                      Preferencias
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => { navigate('/projects'); setMenuOpen(false); }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
+                    >
+                      <FolderGit2 size={14} aria-hidden="true" />
+                      Proyectos
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
+
+          <nav className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-2 md:hidden" aria-label="Navegación principal móvil">
+            {GLOBAL_TABS.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = tab.id === '/' ? location.pathname === '/' : location.pathname.startsWith(tab.id);
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => navigate(tab.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className="flex flex-shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold"
+                  style={{
+                    color: isActive ? 'var(--primary)' : 'var(--muted-foreground)',
+                    background: isActive ? 'color-mix(in oklch, var(--primary) 10%, transparent)' : 'transparent',
+                  }}
+                >
+                  <Icon size={13} aria-hidden="true" />
+                  {tab.label}
+                </button>
+              );
+            })}
+          </nav>
         </div>
       </header>
 
-      {/* ── Main Content ── */}
-      <main className="max-w-7xl mx-auto px-6 py-8">
-        {children}
-      </main>
+      <main className="app-content px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+
+      <footer className="app-content px-4 pb-8 pt-2 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-4 text-[10px] text-[var(--faint-foreground)]">
+          <span>APKG · Análisis determinista de arquitectura</span>
+          <span>v2.6 · local-first</span>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -1,26 +1,84 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import {
+  AppWindow,
+  Boxes,
+  CheckSquare,
+  Clock,
+  Download,
+  FileDown,
+  FileText,
+  GitBranch,
+  GitCompare,
+  HardDrive,
+  Layers,
+  LayoutDashboard,
+  Map,
+  Puzzle,
+  Server,
+  Settings,
+  ShieldAlert,
+  Sparkles,
+  type LucideIcon,
+} from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { useTranslation } from '@/hooks/useTranslation';
-
-import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 
-const NAV_ITEMS = [
-  { id: 'overview', label: 'Overview', icon: 'LayoutDashboard' },
-  { id: 'architecture', label: 'Architecture', icon: 'Layers' },
-  { id: 'services', label: 'Services', icon: 'Server' },
-  { id: 'applications', label: 'Applications', icon: 'AppWindow' },
-  { id: 'infrastructure', label: 'Infrastructure', icon: 'HardDrive' },
-  { id: 'topology', label: 'Topology', icon: 'GitBranch' },
-  { id: 'architecture-explorer', label: 'C4 Views', icon: 'Map' },
-  { id: 'risks', label: 'Risks', icon: 'ShieldAlert' },
-  { id: 'compliance', label: 'Compliance', icon: 'CheckSquare' },
-  { id: 'ai-insights', label: 'AI Insights', icon: 'Sparkles' },
-  { id: 'reports', label: 'Reports', icon: 'FileText' },
-  { id: 'integrations', label: 'Integrations', icon: 'Puzzle' },
-  { id: 'timeline', label: 'Timeline', icon: 'Clock' },
-  { id: 'settings', label: 'Settings', icon: 'Settings' },
+interface NavItem {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    label: 'Panorama',
+    items: [
+      { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+      { id: 'timeline', label: 'Historial', icon: Clock },
+    ],
+  },
+  {
+    label: 'Arquitectura',
+    items: [
+      { id: 'architecture', label: 'Architecture', icon: Layers },
+      { id: 'architecture-explorer', label: 'Vistas C4', icon: Map },
+      { id: 'topology', label: 'Topology', icon: GitBranch },
+      { id: 'services', label: 'Services', icon: Server },
+      { id: 'applications', label: 'Applications', icon: AppWindow },
+      { id: 'infrastructure', label: 'Infrastructure', icon: HardDrive },
+      { id: 'classes', label: 'Classes', icon: Boxes },
+    ],
+  },
+  {
+    label: 'Calidad',
+    items: [
+      { id: 'risks', label: 'Risks', icon: ShieldAlert },
+      { id: 'compliance', label: 'Compliance', icon: CheckSquare },
+      { id: 'ai-insights', label: 'AI Insights', icon: Sparkles },
+    ],
+  },
+  {
+    label: 'Entrega',
+    items: [
+      { id: 'reports', label: 'Reports', icon: FileText },
+      { id: 'export', label: 'Export', icon: FileDown },
+      { id: 'compare', label: 'Comparar', icon: GitCompare },
+    ],
+  },
+  {
+    label: 'Sistema',
+    items: [
+      { id: 'integrations', label: 'Integrations', icon: Puzzle },
+      { id: 'settings', label: 'Settings', icon: Settings },
+    ],
+  },
 ];
 
 interface NewSidebarProps {
@@ -47,7 +105,6 @@ export function NewSidebar({ onClose }: NewSidebarProps) {
   });
 
   const isOnline = isStatic || (healthData !== undefined && !isError);
-
   const { projectId, snapshotId = 'latest' } = useParams();
 
   const handleNav = (id: string) => {
@@ -58,193 +115,113 @@ export function NewSidebar({ onClose }: NewSidebarProps) {
     onClose?.();
   };
 
-  const containerVariants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.04, delayChildren: 0.1 } }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, x: -16 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.25, ease: 'easeOut' } }
-  };
-
   return (
-    <aside className="flex h-full w-[280px] flex-col border-r select-none" style={{
-      backgroundColor: 'var(--theme-sidebar-bg)',
-      borderColor: 'var(--border)',
-    }}>
-      {/* Sidebar Header: Clickable to go back to Home */}
-      <button 
+    <aside className="flex h-full w-full flex-col select-none" aria-label="Secciones del proyecto">
+      <button
         type="button"
-        onClick={() => navigate('/')} 
-        aria-label="APKG home"
-        className="flex h-16 items-center gap-3 px-5 border-b flex-shrink-0 w-full text-left hover:bg-[var(--surface-muted)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
-        style={{ borderColor: 'var(--border)' }}
+        onClick={() => navigate('/')}
+        aria-label="APKG · Volver al inicio"
+        className="flex h-16 flex-shrink-0 items-center gap-3 border-b border-[var(--border)] px-4 text-left transition-colors hover:bg-[var(--surface-muted)]"
       >
-        {/* Stylized APKG Logo Icon - Inverted chevron and inner nested upward triangle */}
-        <svg aria-hidden="true" className="w-8 h-8 flex-shrink-0" viewBox="0 0 32 32" fill="none">
-          <defs>
-            <linearGradient id="logo-outer-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#38bdf8" />
-              <stop offset="100%" stopColor="#4f46e5" />
-            </linearGradient>
-            <linearGradient id="logo-inner-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#6366f1" />
-              <stop offset="100%" stopColor="#312e81" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M16 4L28 25h-6.5L16 14l-5.5 11H4L16 4z"
-            fill="url(#logo-outer-grad)"
-          />
-          <path
-            d="M16 14l5.5 11h-11L16 14z"
-            fill="url(#logo-inner-grad)"
-          />
+        <svg className="h-8 w-8 flex-shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="var(--surface-muted)" stroke="var(--border)" />
+          <path d="M16 5.5L26.5 25h-6L16 14.9 11.5 25h-6L16 5.5z" fill="var(--primary)" />
+          <path d="M16 16.2l4.7 8.8h-9.4l4.7-8.8z" fill="var(--accent)" fillOpacity="0.72" />
         </svg>
-        <div className="flex flex-col">
-          <span className="text-sm font-black leading-none tracking-tight" style={{ color: 'var(--foreground)' }}>
-            APKG
+        <span className="flex min-w-0 flex-col">
+          <span className="text-sm font-semibold leading-none tracking-tight text-[var(--foreground)]">APKG</span>
+          <span className="mt-1 text-[10px] tracking-[0.02em] text-[var(--faint-foreground)]">
+            Project workspace
           </span>
-          <span className="text-[8px] font-extrabold text-[var(--muted-foreground)] tracking-wider uppercase mt-1.5 whitespace-nowrap">
-            Architecture Platform
-          </span>
-        </div>
+        </span>
       </button>
 
-      {/* Main navigation list */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6 scrollbar-hide">
-        {/* Navigation Section */}
-        <div className="space-y-1">
-          <span className="text-[9px] font-bold tracking-wider text-[var(--muted-foreground)] uppercase px-3 mb-1 block">
-            Navigation
-          </span>
-          <motion.nav className="space-y-0.5" initial="hidden" animate="visible" variants={containerVariants}>
-            {NAV_ITEMS.map((item) => {
+      <div className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4 scrollbar-hide">
+        {NAV_GROUPS.map((group) => (
+          <nav key={group.label} aria-label={group.label} className="space-y-0.5">
+            <p className="px-2.5 pb-1.5 text-[10px] font-semibold tracking-[0.02em] text-[var(--faint-foreground)]">
+              {group.label}
+            </p>
+            {group.items.map((item) => {
+              const Icon = item.icon;
               const isActive = activeSection === item.id;
-              // Translate label dynamically
               const translatedLabel = t.get(
-                `sidebar.${item.id.replace(/-./g, x => x.charAt(1).toUpperCase())}`,
-                item.label
+                `sidebar.${item.id.replace(/-./g, (x) => x.charAt(1).toUpperCase())}`,
+                item.label,
               );
               return (
-                <motion.div key={item.id} variants={itemVariants}>
-                  <button
-                    type="button"
-                    onClick={() => handleNav(item.id)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className="flex w-full items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
-                    style={{
-                      background: isActive ? 'color-mix(in oklch, var(--violet) 10%, transparent)' : 'transparent',
-                      color: isActive ? 'var(--violet)' : 'var(--muted-foreground)',
-                    }}
-                    onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.background = 'var(--surface-muted)'; }}
-                    onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.background = 'transparent'; }}
-                  >
-                    <NavIcon name={item.icon} className="flex-shrink-0" style={{ width: '18px', height: '18px' }}
-                      color={isActive ? 'var(--violet)' : 'var(--muted-foreground)'} />
-                    <span className="flex-1 text-left py-0.5">{translatedLabel}</span>
-                    {isActive && (
-                      <motion.span layoutId="activeNav" className="w-[2px] h-3.5 rounded-full" style={{ background: 'var(--violet-solid)' }} />
-                    )}
-                  </button>
-                </motion.div>
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNav(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-colors"
+                  style={{
+                    background: isActive ? 'color-mix(in oklch, var(--primary) 11%, transparent)' : 'transparent',
+                    color: isActive ? 'var(--primary)' : 'var(--muted-foreground)',
+                  }}
+                >
+                  <Icon
+                    size={15}
+                    className="flex-shrink-0"
+                    style={{ color: isActive ? 'var(--primary)' : 'var(--faint-foreground)' }}
+                    aria-hidden="true"
+                  />
+                  <span className="flex-1 truncate text-left">{translatedLabel}</span>
+                  {isActive && <span className="h-1.5 w-1.5 rounded-full bg-[var(--primary)]" aria-hidden="true" />}
+                </button>
               );
             })}
-          </motion.nav>
-        </div>
+          </nav>
+        ))}
 
-        {/* Quick Actions Section */}
         <div className="space-y-1">
-          <span className="text-[9px] font-bold tracking-wider text-[var(--muted-foreground)] uppercase px-3 mb-1 block">
-            {t.get('sidebar.quickActions', 'Quick Actions')}
-          </span>
-          <div className="space-y-0.5">
-            {[
-              { 
-                label: t.get('sidebar.importRepository', 'Import Repository'), 
-                icon: 'Download',
-                onClick: () => {
-                  setShowImportModal(true);
-                  onClose?.();
-                }
-              },
-              { 
-                label: t.get('sidebar.compareVersions', 'Compare Versions'), 
-                icon: 'GitCompare',
-                onClick: () => {
-                  setActiveSection('timeline');
-                  onClose?.();
-                }
-              },
-            ].map((act) => (
-              <button
-                type="button"
-                key={act.label}
-                onClick={act.onClick}
-                className="flex w-full items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold text-[var(--muted-foreground)] transition-all hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
-              >
-                <NavIcon name={act.icon} className="flex-shrink-0" style={{ width: '18px', height: '18px' }} color="var(--muted-foreground)" />
-                <span className="flex-1 text-left py-0.5">{act.label}</span>
-              </button>
-            ))}
-          </div>
+          <p className="px-2.5 pb-1.5 text-[10px] font-semibold tracking-[0.02em] text-[var(--faint-foreground)]">
+            {t.get('sidebar.quickActions', 'Acciones rápidas')}
+          </p>
+          <button
+            type="button"
+            onClick={() => { setShowImportModal(true); onClose?.(); }}
+            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+          >
+            <Download size={15} className="flex-shrink-0 text-[var(--faint-foreground)]" aria-hidden="true" />
+            <span className="flex-1 text-left">{t.get('sidebar.importRepository', 'Importar repositorio')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleNav('compare')}
+            className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+          >
+            <GitCompare size={15} className="flex-shrink-0 text-[var(--faint-foreground)]" aria-hidden="true" />
+            <span className="flex-1 text-left">{t.get('sidebar.compareVersions', 'Comparar versiones')}</span>
+          </button>
         </div>
+      </div>
 
-        {/* System Status Section */}
-        <div className="space-y-2 px-3 pt-2">
-          <span className="text-[9px] font-bold tracking-wider text-[var(--muted-foreground)] uppercase block">
-            {t.get('sidebar.systemStatus', 'System Status')}
-          </span>
-          <div className="rounded-xl border border-[var(--border)] p-3" style={{ background: 'var(--surface)' }}>
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isOnline ? 'bg-emerald-400' : 'bg-rose-400'}`}></span>
-                <span className={`relative inline-flex rounded-full h-2 w-2 ${isOnline ? 'bg-[var(--emerald)]' : 'bg-[var(--coral)]'}`}></span>
-              </span>
-              <span className="text-[10px] font-bold text-[var(--foreground)] truncate">
-                {isStatic ? 'Static Report Mode' : isOnline ? t.get('sidebar.allOperational', 'API Connected') : 'APKG Core Offline'}
-              </span>
-            </div>
-            <div className="text-[9px] font-medium text-[var(--muted-foreground)] mt-1.5 flex items-center justify-between">
-              <span>{t.get('sidebar.connection', 'Connection')}</span>
-              <span className="font-bold text-[var(--foreground)]">{isStatic ? 'Offline bundle' : isOnline ? 'Online' : 'Unreachable'}</span>
-            </div>
-
+      <div className="flex-shrink-0 border-t border-[var(--border)] p-3">
+        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
+          <div className="flex items-center gap-2">
+            <span className="relative flex h-2 w-2">
+              {!isStatic && isOnline && (
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--emerald)] opacity-60" />
+              )}
+              <span
+                className="relative inline-flex h-2 w-2 rounded-full"
+                style={{ background: isOnline ? 'var(--emerald)' : 'var(--coral)' }}
+              />
+            </span>
+            <span className="truncate text-[10px] font-bold text-[var(--foreground)]">
+              {isStatic ? 'Informe estático' : isOnline ? 'APKG Core conectado' : 'APKG Core sin conexión'}
+            </span>
+          </div>
+          <div className="mt-1.5 flex items-center justify-between text-[9px] font-medium text-[var(--muted-foreground)]">
+            <span>{t.get('sidebar.connection', 'Conexión')}</span>
+            <span className="font-bold text-[var(--foreground)]">
+              {isStatic ? 'Bundle offline' : isOnline ? 'Online' : 'No disponible'}
+            </span>
           </div>
         </div>
       </div>
     </aside>
-  );
-}
-
-/* Simple inline SVG icons */
-const ICONS: Record<string, string> = {
-  LayoutDashboard: 'M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z',
-  Layers: 'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
-  GitBranch: 'M6 3v12M18 9a3 3 0 100-6 3 3 0 000 6zM6 21a3 3 0 100-6 3 3 0 000 6zM18 9a3 3 0 01-3 3H9a3 3 0 00-3 3',
-  Server: 'M5 3h14a2 2 0 012 2v2a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zM5 13h14a2 2 0 012 2v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 012-2z',
-  AppWindow: 'M3 5a2 2 0 012-2h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 9h18M6 13h.01M6 17h.01M10 13h4',
-  HardDrive: 'M22 12H2M8 19.5c-3.3 0-6-2.7-6-6v-5c0-3.3 2.7-6 6-6h8c3.3 0 6 2.7 6 6v5c0 3.3-2.7 6-6 6zM6 8h.01M10 8h.01M14 8h.01',
-  ShieldAlert: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM12 8v4M12 16h.01',
-  CheckSquare: 'M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11',
-  Sparkles: 'M12 2l2.4 7.2L21 12l-6.6 2.8L12 22l-2.4-7.2L3 12l6.6-2.8L12 2z',
-  FileText: 'M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8',
-  Clock: 'M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zM12 6v6l4 2',
-  Settings: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z',
-  Plus: 'M12 5v14M5 12h14',
-  Download: 'M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0 0l-4-4m4 4l4-4',
-  GitCompare: 'M16 16v1a2 2 0 01-2 2H3a2 2 0 01-2-2V7a2 2 0 012-2h11a2 2 0 012 2v1M18 8h4M20 6v4',
-  Map: 'M3 6l6-3 6 3 6-3v14l-6 3-6-3-6 3V6zm6-3v14m6-11v14',
-};
-
-function NavIcon({ name, className, color, style }: { name: string; className?: string; color?: string; style?: React.CSSProperties }) {
-  const path = ICONS[name];
-  if (!path) return null;
-  return (
-    <svg aria-hidden="true" className={className} style={style} fill="none" stroke={color || 'currentColor'}
-      viewBox="0 0 24 24" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
-      <path d={path} />
-    </svg>
   );
 }

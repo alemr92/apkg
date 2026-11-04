@@ -39,10 +39,13 @@ function StaticModeHandler({ children }: { children: ReactNode }) {
 
   if (checking) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-400 border-t-transparent mx-auto" />
-          <p className="mt-4 text-slate-300 text-lg">Cargando análisis...</p>
+      <div className="app-shell flex min-h-screen items-center justify-center">
+        <div className="text-center" role="status" aria-live="polite">
+          <div
+            className="mx-auto h-12 w-12 animate-spin rounded-full border-2 border-t-transparent"
+            style={{ borderColor: 'var(--primary)', borderTopColor: 'transparent' }}
+          />
+          <p className="mt-4 text-sm font-medium text-[var(--muted-foreground)]">Preparando el workspace…</p>
         </div>
       </div>
     );
@@ -63,10 +66,13 @@ export function WorkspaceApp() {
     <StaticModeHandler>
       <Suspense
         fallback={
-          <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 flex items-center justify-center">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-16 w-16 border-4 border-blue-400 border-t-transparent mx-auto" />
-              <p className="mt-4 text-slate-300 text-lg">Cargando vista...</p>
+          <div className="app-shell flex min-h-screen items-center justify-center">
+            <div className="text-center" role="status" aria-live="polite">
+              <div
+                className="mx-auto h-12 w-12 animate-spin rounded-full border-2 border-t-transparent"
+                style={{ borderColor: 'var(--primary)', borderTopColor: 'transparent' }}
+              />
+              <p className="mt-4 text-sm font-medium text-[var(--muted-foreground)]">Cargando vista…</p>
             </div>
           </div>
         }

@@ -53,6 +53,7 @@ function DashboardShell() {
       return;
     }
     document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.classList.toggle('light', theme !== 'dark');
   }, [theme]);
 
   useEffect(() => {
