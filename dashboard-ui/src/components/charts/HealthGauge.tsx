@@ -18,7 +18,7 @@ function describeArc(cx: number, cy: number, r: number, start: number, end: numb
 }
 
 const ARC_RADIUS = 52;
-const STROKE_WIDTH = 10;
+const STROKE_WIDTH = 9;
 const VIEWBOX = 120;
 const CX = VIEWBOX / 2;
 const CY = VIEWBOX / 2;
@@ -26,9 +26,8 @@ const ANGLE_START = 135;
 const ANGLE_END = 405;
 const TOTAL_ARC = ANGLE_END - ANGLE_START;
 
-function GaugeArc({ value }: { value: number }) {
-  const healthy = Math.min(value, 100);
-  const color = healthy >= 80 ? 'var(--emerald)' : healthy >= 50 ? 'var(--amber)' : 'var(--coral)';
+function GaugeArc({ value, color }: { value: number; color: string }) {
+  const healthy = Math.max(0, Math.min(value, 100));
   const span = TOTAL_ARC * (healthy / 100);
   const path = describeArc(CX, CY, ARC_RADIUS, ANGLE_START, ANGLE_START + span);
   const bgPath = describeArc(CX, CY, ARC_RADIUS, ANGLE_START, ANGLE_END);
@@ -41,38 +40,81 @@ function GaugeArc({ value }: { value: number }) {
 }
 
 export function HealthGauge({ model }: HealthGaugeProps) {
-  const value = useMemo(() => Math.round(model?.architecture_analysis?.score?.overall ?? 98.7), [model]);
-  const healthColor = value >= 80 ? 'var(--emerald)' : value >= 50 ? 'var(--amber)' : 'var(--coral)';
+  const score = useMemo(() => {
+    const raw = (model as any)?.architecture_analysis?.score?.overall;
+    return typeof raw === 'number' && Number.isFinite(raw) ? Math.round(raw) : null;
+  }, [model]);
+
+  const grade = (model as any)?.architecture_analysis?.score?.grade;
+  const healthColor =
+    score === null
+      ? 'var(--muted-foreground)'
+      : score >= 80
+        ? 'var(--emerald)'
+        : score >= 50
+          ? 'var(--gold)'
+          : 'var(--coral)';
+  const status =
+    score === null ? 'Sin datos' : score >= 80 ? 'Saludable' : score >= 50 ? 'Atención' : 'Crítica';
 
   return (
-    <div className="flex flex-col rounded-xl p-4 h-full justify-between" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-      <span className="text-[11px] font-semibold uppercase tracking-[0.12em] mb-3" style={{ color: 'var(--muted-foreground)' }}>
-        Architecture Health
-      </span>
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 flex-1">
-        <div className="w-full sm:w-1/2 flex items-center justify-center">
-          <svg viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`} className="w-full max-w-[100px]">
-            <GaugeArc value={value} />
-            <text x={CX} y={CY + 2} textAnchor="middle" fill="var(--foreground)" fontSize="17" fontWeight="800" fontFamily="var(--font-sans), system-ui, sans-serif" letterSpacing="-0.03em">{value}%</text>
-            <text x={CX} y={CY + 13} textAnchor="middle" fill="var(--muted-foreground)" fontSize="8" fontWeight="600" fontFamily="var(--font-sans), system-ui, sans-serif">Score</text>
+    <div className="premium-card flex flex-col gap-4">
+      <p className="eyebrow">Salud de la arquitectura</p>
+
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex w-1/2 items-center justify-center">
+          <svg
+            viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}
+            className="w-full max-w-[112px]"
+            role="img"
+            aria-label={score === null ? 'Sin puntuación de salud' : `Salud de la arquitectura: ${score} de 100`}
+          >
+            <GaugeArc value={score ?? 0} color={healthColor} />
+            <text
+              x={CX}
+              y={CY + 3}
+              textAnchor="middle"
+              fill="var(--foreground)"
+              fontSize="20"
+              fontWeight="600"
+              fontFamily="var(--font-sans), system-ui, sans-serif"
+              letterSpacing="-0.03em"
+            >
+              {score === null ? '—' : score}
+            </text>
+            <text
+              x={CX}
+              y={CY + 15}
+              textAnchor="middle"
+              fill="var(--muted-foreground)"
+              fontSize="8"
+              fontFamily="var(--font-sans), system-ui, sans-serif"
+            >
+              de 100
+            </text>
           </svg>
         </div>
-        <div className="w-full sm:w-1/2 flex flex-col gap-2">
+
+        <dl className="flex w-1/2 flex-col gap-2.5">
           {[
-            { label: 'Overall', value: `${value}%`, color: healthColor },
-            { label: 'Grade', value: value >= 90 ? 'A' : value >= 80 ? 'B' : value >= 70 ? 'C' : value >= 60 ? 'D' : 'F', color: healthColor },
-            { label: 'Status', value: value >= 80 ? 'Healthy' : value >= 50 ? 'Warning' : 'Critical', color: healthColor },
+            { label: 'Estado', value: status, color: healthColor },
+            { label: 'Nota', value: grade || '—', color: healthColor },
           ].map((item) => (
-            <div key={item.label} className="flex items-center justify-between w-full text-[11px]">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: item.color }} />
-                <span className="truncate" style={{ color: 'var(--muted-foreground)' }}>{item.label}</span>
-              </div>
-              <span className="font-semibold tabular-nums ml-1" style={{ color: 'var(--foreground)' }}>{item.value}</span>
+            <div key={item.label} className="flex items-center justify-between gap-2 text-[11px]">
+              <dt className="text-[var(--muted-foreground)]">{item.label}</dt>
+              <dd className="font-semibold tabular-nums" style={{ color: item.color }}>
+                {item.value}
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
       </div>
+
+      <p className="text-[11px] leading-relaxed text-[var(--muted-foreground)]">
+        {score === null
+          ? 'El modelo no incluye una puntuación de arquitectura.'
+          : 'Calculada a partir de las dimensiones medidas en el último análisis.'}
+      </p>
     </div>
   );
 }

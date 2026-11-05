@@ -1,6 +1,6 @@
 ﻿import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { Drawer2026 } from '../ui/Drawer2026.tsx';
 
@@ -96,19 +96,6 @@ export function MainLayout({
           </motion.div>
         )}
       </AnimatePresence>
-
-      <div className="fixed bottom-4 right-4 z-40 lg:hidden">
-        <button
-          type="button"
-          onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-          className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border-strong)] text-[var(--primary-foreground)] shadow-lg"
-          style={{ background: 'var(--primary)' }}
-          aria-label={mobileSidebarOpen ? 'Cerrar navegación' : 'Abrir navegación'}
-          aria-expanded={mobileSidebarOpen}
-        >
-          <Menu size={20} aria-hidden="true" />
-        </button>
-      </div>
     </div>
   );
 }

@@ -75,11 +75,13 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
     document.documentElement.classList.toggle('light', next === 'light');
   };
 
+  const currentProject = allProjects.find((p: any) => p.id === projectId);
   const analysisDate = git?.latest_commit?.date
     ? new Date(git.latest_commit.date).toLocaleDateString()
-    : null;
+    : currentProject?.last_analysis_at
+      ? new Date(currentProject.last_analysis_at).toLocaleDateString()
+      : null;
 
-  const currentProject = allProjects.find((p: any) => p.id === projectId);
   const projectName =
     currentProject?.name || model?.metadata?.project_name || model?.project_name || 'Proyecto';
   const version = model?.metadata?.version || model?.summary?.archScore?.grade || '—';

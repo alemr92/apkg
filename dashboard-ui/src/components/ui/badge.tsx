@@ -1,15 +1,15 @@
 import { type ReactNode } from 'react';
 
 const SEVERITY_CONFIG = {
-  critical: { color: 'var(--coral)', label: 'CRITICAL' },
-  high:     { color: 'var(--coral)', label: 'HIGH' },
-  medium:   { color: 'var(--amber)', label: 'MEDIUM' },
-  low:      { color: 'var(--sky)',   label: 'LOW' },
-  info:     { color: 'var(--sky)',   label: 'INFO' },
-  ok:       { color: 'var(--emerald)', label: 'OK' },
-  success:  { color: 'var(--emerald)', label: 'SUCCESS' },
-  warning:  { color: 'var(--amber)', label: 'WARNING' },
-  error:    { color: 'var(--coral)', label: 'ERROR' },
+  critical: { color: 'var(--coral)', label: 'Crítico' },
+  high:     { color: 'var(--coral)', label: 'Alto' },
+  medium:   { color: 'var(--amber)', label: 'Medio' },
+  low:      { color: 'var(--sky)',   label: 'Bajo' },
+  info:     { color: 'var(--sky)',   label: 'Info' },
+  ok:       { color: 'var(--emerald)', label: 'Correcto' },
+  success:  { color: 'var(--emerald)', label: 'Correcto' },
+  warning:  { color: 'var(--amber)', label: 'Aviso' },
+  error:    { color: 'var(--coral)', label: 'Error' },
 } as const;
 
 type Severity = keyof typeof SEVERITY_CONFIG;
@@ -24,7 +24,7 @@ export function Badge({ severity = 'info', children, className = '' }: BadgeProp
   const cfg = SEVERITY_CONFIG[severity] ?? SEVERITY_CONFIG.info;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${className}`}
       style={{
         background: `color-mix(in oklch, ${cfg.color} 12%, transparent)`,
         color: cfg.color,
@@ -43,7 +43,7 @@ export function SeverityBadge({ severity }: SeverityBadgeProps) {
   const cfg = SEVERITY_CONFIG[severity] ?? SEVERITY_CONFIG.info;
   return (
     <span
-      className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase"
+      className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold"
       style={{
         background: `color-mix(in oklch, ${cfg.color} 12%, transparent)`,
         color: cfg.color,

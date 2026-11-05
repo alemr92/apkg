@@ -1,121 +1,140 @@
 import { useMemo } from 'react';
-import { motion } from 'framer-motion';
-import { useTranslation } from '@/hooks/useTranslation';
 import type { AnalysisModel, Summary } from '@/types';
 import { KpiCard2026 } from '../ui/KpiCard2026.tsx';
-import { ExportReportPanel } from '../panels/ExportReportPanel.tsx';
+import { SectionHeader } from '../premium';
 
 interface KPICardsSectionProps {
   model: AnalysisModel;
   summary: Summary;
 }
 
+type Tone = 'gold' | 'teal' | 'rose' | 'sky' | 'emerald' | 'coral' | 'neutral';
+
+function readScore(value: unknown): number {
+  if (typeof value === 'number' && Number.isFinite(value)) return Math.round(value);
+  if (value && typeof value === 'object' && 'score' in value) {
+    const nested = (value as { score?: unknown }).score;
+    if (typeof nested === 'number' && Number.isFinite(nested)) return Math.round(nested);
+  }
+  return 0;
+}
+
+function bandFor(score: number): { label: string; tone: Tone } {
+  if (score >= 80) return { label: 'Arquitectura sólida', tone: 'emerald' };
+  if (score >= 60) return { label: 'Arquitectura moderada', tone: 'gold' };
+  if (score >= 40) return { label: 'Arquitectura en riesgo', tone: 'coral' };
+  return { label: 'Arquitectura crítica', tone: 'coral' };
+}
+
 export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
-  const { t } = useTranslation();
-
-  const getScore = (v: unknown, fallback: number): number => {
-    if (typeof v === 'number') return v;
-    if (v && typeof v === 'object' && 'score' in v) return (v as { score: number }).score;
-    return fallback;
-  };
-
   const kpiData = useMemo(() => {
     const score = summary?.score || {};
-    // Do not invent fallback values. A missing metric is shown as 0 and the
-    // surrounding report can explain that the dimension was not measured.
-    const architectureScore = typeof score.overall === 'number' ? Math.round(score.overall) : 0;
-    const complexityScore = Math.round(getScore(score.dimensions?.complexity, 0));
-    const couplingScore = Math.round(getScore(score.dimensions?.coupling, 0));
-    const maintainabilityScore = Math.round(getScore(score.dimensions?.maintainability, 0));
-    const hotspots = score.dimensions?.hotspots || 0;
-    const risks = score.dimensions?.criticalRisks || (model?.summary?.risks?.length || 0);
-    return { architectureScore, complexityScore, couplingScore, maintainabilityScore, hotspots, risks };
+    const overall = typeof score.overall === 'number' ? Math.round(score.overall) : 0;
+    const dimensions = score.dimensions || {};
+    const smellAnalysis = (model as any)?.smell_analysis;
+    const detectedSmells = Array.isArray(smellAnalysis?.smells) ? smellAnalysis.smells.length : 0;
+    const totalSmells =
+      typeof smellAnalysis?.total_count === 'number' ? smellAnalysis.total_count : detectedSmells;
+    const criticalRisks = Array.isArray(smellAnalysis?.critical)
+      ? smellAnalysis.critical.length
+      : Array.isArray(smellAnalysis?.by_severity?.critical)
+        ? smellAnalysis.by_severity.critical.length
+        : 0;
+
+    return {
+      overall,
+      complexity: readScore(dimensions.complexity),
+      coupling: readScore(dimensions.coupling),
+      maintainability: readScore(dimensions.maintainability),
+      totalSmells,
+      criticalRisks,
+    };
   }, [summary, model]);
 
-  // Deltas are intentionally omitted. The dashboard does not have a reliable
-  // previous-period baseline here, and the old hardcoded percentages were
-  // presented as measured trends.
-  const cards = [
-    { 
-      label: t.get('kpi.architectureScore', 'Architecture Score'), 
-      value: kpiData.architectureScore, 
-      chart: 'donut' as const, 
-      chartValue: kpiData.architectureScore, 
-      domain: 'coral' as const,
-      tooltip: t.get('kpi.tooltips.architectureScore', 'Calidad general de la arquitectura. Combina métricas de complejidad, acoplamiento, mantenibilidad y salud del código.')
+  const band = bandFor(kpiData.overall);
+
+  const cards: Array<{
+    label: string;
+    value: number;
+    unit?: string;
+    hint: string;
+    tone: Tone;
+    progress?: number;
+    tooltip: string;
+  }> = [
+    {
+      label: 'Puntuación',
+      value: kpiData.overall,
+      unit: '/100',
+      hint: band.label,
+      tone: band.tone,
+      progress: kpiData.overall,
+      tooltip:
+        'Puntuación global que combina complejidad, acoplamiento, mantenibilidad y salud del código.',
     },
-    { 
-      label: t.get('kpi.complexity', 'Complexity'), 
-      value: kpiData.complexityScore, 
-      chart: 'sparkline' as const, 
-      chartValue: kpiData.complexityScore,
-      domain: 'coral' as const,
-      tooltip: t.get('kpi.tooltips.complexity', 'Métrica de complejidad del código. Cuanto más bajo mejor. Mide complejidad ciclomática y volumen de código.')
+    {
+      label: 'Complejidad',
+      value: kpiData.complexity,
+      unit: '/100',
+      hint: 'Cuanto más alta, mejor',
+      tone: 'teal',
+      progress: kpiData.complexity,
+      tooltip: 'Puntuación de la dimensión de complejidad. 100 es el mejor valor posible.',
     },
-    { 
-      label: t.get('kpi.coupling', 'Coupling'), 
-      value: kpiData.couplingScore, 
-      chart: 'sparkline' as const, 
-      chartValue: kpiData.couplingScore,
-      domain: 'coral' as const,
-      tooltip: t.get('kpi.tooltips.coupling', 'Nivel de acoplamiento entre componentes. Cuanto más alto, más dependencias entre componentes. Busca bajo acoplamiento.')
+    {
+      label: 'Acoplamiento',
+      value: kpiData.coupling,
+      unit: '/100',
+      hint: 'Dependencias entre componentes',
+      tone: 'sky',
+      progress: kpiData.coupling,
+      tooltip: 'Puntuación de acoplamiento. Un valor bajo indica muchas dependencias entre componentes.',
     },
-    { 
-      label: t.get('kpi.maintainability', 'Maintainability'), 
-      value: kpiData.maintainabilityScore, 
-      chart: 'donut' as const, 
-      chartValue: kpiData.maintainabilityScore, 
-      domain: 'coral' as const,
-      tooltip: t.get('kpi.tooltips.maintainability', 'Índice de mantenibilidad del código. Basado en legibilidad, duplicación de código y documentación.')
+    {
+      label: 'Mantenibilidad',
+      value: kpiData.maintainability,
+      unit: '/100',
+      hint: 'Legibilidad y estructura',
+      tone: 'emerald',
+      progress: kpiData.maintainability,
+      tooltip: 'Índice de mantenibilidad basado en legibilidad, duplicación y documentación.',
     },
-    { 
-      label: t.get('kpi.hotspots', 'Hotspots'), 
-      value: kpiData.hotspots, 
-      chart: 'sparkline' as const, 
-      chartValue: Math.min(100, kpiData.hotspots * 10),
-      domain: 'coral' as const,
-      tooltip: t.get('kpi.tooltips.hotspots', 'Áreas de preocupación que necesitan refactorización. Puntuaciones altas indican problemas de calidad de código.')
+    {
+      label: 'Hallazgos',
+      value: kpiData.totalSmells,
+      hint: 'Detectados en el último análisis',
+      tone: 'rose',
+      tooltip: 'Número total de smells detectados por los analizadores deterministas.',
     },
-    { 
-      label: t.get('kpi.criticalRisks', 'Critical Risks'), 
-      value: kpiData.risks, 
-      chart: 'donut' as const, 
-      chartValue: Math.max(0, 100 - kpiData.risks * 10), 
-      domain: 'coral' as const,
-      tooltip: t.get('kpi.tooltips.criticalRisks', 'Problemas críticos detectados: Clases Dios, Dependencias Circulares, Vulnerabilidades de Seguridad, etc.')
+    {
+      label: 'Riesgos críticos',
+      value: kpiData.criticalRisks,
+      hint: kpiData.criticalRisks > 0 ? 'Requieren atención inmediata' : 'Sin hallazgos críticos',
+      tone: 'coral',
+      tooltip: 'Hallazgos de severidad crítica, como violaciones de capas o accesos directos a datos.',
     },
   ];
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.15 } },
-  };
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 24, scale: 0.95 },
-    visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.4, ease: 'easeOut' } },
-  };
-
   return (
-    <motion.div variants={containerVariants} initial="hidden" animate="visible" className="w-full">
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-7 gap-4" style={{ gridAutoRows: '1fr' }}>
-        {cards.map((card, i) => (
-          <motion.div key={i} variants={cardVariants} className="flex flex-col h-full">
-            <KpiCard2026
-              className="h-full"
-              label={card.label}
-              value={card.value}
-              domain={card.domain}
-              chart={card.chart}
-              chartValue={'chartValue' in card ? card.chartValue : undefined}
-              tooltip={card.tooltip}
-            />
-          </motion.div>
+    <section aria-labelledby="quality-heading" className="space-y-3">
+      <SectionHeader
+        title={<span id="quality-heading">Calidad medida</span>}
+        description="Puntuaciones del último análisis. No hay baseline histórico fiable, así que no se muestran deltas."
+      />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        {cards.map((card) => (
+          <KpiCard2026
+            key={card.label}
+            label={card.label}
+            value={card.value}
+            unit={card.unit}
+            hint={card.hint}
+            tone={card.tone}
+            progress={card.progress}
+            tooltip={card.tooltip}
+          />
         ))}
-        <motion.div variants={cardVariants} className="flex flex-col h-full sm:col-span-2 md:col-span-2 lg:col-span-2 xl:col-span-2 2xl:col-span-1">
-          <ExportReportPanel />
-        </motion.div>
       </div>
-    </motion.div>
+    </section>
   );
 }

@@ -5,10 +5,16 @@ import { api } from '@/lib/api';
 import { useTranslation } from '@/hooks/useTranslation';
 import { buildCSV, buildHTML } from '../../lib/reportExporter';
 
-
 interface ExportReportPanelProps {
   model?: any;
 }
+
+const FORMATS = [
+  { id: 'PDF', label: 'PDF', icon: FileText, color: 'var(--coral)' },
+  { id: 'HTML', label: 'HTML', icon: Globe, color: 'var(--teal)' },
+  { id: 'CSV', label: 'CSV', icon: Table, color: 'var(--emerald)' },
+  { id: 'JSON', label: 'JSON', icon: FileJson, color: 'var(--gold)' },
+];
 
 export function ExportReportPanel({ model }: ExportReportPanelProps) {
   const { projectId } = useParams<{ projectId: string }>();
@@ -18,26 +24,18 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
   const [showPdfModal, setShowPdfModal] = useState(false);
   const { t } = useTranslation();
 
-  const formats = [
-    { id: 'PDF', label: 'PDF', icon: FileText, color: '#f43f5e', bg: '#f43f5e15' },
-    { id: 'HTML', label: 'HTML', icon: Globe, color: '#0ea5e9', bg: '#0ea5e915' },
-    { id: 'CSV', label: 'CSV', icon: Table, color: '#10b981', bg: '#10b98115' },
-    { id: 'JSON', label: 'JSON', icon: FileJson, color: '#eab308', bg: '#eab30815' },
-  ];
-
   const handleExportPDF = async (pdfType: 'audit' | 'technical' | 'onboarding') => {
     setShowPdfModal(false);
     if (!projectId) return;
 
-    let formatId = 'PDF_AUDIT';
-    let filenameSuffix = 'audit-report';
-    if (pdfType === 'technical') {
-      formatId = 'PDF_TECH';
-      filenameSuffix = 'technical-report';
-    } else if (pdfType === 'onboarding') {
-      formatId = 'PDF_ONBOARD';
-      filenameSuffix = 'onboarding-guide';
-    }
+    const formatId =
+      pdfType === 'technical' ? 'PDF_TECH' : pdfType === 'onboarding' ? 'PDF_ONBOARD' : 'PDF_AUDIT';
+    const filenameSuffix =
+      pdfType === 'technical'
+        ? 'technical-report'
+        : pdfType === 'onboarding'
+          ? 'onboarding-guide'
+          : 'audit-report';
 
     setExporting(formatId);
     setDone(null);
@@ -51,7 +49,7 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
       setTimeout(() => setDone(null), 3000);
     } catch (err: any) {
       console.error(err);
-      setError(err?.message || t.get('exportReportPanel.error', 'Export failed'));
+      setError(err?.message || t.get('exportReportPanel.error', 'No se pudo exportar'));
       setTimeout(() => setError(null), 5000);
     } finally {
       setExporting(null);
@@ -73,29 +71,28 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
       const activeProjectName = model?.project_name || projectId;
 
       if (format === 'JSON') {
-        const jsonContent = JSON.stringify(model || { project: activeProjectName }, null, 2);
         downloadBlob(
-          new Blob([jsonContent], { type: 'application/json' }),
-          `${activeProjectName}-analysis.json`
+          new Blob([JSON.stringify(model || { project: activeProjectName }, null, 2)], {
+            type: 'application/json',
+          }),
+          `${activeProjectName}-analysis.json`,
         );
       } else if (format === 'CSV') {
-        const csvContent = buildCSV(model, activeProjectName);
         downloadBlob(
-          new Blob([csvContent], { type: 'text/csv' }),
-          `${activeProjectName}-analysis.csv`
+          new Blob([buildCSV(model, activeProjectName)], { type: 'text/csv' }),
+          `${activeProjectName}-analysis.csv`,
         );
       } else if (format === 'HTML') {
-        const htmlContent = buildHTML(model, activeProjectName);
         downloadBlob(
-          new Blob([htmlContent], { type: 'text/html' }),
-          `${activeProjectName}-report.html`
+          new Blob([buildHTML(model, activeProjectName)], { type: 'text/html' }),
+          `${activeProjectName}-report.html`,
         );
       }
       setDone(format);
       setTimeout(() => setDone(null), 3000);
     } catch (err: any) {
       console.error(err);
-      setError(err?.message || t.get('exportReportPanel.error', 'Export failed'));
+      setError(err?.message || t.get('exportReportPanel.error', 'No se pudo exportar'));
       setTimeout(() => setError(null), 5000);
     } finally {
       setExporting(null);
@@ -103,134 +100,112 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
   };
 
   return (
-    <div
-      className="flex flex-col gap-3 h-full w-full relative overflow-hidden"
-      style={{
-        background: 'var(--surface)',
-        border: '1px solid var(--border)',
-        borderRadius: 'var(--radius-card)',
-        boxShadow: 'var(--shadow-card)',
-        padding: '20px',
-      }}
-    >
-      <div className="relative z-10 flex flex-col gap-2 h-full justify-between">
-        {/* Label */}
-        <div className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-1.5">
-            <div className="w-2 h-2 rounded-[2px] bg-slate-400 dark:bg-slate-500 flex-shrink-0" />
-            <span
-              className="text-[10px] font-bold uppercase tracking-[0.1em]"
-              style={{ color: 'var(--muted-foreground)' }}
-            >
-              {t.get('exportReportPanel.title', 'Export Report')}
-            </span>
-          </div>
-          {error && <span className="text-[9px] text-red-500 font-semibold truncate max-w-[120px]">{error}</span>}
-        </div>
-
-        {/* Buttons grid */}
-        <div className="grid grid-cols-2 gap-2 mt-2">
-          {formats.map(({ id, label, icon: Icon, color, bg }) => {
-            const isExporting = id === 'PDF' ? exporting?.startsWith('PDF_') : exporting === id;
-            const isDone = id === 'PDF' ? done?.startsWith('PDF_') : done === id;
-            return (
-              <button
-                key={id}
-                onClick={() => handleExport(id)}
-                disabled={exporting !== null}
-                title={t.replace(t.get('exportReportPanel.exportAs', 'Export as {format}'), { format: label })}
-                className="flex items-center justify-start gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold border transition-all hover:bg-[var(--surface-muted)] active:scale-95 disabled:opacity-50"
-                style={{
-                  borderColor: isDone ? color : 'var(--border)',
-                  background: isDone ? bg : 'var(--surface)',
-                  color: 'var(--foreground)',
-                }}
-              >
-                {isExporting ? (
-                  <div className="w-3.5 h-3.5 border-2 border-transparent rounded-full animate-spin" style={{ borderTopColor: color, borderRightColor: color }} />
-                ) : isDone ? (
-                  <CheckCircle size={12} style={{ color }} className="flex-shrink-0" />
-                ) : (
-                  <Icon size={12} style={{ color }} className="flex-shrink-0" />
-                )}
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
+    <div className="premium-card flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="eyebrow">{t.get('exportReportPanel.title', 'Entrega')}</p>
+        {error && (
+          <span className="truncate text-[10px] font-medium text-[var(--coral)]" role="alert">
+            {error}
+          </span>
+        )}
       </div>
 
-      {/* PDF Export Type Selector Modal */}
+      <div className="grid grid-cols-2 gap-2">
+        {FORMATS.map(({ id, label, icon: Icon, color }) => {
+          const isExporting = id === 'PDF' ? exporting?.startsWith('PDF_') : exporting === id;
+          const isDone = id === 'PDF' ? done?.startsWith('PDF_') : done === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => handleExport(id)}
+              disabled={exporting !== null}
+              title={t.replace(t.get('exportReportPanel.exportAs', 'Exportar como {format}'), { format: label })}
+              className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-50"
+            >
+              {isExporting ? (
+                <span
+                  className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-t-transparent"
+                  style={{ borderColor: color, borderTopColor: 'transparent' }}
+                />
+              ) : isDone ? (
+                <CheckCircle size={13} style={{ color }} aria-hidden="true" />
+              ) : (
+                <Icon size={13} style={{ color }} aria-hidden="true" />
+              )}
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <p className="text-[10px] leading-relaxed text-[var(--muted-foreground)]">
+        PDF incluye los informes de auditoría, técnico y onboarding.
+      </p>
+
       {showPdfModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div 
-            className="w-full max-w-md rounded-2xl border p-6 flex flex-col gap-4 shadow-2xl relative overflow-hidden animate-in zoom-in-95 duration-200"
-            style={{
-              background: 'var(--surface)',
-              borderColor: 'var(--border)',
-              color: 'var(--foreground)'
-            }}
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+          style={{ background: 'rgb(0 0 0 / 0.62)', backdropFilter: 'blur(6px)' }}
+          onClick={() => setShowPdfModal(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="pdf-report-title"
+            className="relative w-full max-w-md rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-elevated)] p-6 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex flex-col gap-1.5">
-              <h3 className="text-base font-bold tracking-tight">{t.get('exportView.pdfModalTitle', 'Seleccionar Reporte PDF')}</h3>
-              <p className="text-[11px]" style={{ color: 'var(--muted-foreground)' }}>
-                {t.get('exportView.pdfModalDesc', 'Selecciona el tipo de informe que deseas generar y descargar.')}
-              </p>
+            <h3 id="pdf-report-title" className="text-base font-semibold text-[var(--foreground)]">
+              {t.get('exportView.pdfModalTitle', 'Seleccionar informe PDF')}
+            </h3>
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--muted-foreground)]">
+              {t.get('exportView.pdfModalDesc', 'Selecciona el tipo de informe que deseas generar.')}
+            </p>
+
+            <div className="my-4 flex flex-col gap-2.5">
+              {[
+                {
+                  type: 'audit' as const,
+                  label: t.get('exportView.auditLabel', 'Auditoría'),
+                  description: t.get('exportView.auditDesc', 'Deuda técnica, smells y prioridades.'),
+                  color: 'var(--coral)',
+                },
+                {
+                  type: 'technical' as const,
+                  label: t.get('exportView.techLabel', 'Técnico'),
+                  description: t.get('exportView.techDesc', 'Especificación y catálogo de componentes.'),
+                  color: 'var(--teal)',
+                },
+                {
+                  type: 'onboarding' as const,
+                  label: t.get('exportView.onboardingLabel', 'Onboarding'),
+                  description: t.get('exportView.onboardingDesc', 'Guía para nuevos desarrolladores.'),
+                  color: 'var(--gold)',
+                },
+              ].map((option) => (
+                <button
+                  key={option.type}
+                  type="button"
+                  onClick={() => handleExportPDF(option.type)}
+                  className="flex flex-col rounded-xl border border-[var(--border)] p-3 text-left transition-colors hover:bg-[var(--surface-muted)]"
+                >
+                  <span className="flex items-center gap-1.5 text-xs font-semibold" style={{ color: option.color }}>
+                    <FileText size={13} aria-hidden="true" />
+                    {option.label}
+                  </span>
+                  <span className="mt-0.5 text-[10px] text-[var(--muted-foreground)]">
+                    {option.description}
+                  </span>
+                </button>
+              ))}
             </div>
 
-            <div className="flex flex-col gap-2.5 my-2">
+            <div className="flex justify-end">
               <button
-                onClick={() => handleExportPDF('audit')}
-                className="flex flex-col text-left p-3 rounded-xl border transition-all hover:bg-[var(--surface-muted)] hover:border-rose-400 group"
-                style={{ borderColor: 'var(--border)' }}
-              >
-                <span className="text-xs font-bold text-rose-500 flex items-center gap-1.5">
-                  <FileText size={13} />
-                  {t.get('exportView.auditLabel', 'Audit PDF')}
-                </span>
-                <span className="text-[10px] mt-0.5" style={{ color: 'var(--muted-foreground)' }}>
-                  {t.get('exportView.auditDesc', 'Auditoría executiva de deuda técnica y smells (10 págs).')}
-                </span>
-              </button>
-
-              <button
-                onClick={() => handleExportPDF('technical')}
-                className="flex flex-col text-left p-3 rounded-xl border transition-all hover:bg-[var(--surface-muted)] hover:border-indigo-400 group"
-                style={{ borderColor: 'var(--border)' }}
-              >
-                <span className="text-xs font-bold text-indigo-500 flex items-center gap-1.5">
-                  <FileText size={13} />
-                  {t.get('exportView.techLabel', 'Tech PDF')}
-                </span>
-                <span className="text-[10px] mt-0.5" style={{ color: 'var(--muted-foreground)' }}>
-                  {t.get('exportView.techDesc', 'Especificación técnica completa y catálogo de componentes (50+ págs).')}
-                </span>
-              </button>
-
-              <button
-                onClick={() => handleExportPDF('onboarding')}
-                className="flex flex-col text-left p-3 rounded-xl border transition-all hover:bg-[var(--surface-muted)] hover:border-pink-400 group"
-                style={{ borderColor: 'var(--border)' }}
-              >
-                <span className="text-xs font-bold text-pink-500 flex items-center gap-1.5">
-                  <FileText size={13} />
-                  {t.get('exportView.onboardingLabel', 'Onboarding PDF')}
-                </span>
-                <span className="text-[10px] mt-0.5" style={{ color: 'var(--muted-foreground)' }}>
-                  {t.get('exportView.onboardingDesc', 'Guía rápida para desarrolladores, configuración y patrones (30 págs).')}
-                </span>
-              </button>
-            </div>
-
-            <div className="flex justify-end gap-2 mt-2">
-              <button
+                type="button"
                 onClick={() => setShowPdfModal(false)}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-all active:scale-95"
-                style={{
-                  borderColor: 'var(--border)',
-                  background: 'var(--surface)',
-                  color: 'var(--foreground)'
-                }}
+                className="btn-secondary px-3.5 py-1.5 text-xs"
               >
                 {t.get('exportView.cancel', 'Cancelar')}
               </button>

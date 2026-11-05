@@ -68,14 +68,14 @@ function transformModel(data: any): AnalysisModel {
   const getMetrics = (name: string, fallback: any = {}) => {
     const cls = classMap.get(name);
     if (!cls) return {
-      LOC: fallback.LOC || fallback.loc || 0,
+      LOC: fallback.LOC || fallback.loc || fallback.lines_of_code || 0,
       complexity: fallback.complexity || 0,
       coupling: fallback.coupling || 0,
     };
     const fanIn = cls.coupling_metrics?.fan_in || 0;
     const fanOut = cls.coupling_metrics?.fan_out || 0;
     return {
-      LOC: cls.LOC || cls.loc || fallback.LOC || fallback.loc || 0,
+      LOC: cls.LOC || cls.loc || cls.lines_of_code || fallback.LOC || fallback.loc || fallback.lines_of_code || 0,
       complexity: cls.complexity || cls.cyclomaticComplexity || fallback.complexity || 0,
       coupling: cls.coupling || (fanIn + fanOut) || fallback.coupling || 0,
     };
@@ -328,9 +328,22 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
 
     // 1. Try the real backend API
     try {
-      const realModel = await api.getProjectModel(id);
+      const [realModel, project] = await Promise.all([
+        api.getProjectModel(id),
+        api.getProject(id).catch(() => null),
+      ]);
       if (realModel && (realModel.entities || (realModel as any).universal?.classes)) {
-        const transformed = transformModel(realModel);
+        const namedModel = project?.name
+          ? {
+              ...realModel,
+              project_name: realModel.project_name || project.name,
+              metadata: {
+                ...(realModel.metadata || {}),
+                project_name: realModel.metadata?.project_name || project.name,
+              },
+            }
+          : realModel;
+        const transformed = transformModel(namedModel);
         modelCache.set(id, transformed);
         setModel(transformed);
         storeAnalysisData(transformed);
