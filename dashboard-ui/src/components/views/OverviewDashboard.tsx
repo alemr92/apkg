@@ -221,7 +221,6 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
           <strong className="font-semibold">Semgrep no disponible.</strong>
           <span className="text-[var(--muted-foreground)]">
             Los hallazgos de seguridad pueden estar incompletos.
-            {semgrep.error ? ` (${semgrep.error})` : ''}
           </span>
         </motion.div>
       )}

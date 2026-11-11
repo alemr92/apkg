@@ -2,7 +2,7 @@ import type { TimelineEntry } from '@/types';
 
 export interface TimelineMetric {
   label: string;
-  value: number;
+  value: number | null;
 }
 
 export interface TimelineVersion {
@@ -16,9 +16,9 @@ export interface TimelineVersion {
   metrics: TimelineMetric[];
 }
 
-function clampScore(value: number | null | undefined, fallback: number): number {
-  const numeric = typeof value === 'number' && Number.isFinite(value) ? value : fallback;
-  return Math.max(0, Math.min(100, Math.round(numeric)));
+function clampScore(value: number | null | undefined): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  return Math.max(0, Math.min(100, Math.round(value)));
 }
 
 /**
@@ -48,15 +48,15 @@ export function buildTimelineVersions(timeline: TimelineEntry[]): TimelineVersio
       commit: `Snapshot ${index + 1}`,
       prevScore,
       changes: [
-        `Classes: ${entry.classes_count}`,
+        `Clases: ${entry.classes_count}`,
         `Endpoints: ${entry.endpoints_count}`,
-        `Smells: ${entry.smells_count}`,
+        `Hallazgos: ${entry.smells_count}`,
       ],
       metrics: [
-        { label: 'Comp', value: clampScore(entry.complexity_score, score) },
-        { label: 'Coup', value: clampScore(entry.coupling_score, score) },
-        { label: 'Maint', value: clampScore(entry.maintainability_score, score) },
-        { label: 'Coh', value: clampScore(entry.cohesion_score, score) },
+        { label: 'Complejidad', value: clampScore(entry.complexity_score) },
+        { label: 'Acoplamiento', value: clampScore(entry.coupling_score) },
+        { label: 'Mantenibilidad', value: clampScore(entry.maintainability_score) },
+        { label: 'Cohesión', value: clampScore(entry.cohesion_score) },
       ],
     };
   });

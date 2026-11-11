@@ -67,15 +67,28 @@ function transformModel(data: any): AnalysisModel {
 
   const getMetrics = (name: string, fallback: any = {}) => {
     const cls = classMap.get(name);
-    if (!cls) return {
-      LOC: fallback.LOC || fallback.loc || fallback.lines_of_code || 0,
-      complexity: fallback.complexity || 0,
-      coupling: fallback.coupling || 0,
-    };
+    const span = cls?.source_span || fallback.source_span;
+    const spanLoc =
+      span?.start_line && span?.end_line ? Math.max(0, span.end_line - span.start_line + 1) : 0;
+    if (!cls) {
+      return {
+        LOC: fallback.LOC || fallback.loc || spanLoc || fallback.lines_of_code || 0,
+        complexity: fallback.complexity || 0,
+        coupling: fallback.coupling || 0,
+      };
+    }
     const fanIn = cls.coupling_metrics?.fan_in || 0;
     const fanOut = cls.coupling_metrics?.fan_out || 0;
     return {
-      LOC: cls.LOC || cls.loc || cls.lines_of_code || fallback.LOC || fallback.loc || fallback.lines_of_code || 0,
+      LOC:
+        cls.LOC ||
+        cls.loc ||
+        spanLoc ||
+        cls.lines_of_code ||
+        fallback.LOC ||
+        fallback.loc ||
+        fallback.lines_of_code ||
+        0,
       complexity: cls.complexity || cls.cyclomaticComplexity || fallback.complexity || 0,
       coupling: cls.coupling || (fanIn + fanOut) || fallback.coupling || 0,
     };

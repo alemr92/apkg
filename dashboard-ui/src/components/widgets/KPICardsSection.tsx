@@ -35,11 +35,18 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
     const detectedSmells = Array.isArray(smellAnalysis?.smells) ? smellAnalysis.smells.length : 0;
     const totalSmells =
       typeof smellAnalysis?.total_count === 'number' ? smellAnalysis.total_count : detectedSmells;
-    const criticalRisks = Array.isArray(smellAnalysis?.critical)
-      ? smellAnalysis.critical.length
-      : Array.isArray(smellAnalysis?.by_severity?.critical)
-        ? smellAnalysis.by_severity.critical.length
-        : 0;
+    const criticalRisks = (() => {
+      const bySeverity = smellAnalysis?.by_severity?.critical;
+      if (Array.isArray(bySeverity)) return bySeverity.length;
+      if (typeof bySeverity === 'number') return bySeverity;
+      if (Array.isArray(smellAnalysis?.smells)) {
+        return smellAnalysis.smells.filter(
+          (smell: any) => String(smell?.severity || '').toLowerCase() === 'critical',
+        ).length;
+      }
+      if (Array.isArray(smellAnalysis?.critical)) return smellAnalysis.critical.length;
+      return 0;
+    })();
 
     return {
       overall,

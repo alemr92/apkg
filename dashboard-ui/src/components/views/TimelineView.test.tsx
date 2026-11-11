@@ -75,8 +75,8 @@ describe('TimelineView', () => {
   it('shows an explicit empty state without snapshots', () => {
     renderView();
 
-    expect(screen.getByText(/Timeline data will appear/)).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Version History' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByText(/Ejecuta al menos dos análisis/)).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Historial' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('renders version history and comparison controls', () => {
@@ -90,9 +90,9 @@ describe('TimelineView', () => {
 
     expect(screen.getAllByText('v1').length).toBeGreaterThan(0);
     expect(screen.getAllByText('v2').length).toBeGreaterThan(0);
-    expect(screen.getByText('Score History')).toBeInTheDocument();
-    expect(screen.getByLabelText('First version to compare')).toBeInTheDocument();
-    expect(screen.getByLabelText('Second version to compare')).toBeInTheDocument();
+    expect(screen.getByText('Evolución de la puntuación')).toBeInTheDocument();
+    expect(screen.getByLabelText('Primera versión a comparar')).toBeInTheDocument();
+    expect(screen.getByLabelText('Segunda versión a comparar')).toBeInTheDocument();
   });
 
   it('loads branches when switching to the comparison tab', async () => {
@@ -105,11 +105,11 @@ describe('TimelineView', () => {
     });
 
     renderView();
-    fireEvent.click(screen.getByRole('tab', { name: /Compare Branches/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Comparar ramas/ }));
 
-    expect(screen.getByRole('tab', { name: /Compare Branches/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: /Comparar ramas/ })).toHaveAttribute('aria-selected', 'true');
     await waitFor(() => expect(api.getBranches).toHaveBeenCalledWith('/tmp/demo'));
-    expect(screen.getByLabelText('Base Branch')).toHaveValue('main');
-    expect(screen.getByLabelText('Compare Branch')).toHaveValue('feature');
+    expect(screen.getByLabelText('Rama base')).toHaveValue('main');
+    expect(screen.getByLabelText('Rama a comparar')).toHaveValue('feature');
   });
 });

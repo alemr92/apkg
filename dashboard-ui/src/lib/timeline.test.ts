@@ -52,11 +52,11 @@ describe('buildTimelineVersions', () => {
     expect(latest.prevScore).toBe(70);
     expect(latest.score).toBe(88);
     expect(latest.metrics).toEqual([
-      { label: 'Comp', value: 100 },
-      { label: 'Coup', value: 0 },
-      { label: 'Maint', value: 88 },
-      { label: 'Coh', value: 73 },
+      { label: 'Complejidad', value: 100 },
+      { label: 'Acoplamiento', value: 0 },
+      { label: 'Mantenibilidad', value: null },
+      { label: 'Cohesión', value: 73 },
     ]);
-    expect(latest.changes).toEqual(['Classes: 12', 'Endpoints: 4', 'Smells: 2']);
+    expect(latest.changes).toEqual(['Clases: 12', 'Endpoints: 4', 'Hallazgos: 2']);
   });
 });

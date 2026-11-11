@@ -1,73 +1,115 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { GitCommit, TrendingUp, TrendingDown, BarChart3, GitCompare, GitBranch, ArrowRight, AlertCircle, AlertTriangle, RefreshCw } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowRight,
+  BarChart3,
+  GitBranch,
+  GitCommit,
+  GitCompare,
+  RefreshCw,
+  TrendingDown,
+  TrendingUp,
+} from 'lucide-react';
 import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import type { AnalysisModel } from '@/types';
 import { api } from '@/lib/api';
 import { buildTimelineVersions, type TimelineVersion } from '@/lib/timeline';
+import { EmptyState, PageHeader, PremiumCard, SectionHeader, StatusPill } from '@/components/premium';
+import { useTimeline } from '../../hooks';
 
 interface TimelineViewProps {
   model: AnalysisModel;
 }
 
-const VERSION_COLORS = ['var(--violet)', 'var(--sky)', 'var(--teal)', 'var(--emerald)', 'var(--amber)', 'var(--coral)', '#e879f9'];
+const VERSION_COLORS = [
+  'var(--gold)',
+  'var(--sky)',
+  'var(--teal)',
+  'var(--emerald)',
+  'var(--rose)',
+  'var(--coral)',
+];
 
-function VersionNode({ v, idx, isCompareTarget, versionsLength }: { v: TimelineVersion; idx: number; isCompareTarget: boolean; versionsLength: number }) {
-  const color = VERSION_COLORS[idx % VERSION_COLORS.length];
-  const delta = v.score - v.prevScore;
+function VersionNode({
+  version,
+  index,
+  isCompareTarget,
+  versionsLength,
+}: {
+  version: TimelineVersion;
+  index: number;
+  isCompareTarget: boolean;
+  versionsLength: number;
+}) {
+  const color = VERSION_COLORS[index % VERSION_COLORS.length];
+  const delta = version.score - version.prevScore;
   return (
-    <div className="flex items-start gap-4 pb-8 relative">
-      {idx < versionsLength - 1 && (
-        <div className="absolute left-[17px] top-8 bottom-0 w-px" style={{ background: 'var(--border)' }} />
+    <div className="relative flex items-start gap-4 pb-8">
+      {index < versionsLength - 1 && (
+        <div className="absolute bottom-0 left-[17px] top-8 w-px" style={{ background: 'var(--border)' }} />
       )}
-      <div className="flex-shrink-0 mt-0.5">
-        <div className="w-9 h-9 rounded-full flex items-center justify-center"
-          style={{ background: `color-mix(in oklch, ${color} 15%, transparent)`, border: `2px solid ${color}` }}>
-          <GitCommit size={14} style={{ color }} />
+      <div className="mt-0.5 flex-shrink-0">
+        <div
+          className="flex h-9 w-9 items-center justify-center rounded-full"
+          style={{
+            background: `color-mix(in oklch, ${color} 15%, transparent)`,
+            border: `2px solid ${color}`,
+          }}
+        >
+          <GitCommit size={14} style={{ color }} aria-hidden="true" />
         </div>
       </div>
-      <div className={`flex-1 min-w-0 ${isCompareTarget ? 'rounded-xl p-4' : ''}`}
-        style={isCompareTarget ? { background: `color-mix(in oklch, var(--violet) 6%, transparent)`, border: '1px solid var(--border)' } : {}}>
-        <div className="flex items-center gap-3 mb-1">
-          <span className="text-xs font-mono" style={{ color: 'var(--muted-foreground)' }}>{v.date}</span>
-          <span className="text-[10px] font-mono" style={{ color: 'var(--muted-foreground)' }}>{v.author}/{v.commit}</span>
-          {isCompareTarget && (
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase"
-              style={{ background: `color-mix(in oklch, var(--violet) 15%, transparent)`, color: 'var(--violet)' }}>
-              Selected
-            </span>
-          )}
+      <div
+        className={`min-w-0 flex-1 ${isCompareTarget ? 'rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4' : ''}`}
+      >
+        <div className="mb-1 flex flex-wrap items-center gap-3">
+          <span className="font-mono text-xs text-[var(--muted-foreground)]">{version.date}</span>
+          <span className="font-mono text-[10px] text-[var(--faint-foreground)]">
+            {version.author}/{version.commit}
+          </span>
+          {isCompareTarget && <StatusPill tone="gold">Seleccionada</StatusPill>}
         </div>
         <div className="flex items-baseline gap-2">
-          <span className="text-lg font-bold tabular-nums" style={{ color }}>{v.version}</span>
-          <span className="text-2xl font-bold tabular-nums" style={{ color }}>{v.score}</span>
-          <span className="text-xs" style={{ color: 'var(--muted-foreground)' }}>/100</span>
+          <span className="text-lg font-semibold tabular-nums" style={{ color }}>
+            {version.version}
+          </span>
+          <span className="text-2xl font-semibold tabular-nums" style={{ color }}>
+            {version.score}
+          </span>
+          <span className="text-xs text-[var(--muted-foreground)]">/100</span>
           {delta > 0 && (
-            <span className="text-xs font-semibold flex items-center gap-0.5" style={{ color: 'var(--emerald)' }}>
-              <TrendingUp size={12} />+{delta}
+            <span className="flex items-center gap-0.5 text-xs font-semibold text-[var(--emerald)]">
+              <TrendingUp size={12} aria-hidden="true" />+{delta}
             </span>
           )}
           {delta < 0 && (
-            <span className="text-xs font-semibold flex items-center gap-0.5" style={{ color: 'var(--coral)' }}>
-              <TrendingDown size={12} />{delta}
+            <span className="flex items-center gap-0.5 text-xs font-semibold text-[var(--coral)]">
+              <TrendingDown size={12} aria-hidden="true" />{delta}
             </span>
           )}
         </div>
-        <div className="flex gap-3 mt-1">
-          {v.metrics.map((metric) => (
-            <div key={metric.label} className="flex items-center gap-1" title={`${metric.label}: ${metric.value}`}>
-              <div className="w-1 h-4 rounded-full" style={{ background: `color-mix(in oklch, ${color} 20%, transparent)` }}>
-                <div className="w-1 rounded-full" style={{ height: `${metric.value}%`, background: color }} />
-              </div>
-              <span className="text-[8px]" style={{ color: 'var(--muted-foreground)' }}>{metric.label}</span>
-            </div>
-          ))}
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {version.metrics
+            .filter((metric) => metric.value !== null)
+            .map((metric) => (
+              <span
+                key={metric.label}
+                className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-muted)] px-1.5 py-0.5"
+              >
+                <span className="text-[10px] text-[var(--muted-foreground)]">{metric.label}</span>
+                <span className="text-[10px] font-semibold tabular-nums" style={{ color }}>
+                  {metric.value}
+                </span>
+              </span>
+            ))}
         </div>
         <div className="mt-1.5 space-y-0.5">
-          {v.changes.slice(0, 3).map((c, i) => (
-            <div key={i} className="flex items-center gap-1.5">
-              <div className="w-1 h-1 rounded-full" style={{ background: color }} />
-              <span className="text-[10px]" style={{ color: 'var(--muted-foreground)' }}>{c}</span>
+          {version.changes.slice(0, 3).map((change, changeIndex) => (
+            <div key={changeIndex} className="flex items-center gap-1.5">
+              <span className="h-1 w-1 rounded-full" style={{ background: color }} aria-hidden="true" />
+              <span className="text-[10px] text-[var(--muted-foreground)]">{change}</span>
             </div>
           ))}
         </div>
@@ -76,22 +118,31 @@ function VersionNode({ v, idx, isCompareTarget, versionsLength }: { v: TimelineV
   );
 }
 
-import { useTimeline } from '../../hooks';
-
-export function TimelineView({ model: _model }: TimelineViewProps) {
+export function TimelineView({ model }: TimelineViewProps) {
   const { projectId } = useParams<{ projectId: string }>();
   const [activeTab, setActiveTab] = useState<'versions' | 'branches'>('versions');
 
-  const { timeline } = useTimeline(projectId || 'ecommerce-api');
+  const { timeline } = useTimeline(projectId || '');
+  const versions = useMemo<TimelineVersion[]>(() => {
+    const built = buildTimelineVersions(timeline);
+    const realFindings = (model as any)?.smell_analysis?.smells?.length;
+    if (built.length === 0 || typeof realFindings !== 'number') return built;
+    const last = built[built.length - 1]!;
+    return [
+      ...built.slice(0, -1),
+      {
+        ...last,
+        changes: last.changes.map((change) =>
+          change.startsWith('Hallazgos:') ? `Hallazgos: ${realFindings}` : change,
+        ),
+      },
+    ];
+  }, [timeline, model]);
 
-  const versions = useMemo<TimelineVersion[]>(() => buildTimelineVersions(timeline), [timeline]);
-
-  // Snapshot compare state
   const [compareA, setCompareA] = useState('');
   const [compareB, setCompareB] = useState('');
   const [showCompare, setShowCompare] = useState(false);
 
-  // Set default compare selection when versions load
   useEffect(() => {
     if (versions.length >= 2) {
       setCompareA(versions[versions.length - 1]?.version || '');
@@ -101,7 +152,6 @@ export function TimelineView({ model: _model }: TimelineViewProps) {
     }
   }, [versions]);
 
-  // Git branches compare state
   const [branches, setBranches] = useState<string[]>([]);
   const [selectedBranch1, setSelectedBranch1] = useState('');
   const [selectedBranch2, setSelectedBranch2] = useState('');
@@ -109,21 +159,23 @@ export function TimelineView({ model: _model }: TimelineViewProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const versionA = versions.find((v) => v.version === compareA);
-  const versionB = versions.find((v) => v.version === compareB);
+  const versionA = versions.find((version) => version.version === compareA);
+  const versionB = versions.find((version) => version.version === compareB);
 
-  const scoreHistory = useMemo(() => {
-    return [...versions].reverse().map((v) => ({
-      version: v.version,
-      score: v.score,
-    }));
-  }, [versions]);
+  const scoreHistory = useMemo(
+    () => [...versions].reverse().map((version) => ({ version: version.version, score: version.score })),
+    [versions],
+  );
 
-  const handleCompareClick = () => {
-    setShowCompare(true);
-  };
+  const scoreDomain = useMemo(() => {
+    if (scoreHistory.length === 0) return [0, 100] as [number, number];
+    const values = scoreHistory.map((item) => item.score);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const pad = Math.max(5, Math.round((max - min) * 0.25));
+    return [Math.max(0, min - pad), Math.min(100, max + pad)] as [number, number];
+  }, [scoreHistory]);
 
-  // Fetch branches on load if branches tab is open
   useEffect(() => {
     const fetchBranches = async () => {
       if (!projectId) return;
@@ -139,13 +191,11 @@ export function TimelineView({ model: _model }: TimelineViewProps) {
             setSelectedBranch1(res.branches[0] || '');
           }
         }
-      } catch (err: any) {
-        console.error('Failed to load branches in Timeline:', err);
+      } catch (err) {
+        console.error('No se pudieron cargar las ramas:', err);
       }
     };
-    if (activeTab === 'branches') {
-      fetchBranches();
-    }
+    if (activeTab === 'branches') fetchBranches();
   }, [projectId, activeTab]);
 
   const handleGitCompare = async () => {
@@ -154,221 +204,267 @@ export function TimelineView({ model: _model }: TimelineViewProps) {
     setError(null);
     try {
       const project = await api.getProject(projectId);
-      const res = await api.compareBranches(project.path, selectedBranch1, selectedBranch2, project.language || 'java');
-      if (res.error) {
-        throw new Error(res.error);
-      }
+      const res = await api.compareBranches(
+        project.path,
+        selectedBranch1,
+        selectedBranch2,
+        project.language || 'java',
+      );
+      if (res.error) throw new Error(res.error);
       setGitComparison(res);
     } catch (err: any) {
       console.error(err);
-      setError(err?.message || 'Failed to compare branches');
+      setError(err?.message || 'No se pudieron comparar las ramas.');
     } finally {
       setLoading(false);
     }
   };
 
-  const gitChartData = gitComparison?.comparison ? [
-    { dimension: 'Score', delta: gitComparison.comparison.score?.diff || 0 },
-    { dimension: 'Components', delta: gitComparison.comparison.components?.diff || 0 },
-    { dimension: 'Classes', delta: gitComparison.comparison.total_classes?.diff || 0 },
-    { dimension: 'Complexity', delta: -(gitComparison.comparison.avg_complexity?.diff || 0) },
-    { dimension: 'Smells', delta: -(gitComparison.comparison.smells?.diff || 0) },
-    { dimension: 'Endpoints', delta: gitComparison.comparison.endpoints?.diff || 0 },
-  ] : [];
+  const gitChartData = gitComparison?.comparison
+    ? [
+        { dimension: 'Puntuación', delta: gitComparison.comparison.score?.diff || 0 },
+        { dimension: 'Componentes', delta: gitComparison.comparison.components?.diff || 0 },
+        { dimension: 'Clases', delta: gitComparison.comparison.total_classes?.diff || 0 },
+        { dimension: 'Complejidad', delta: -(gitComparison.comparison.avg_complexity?.diff || 0) },
+        { dimension: 'Hallazgos', delta: -(gitComparison.comparison.smells?.diff || 0) },
+        { dimension: 'Endpoints', delta: gitComparison.comparison.endpoints?.diff || 0 },
+      ]
+    : [];
 
   return (
     <div className="space-y-6">
-      {/* Header with Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b pb-4" style={{ borderColor: 'var(--border)' }}>
-        <div>
-          <h2 className="text-lg font-bold" style={{ color: 'var(--foreground)' }}>Timeline & Branch Comparison</h2>
-          <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>Architecture evolution and branching comparisons</p>
-        </div>
-
-        {/* Tab Selector */}
-        <div
-          className="flex p-1 rounded-xl border bg-[var(--surface)]"
-          style={{ borderColor: 'var(--border)' }}
-          role="tablist"
-          aria-label="Timeline views"
-        >
-          <button
-            type="button"
-            id="timeline-versions-tab"
-            role="tab"
-            aria-selected={activeTab === 'versions'}
-            aria-controls="timeline-versions-panel"
-            onClick={() => setActiveTab('versions')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
-            style={{
-              background: activeTab === 'versions' ? 'var(--surface-muted)' : 'transparent',
-              color: activeTab === 'versions' ? 'var(--violet)' : 'var(--muted-foreground)'
-            }}
+      <PageHeader
+        eyebrow="Panorama"
+        title="Línea de tiempo"
+        description="Evolución de la arquitectura entre análisis y comparación de ramas del repositorio."
+        meta={
+          <span className="text-xs text-[var(--muted-foreground)]">
+            {versions.length === 1 ? '1 versión registrada' : `${versions.length} versiones registradas`}
+          </span>
+        }
+        actions={
+          <div
+            className="flex w-fit gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-1"
+            role="tablist"
+            aria-label="Vistas de la línea de tiempo"
           >
-            Version History
-          </button>
-          <button
-            type="button"
-            id="timeline-branches-tab"
-            role="tab"
-            aria-selected={activeTab === 'branches'}
-            aria-controls="timeline-branches-panel"
-            onClick={() => setActiveTab('branches')}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
-            style={{
-              background: activeTab === 'branches' ? 'var(--surface-muted)' : 'transparent',
-              color: activeTab === 'branches' ? 'var(--violet)' : 'var(--muted-foreground)'
-            }}
-          >
-            <GitBranch size={13} />
-            Compare Branches
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'versions'}
+              onClick={() => setActiveTab('versions')}
+              className="rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+              style={{
+                background: activeTab === 'versions' ? 'var(--surface)' : 'transparent',
+                color: activeTab === 'versions' ? 'var(--foreground)' : 'var(--muted-foreground)',
+                boxShadow: activeTab === 'versions' ? 'var(--shadow-card)' : 'none',
+              }}
+            >
+              Historial
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'branches'}
+              onClick={() => setActiveTab('branches')}
+              className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors"
+              style={{
+                background: activeTab === 'branches' ? 'var(--surface)' : 'transparent',
+                color: activeTab === 'branches' ? 'var(--foreground)' : 'var(--muted-foreground)',
+                boxShadow: activeTab === 'branches' ? 'var(--shadow-card)' : 'none',
+              }}
+            >
+              <GitBranch size={13} aria-hidden="true" />
+              Comparar ramas
+            </button>
+          </div>
+        }
+      />
 
-          {/* ─── TAB 1: VERSION HISTORY ─── */}
       {activeTab === 'versions' && (
-        <div
-          className="space-y-6"
-          id="timeline-versions-panel"
-          role="tabpanel"
-          aria-labelledby="timeline-versions-tab"
-        >
+        <div className="space-y-6">
           {versions.length === 0 ? (
-            <div className="rounded-xl border p-12 text-center" style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--muted-foreground)' }}>
-              <BarChart3 className="mx-auto mb-3 opacity-60" size={32} />
-              <p className="text-sm font-semibold">Timeline data will appear after multiple analyses.</p>
-              <p className="text-xs mt-1">Run an analysis to see version history and score evolution.</p>
-            </div>
+            <EmptyState
+              title="Sin historial de versiones"
+              description="Ejecuta al menos dos análisis para ver la evolución de la puntuación y los cambios estructurales."
+              icon={<BarChart3 size={20} aria-hidden="true" />}
+            />
           ) : (
             <>
-              {/* Version Comparer */}
-              <div className="flex items-center gap-3 rounded-xl p-4"
-                style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-                <BarChart3 size={16} style={{ color: 'var(--violet)' }} />
-                <label htmlFor="timeline-compare-a" className="text-xs font-semibold" style={{ color: 'var(--muted-foreground)' }}>Compare Analyses</label>
-                <select id="timeline-compare-a" aria-label="First version to compare" value={compareA} onChange={(e) => setCompareA(e.target.value)}
-                  className="text-xs px-2 py-1 rounded-lg outline-none"
-                  style={{ background: 'var(--surface-muted)', border: '1px solid var(--border)', color: 'var(--foreground)' }}>
-                  {versions.map((v) => <option key={v.version} value={v.version}>{v.version}</option>)}
+              <PremiumCard className="flex flex-wrap items-center gap-3 p-4">
+                <BarChart3 size={16} className="text-[var(--gold)]" aria-hidden="true" />
+                <label htmlFor="timeline-compare-a" className="text-xs font-semibold text-[var(--muted-foreground)]">
+                  Comparar análisis
+                </label>
+                <select
+                  id="timeline-compare-a"
+                  aria-label="Primera versión a comparar"
+                  value={compareA}
+                  onChange={(event) => setCompareA(event.target.value)}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-xs text-[var(--foreground)] outline-none"
+                >
+                  {versions.map((version) => (
+                    <option key={version.version} value={version.version}>
+                      {version.version}
+                    </option>
+                  ))}
                 </select>
-                <span className="text-xs" style={{ color: 'var(--muted-foreground)' }}>vs</span>
-                <select id="timeline-compare-b" aria-label="Second version to compare" value={compareB} onChange={(e) => setCompareB(e.target.value)}
-                  className="text-xs px-2 py-1 rounded-lg outline-none"
-                  style={{ background: 'var(--surface-muted)', border: '1px solid var(--border)', color: 'var(--foreground)' }}>
-                  {versions.filter((v) => v.version !== compareA).map((v) => <option key={v.version} value={v.version}>{v.version}</option>)}
+                <span className="text-xs text-[var(--muted-foreground)]">frente a</span>
+                <select
+                  id="timeline-compare-b"
+                  aria-label="Segunda versión a comparar"
+                  value={compareB}
+                  onChange={(event) => setCompareB(event.target.value)}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-xs text-[var(--foreground)] outline-none"
+                >
+                  {versions
+                    .filter((version) => version.version !== compareA)
+                    .map((version) => (
+                      <option key={version.version} value={version.version}>
+                        {version.version}
+                      </option>
+                    ))}
                 </select>
-                <button type="button" onClick={handleCompareClick}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold text-white transition-all hover:brightness-110"
-                  style={{ background: 'var(--violet-solid)' }}>
-                  <GitCompare size={13} />
-                  Compare
+                <button
+                  type="button"
+                  onClick={() => setShowCompare(true)}
+                  className="inline-flex items-center gap-1 rounded-lg bg-[var(--gold)] px-3 py-1.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90"
+                >
+                  <GitCompare size={13} aria-hidden="true" />
+                  Comparar
                 </button>
-              </div>
+              </PremiumCard>
 
-              {/* Compare View */}
               {showCompare && versionA && versionB && (
-                <div className="grid grid-cols-12 gap-4 animate-in fade-in duration-200">
-                  <div className="col-span-12 lg:col-span-6 rounded-xl p-5"
-                    style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-                    <div className="flex items-center gap-2 mb-4">
-                      <span className="text-sm font-bold" style={{ color: 'var(--violet)' }}>{versionA.version}</span>
-                      <span className="text-2xl font-bold" style={{ color: 'var(--violet)' }}>{Math.round(versionA.score)}</span>
-                    </div>
-                    <div className="flex items-center justify-center h-[200px] text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                      Select two versions to compare
-                    </div>
-                  </div>
-                  <div className="col-span-12 lg:col-span-6 rounded-xl p-5"
-                    style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-                    <div className="flex items-center gap-2 mb-4">
-                      <span className="text-sm font-bold" style={{ color: 'var(--sky)' }}>{versionB.version}</span>
-                      <span className="text-2xl font-bold" style={{ color: 'var(--sky)' }}>{Math.round(versionB.score)}</span>
-                    </div>
-                    <div className="flex items-center justify-center h-[200px] text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                      Select two versions to compare
-                    </div>
-                  </div>
+                <div className="grid grid-cols-12 gap-4">
+                  {[versionA, versionB].map((version, index) => {
+                    const color = index === 0 ? 'var(--gold)' : 'var(--sky)';
+                    return (
+                      <PremiumCard key={version.version} className="col-span-12 p-5 lg:col-span-6">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-semibold" style={{ color }}>
+                            {version.version}
+                          </span>
+                          <span className="text-2xl font-semibold tabular-nums" style={{ color }}>
+                            {Math.round(version.score)}
+                          </span>
+                          <span className="text-xs text-[var(--muted-foreground)]">/100</span>
+                        </div>
+                        <div className="mt-4 space-y-2">
+                          <p className="text-xs font-semibold text-[var(--muted-foreground)]">Cambios registrados</p>
+                          {version.changes.length > 0 ? (
+                            version.changes.map((change, changeIndex) => (
+                              <div
+                                key={changeIndex}
+                                className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-xs text-[var(--foreground)]"
+                              >
+                                {change}
+                              </div>
+                            ))
+                          ) : (
+                            <p className="text-xs text-[var(--muted-foreground)]">Sin cambios registrados.</p>
+                          )}
+                        </div>
+                      </PremiumCard>
+                    );
+                  })}
                 </div>
               )}
 
-              {/* Score History Chart */}
-              <div className="rounded-xl p-5"
-                style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-                <h4 className="text-xs font-semibold uppercase tracking-[0.1em] mb-3" style={{ color: 'var(--muted-foreground)' }}>
-                  Score History
-                </h4>
-                <ResponsiveContainer width="100%" height={200}>
-                  <BarChart data={scoreHistory} margin={{ top: 4, right: 4, bottom: 0, left: -16 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                    <XAxis dataKey="version" stroke="var(--muted-foreground)" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} />
-                    <YAxis domain={[55, 90]} stroke="var(--muted-foreground)" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} />
-                    <Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '11px' }} />
-                    <Bar dataKey="score" radius={[4, 4, 0, 0]} fill="var(--violet)" opacity={0.7} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+              <PremiumCard className="p-5">
+                <SectionHeader title="Evolución de la puntuación" description="Puntuación global por versión analizada." />
+                <div className="mt-3">
+                  <ResponsiveContainer width="100%" height={200}>
+                    <BarChart data={scoreHistory} margin={{ top: 4, right: 4, bottom: 0, left: -16 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                      <XAxis
+                        dataKey="version"
+                        stroke="var(--muted-foreground)"
+                        style={{ fontSize: '10px' }}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+                      <YAxis
+                        domain={scoreDomain}
+                        stroke="var(--muted-foreground)"
+                        style={{ fontSize: '10px' }}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          background: 'var(--surface)',
+                          border: '1px solid var(--border)',
+                          borderRadius: '8px',
+                          fontSize: '11px',
+                        }}
+                      />
+                      <Bar dataKey="score" radius={[4, 4, 0, 0]} fill="var(--gold)" opacity={0.85} maxBarSize={72} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </PremiumCard>
 
-              {/* Vertical Timeline */}
-              <div className="rounded-xl p-5"
-                style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-                <h4 className="text-xs font-semibold uppercase tracking-[0.1em] mb-4" style={{ color: 'var(--muted-foreground)' }}>
-                  Version Timeline
-                </h4>
-                <div className="max-w-2xl">
-                  {versions.map((v, idx) => (
-                    <VersionNode key={v.version} v={v} idx={idx} versionsLength={versions.length}
-                      isCompareTarget={showCompare && (v.version === compareA || v.version === compareB)} />
+              <PremiumCard className="p-5">
+                <SectionHeader title="Cronología de versiones" description="Análisis registrados, de más reciente a más antiguo." />
+                <div className="mt-4 max-w-2xl">
+                  {versions.map((version, index) => (
+                    <VersionNode
+                      key={version.version}
+                      version={version}
+                      index={index}
+                      versionsLength={versions.length}
+                      isCompareTarget={showCompare && (version.version === compareA || version.version === compareB)}
+                    />
                   ))}
                 </div>
-              </div>
+              </PremiumCard>
             </>
           )}
         </div>
       )}
 
-      {/* ─── TAB 2: BRANCH COMPARISON ─── */}
       {activeTab === 'branches' && (
-        <div
-          className="space-y-6 animate-in fade-in duration-200"
-          id="timeline-branches-panel"
-          role="tabpanel"
-          aria-labelledby="timeline-branches-tab"
-        >
-          {/* Selector bar */}
-          <div className="rounded-xl border p-5 flex flex-col md:flex-row md:items-end gap-4" style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}>
+        <div className="space-y-6">
+          <PremiumCard className="flex flex-col gap-4 p-5 md:flex-row md:items-end">
             <div className="flex-1 space-y-1.5">
-              <label htmlFor="timeline-base-branch" className="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Base Branch</label>
+              <label htmlFor="timeline-base-branch" className="text-xs font-semibold text-[var(--muted-foreground)]">
+                Rama base
+              </label>
               <select
                 id="timeline-base-branch"
                 value={selectedBranch1}
-                onChange={(e) => setSelectedBranch1(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-xs font-semibold outline-none cursor-pointer border"
-                style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)', color: 'var(--foreground)' }}
+                onChange={(event) => setSelectedBranch1(event.target.value)}
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] outline-none"
               >
-                <option value="">Select Base...</option>
-                {branches.map(b => (
-                  <option key={b} value={b}>{b}</option>
+                <option value="">Selecciona la rama base…</option>
+                {branches.map((branch) => (
+                  <option key={branch} value={branch}>
+                    {branch}
+                  </option>
                 ))}
               </select>
             </div>
-            
-            <div className="flex items-center justify-center p-2 text-[var(--muted-foreground)] hidden md:block">
-              <ArrowRight size={18} />
+
+            <div className="hidden items-center justify-center p-2 text-[var(--muted-foreground)] md:flex">
+              <ArrowRight size={18} aria-hidden="true" />
             </div>
 
             <div className="flex-1 space-y-1.5">
-              <label htmlFor="timeline-compare-branch" className="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Compare Branch</label>
+              <label htmlFor="timeline-compare-branch" className="text-xs font-semibold text-[var(--muted-foreground)]">
+                Rama a comparar
+              </label>
               <select
                 id="timeline-compare-branch"
                 value={selectedBranch2}
-                onChange={(e) => setSelectedBranch2(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-xs font-semibold outline-none cursor-pointer border"
-                style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)', color: 'var(--foreground)' }}
+                onChange={(event) => setSelectedBranch2(event.target.value)}
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] outline-none"
               >
-                <option value="">Select Compare...</option>
-                {branches.map(b => (
-                  <option key={b} value={b}>{b}</option>
+                <option value="">Selecciona la rama a comparar…</option>
+                {branches.map((branch) => (
+                  <option key={branch} value={branch}>
+                    {branch}
+                  </option>
                 ))}
               </select>
             </div>
@@ -377,98 +473,123 @@ export function TimelineView({ model: _model }: TimelineViewProps) {
               type="button"
               onClick={handleGitCompare}
               disabled={loading || !selectedBranch1 || !selectedBranch2}
-              className="flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-semibold text-white transition-all bg-[var(--violet-solid)] hover:brightness-110 disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--gold)] px-5 py-2.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90 disabled:opacity-50"
             >
-              {loading ? <RefreshCw className="animate-spin" size={13} /> : <GitCompare size={13} />}
-              Compare Branches
+              {loading ? (
+                <RefreshCw className="animate-spin" size={13} aria-hidden="true" />
+              ) : (
+                <GitCompare size={13} aria-hidden="true" />
+              )}
+              Comparar ramas
             </button>
-          </div>
+          </PremiumCard>
 
           {error && (
-            <div className="rounded-xl border p-4 flex gap-3 items-center text-xs" style={{ background: 'color-mix(in oklch, var(--coral) 8%, transparent)', borderColor: 'color-mix(in oklch, var(--coral) 20%, transparent)', color: 'var(--coral)' }}>
-              <AlertCircle size={16} />
+            <div
+              className="flex items-center gap-3 rounded-xl border p-4 text-xs"
+              style={{
+                background: 'color-mix(in oklch, var(--coral) 8%, transparent)',
+                borderColor: 'color-mix(in oklch, var(--coral) 20%, transparent)',
+                color: 'var(--coral)',
+              }}
+            >
+              <AlertCircle size={16} aria-hidden="true" />
               <span>{error}</span>
             </div>
           )}
 
-          {/* Results Summary */}
           {gitComparison ? (
-            <div className="grid grid-cols-12 gap-6 animate-in fade-in duration-200">
-              {/* Divergent Chart */}
-              <div className="col-span-12 lg:col-span-8 rounded-xl p-5 border" style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}>
-                <h4 className="text-xs font-semibold uppercase tracking-[0.1em] mb-4" style={{ color: 'var(--muted-foreground)' }}>
-                  Architecture Delta Metrics
-                </h4>
-                <ResponsiveContainer width="100%" height={220}>
-                  <BarChart data={gitChartData} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                    <XAxis dataKey="dimension" stroke="var(--muted-foreground)" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} />
-                    <YAxis stroke="var(--muted-foreground)" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} />
-                    <Tooltip 
-                      contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '11px' }}
-                      labelStyle={{ color: 'var(--foreground)', fontWeight: 'bold' }}
-                    />
-                    <Bar 
-                      dataKey="delta" 
-                      radius={[4, 4, 0, 0]}
-                    >
-                      {gitChartData.map((entry, index) => {
-                        const isPositive = entry.delta >= 0;
-                        return (
-                          <Cell key={`cell-${index}`} fill={isPositive ? 'var(--emerald)' : 'var(--coral)'} />
-                        );
-                      })}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+            <div className="grid grid-cols-12 gap-6">
+              <PremiumCard className="col-span-12 p-5 lg:col-span-8">
+                <SectionHeader title="Delta de métricas" description="Diferencia entre la rama base y la rama comparada." />
+                <div className="mt-3">
+                  <ResponsiveContainer width="100%" height={220}>
+                    <BarChart data={gitChartData} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                      <XAxis
+                        dataKey="dimension"
+                        stroke="var(--muted-foreground)"
+                        style={{ fontSize: '10px' }}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+                      <YAxis stroke="var(--muted-foreground)" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} />
+                      <Tooltip
+                        contentStyle={{
+                          background: 'var(--surface)',
+                          border: '1px solid var(--border)',
+                          borderRadius: '8px',
+                          fontSize: '11px',
+                        }}
+                        labelStyle={{ color: 'var(--foreground)', fontWeight: 'bold' }}
+                      />
+                      <Bar dataKey="delta" radius={[4, 4, 0, 0]}>
+                        {gitChartData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.delta >= 0 ? 'var(--emerald)' : 'var(--coral)'} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </PremiumCard>
 
-              {/* Side Stats */}
-              <div className="col-span-12 lg:col-span-4 space-y-4">
-                <div className="rounded-xl border p-5 space-y-3" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Remediation & Summary</h4>
+              <div className="col-span-12 space-y-4 lg:col-span-4">
+                <PremiumCard className="space-y-3 p-5">
+                  <h4 className="text-xs font-semibold text-[var(--muted-foreground)]">Resumen de la comparación</h4>
                   <div className="space-y-2 text-xs leading-relaxed">
-                    <div className="flex justify-between border-b pb-1.5" style={{ borderColor: 'var(--border)' }}>
-                      <span style={{ color: 'var(--muted-foreground)' }}>Score Delta:</span>
-                      <span className="font-bold" style={{ color: (gitComparison.comparison?.score?.diff || 0) >= 0 ? 'var(--emerald)' : 'var(--coral)' }}>
-                        {gitComparison.comparison?.score?.diff || 0} pts
-                      </span>
-                    </div>
-                    <div className="flex justify-between border-b pb-1.5" style={{ borderColor: 'var(--border)' }}>
-                      <span style={{ color: 'var(--muted-foreground)' }}>Smells Delta:</span>
-                      <span className="font-bold" style={{ color: (gitComparison.comparison?.smells?.diff || 0) <= 0 ? 'var(--emerald)' : 'var(--coral)' }}>
-                        {gitComparison.comparison?.smells?.diff || 0} smells
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span style={{ color: 'var(--muted-foreground)' }}>Complexity Change:</span>
-                      <span className="font-bold" style={{ color: (gitComparison.comparison?.avg_complexity?.diff || 0) <= 0 ? 'var(--emerald)' : 'var(--coral)' }}>
-                        {gitComparison.comparison?.avg_complexity?.diff || 0} CC
-                      </span>
-                    </div>
+                    {[
+                      {
+                        label: 'Delta de puntuación',
+                        value: `${gitComparison.comparison?.score?.diff || 0} pts`,
+                        good: (gitComparison.comparison?.score?.diff || 0) >= 0,
+                      },
+                      {
+                        label: 'Delta de hallazgos',
+                        value: `${gitComparison.comparison?.smells?.diff || 0}`,
+                        good: (gitComparison.comparison?.smells?.diff || 0) <= 0,
+                      },
+                      {
+                        label: 'Cambio de complejidad',
+                        value: `${gitComparison.comparison?.avg_complexity?.diff || 0} CC`,
+                        good: (gitComparison.comparison?.avg_complexity?.diff || 0) <= 0,
+                      },
+                    ].map((item) => (
+                      <div
+                        key={item.label}
+                        className="flex justify-between border-b border-[var(--border)] pb-1.5 last:border-0"
+                      >
+                        <span className="text-[var(--muted-foreground)]">{item.label}</span>
+                        <span
+                          className="font-semibold"
+                          style={{ color: item.good ? 'var(--emerald)' : 'var(--coral)' }}
+                        >
+                          {item.value}
+                        </span>
+                      </div>
+                    ))}
                   </div>
-                </div>
+                </PremiumCard>
 
-                <div className="rounded-xl border p-5 flex flex-col gap-2" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-500">
-                    <AlertTriangle size={15} />
-                    <span>Merge Recommendation</span>
+                <PremiumCard className="flex flex-col gap-2 p-5">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--gold)]">
+                    <AlertTriangle size={15} aria-hidden="true" />
+                    <span>Recomendación de fusión</span>
                   </div>
-                  <p className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-                    {gitComparison.comparison?.smells?.diff > 0 
-                      ? "Caution: Merge will introduce new architectural smells. Refactoring critical hotspots before proceeding is advised."
-                      : "Approved: Architecture metrics remain stable or improved in this branch merge request."}
+                  <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
+                    {gitComparison.comparison?.smells?.diff > 0
+                      ? 'Precaución: la fusión introduce nuevos hallazgos arquitectónicos. Conviene refactorizar los hotspots críticos antes de continuar.'
+                      : 'La fusión mantiene o mejora las métricas arquitectónicas de la rama base.'}
                   </p>
-                </div>
+                </PremiumCard>
               </div>
             </div>
           ) : (
             !loading && (
-              <div className="rounded-xl border p-12 text-center" style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--muted-foreground)' }}>
-                <GitBranch className="mx-auto mb-3 opacity-60" size={32} />
-                <p className="text-sm font-semibold">Select branches to compare</p>
-                <p className="text-xs mt-1">Select your base and feature branches to trigger comparison analysis.</p>
-              </div>
+              <EmptyState
+                title="Selecciona dos ramas"
+                description="Elige una rama base y una rama a comparar para ejecutar el análisis diferencial."
+                icon={<GitBranch size={20} aria-hidden="true" />}
+              />
             )
           )}
         </div>
@@ -476,4 +597,3 @@ export function TimelineView({ model: _model }: TimelineViewProps) {
     </div>
   );
 }
-

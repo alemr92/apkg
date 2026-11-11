@@ -1,142 +1,187 @@
-import { useMemo } from 'react';
-import { useTranslation } from '@/hooks/useTranslation';
+import { useMemo, useState } from 'react';
 import type { AnalysisModel } from '@/types';
+import { Boxes, Search } from 'lucide-react';
+import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 
 interface ClassesViewProps {
   model: AnalysisModel;
   onSelectEntity?: (entity: any) => void;
 }
 
+const TYPE_LABELS: Record<string, string> = {
+  controller: 'Controlador',
+  restcontroller: 'Controlador',
+  service: 'Servicio',
+  repository: 'Repositorio',
+  dto: 'DTO',
+  entity: 'Entidad',
+  class: 'Clase',
+  config: 'Configuración',
+  mapper: 'Mapper',
+};
+
+function typeColor(type: string) {
+  if (type.includes('controller')) return 'var(--sky)';
+  if (type.includes('service')) return 'var(--gold)';
+  if (type.includes('repository')) return 'var(--teal)';
+  if (type.includes('dto')) return 'var(--rose)';
+  return 'var(--muted-foreground)';
+}
+
+function classLoc(cls: any): number {
+  const span = cls?.source_span;
+  if (span?.start_line && span?.end_line) {
+    return Math.max(0, span.end_line - span.start_line + 1);
+  }
+  return cls?.lines_of_code || 0;
+}
+
+function classComplexity(cls: any): number {
+  if (Array.isArray(cls?.methods)) {
+    return cls.methods.reduce(
+      (total: number, method: any) => total + (method?.complexity?.cyclomatic_complexity || 0),
+      0,
+    );
+  }
+  return cls?.complexity || 0;
+}
+
 export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
-  const { t } = useTranslation();
-  
+  const [search, setSearch] = useState('');
+
   const classes = useMemo(() => {
-    const entities = model?.entities || {};
-    const allClasses = [
+    const universal = (model as any)?.universal?.classes;
+    if (Array.isArray(universal) && universal.length > 0) return universal;
+    const entities = (model as any)?.entities || {};
+    return [
       ...(entities.controllers || []),
       ...(entities.services || []),
       ...(entities.repositories || []),
       ...(entities.dtos || []),
     ];
-    return allClasses.sort((a, b) => (b.complexity || 0) - (a.complexity || 0));
   }, [model]);
 
-  const getTypeColor = (type: string) => {
-    const colorMap: Record<string, { bg: string; text: string; border: string }> = {
-      Controller: { bg: 'color-mix(in oklch, var(--sky) 10%, transparent)', text: 'var(--sky)', border: 'color-mix(in oklch, var(--sky) 30%, transparent)' },
-      Service: { bg: 'color-mix(in oklch, var(--violet) 10%, transparent)', text: 'var(--violet)', border: 'color-mix(in oklch, var(--violet) 30%, transparent)' },
-      Repository: { bg: 'color-mix(in oklch, var(--teal) 10%, transparent)', text: 'var(--teal)', border: 'color-mix(in oklch, var(--teal) 30%, transparent)' },
-      DTO: { bg: 'color-mix(in oklch, var(--amber) 10%, transparent)', text: 'var(--amber)', border: 'color-mix(in oklch, var(--amber) 30%, transparent)' },
-    };
-    return colorMap[type] || { bg: 'color-mix(in oklch, var(--muted-foreground) 10%, transparent)', text: 'var(--muted-foreground)', border: 'color-mix(in oklch, var(--muted-foreground) 30%, transparent)' };
-  };
+  const smellsByEntity = useMemo(() => {
+    const map = new Map<string, string>();
+    const smells = (model as any)?.smell_analysis?.smells;
+    if (!Array.isArray(smells)) return map;
+    for (const smell of smells) {
+      const name = String(smell.entity || '').split('.')[0];
+      if (!name) continue;
+      const severity = smell.severity || 'info';
+      const current = map.get(name);
+      const rank: Record<string, number> = { info: 0, low: 1, medium: 2, high: 3, critical: 4 };
+      if (!current || (rank[severity] ?? 0) > (rank[current] ?? 0)) map.set(name, severity);
+    }
+    return map;
+  }, [model]);
 
-  const getComplexityColor = (complexity: number) => {
-    if (complexity >= 10) return 'var(--coral)';
-    if (complexity >= 7) return 'var(--amber)';
-    if (complexity >= 5) return 'var(--amber)';
-    return 'var(--emerald)';
-  };
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const list = query
+      ? classes.filter(
+          (item: any) =>
+            (item.name || '').toLowerCase().includes(query) ||
+            (item.package || '').toLowerCase().includes(query) ||
+            (item.stereotype || item.kind || '').toLowerCase().includes(query),
+        )
+      : classes;
+    return [...list].sort((a: any, b: any) => classLoc(b) - classLoc(a));
+  }, [classes, search]);
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold" style={{ color: 'var(--theme-text)' }}>
-            {t.get('tabs.classes', 'Classes & Components')}
-          </h2>
-          <p className="mt-1" style={{ color: 'var(--theme-text-tertiary)' }}>
-            {classes.length} {t.get('common.classesFound', 'classes found')}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Calidad"
+        title="Clases y componentes"
+        description="Inventario real de clases detectadas por el analizador, con tamaño, acoplamiento y hallazgos estáticos."
+        meta={<span className="text-xs text-[var(--muted-foreground)]">{classes.length} clases analizadas</span>}
+        actions={
+          <div className="relative w-56">
+            <Search
+              size={14}
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"
+              aria-hidden="true"
+            />
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Buscar clase o paquete..."
+              aria-label="Buscar clase o paquete"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] py-2 pl-8 pr-3 text-sm text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
+            />
+          </div>
+        }
+      />
 
-      <div className="rounded-lg border overflow-hidden" style={{
-        backgroundColor: 'var(--theme-bg-secondary)',
-        borderColor: 'var(--theme-border)'
-      }}>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr style={{
-                borderBottomColor: 'var(--theme-border)',
-                borderBottomWidth: '1px',
-                backgroundColor: 'var(--theme-bg-tertiary)'
-              }}>
-                <th className="px-6 py-3 text-left text-sm font-semibold" style={{ color: 'var(--theme-text)' }}>
-                  {t.get('table.name', 'Name')}
-                </th>
-                <th className="px-6 py-3 text-left text-sm font-semibold" style={{ color: 'var(--theme-text)' }}>
-                  {t.get('table.type', 'Type')}
-                </th>
-                <th className="px-6 py-3 text-center text-sm font-semibold" style={{ color: 'var(--theme-text)' }}>
-                  {t.get('table.complexity', 'Complexity')}
-                </th>
-                <th className="px-6 py-3 text-center text-sm font-semibold" style={{ color: 'var(--theme-text)' }}>
-                  {t.get('table.coupling', 'Coupling')}
-                </th>
-                <th className="px-6 py-3 text-center text-sm font-semibold" style={{ color: 'var(--theme-text)' }}>
-                  {t.get('table.methods', 'Methods')}
-                </th>
-                <th className="px-6 py-3 text-left text-sm font-semibold" style={{ color: 'var(--theme-text)' }}>
-                  {t.get('table.package', 'Package')}
-                </th>
-              </tr>
-            </thead>
-            <tbody style={{ borderTopColor: 'var(--theme-border)' }}>
-              {classes.map((cls: any, idx: number) => {
-                const typeColor = getTypeColor(cls.type || cls.stereotype);
-                return (
-                  <tr
-                    key={idx}
-                    onClick={() => onSelectEntity?.(cls)}
-                    style={{
-                      borderBottomColor: 'var(--theme-border)',
-                      borderBottomWidth: '1px',
-                      backgroundColor: 'transparent',
-                      cursor: 'pointer',
-                      transition: 'background-color 0.2s'
-                    }}
-                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--theme-bg-tertiary)'}
-                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                  >
-                    <td className="px-6 py-4">
-                      <div className="font-medium" style={{ color: 'var(--theme-text)' }}>
-                        {cls.name}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-block px-3 py-1 rounded-full border text-xs font-medium" style={{
-                        backgroundColor: typeColor.bg,
-                        color: typeColor.text,
-                        borderColor: typeColor.border
-                      }}>
-                        {cls.type || cls.stereotype}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <span className="font-semibold" style={{
-                        color: getComplexityColor(cls.complexity || 0)
-                      }}>
-                        {cls.complexity || 0}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center" style={{ color: 'var(--theme-text-secondary)' }}>
-                      {cls.coupling || 0}
-                    </td>
-                    <td className="px-6 py-4 text-center" style={{ color: 'var(--theme-text-secondary)' }}>
-                      {cls.methods?.length || cls.methods || 0}
-                    </td>
-                    <td className="px-6 py-4 text-sm truncate" style={{ color: 'var(--theme-text-tertiary)' }}>
-                      {cls.package}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="Sin clases"
+          description={search ? 'Ninguna clase coincide con la búsqueda.' : 'Ejecuta un análisis para poblar el inventario.'}
+          icon={<Boxes size={20} aria-hidden="true" />}
+        />
+      ) : (
+        <PremiumCard className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-[var(--border)]">
+                  {['Nombre', 'Tipo', 'Paquete', 'Métodos', 'LOC', 'Complejidad', 'Acoplamiento', 'Riesgo'].map((label) => (
+                    <th key={label} className="px-4 py-2.5 text-left text-[11px] font-semibold text-[var(--muted-foreground)]">
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((cls: any, index: number) => {
+                  const type = cls.stereotype || cls.kind || 'class';
+                  const coupling = (cls.coupling_metrics?.fan_in || 0) + (cls.coupling_metrics?.fan_out || 0);
+                  const risk = smellsByEntity.get(cls.name);
+                  const loc = classLoc(cls);
+                  const complexity = classComplexity(cls);
+                  return (
+                    <tr
+                      key={`${cls.package || ''}-${cls.name}-${index}`}
+                      onClick={() => onSelectEntity?.(cls)}
+                      className="cursor-pointer border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-muted)]"
+                    >
+                      <td className="px-4 py-2.5 font-medium text-[var(--foreground)]">{cls.name}</td>
+                      <td className="px-4 py-2.5">
+                        <span className="font-semibold" style={{ color: typeColor(type.toLowerCase()) }}>
+                          {TYPE_LABELS[type.toLowerCase()] || type}
+                        </span>
+                      </td>
+                      <td className="max-w-[220px] truncate px-4 py-2.5 font-mono text-[10px] text-[var(--faint-foreground)]">
+                        {cls.package || '—'}
+                      </td>
+                      <td className="px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">
+                        {cls.methods?.length || 0}
+                      </td>
+                      <td className="px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">
+                        {loc || '—'}
+                      </td>
+                      <td className="px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">
+                        {cls.methods?.length ? complexity : '—'}
+                      </td>
+                      <td className="px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">{coupling}</td>
+                      <td className="px-4 py-2.5">
+                        {risk ? (
+                          <StatusPill tone={risk === 'critical' || risk === 'high' ? 'coral' : risk === 'medium' ? 'gold' : 'teal'}>
+                            {risk === 'critical' ? 'Crítico' : risk === 'high' ? 'Alto' : risk === 'medium' ? 'Medio' : 'Bajo'}
+                          </StatusPill>
+                        ) : (
+                          <span className="text-[var(--faint-foreground)]">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </PremiumCard>
+      )}
     </div>
   );
 }

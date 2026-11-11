@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, AlertCircle, Info, Search } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, Search, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { Drawer2026, DrawerSection } from '../ui/Drawer2026.tsx';
 import type { AnalysisModel } from '@/types';
+import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 
 interface RisksViewProps {
   model: AnalysisModel;
@@ -10,435 +11,391 @@ interface RisksViewProps {
 
 const SEVERITY_COLORS: Record<string, string> = {
   critical: 'var(--coral)',
-  high: 'var(--amber)',
+  high: 'var(--gold)',
   medium: 'var(--sky)',
   low: 'var(--teal)',
+  info: 'var(--muted-foreground)',
 };
 
+const SEVERITY_LABELS: Record<string, string> = {
+  critical: 'Crítico',
+  high: 'Alto',
+  medium: 'Medio',
+  low: 'Bajo',
+  info: 'Informativo',
+};
 
+const SMELL_LABELS: Record<string, string> = {
+  layer_violation: 'Violación de capas',
+  fat_controller: 'Controlador con exceso de responsabilidad',
+  god_class: 'Clase con exceso de responsabilidad',
+  low_cohesion: 'Baja cohesión',
+  cyclic_dependency: 'Dependencia circular',
+  circular_dependency: 'Dependencia circular',
+  long_method: 'Método largo',
+  high_coupling: 'Acoplamiento alto',
+  code_duplication: 'Duplicación de código',
+  excessive_dependencies: 'Exceso de dependencias',
+  security_vulnerability: 'Vulnerabilidad de seguridad',
+};
 
-const SEVERITY_KEYS = ['critical', 'high', 'medium', 'low'];
+const SEVERITY_KEYS = ['critical', 'high', 'medium', 'low', 'info'];
 
 export function RisksView({ model }: RisksViewProps) {
   const [search, setSearch] = useState('');
   const [severityFilter, setSeverityFilter] = useState<string>('all');
   const [selectedRisk, setSelectedRisk] = useState<any>(null);
-
-  interface Toast {
-    id: string;
-    message: string;
-    type: 'success' | 'info' | 'warning';
-  }
-  const [toasts, setToasts] = useState<Toast[]>([]);
-  const [resolvedRisks, setResolvedRisksState] = useState<string[]>(() => {
+  const [reviewedRisks, setReviewedRisks] = useState<string[]>(() => {
     try {
-      const saved = sessionStorage.getItem(`resolved_risks_${model.project_name || 'default'}`);
+      const saved = sessionStorage.getItem(`reviewed_risks_${model.project_name || 'default'}`);
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
     }
   });
 
-  const setResolvedRisks = (val: string[] | ((prev: string[]) => string[])) => {
-    setResolvedRisksState(prev => {
-      const next = typeof val === 'function' ? val(prev) : val;
-      sessionStorage.setItem(`resolved_risks_${model.project_name || 'default'}`, JSON.stringify(next));
-      return next;
-    });
-  };
-  const showToast = (message: string, type: 'success' | 'info' | 'warning' = 'success') => {
-    const id = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
-    setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 4000);
+  const setReviewed = (next: string[]) => {
+    setReviewedRisks(next);
+    try {
+      sessionStorage.setItem(`reviewed_risks_${model.project_name || 'default'}`, JSON.stringify(next));
+    } catch {
+      /* sessionStorage may be unavailable */
+    }
   };
 
-  // Risk review is local to this browser session. APKG does not apply code
-  // fixes or assign work items; claiming that it did was misleading.
-  const handleMarkReviewed = () => {
-    if (!selectedRisk) return;
-    const riskKey = selectedRisk.type + '-' + selectedRisk.component;
-    setResolvedRisks((prev) => [...prev, riskKey]);
-    showToast('Marked as reviewed in this browser session. Source code was not modified.', 'info');
-    setSelectedRisk(null);
-  };
-
-  const handleDismiss = () => {
-    if (!selectedRisk) return;
-    const riskKey = selectedRisk.type + '-' + selectedRisk.component;
-    setResolvedRisks((prev) => [...prev, riskKey]);
-    showToast(`Dismissed from this session: ${selectedRisk.type}`, 'warning');
-    setSelectedRisk(null);
-  };
-
+  // All findings come from the persisted static analysis. `smell_analysis.smells`
+  // is the complete list; `architecture_analysis.smells.detected` only contains a
+  // partial subset, so it is not used here.
   const risks = useMemo(() => {
-    const summaryRisks = model?.summary?.risks || [];
-    
-    let archSmells = model?.architecture_analysis?.smells?.detected;
-    if (!archSmells || archSmells.length === 0) {
-      archSmells = model?.architecture_analysis?.smells?.smells;
-    }
-    if (!archSmells || archSmells.length === 0) {
-      archSmells = (model as any)?.smell_analysis?.smells;
-    }
-    if (!archSmells) {
-      archSmells = [];
-    }
-
-    const topLevelRisks = (model as any)?.risks || [];
-    
-    const SMELL_MAP: Record<string, string> = {
-      'god_class': 'God Class',
-      'low_cohesion': 'Low Cohesion',
-      'cyclic_dependency': 'Circular Dependency',
-      'circular_dependency': 'Circular Dependency',
-      'long_method': 'Long Method',
-      'high_coupling': 'High Coupling',
-      'layer_violation': 'Layer Violations',
-      'fat_controller': 'Layer Violations',
-      'code_duplication': 'Code Duplication',
-      'hotspots': 'Hotspots',
-      'security_vulnerability': 'Security Vulnerability'
-    };
-
-    const mappedArchSmells = archSmells.map((s: any) => {
-      const rawType = s.type || s.rule_id || 'Smell';
-      const mappedType = SMELL_MAP[rawType.toLowerCase()] || rawType;
+    const smells = (model as any)?.smell_analysis?.smells;
+    if (!Array.isArray(smells)) return [];
+    return smells.map((smell: any, index: number) => {
+      const type = String(smell.type || 'smell');
+      const entity = String(smell.entity || 'Entidad desconocida');
       return {
-        type: mappedType,
-        severity: s.severity || 'medium',
-        component: s.entity || s.component || 'Unknown',
-        description: s.description || '',
-        methods: s.methods || [],
-        codeSnippet: s.evidence || s.codeSnippet || '',
-        recommendation: s.recommendation || '',
+        id: `${type}-${entity}-${index}`,
+        type,
+        typeLabel: SMELL_LABELS[type] || type,
+        severity: String(smell.severity || 'info').toLowerCase(),
+        component: entity,
+        description: (smell.description || '')
+          .replace(/\b1 problemas detectados\b/g, '1 problema detectado')
+          .replace(/\b1 problemas\b/g, '1 problema'),
+        recommendation: smell.recommendation || '',
+        metrics: smell.metrics || null,
+        filePath: smell.file_path || null,
       };
     });
+  }, [model]);
 
-    const combined = [...summaryRisks, ...mappedArchSmells, ...topLevelRisks];
-    const seen = new Set<string>();
-    const allRaw = combined.filter((r: any) => {
-      const key = `${r.type}-${r.component}`;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-    return allRaw.filter((r: any) => !resolvedRisks.includes(r.type + '-' + r.component));
-  }, [model, resolvedRisks]);
+  const reviewedSet = useMemo(() => new Set(reviewedRisks), [reviewedRisks]);
 
   const filteredRisks = useMemo(() => {
-    return risks.filter((r: any) => {
-      const matchesSearch = !search ||
-        r.type?.toLowerCase().includes(search.toLowerCase()) ||
-        r.component?.toLowerCase().includes(search.toLowerCase());
-      const matchesSeverity = severityFilter === 'all' || r.severity?.toLowerCase() === severityFilter;
+    const query = search.trim().toLowerCase();
+    return risks.filter((risk) => {
+      const matchesSearch =
+        !query ||
+        risk.typeLabel.toLowerCase().includes(query) ||
+        risk.component.toLowerCase().includes(query) ||
+        risk.description.toLowerCase().includes(query);
+      const matchesSeverity = severityFilter === 'all' || risk.severity === severityFilter;
       return matchesSearch && matchesSeverity;
     });
   }, [risks, search, severityFilter]);
 
-  const kpiStats = useMemo(() => {
-    const total = risks.length;
-    const critical = risks.filter((r: any) => r.severity?.toLowerCase() === 'critical').length;
-    const high = risks.filter((r: any) => r.severity?.toLowerCase() === 'high').length;
-    const info = risks.filter((r: any) => r.severity?.toLowerCase() === 'low' || !r.severity).length;
-    return { total, critical, high, info };
+  const counts = useMemo(() => {
+    const base: Record<string, number> = { critical: 0, high: 0, medium: 0, low: 0, info: 0 };
+    for (const risk of risks) base[risk.severity] = (base[risk.severity] || 0) + 1;
+    return base;
   }, [risks]);
 
-  const donutData = useMemo(() => {
-    const counts: Record<string, number> = { critical: 0, high: 0, medium: 0, low: 0 };
-    risks.forEach((r: any) => {
-      const s = r.severity?.toLowerCase() || 'low';
-      if (counts[s] !== undefined) counts[s]++;
-    });
-    return SEVERITY_KEYS.map((k) => {
-      const name = k.charAt(0).toUpperCase() + k.slice(1);
-      return {
-        name,
-        value: counts[k],
-        color: SEVERITY_COLORS[k],
-        'aria-label': `${name}: ${counts[k]}`,
-      };
-    });
-  }, [risks]);
+  const affectedEntities = useMemo(
+    () => new Set(risks.map((risk) => risk.component.split('.')[0])).size,
+    [risks],
+  );
 
-  const KPIS = [
-    { label: 'Total Risks', value: kpiStats.total, color: 'var(--violet)' },
-    { label: 'Critical', value: kpiStats.critical, color: 'var(--coral)' },
-    { label: 'High', value: kpiStats.high, color: 'var(--amber)' },
-    { label: 'Info', value: kpiStats.info, color: 'var(--teal)' },
-  ];
+  const donutData = SEVERITY_KEYS.filter((key) => counts[key] > 0).map((key) => ({
+    name: SEVERITY_LABELS[key] || key,
+    value: counts[key] || 0,
+    color: SEVERITY_COLORS[key],
+  }));
+
+  const handleMarkReviewed = (risk: any) => {
+    if (!reviewedSet.has(risk.id)) setReviewed([...reviewedRisks, risk.id]);
+    setSelectedRisk(null);
+  };
 
   return (
     <div className="space-y-6">
-      {/* KPI Cards */}
-      <div className="grid grid-cols-12 gap-4">
-        {KPIS.map((kpi) => (
-          <div key={kpi.label} className="col-span-6 sm:col-span-3 lg:col-span-3 flex flex-col gap-1 rounded-xl p-4"
-            style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}
-          >
-            <span className="text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: 'var(--muted-foreground)' }}>
-              {kpi.label}
-            </span>
-            <span className="text-3xl font-bold tabular-nums" style={{ color: kpi.color }}>
-              {kpi.value}
-            </span>
-          </div>
+      <PageHeader
+        eyebrow="Calidad"
+        title="Riesgos y hallazgos"
+        description="Hallazgos estáticos deterministas del analizador: violaciones de capas, controladores con exceso de responsabilidad y acoplamiento."
+        meta={
+          <span className="text-xs text-[var(--muted-foreground)]">
+            {risks.length} hallazgos · {affectedEntities} entidades afectadas
+          </span>
+        }
+        actions={<StatusPill tone="coral">{counts.critical || 0} críticos</StatusPill>}
+      />
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {[
+          { label: 'Hallazgos totales', value: risks.length, color: 'var(--foreground)' },
+          { label: 'Críticos', value: counts.critical || 0, color: 'var(--coral)' },
+          { label: 'Medios', value: counts.medium || 0, color: 'var(--sky)' },
+          { label: 'Entidades afectadas', value: affectedEntities, color: 'var(--gold)' },
+        ].map((stat) => (
+          <PremiumCard key={stat.label} className="p-4">
+            <p className="text-xs text-[var(--muted-foreground)]">{stat.label}</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums" style={{ color: stat.color }}>
+              {stat.value}
+            </p>
+          </PremiumCard>
         ))}
       </div>
 
-      {/* Severity Distribution */}
-      <div className="flex flex-col rounded-xl p-4 max-w-md"
-        style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}
-      >
-        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] mb-3" style={{ color: 'var(--muted-foreground)' }}>
-          Severity Distribution
-        </span>
-        <div className="flex-1" style={{ minHeight: 0 }}>
-          <ResponsiveContainer width="100%" height={180}>
-            <PieChart>
-              <Pie data={donutData} innerRadius={36} outerRadius={56} paddingAngle={2} dataKey="value" stroke="none">
-                {donutData.map((entry, i) => (
-                  <Cell key={i} fill={entry.color} />
-                ))}
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
-        <div className="flex justify-center gap-3 mt-2">
-          {donutData.map((d) => (
-            <div key={d.name} className="flex items-center gap-1">
-              <div className="w-2 h-2 rounded-full" style={{ background: d.color }} />
-              <span className="text-[10px]" style={{ color: 'var(--muted-foreground)' }}>{d.name} {d.value}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Filters */}
-      <div className="flex items-center gap-3">
-        <div className="relative flex-1 max-w-xs">
-          <Search aria-hidden="true" size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--muted-foreground)' }} />
-          <input
-            type="text"
-            aria-label="Search risks"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search risks..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg text-sm outline-none"
-            style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--foreground)' }}
-          />
-        </div>
-
-        <select
-          aria-label="Filter by severity"
-          value={severityFilter}
-          onChange={(e) => setSeverityFilter(e.target.value)}
-          className="px-3 py-2 rounded-lg text-sm outline-none cursor-pointer"
-          style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--foreground)' }}
-        >
-          <option value="all">All Severities</option>
-          <option value="critical">Critical</option>
-          <option value="high">High</option>
-          <option value="medium">Medium</option>
-          <option value="low">Low</option>
-        </select>
-
-        <span className="text-xs" style={{ color: 'var(--muted-foreground)' }}>
-          {filteredRisks.length} of {risks.length} risks
-        </span>
-      </div>
-
-      {/* Risk Cards */}
-      {risks.length === 0 ? (
-        <div className="rounded-xl p-12 text-center"
-          style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--muted-foreground)' }}
-        >
-          <p>No risks detected</p>
-        </div>
-      ) : filteredRisks.length === 0 ? (
-        <div className="rounded-xl p-12 text-center"
-          style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--muted-foreground)' }}
-        >
-          <p>No risks match your filters</p>
-        </div>
-      ) : (
-        <div className="grid gap-3">
-          {filteredRisks.map((risk: any, idx: number) => {
-            const severity = risk.severity?.toLowerCase() || 'low';
-            const color = SEVERITY_COLORS[severity] || 'var(--muted-foreground)';
-
-            return (
-              <button
-                type="button"
-                key={idx}
-                className="flex w-full items-start gap-3 rounded-xl p-4 text-left transition-all hover:shadow-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
-                onClick={() => setSelectedRisk(risk)}
-                style={{
-                  background: `color-mix(in oklch, ${color} 6%, transparent)`,
-                  border: '1px solid var(--border)',
-                }}
-              >
-                <div className="flex-shrink-0 mt-0.5">
-                  {severity === 'critical' || severity === 'high'
-                    ? <AlertTriangle size={18} style={{ color }} />
-                    : <AlertCircle size={18} style={{ color }} />
-                  }
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold truncate" style={{ color: 'var(--foreground)' }}>
-                      {risk.type}
-                    </span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase"
-                      style={{ background: `color-mix(in oklch, ${color} 18%, transparent)`, color }}
+      <div className="grid grid-cols-12 gap-4">
+        <PremiumCard className="col-span-12 p-5 lg:col-span-4">
+          <h3 className="text-sm font-semibold text-[var(--foreground)]">Distribución por severidad</h3>
+          {donutData.length === 0 ? (
+            <p className="mt-4 text-xs text-[var(--muted-foreground)]">Sin hallazgos registrados.</p>
+          ) : (
+            <>
+              <div className="mx-auto mt-2 max-w-[220px]">
+                <ResponsiveContainer width="100%" height={170}>
+                  <PieChart>
+                    <Pie
+                      data={donutData}
+                      innerRadius={44}
+                      outerRadius={70}
+                      paddingAngle={2}
+                      dataKey="value"
+                      stroke="none"
+                      isAnimationActive={false}
                     >
-                      {severity}
+                      {donutData.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Pie>
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1.5">
+                {donutData.map((entry) => (
+                  <div key={entry.name} className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full" style={{ background: entry.color }} aria-hidden="true" />
+                    <span className="text-[11px] text-[var(--muted-foreground)]">
+                      {entry.name} <strong className="text-[var(--foreground)]">{entry.value}</strong>
                     </span>
                   </div>
-                  <p className="text-xs mt-0.5" style={{ color: 'var(--muted-foreground)' }}>
-                    {risk.component}
-                  </p>
-                  {risk.methods && risk.methods.length > 0 && (
-                    <p className="text-[10px] mt-1 font-mono" style={{ color: 'var(--muted-foreground)' }}>
-                      {risk.methods.length} affected method{risk.methods.length !== 1 ? 's' : ''}
-                    </p>
-                  )}
-                </div>
-                <Info aria-hidden="true" size={14} style={{ color: 'var(--muted-foreground)', flexShrink: 0, marginTop: 2 }} />
-              </button>
-            );
-          })}
-        </div>
-      )}
+                ))}
+              </div>
+            </>
+          )}
+        </PremiumCard>
 
-      {/* Risk Detail Drawer */}
-      <Drawer2026 open={!!selectedRisk} onClose={() => setSelectedRisk(null)} title={selectedRisk?.type || 'Risk Details'}>
+        <PremiumCard className="col-span-12 p-5 lg:col-span-8">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative min-w-[200px] flex-1">
+              <Search
+                aria-hidden="true"
+                size={14}
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"
+              />
+              <input
+                type="text"
+                aria-label="Buscar hallazgos"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Buscar por tipo, entidad o descripción…"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] py-2 pl-8 pr-3 text-sm text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
+              />
+            </div>
+            <select
+              aria-label="Filtrar por severidad"
+              value={severityFilter}
+              onChange={(event) => setSeverityFilter(event.target.value)}
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-sm text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
+            >
+              <option value="all">Todas las severidades</option>
+              <option value="critical">Crítico</option>
+              <option value="high">Alto</option>
+              <option value="medium">Medio</option>
+              <option value="low">Bajo</option>
+              <option value="info">Informativo</option>
+            </select>
+            <span className="text-xs text-[var(--muted-foreground)]">
+              {filteredRisks.length} de {risks.length}
+            </span>
+          </div>
+
+          <div className="mt-4 max-h-[420px] space-y-2 overflow-y-auto pr-1">
+            {risks.length === 0 ? (
+              <EmptyState
+                title="Sin hallazgos"
+                description="El análisis no ha registrado problemas estáticos para este proyecto."
+                icon={<ShieldAlert size={20} aria-hidden="true" />}
+              />
+            ) : filteredRisks.length === 0 ? (
+              <EmptyState
+                title="Sin coincidencias"
+                description="Ningún hallazgo coincide con la búsqueda o el filtro de severidad."
+                icon={<Search size={20} aria-hidden="true" />}
+              />
+            ) : (
+              filteredRisks.map((risk) => {
+                const color = SEVERITY_COLORS[risk.severity] || 'var(--muted-foreground)';
+                const reviewed = reviewedSet.has(risk.id);
+                return (
+                  <button
+                    type="button"
+                    key={risk.id}
+                    onClick={() => setSelectedRisk(risk)}
+                    className="flex w-full items-start gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
+                    style={{ borderLeft: `3px solid ${color}` }}
+                  >
+                    <span className="mt-0.5 flex-shrink-0" style={{ color }}>
+                      {risk.severity === 'critical' || risk.severity === 'high' ? (
+                        <AlertTriangle size={16} aria-hidden="true" />
+                      ) : (
+                        <AlertCircle size={16} aria-hidden="true" />
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="truncate text-sm font-semibold text-[var(--foreground)]">
+                          {risk.typeLabel}
+                        </span>
+                        <span
+                          className="rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase"
+                          style={{ background: `color-mix(in oklch, ${color} 18%, transparent)`, color }}
+                        >
+                          {SEVERITY_LABELS[risk.severity] || risk.severity}
+                        </span>
+                        {reviewed && (
+                          <span className="inline-flex items-center gap-1 text-[10px] text-[var(--teal)]">
+                            <CheckCircle2 size={11} aria-hidden="true" />
+                            Revisado
+                          </span>
+                        )}
+                      </span>
+                      <span className="mt-0.5 block truncate font-mono text-[11px] text-[var(--muted-foreground)]">
+                        {risk.component}
+                      </span>
+                      {risk.description && (
+                        <span className="mt-1 block truncate text-[11px] text-[var(--muted-foreground)]">
+                          {risk.description}
+                        </span>
+                      )}
+                    </span>
+                    <Info
+                      aria-hidden="true"
+                      size={14}
+                      className="mt-0.5 flex-shrink-0 text-[var(--muted-foreground)]"
+                    />
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </PremiumCard>
+      </div>
+
+      <Drawer2026
+        open={!!selectedRisk}
+        onClose={() => setSelectedRisk(null)}
+        title={selectedRisk?.typeLabel || 'Detalle del hallazgo'}
+        width={520}
+      >
         {selectedRisk && (
           <div className="space-y-4">
-            <DrawerSection label="Severity">
-              <span className="text-sm font-bold px-2.5 py-0.5 rounded-full uppercase"
-                style={{
-                  background: `color-mix(in oklch, ${SEVERITY_COLORS[selectedRisk.severity?.toLowerCase()] || 'var(--muted-foreground)'} 18%, transparent)`,
-                  color: SEVERITY_COLORS[selectedRisk.severity?.toLowerCase()] || 'var(--muted-foreground)',
-                }}
+            <DrawerSection label="Severidad">
+              <StatusPill
+                tone={
+                  selectedRisk.severity === 'critical'
+                    ? 'coral'
+                    : selectedRisk.severity === 'high'
+                      ? 'gold'
+                      : selectedRisk.severity === 'medium'
+                        ? 'sky'
+                        : 'teal'
+                }
               >
-                {selectedRisk.severity}
-              </span>
+                {SEVERITY_LABELS[selectedRisk.severity] || selectedRisk.severity}
+              </StatusPill>
             </DrawerSection>
 
-            <DrawerSection label="Component">
-              <p className="text-sm font-mono" style={{ color: 'var(--violet)' }}>
-                {selectedRisk.component}
+            <DrawerSection label="Entidad">
+              <p className="break-all font-mono text-sm text-[var(--gold)]">{selectedRisk.component}</p>
+            </DrawerSection>
+
+            {selectedRisk.filePath && (
+              <DrawerSection label="Archivo">
+                <p className="break-all font-mono text-xs text-[var(--foreground)]">{selectedRisk.filePath}</p>
+              </DrawerSection>
+            )}
+
+            <DrawerSection label="Descripción">
+              <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
+                {selectedRisk.description || 'Hallazgo detectado por el analizador estático.'}
               </p>
             </DrawerSection>
 
-            <DrawerSection label="Description">
-              <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>
-                {selectedRisk.description || 'Risk detected in this component. Review code complexity and check rule validation.'}
-              </p>
-            </DrawerSection>
-
-            {selectedRisk.methods && selectedRisk.methods.length > 0 && (
-              <DrawerSection label={`Affected Methods (${selectedRisk.methods.length})`}>
+            {selectedRisk.metrics?.details?.affected_nodes?.length > 0 && (
+              <DrawerSection label="Nodos implicados">
                 <div className="space-y-1.5">
-                  {selectedRisk.methods.map((method: any, midx: number) => {
-                    const name = typeof method === 'string' ? method : (method?.name || 'Unknown');
-                    return (
-                      <div key={midx} className="text-xs font-mono px-2 py-1 rounded border"
-                        style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)', color: 'var(--foreground)' }}
-                      >
-                        {name}
-                        {method?.lineNumber && <span style={{ color: 'var(--muted-foreground)' }}> (L{method.lineNumber})</span>}
-                      </div>
-                    );
-                  })}
+                  {selectedRisk.metrics.details.affected_nodes.map((node: string) => (
+                    <div
+                      key={node}
+                      className="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 font-mono text-xs text-[var(--foreground)]"
+                    >
+                      {node}
+                    </div>
+                  ))}
                 </div>
               </DrawerSection>
             )}
 
-            {selectedRisk.codeSnippet && (
-              <DrawerSection label="Code Snippet">
-                <div className="rounded-lg overflow-hidden border bg-[var(--surface-muted)] p-3" style={{ borderColor: 'var(--border)' }}>
-                  <div className="flex justify-between items-center mb-2 pb-2 border-b text-[10px]" style={{ borderColor: 'var(--border)', color: 'var(--muted-foreground)' }}>
-                    <span>{selectedRisk.component.split('.').pop() || 'SourceFile'}</span>
-                    <span className="text-[var(--violet)]">Java</span>
-                  </div>
-                  <pre className="text-xs font-mono overflow-x-auto leading-relaxed" style={{ color: 'var(--foreground)' }}>
-                    <code>{selectedRisk.codeSnippet}</code>
-                  </pre>
+            <DrawerSection label="Recomendación del analizador">
+              {selectedRisk.recommendation ? (
+                <div className="space-y-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-xs leading-relaxed text-[var(--foreground)]">
+                  {String(selectedRisk.recommendation)
+                    .split('\n')
+                    .filter(Boolean)
+                    .map((line: string, index: number) => (
+                      <p key={index}>{line}</p>
+                    ))}
                 </div>
-              </DrawerSection>
-            )}
-
-            <DrawerSection label="AI Recommendation">
-              <div className="p-3 rounded-lg border text-xs leading-relaxed space-y-1" style={{ borderColor: 'var(--violet)', background: 'color-mix(in oklch, var(--violet) 5%, transparent)' }}>
-                <div className="flex items-center gap-1.5 font-semibold" style={{ color: 'var(--violet)' }}>
-                  <span className="animate-pulse">✨</span>
-                  <span>AI Assistant Recommendation</span>
-                </div>
-                <p style={{ color: 'var(--foreground)' }}>
-                  {selectedRisk.recommendation || 'Refactor this class to enforce validation constraints. Avoid direct repository dependency calls in order to keep domain services loosely coupled.'}
+              ) : (
+                <p className="text-sm text-[var(--muted-foreground)]">
+                  El analizador no ha generado una recomendación para este hallazgo.
                 </p>
-              </div>
+              )}
             </DrawerSection>
 
-            <div className="flex gap-2 pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
-              <button 
-                onClick={handleMarkReviewed}
-                className="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold bg-[var(--violet-solid)] text-white hover:opacity-90"
+            <div className="flex gap-2 border-t border-[var(--border)] pt-2">
+              <button
+                type="button"
+                onClick={() => handleMarkReviewed(selectedRisk)}
+                className="flex-1 rounded-lg bg-[var(--gold)] px-3 py-1.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90"
               >
-                Mark reviewed
+                Marcar como revisado
               </button>
-              <button 
-                onClick={handleDismiss}
-                className="py-1.5 px-3 rounded-lg text-xs font-semibold text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+              <button
+                type="button"
+                onClick={() => setSelectedRisk(null)}
+                className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
               >
-                Dismiss
+                Cerrar
               </button>
             </div>
-            <p className="text-[10px]" style={{ color: 'var(--muted-foreground)' }}>
-              Review state is stored only in this browser session. No code is changed and no work item is created.
+            <p className="text-[10px] leading-relaxed text-[var(--muted-foreground)]">
+              El estado de revisión se guarda solo en esta sesión del navegador. No modifica el código ni crea tareas.
             </p>
           </div>
         )}
       </Drawer2026>
-
-      {/* Toast Notification Container */}
-      <div className="fixed bottom-6 right-6 z-[9999] flex flex-col gap-2 max-w-sm w-full pointer-events-none">
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            className="pointer-events-auto flex items-center justify-between p-4 rounded-xl shadow-lg border backdrop-blur-md transition-all duration-300"
-            style={{
-              background: t.type === 'success' 
-                ? 'rgba(16, 185, 129, 0.95)' 
-                : t.type === 'warning' 
-                ? 'rgba(245, 158, 11, 0.95)' 
-                : 'rgba(99, 102, 241, 0.95)',
-              borderColor: 'rgba(255, 255, 255, 0.2)',
-              color: '#fff',
-              transform: 'translateY(0)',
-              animation: 'slideUp 0.3s ease-out',
-            }}
-          >
-            <span className="text-sm font-semibold">{t.message}</span>
-            <button
-              onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
-              className="ml-4 text-white/80 hover:text-white font-bold text-xs"
-            >
-              ✕
-            </button>
-          </div>
-        ))}
-      </div>
-
-      <style dangerouslySetInnerHTML={{__html: `
-        @keyframes slideUp {
-          from { opacity: 0; transform: translateY(20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}} />
     </div>
   );
 }
