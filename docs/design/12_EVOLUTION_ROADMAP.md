@@ -1,0 +1,272 @@
+# 12 — Roadmap de evolución de APKG
+
+**Fecha:** 11 de noviembre de 2026
+**Punto de partida:** rediseño premium cerrado, 17 secciones, 44 operaciones de API y tres PDF validados.
+**Documento relacionado:** `11_FULL_APP_ANALYSIS.md` (hallazgos y puntos de mejora).
+**Horizonte:** 12 meses, revisado al final de cada fase.
+
+---
+
+## 1. Visión
+
+Convertir APKG en la herramienta de referencia para **entender, vigilar y mejorar** la arquitectura de un proyecto Java/Spring Boot desde el primer análisis hasta la operación continua, sin sacrificar la honestidad de los datos ni la capacidad de ejecutarse en local.
+
+### Principios rectores
+
+1. **Datos reales o nada.** Ninguna vista, informe o métrica sin fuente verificable.
+2. **Entrega antes que superficie.** Un informe usable vale más que diez vistas nuevas.
+3. **Una herramienta, un camino.** Un stack por problema: ReactFlow para grafos interactivos, Mermaid para diagramas declarativos, Recharts para series.
+4. **Local-first, cloud-ready.** El producto debe funcionar sin servicios externos y escalar cuando existan.
+5. **Accesible por defecto.** Contraste, teclado, semántica y movimiento reducido no son extras.
+6. **Medir para decidir.** Cada fase tiene KPIs y cada mejora tiene evidencia.
+
+---
+
+## 2. Línea base y madurez
+
+| Dimensión | Nivel actual | Objetivo a 12 meses |
+| --- | --- | --- |
+| Producto | 3/5 — cobertura amplia, acabado desigual | 4/5 — flujos completos y consistentes |
+| Datos | 4/5 — modelo real y honesto | 5/5 — contrato tipado y validado |
+| Diseño | 4/5 — sistema premium coherente | 5/5 — accesibilidad y regresión visual |
+| Frontend | 3/5 — React 18 sólido, tipado parcial | 4/5 — TypeScript estricto y bundle controlado |
+| Backend | 4/5 — pipeline modular y extensible | 4/5 — observabilidad y capacidades declaradas |
+| Informes | 2/5 — contenido real, extensión excesiva | 4/5 — documentos breves, navegables y deterministas |
+| Calidad | 2/5 — unitarias parciales, sin E2E/CI | 4/5 — CI completa y E2E de rutas críticas |
+| Operación | 3/5 — worker y jobs básicos | 4/5 — métricas, cancelación y reintentos |
+
+### Deuda que condiciona el roadmap
+
+- PDF de onboarding (314 páginas) y arquitectura (305 páginas) fuera de propósito.
+- Renderizador moderno opt-in.
+- Cuatro librerías de grafos y dos de iconos.
+- Mezcla JS/JSX/TS sin `strict`.
+- Sin suite E2E ni pipeline verificable.
+- Analizadores opcionales no disponibles (Semgrep, PyDriller, PostgreSQL).
+
+---
+
+## 3. Fases
+
+### Fase 0 — Estabilizar la entrega (nov–dic 2026, 6 semanas)
+
+**Objetivo:** que lo que ya existe sea fiable, rápido y medible.
+
+| ID | Entregable | Resultado esperado |
+| --- | --- | --- |
+| F0-1 | PDF de onboarding reescrito a 20–40 páginas | Manual de incorporación usable |
+| F0-2 | PDF de arquitectura reescrito a 30–60 páginas | Informe técnico legible |
+| F0-3 | Renderizador moderno preferente con fallback | Mejor calidad por defecto sin romper offline |
+| F0-4 | Smoke E2E de rutas, exportaciones y PDFs | Red de seguridad mínima |
+| F0-5 | CI con lint, tipos, unitarias, build y PDF smoke | Gate obligatorio en cada cambio |
+| F0-6 | Presupuesto de bundle y carga diferida de Mermaid/Cytoscape | Reducción del coste inicial |
+| F0-7 | Documentar el flujo modelo generado/estático | Eliminar el nullado manual para probar API |
+| F0-8 | TOC, bookmarks y metadatos en los tres PDF | Navegación y trazabilidad |
+
+**Criterio de salida:** tres PDF por debajo de 60 páginas (excepto apéndices opcionales), CI verde, bundle inicial por debajo del presupuesto acordado, E2E de 10 rutas críticas.
+
+**KPIs:** PDF onboarding ≤ 40 páginas; PDF arquitectura ≤ 60; CI < 10 min; bundle inicial ≤ 250 KB gzip; 0 errores de consola en E2E.
+
+---
+
+### Fase 1 — Consolidar la plataforma (ene–mar 2027, 12 semanas)
+
+**Objetivo:** reducir deuda estructural y hacer el código predecible.
+
+| ID | Entregable | Resultado esperado |
+| --- | --- | --- |
+| F1-1 | ReactFlow como estándar de grafos interactivos | Un solo modelo mental y menos bundle |
+| F1-2 | Mermaid como estándar de diagramas declarativos | C4 y secuencia consistentes |
+| F1-3 | Retirada de vis-network de componentes activos | Menos duplicidad |
+| F1-4 | Migración incremental a TypeScript estricto | Tipado en vistas y hooks |
+| F1-5 | Tipos generados desde OpenAPI + validación | Contrato frontend/backend verificable |
+| F1-6 | Unificación de iconos en lucide-react | Menos dependencias |
+| F1-7 | i18n con diccionario central | Textos consistentes y traducibles |
+| F1-8 | Virtualización de tablas grandes | Rendimiento con proyectos grandes |
+| F1-9 | Navegación por teclado en grafos | Accesibilidad real |
+| F1-10 | Regresión visual automatizada | Detecta cambios no intencionados |
+
+**Criterio de salida:** un solo stack de grafos interactivos, `strict` activo en el perímetro migrado, tipos de API generados, i18n sin ternarios inline en vistas nuevas.
+
+**KPIs:** 0 usos de vis-network en rutas activas; ≥ 80 % de vistas en TS; 0 textos hardcodeados en vistas migradas; presupuesto de bundle mantenido.
+
+---
+
+### Fase 2 — Inteligencia de producto (abr–jun 2027, 12 semanas)
+
+**Objetivo:** que APKG no solo describa el presente, sino que explique la evolución y priorice el trabajo.
+
+| ID | Entregable | Resultado esperado |
+| --- | --- | --- |
+| F2-1 | Historial de informes persistido | Reutilizar y comparar exportaciones |
+| F2-2 | Comparación de snapshots además de ramas | Ver qué cambió entre análisis |
+| F2-3 | Matriz de capacidades de analizadores | Transparencia sobre Semgrep/PyDriller/Postgres |
+| F2-4 | Recomendaciones con esfuerzo e impacto verificables | Priorización accionable |
+| F2-5 | Tendencias por dimensión y por capa | Detectar degradación temprana |
+| F2-6 | Alertas de umbral (score, críticos, ciclos) | Vigilancia proactiva |
+| F2-7 | Observabilidad de jobs: correlación, métricas, cancelación | Operación fiable |
+| F2-8 | Export SVG/PNG unificado de diagramas | Compartir arquitectura fuera de APKG |
+
+**Criterio de salida:** historial persistente, comparación de snapshots, matriz de capacidades visible y alertas configurables.
+
+**KPIs:** ≥ 90 % de jobs con traza correlacionada; comparación de snapshots en < 3 s para el proyecto de referencia; 0 recomendaciones sin fuente.
+
+---
+
+### Fase 3 — Escalar el producto (jul–dic 2027, 24 semanas)
+
+**Objetivo:** llevar APKG de herramienta de proyecto a plataforma de cartera y operación.
+
+| ID | Entregable | Resultado esperado |
+| --- | --- | --- |
+| F3-1 | Cartera comparativa entre proyectos | Priorizar inversión técnica |
+| F3-2 | Política de retención y baseline de snapshots | Historial sostenible |
+| F3-3 | Informes programados y entrega | Informes en el momento adecuado |
+| F3-4 | Retirada del dashboard clásico y `styles-legacy.css` | Menos deuda y bundle |
+| F3-5 | Endurecimiento de seguridad (CORS, tokens, traversal) | Despliegue seguro |
+| F3-6 | Documentación de arquitectura y ADRs | Mantenibilidad a largo plazo |
+| F3-7 | Guía de contribución y plantillas de extensión | Ecosistema y nuevos analizadores |
+| F3-8 | Evaluación de analizadores adicionales | Cobertura más allá de Java/Spring |
+
+**Criterio de salida:** cartera operativa, retención definida, dashboard clásico retirado y documentación de arquitectura publicada.
+
+**KPIs:** tiempo de análisis de cartera < 10 min para 10 proyectos; 0 dependencias legacy en rutas activas; cobertura de tests ≥ 70 % en módulos críticos.
+
+---
+
+## 4. Workstreams y responsabilidades
+
+| Workstream | Alcance | Fases | Dueño sugerido |
+| --- | --- | --- | --- |
+| Producto y UX | Secciones, flujos, informes, accesibilidad | F0–F3 | Producto + Diseño |
+| Frontend platform | Grafos, TypeScript, bundle, i18n | F0–F3 | Frontend lead |
+| Análisis y datos | Pipeline, modelo, scoring, analizadores | F1–F3 | Backend/Data |
+| Informes | PDF, HTML, plantillas, determinismo | F0, F2, F3 | Informes |
+| Plataforma y operación | CI, observabilidad, seguridad, jobs | F0–F3 | Platform/DevOps |
+| Calidad | Unitarias, E2E, visual, contratos | F0–F3 | QA + equipo |
+
+---
+
+## 5. Backlog consolidado
+
+Prioridad: **P0** inmediata, **P1** 1–3 meses, **P2** 3–6 meses, **P3** 6–12 meses.
+Impacto y esfuerzo: A/M/B (alto/medio/bajo).
+
+| ID | Mejora | Fase | Prioridad | Impacto | Esfuerzo | Dependencias |
+| --- | --- | --- | --- | --- | --- | --- |
+| M-01 | Reducir PDF onboarding/arquitectura | F0 | P0 | A | M | — |
+| M-02 | Renderizador moderno preferente | F0 | P0 | A | M | M-01 |
+| M-03 | Smoke E2E de rutas y exportaciones | F0 | P0 | A | M | CI |
+| M-04 | Documentar modelo generado/estático | F0 | P0 | A | B | — |
+| M-05 | Presupuesto de bundle y lazy load | F0 | P0 | M | M | — |
+| M-06 | Consolidar grafos y retirar vis-network | F1 | P1 | M | A | M-05 |
+| M-07 | TypeScript estricto incremental | F1 | P1 | M | A | — |
+| M-08 | Tipos desde OpenAPI y validación | F1 | P1 | M | M | M-07 |
+| M-09 | Unificar iconos | F1 | P1 | B | B | — |
+| M-10 | i18n centralizado | F1 | P1 | M | M | — |
+| M-11 | Virtualizar tablas | F1 | P1 | M | B | — |
+| M-12 | Teclado en grafos | F1 | P1 | M | M | M-06 |
+| M-13 | Matriz de capacidades de analizadores | F2 | P2 | M | M | — |
+| M-14 | Persistir historial de informes | F2 | P2 | M | M | — |
+| M-15 | Comparación de snapshots | F2 | P2 | M | M | M-14 |
+| M-16 | Observabilidad y cancelación de jobs | F2 | P2 | M | M | — |
+| M-17 | Regresión visual | F1 | P2 | M | M | M-03 |
+| M-18 | Cartera comparativa | F3 | P3 | B | A | M-15 |
+| M-19 | Export SVG/PNG unificado | F2 | P3 | B | B | M-06 |
+| M-20 | Retirar dashboard clásico | F3 | P3 | M | A | M-06 |
+
+---
+
+## 6. KPIs y metas
+
+| KPI | Línea base | F0 | F1 | F2 | F3 |
+| --- | --- | --- | --- | --- | --- |
+| Páginas PDF onboarding | 314 | ≤ 40 | ≤ 40 | ≤ 40 | ≤ 40 |
+| Páginas PDF arquitectura | 305 | ≤ 60 | ≤ 60 | ≤ 60 | ≤ 60 |
+| Bundle inicial (gzip) | ~241 KB + chunks pesados | Presupuesto definido | ≤ presupuesto | ≤ presupuesto | ≤ presupuesto |
+| Rutas E2E cubiertas | 0 | 10 | 17 | 17 | 17 |
+| Vistas en TS estricto | Parcial | — | ≥ 80 % | ≥ 90 % | 100 % |
+| Cobertura unitaria crítica | Baja | — | ≥ 50 % | ≥ 60 % | ≥ 70 % |
+| Jobs con traza correlacionada | 0 % | — | — | ≥ 90 % | ≥ 95 % |
+| Errores de consola en E2E | Manual | 0 | 0 | 0 | 0 |
+| Tiempo de CI | No medido | < 10 min | < 10 min | < 12 min | < 15 min |
+| Dependencias de grafos | 4 | 4 | 2 | 2 | 2 |
+
+---
+
+## 7. Riesgos y mitigaciones
+
+| Riesgo | Probabilidad | Impacto | Mitigación |
+| --- | --- | --- | --- |
+| El renderizador moderno falla en entornos sin Chromium | Media | Alto | Fallback automático, aviso en UI y test de ambos caminos |
+| La migración a TypeScript ralentiza la entrega | Media | Medio | Migración incremental por vistas, sin big bang |
+| La consolidación de grafos rompe vistas | Media | Alto | Contratos de datos estables y regresión visual |
+| Los PDFs reducidos pierden contenido necesario | Media | Medio | Apéndices opcionales y enlaces al modelo completo |
+| CI inestable por tests lentos | Media | Medio | Separar unitarias, E2E y PDF; caché de dependencias |
+| Falta de tiempo del equipo | Alta | Alto | Priorizar P0/P1, posponer P3 sin comprometer calidad |
+| Analizadores opcionales no disponibles | Alta | Medio | Matriz de capacidades y mensajes honestos |
+| Crecimiento del modelo en proyectos grandes | Media | Alto | Virtualización, paginación y caché |
+
+---
+
+## 8. Secuencia de releases
+
+| Release | Fecha objetivo | Contenido | Criterio de aceptación |
+| --- | --- | --- | --- |
+| `v2.7` | dic 2026 | F0 completo | PDFs breves, CI verde, E2E básico |
+| `v2.8` | mar 2027 | F1 completo | Grafos consolidados, TS estricto, i18n |
+| `v2.9` | jun 2027 | F2 completo | Historial persistente, snapshots, observabilidad |
+| `v3.0` | dic 2027 | F3 completo | Cartera, seguridad, documentación, legacy retirado |
+
+Cada release requiere: changelog, evidencia visual, informe de métricas y actualización de esta documentación.
+
+---
+
+## 9. Gobernanza
+
+### Definition of Done
+
+Una mejora se considera terminada cuando:
+
+1. Tiene fuente de datos real y documentada.
+2. Tiene estados de carga, error y vacío.
+3. Pasa lint, tipos, unitarias y build.
+4. Tiene cobertura E2E si toca una ruta crítica.
+5. Tiene evidencia visual antes/después si cambia la UI.
+6. Actualiza la documentación de producto o arquitectura.
+7. No introduce dependencias nuevas sin justificación y alternativa evaluada.
+
+### Cadencia
+
+- **Semanal:** revisión de avance y bloqueos por workstream.
+- **Quincenal:** demo con datos reales y evidencia.
+- **Mensual:** revisión de KPIs y repriorización del backlog.
+- **Por fase:** retrospectiva, actualización del roadmap y decisión de continuidad.
+
+### Criterios de repriorización
+
+Se sube prioridad si: afecta a la confianza en los datos, bloquea una ruta crítica, rompe accesibilidad o incrementa el coste de forma desproporcionada.
+Se baja prioridad si: no tiene usuario claro, duplica una capacidad existente o depende de una tecnología no disponible.
+
+---
+
+## 10. Fuera de alcance (12 meses)
+
+- Sustituir el análisis estático por ejecución dinámica completa.
+- Certificaciones normativas (SOC2, ISO, NIST, PCI, HIPAA) como promesa de producto.
+- Edición colaborativa en tiempo real.
+- Marketplace de plugins de terceros.
+- Soporte de lenguajes distintos de Java/Spring sin un análisis de viabilidad previo.
+
+---
+
+## 11. Resumen ejecutivo del roadmap
+
+| Fase | Foco | Duración | Resultado clave |
+| --- | --- | --- | --- |
+| F0 | Estabilizar entrega | 6 semanas | PDFs usables, CI y E2E mínimos |
+| F1 | Consolidar plataforma | 12 semanas | Menos deuda, tipado y accesibilidad |
+| F2 | Inteligencia de producto | 12 semanas | Historial, snapshots y observabilidad |
+| F3 | Escalar | 24 semanas | Cartera, seguridad y retirada de legacy |
+
+El orden es deliberado: primero se protege la confianza en lo que ya existe, después se reduce el coste de cambio, luego se añade valor diferencial y solo al final se escala. Saltar fases multiplica el riesgo de repetir la deuda actual con más superficie.
