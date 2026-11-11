@@ -1,77 +1,111 @@
 import { useState, useEffect } from 'react';
-import { Globe, GitBranch, Layout, MessageSquare, Database, Code2, Bot, Cloud, Puzzle, Terminal, User, Users, CreditCard, Shield, X } from 'lucide-react';
+import {
+  CreditCard,
+  GitBranch,
+  Layout,
+  MessageSquare,
+  Moon,
+  Puzzle,
+  Shield,
+  Sun,
+  Terminal,
+  User,
+  Users,
+  X,
+} from 'lucide-react';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { api } from '@/lib/api';
+import { PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 
-type SettingsTab = 'profile' | 'team' | 'billing' | 'appearance' | 'api-keys' | 'notifications' | 'integrations';
+type SettingsTab =
+  | 'profile'
+  | 'team'
+  | 'billing'
+  | 'appearance'
+  | 'api-keys'
+  | 'notifications'
+  | 'integrations';
 
-const TABS: { id: SettingsTab; label: string }[] = [
-  { id: 'profile', label: 'Profile' },
-  { id: 'team', label: 'Team' },
-  { id: 'billing', label: 'Billing' },
-  { id: 'appearance', label: 'Appearance' },
-  { id: 'api-keys', label: 'API Keys' },
-  { id: 'notifications', label: 'Notifications' },
-  { id: 'integrations', label: 'Integrations' },
+const TAB_ICONS = {
+  profile: User,
+  team: Users,
+  billing: CreditCard,
+  appearance: Shield,
+  'api-keys': Terminal,
+  notifications: MessageSquare,
+  integrations: Puzzle,
+} as const;
+
+const TABS: Array<{ id: SettingsTab; es: string; en: string }> = [
+  { id: 'profile', es: 'Perfil', en: 'Profile' },
+  { id: 'team', es: 'Equipo', en: 'Team' },
+  { id: 'billing', es: 'Facturación', en: 'Billing' },
+  { id: 'appearance', es: 'Apariencia', en: 'Appearance' },
+  { id: 'api-keys', es: 'Claves API', en: 'API keys' },
+  { id: 'notifications', es: 'Notificaciones', en: 'Notifications' },
+  { id: 'integrations', es: 'Integraciones', en: 'Integrations' },
 ];
 
 // Only providers with a real server-side validation routine are listed here.
-// GitLab, Bitbucket, Linear, Datadog, SonarQube, OpenAI, Anthropic, and
-// Terraform previously appeared connectable even though the backend merely
-// stored any string longer than three characters.
 const INTEGRATIONS_LIST = [
-  { name: 'GitHub', icon: GitBranch, color: '#24292f', connected: false },
-  { name: 'Jira', icon: Layout, color: '#0052cc', connected: false },
-  { name: 'Slack', icon: MessageSquare, color: '#4a154b', connected: false },
+  { name: 'GitHub', icon: GitBranch, color: 'var(--gold)', connected: false },
+  { name: 'Jira', icon: Layout, color: 'var(--sky)', connected: false },
+  { name: 'Slack', icon: MessageSquare, color: 'var(--teal)', connected: false },
 ];
+
+const ACCENT_COLORS = [
+  { name: 'gold', es: 'Oro', en: 'Gold' },
+  { name: 'teal', es: 'Turquesa', en: 'Teal' },
+  { name: 'rose', es: 'Rosa', en: 'Rose' },
+  { name: 'sky', es: 'Cielo', en: 'Sky' },
+  { name: 'emerald', es: 'Esmeralda', en: 'Emerald' },
+  { name: 'coral', es: 'Coral', en: 'Coral' },
+];
+
+const ACCENT_HEX = {
+  dark: {
+    gold: '#e9c46a',
+    teal: '#5eead4',
+    rose: '#f9a8d4',
+    sky: '#93c5fd',
+    emerald: '#6ee7b7',
+    coral: '#f87171',
+  },
+  light: {
+    gold: '#9a6f13',
+    teal: '#0f766e',
+    rose: '#b03a72',
+    sky: '#1d4ed8',
+    emerald: '#047857',
+    coral: '#b42318',
+  },
+} as const;
 
 function UnavailablePanel({ title, description }: { title: string; description: string }) {
   return (
-    <div className="rounded-xl p-5 space-y-2" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-      <h3 className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>{title}</h3>
-      <p className="text-xs leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>{description}</p>
-    </div>
+    <PremiumCard className="space-y-2 p-5">
+      <div className="flex items-center gap-2">
+        <StatusPill tone="neutral">No disponible</StatusPill>
+      </div>
+      <h3 className="text-sm font-semibold text-[var(--foreground)]">{title}</h3>
+      <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">{description}</p>
+    </PremiumCard>
   );
 }
 
-const ACCENT_COLORS = [
-  { name: 'gold', label: 'Gold' },
-  { name: 'teal', label: 'Teal' },
-  { name: 'rose', label: 'Rose' },
-  { name: 'sky', label: 'Sky' },
-  { name: 'emerald', label: 'Emerald' },
-  { name: 'coral', label: 'Coral' },
-];
-
-interface ApiKey {
-  name: string;
-  key: string;
-  created: string;
-  lastUsed: string;
-  scopes: string[];
-}
-
-
-
 export function SettingsView() {
-  const { t, locale } = useTranslation();
+  const { locale } = useTranslation();
   const isEs = locale === 'es';
   const theme = useDashboardStore((s) => s.theme);
   const setTheme = useDashboardStore((s) => s.setTheme);
   const accentColor = useDashboardStore((s) => s.accentColor);
   const setAccentColor = useDashboardStore((s) => s.setAccentColor);
 
-  const [activeTab, setActiveTab] = useState<SettingsTab>('profile');
+  const [activeTab, setActiveTab] = useState<SettingsTab>('appearance');
   const [integrations, setIntegrations] = useState(INTEGRATIONS_LIST);
-  const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
   const [font, setFont] = useState('Inter');
-  const [apiKeys, setApiKeys] = useState<ApiKey[]>([]);
-  const [showKeyModal, setShowKeyModal] = useState(false);
-  const [newKeyName, setNewKeyName] = useState('');
-  const [newKeyScopes, setNewKeyScopes] = useState<string[]>(['read:analysis']);
 
-  // Integration connect modal states
   const [showConnectModal, setShowConnectModal] = useState(false);
   const [selectedIntegration, setSelectedIntegration] = useState<any>(null);
   const [integrationToken, setIntegrationToken] = useState('');
@@ -80,38 +114,28 @@ export function SettingsView() {
   const [modalError, setModalError] = useState('');
   const [modalLoading, setModalLoading] = useState(false);
 
-  const [notifications, setNotifications] = useState<any[]>(() => {
-    try {
-      const saved = sessionStorage.getItem('notifications_channels');
-      if (saved) return JSON.parse(saved);
-    } catch {}
-
-    return [
-      { event: 'Critical Smell Detected', email: true, inApp: true, slack: false },
-      { event: 'Weekly Architecture Report', email: true, inApp: false, slack: true },
-      { event: 'Member Invited to Workspace', email: true, inApp: false, slack: false },
-      { event: 'Analysis Completed successfully', email: false, inApp: true, slack: true },
-    ];
-  });
-
   const fetchIntegrations = async () => {
     try {
       const data = await api.getIntegrations();
-      setIntegrations(prev => prev.map(localInt => {
-        const remote = data.integrations.find((r: any) => r.name.toLowerCase() === localInt.name.toLowerCase());
-        if (remote) {
-          return {
-            ...localInt,
-            connected: remote.connected,
-            token: remote.token,
-            url: remote.url,
-            email: remote.email
-          };
-        }
-        return localInt;
-      }));
+      setIntegrations((prev) =>
+        prev.map((localInt) => {
+          const remote = data.integrations.find(
+            (r: any) => r.name.toLowerCase() === localInt.name.toLowerCase(),
+          );
+          if (remote) {
+            return {
+              ...localInt,
+              connected: remote.connected,
+              token: remote.token,
+              url: remote.url,
+              email: remote.email,
+            };
+          }
+          return localInt;
+        }),
+      );
     } catch (err) {
-      console.error('Failed to load integrations', err);
+      console.error('No se pudieron cargar las integraciones', err);
     }
   };
 
@@ -120,26 +144,28 @@ export function SettingsView() {
   }, []);
 
   const handleToggleIntegration = async (name: string) => {
-    const target = integrations.find(i => i.name === name);
+    const target = integrations.find((item) => item.name === name);
     if (!target) return;
 
     if (target.connected) {
-      // Disconnect
-      if (confirm(`Are you sure you want to disconnect from ${name}?`)) {
+      const message = isEs
+        ? `¿Desconectar ${name}? Se eliminará la credencial almacenada.`
+        : `Disconnect ${name}? The stored credential will be removed.`;
+      if (window.confirm(message)) {
         try {
           await api.deleteIntegration(name);
-          setIntegrations(prev => prev.map(int => {
-            if (int.name === name) {
-              return { ...int, connected: false, token: undefined, url: undefined, email: undefined };
-            }
-            return int;
-          }));
+          setIntegrations((prev) =>
+            prev.map((item) =>
+              item.name === name
+                ? { ...item, connected: false, token: undefined, url: undefined, email: undefined }
+                : item,
+            ),
+          );
         } catch (err: any) {
-          alert(err.message || 'Failed to disconnect integration');
+          window.alert(err.message || (isEs ? 'No se pudo desconectar la integración' : 'Failed to disconnect integration'));
         }
       }
     } else {
-      // Connect
       setSelectedIntegration(target);
       setIntegrationToken('');
       setIntegrationUrl(name === 'Jira' ? 'https://your-domain.atlassian.net' : '');
@@ -150,8 +176,8 @@ export function SettingsView() {
     }
   };
 
-  const handleConnectSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleConnectSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     if (!selectedIntegration || !integrationToken.trim()) return;
 
     setModalLoading(true);
@@ -165,394 +191,345 @@ export function SettingsView() {
         email: selectedIntegration.name === 'Jira' ? integrationEmail : undefined,
       });
 
-      // Update state and close modal
-      setIntegrations(prev => prev.map(int => {
-        if (int.name === selectedIntegration.name) {
-          return {
-            ...int,
-            connected: true,
-            url: selectedIntegration.name === 'Jira' ? integrationUrl : undefined,
-            email: selectedIntegration.name === 'Jira' ? integrationEmail : undefined,
-          };
-        }
-        return int;
-      }));
+      setIntegrations((prev) =>
+        prev.map((item) => {
+          if (item.name === selectedIntegration.name) {
+            return {
+              ...item,
+              connected: true,
+              url: selectedIntegration.name === 'Jira' ? integrationUrl : undefined,
+              email: selectedIntegration.name === 'Jira' ? integrationEmail : undefined,
+            };
+          }
+          return item;
+        }),
+      );
       setShowConnectModal(false);
     } catch (err: any) {
-      setModalError(err.data?.detail || err.message || 'Verification failed. Please check your credentials.');
+      setModalError(
+        err.data?.detail ||
+          err.message ||
+          (isEs ? 'La verificación falló. Revisa las credenciales.' : 'Verification failed. Check your credentials.'),
+      );
     } finally {
       setModalLoading(false);
     }
   };
 
-  const handleToggleNotification = (index: number, channel: 'email' | 'inApp' | 'slack') => {
-    setNotifications(prev => {
-      const next = prev.map((item, i) => {
-        if (i === index) {
-          return {
-            ...item,
-            [channel]: !item[channel]
-          };
-        }
-        return item;
-      });
-      try {
-        sessionStorage.setItem('notifications_channels', JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  };
-
-  const handleCreateApiKey = () => {
-    if (!newKeyName.trim()) return;
-    const newKey: ApiKey = {
-      name: newKeyName,
-      key: `apkg_${newKeyName.charAt(0).toLowerCase()}_********` + Math.random().toString(16).slice(2, 6),
-      created: new Date().toISOString().slice(0, 10),
-      lastUsed: 'Never',
-      scopes: newKeyScopes,
-    };
-    setApiKeys(prev => [...prev, newKey]);
-    setShowKeyModal(false);
-    setNewKeyName('');
-  };
-
-  const handleRevokeKey = (name: string) => {
-    setApiKeys(prev => prev.filter(k => k.name !== name));
-  };
-
-  const handleToggleScope = (scope: string) => {
-    setNewKeyScopes(prev => 
-      prev.includes(scope) ? prev.filter(s => s !== scope) : [...prev, scope]
-    );
-  };
+  const accentHex = ACCENT_HEX[theme === 'light' ? 'light' : 'dark'];
 
   return (
-    <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
-      {/* Sidebar nav */}
-      <nav
-        aria-label="Settings sections"
-        className="w-full lg:w-48 flex-shrink-0 flex lg:block gap-1 overflow-x-auto pb-1 lg:pb-0"
-      >
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            aria-current={activeTab === tab.id ? 'page' : undefined}
-            onClick={() => setActiveTab(tab.id)}
-            className="w-auto lg:w-full flex-shrink-0 text-left px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
-            style={{
-              background: activeTab === tab.id ? 'color-mix(in oklch, var(--violet) 10%, transparent)' : 'transparent',
-              color: activeTab === tab.id ? 'var(--violet)' : 'var(--muted-foreground)',
-            }}
-          >
-            {tab.id === 'profile' && <User aria-hidden="true" size={14} />}
-            {tab.id === 'team' && <Users aria-hidden="true" size={14} />}
-            {tab.id === 'billing' && <CreditCard aria-hidden="true" size={14} />}
-            {tab.id === 'appearance' && <Shield aria-hidden="true" size={14} />}
-            {tab.id === 'api-keys' && <Terminal aria-hidden="true" size={14} />}
-            {tab.id === 'notifications' && <MessageSquare aria-hidden="true" size={14} />}
-            {tab.id === 'integrations' && <Puzzle aria-hidden="true" size={14} />}
-            {tab.label}
-          </button>
-        ))}
-      </nav>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Sistema"
+        title="Ajustes"
+        description="Preferencias visuales y credenciales de integración. Las secciones sin backend real se muestran como no disponibles."
+      />
 
-      {/* Content */}
-      <div className="w-full min-w-0 flex-1 max-w-2xl space-y-6">
-        {/* PROFILE TAB */}
-        {activeTab === 'profile' && (
-          <UnavailablePanel
-            title="User profile"
-            description="APKG has no local user accounts, authentication layer, or profile persistence. The previous profile form showed invented identity data and a Save button that discarded every edit."
-          />
-        )}
+      <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
+        <nav
+          aria-label={isEs ? 'Secciones de ajustes' : 'Settings sections'}
+          className="flex w-full flex-shrink-0 gap-1 overflow-x-auto pb-1 lg:block lg:w-48 lg:pb-0"
+        >
+          {TABS.map((tab) => {
+            const Icon = TAB_ICONS[tab.id];
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-current={active ? 'page' : undefined}
+                onClick={() => setActiveTab(tab.id)}
+                className="flex w-auto flex-shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-left text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] lg:w-full"
+                style={{
+                  background: active ? 'color-mix(in oklch, var(--gold) 10%, transparent)' : 'transparent',
+                  color: active ? 'var(--gold)' : 'var(--muted-foreground)',
+                }}
+              >
+                <Icon aria-hidden="true" size={14} />
+                {isEs ? tab.es : tab.en}
+              </button>
+            );
+          })}
+        </nav>
 
-        {/* TEAM TAB */}
-        {activeTab === 'team' && (
-          <UnavailablePanel
-            title="Team management"
-            description="There is no team, invitation, or role backend in APKG 2.6.0. The previous screen listed fictitious collaborators and an Invite Member button that did nothing."
-          />
-        )}
+        <div className="w-full min-w-0 max-w-2xl flex-1 space-y-6">
+          {activeTab === 'profile' && (
+            <UnavailablePanel
+              title={isEs ? 'Perfil de usuario' : 'User profile'}
+              description={
+                isEs
+                  ? 'APKG no tiene cuentas locales, capa de autenticación ni persistencia de perfiles. El formulario anterior mostraba una identidad inventada y un botón Guardar que descartaba los cambios.'
+                  : 'APKG has no local accounts, authentication layer, or profile persistence. The previous form showed invented identity data and a Save button that discarded every edit.'
+              }
+            />
+          )}
 
-        {/* BILLING TAB */}
-        {activeTab === 'billing' && (
-          <UnavailablePanel
-            title="Plan and billing"
-            description="APKG 2.6.0 is a local, MIT-licensed tool with no billing service. The previous PRO PLAN card ($49/month, next billing date, Upgrade Plan) was static demo content."
-          />
-        )}
+          {activeTab === 'team' && (
+            <UnavailablePanel
+              title={isEs ? 'Gestión de equipo' : 'Team management'}
+              description={
+                isEs
+                  ? 'APKG 2.6.0 no tiene backend de equipos, invitaciones ni roles. La pantalla anterior listaba colaboradores ficticios y un botón Invitar que no hacía nada.'
+                  : 'APKG 2.6.0 has no team, invitation, or role backend. The previous screen listed fictitious collaborators and an Invite button that did nothing.'
+              }
+            />
+          )}
 
-        {/* APPEARANCE TAB */}
-        {activeTab === 'appearance' && (
-          <>
-            {/* Theme */}
-            <div className="rounded-xl p-5" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-              <h3 className="text-sm font-semibold mb-1" style={{ color: 'var(--foreground)' }}>{t.get('settings.themeTitle', 'Theme')}</h3>
-              <p className="text-xs mb-4" style={{ color: 'var(--muted-foreground)' }}>{t.get('settings.themeDesc', 'Choose your preferred theme')}</p>
-              <div className="flex gap-3">
-                {(['light', 'dark'] as const).map((tVal) => (
-                  <button
-                    key={tVal}
-                    onClick={() => {
-                      setTheme(tVal);
-                      document.documentElement.classList.toggle('dark', tVal === 'dark');
-                      document.documentElement.classList.toggle('light', tVal === 'light');
-                    }}
-                    className="flex-1 h-20 rounded-xl flex items-center justify-center text-sm font-semibold transition-all"
-                    style={{
-                      background: theme === tVal
-                        ? `color-mix(in oklch, var(--violet) 10%, transparent)`
-                        : 'var(--surface-muted)',
-                      border: theme === tVal
-                        ? '2px solid var(--violet)'
-                        : '1px solid var(--border)',
-                      color: theme === tVal ? 'var(--violet)' : 'var(--muted-foreground)',
-                    }}
-                  >
-                    {tVal === 'light' ? t.get('settings.light', '☀ Light') : t.get('settings.dark', '🌙 Dark')}
-                  </button>
-                ))}
-              </div>
-            </div>
+          {activeTab === 'billing' && (
+            <UnavailablePanel
+              title={isEs ? 'Plan y facturación' : 'Plan and billing'}
+              description={
+                isEs
+                  ? 'APKG 2.6.0 es una herramienta local con licencia MIT y sin servicio de facturación. La tarjeta PRO PLAN ($49/mes) era contenido de demostración estático.'
+                  : 'APKG 2.6.0 is a local, MIT-licensed tool with no billing service. The PRO PLAN card ($49/month) was static demo content.'
+              }
+            />
+          )}
 
-            {/* Accent color */}
-            <div className="rounded-xl p-5" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-              <h3 className="text-sm font-semibold mb-1" style={{ color: 'var(--foreground)' }}>{t.get('settings.accentTitle', 'Accent Color')}</h3>
-              <p className="text-xs mb-4" style={{ color: 'var(--muted-foreground)' }}>{t.get('settings.accentDesc', 'Customize your accent color')}</p>
-              <div className="flex gap-3">
-                {ACCENT_COLORS.map((c) => {
-                  const isActive = c.name === accentColor;
-                  const colorMap = theme === 'dark' ? {
-                    gold: '#e9c46a',
-                    teal: '#5eead4',
-                    rose: '#f9a8d4',
-                    sky: '#93c5fd',
-                    emerald: '#6ee7b7',
-                    coral: '#f87171',
-                  } : {
-                    gold: '#9a6f13',
-                    teal: '#0f766e',
-                    rose: '#b03a72',
-                    sky: '#1d4ed8',
-                    emerald: '#047857',
-                    coral: '#b42318',
-                  };
-                  const colorVal = colorMap[c.name as keyof typeof colorMap];
+          {activeTab === 'appearance' && (
+            <>
+              <PremiumCard className="p-5">
+                <h3 className="mb-1 text-sm font-semibold text-[var(--foreground)]">
+                  {isEs ? 'Tema' : 'Theme'}
+                </h3>
+                <p className="mb-4 text-xs text-[var(--muted-foreground)]">
+                  {isEs ? 'Elige el tema de la interfaz.' : 'Choose the interface theme.'}
+                </p>
+                <div className="flex gap-3">
+                  {(['light', 'dark'] as const).map((value) => {
+                    const active = theme === value;
+                    const Icon = value === 'light' ? Sun : Moon;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        onClick={() => {
+                          setTheme(value);
+                          document.documentElement.classList.toggle('dark', value === 'dark');
+                          document.documentElement.classList.toggle('light', value === 'light');
+                        }}
+                        aria-pressed={active}
+                        className="flex h-20 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors"
+                        style={{
+                          background: active ? 'color-mix(in oklch, var(--gold) 10%, transparent)' : 'var(--surface-muted)',
+                          border: active ? '2px solid var(--gold)' : '1px solid var(--border)',
+                          color: active ? 'var(--gold)' : 'var(--muted-foreground)',
+                        }}
+                      >
+                        <Icon size={16} aria-hidden="true" />
+                        {value === 'light' ? (isEs ? 'Claro' : 'Light') : isEs ? 'Oscuro' : 'Dark'}
+                      </button>
+                    );
+                  })}
+                </div>
+              </PremiumCard>
 
-                  return (
-                    <button
-                      key={c.name}
-                      onClick={() => setAccentColor(c.name)}
-                      className="w-9 h-9 rounded-full transition-all duration-150 hover:scale-110"
-                      style={{
-                        background: colorVal,
-                        transform: isActive ? 'scale(1.15)' : 'scale(1)',
-                        outline: isActive ? `3px solid color-mix(in oklch, ${colorVal} 30%, transparent)` : 'none',
-                        outlineOffset: '2px',
-                        boxShadow: isActive ? '0 4px 12px rgba(0,0,0,0.15)' : 'none',
-                      }}
-                      title={c.label}
-                    />
-                  );
-                })}
-              </div>
-            </div>
+              <PremiumCard className="p-5">
+                <h3 className="mb-1 text-sm font-semibold text-[var(--foreground)]">
+                  {isEs ? 'Color de acento' : 'Accent color'}
+                </h3>
+                <p className="mb-4 text-xs text-[var(--muted-foreground)]">
+                  {isEs ? 'Personaliza el color de énfasis de la interfaz.' : 'Customize the interface accent color.'}
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  {ACCENT_COLORS.map((color) => {
+                    const active = color.name === accentColor;
+                    const value = accentHex[color.name as keyof typeof accentHex];
+                    return (
+                      <button
+                        key={color.name}
+                        type="button"
+                        onClick={() => setAccentColor(color.name)}
+                        aria-label={isEs ? color.es : color.en}
+                        aria-pressed={active}
+                        title={isEs ? color.es : color.en}
+                        className="h-9 w-9 rounded-full transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
+                        style={{
+                          background: value,
+                          transform: active ? 'scale(1.15)' : 'scale(1)',
+                          outline: active ? `3px solid color-mix(in oklch, ${value} 30%, transparent)` : 'none',
+                          outlineOffset: '2px',
+                        }}
+                      />
+                    );
+                  })}
+                </div>
+              </PremiumCard>
 
-            {/* Font & Density Selectors */}
-            <div className="rounded-xl p-5" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-              <h3 className="text-sm font-semibold mb-3" style={{ color: 'var(--foreground)' }}>Typography & Layout Density</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <PremiumCard className="p-5">
+                <h3 className="mb-3 text-sm font-semibold text-[var(--foreground)]">
+                  {isEs ? 'Tipografía' : 'Typography'}
+                </h3>
                 <div>
-                  <label htmlFor="settings-font-family" className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Font Family</label>
-                  <select 
-                    id="settings-font-family"
-                    value={font} 
-                    onChange={(e) => {
-                      setFont(e.target.value);
-                      document.body.style.fontFamily = e.target.value === 'IBM Plex Sans' ? '"IBM Plex Sans", sans-serif' : e.target.value === 'Geist' ? 'Geist, sans-serif' : 'Inter, sans-serif';
-                    }}
-                    className="w-full px-3 py-2 rounded-lg text-xs outline-none border bg-[var(--surface-muted)]" 
-                    style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }}
+                  <label
+                    htmlFor="settings-font-family"
+                    className="mb-1 block text-xs font-semibold text-[var(--muted-foreground)]"
                   >
-                    <option value="Inter">Inter (Default)</option>
+                    {isEs ? 'Familia tipográfica' : 'Font family'}
+                  </label>
+                  <select
+                    id="settings-font-family"
+                    value={font}
+                    onChange={(event) => {
+                      setFont(event.target.value);
+                      document.body.style.fontFamily =
+                        event.target.value === 'IBM Plex Sans'
+                          ? '"IBM Plex Sans", sans-serif'
+                          : event.target.value === 'Geist'
+                            ? 'Geist, sans-serif'
+                            : 'Inter, sans-serif';
+                    }}
+                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
+                  >
+                    <option value="Inter">Inter</option>
                     <option value="Geist">Geist</option>
                     <option value="IBM Plex Sans">IBM Plex Sans</option>
                   </select>
                 </div>
-                <div>
-                  <label className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Density</label>
-                  <div className="flex gap-2">
-                    {(['comfortable', 'compact'] as const).map((dVal) => (
+              </PremiumCard>
+            </>
+          )}
+
+          {activeTab === 'api-keys' && (
+            <UnavailablePanel
+              title={isEs ? 'Claves API' : 'API keys'}
+              description={
+                isEs
+                  ? 'APKG no tiene backend de autenticación ni de claves API. El generador anterior creaba una cadena aleatoria en memoria del navegador y la perdía al recargar; no concedía ni revocaba acceso a nada.'
+                  : 'APKG has no authentication or API-key backend. The previous generator created a random display string in browser memory and lost it on reload; it did not grant or revoke access to anything.'
+              }
+            />
+          )}
+
+          {activeTab === 'notifications' && (
+            <UnavailablePanel
+              title={isEs ? 'Notificaciones' : 'Notifications'}
+              description={
+                isEs
+                  ? 'No existe un worker de entrega por correo, en la aplicación o Slack en APKG 2.6.0. Las preferencias anteriores se guardaban en sessionStorage y nunca se enviaban.'
+                  : 'No email, in-app, or Slack delivery worker exists in APKG 2.6.0. Previous preferences were stored in sessionStorage and never sent.'
+              }
+            />
+          )}
+
+          {activeTab === 'integrations' && (
+            <PremiumCard className="p-5">
+              <h3 className="mb-1 text-sm font-semibold text-[var(--foreground)]">
+                {isEs ? 'Integraciones' : 'Integrations'}
+              </h3>
+              <p className="mb-4 text-xs leading-relaxed text-[var(--muted-foreground)]">
+                {isEs
+                  ? 'La API valida las credenciales de los proveedores. No hay sincronización en segundo plano ni worker de notificaciones.'
+                  : 'The API validates provider credentials. No background synchronization or notification worker is implemented.'}
+              </p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {integrations.map((integration) => {
+                  const Icon = integration.icon;
+                  return (
+                    <div
+                      key={integration.name}
+                      className="flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4"
+                    >
+                      <div
+                        className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg"
+                        style={{ background: `color-mix(in oklch, ${integration.color} 15%, transparent)` }}
+                      >
+                        <Icon size={18} style={{ color: integration.color }} aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-[var(--foreground)]">{integration.name}</p>
+                        <span
+                          className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase"
+                          style={{
+                            background: integration.connected
+                              ? 'color-mix(in oklch, var(--emerald) 15%, transparent)'
+                              : 'color-mix(in oklch, var(--muted-foreground) 15%, transparent)',
+                            color: integration.connected ? 'var(--emerald)' : 'var(--muted-foreground)',
+                          }}
+                        >
+                          {integration.connected
+                            ? isEs
+                              ? 'Conectado'
+                              : 'Connected'
+                            : isEs
+                              ? 'No conectado'
+                              : 'Not connected'}
+                        </span>
+                      </div>
                       <button
-                        key={dVal}
-                        onClick={() => setDensity(dVal)}
-                        className={`flex-1 py-2 rounded-lg text-xs font-semibold border transition-all`}
+                        type="button"
+                        onClick={() => handleToggleIntegration(integration.name)}
+                        className="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
                         style={{
-                          background: density === dVal ? 'color-mix(in oklch, var(--violet) 8%, transparent)' : 'var(--surface-muted)',
-                          borderColor: density === dVal ? 'var(--violet)' : 'var(--border)',
-                          color: density === dVal ? 'var(--violet)' : 'var(--foreground)'
+                          background: integration.connected
+                            ? 'color-mix(in oklch, var(--coral) 12%, transparent)'
+                            : 'var(--surface)',
+                          color: integration.connected ? 'var(--coral)' : 'var(--foreground)',
+                          borderColor: integration.connected
+                            ? 'color-mix(in oklch, var(--coral) 20%, transparent)'
+                            : 'var(--border)',
                         }}
                       >
-                        {dVal.charAt(0).toUpperCase() + dVal.slice(1)}
+                        {integration.connected
+                          ? isEs
+                            ? 'Desconectar'
+                            : 'Disconnect'
+                          : isEs
+                            ? 'Conectar'
+                            : 'Connect'}
                       </button>
-                    ))}
-                  </div>
-                </div>
+                    </div>
+                  );
+                })}
               </div>
-            </div>
-          </>
-        )}
-
-        {/* API KEYS TAB */}
-        {activeTab === 'api-keys' && (
-          <UnavailablePanel
-            title="API keys"
-            description="APKG has no authentication or API-key backend. The previous generator created a random display string in browser memory and lost it on reload; it did not grant or revoke access to anything."
-          />
-        )}
-
-        {/* INTEGRATIONS TAB */}
-        {activeTab === 'integrations' && (
-          <div className="rounded-xl p-5" style={{ background: 'var(--surface)', border: '1px solid var(--border)', boxShadow: 'var(--shadow-card)' }}>
-            <h3 className="text-sm font-semibold mb-1" style={{ color: 'var(--foreground)' }}>{t.get('settings.integrationsTitle', 'Integrations')}</h3>
-            <p className="text-xs mb-4" style={{ color: 'var(--muted-foreground)' }}>
-              Provider credentials are validated by the API. No background synchronization or notification worker is implemented.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {integrations.map((int) => {
-                const Icon = int.icon;
-                return (
-                  <div key={int.name} className="flex items-center gap-3 rounded-xl p-4 transition-all hover:shadow-sm"
-                    style={{ background: `color-mix(in oklch, ${int.color} 6%, transparent)`, border: '1px solid var(--border)' }}>
-                    <div className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
-                      style={{ background: `color-mix(in oklch, ${int.color} 15%, transparent)` }}>
-                      <Icon size={18} style={{ color: int.color }} />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>{int.name}</p>
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase"
-                        style={{
-                          background: int.connected
-                            ? 'color-mix(in oklch, var(--emerald) 15%, transparent)'
-                            : 'color-mix(in oklch, var(--muted-foreground) 15%, transparent)',
-                          color: int.connected ? 'var(--emerald)' : 'var(--muted-foreground)',
-                        }}
-                      >
-                        {int.connected ? t.get('settings.connected', 'Connected') : t.get('settings.notConnected', 'Not connected')}
-                      </span>
-                    </div>
-                    <button 
-                      onClick={() => handleToggleIntegration(int.name)}
-                      className="text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors border"
-                      style={{
-                        background: int.connected
-                          ? 'color-mix(in oklch, var(--coral) 12%, transparent)'
-                          : `color-mix(in oklch, ${int.color} 12%, transparent)`,
-                        color: int.connected ? 'var(--coral)' : int.color,
-                        borderColor: int.connected ? 'color-mix(in oklch, var(--coral) 20%, transparent)' : 'var(--border)',
-                      }}>
-                      {int.connected ? t.get('settings.disconnect', 'Disconnect') : t.get('settings.connect', 'Connect')}
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* NOTIFICATIONS TAB */}
-        {activeTab === 'notifications' && (
-          <UnavailablePanel
-            title="Notifications"
-            description="No email, in-app, or Slack delivery worker exists in APKG 2.6.0, so these preferences were previously stored in sessionStorage and never sent. Configure credentials under Integrations only if you need to test provider validation."
-          />
-        )}
+            </PremiumCard>
+          )}
+        </div>
       </div>
 
-      {/* New API Key Modal */}
-      {showKeyModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setShowKeyModal(false)} />
-          <div className="relative w-full max-w-sm rounded-xl p-5 shadow-2xl" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>Generate New API Key</h3>
-              <button type="button" aria-label="Close dialog" onClick={() => setShowKeyModal(false)} className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-[var(--muted-foreground)]">
-                <X aria-hidden="true" size={16} />
-              </button>
-            </div>
-            <div className="space-y-4">
-              <div>
-                <label htmlFor="new-api-key-name" className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Key Name</label>
-                <input 
-                  id="new-api-key-name"
-                  type="text" 
-                  value={newKeyName} 
-                  onChange={(e) => setNewKeyName(e.target.value)} 
-                  placeholder="e.g. CI/CD Scanner"
-                  className="w-full px-3 py-2 rounded-lg text-xs outline-none border bg-[var(--surface-muted)]" 
-                  style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }}
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold mb-2 block" style={{ color: 'var(--muted-foreground)' }}>Scopes</label>
-                <div className="space-y-1.5 p-3 rounded-lg border bg-[var(--surface-muted)]" style={{ borderColor: 'var(--border)' }}>
-                  {[
-                    { id: 'read:analysis', label: 'Read Analysis Results' },
-                    { id: 'write:export', label: 'Export Reports' },
-                    { id: 'admin:all', label: 'Workspace Administrator' }
-                  ].map((scope) => (
-                    <label key={scope.id} className="flex items-center gap-2 text-xs cursor-pointer select-none" style={{ color: 'var(--foreground)' }}>
-                      <input 
-                        type="checkbox" 
-                        checked={newKeyScopes.includes(scope.id)}
-                        onChange={() => handleToggleScope(scope.id)}
-                        className="rounded text-[var(--violet)] focus:ring-0" 
-                      />
-                      {scope.label}
-                    </label>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 mt-4 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
-              <button type="button" onClick={() => setShowKeyModal(false)} className="px-3 py-1.5 rounded-lg text-xs hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)]">
-                Cancel
-              </button>
-              <button 
-                type="button"
-                onClick={handleCreateApiKey}
-                disabled={!newKeyName.trim()}
-                className="px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-[var(--violet-solid)] disabled:opacity-50"
-              >
-                Generate Key
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Connect Integration Modal */}
       {showConnectModal && selectedIntegration && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity" onClick={() => setShowConnectModal(false)} />
-          <div className="relative w-full max-w-md rounded-xl p-6 shadow-2xl transition-all scale-100" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
-            <div className="flex items-center justify-between mb-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="connect-integration-title"
+        >
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setShowConnectModal(false)}
+            aria-hidden="true"
+          />
+          <div className="relative w-full max-w-md rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `color-mix(in oklch, ${selectedIntegration.color} 15%, transparent)` }}>
-                  <selectedIntegration.icon aria-hidden="true" size={16} style={{ color: selectedIntegration.color }} />
+                <div
+                  className="flex h-8 w-8 items-center justify-center rounded-lg"
+                  style={{ background: `color-mix(in oklch, ${selectedIntegration.color} 15%, transparent)` }}
+                >
+                  <selectedIntegration.icon
+                    aria-hidden="true"
+                    size={16}
+                    style={{ color: selectedIntegration.color }}
+                  />
                 </div>
-                <h3 className="text-sm font-semibold" style={{ color: 'var(--foreground)' }}>Connect to {selectedIntegration.name}</h3>
+                <h3 id="connect-integration-title" className="text-sm font-semibold text-[var(--foreground)]">
+                  {isEs ? `Conectar ${selectedIntegration.name}` : `Connect ${selectedIntegration.name}`}
+                </h3>
               </div>
-              <button type="button" aria-label="Close dialog" onClick={() => setShowConnectModal(false)} className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-[var(--muted-foreground)]">
+              <button
+                type="button"
+                aria-label={isEs ? 'Cerrar diálogo' : 'Close dialog'}
+                onClick={() => setShowConnectModal(false)}
+                className="rounded p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+              >
                 <X aria-hidden="true" size={16} />
               </button>
             </div>
-            
+
             <form onSubmit={handleConnectSubmit} className="space-y-4">
               {modalError && (
-                <div className="text-xs p-3 rounded-lg border bg-[color-mix(in oklch, var(--coral) 8%, transparent)] border-[color-mix(in oklch, var(--coral) 30%, transparent)]" style={{ color: 'var(--coral)' }}>
+                <div className="rounded-lg border border-[color-mix(in_oklch,var(--coral)_30%,transparent)] bg-[color-mix(in_oklch,var(--coral)_8%,transparent)] p-3 text-xs text-[var(--coral)]">
                   {modalError}
                 </div>
               )}
@@ -560,78 +537,104 @@ export function SettingsView() {
               {selectedIntegration.name === 'Jira' && (
                 <>
                   <div>
-                    <label htmlFor="integration-jira-url" className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Jira Server URL</label>
-                    <input 
+                    <label
+                      htmlFor="integration-jira-url"
+                      className="mb-1 block text-xs font-semibold text-[var(--muted-foreground)]"
+                    >
+                      {isEs ? 'URL del servidor Jira' : 'Jira server URL'}
+                    </label>
+                    <input
                       id="integration-jira-url"
-                      type="url" 
+                      type="url"
                       required
-                      value={integrationUrl} 
-                      onChange={(e) => setIntegrationUrl(e.target.value)} 
+                      value={integrationUrl}
+                      onChange={(event) => setIntegrationUrl(event.target.value)}
                       placeholder="https://your-domain.atlassian.net"
-                      className="w-full px-3 py-2 rounded-lg text-xs outline-none border bg-[var(--surface-muted)]" 
-                      style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }}
+                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
                     />
                   </div>
                   <div>
-                    <label htmlFor="integration-jira-email" className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>Email Address</label>
-                    <input 
+                    <label
+                      htmlFor="integration-jira-email"
+                      className="mb-1 block text-xs font-semibold text-[var(--muted-foreground)]"
+                    >
+                      {isEs ? 'Correo electrónico' : 'Email address'}
+                    </label>
+                    <input
                       id="integration-jira-email"
-                      type="email" 
+                      type="email"
                       required
-                      value={integrationEmail} 
-                      onChange={(e) => setIntegrationEmail(e.target.value)} 
+                      value={integrationEmail}
+                      onChange={(event) => setIntegrationEmail(event.target.value)}
                       placeholder="your-email@company.com"
-                      className="w-full px-3 py-2 rounded-lg text-xs outline-none border bg-[var(--surface-muted)]" 
-                      style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }}
+                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
                     />
                   </div>
                 </>
               )}
 
               <div>
-                <label htmlFor="integration-token" className="text-xs font-semibold mb-1 block" style={{ color: 'var(--muted-foreground)' }}>
-                  {selectedIntegration.name === 'Slack' ? 'Webhook URL' : 'API Token / Personal Access Token'}
+                <label
+                  htmlFor="integration-token"
+                  className="mb-1 block text-xs font-semibold text-[var(--muted-foreground)]"
+                >
+                  {selectedIntegration.name === 'Slack'
+                    ? isEs
+                      ? 'URL del webhook'
+                      : 'Webhook URL'
+                    : isEs
+                      ? 'Token de API / token de acceso personal'
+                      : 'API token / personal access token'}
                 </label>
-                <input 
+                <input
                   id="integration-token"
-                  type="password" 
+                  type="password"
                   required
-                  value={integrationToken} 
-                  onChange={(e) => setIntegrationToken(e.target.value)} 
-                  placeholder={selectedIntegration.name === 'Slack' ? 'https://hooks.slack.com/services/...' : 'Enter your token'}
-                  className="w-full px-3 py-2 rounded-lg text-xs outline-none border bg-[var(--surface-muted)]" 
-                  style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }}
+                  value={integrationToken}
+                  onChange={(event) => setIntegrationToken(event.target.value)}
+                  placeholder={
+                    selectedIntegration.name === 'Slack'
+                      ? 'https://hooks.slack.com/services/...'
+                      : isEs
+                        ? 'Introduce el token'
+                        : 'Enter your token'
+                  }
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
                 />
               </div>
 
               {selectedIntegration.name === 'GitHub' && (
-                <p className="text-[10px]" style={{ color: 'var(--muted-foreground)' }}>
+                <p className="text-[10px] leading-relaxed text-[var(--muted-foreground)]">
                   {isEs
                     ? 'Solo para pruebas: el servidor acepta tokens que empiezan por apkg_mock_ si se inicia con APKG_ALLOW_MOCK_INTEGRATIONS=1.'
                     : 'Testing only: the server accepts tokens starting with apkg_mock_ when started with APKG_ALLOW_MOCK_INTEGRATIONS=1.'}
                 </p>
               )}
 
-              <div className="flex justify-end gap-2 mt-6 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
-                <button 
-                  type="button" 
-                  onClick={() => setShowConnectModal(false)} 
-                  className="px-3 py-1.5 rounded-lg text-xs hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)]"
+              <div className="mt-6 flex justify-end gap-2 border-t border-[var(--border)] pt-3">
+                <button
+                  type="button"
+                  onClick={() => setShowConnectModal(false)}
                   disabled={modalLoading}
+                  className="rounded-lg px-3 py-1.5 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
                 >
-                  Cancel
+                  {isEs ? 'Cancelar' : 'Cancel'}
                 </button>
-                <button 
+                <button
                   type="submit"
                   disabled={modalLoading || !integrationToken.trim()}
-                  className="px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-[var(--violet-solid)] disabled:opacity-50 flex items-center gap-1.5"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--gold)] px-4 py-1.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   {modalLoading ? (
                     <>
-                      <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      Connecting...
+                      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#07110f]/30 border-t-[#07110f]" />
+                      {isEs ? 'Conectando…' : 'Connecting…'}
                     </>
-                  ) : 'Connect Integration'}
+                  ) : isEs ? (
+                    'Conectar integración'
+                  ) : (
+                    'Connect integration'
+                  )}
                 </button>
               </div>
             </form>

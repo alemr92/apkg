@@ -1,35 +1,36 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { GitFork, GitBranch, Bell, Webhook, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import { Bell, CheckCircle2, GitBranch, GitFork, Loader2, Webhook, XCircle } from 'lucide-react';
+import { PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 
 const INTEGRATION_META = [
   {
     id: 'github',
     name: 'GitHub',
     icon: GitFork,
-    color: 'var(--violet)',
-    description: 'Stores a verified GitHub token. Push-triggered analysis is not implemented in this build.',
+    color: 'var(--gold)',
+    description: 'Almacena un token verificado de GitHub. El análisis por push no está implementado en esta versión.',
   },
   {
     id: 'gitlab',
     name: 'GitLab',
     icon: GitBranch,
     color: 'var(--sky)',
-    description: 'Credential storage only. No GitLab synchronization worker is implemented.',
+    description: 'Solo almacenamiento de credenciales. No existe un worker de sincronización con GitLab.',
   },
   {
     id: 'slack',
     name: 'Slack',
     icon: Bell,
-    color: 'var(--emerald)',
-    description: 'Stores a verified Slack webhook. APKG does not send notifications automatically yet.',
+    color: 'var(--teal)',
+    description: 'Almacena un webhook verificado de Slack. APKG todavía no envía notificaciones automáticas.',
   },
   {
     id: 'webhook',
     name: 'Webhooks',
     icon: Webhook,
-    color: 'var(--amber)',
-    description: 'No outbound webhook delivery worker is implemented in this build.',
+    color: 'var(--rose)',
+    description: 'No hay un worker de entrega de webhooks salientes implementado en esta versión.',
   },
 ];
 
@@ -46,8 +47,8 @@ export function IntegrationsView() {
 
   const connectedMap = new Map<string, boolean>();
   if (integrationsData?.integrations) {
-    for (const int of integrationsData.integrations) {
-      connectedMap.set(int.name?.toLowerCase(), int.connected ?? true);
+    for (const integration of integrationsData.integrations) {
+      connectedMap.set(integration.name?.toLowerCase(), integration.connected ?? true);
     }
   }
 
@@ -60,69 +61,75 @@ export function IntegrationsView() {
   });
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-[var(--foreground)]">Integrations</h1>
-        <p className="text-sm text-[var(--muted-foreground)] mt-1">
-          Credential status reported by the API. This screen does not perform synchronization.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Sistema"
+        title="Integraciones"
+        description="Estado de las credenciales reportado por la API. Esta pantalla no ejecuta sincronizaciones."
+        actions={<StatusPill tone="neutral">Solo credenciales</StatusPill>}
+      />
 
       {isStatic && (
-        <div className="rounded-xl border border-[var(--border)] p-4 text-xs text-[var(--muted-foreground)]" style={{ background: 'var(--surface)' }}>
-          Static report mode: integrations are read-only until a backend is connected.
-        </div>
+        <PremiumCard className="p-4 text-xs text-[var(--muted-foreground)]">
+          Modo informe estático: las integraciones son de solo lectura hasta conectar un backend.
+        </PremiumCard>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {INTEGRATION_META.map((meta) => {
           const Icon = meta.icon;
           const connected = connectedMap.get(meta.id) ?? false;
-          const loading = mutation.isPending && mutation.variables?.id === meta.id;
+          const loading = mutation.isPending && mutation.variables === meta.id;
           return (
-            <div key={meta.id}
-              className="rounded-2xl border border-border/60 p-5 flex flex-col gap-4 transition-all hover:shadow-md"
-              style={{ background: 'var(--surface)' }}>
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 rounded-xl" style={{ background: `color-mix(in oklch, ${meta.color} 12%, transparent)` }}>
-                    {loading ? <Loader2 size={20} className="animate-spin" style={{ color: meta.color }} /> : <Icon size={20} style={{ color: meta.color }} />}
-                  </div>
-                  <div>
-                    <h2 className="font-bold text-sm text-[var(--foreground)]">{meta.name}</h2>
-                    <p className="text-xs text-[var(--muted-foreground)] mt-0.5">{meta.description}</p>
+            <PremiumCard key={meta.id} className="flex flex-col gap-4 p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl"
+                    style={{ background: `color-mix(in oklch, ${meta.color} 12%, transparent)`, color: meta.color }}
+                  >
+                    {loading ? (
+                      <Loader2 size={19} className="animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Icon size={19} aria-hidden="true" />
+                    )}
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="text-sm font-semibold text-[var(--foreground)]">{meta.name}</h2>
+                    <p className="mt-0.5 text-xs leading-relaxed text-[var(--muted-foreground)]">
+                      {meta.description}
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <span className="flex-shrink-0">
                   {connected ? (
-                    <CheckCircle2 size={16} className="text-[var(--emerald)]" />
+                    <CheckCircle2 size={16} className="text-[var(--emerald)]" aria-label="Conectado" />
                   ) : (
-                    <XCircle size={16} className="text-[var(--muted-foreground)]" />
+                    <XCircle size={16} className="text-[var(--muted-foreground)]" aria-label="No configurado" />
                   )}
-                </div>
+                </span>
               </div>
-              <button disabled={loading || isStatic || !connected}
+              <button
+                type="button"
+                disabled={loading || isStatic || !connected}
                 onClick={() => mutation.mutate(meta.id)}
-                className={`w-full py-2 rounded-full text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                  connected
-                    ? 'border border-border/60 text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)]'
-                    : 'border border-border/60 text-[var(--muted-foreground)]'
-                }`}>
-                {loading ? 'Removing...' : connected ? 'Remove credential' : 'Not configured'}
+                className="w-full rounded-lg border border-[var(--border)] py-2 text-xs font-semibold text-[var(--muted-foreground)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? 'Eliminando…' : connected ? 'Eliminar credencial' : 'No configurado'}
               </button>
-            </div>
+            </PremiumCard>
           );
         })}
       </div>
 
-      <div className="rounded-xl border border-[var(--border)] p-4 text-xs leading-relaxed text-[var(--muted-foreground)]" style={{ background: 'var(--surface)' }}>
-        Credentials for GitHub, Slack, and Jira can be configured through the API. GitLab and
-        webhook delivery are not implemented. Storing a credential is not the same as an active
-        synchronization, and no background integration worker is running in this build.
-      </div>
+      <PremiumCard className="p-4 text-xs leading-relaxed text-[var(--muted-foreground)]">
+        Las credenciales de GitHub, Slack y Jira pueden configurarse a través de la API. GitLab y la entrega de
+        webhooks no están implementados. Almacenar una credencial no equivale a una sincronización activa, y no hay
+        ningún worker de integración en segundo plano en esta versión.
+      </PremiumCard>
 
       {isLoading && (
-        <div className="text-center py-8 text-xs text-[var(--muted-foreground)]">Loading integrations...</div>
+        <p className="py-6 text-center text-xs text-[var(--muted-foreground)]">Cargando integraciones…</p>
       )}
     </div>
   );

@@ -40,43 +40,43 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Panorama',
     items: [
-      { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+      { id: 'overview', label: 'Vista general', icon: LayoutDashboard },
       { id: 'timeline', label: 'Historial', icon: Clock },
     ],
   },
   {
     label: 'Arquitectura',
     items: [
-      { id: 'architecture', label: 'Architecture', icon: Layers },
+      { id: 'architecture', label: 'Arquitectura', icon: Layers },
       { id: 'architecture-explorer', label: 'Vistas C4', icon: Map },
-      { id: 'topology', label: 'Topology', icon: GitBranch },
-      { id: 'services', label: 'Services', icon: Server },
-      { id: 'applications', label: 'Applications', icon: AppWindow },
-      { id: 'infrastructure', label: 'Infrastructure', icon: HardDrive },
-      { id: 'classes', label: 'Classes', icon: Boxes },
+      { id: 'topology', label: 'Topología', icon: GitBranch },
+      { id: 'services', label: 'Servicios', icon: Server },
+      { id: 'applications', label: 'Aplicaciones', icon: AppWindow },
+      { id: 'infrastructure', label: 'Infraestructura', icon: HardDrive },
+      { id: 'classes', label: 'Clases', icon: Boxes },
     ],
   },
   {
     label: 'Calidad',
     items: [
-      { id: 'risks', label: 'Risks', icon: ShieldAlert },
-      { id: 'compliance', label: 'Compliance', icon: CheckSquare },
-      { id: 'ai-insights', label: 'AI Insights', icon: Sparkles },
+      { id: 'risks', label: 'Riesgos', icon: ShieldAlert },
+      { id: 'compliance', label: 'Salud técnica', icon: CheckSquare },
+      { id: 'ai-insights', label: 'Recomendaciones', icon: Sparkles },
     ],
   },
   {
     label: 'Entrega',
     items: [
-      { id: 'reports', label: 'Reports', icon: FileText },
-      { id: 'export', label: 'Export', icon: FileDown },
+      { id: 'reports', label: 'Informes', icon: FileText },
+      { id: 'export', label: 'Exportar', icon: FileDown },
       { id: 'compare', label: 'Comparar', icon: GitCompare },
     ],
   },
   {
     label: 'Sistema',
     items: [
-      { id: 'integrations', label: 'Integrations', icon: Puzzle },
-      { id: 'settings', label: 'Settings', icon: Settings },
+      { id: 'integrations', label: 'Integraciones', icon: Puzzle },
+      { id: 'settings', label: 'Ajustes', icon: Settings },
     ],
   },
 ];
@@ -131,7 +131,7 @@ export function NewSidebar({ onClose }: NewSidebarProps) {
         <span className="flex min-w-0 flex-col">
           <span className="text-sm font-semibold leading-none tracking-tight text-[var(--foreground)]">APKG</span>
           <span className="mt-1 text-[10px] tracking-[0.02em] text-[var(--faint-foreground)]">
-            Project workspace
+            Espacio de proyecto
           </span>
         </span>
       </button>
@@ -217,7 +217,7 @@ export function NewSidebar({ onClose }: NewSidebarProps) {
           <div className="mt-1.5 flex items-center justify-between text-[9px] font-medium text-[var(--muted-foreground)]">
             <span>{t.get('sidebar.connection', 'Conexión')}</span>
             <span className="font-bold text-[var(--foreground)]">
-              {isStatic ? 'Bundle offline' : isOnline ? 'Online' : 'No disponible'}
+              {isStatic ? 'Bundle offline' : isOnline ? 'En línea' : 'No disponible'}
             </span>
           </div>
         </div>

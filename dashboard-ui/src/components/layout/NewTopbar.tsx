@@ -121,7 +121,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
             onClick={() => navigate('/')}
             className="hidden text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)] sm:inline"
           >
-            Workspace
+            Proyecto
           </button>
           <span className="mx-2 hidden text-[var(--faint-foreground)] sm:inline" aria-hidden="true">
             /
@@ -379,7 +379,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
         <div
           className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[10px] font-bold text-[var(--primary)]"
           style={{ background: 'var(--surface-muted)' }}
-          title="Workspace local"
+          title="Espacio local"
         >
           AP
         </div>
