@@ -1,342 +1,366 @@
-import { useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Download, FileText, Plus, Trash2, X } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { api } from '@/lib/api';
-import { useTranslation } from '@/hooks/useTranslation';
 import { buildCSV } from '../../lib/reportExporter';
-
 import type { AnalysisModel } from '@/types';
+import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 
 interface ReportsViewProps {
   model?: AnalysisModel;
+}
+
+type ReportTemplateId = 'audit' | 'onboarding' | 'technical' | 'csv' | 'json';
+
+interface ReportTemplate {
+  id: ReportTemplateId;
+  name: string;
+  format: 'PDF' | 'CSV' | 'JSON';
+  description: string;
+  sections: string[];
 }
 
 interface GeneratedReport {
   id: string;
   name: string;
   format: string;
+  template: ReportTemplateId;
   date: string;
   size: string;
 }
 
+const TEMPLATES: ReportTemplate[] = [
+  {
+    id: 'audit',
+    name: 'Resumen del proyecto',
+    format: 'PDF',
+    description: 'Qué es, qué hace, tecnologías, estructura, métricas y estado general.',
+    sections: ['Identidad del proyecto', 'Tecnologías', 'Estructura', 'Métricas', 'Estado general'],
+  },
+  {
+    id: 'onboarding',
+    name: 'Onboarding',
+    format: 'PDF',
+    description: 'Preparación del entorno, ejecución, comprensión y primeros pasos.',
+    sections: ['Requisitos', 'Instalación', 'Ejecución', 'Arquitectura básica', 'Primeros cambios'],
+  },
+  {
+    id: 'technical',
+    name: 'Arquitectura',
+    format: 'PDF',
+    description: 'Módulos, componentes, relaciones, diagramas, flujos y decisiones.',
+    sections: ['Capas', 'Componentes', 'Dependencias', 'Diagramas', 'Decisiones'],
+  },
+  {
+    id: 'csv',
+    name: 'Entidades y hallazgos',
+    format: 'CSV',
+    description: 'Tabla plana para hojas de cálculo con entidades y hallazgos.',
+    sections: ['Entidades', 'Hallazgos'],
+  },
+  {
+    id: 'json',
+    name: 'Modelo de análisis',
+    format: 'JSON',
+    description: 'Modelo completo del análisis en formato JSON.',
+    sections: ['Modelo completo'],
+  },
+];
+
 export function ReportsView({ model }: ReportsViewProps) {
   const { projectId } = useParams<{ projectId: string }>();
   const [showNewModal, setShowNewModal] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState<{ id: string; name: string; sections: string[] } | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<ReportTemplate>(TEMPLATES[0]!);
   const [generating, setGenerating] = useState(false);
-  const { t, locale } = useTranslation();
-
-  const isEs = locale === 'es';
+  const [error, setError] = useState('');
 
   const [reports, setReports] = useState<GeneratedReport[]>(() => {
     try {
       const saved = sessionStorage.getItem(`generated_reports_${projectId || 'default'}`);
       if (saved) return JSON.parse(saved);
-    } catch {}
-
+    } catch {
+      /* sessionStorage may be unavailable */
+    }
     return [];
   });
 
-  const saveReports = (newReports: GeneratedReport[]) => {
-    setReports(newReports);
-    sessionStorage.setItem(`generated_reports_${projectId || 'default'}`, JSON.stringify(newReports));
+  const saveReports = (nextReports: GeneratedReport[]) => {
+    setReports(nextReports);
+    try {
+      sessionStorage.setItem(`generated_reports_${projectId || 'default'}`, JSON.stringify(nextReports));
+    } catch {
+      /* sessionStorage may be unavailable */
+    }
+  };
+
+  useEffect(() => {
+    if (!showNewModal) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowNewModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showNewModal]);
+
+  const activeProjectName = model?.project_name || projectId || 'proyecto';
+
+  const downloadTemplate = async (template: ReportTemplate) => {
+    if (!projectId) return;
+    if (template.id === 'audit' || template.id === 'onboarding' || template.id === 'technical') {
+      const blob = await api.exportPDF(projectId, template.id);
+      const suffix =
+        template.id === 'audit' ? 'resumen' : template.id === 'technical' ? 'arquitectura' : 'onboarding';
+      downloadBlob(blob, `${activeProjectName}-${suffix}.pdf`);
+      return { size: blob.size };
+    }
+    if (template.id === 'csv') {
+      const csvContent = buildCSV(model!, activeProjectName);
+      const blob = new Blob([csvContent], { type: 'text/csv' });
+      downloadBlob(blob, `${activeProjectName}-entidades.csv`);
+      return { size: blob.size };
+    }
+    const blob = new Blob([JSON.stringify(model || {}, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, `${activeProjectName}-modelo.json`);
+    return { size: blob.size };
   };
 
   const handleGenerateReport = async () => {
     if (!projectId) return;
     setGenerating(true);
-    const activeProjectName = model?.project_name || projectId;
-    const templateId = selectedTemplate?.id || 'exec';
-    
+    setError('');
     try {
-      let blob: Blob;
-      if (templateId === 'exec') {
-        blob = await api.exportPDF(projectId, 'audit', model);
-        downloadBlob(blob, `${activeProjectName}-executive-summary.pdf`);
-      } else if (templateId === 'tech') {
-        blob = await api.exportPDF(projectId, 'technical', model);
-        downloadBlob(blob, `${activeProjectName}-technical-report.pdf`);
-      } else if (templateId === 'onboarding') {
-        blob = await api.exportPDF(projectId, 'onboarding', model);
-        downloadBlob(blob, `${activeProjectName}-onboarding-guide.pdf`);
-      } else if (templateId === 'compliance') {
-        const csvContent = buildCSV(model!, activeProjectName);
-        blob = new Blob([csvContent], { type: 'text/csv' });
-        downloadBlob(blob, `${activeProjectName}-compliance-report.csv`);
-      } else if (templateId === 'risk') {
-        blob = await api.exportPDF(projectId, 'audit', model);
-        downloadBlob(blob, `${activeProjectName}-risk-assessment.pdf`);
-      } else {
-        blob = new Blob([JSON.stringify(model || {}, null, 2)], { type: 'application/json' });
-        downloadBlob(blob, `${activeProjectName}-architecture-review.json`);
-      }
-
-      const reportName = selectedTemplate ? `${selectedTemplate.name} - ${new Date().toLocaleDateString()}` : (isEs ? "Informe de Auditoría Personalizado" : "Custom Audit Report");
-      const newRep: GeneratedReport = {
+      const { size } = await downloadTemplate(selectedTemplate);
+      const newReport: GeneratedReport = {
         id: `rep-${Date.now()}`,
-        name: reportName,
-        format: templateId === 'compliance' ? 'CSV' : templateId === 'arch' ? 'JSON' : 'PDF',
+        name: `${selectedTemplate.name} · ${new Date().toLocaleDateString()}`,
+        format: selectedTemplate.format,
+        template: selectedTemplate.id,
         date: new Date().toLocaleDateString(),
-        size: formatBytes(blob.size),
+        size: formatBytes(size),
       };
-      saveReports([newRep, ...reports]);
-
+      saveReports([newReport, ...reports]);
       setShowNewModal(false);
-      setSelectedTemplate(null);
     } catch (err: any) {
-      console.error(err);
-      alert(t.get('reportsView.generateFailed', 'Failed to generate report: ') + err.message);
+      setError(err?.message || 'No se pudo generar el informe.');
     } finally {
       setGenerating(false);
     }
   };
 
+  const handleRedownload = async (report: GeneratedReport) => {
+    const template = TEMPLATES.find((item) => item.id === report.template);
+    if (!template) {
+      setError('La plantilla original ya no está disponible.');
+      return;
+    }
+    setError('');
+    try {
+      await downloadTemplate(template);
+    } catch (err: any) {
+      setError(err?.message || 'No se pudo descargar el informe.');
+    }
+  };
+
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-bold" style={{ color: 'var(--foreground)' }}>{t.get('reportsView.title', 'Generated Reports')}</h2>
-          <p className="text-sm" style={{ color: 'var(--muted-foreground)' }}>
-            {t.get('reportsView.subtitle', 'Export and manage architecture analysis reports')}
-          </p>
-        </div>
-        <button onClick={() => setShowNewModal(true)}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition-all hover:brightness-110"
-          style={{ background: 'var(--violet-solid)', color: '#fff' }}>
-          <Plus size={15} />
-          {t.get('reportsView.newReport', 'New Report')}
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="Entrega"
+        title="Informes"
+        description="Genera y descarga la documentación del proyecto. El historial de esta pantalla se guarda solo en la sesión del navegador."
+        meta={<span className="text-xs text-[var(--muted-foreground)]">{reports.length} informes en esta sesión</span>}
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowNewModal(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--gold)] px-3 py-2 text-sm font-semibold text-[#07110f] transition-opacity hover:opacity-90"
+          >
+            <Plus size={15} aria-hidden="true" />
+            Nuevo informe
+          </button>
+        }
+      />
 
       {(model as any)?.semgrep_status?.available === false && (
-        <div
-          className="rounded-xl border px-4 py-3 text-xs"
-          style={{
-            borderColor: 'var(--amber)',
-            background: 'color-mix(in oklch, var(--amber) 10%, transparent)',
-            color: 'var(--foreground)',
-          }}
-        >
-          <strong>{isEs ? 'Semgrep no disponible.' : 'Semgrep unavailable.'}</strong>{' '}
-          {isEs
-            ? 'Los hallazgos de seguridad de estos informes pueden estar incompletos.'
-            : 'Security findings in these reports may be incomplete.'}
+        <div className="rounded-xl border border-[color-mix(in_oklch,var(--gold)_35%,var(--border))] bg-[color-mix(in_oklch,var(--gold)_8%,var(--surface))] px-4 py-3 text-xs text-[var(--foreground)]">
+          <strong>Semgrep no disponible.</strong> Los hallazgos de seguridad de estos informes pueden estar incompletos.
         </div>
       )}
 
-      {/* Reports List */}
+      {error && (
+        <div className="rounded-xl border border-[var(--coral)] bg-[color-mix(in_oklch,var(--coral)_8%,transparent)] px-4 py-3 text-xs text-[var(--coral)]">
+          {error}
+        </div>
+      )}
+
       {reports.length === 0 ? (
-        <div className="rounded-xl p-12 text-center"
-          style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--muted-foreground)' }}
-        >
-          <p>{t.get('reportsView.emptyState', 'Generate reports from the Export tab.')}</p>
-        </div>
+        <EmptyState
+          title="Sin informes generados"
+          description="Genera el resumen, la guía de onboarding o el informe de arquitectura desde esta pantalla."
+          icon={<FileText size={20} aria-hidden="true" />}
+        />
       ) : (
-        <div className="rounded-xl overflow-x-auto border animate-in fade-in duration-300" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-          <table className="w-full min-w-[640px] text-xs text-left">
-            <thead className="text-[10px] uppercase font-bold tracking-wider border-b" style={{ background: 'var(--surface-muted)', borderColor: 'var(--border)', color: 'var(--muted-foreground)' }}>
-              <tr>
-                <th className="px-5 py-3">{isEs ? 'Nombre del Informe' : 'Report Name'}</th>
-                <th className="px-5 py-3">{isEs ? 'Formato' : 'Format'}</th>
-                <th className="px-5 py-3">{isEs ? 'Fecha de Generación' : 'Generated Date'}</th>
-                <th className="px-5 py-3">{isEs ? 'Tamaño' : 'Size'}</th>
-                <th className="px-5 py-3 text-right">{isEs ? 'Acciones' : 'Actions'}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
-              {reports.map((rep) => (
-                <tr key={rep.id} className="hover:bg-[var(--surface-muted)] transition-colors" style={{ color: 'var(--foreground)' }}>
-                  <td className="px-5 py-3.5 font-medium">{rep.name}</td>
-                  <td className="px-5 py-3.5">
-                    <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase" style={{
-                      background: rep.format === 'PDF' ? 'color-mix(in oklch, var(--coral) 12%, transparent)' : rep.format === 'CSV' ? 'color-mix(in oklch, var(--emerald) 12%, transparent)' : 'color-mix(in oklch, var(--violet) 12%, transparent)',
-                      color: rep.format === 'PDF' ? 'color-mix(in oklch, var(--coral) 82%, var(--foreground))' : rep.format === 'CSV' ? 'color-mix(in oklch, var(--emerald) 82%, var(--foreground))' : 'color-mix(in oklch, var(--violet) 82%, var(--foreground))'
-                    }}>
-                      {rep.format}
-                    </span>
-                  </td>
-                  <td className="px-5 py-3.5" style={{ color: 'var(--muted-foreground)' }}>{rep.date}</td>
-                  <td className="px-5 py-3.5" style={{ color: 'var(--muted-foreground)' }}>{rep.size}</td>
-                  <td className="px-5 py-3.5 text-right space-x-2">
-                    <button
-                      onClick={async () => {
-                        const activeProjectName = model?.project_name || projectId || 'project';
-                        try {
-                          if (rep.format === 'PDF') {
-                            const blob = await api.exportPDF(projectId || 'default', 'audit', model);
-                            downloadBlob(blob, `${activeProjectName}-${rep.id}.pdf`);
-                          } else if (rep.format === 'CSV') {
-                            const csvContent = buildCSV(model!, activeProjectName);
-                            downloadBlob(new Blob([csvContent], { type: 'text/csv' }), `${activeProjectName}-${rep.id}.csv`);
-                          } else {
-                            downloadBlob(
-                              new Blob([JSON.stringify(model || {}, null, 2)], { type: 'application/json' }),
-                              `${activeProjectName}-${rep.id}.json`
-                            );
-                          }
-                        } catch (e) {
-                          console.error(e);
-                        }
-                      }}
-                      className="text-[var(--violet)] hover:underline font-semibold"
+        <PremiumCard className="overflow-hidden p-0">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] border-collapse text-left text-xs">
+              <thead>
+                <tr className="border-b border-[var(--border)] bg-[var(--surface-muted)]">
+                  {['Informe', 'Formato', 'Fecha', 'Tamaño', 'Acciones'].map((label) => (
+                    <th
+                      key={label}
+                      className={`px-5 py-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] ${
+                        label === 'Acciones' ? 'text-right' : ''
+                      }`}
                     >
-                      {isEs ? 'Descargar' : 'Download'}
-                    </button>
-                    <span className="text-[var(--border)]">|</span>
-                    <button
-                      onClick={() => {
-                        saveReports(reports.filter(r => r.id !== rep.id));
-                      }}
-                      className="text-[var(--coral)] hover:underline font-semibold"
-                    >
-                      {isEs ? 'Eliminar' : 'Delete'}
-                    </button>
-                  </td>
+                      {label}
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {reports.map((report) => (
+                  <tr key={report.id} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-muted)]">
+                    <td className="px-5 py-3.5 font-medium text-[var(--foreground)]">{report.name}</td>
+                    <td className="px-5 py-3.5">
+                      <StatusPill
+                        tone={report.format === 'PDF' ? 'coral' : report.format === 'CSV' ? 'emerald' : 'gold'}
+                      >
+                        {report.format}
+                      </StatusPill>
+                    </td>
+                    <td className="px-5 py-3.5 text-[var(--muted-foreground)]">{report.date}</td>
+                    <td className="px-5 py-3.5 text-[var(--muted-foreground)]">{report.size}</td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center justify-end gap-3">
+                        <button
+                          type="button"
+                          onClick={() => handleRedownload(report)}
+                          className="inline-flex items-center gap-1 font-semibold text-[var(--gold)] hover:underline"
+                        >
+                          <Download size={12} aria-hidden="true" />
+                          Descargar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => saveReports(reports.filter((item) => item.id !== report.id))}
+                          className="inline-flex items-center gap-1 font-semibold text-[var(--coral)] hover:underline"
+                        >
+                          <Trash2 size={12} aria-hidden="true" />
+                          Eliminar
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </PremiumCard>
       )}
 
-      {/* New Report Modal */}
-      {showNewModal && (() => {
-        const activeSections = selectedTemplate ? selectedTemplate.sections : ['Score Summary', 'Key Findings', 'KPIs', 'Recommendations'];
-        
-        return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="absolute inset-0" style={{ backgroundColor: 'rgb(0 0 0 / 0.5)' }} onClick={() => { setShowNewModal(false); setSelectedTemplate(null); }} />
-            <div className="relative w-full max-w-3xl rounded-xl p-6 shadow-2xl flex flex-col md:flex-row gap-5"
-              style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
-              
-              {/* Config Form Column */}
-              <div className="flex-1 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base font-semibold" style={{ color: 'var(--foreground)' }}>
-                    {selectedTemplate ? (isEs ? `Nuevo: ${selectedTemplate.name}` : `New: ${selectedTemplate.name}`) : t.get('reportsView.customReport', 'Generate Custom Report')}
-                  </h3>
-                  <button onClick={() => { setShowNewModal(false); setSelectedTemplate(null); }}
-                    className="p-1 rounded-lg transition-colors hover:bg-surface-muted md:hidden" style={{ color: 'var(--muted-foreground)' }}>
-                    <X size={16} />
-                  </button>
-                </div>
+      {showNewModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setShowNewModal(false)}
+            aria-hidden="true"
+          />
+          <div className="relative flex w-full max-w-3xl flex-col gap-5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-2xl md:flex-row">
+            <div className="flex-1 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 id="report-modal-title" className="text-base font-semibold text-[var(--foreground)]">
+                  Generar informe
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setShowNewModal(false)}
+                  className="rounded-lg p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                  aria-label="Cerrar"
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
+              </div>
 
-                <div>
-                  <label className="text-xs font-semibold mb-1.5 block text-[var(--muted-foreground)]">{t.get('reportsView.reportName', 'Report Name')}</label>
-                  <input 
-                    type="text" 
-                    defaultValue={selectedTemplate ? `${selectedTemplate.name} - ${new Date().toLocaleDateString()}` : (isEs ? "Informe de Auditoría Personalizado" : "Custom Audit Report")}
-                    className="w-full px-3 py-2 rounded-lg text-xs outline-none border bg-[var(--surface-muted)]"
-                    style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }} 
-                  />
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">Plantilla</p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {TEMPLATES.map((template) => {
+                    const selected = selectedTemplate.id === template.id;
+                    return (
+                      <button
+                        key={template.id}
+                        type="button"
+                        onClick={() => setSelectedTemplate(template)}
+                        className="rounded-lg border p-3 text-left transition-colors"
+                        style={{
+                          borderColor: selected ? 'var(--gold)' : 'var(--border)',
+                          background: selected ? 'color-mix(in oklch, var(--gold) 7%, var(--surface))' : 'var(--surface-muted)',
+                        }}
+                        aria-pressed={selected}
+                      >
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold text-[var(--foreground)]">{template.name}</span>
+                          <span className="text-[10px] font-bold text-[var(--faint-foreground)]">{template.format}</span>
+                        </span>
+                        <span className="mt-1 block text-[11px] leading-relaxed text-[var(--muted-foreground)]">
+                          {template.description}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs font-semibold mb-1.5 block text-[var(--muted-foreground)]">{t.get('reportsView.dateRange', 'Date Range')}</label>
-                    <select className="w-full px-3 py-2 rounded-lg text-xs outline-none border bg-[var(--surface-muted)]" style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }}>
-                      <option value="last-7">{isEs ? 'Últimos 7 días' : 'Last 7 Days'}</option>
-                      <option value="last-30">{isEs ? 'Últimos 30 días' : 'Last 30 Days'}</option>
-                      <option value="last-90">{isEs ? 'Últimos 90 días' : 'Last 90 Days'}</option>
-                      <option value="custom">{t.get('reportsView.customRange', 'Custom Range')}</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold mb-1.5 block text-[var(--muted-foreground)]">{t.get('reportsView.schedule', 'Schedule')}</label>
-                    <select className="w-full px-3 py-2 rounded-lg text-xs outline-none border bg-[var(--surface-muted)]" style={{ borderColor: 'var(--border)', color: 'var(--foreground)' }}>
-                      <option value="one-off">{t.get('reportsView.oneOff', 'One-off Report')}</option>
-                      <option value="weekly">{t.get('reportsView.weekly', 'Weekly Recurring')}</option>
-                      <option value="monthly">{t.get('reportsView.monthly', 'Monthly Recurring')}</option>
-                    </select>
-                  </div>
-                </div>
+              <div className="flex justify-end gap-2 border-t border-[var(--border)] pt-3">
+                <button
+                  type="button"
+                  onClick={() => setShowNewModal(false)}
+                  className="rounded-lg px-3 py-2 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleGenerateReport}
+                  disabled={generating}
+                  className="rounded-lg bg-[var(--gold)] px-4 py-2 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90 disabled:opacity-50"
+                >
+                  {generating ? 'Generando…' : 'Generar y descargar'}
+                </button>
+              </div>
+            </div>
 
-                <div>
-                  <label className="text-xs font-semibold mb-1.5 block text-[var(--muted-foreground)]">{t.get('reportsView.recipientEmails', 'Recipient Emails')}</label>
-                  <div className="flex flex-wrap gap-1.5 p-2 rounded-lg border bg-[var(--surface-muted)]" style={{ borderColor: 'var(--border)' }}>
-                    <span className="text-[10px] bg-[var(--surface)] px-1.5 py-0.5 rounded border flex items-center gap-1">
-                      admin@apkg.local <X size={10} className="cursor-pointer" />
-                    </span>
-                    <span className="text-[10px] bg-[var(--surface)] px-1.5 py-0.5 rounded border flex items-center gap-1">
-                      security@apkg.local <X size={10} className="cursor-pointer" />
-                    </span>
-                    <input 
-                      type="text" 
-                      placeholder={isEs ? "Añadir email..." : "Add email..."} 
-                      className="bg-transparent outline-none text-xs flex-1 min-w-[60px]"
-                      style={{ color: 'var(--foreground)' }}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-xs font-semibold mb-1.5 block text-[var(--muted-foreground)]">{t.get('reportsView.includeSections', 'Include Sections')}</label>
-                  <div className="grid grid-cols-2 gap-2 p-3 rounded-lg border bg-[var(--surface-muted)]" style={{ borderColor: 'var(--border)' }}>
-                    {activeSections.map((s: string, i: number) => (
-                      <label key={i} className="flex items-center gap-2 text-xs cursor-pointer select-none" style={{ color: 'var(--foreground)' }}>
-                        <input type="checkbox" defaultChecked className="rounded text-[var(--violet)] focus:ring-0" />
-                        {s}
-                      </label>
+            <div className="hidden w-full flex-col justify-between border-l border-[var(--border)] pl-5 md:flex md:w-64">
+              <div>
+                <span className="mb-3 block text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
+                  Contenido de la plantilla
+                </span>
+                <div className="flex aspect-[3/4] flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4 shadow-inner">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
+                      <span className="text-[10px] font-semibold text-[var(--foreground)]">{selectedTemplate.name}</span>
+                      <span className="rounded bg-[var(--gold)] px-1.5 py-0.5 text-[9px] font-bold text-[#07110f]">
+                        {selectedTemplate.format}
+                      </span>
+                    </div>
+                    {selectedTemplate.sections.map((section) => (
+                      <div key={section} className="flex items-center gap-1.5">
+                        <span className="h-1 w-1 rounded-full bg-[var(--gold)]" aria-hidden="true" />
+                        <span className="text-[10px] text-[var(--muted-foreground)]">{section}</span>
+                      </div>
                     ))}
                   </div>
-                </div>
-
-                <div className="flex justify-end gap-2 pt-3 border-t" style={{ borderColor: 'var(--border)' }}>
-                  <button onClick={() => { setShowNewModal(false); setSelectedTemplate(null); }}
-                    className="px-3 py-2 rounded-lg text-xs transition-colors hover:bg-surface-muted"
-                    style={{ color: 'var(--muted-foreground)' }}>
-                    {t.get('reportsView.cancel', 'Cancel')}
-                  </button>
-                  <button onClick={handleGenerateReport}
-                    disabled={generating}
-                    className="px-4 py-2 rounded-lg text-xs font-semibold text-white transition-all hover:brightness-110 bg-[var(--violet-solid)] disabled:opacity-50">
-                    {generating ? t.get('reportsView.generating', 'Generating...') : t.get('reportsView.generateReport', 'Generate Report')}
-                  </button>
-                </div>
-              </div>
-
-              {/* Live Preview Column */}
-              <div className="w-full md:w-64 border-l pl-5 flex flex-col justify-between hidden md:flex" style={{ borderColor: 'var(--border)' }}>
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] block mb-3 text-[var(--muted-foreground)]">
-                    {t.get('reportsView.livePreview', 'Template Live Preview')}
-                  </span>
-                  
-                  {/* Minified PDF Layout Preview */}
-                  <div className="rounded-xl border p-4 bg-[var(--surface-muted)] space-y-3 relative shadow-inner aspect-[3/4] flex flex-col justify-between" style={{ borderColor: 'var(--border)' }}>
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between border-b pb-2" style={{ borderColor: 'var(--border)' }}>
-                        <div className="h-3 w-16 bg-slate-350 dark:bg-slate-700 rounded animate-pulse" />
-                        <div className="h-3.5 w-6 bg-[var(--violet-solid)] rounded" />
-                      </div>
-                      <div className="h-2 w-full bg-slate-300 dark:bg-slate-700 rounded" />
-                      <div className="h-2 w-[80%] bg-slate-300 dark:bg-slate-700 rounded" />
-                      <div className="h-2 w-[90%] bg-slate-300 dark:bg-slate-700 rounded" />
-                    </div>
-
-                    <div className="space-y-1 border-t pt-2" style={{ borderColor: 'var(--border)' }}>
-                      <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded" />
-                      <div className="h-1.5 w-12 bg-slate-200 dark:bg-slate-800 rounded" />
-                    </div>
-
-                    <div className="text-[9px] text-[var(--muted-foreground)] font-mono text-center select-none pt-2 border-t" style={{ borderColor: 'var(--border)' }}>
-                      {t.replace(t.get('reportsView.page', 'PAGE {current} OF {total}'), { current: 1, total: 3 })}
-                    </div>
+                  <div className="border-t border-[var(--border)] pt-2 text-center font-mono text-[9px] text-[var(--faint-foreground)]">
+                    {activeProjectName}
                   </div>
                 </div>
-
-                <div className="pt-4 text-center">
-                  <span className="text-[10px] font-mono text-[var(--muted-foreground)] block">
-                    {t.replace(t.get('reportsView.targetFormat', 'Target Format: {format}'), { format: selectedTemplate ? 'PDF Document' : 'Custom Output' })}
-                  </span>
-                </div>
               </div>
-
+              <p className="pt-4 text-center font-mono text-[10px] text-[var(--muted-foreground)]">
+                Generado a partir del modelo persistido
+              </p>
             </div>
           </div>
-        );
-      })()}
+        </div>
+      )}
     </div>
   );
 }
@@ -350,13 +374,11 @@ function formatBytes(bytes: number): string {
 
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
   URL.revokeObjectURL(url);
-  document.body.removeChild(a);
+  document.body.removeChild(anchor);
 }
-
-

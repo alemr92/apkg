@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { BookOpen, ShieldCheck, BarChart3, Code, Table, FileText, CheckCircle, Globe } from 'lucide-react';
+import { BarChart3, BookOpen, CheckCircle, Code, FileText, Globe, ShieldCheck, Table } from 'lucide-react';
 import { api } from '@/lib/api';
 import { buildCSV, buildMarkdown, buildHTML } from '../../lib/reportExporter';
+import { PageHeader, PremiumCard } from '@/components/premium';
 
 interface ExportViewProps {
   projectName: string;
@@ -17,32 +18,53 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
 
   const types = [
     {
-      id: 'pdf-onboarding', label: 'PDF Onboarding', desc: 'Guía completa para nuevos desarrolladores (~30 páginas)',
-      icon: BookOpen, color: '#6366f1', bg: '#6366f115',
+      id: 'pdf-audit',
+      label: 'Resumen del proyecto',
+      desc: 'Qué es, qué hace, tecnologías, estructura, métricas y estado general.',
+      icon: ShieldCheck,
+      color: 'var(--gold)',
     },
     {
-      id: 'pdf-audit', label: 'PDF Audit', desc: 'Resumen ejecutivo con score, insights y recomendaciones (~8 páginas)',
-      icon: ShieldCheck, color: '#10b981', bg: '#10b98115',
+      id: 'pdf-onboarding',
+      label: 'Onboarding',
+      desc: 'Cómo preparar el entorno, ejecutar, comprender y empezar a trabajar en el proyecto.',
+      icon: BookOpen,
+      color: 'var(--teal)',
     },
     {
-      id: 'pdf-technical', label: 'PDF Arquitectura', desc: 'Documentación técnica completa con análisis módulo por módulo',
-      icon: BarChart3, color: '#0ea5e9', bg: '#0ea5e915',
+      id: 'pdf-technical',
+      label: 'Arquitectura',
+      desc: 'Módulos, componentes, relaciones, diagramas, flujos y decisiones arquitectónicas.',
+      icon: BarChart3,
+      color: 'var(--sky)',
     },
     {
-      id: 'json', label: 'JSON', desc: 'Datos completos del análisis en formato JSON',
-      icon: Code, color: '#6366f1', bg: '#6366f115',
+      id: 'json',
+      label: 'JSON',
+      desc: 'Modelo de análisis completo en formato JSON.',
+      icon: Code,
+      color: 'var(--rose)',
     },
     {
-      id: 'csv', label: 'CSV', desc: 'Tabla plana de entidades y smells para hojas de cálculo',
-      icon: Table, color: '#10b981', bg: '#10b98115',
+      id: 'csv',
+      label: 'CSV',
+      desc: 'Tabla plana de entidades y hallazgos para hojas de cálculo.',
+      icon: Table,
+      color: 'var(--emerald)',
     },
     {
-      id: 'markdown', label: 'Markdown', desc: 'Reporte portable en formato Markdown',
-      icon: FileText, color: '#f59e0b', bg: '#f59e0b15',
+      id: 'markdown',
+      label: 'Markdown',
+      desc: 'Informe portable en formato Markdown.',
+      icon: FileText,
+      color: 'var(--muted-foreground)',
     },
     {
-      id: 'html', label: 'HTML', desc: 'Reporte visual en formato HTML',
-      icon: Globe, color: '#ec4899', bg: '#ec489915',
+      id: 'html',
+      label: 'HTML',
+      desc: 'Informe visual autocontenido en formato HTML.',
+      icon: Globe,
+      color: 'var(--coral)',
     },
   ];
 
@@ -54,14 +76,16 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
       if (type.startsWith('pdf-')) {
         const pdfType = type.replace('pdf-', '') as 'onboarding' | 'audit' | 'technical';
         const blob = await api.exportPDF(projectId, pdfType);
-        downloadBlob(blob, `${projectName}-${pdfType}-report.pdf`);
+        const suffix =
+          pdfType === 'audit' ? 'resumen' : pdfType === 'technical' ? 'arquitectura' : 'onboarding';
+        downloadBlob(blob, `${projectName}-${suffix}.pdf`);
       } else if (type === 'json') {
         const jsonData = model
           ? { ...model, _exported_at: new Date().toISOString() }
           : { project_name: projectName, _exported_at: new Date().toISOString(), note: 'No analysis data available' };
         downloadBlob(
           new Blob([JSON.stringify(jsonData, null, 2)], { type: 'application/json' }),
-          `${projectName}-analysis.json`
+          `${projectName}-analysis.json`,
         );
       } else if (type === 'csv') {
         downloadBlob(new Blob([buildCSV(model, projectName)], { type: 'text/csv' }), `${projectName}-analysis.csv`);
@@ -72,7 +96,7 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
       }
       setDone(type);
     } catch (err: any) {
-      setError(err?.message || 'Export failed');
+      setError(err?.message || 'No se pudo exportar el análisis.');
     } finally {
       setExporting(null);
     }
@@ -80,48 +104,71 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold" style={{ color: 'var(--theme-text)' }}>Exportar análisis</h2>
-        <p className="text-sm mt-1" style={{ color: 'var(--theme-text-tertiary)' }}>
-          Descarga el análisis de <strong style={{ color: 'var(--color-brand-primary)' }}>{projectName}</strong> en el formato que prefieras
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Entrega"
+        title="Exportar análisis"
+        description={`Descarga el análisis de ${projectName} en el formato que necesites. Los tres informes PDF conservan el contenido técnico completo.`}
+      />
 
       {error && (
-        <div className="p-4 rounded-xl text-sm text-red-600 bg-red-50 dark:bg-red-900/20 dark:text-red-400 border border-red-200 dark:border-red-800">
+        <div
+          className="rounded-xl border p-4 text-sm"
+          style={{
+            background: 'color-mix(in oklch, var(--coral) 10%, transparent)',
+            borderColor: 'var(--coral)',
+            color: 'var(--coral)',
+          }}
+        >
           {error}
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {types.map(({ id, label, desc, icon: Icon, color, bg }) => (
-          <button
-            key={id}
-            onClick={() => handleExport(id)}
-            disabled={exporting !== null}
-            className="relative p-6 rounded-2xl border text-left transition-all group disabled:opacity-50 hover:shadow-lg hover:-translate-y-0.5"
-            style={{
-              backgroundColor: 'var(--theme-bg-secondary)',
-              borderColor: done === id ? color : 'var(--theme-border)',
-            }}
-          >
-            {done === id && (
-              <div className="absolute top-3 right-3">
-                <CheckCircle className="w-5 h-5" style={{ color }} />
-              </div>
-            )}
-            <div className="flex items-center justify-center w-12 h-12 rounded-2xl mb-4" style={{ backgroundColor: bg }}>
-              {exporting === id ? (
-                <div className="w-6 h-6 border-2 border-transparent rounded-full animate-spin" style={{ borderTopColor: color, borderRightColor: color }} />
-              ) : (
-                <Icon className="w-6 h-6" style={{ color }} />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {types.map(({ id, label, desc, icon: Icon, color }) => {
+          const isDone = done === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => handleExport(id)}
+              disabled={exporting !== null}
+              className="premium-card premium-card-interactive relative flex flex-col gap-4 p-5 text-left disabled:opacity-50"
+              style={{ borderColor: isDone ? color : undefined }}
+            >
+              {isDone && (
+                <span className="absolute right-4 top-4">
+                  <CheckCircle size={18} style={{ color }} aria-hidden="true" />
+                </span>
               )}
-            </div>
-            <h3 className="font-semibold text-sm mb-1" style={{ color: 'var(--theme-text)' }}>{label}</h3>
-            <p className="text-xs leading-relaxed" style={{ color: 'var(--theme-text-tertiary)' }}>{desc}</p>
-          </button>
-        ))}
+              <span
+                className="flex h-11 w-11 items-center justify-center rounded-xl"
+                style={{ background: `color-mix(in oklch, ${color} 14%, transparent)`, color }}
+              >
+                {exporting === id ? (
+                  <span
+                    className="h-5 w-5 animate-spin rounded-full border-2 border-transparent"
+                    style={{ borderTopColor: color, borderRightColor: color }}
+                  />
+                ) : (
+                  <Icon size={20} aria-hidden="true" />
+                )}
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-[var(--foreground)]">{label}</span>
+                <span className="mt-1 block text-xs leading-relaxed text-[var(--muted-foreground)]">{desc}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
+
+      <PremiumCard className="p-5">
+        <h3 className="text-sm font-semibold text-[var(--foreground)]">Sobre los informes PDF</h3>
+        <p className="mt-1 text-xs leading-relaxed text-[var(--muted-foreground)]">
+          Los PDF se generan a partir del modelo de análisis persistido. Si un informe falla, comprueba que el
+          análisis del proyecto ha terminado y que el backend está disponible.
+        </p>
+      </PremiumCard>
     </div>
   );
 }
@@ -129,7 +176,10 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = filename;
-  document.body.appendChild(a); a.click();
-  URL.revokeObjectURL(url); document.body.removeChild(a);
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  URL.revokeObjectURL(url);
+  document.body.removeChild(a);
 }
