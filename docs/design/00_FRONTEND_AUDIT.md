@@ -99,3 +99,8 @@ El frontend era visualmente heterogéneo y, sobre todo, **mezclaba datos reales 
 
 Evidencia “antes”: `docs/design/evidence/before/`.
 Evidencia “después”: `docs/design/evidence/` y `docs/design/evidence/sections/`.
+
+### Documentos relacionados
+
+- `11_FULL_APP_ANALYSIS.md`: análisis completo de producto, secciones, visualizaciones, librerías, PDFs y puntos de mejora priorizados.
+- `12_EVOLUTION_ROADMAP.md`: roadmap de evolución a 12 meses con fases, backlog, KPIs y riesgos.

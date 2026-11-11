@@ -62,3 +62,10 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 - `master` está por delante de `origin/master`; **no se hizo push**.
 - No se ejecutaron `reset --hard`, `clean`, `checkout` de trabajo del usuario ni cambios de remoto.
 - `git diff --check` no reporta errores de whitespace.
+
+## 5. Commits posteriores al dossier
+
+| Hash | Mensaje | Alcance |
+| --- | --- | --- |
+| `df07725` | `feat(workspace): allow forcing live API mode during development` | `VITE_APKG_FORCE_API=true` para probar la API real sin anular el modelo generado |
+| `6d518cb` | `docs(product): add full application analysis and evolution roadmap` | `11_FULL_APP_ANALYSIS.md` y `12_EVOLUTION_ROADMAP.md` |
