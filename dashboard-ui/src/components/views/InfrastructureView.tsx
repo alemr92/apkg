@@ -1,114 +1,68 @@
-import { Server, Database, Boxes, Info } from 'lucide-react';
-import { useTranslation } from '@/hooks/useTranslation';
+import { Boxes, Database, Info, Server } from 'lucide-react';
 import type { AnalysisModel } from '@/types';
+import { EmptyState, PageHeader, PremiumCard } from '@/components/premium';
 
 interface InfrastructureViewProps {
   model?: AnalysisModel;
 }
 
-interface DetectableTech {
-  label: string;
-  values: string[];
-  icon: typeof Server;
-}
-
-/**
- * Static technology inventory.
- *
- * APKG is a source-code analyzer. It does not collect CPU, memory, request
- * rates, replica health, or cluster status. The previous version of this view
- * displayed hardcoded infrastructure metrics as if they were live telemetry.
- * This version only shows what is actually present in the persisted model.
- */
 export function InfrastructureView({ model }: InfrastructureViewProps) {
-  const { t } = useTranslation();
   const stack = (model as any)?.technology_stack || {};
 
-  const groups: DetectableTech[] = [
-    { label: t.get('infrastructureView.platforms', 'Platforms'), values: stack.platforms || [], icon: Server },
-    { label: t.get('infrastructureView.frameworks', 'Frameworks'), values: stack.frameworks || [], icon: Boxes },
-    { label: t.get('infrastructureView.libraries', 'Libraries'), values: stack.libraries || [], icon: Database },
-    { label: t.get('infrastructureView.patterns', 'Detected patterns'), values: stack.patterns || [], icon: Boxes },
+  const groups = [
+    { label: 'Plataformas', values: stack.platforms || [], icon: Server, color: 'var(--sky)' },
+    { label: 'Frameworks', values: stack.frameworks || [], icon: Boxes, color: 'var(--gold)' },
+    { label: 'Librerías', values: stack.libraries || [], icon: Database, color: 'var(--teal)' },
+    { label: 'Patrones detectados', values: stack.patterns || [], icon: Boxes, color: 'var(--rose)' },
   ].filter((group) => group.values.length > 0);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold flex items-center gap-2.5" style={{ color: 'var(--foreground)' }}>
-          <Server className="h-6 w-6 text-[var(--violet)]" />
-          <span>{t.get('infrastructureView.title', 'Infrastructure & Services Stack')}</span>
-        </h2>
-        <p className="mt-1 text-sm" style={{ color: 'var(--muted-foreground)' }}>
-          {t.get(
-            'infrastructureView.subtitle',
-            'Technology inventory detected from source code. Runtime health is not collected by APKG.',
-          )}
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Arquitectura"
+        title="Infraestructura y stack"
+        description="Inventario de tecnologías detectadas a partir del código fuente. APKG no recopila telemetría de ejecución."
+      />
 
-      <div
-        className="rounded-xl border p-4 flex items-start gap-3"
-        style={{
-          background: 'color-mix(in oklch, var(--amber) 8%, var(--surface))',
-          borderColor: 'color-mix(in oklch, var(--amber) 30%, var(--border))',
-        }}
-      >
-        <Info className="h-5 w-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--amber)' }} />
-        <div className="text-xs leading-relaxed" style={{ color: 'var(--muted-foreground)' }}>
-          <p className="font-semibold" style={{ color: 'var(--foreground)' }}>
-            {t.get('infrastructureView.noTelemetryTitle', 'No runtime telemetry')}
-          </p>
-          <p>
-            {t.get(
-              'infrastructureView.noTelemetryBody',
-              'APKG performs deterministic static analysis. It cannot report CPU load, memory usage, active connections, latency, replica health, or cluster status without a separate monitoring integration.',
-            )}
+      <div className="flex items-start gap-3 rounded-xl border border-[color-mix(in_oklch,var(--gold)_28%,var(--border))] bg-[color-mix(in_oklch,var(--gold)_7%,var(--surface))] p-4">
+        <Info size={18} className="mt-0.5 flex-shrink-0 text-[var(--gold)]" aria-hidden="true" />
+        <div className="text-xs leading-relaxed text-[var(--muted-foreground)]">
+          <p className="font-semibold text-[var(--foreground)]">Sin telemetría de ejecución</p>
+          <p className="mt-1">
+            APKG realiza análisis estático determinista. No puede informar carga de CPU, memoria, conexiones activas,
+            latencia, salud de réplicas ni estado de clúster sin una integración de monitorización independiente.
           </p>
         </div>
       </div>
 
       {groups.length === 0 ? (
-        <div
-          className="rounded-xl border p-8 text-center text-sm"
-          style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--muted-foreground)' }}
-        >
-          {t.get(
-            'infrastructureView.empty',
-            'No technology stack was detected in this analysis model.',
-          )}
-        </div>
+        <EmptyState
+          title="Sin stack detectado"
+          description="No se ha detectado un stack tecnológico en este modelo de análisis."
+          icon={<Server size={20} aria-hidden="true" />}
+        />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {groups.map((group) => {
             const Icon = group.icon;
             return (
-              <div
-                key={group.label}
-                className="rounded-xl border p-5"
-                style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
-              >
-                <div className="flex items-center gap-2 mb-3">
-                  <Icon className="h-4 w-4" style={{ color: 'var(--violet)' }} />
-                  <h3 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--muted-foreground)' }}>
-                    {group.label}
-                  </h3>
+              <PremiumCard key={group.label} className="p-5">
+                <div className="mb-3 flex items-center gap-2">
+                  <Icon size={15} style={{ color: group.color }} aria-hidden="true" />
+                  <h3 className="text-sm font-semibold text-[var(--foreground)]">{group.label}</h3>
+                  <span className="ml-auto text-xs tabular-nums text-[var(--faint-foreground)]">{group.values.length}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {group.values.map((value: string) => (
                     <span
                       key={value}
-                      className="rounded-lg border px-2.5 py-1 text-xs font-semibold"
-                      style={{
-                        background: 'var(--surface-muted)',
-                        borderColor: 'var(--border)',
-                        color: 'var(--foreground)',
-                      }}
+                      className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)]"
                     >
                       {value}
                     </span>
                   ))}
                 </div>
-              </div>
+              </PremiumCard>
             );
           })}
         </div>

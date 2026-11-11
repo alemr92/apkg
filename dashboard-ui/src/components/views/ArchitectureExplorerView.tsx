@@ -3,6 +3,8 @@ import { useParams } from 'react-router-dom';
 import { api } from '@/lib/api';
 import { MermaidRenderer } from '../ui/MermaidRenderer';
 import type { AnalysisModel } from '@/types';
+import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
+import { ChevronLeft, Copy, Download, Map, X } from 'lucide-react';
 
 interface ViewInfo {
   type: string;
@@ -42,29 +44,60 @@ interface ArchitectureViewData {
 
 const VIEW_ORDER = ['landscape', 'system', 'container', 'component', 'dependency', 'context', 'flow'];
 
-const VIEW_ICONS: Record<string, string> = {
-  landscape: '🏞️',
-  system: '🔧',
-  container: '📦',
-  component: '🧩',
-  dependency: '🔗',
-  context: '🎯',
-  flow: '🔄',
+const VIEW_TITLES: Record<string, string> = {
+  landscape: 'Panorama del sistema',
+  system: 'Sistema',
+  container: 'Contenedores',
+  component: 'Componentes',
+  dependency: 'Dependencias',
+  context: 'Contexto',
+  flow: 'Flujos',
+};
+
+const TYPE_LABELS: Record<string, string> = {
+  system: 'Sistema',
+  subsystem: 'Subsistema',
+  container: 'Contenedor',
+  layer: 'Capa',
+  bounded_context: 'Contexto delimitado',
+  external: 'Externo',
+  component: 'Componente',
+  controller: 'Controlador',
+  service: 'Servicio',
+  repository: 'Repositorio',
+  dto: 'DTO',
+  api_endpoint: 'Endpoint',
+  database: 'Base de datos',
+  participant: 'Participante',
+  flow: 'Flujo',
+  entity: 'Entidad',
+  method: 'Método',
+  internal_system: 'Sistema interno',
+  default: 'Elemento',
+};
+
+const METRIC_LABELS: Record<string, string> = {
+  complexity: 'Complejidad',
+  coupling: 'Acoplamiento',
+  loc: 'LOC',
 };
 
 const TYPE_COLORS: Record<string, string> = {
-  system: 'var(--violet)',
+  system: 'var(--gold)',
   subsystem: 'var(--sky)',
   container: 'var(--teal)',
-  layer: 'var(--amber)',
-  bounded_context: 'var(--coral)',
-  external: 'var(--muted-foreground)',
-  component: 'var(--violet)',
-  service: 'var(--sky)',
+  layer: 'var(--gold)',
+  bounded_context: 'var(--rose)',
+  external: 'var(--faint-foreground)',
+  component: 'var(--gold)',
+  controller: 'var(--sky)',
+  service: 'var(--gold)',
+  repository: 'var(--teal)',
+  dto: 'var(--rose)',
   api_endpoint: 'var(--teal)',
-  database: 'var(--amber)',
+  database: 'var(--gold)',
   participant: 'var(--muted-foreground)',
-  flow: 'var(--coral)',
+  flow: 'var(--rose)',
   entity: 'var(--muted-foreground)',
   method: 'var(--muted-foreground)',
   internal_system: 'var(--sky)',
@@ -84,19 +117,28 @@ function entityList(model: any, key: string): any[] {
   return Array.isArray(value) ? value : [];
 }
 
+function projectNameOf(model: any): string {
+  return (
+    model?.metadata?.project_name ||
+    model?.project_name ||
+    model?.summary?.project_name ||
+    'Proyecto'
+  );
+}
+
 function buildLocalViewData(viewType: string, model: any): ArchitectureViewData {
   const groups: Array<[string, string, string]> = [
-    ['controllers', 'controller', 'API / Controller'],
-    ['services', 'service', 'Service'],
-    ['repositories', 'repository', 'Data / Repository'],
-    ['dtos', 'dto', 'DTO'],
+    ['controllers', 'controller', 'Capa de API'],
+    ['services', 'service', 'Lógica de negocio'],
+    ['repositories', 'repository', 'Acceso a datos'],
+    ['dtos', 'dto', 'Transferencia de datos'],
   ];
   const nodes: ViewNode[] = [
     {
       id: 'project',
-      label: model?.project_name || 'Project',
+      label: projectNameOf(model),
       type: 'system',
-      description: 'Root system',
+      description: 'Sistema raíz del análisis',
       technology: '',
       tags: [],
       children: [],
@@ -122,7 +164,7 @@ function buildLocalViewData(viewType: string, model: any): ArchitectureViewData 
         metrics: {
           complexity: entity.complexity || 0,
           coupling: entity.coupling || 0,
-          loc: entity.LOC || 0,
+          loc: entity.lines_of_code || entity.LOC || 0,
         },
       });
     }
@@ -136,7 +178,7 @@ function buildLocalViewData(viewType: string, model: any): ArchitectureViewData 
       for (const dep of Array.isArray(entity.dependencies) ? entity.dependencies : []) {
         const target = byName.get(dep);
         if (target) {
-          edges.push({ source, target, label: 'uses', type: 'dependency', technology: '' });
+          edges.push({ source, target, label: 'usa', type: 'dependency', technology: '' });
         }
       }
     }
@@ -144,8 +186,10 @@ function buildLocalViewData(viewType: string, model: any): ArchitectureViewData 
 
   return {
     type: viewType,
-    title: `${viewType.charAt(0).toUpperCase() + viewType.slice(1)} View`,
-    description: inStaticMode() ? 'Generated from the embedded analysis model' : 'Generated from local model',
+    title: VIEW_TITLES[viewType] || viewType,
+    description: inStaticMode()
+      ? 'Generado a partir del modelo de análisis embebido.'
+      : 'Generado a partir del modelo de análisis local.',
     nodes,
     edges,
     layout: 'hierarchical',
@@ -171,7 +215,7 @@ function buildLocalDiagram(viewType: string, model: any, format: 'mermaid' | 'pl
     return lines.join('\n');
   }
 
-  const lines = ['flowchart TD', `  root["${safeLabel(model?.project_name || 'Project')}"]`];
+  const lines = ['flowchart TD', `  root["${safeLabel(projectNameOf(model))}"]`];
   view.nodes.filter((node) => node.id !== 'project').forEach((node) => {
     lines.push(`  ${node.id.replace(/[^a-zA-Z0-9_]/g, '_')}["${safeLabel(node.label)}"]`);
     lines.push(`  root --> ${node.id.replace(/[^a-zA-Z0-9_]/g, '_')}`);
@@ -182,6 +226,34 @@ function buildLocalDiagram(viewType: string, model: any, format: 'mermaid' | 'pl
     lines.push(`  ${source} --> ${target}`);
   });
   return lines.join('\n');
+}
+
+const DIAGRAM_REPLACEMENTS: Array<[RegExp, string]> = [
+  [/Controllers \(API Layer\)/g, 'Controladores (capa API)'],
+  [/Services \(Business Logic\)/g, 'Servicios (lógica de negocio)'],
+  [/Repositories \(Data Access\)/g, 'Repositorios (acceso a datos)'],
+  [/DTOs \/ Models/g, 'DTOs / Modelos'],
+  [/contains (\d+)/g, 'contiene $1'],
+  [/uses/g, 'usa'],
+];
+
+function localizeDiagram(code: string, projectName: string): string {
+  let result = code.replace(/(\[\s*"?)Unknown("\s*\])/g, `$1${projectName}$2`);
+  for (const [pattern, replacement] of DIAGRAM_REPLACEMENTS) {
+    result = result.replace(pattern, replacement);
+  }
+  return result;
+}
+
+function resolveNodeLabel(node: ViewNode, model: any): string {
+  const label = safeLabel(node.label);
+  if (node.id === 'project' || node.type === 'system') {
+    const candidate = label.toLowerCase();
+    if (!candidate || candidate === 'unknown' || candidate === 'project' || candidate === 'root') {
+      return projectNameOf(model);
+    }
+  }
+  return label;
 }
 
 export function ArchitectureExplorerView({ model: _model }: { model: AnalysisModel }) {
@@ -205,17 +277,15 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
   const viewportRef = useRef<HTMLDivElement>(null);
   const [svgSize, setSvgSize] = useState<{ w: number; h: number } | null>(null);
 
-  // Compute the scale+pan to fit the SVG centered in the viewport
   const fitToView = useCallback((svgW: number, svgH: number) => {
     const vp = viewportRef.current;
     if (!vp || svgW <= 0 || svgH <= 0) return;
     const vpW = vp.clientWidth || 800;
     const vpH = vp.clientHeight || 520;
-    const padding = 32; // px of breathing room on each side
+    const padding = 32;
     const scaleX = (vpW - padding * 2) / svgW;
     const scaleY = (vpH - padding * 2) / svgH;
-    const scale = Math.min(scaleX, scaleY, 2); // never start bigger than 2×
-    // Center the scaled diagram
+    const scale = Math.min(scaleX, scaleY, 2);
     const centeredX = (vpW - svgW * scale) / 2;
     const centeredY = (vpH - svgH * scale) / 2;
     zoomRef.current = scale;
@@ -224,11 +294,13 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
     setPan({ x: centeredX, y: centeredY });
   }, []);
 
-  // Called by MermaidRenderer after SVG is in DOM with its natural size
-  const handleDiagramRendered = useCallback((w: number, h: number) => {
-    setSvgSize({ w, h });
-    fitToView(w, h);
-  }, [fitToView]);
+  const handleDiagramRendered = useCallback(
+    (w: number, h: number) => {
+      setSvgSize({ w, h });
+      fitToView(w, h);
+    },
+    [fitToView],
+  );
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (e.button !== 0) return;
@@ -240,25 +312,18 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
   const handleMouseMove = (e: React.MouseEvent) => {
     if (!isDragging) return;
     e.preventDefault();
-    const newPan = {
-      x: e.clientX - dragStart.current.x,
-      y: e.clientY - dragStart.current.y,
-    };
+    const newPan = { x: e.clientX - dragStart.current.x, y: e.clientY - dragStart.current.y };
     panRef.current = newPan;
     setPan(newPan);
   };
 
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
+  const handleMouseUp = () => setIsDragging(false);
 
   const handleWheel = (e: React.WheelEvent) => {
-    // Only zoom when Ctrl is held — otherwise let the page scroll normally
     if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
     const factor = e.deltaY > 0 ? 0.9 : 1.1;
     const newScale = Math.min(4, Math.max(0.1, zoomRef.current * factor));
-    // Zoom toward cursor position
     const rect = viewportRef.current?.getBoundingClientRect();
     if (rect) {
       const mouseX = e.clientX - rect.left;
@@ -284,125 +349,75 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
   }, [svgSize, fitToView]);
 
   const { projectId: routeProjectId } = useParams<{ projectId: string }>();
-  const projectId = routeProjectId || 'ecommerce-api';
+  const projectId = routeProjectId || '';
 
   useEffect(() => {
     if (inStaticMode()) {
-      setViews(VIEW_ORDER.map((t) => ({
-        type: t,
-        title: t.charAt(0).toUpperCase() + t.slice(1),
-        description: 'Generated from the embedded model',
-      })));
+      setViews(
+        VIEW_ORDER.map((t) => ({
+          type: t,
+          title: VIEW_TITLES[t] || t,
+          description: 'Generado a partir del modelo embebido.',
+        })),
+      );
       setActiveView('landscape');
       return;
     }
-    api.listArchitectureViews(projectId).then((res) => {
-      const sorted = [...res.views].sort(
-        (a, b) => VIEW_ORDER.indexOf(a.type) - VIEW_ORDER.indexOf(b.type)
-      );
-      setViews(sorted);
-      if (sorted.length > 0 && sorted[0]) setActiveView(sorted[0].type);
-    }).catch(() => {
-      setViews(VIEW_ORDER.map((t) => ({
-        type: t,
-        title: t.charAt(0).toUpperCase() + t.slice(1),
-        description: '',
-      })));
-    });
+    api
+      .listArchitectureViews(projectId)
+      .then((res) => {
+        const sorted = [...res.views].sort(
+          (a, b) => VIEW_ORDER.indexOf(a.type) - VIEW_ORDER.indexOf(b.type),
+        );
+        setViews(sorted);
+        if (sorted.length > 0 && sorted[0]) setActiveView(sorted[0].type);
+      })
+      .catch(() => {
+        setViews(
+          VIEW_ORDER.map((t) => ({ type: t, title: VIEW_TITLES[t] || t, description: '' })),
+        );
+      });
   }, [projectId]);
 
-  const loadView = useCallback(async (viewType: string) => {
-    setLoading(true);
-    setError(null);
-    setSelectedNode(null);
-    setExportedCode(null);
-    setShowExport(false);
-    setDrillStack([]);
-    setDiagramCode(null);
-    if (inStaticMode()) {
-      setViewData(buildLocalViewData(viewType, _model));
-      setLoading(false);
-      return;
-    }
-    try {
-      const data = await api.getArchitectureView(projectId, viewType);
-      setViewData(data);
-    } catch (err: any) {
-      // Fallback: build a simple view from local model
-      if (_model && _model.entities && viewType === 'landscape') {
-        setViewData({
-          type: 'landscape',
-          title: 'System Landscape',
-          description: 'Generated from local model',
-          nodes: [
-            {
-              id: 'project',
-              label: _model.project_name || 'Project',
-              type: 'system',
-              description: '',
-              technology: '',
-              tags: [],
-              children: [],
-              properties: {},
-              metrics: {},
-            },
-            ...(_model.entities?.controllers || []).map((e: any) => ({
-              id: `entity-${e.name}`,
-              label: e.name,
-              type: 'controller',
-              description: '',
-              technology: 'controller',
-              tags: [],
-              children: [],
-              properties: {},
-              metrics: { complexity: e.complexity || 0, coupling: e.coupling || 0 },
-            })),
-            ...(_model.entities?.services || []).map((e: any) => ({
-              id: `entity-${e.name}`,
-              label: e.name,
-              type: 'service',
-              description: '',
-              technology: 'service',
-              tags: [],
-              children: [],
-              properties: {},
-              metrics: { complexity: e.complexity || 0, coupling: e.coupling || 0 },
-            })),
-            ...(_model.entities?.repositories || []).map((e: any) => ({
-              id: `entity-${e.name}`,
-              label: e.name,
-              type: 'repository',
-              description: '',
-              technology: 'repository',
-              tags: [],
-              children: [],
-              properties: {},
-              metrics: { complexity: e.complexity || 0, coupling: e.coupling || 0 },
-            })),
-          ],
-          edges: [],
-          layout: 'hierarchical',
-          properties: {},
-        });
-      } else {
-        setError(err.message || 'Failed to load view');
-        setViewData(null);
+  const loadView = useCallback(
+    async (viewType: string) => {
+      setLoading(true);
+      setError(null);
+      setSelectedNode(null);
+      setExportedCode(null);
+      setShowExport(false);
+      setDrillStack([]);
+      setDiagramCode(null);
+      if (inStaticMode()) {
+        setViewData(buildLocalViewData(viewType, _model));
+        setLoading(false);
+        return;
       }
-    } finally {
-      setLoading(false);
-    }
-  }, [projectId, _model]);
+      try {
+        const data = await api.getArchitectureView(projectId, viewType);
+        setViewData(data);
+      } catch (err: any) {
+        if (_model && _model.entities && viewType === 'landscape') {
+          setViewData(buildLocalViewData('landscape', _model));
+        } else {
+          setError(err.message || 'No se pudo cargar la vista de arquitectura.');
+          setViewData(null);
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [projectId, _model],
+  );
 
   useEffect(() => {
     if (activeView) loadView(activeView);
   }, [activeView, loadView]);
 
-  // Load diagram code automatically when activeView or exportFormat changes
   useEffect(() => {
     if (activeView) {
       setDiagramCode(null);
       setSvgSize(null);
-      // Reset pan/zoom while new diagram loads
       zoomRef.current = 1;
       panRef.current = { x: 0, y: 0 };
       setZoomScale(1);
@@ -411,7 +426,8 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
         setDiagramCode(buildLocalDiagram(activeView, _model, exportFormat));
         return;
       }
-      api.exportArchitectureView(projectId, activeView, exportFormat)
+      api
+        .exportArchitectureView(projectId, activeView, exportFormat)
         .then(setDiagramCode)
         .catch(() => setDiagramCode(null));
     }
@@ -429,23 +445,21 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
       setExportedCode(code);
       setShowExport(true);
     } catch (err: any) {
-      setError(err.message || 'Export failed');
+      setError(err.message || 'No se pudo exportar la vista.');
     }
   };
 
-  // Automatically update export when format changes and export panel is visible
   useEffect(() => {
     if (showExport && activeView) {
-      api.exportArchitectureView(projectId, activeView, exportFormat)
+      api
+        .exportArchitectureView(projectId, activeView, exportFormat)
         .then(setExportedCode)
-        .catch((err) => setError(err.message || 'Export failed'));
+        .catch((err) => setError(err.message || 'No se pudo exportar la vista.'));
     }
   }, [exportFormat, showExport, activeView, projectId]);
 
   const copyToClipboard = () => {
-    if (exportedCode) {
-      navigator.clipboard.writeText(exportedCode);
-    }
+    if (exportedCode) navigator.clipboard.writeText(exportedCode);
   };
 
   const drillInto = (node: ViewNode) => {
@@ -486,142 +500,185 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
   }, [viewData, drillStack]);
 
   const getNodeColor = (type: string) => TYPE_COLORS[type] || TYPE_COLORS.default;
+  const activeTitle = VIEW_TITLES[activeView] || viewData?.title || activeView;
+  const localizedDiagram = useMemo(
+    () => (diagramCode ? localizeDiagram(diagramCode, projectNameOf(_model)) : null),
+    [diagramCode, _model],
+  );
+  const localizedExport = useMemo(
+    () => (exportedCode ? localizeDiagram(exportedCode, projectNameOf(_model)) : null),
+    [exportedCode, _model],
+  );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col gap-3">
-        <div className="flex flex-wrap gap-1.5">
-          {views.map((v) => (
-            <button
-              key={v.type}
-              onClick={() => setActiveView(v.type)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all"
-              style={{
-                background: activeView === v.type ? 'var(--violet-solid)' : 'var(--surface)',
-                color: activeView === v.type ? '#fff' : 'var(--foreground)',
-                border: activeView === v.type ? 'none' : '1px solid var(--border)',
-              }}
-            >
-              {VIEW_ICONS[v.type] || ''} {v.title}
-            </button>
-          ))}
-        </div>
-        {/* Format selector + Export button */}
-        <div className="flex items-center gap-2">
-          <select
-            aria-label="Export format"
-            value={exportFormat}
-            onChange={(e) => setExportFormat(e.target.value as any)}
-            className="px-2 py-1 rounded text-xs"
-            style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--foreground)' }}
-          >
-            <option value="mermaid">Mermaid</option>
-            <option value="plantuml">PlantUML</option>
-          </select>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Arquitectura"
+        title="Vistas C4"
+        description="Panoramas de arquitectura derivados del modelo de análisis: sistema, contenedores, componentes, dependencias y flujos."
+        meta={
+          <span className="text-xs text-[var(--muted-foreground)]">
+            {projectNameOf(_model)} · {views.length} vistas disponibles
+          </span>
+        }
+        actions={<StatusPill tone="teal">Modelo determinista</StatusPill>}
+      />
+
+      <div
+        className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-1"
+        role="tablist"
+        aria-label="Vistas de arquitectura"
+      >
+        {views.map((view) => (
           <button
-            onClick={handleExport}
-            className="px-3 py-1 rounded-lg text-xs font-semibold"
-            style={{ background: 'var(--violet-solid)', color: '#fff' }}
+            key={view.type}
+            type="button"
+            role="tab"
+            aria-selected={activeView === view.type}
+            onClick={() => setActiveView(view.type)}
+            className="rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors"
+            style={{
+              background: activeView === view.type ? 'var(--surface)' : 'transparent',
+              color: activeView === view.type ? 'var(--foreground)' : 'var(--muted-foreground)',
+              boxShadow: activeView === view.type ? 'var(--shadow-card)' : 'none',
+            }}
           >
-            Export
+            {VIEW_TITLES[view.type] || view.title}
           </button>
-        </div>
+        ))}
       </div>
 
       {error && (
-        <div className="p-3 rounded-lg text-sm" style={{ background: 'color-mix(in oklch, var(--coral) 10%, transparent)', border: '1px solid var(--coral)', color: 'var(--coral)' }}>
+        <div
+          className="rounded-xl border p-3 text-sm"
+          style={{
+            background: 'color-mix(in oklch, var(--coral) 10%, transparent)',
+            borderColor: 'var(--coral)',
+            color: 'var(--coral)',
+          }}
+        >
           {error}
         </div>
       )}
 
       {loading && (
-        <div className="p-12 text-center text-sm" style={{ color: 'var(--muted-foreground)' }}>
-          Loading view...
-        </div>
+        <PremiumCard className="p-12 text-center">
+          <p className="text-sm text-[var(--muted-foreground)]">Cargando vista de arquitectura…</p>
+        </PremiumCard>
+      )}
+
+      {!loading && !viewData && !error && (
+        <EmptyState
+          title="Sin vista de arquitectura"
+          description="Ejecuta un análisis para generar las vistas C4 del proyecto."
+          icon={<Map size={20} aria-hidden="true" />}
+        />
       )}
 
       {!loading && viewData && (
         <>
-          <div className="p-4 rounded-xl" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
-            <div className="flex items-center justify-between mb-3">
-              <div>
-                <h2 className="text-lg font-bold" style={{ color: 'var(--foreground)' }}>{viewData.title}</h2>
-                {viewData.description && (
-                  <p className="text-xs mt-0.5" style={{ color: 'var(--muted-foreground)' }}>{viewData.description}</p>
-                )}
+          <PremiumCard className="p-5">
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-base font-semibold text-[var(--foreground)]">{activeTitle}</h2>
+                <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+                  {viewData.description || 'Diagrama generado a partir de entidades y dependencias reales.'}
+                </p>
               </div>
-              {drillStack.length > 0 && (
-                <button
-                  onClick={drillUp}
-                  className="px-2 py-1 rounded text-xs font-semibold"
-                  style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--foreground)' }}
+              <div className="flex flex-wrap items-center gap-2">
+                {drillStack.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={drillUp}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)]"
+                  >
+                    <ChevronLeft size={13} aria-hidden="true" />
+                    Volver
+                  </button>
+                )}
+                <select
+                  aria-label="Formato de exportación"
+                  value={exportFormat}
+                  onChange={(e) => setExportFormat(e.target.value as 'mermaid' | 'plantuml')}
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1.5 text-xs text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
                 >
-                  ← Back
+                  <option value="mermaid">Mermaid</option>
+                  <option value="plantuml">PlantUML</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={handleExport}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--gold)] px-3 py-1.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90"
+                >
+                  <Download size={13} aria-hidden="true" />
+                  Exportar
                 </button>
-              )}
+              </div>
             </div>
 
             {exportFormat === 'mermaid' && diagramCode ? (
-              <div className="mb-4 p-4 rounded-xl" style={{ background: 'var(--surface-muted)', border: '1px solid var(--border)' }}>
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted-foreground)' }}>
-                    📊 Diagrama Arquitectónico
-                  </h3>
-                  <div className="flex items-center gap-1.5 bg-[var(--surface)] p-1 rounded-lg border">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xs font-semibold text-[var(--foreground)]">Diagrama arquitectónico</h3>
+                  <div className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
                     <button
+                      type="button"
                       onClick={() => {
                         const newScale = Math.max(0.1, zoomRef.current / 1.25);
                         zoomRef.current = newScale;
                         setZoomScale(newScale);
                       }}
-                      className="px-2 py-0.5 text-[10px] font-bold rounded hover:bg-[var(--surface-muted)]"
-                      style={{ color: 'var(--foreground)' }}
-                      title="Zoom Out"
+                      className="rounded px-2 py-0.5 text-[10px] font-bold text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
+                      title="Reducir"
+                      aria-label="Reducir zoom"
                     >
-                      －
+                      −
                     </button>
-                    <span className="text-[10px] font-mono font-bold w-10 text-center select-none" style={{ color: 'var(--foreground)' }}>
+                    <span className="w-10 select-none text-center font-mono text-[10px] font-bold text-[var(--foreground)]">
                       {Math.round(zoomScale * 100)}%
                     </span>
                     <button
+                      type="button"
                       onClick={() => {
                         const newScale = Math.min(4, zoomRef.current * 1.25);
                         zoomRef.current = newScale;
                         setZoomScale(newScale);
                       }}
-                      className="px-2 py-0.5 text-[10px] font-bold rounded hover:bg-[var(--surface-muted)]"
-                      style={{ color: 'var(--foreground)' }}
-                      title="Zoom In"
+                      className="rounded px-2 py-0.5 text-[10px] font-bold text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
+                      title="Ampliar"
+                      aria-label="Ampliar zoom"
                     >
-                      ＋
+                      +
                     </button>
-                    <div className="w-[1px] h-3 bg-[var(--border)] mx-1" />
+                    <div className="mx-1 h-3 w-px bg-[var(--border)]" />
                     <button
+                      type="button"
                       onClick={resetView}
-                      className="px-2 py-0.5 text-[10px] font-bold rounded hover:bg-[var(--surface-muted)]"
-                      style={{ color: 'var(--foreground)' }}
-                      title="Fit to view"
+                      className="rounded px-2 py-0.5 text-[10px] font-bold text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
+                      title="Ajustar a la vista"
                     >
-                      ⊡ Fit
+                      Ajustar
                     </button>
-                    <span className="text-[9px] ml-1 select-none" style={{ color: 'var(--muted-foreground)' }}
-                      title="Drag to pan / Ctrl+Scroll to zoom">
-                      ✋ drag · Ctrl+🖱 zoom
+                    <span
+                      className="ml-1 select-none text-[9px] text-[var(--muted-foreground)]"
+                      title="Arrastra para mover / Ctrl+rueda para zoom"
+                    >
+                      Arrastrar · Ctrl+rueda
                     </span>
                   </div>
                 </div>
-                {/* Viewport: fixed height, overflow hidden, pan+zoom inside */}
                 <div
                   ref={viewportRef}
-                  className="rounded-lg shadow-sm"
+                  className="rounded-lg border border-[var(--border)]"
                   style={{
                     overflow: 'hidden',
                     height: '560px',
                     position: 'relative',
                     cursor: isDragging ? 'grabbing' : 'grab',
                     userSelect: 'none',
-                    background: '#f8f9fb',
-                    backgroundImage: 'radial-gradient(circle, #d0d4da 1px, transparent 1px)',
+                    background: 'var(--surface)',
+                    backgroundImage:
+                      'radial-gradient(circle, color-mix(in oklch, var(--border-strong) 45%, transparent) 1px, transparent 1px)',
                     backgroundSize: '20px 20px',
                   }}
                   onMouseDown={handleMouseDown}
@@ -630,7 +687,6 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                   onMouseLeave={handleMouseUp}
                   onWheel={handleWheel}
                 >
-                  {/* Single transform layer: translate + scale combined */}
                   <div
                     style={{
                       position: 'absolute',
@@ -642,43 +698,42 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                       willChange: 'transform',
                     }}
                   >
-                    <MermaidRenderer code={diagramCode} onRenderComplete={handleDiagramRendered} />
+                    <MermaidRenderer code={localizedDiagram || diagramCode} onRenderComplete={handleDiagramRendered} />
                   </div>
-                  {/* Hint overlay when no svgSize yet */}
                   {!svgSize && (
-                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                      <span className="text-xs" style={{ color: 'var(--muted-foreground)' }}>Renderizando diagrama...</span>
+                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                      <span className="text-xs text-[var(--muted-foreground)]">Renderizando diagrama…</span>
                     </div>
                   )}
                 </div>
               </div>
-
             ) : exportFormat === 'plantuml' && diagramCode ? (
-              <div className="mb-4 p-4 rounded-xl" style={{ background: 'var(--surface-muted)', border: '1px solid var(--border)' }}>
-                <h3 className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--muted-foreground)' }}>
-                  ⚙️ Código PlantUML
-                </h3>
-                <pre className="p-4 text-xs font-mono overflow-x-auto rounded-lg bg-[var(--surface)] max-h-60 border" style={{ color: 'var(--foreground)' }}>
-                  <code>{diagramCode}</code>
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
+                <h3 className="mb-3 text-xs font-semibold text-[var(--foreground)]">Código PlantUML</h3>
+                <pre className="max-h-60 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 font-mono text-xs text-[var(--foreground)]">
+                  <code>{localizedDiagram || diagramCode}</code>
                 </pre>
               </div>
             ) : null}
 
             {drillStack.length > 0 && selectedNode && (
-              <div className="mb-3 p-3 rounded-lg" style={{ background: 'color-mix(in oklch, var(--violet) 6%, transparent)', border: '1px solid var(--violet)' }}>
-                <p className="text-xs font-semibold" style={{ color: 'var(--violet)' }}>Viewing: {selectedNode.label}</p>
+              <div className="mt-4 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3">
+                <p className="text-xs font-semibold text-[var(--gold)]">
+                  Explorando: {resolveNodeLabel(selectedNode, _model)}
+                </p>
                 {selectedNode.description && (
-                  <p className="text-xs mt-1" style={{ color: 'var(--muted-foreground)' }}>
+                  <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                     {typeof selectedNode.description === 'object' && selectedNode.description !== null
-                      ? ((selectedNode.description as any).summary || '')
+                      ? (selectedNode.description as any).summary || ''
                       : String(selectedNode.description)}
                   </p>
                 )}
                 {selectedNode.metrics && Object.keys(selectedNode.metrics).length > 0 && (
-                  <div className="flex gap-3 mt-2">
-                    {Object.entries(selectedNode.metrics).map(([k, v]) => (
-                      <span key={k} className="text-[10px]" style={{ color: 'var(--muted-foreground)' }}>
-                        {k}: <strong style={{ color: 'var(--foreground)' }}>{v}</strong>
+                  <div className="mt-2 flex flex-wrap gap-3">
+                    {Object.entries(selectedNode.metrics).map(([key, value]) => (
+                      <span key={key} className="text-[10px] text-[var(--muted-foreground)]">
+                        {METRIC_LABELS[key] || key}:{' '}
+                        <strong className="text-[var(--foreground)]">{String(value)}</strong>
                       </span>
                     ))}
                   </div>
@@ -686,93 +741,102 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
               </div>
             )}
 
-            <div className="space-y-1">
+            <div className="mt-4 space-y-1.5">
               {visibleNodes.length === 0 ? (
-                <p className="text-sm py-4 text-center" style={{ color: 'var(--muted-foreground)' }}>No elements to display</p>
+                <p className="py-4 text-center text-sm text-[var(--muted-foreground)]">
+                  No hay elementos que mostrar en esta vista.
+                </p>
               ) : (
-                visibleNodes.map((node) => (
-                  <div
-                    key={node.id}
-                    onClick={() => drillInto(node)}
-                    className="flex items-center gap-3 p-2.5 rounded-lg cursor-pointer transition-all hover:shadow-sm"
-                    style={{
-                      background: `color-mix(in oklch, ${getNodeColor(node.type)} 5%, transparent)`,
-                      border: '1px solid var(--border)',
-                      borderLeft: `3px solid ${getNodeColor(node.type)}`,
-                    }}
-                  >
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold truncate" style={{ color: 'var(--foreground)' }}>
-                          {node.label}
-                        </span>
-                        <span className="text-[9px] px-1.5 py-0.5 rounded-full uppercase font-bold"
-                          style={{
-                            background: `color-mix(in oklch, ${getNodeColor(node.type)} 18%, transparent)`,
-                            color: getNodeColor(node.type),
-                          }}
-                        >
-                          {node.type}
-                        </span>
-                        {node.children && node.children.length > 0 && (
-                          <span className="text-[9px]" style={{ color: 'var(--muted-foreground)' }}>
-                            {node.children.length} items
+                visibleNodes.map((node) => {
+                  const label = resolveNodeLabel(node, _model);
+                  const color = getNodeColor(node.type);
+                  return (
+                    <button
+                      key={node.id}
+                      type="button"
+                      onClick={() => drillInto(node)}
+                      className="flex w-full items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-2.5 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)]"
+                      style={{ borderLeft: `3px solid ${color}` }}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="truncate text-sm font-semibold text-[var(--foreground)]">
+                            {label}
+                          </span>
+                          <span
+                            className="rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase"
+                            style={{
+                              background: `color-mix(in oklch, ${color} 18%, transparent)`,
+                              color,
+                            }}
+                          >
+                            {TYPE_LABELS[node.type] || node.type}
+                          </span>
+                          {node.children && node.children.length > 0 && (
+                            <span className="text-[9px] text-[var(--muted-foreground)]">
+                              {node.children.length} elementos
+                            </span>
+                          )}
+                        </div>
+                        {node.description && (
+                          <p className="mt-0.5 truncate text-[10px] text-[var(--muted-foreground)]">
+                            {typeof node.description === 'object' && node.description !== null
+                              ? (node.description as any).summary || ''
+                              : String(node.description)}
+                          </p>
+                        )}
+                        {node.technology && (
+                          <span className="text-[9px] font-mono text-[var(--faint-foreground)]">
+                            {node.technology}
                           </span>
                         )}
                       </div>
-                      {node.description && (
-                        <p className="text-[10px] mt-0.5 truncate" style={{ color: 'var(--muted-foreground)' }}>
-                          {typeof node.description === 'object' && node.description !== null
-                            ? ((node.description as any).summary || '')
-                            : String(node.description)}
-                        </p>
+                      {node.metrics && Object.keys(node.metrics).length > 0 && (
+                        <div className="flex flex-shrink-0 gap-2">
+                          {Object.entries(node.metrics)
+                            .slice(0, 3)
+                            .map(([key, value]) => (
+                              <div key={key} className="text-center">
+                                <span className="text-[10px] font-bold tabular-nums text-[var(--foreground)]">
+                                  {typeof value === 'number' ? Math.round(value as number) : String(value)}
+                                </span>
+                                <span className="block text-[8px] uppercase text-[var(--muted-foreground)]">
+                                  {METRIC_LABELS[key] || key}
+                                </span>
+                              </div>
+                            ))}
+                        </div>
                       )}
-                      {node.technology && (
-                        <span className="text-[9px] font-mono" style={{ color: 'var(--muted-foreground)' }}>
-                          {node.technology}
-                        </span>
+                      {node.children && node.children.length > 0 && (
+                        <span className="text-[10px] text-[var(--muted-foreground)]">›</span>
                       )}
-                    </div>
-                    {node.metrics && Object.keys(node.metrics).length > 0 && (
-                      <div className="flex gap-2 flex-shrink-0">
-                        {Object.entries(node.metrics).slice(0, 3).map(([k, v]) => (
-                          <div key={k} className="text-center">
-                            <span className="text-[10px] font-bold tabular-nums" style={{ color: 'var(--foreground)' }}>
-                              {typeof v === 'number' ? Math.round(v as number) : v}
-                            </span>
-                            <span className="text-[8px] block uppercase" style={{ color: 'var(--muted-foreground)' }}>
-                              {k}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    {node.children && node.children.length > 0 && (
-                      <span className="text-[10px]" style={{ color: 'var(--muted-foreground)' }}>›</span>
-                    )}
-                  </div>
-                ))
+                    </button>
+                  );
+                })
               )}
             </div>
 
             {viewData.edges.length > 0 && (
-              <div className="mt-4">
-                <h3 className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: 'var(--muted-foreground)' }}>
-                  Relations ({viewData.edges.length})
+              <div className="mt-5">
+                <h3 className="mb-2 text-xs font-semibold text-[var(--foreground)]">
+                  Relaciones ({viewData.edges.length})
                 </h3>
-                <div className="space-y-1 max-h-40 overflow-y-auto">
-                  {viewData.edges.map((edge, i) => (
-                    <div key={i} className="flex items-center gap-2 text-[11px] px-2 py-1 rounded" style={{ background: 'var(--surface-muted)' }}>
-                      <span className="font-semibold" style={{ color: 'var(--foreground)' }}>{edge.source}</span>
+                <div className="max-h-40 space-y-1 overflow-y-auto pr-1">
+                  {viewData.edges.map((edge, index) => (
+                    <div
+                      key={`${edge.source}-${edge.target}-${index}`}
+                      className="flex flex-wrap items-center gap-2 rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-[11px]"
+                    >
+                      <span className="font-semibold text-[var(--foreground)]">{edge.source}</span>
                       <span style={{ color: edge.type === 'cycle' ? 'var(--coral)' : 'var(--muted-foreground)' }}>
                         {edge.type === 'cycle' ? '⟳' : '→'}
                       </span>
-                      <span className="font-semibold" style={{ color: 'var(--foreground)' }}>{edge.target}</span>
+                      <span className="font-semibold text-[var(--foreground)]">{edge.target}</span>
                       {edge.label && (
-                        <span className="text-[9px] ml-1" style={{ color: 'var(--muted-foreground)' }}>({edge.label})</span>
+                        <span className="ml-1 text-[9px] text-[var(--muted-foreground)]">({edge.label})</span>
                       )}
                       {edge.type === 'violation' && (
-                        <span className="text-[9px] font-bold ml-auto" style={{ color: 'var(--coral)' }}>VIOLATION</span>
+                        <span className="ml-auto text-[9px] font-bold text-[var(--coral)]">VIOLACIÓN</span>
                       )}
                     </div>
                   ))}
@@ -782,48 +846,53 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
 
             {viewData.properties && Object.keys(viewData.properties).length > 0 && (
               <div className="mt-4 flex flex-wrap gap-2">
-                {Object.entries(viewData.properties).map(([k, v]) => (
-                  <div key={k} className="px-2 py-1 rounded text-[10px]" style={{ background: 'var(--surface-muted)' }}>
-                    <span style={{ color: 'var(--muted-foreground)' }}>{k}: </span>
-                    <strong style={{ color: 'var(--foreground)' }}>{String(v)}</strong>
+                {Object.entries(viewData.properties).map(([key, value]) => (
+                  <div
+                    key={key}
+                    className="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-[10px]"
+                  >
+                    <span className="text-[var(--muted-foreground)]">{key}: </span>
+                    <strong className="text-[var(--foreground)]">{String(value)}</strong>
                   </div>
                 ))}
               </div>
             )}
-          </div>
+          </PremiumCard>
 
           {showExport && exportedCode && (
-            <div className="rounded-xl overflow-hidden" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
-              <div className="flex items-center justify-between px-4 py-2 border-b" style={{ borderColor: 'var(--border)' }}>
-                <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--muted-foreground)' }}>
-                  Export ({exportFormat.toUpperCase()})
+            <PremiumCard className="overflow-hidden p-0">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2.5">
+                <span className="text-xs font-semibold text-[var(--foreground)]">
+                  Exportación ({exportFormat === 'mermaid' ? 'Mermaid' : 'PlantUML'})
                 </span>
                 <div className="flex items-center gap-2">
                   <button
+                    type="button"
                     onClick={() => setShowExport(false)}
-                    className="px-2 py-1 rounded text-xs"
-                    style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--foreground)' }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-xs text-[var(--foreground)]"
                   >
-                    Close
+                    <X size={12} aria-hidden="true" />
+                    Cerrar
                   </button>
                   <button
+                    type="button"
                     onClick={copyToClipboard}
-                    className="px-2 py-1 rounded text-xs font-semibold"
-                    style={{ background: 'var(--violet-solid)', color: '#fff' }}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--gold)] px-2.5 py-1 text-xs font-semibold text-[#07110f]"
                   >
-                    Copy
+                    <Copy size={12} aria-hidden="true" />
+                    Copiar
                   </button>
                 </div>
               </div>
               {exportFormat === 'mermaid' && (
-                <div className="p-4 border-b" style={{ borderColor: 'var(--border)' }}>
-                  <MermaidRenderer code={exportedCode} />
+                <div className="border-b border-[var(--border)] p-4">
+                  <MermaidRenderer code={localizedExport || exportedCode} />
                 </div>
               )}
-              <pre className="p-4 text-xs font-mono overflow-x-auto max-h-64" style={{ color: 'var(--foreground)' }}>
-                <code>{exportedCode}</code>
+              <pre className="max-h-64 overflow-x-auto p-4 font-mono text-xs text-[var(--foreground)]">
+                <code>{localizedExport || exportedCode}</code>
               </pre>
-            </div>
+            </PremiumCard>
           )}
         </>
       )}

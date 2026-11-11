@@ -1,260 +1,198 @@
-import { useState, useMemo } from 'react';
-import { AppWindow, CheckCircle2, ShieldAlert, Cpu, Database, Network, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { AppWindow, ChevronDown, ChevronUp, Cpu, Database, Network, ShieldAlert } from 'lucide-react';
 import type { AnalysisModel } from '@/types';
 import { useDashboardStore } from '@/state/dashboardStore';
-import { useTranslation } from '@/hooks/useTranslation';
+import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 
 interface ApplicationsViewProps {
   model: AnalysisModel;
 }
 
 const MODULE_TYPES = [
-  { id: 'controllers', name: 'Controllers', tech: 'API Layer', icon: 'AppWindow' },
-  { id: 'services', name: 'Services', tech: 'Business Logic', icon: 'Cpu' },
-  { id: 'repositories', name: 'Repositories', tech: 'Data Access', icon: 'Database' },
-  { id: 'dtos', name: 'DTOs', tech: 'Data Transfer', icon: 'Network' },
-];
+  { id: 'controllers', name: 'Controladores', tech: 'Capa de API', color: 'var(--sky)', icon: AppWindow },
+  { id: 'services', name: 'Servicios', tech: 'Lógica de negocio', color: 'var(--gold)', icon: Cpu },
+  { id: 'repositories', name: 'Repositorios', tech: 'Acceso a datos', color: 'var(--teal)', icon: Database },
+  { id: 'dtos', name: 'DTOs', tech: 'Transferencia de datos', color: 'var(--rose)', icon: Network },
+] as const;
 
 export function ApplicationsView({ model }: ApplicationsViewProps) {
-  const { t } = useTranslation();
   const [expandedModule, setExpandedModule] = useState<string | null>(null);
   const setSelectedComponent = useDashboardStore((s) => s.setSelectedComponent);
 
-  const modules = useMemo(() => {
-    const entities = model?.entities || {};
-    const dims = model?.architecture_analysis?.score?.dimensions || {};
-    return MODULE_TYPES
-      .filter(mt => (entities as any)[mt.id]?.length > 0)
-      .map(mt => {
-        const items = (entities as any)[mt.id] || [];
-        
-        // Use only measured architecture dimensions. Do not average in a
-        // synthetic per-class score when metrics are missing.
-        let score = 0;
-        if (mt.id === 'controllers') {
-          score = Math.round(typeof dims.coupling === 'number' ? dims.coupling : (dims.coupling as any)?.score || 0);
-        } else if (mt.id === 'services') {
-          score = Math.round(typeof dims.complexity === 'number' ? dims.complexity : (dims.complexity as any)?.score || 0);
-        } else if (mt.id === 'repositories') {
-          score = Math.round(typeof dims.maintainability === 'number' ? dims.maintainability : (dims.maintainability as any)?.score || 0);
-        } else {
-          score = Math.round(model?.architecture_analysis?.score?.overall || 0);
-        }
-
-        return {
-          id: mt.id,
-          name: mt.name,
-          description: `${items.length} ${mt.name.toLowerCase()} in this project.`,
-          tech: mt.tech,
-          score,
-          componentsCount: items.length,
-          status: score >= 80 ? 'healthy' as const : score >= 65 ? 'warning' as const : 'error' as const,
-          endpoints: (mt.id === 'controllers'
-            ? items.flatMap((e: any) => e.endpoints || [])
-            : []) as { method: 'GET' | 'POST' | 'PUT' | 'DELETE'; path: string }[],
-          classes: items.map((e: any) => e.name),
-        };
-      });
+  const smellsByEntity = useMemo(() => {
+    const map = new Map<string, number>();
+    const smells = (model as any)?.smell_analysis?.smells;
+    if (!Array.isArray(smells)) return map;
+    for (const smell of smells) {
+      const name = String(smell.entity || '').split('.')[0];
+      if (name) map.set(name, (map.get(name) || 0) + 1);
+    }
+    return map;
   }, [model]);
 
-  const totalEndpoints = modules.reduce((s, m) => s + m.endpoints.length, 0);
+  const modules = useMemo(() => {
+    const entities = (model as any)?.entities || {};
+    return MODULE_TYPES.filter((module) => (entities as any)[module.id]?.length > 0).map((module) => {
+      const items = (entities as any)[module.id] || [];
+      const endpoints =
+        module.id === 'controllers'
+          ? items.flatMap((entity: any) => entity.endpoints || [])
+          : [];
+      const findings = items.reduce(
+        (total: number, entity: any) => total + (smellsByEntity.get(entity.name) || 0),
+        0,
+      );
+      return {
+        ...module,
+        items,
+        endpoints,
+        findings,
+        classes: items.map((entity: any) => entity.name),
+      };
+    });
+  }, [model, smellsByEntity]);
 
-  const avgModuleScore = useMemo(() => {
-    if (modules.length === 0) return 0;
-    return Math.round(modules.reduce((sum, m) => sum + m.score, 0) / modules.length);
-  }, [modules]);
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'healthy':
-        return <CheckCircle2 className="h-4 w-4 text-[var(--emerald)]" />;
-      case 'warning':
-        return <ShieldAlert className="h-4 w-4 text-[var(--amber)]" />;
-      default:
-        return <ShieldAlert className="h-4 w-4 text-[var(--coral)]" />;
-    }
-  };
-
-  const getScoreColor = (score: number) => {
-    if (score >= 85) return 'var(--emerald)';
-    if (score >= 75) return 'var(--amber)';
-    return 'var(--coral)';
-  };
+  const totalClasses = modules.reduce((total, module) => total + module.items.length, 0);
+  const totalEndpoints = modules.reduce((total, module) => total + module.endpoints.length, 0);
+  const totalFindings = modules.reduce((total, module) => total + module.findings, 0);
 
   const handleClassClick = (className: string) => {
-    const entities = model?.entities || {};
+    const entities = (model as any)?.entities || {};
     const found = [
       ...(entities.controllers || []),
       ...(entities.services || []),
       ...(entities.repositories || []),
       ...(entities.dtos || []),
-    ].find((e: any) => e.name === className);
-
-    if (found) {
-      setSelectedComponent(found);
-    } else {
-      setSelectedComponent({ name: className, stereotype: 'service', package: 'com.example', file_path: `${className}.java`, methods: [] } as any);
-    }
+    ].find((entity: any) => entity.name === className);
+    if (found) setSelectedComponent(found);
   };
 
   if (modules.length === 0) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-bold flex items-center gap-2.5" style={{ color: 'var(--foreground)' }}>
-              <AppWindow className="h-6 w-6 text-[var(--violet)]" />
-              <span>{t.get('applicationsView.title', 'Applications & Subsystems')}</span>
-            </h2>
-            <p className="mt-1 text-sm" style={{ color: 'var(--muted-foreground)' }}>
-              {t.get('applicationsView.subtitle', 'Overview of the micro-applications, modules, tech stacks, and exposed REST APIs inside this project.')}
-            </p>
-          </div>
-        </div>
-        <div className="rounded-xl p-12 text-center"
-          style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--muted-foreground)' }}
-        >
-          <p>{t.get('applicationsView.emptyState', 'No application modules detected.')}</p>
-        </div>
+        <PageHeader eyebrow="Arquitectura" title="Aplicaciones y subsistemas" description="Módulos detectados en el proyecto." />
+        <EmptyState title="Sin capas" description="No se han detectado capas de aplicación en este snapshot." icon={<AppWindow size={20} aria-hidden="true" />} />
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold flex items-center gap-2.5" style={{ color: 'var(--foreground)' }}>
-            <AppWindow className="h-6 w-6 text-[var(--violet)]" />
-            <span>{t.get('applicationsView.title', 'Applications & Subsystems')}</span>
-          </h2>
-          <p className="mt-1 text-sm" style={{ color: 'var(--muted-foreground)' }}>
-            {t.get('applicationsView.subtitle', 'Overview of the micro-applications, modules, tech stacks, and exposed REST APIs inside this project.')}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        eyebrow="Arquitectura"
+        title="Aplicaciones y subsistemas"
+        description="Composición del proyecto por capas: entidades reales, endpoints expuestos y hallazgos asociados."
+      />
 
-      {/* Stats row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: t.get('applicationsView.totalModules', 'Total Modules'), value: modules.length, icon: AppWindow, color: 'var(--violet)' },
-          { label: t.get('applicationsView.avgScore', 'Avg Module Score'), value: `${avgModuleScore}%`, icon: Cpu, color: 'var(--sky)' },
-          { label: t.get('applicationsView.activeEndpoints', 'Active Endpoints'), value: totalEndpoints, icon: Network, color: 'var(--teal)' },
+          { label: 'Capas', value: modules.length, color: 'var(--gold)' },
+          { label: 'Clases', value: totalClasses, color: 'var(--sky)' },
+          { label: 'Endpoints', value: totalEndpoints, color: 'var(--teal)' },
+          { label: 'Hallazgos', value: totalFindings, color: totalFindings > 0 ? 'var(--coral)' : 'var(--emerald)' },
         ].map((stat) => (
-          <div 
-            key={stat.label} 
-            className="rounded-xl p-4 border flex items-center gap-4"
-            style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}
-          >
-            <div className="p-2.5 rounded-lg" style={{ backgroundColor: `color-mix(in oklch, ${stat.color} 10%, transparent)` }}>
-              <stat.icon className="h-5 w-5" style={{ color: stat.color }} />
-            </div>
-            <div>
-              <p className="text-2xl font-black leading-none" style={{ color: 'var(--foreground)' }}>{stat.value}</p>
-              <p className="text-[10px] font-bold uppercase tracking-wider mt-1.5" style={{ color: 'var(--muted-foreground)' }}>{stat.label}</p>
-            </div>
-          </div>
+          <PremiumCard key={stat.label} className="p-4">
+            <p className="text-xs text-[var(--muted-foreground)]">{stat.label}</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums" style={{ color: stat.color }}>
+              {stat.value}
+            </p>
+          </PremiumCard>
         ))}
       </div>
 
-      {/* Modules List Grid */}
-      <div className="grid grid-cols-1 gap-4">
-        {modules.map((mod) => {
-          const isExpanded = expandedModule === mod.id;
+      <div className="space-y-3">
+        {modules.map((module) => {
+          const isExpanded = expandedModule === module.id;
+          const Icon = module.icon;
           return (
-            <div 
-              key={mod.id} 
-              className="rounded-xl border overflow-hidden transition-all duration-300"
-              style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}
-            >
-              {/* Header bar */}
-              <div 
-                onClick={() => setExpandedModule(isExpanded ? null : mod.id)}
-                className="flex items-center justify-between p-5 cursor-pointer hover:bg-[var(--surface-muted)] transition-colors"
+            <PremiumCard key={module.id} className="overflow-hidden p-0">
+              <button
+                type="button"
+                onClick={() => setExpandedModule(isExpanded ? null : module.id)}
+                className="flex w-full items-center justify-between gap-4 p-5 text-left transition-colors hover:bg-[var(--surface-muted)]"
+                aria-expanded={isExpanded}
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  {getStatusIcon(mod.status)}
+                <div className="flex min-w-0 items-center gap-3">
+                  <span
+                    className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg"
+                    style={{ background: `color-mix(in oklch, ${module.color} 12%, transparent)`, color: module.color }}
+                  >
+                    <Icon size={17} aria-hidden="true" />
+                  </span>
                   <div className="min-w-0">
-                    <h3 className="text-base font-bold truncate" style={{ color: 'var(--foreground)' }}>{mod.name}</h3>
-                    <p className="text-xs font-medium truncate mt-0.5" style={{ color: 'var(--muted-foreground)' }}>{mod.tech}</p>
+                    <h3 className="truncate text-sm font-semibold text-[var(--foreground)]">{module.name}</h3>
+                    <p className="text-xs text-[var(--muted-foreground)]">
+                      {module.tech} · {module.items.length} {module.items.length === 1 ? 'entidad' : 'entidades'}
+                    </p>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-4 flex-shrink-0 ml-4">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-semibold" style={{ color: 'var(--muted-foreground)' }}>Quality:</span>
-                    <span className="text-sm font-extrabold" style={{ color: mod.score > 0 ? getScoreColor(mod.score) : 'var(--muted-foreground)' }}>{mod.score > 0 ? `${mod.score}%` : 'N/A'}</span>
-                  </div>
-                  {isExpanded ? <ChevronUp className="h-4 w-4 text-[var(--muted-foreground)]" /> : <ChevronDown className="h-4 w-4 text-[var(--muted-foreground)]" />}
+                <div className="flex flex-shrink-0 items-center gap-3">
+                  {module.endpoints.length > 0 && (
+                    <span className="hidden text-xs text-[var(--muted-foreground)] sm:inline">
+                      {module.endpoints.length} endpoints
+                    </span>
+                  )}
+                  {module.findings > 0 ? (
+                    <StatusPill tone="coral">{module.findings} hallazgos</StatusPill>
+                  ) : (
+                    <StatusPill tone="emerald">Sin hallazgos</StatusPill>
+                  )}
+                  {isExpanded ? (
+                    <ChevronUp size={16} className="text-[var(--muted-foreground)]" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown size={16} className="text-[var(--muted-foreground)]" aria-hidden="true" />
+                  )}
                 </div>
-              </div>
+              </button>
 
-              {/* Expandable details content */}
               {isExpanded && (
-                <div className="p-5 border-t space-y-5" style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)' }}>
-                  {/* Subtitle/Description */}
+                <div className="space-y-4 border-t border-[var(--border)] bg-[var(--surface-muted)] p-5">
                   <div>
-                    <h4 className="text-xs font-bold uppercase tracking-wider mb-1.5" style={{ color: 'var(--muted-foreground)' }}>{t.get('applicationsView.description', 'Description')}</h4>
-                    <p className="text-sm leading-relaxed" style={{ color: 'var(--foreground)' }}>{mod.description}</p>
+                    <p className="mb-2 text-xs font-semibold text-[var(--muted-foreground)]">
+                      Clases analizadas ({module.classes.length})
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {module.classes.map((className: string) => (
+                        <button
+                          key={className}
+                          type="button"
+                          onClick={() => handleClassClick(className)}
+                          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)]"
+                        >
+                          {className}
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
-                  {/* Components and APIs layout split */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    {/* Components classes */}
+                  {module.id === 'controllers' && module.endpoints.length > 0 && (
                     <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider mb-2.5 flex items-center gap-1.5" style={{ color: 'var(--muted-foreground)' }}>
-                        <Database className="h-3.5 w-3.5" />
-                        <span>{t.get('applicationsView.analyzedClasses', 'Analyzed Classes ({count})').replace('{count}', String(mod.classes.length))}</span>
-                      </h4>
-                      <div className="flex flex-wrap gap-2">
-                        {mod.classes.map((cls: string) => (
-                          <button
-                            key={cls}
-                            onClick={() => handleClassClick(cls)}
-                            className="text-[11px] font-mono font-bold px-2.5 py-1.5 rounded-lg border hover:border-[var(--violet)] transition-colors flex items-center gap-1"
-                            style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--foreground)' }}
-                          >
-                            <span>{cls}</span>
-                            <ExternalLink className="h-3 w-3 opacity-40" />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* API Endpoints */}
-                    <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider mb-2.5 flex items-center gap-1.5" style={{ color: 'var(--muted-foreground)' }}>
-                        <Network className="h-3.5 w-3.5" />
-                        <span>{t.get('applicationsView.apiRoutes', 'API Routes & Endpoints ({count})').replace('{count}', String(mod.endpoints.length))}</span>
-                      </h4>
-                      <div className="space-y-1.5">
-                        {mod.endpoints.map((ep, idx) => {
-                          const isGet = ep.method === 'GET';
+                      <p className="mb-2 text-xs font-semibold text-[var(--muted-foreground)]">Endpoints expuestos</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {module.endpoints.map((endpoint: any, index: number) => {
+                          const method = (endpoint.method || endpoint.httpMethod || 'GET').toUpperCase();
                           return (
-                            <div 
-                              key={idx} 
-                              className="flex items-center gap-2 p-1.5 rounded-lg border font-mono text-xs"
-                              style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                            <span
+                              key={`${method}-${endpoint.path || index}`}
+                              className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 font-mono text-[10px] text-[var(--muted-foreground)]"
                             >
-                              <span 
-                                className="px-1.5 py-0.5 rounded text-[9px] font-black text-center min-w-[50px]"
-                                style={{
-                                  backgroundColor: isGet ? 'color-mix(in oklch, var(--emerald) 12%, transparent)' : 'color-mix(in oklch, var(--violet) 12%, transparent)',
-                                  color: isGet ? 'var(--emerald)' : 'var(--violet)',
-                                }}
-                              >
-                                {ep.method}
-                              </span>
-                              <span className="truncate" style={{ color: 'var(--foreground)' }}>{ep.path}</span>
-                            </div>
+                              <strong className="text-[var(--teal)]">{method}</strong> {endpoint.path || endpoint.route || '/'}
+                            </span>
                           );
                         })}
                       </div>
                     </div>
-                  </div>
+                  )}
+
+                  {module.findings > 0 && (
+                    <div className="flex items-center gap-2 text-xs text-[var(--coral)]">
+                      <ShieldAlert size={14} aria-hidden="true" />
+                      {module.findings} hallazgos estáticos afectan a entidades de este módulo.
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
+            </PremiumCard>
           );
         })}
       </div>

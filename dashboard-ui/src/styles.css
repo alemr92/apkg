@@ -557,6 +557,38 @@
 }
 
 /* --------------------------------------------------------------------------
+   React Flow controls
+   -------------------------------------------------------------------------- */
+.react-flow__controls {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.react-flow__controls .react-flow__controls-button {
+  width: 26px;
+  height: 26px;
+  background: var(--surface) !important;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.react-flow__controls .react-flow__controls-button:hover {
+  background: var(--surface-muted) !important;
+}
+
+.react-flow__controls .react-flow__controls-button svg {
+  fill: var(--foreground) !important;
+  max-width: 12px;
+  max-height: 12px;
+}
+
+.react-flow__controls .react-flow__controls-button:last-child {
+  border-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
    Responsive guard rails
    -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
