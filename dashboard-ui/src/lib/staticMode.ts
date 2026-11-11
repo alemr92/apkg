@@ -31,6 +31,12 @@ export interface StaticProject {
  * Check if we're in static mode (no API server)
  */
 export async function isStaticMode(): Promise<boolean> {
+  // Local development can force the live API even when an embedded model is
+  // present. This keeps the generated artifacts untouched while testing the
+  // real backend: VITE_APKG_FORCE_API=true npm run dev
+  if (import.meta.env.VITE_APKG_FORCE_API === 'true') {
+    return false;
+  }
   // Artifact builds embed the model and are static by construction. Avoid a
   // guaranteed /api/health 404 in the standalone HTML/bundle.
   if (apkgModel) {
