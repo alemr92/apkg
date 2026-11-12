@@ -1,0 +1,96 @@
+name: E2E
+
+# The smoke suite needs a real browser and a live API + dashboard, so it runs
+# on demand and weekly instead of on every push. Local usage:
+#
+#   APKG_E2E_URL=http://127.0.0.1:5174 npm --prefix dashboard-ui run smoke:ui
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dashboard-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: dashboard-ui/package-lock.json
+
+      - name: Install backend
+        run: pip install -e ".[dev]"
+
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Install frontend
+        working-directory: dashboard-ui
+        run: npm ci
+
+      - name: Start API
+        run: |
+          python -m uvicorn apkg.server.app:create_app --factory \
+            --host 127.0.0.1 --port 4200 > /tmp/apkg-api.log 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4200/api/health > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "API did not start" >&2
+          cat /tmp/apkg-api.log >&2
+          exit 1
+
+      - name: Start dashboard
+        working-directory: dashboard-ui
+        env:
+          VITE_APKG_FORCE_API: 'true'
+        run: |
+          npx vite --host 127.0.0.1 --port 5174 > /tmp/apkg-ui.log 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5174/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Dashboard did not start" >&2
+          cat /tmp/apkg-ui.log >&2
+          exit 1
+
+      - name: Run E2E smoke tests
+        env:
+          APKG_E2E_URL: http://127.0.0.1:5174
+          # The CI workspace starts empty, so register and analyze the bundled
+          # example through the public API before the browser tests run.
+          APKG_E2E_SEED: '1'
+        run: pytest tests/e2e -q
+
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-logs
+          path: |
+            /tmp/apkg-api.log
+            /tmp/apkg-ui.log
+          if-no-files-found: ignore
