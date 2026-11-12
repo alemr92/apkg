@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Download, FileText, Plus, Trash2, X } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import { api } from '@/lib/api';
+import { clearReportHistory, loadReportHistory, saveReportHistory } from '@/lib/reportHistory';
 import { buildCSV } from '../../lib/reportExporter';
 import type { AnalysisModel } from '@/types';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
@@ -28,8 +29,6 @@ interface GeneratedReport {
   date: string;
   size: string;
 }
-
-const REPORTS_STORAGE_PREFIX = 'apkg.generatedReports.v1';
 
 const TEMPLATES: ReportTemplate[] = [
   {
@@ -76,33 +75,18 @@ export function ReportsView({ model }: ReportsViewProps) {
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState('');
 
-  const [reports, setReports] = useState<GeneratedReport[]>(() => {
-    try {
-      const saved = localStorage.getItem(`${REPORTS_STORAGE_PREFIX}.${projectId || 'default'}`);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {
-      /* localStorage may be unavailable or contain invalid JSON */
-    }
-    return [];
-  });
+  const [reports, setReports] = useState<GeneratedReport[]>(() =>
+    loadReportHistory<GeneratedReport>(projectId),
+  );
 
   const saveReports = (nextReports: GeneratedReport[]) => {
     setReports(nextReports);
-    try {
-      localStorage.setItem(
-        `${REPORTS_STORAGE_PREFIX}.${projectId || 'default'}`,
-        JSON.stringify(nextReports),
-      );
-    } catch {
-      /* localStorage may be unavailable or full */
-    }
+    saveReportHistory(projectId, nextReports);
   };
 
   const clearReports = () => {
-    saveReports([]);
+    clearReportHistory(projectId);
+    setReports([]);
   };
 
   useEffect(() => {
