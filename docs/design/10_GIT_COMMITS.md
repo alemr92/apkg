@@ -77,14 +77,16 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `4f5348c` | `perf(build): split stable vendor chunks and enforce a bundle budget` | Chunks de vendor y `check:bundle` |
 | `d1848e8` | `ci: validate frontend and backend with bundle and API smoke checks` | Workflow de CI y `smoke:api` |
 | `7fd1a8c` | `feat(compare): add real snapshot comparison alongside git branches` | Modo snapshots en `CompareView` |
+| `e57be5b` | `feat(a11y): expose interactive graphs to keyboard and assistive tech` | Foco de nodos/aristas y etiquetas ARIA en topología y servicios |
+| `13bc824` | `test(reports): extract and cover browser report history storage` | Helper `reportHistory.ts` y 7 pruebas |
 
 ### Validación acumulada de las mejoras
 
 ```text
 pytest (selección PDF + capacidades + exportadores) → 51 passed
-npm test → 6 files / 16 tests passed
+npm test → 7 files / 23 tests passed
 vite build → OK
-npm run check:bundle → 1532.9 KB / 1650 KB; máx. 204.7 KB / 240 KB
+npm run check:bundle → 1533.0 KB / 1650 KB; máx. 204.7 KB / 240 KB
 npm run smoke:api → health, capabilities, projects y model OK
 Navegador real → Comparar versiones sin errores de consola
 git diff --check → sin errores

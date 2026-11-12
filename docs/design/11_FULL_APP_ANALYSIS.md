@@ -305,7 +305,7 @@ El renderizador moderno HTML-to-PDF (Playwright/Chromium) es ahora el camino pre
 
 | Métrica | Observación |
 | --- | --- |
-| Total JS gzip | 1.532,9 KB (presupuesto 1.650 KB) |
+| Total JS gzip | 1.533,0 KB (presupuesto 1.650 KB) |
 | Chunk máximo | 204,7 KB (`LegacyDashboard`; presupuesto 240 KB) |
 | Chunks de diagramas | `cynefin` 151,5 KB, `mermaid.core` 144,0 KB, `cytoscape` 139,1 KB |
 | Chunks de aplicación | `vendor-charts` 163,8 KB, `ProjectDashboard` 65,7 KB, `vendor-react` 51,3 KB |
@@ -347,14 +347,14 @@ Prioridad: **P0** = siguiente sprint; **P1** = 1–3 meses; **P2** = 3–6 meses
 | M-02 | P0 | Hacer el renderizador moderno el camino preferente con fallback | Activo por defecto; opt-out `APKG_PDF_RENDERER=legacy` | Alto | M | ✅ Aplicado |
 | M-03 | P0 | Añadir smoke E2E de rutas y exportaciones | Smoke de API presente; sin Playwright UI | Alto | M | ⏳ Pendiente |
 | M-04 | P0 | Documentar el flujo de modelo generado/estático | `VITE_APKG_FORCE_API=true` y `.env.example` | Alto | S | 🟡 Parcial |
-| M-05 | P0 | Presupuesto de bundle y carga diferida de Mermaid/Cytoscape | 1.532,9 KB total; 204,7 KB máximo; `check:bundle` | Medio | M | ✅ Aplicado |
+| M-05 | P0 | Presupuesto de bundle y carga diferida de Mermaid/Cytoscape | 1.533,0 KB total; 204,7 KB máximo; `check:bundle` | Medio | M | ✅ Aplicado |
 | M-06 | P1 | Consolidar grafos: ReactFlow + Mermaid; retirar vis-network | Cuatro stacks | Medio | L | ⏳ Pendiente |
 | M-07 | P1 | Migración incremental a TypeScript estricto | JS/JSX/TS mezclado | Medio | L | ⏳ Pendiente |
 | M-08 | P1 | Generar tipos TS desde OpenAPI y validar respuestas | Contrato solo en Python | Medio | M | ⏳ Pendiente |
 | M-09 | P1 | Unificar iconos en lucide-react | Dos librerías | Bajo | S | ⏳ Pendiente |
 | M-10 | P1 | Completar i18n con diccionario central | Ternarios `isEs` inline | Medio | M | ⏳ Pendiente |
 | M-11 | P1 | Añadir virtualización a tablas grandes | Riesgos/clases | Medio | S | ⏳ Pendiente |
-| M-12 | P1 | Navegación por teclado en grafos | ReactFlow/Cytoscape | Medio | M | ⏳ Pendiente |
+| M-12 | P1 | Navegación por teclado en grafos | ReactFlow con foco de nodos/aristas; Cytoscape pendiente | Medio | M | 🟡 Parcial |
 | M-13 | P2 | Matriz de capacidades de analizadores opcionales | `GET /api/capabilities` + Integraciones | Medio | M | ✅ Aplicado |
 | M-14 | P2 | Persistir historial de informes y programaciones | Historial en `localStorage`; programaciones pendientes | Medio | M | 🟡 Parcial |
 | M-15 | P2 | Comparación de snapshots además de ramas | Modo «Snapshots» en `CompareView` | Medio | M | ✅ Aplicado |
@@ -382,7 +382,7 @@ Prioridad: **P0** = siguiente sprint; **P1** = 1–3 meses; **P2** = 3–6 meses
 | Vistas C4/diagrama | 7 |
 | Dimensiones de salud técnica | 6 |
 | PDFs validados | 3 modernos + 3 fallback |
-| Bundle JS gzip | 1.532,9 KB total; 204,7 KB máximo por chunk |
+| Bundle JS gzip | 1.533,0 KB total; 204,7 KB máximo por chunk |
 
 ---
 

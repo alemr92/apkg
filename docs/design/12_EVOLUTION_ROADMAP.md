@@ -179,7 +179,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | M-09 | Unificar iconos | F1 | P1 | B | B | — | ⏳ |
 | M-10 | i18n centralizado | F1 | P1 | M | M | — | ⏳ |
 | M-11 | Virtualizar tablas | F1 | P1 | M | B | — | ⏳ |
-| M-12 | Teclado en grafos | F1 | P1 | M | M | M-06 | ⏳ |
+| M-12 | Teclado en grafos | F1 | P1 | M | M | M-06 | 🟡 |
 | M-13 | Matriz de capacidades de analizadores | F2 | P2 | M | M | — | ✅ |
 | M-14 | Persistir historial de informes | F2 | P2 | M | M | — | 🟡 |
 | M-15 | Comparación de snapshots | F2 | P2 | M | M | M-14 | ✅ |
@@ -197,7 +197,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | --- | --- | --- | --- | --- | --- |
 | Páginas PDF onboarding | 48 (moderno) / 314 (fallback) | ≤ 40 / fallback documentado | ≤ 40 | ≤ 40 | ≤ 40 |
 | Páginas PDF arquitectura | 30 (moderno) / 305 (fallback) | ≤ 60 / fallback documentado | ≤ 60 | ≤ 60 | ≤ 60 |
-| Bundle total (gzip) | 1.532,9 KB; máximo 204,7 KB | Presupuesto definido | ≤ presupuesto | ≤ presupuesto | ≤ presupuesto |
+| Bundle total (gzip) | 1.533,0 KB; máximo 204,7 KB | Presupuesto definido | ≤ presupuesto | ≤ presupuesto | ≤ presupuesto |
 | Rutas E2E cubiertas | 0 (smoke de API sí) | 10 | 17 | 17 | 17 |
 | Vistas en TS estricto | Parcial | — | ≥ 80 % | ≥ 90 % | 100 % |
 | Cobertura unitaria crítica | Baja | — | ≥ 50 % | ≥ 60 % | ≥ 70 % |

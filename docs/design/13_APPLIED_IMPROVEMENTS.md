@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 7 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 9 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -15,9 +15,11 @@
 | 2 | Historial de informes persistente en el navegador | `61e949d` | `localStorage` con prefijo `apkg.generatedReports.v1` y acción de vaciado |
 | 3 | Endpoint real de capacidades del entorno | `9e5eaaa` | `GET /api/capabilities` y matriz en Integraciones |
 | 4 | Exportación SVG/PNG de diagramas Mermaid | `84dcd33` | Controles de descarga en el explorador C4 |
-| 5 | Chunks de vendor estables y presupuesto de bundle | `4f5348c` | 1.532,9 KB gzip total; chunk máximo 204,7 KB |
+| 5 | Chunks de vendor estables y presupuesto de bundle | `4f5348c` | 1.533,0 KB gzip total; chunk máximo 204,7 KB |
 | 6 | CI de frontend y backend con smoke de API | `d1848e8` | Matriz Python 3.10–3.12; tests, build, bundle y smoke |
 | 7 | Comparación real de snapshots junto a ramas git | `7fd1a8c` | Pestañas «Ramas git» y «Snapshots» con datos reales |
+| 8 | Grafos interactivos accesibles por teclado | `e57be5b` | `nodesFocusable`, `edgesFocusable` y etiquetas ARIA en topología y servicios |
+| 9 | Historial de informes extraído y cubierto con pruebas | `13bc824` | `reportHistory.ts` + 7 pruebas de almacenamiento |
 
 ---
 
@@ -85,6 +87,18 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Con menos de dos snapshots muestra un estado vacío honesto y desactiva la acción, en lugar de inventar una comparación.
 - Verificado en la app real: dos pestañas, estado vacío correcto y 0 errores de consola.
 
+### 2.8 Accesibilidad de grafos interactivos
+
+- Topología y Servicios activan `nodesFocusable` y `edgesFocusable` en ReactFlow.
+- Cada grafo se envuelve en un grupo con `aria-label`, de modo que la región se anuncia aunque el SVG interno no lo haga.
+- No cambia el comportamiento del ratón ni los datos; solo añade navegación por teclado y contexto para tecnologías de asistencia.
+
+### 2.9 Historial de informes con pruebas
+
+- La lógica de `localStorage` se extrajo a `src/lib/reportHistory.ts` con claves versionadas y tolerancia a JSON inválido, almacenamiento lleno o no disponible.
+- `ReportsView` conserva el mismo comportamiento y ahora delega en el helper.
+- `src/lib/reportHistory.test.ts` cubre round-trip, aislamiento por proyecto, clave por defecto, JSON inválido, valor no-array, borrado selectivo y fallo de escritura.
+
 ---
 
 ## 3. Validación acumulada
@@ -92,7 +106,7 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | Comprobación | Resultado |
 | --- | --- |
 | `pytest tests/test_pdf_modern_selection.py tests/test_capabilities.py tests/test_exporters.py` | 51 pruebas correctas |
-| `npm test` | 6 archivos / 16 pruebas correctas |
+| `npm test` | 7 archivos / 23 pruebas correctas |
 | `vite build` | Correcto |
 | `npm run check:bundle` | Dentro del presupuesto |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
