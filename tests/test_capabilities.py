@@ -1,0 +1,44 @@
+"""Tests for the runtime capability inventory."""
+from __future__ import annotations
+
+from apkg.server.routes import capabilities
+
+
+def test_capabilities_reports_expected_sections(monkeypatch) -> None:
+    monkeypatch.setattr(capabilities, "modern_pdf_requested", lambda: True)
+
+    payload = capabilities.get_capabilities()
+
+    assert payload["pdf_renderer"] == "modern"
+    assert payload["apkg_version"]
+    assert payload["python_version"]
+    assert {item["id"] for item in payload["analyzers"]} >= {
+        "semgrep",
+        "pydriller",
+        "lizard",
+        "postgres",
+        "git",
+        "tree-sitter",
+    }
+    assert {item["id"] for item in payload["renderers"]} == {
+        "pdf-modern",
+        "pdf-reportlab",
+        "pdf-weasyprint",
+    }
+
+
+def test_capabilities_reports_legacy_renderer(monkeypatch) -> None:
+    monkeypatch.setattr(capabilities, "modern_pdf_requested", lambda: False)
+
+    payload = capabilities.get_capabilities()
+
+    assert payload["pdf_renderer"] == "legacy"
+
+
+def test_capability_entries_have_stable_shape() -> None:
+    payload = capabilities.get_capabilities()
+
+    for item in payload["analyzers"] + payload["renderers"]:
+        assert set(item) == {"id", "name", "available", "kind", "detail"}
+        assert isinstance(item["available"], bool)
+        assert item["detail"]

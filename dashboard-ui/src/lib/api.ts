@@ -35,6 +35,22 @@ export interface APIErrorData {
   [key: string]: any;
 }
 
+export interface CapabilityEntry {
+  id: string;
+  name: string;
+  available: boolean;
+  kind: string;
+  detail: string;
+}
+
+export interface Capabilities {
+  apkg_version: string;
+  python_version: string;
+  pdf_renderer: 'modern' | 'legacy';
+  analyzers: CapabilityEntry[];
+  renderers: CapabilityEntry[];
+}
+
 // ─── API Error Class ──────────────────────────────────────────────────────────
 
 export class APIError extends Error {
@@ -270,6 +286,9 @@ export const api = {
 
   // Health
   health: () => apiFetch<{ status: string; version?: string }>('/health'),
+
+  // Runtime capabilities
+  getCapabilities: () => apiFetch<Capabilities>('/capabilities'),
 
   // Architecture Views
   listArchitectureViews: (id: string) =>
