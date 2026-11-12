@@ -2,30 +2,64 @@
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  backend:
     runs-on: ubuntu-latest
-
     strategy:
       matrix:
         python-version: ['3.10', '3.11', '3.12']
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: |
-          pip install -e ".[dev]"
+        run: pip install -e ".[dev]"
 
-      - name: Run tests
-        run: |
-          pytest tests/ -v --cov=apkg
+      - name: Run backend tests
+        run: pytest tests/ -q
+
+  frontend:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: dashboard-ui/package-lock.json
+
+      - name: Install dependencies
+        working-directory: dashboard-ui
+        run: npm ci
+
+      - name: Run frontend tests
+        working-directory: dashboard-ui
+        run: npm test
+
+      - name: Build production bundle
+        working-directory: dashboard-ui
+        run: npm run build
+
+      - name: Check bundle budget
+        working-directory: dashboard-ui
+        run: npm run check:bundle
