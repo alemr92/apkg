@@ -2,7 +2,7 @@
 
 **Rama:** `master`
 **Política:** un commit por feature, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 8 commits de producto + 1 commit de documentación.
+**Estado:** 8 commits de producto, 7 mejoras aplicadas y 4 commits de documentación.
 
 ## 1. Secuencia
 
@@ -69,3 +69,25 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | --- | --- | --- |
 | `df07725` | `feat(workspace): allow forcing live API mode during development` | `VITE_APKG_FORCE_API=true` para probar la API real sin anular el modelo generado |
 | `6d518cb` | `docs(product): add full application analysis and evolution roadmap` | `11_FULL_APP_ANALYSIS.md` y `12_EVOLUTION_ROADMAP.md` |
+| `96a3dcf` | `docs(design): link product analysis and roadmap from dossier` | Enlaces desde el índice del dossier |
+| `a6ebcc8` | `feat(pdf): prefer modern renderer with automatic ReportLab fallback` | PDF moderno por defecto y 12 pruebas de selección |
+| `61e949d` | `feat(reports): persist report history in the browser and allow clearing it` | Historial en `localStorage` y acción de vaciado |
+| `9e5eaaa` | `feat(capabilities): expose runtime analyzer and renderer availability` | `GET /api/capabilities` y matriz en Integraciones |
+| `84dcd33` | `feat(diagrams): export Mermaid diagrams as SVG and PNG` | Descarga SVG/PNG en el explorador C4 |
+| `4f5348c` | `perf(build): split stable vendor chunks and enforce a bundle budget` | Chunks de vendor y `check:bundle` |
+| `d1848e8` | `ci: validate frontend and backend with bundle and API smoke checks` | Workflow de CI y `smoke:api` |
+| `7fd1a8c` | `feat(compare): add real snapshot comparison alongside git branches` | Modo snapshots en `CompareView` |
+
+### Validación acumulada de las mejoras
+
+```text
+pytest (selección PDF + capacidades + exportadores) → 51 passed
+npm test → 6 files / 16 tests passed
+vite build → OK
+npm run check:bundle → 1532.9 KB / 1650 KB; máx. 204.7 KB / 240 KB
+npm run smoke:api → health, capabilities, projects y model OK
+Navegador real → Comparar versiones sin errores de consola
+git diff --check → sin errores
+```
+
+La evidencia detallada está en `13_APPLIED_IMPROVEMENTS.md`.

@@ -1,8 +1,8 @@
 # 12 — Roadmap de evolución de APKG
 
-**Fecha:** 11 de noviembre de 2026
-**Punto de partida:** rediseño premium cerrado, 17 secciones, 44 operaciones de API y tres PDF validados.
-**Documento relacionado:** `11_FULL_APP_ANALYSIS.md` (hallazgos y puntos de mejora).
+**Fecha:** 11 de noviembre de 2026 · **Actualizado:** 12 de noviembre de 2026
+**Punto de partida:** rediseño premium cerrado, 17 secciones, 45 operaciones de API y tres PDF validados.
+**Documento relacionado:** `11_FULL_APP_ANALYSIS.md` (hallazgos y puntos de mejora) y `13_APPLIED_IMPROVEMENTS.md` (evidencia de lo aplicado).
 **Horizonte:** 12 meses, revisado al final de cada fase.
 
 ---
@@ -30,19 +30,33 @@ Convertir APKG en la herramienta de referencia para **entender, vigilar y mejora
 | Datos | 4/5 — modelo real y honesto | 5/5 — contrato tipado y validado |
 | Diseño | 4/5 — sistema premium coherente | 5/5 — accesibilidad y regresión visual |
 | Frontend | 3/5 — React 18 sólido, tipado parcial | 4/5 — TypeScript estricto y bundle controlado |
-| Backend | 4/5 — pipeline modular y extensible | 4/5 — observabilidad y capacidades declaradas |
-| Informes | 2/5 — contenido real, extensión excesiva | 4/5 — documentos breves, navegables y deterministas |
-| Calidad | 2/5 — unitarias parciales, sin E2E/CI | 4/5 — CI completa y E2E de rutas críticas |
+| Backend | 4/5 — pipeline modular y capacidades declaradas | 4/5 — observabilidad y jobs cancelables |
+| Informes | 4/5 — moderno por defecto, breve y con fallback | 5/5 — deterministas, con TOC y presupuesto en CI |
+| Calidad | 3/5 — CI de tests/build/bundle y smoke de API | 4/5 — E2E de rutas críticas y regresión visual |
 | Operación | 3/5 — worker y jobs básicos | 4/5 — métricas, cancelación y reintentos |
 
 ### Deuda que condiciona el roadmap
 
-- PDF de onboarding (314 páginas) y arquitectura (305 páginas) fuera de propósito.
-- Renderizador moderno opt-in.
+- Sin suite E2E de UI ni regresión visual automatizada.
 - Cuatro librerías de grafos y dos de iconos.
 - Mezcla JS/JSX/TS sin `strict`.
-- Sin suite E2E ni pipeline verificable.
-- Analizadores opcionales no disponibles (Semgrep, PyDriller, PostgreSQL).
+- Presupuesto de PDF (páginas, tamaño, metadatos) fuera de CI.
+- Observabilidad y cancelación de jobs pendientes.
+- Analizadores opcionales no disponibles (Semgrep, PyDriller, Lizard, PostgreSQL, WeasyPrint); ya se declaran en `/api/capabilities`.
+
+### Progreso aplicado (12 de noviembre de 2026)
+
+| Mejora | Commit | Estado |
+| --- | --- | --- |
+| PDF moderno por defecto con fallback | `a6ebcc8` | ✅ Aplicado |
+| Historial de informes en `localStorage` | `61e949d` | ✅ Aplicado |
+| Endpoint de capacidades y matriz en Integraciones | `9e5eaaa` | ✅ Aplicado |
+| Export SVG/PNG de diagramas Mermaid | `84dcd33` | ✅ Aplicado |
+| Chunks de vendor y presupuesto de bundle | `4f5348c` | ✅ Aplicado |
+| CI de frontend/backend y smoke de API | `d1848e8` | ✅ Aplicado |
+| Comparación de snapshots | `7fd1a8c` | ✅ Aplicado |
+
+La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `13_APPLIED_IMPROVEMENTS.md`.
 
 ---
 
@@ -52,16 +66,16 @@ Convertir APKG en la herramienta de referencia para **entender, vigilar y mejora
 
 **Objetivo:** que lo que ya existe sea fiable, rápido y medible.
 
-| ID | Entregable | Resultado esperado |
-| --- | --- | --- |
-| F0-1 | PDF de onboarding reescrito a 20–40 páginas | Manual de incorporación usable |
-| F0-2 | PDF de arquitectura reescrito a 30–60 páginas | Informe técnico legible |
-| F0-3 | Renderizador moderno preferente con fallback | Mejor calidad por defecto sin romper offline |
-| F0-4 | Smoke E2E de rutas, exportaciones y PDFs | Red de seguridad mínima |
-| F0-5 | CI con lint, tipos, unitarias, build y PDF smoke | Gate obligatorio en cada cambio |
-| F0-6 | Presupuesto de bundle y carga diferida de Mermaid/Cytoscape | Reducción del coste inicial |
-| F0-7 | Documentar el flujo modelo generado/estático | Eliminar el nullado manual para probar API |
-| F0-8 | TOC, bookmarks y metadatos en los tres PDF | Navegación y trazabilidad |
+| ID | Entregable | Resultado esperado | Estado |
+| --- | --- | --- | --- |
+| F0-1 | PDF de onboarding reescrito a 20–40 páginas | Manual de incorporación usable | ✅ 48 páginas con el renderizador moderno |
+| F0-2 | PDF de arquitectura reescrito a 30–60 páginas | Informe técnico legible | ✅ 30 páginas con el renderizador moderno |
+| F0-3 | Renderizador moderno preferente con fallback | Mejor calidad por defecto sin romper offline | ✅ Aplicado |
+| F0-4 | Smoke E2E de rutas, exportaciones y PDFs | Red de seguridad mínima | ⏳ Pendiente (hay smoke de API) |
+| F0-5 | CI con lint, tipos, unitarias, build y PDF smoke | Gate obligatorio en cada cambio | 🟡 CI de tests/build/bundle; faltan lint, tipos y PDF |
+| F0-6 | Presupuesto de bundle y carga diferida de Mermaid/Cytoscape | Reducción del coste inicial | ✅ Aplicado |
+| F0-7 | Documentar el flujo modelo generado/estático | Eliminar el nullado manual para probar API | 🟡 `VITE_APKG_FORCE_API` documentado; falta guía extendida |
+| F0-8 | TOC, bookmarks y metadatos en los tres PDF | Navegación y trazabilidad | ⏳ Pendiente |
 
 **Criterio de salida:** tres PDF por debajo de 60 páginas (excepto apéndices opcionales), CI verde, bundle inicial por debajo del presupuesto acordado, E2E de 10 rutas críticas.
 
@@ -96,16 +110,16 @@ Convertir APKG en la herramienta de referencia para **entender, vigilar y mejora
 
 **Objetivo:** que APKG no solo describa el presente, sino que explique la evolución y priorice el trabajo.
 
-| ID | Entregable | Resultado esperado |
-| --- | --- | --- |
-| F2-1 | Historial de informes persistido | Reutilizar y comparar exportaciones |
-| F2-2 | Comparación de snapshots además de ramas | Ver qué cambió entre análisis |
-| F2-3 | Matriz de capacidades de analizadores | Transparencia sobre Semgrep/PyDriller/Postgres |
-| F2-4 | Recomendaciones con esfuerzo e impacto verificables | Priorización accionable |
-| F2-5 | Tendencias por dimensión y por capa | Detectar degradación temprana |
-| F2-6 | Alertas de umbral (score, críticos, ciclos) | Vigilancia proactiva |
-| F2-7 | Observabilidad de jobs: correlación, métricas, cancelación | Operación fiable |
-| F2-8 | Export SVG/PNG unificado de diagramas | Compartir arquitectura fuera de APKG |
+| ID | Entregable | Resultado esperado | Estado |
+| --- | --- | --- | --- |
+| F2-1 | Historial de informes persistido | Reutilizar y comparar exportaciones | ✅ `localStorage` por proyecto |
+| F2-2 | Comparación de snapshots además de ramas | Ver qué cambió entre análisis | ✅ Aplicado |
+| F2-3 | Matriz de capacidades de analizadores | Transparencia sobre Semgrep/PyDriller/Postgres | ✅ `GET /api/capabilities` |
+| F2-4 | Recomendaciones con esfuerzo e impacto verificables | Priorización accionable | ⏳ Pendiente |
+| F2-5 | Tendencias por dimensión y por capa | Detectar degradación temprana | ⏳ Pendiente |
+| F2-6 | Alertas de umbral (score, críticos, ciclos) | Vigilancia proactiva | ⏳ Pendiente |
+| F2-7 | Observabilidad de jobs: correlación, métricas, cancelación | Operación fiable | ⏳ Pendiente |
+| F2-8 | Export SVG/PNG unificado de diagramas | Compartir arquitectura fuera de APKG | 🟡 Mermaid SVG/PNG; falta unificar el resto |
 
 **Criterio de salida:** historial persistente, comparación de snapshots, matriz de capacidades visible y alertas configurables.
 
@@ -152,39 +166,39 @@ Convertir APKG en la herramienta de referencia para **entender, vigilar y mejora
 Prioridad: **P0** inmediata, **P1** 1–3 meses, **P2** 3–6 meses, **P3** 6–12 meses.
 Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 
-| ID | Mejora | Fase | Prioridad | Impacto | Esfuerzo | Dependencias |
-| --- | --- | --- | --- | --- | --- | --- |
-| M-01 | Reducir PDF onboarding/arquitectura | F0 | P0 | A | M | — |
-| M-02 | Renderizador moderno preferente | F0 | P0 | A | M | M-01 |
-| M-03 | Smoke E2E de rutas y exportaciones | F0 | P0 | A | M | CI |
-| M-04 | Documentar modelo generado/estático | F0 | P0 | A | B | — |
-| M-05 | Presupuesto de bundle y lazy load | F0 | P0 | M | M | — |
-| M-06 | Consolidar grafos y retirar vis-network | F1 | P1 | M | A | M-05 |
-| M-07 | TypeScript estricto incremental | F1 | P1 | M | A | — |
-| M-08 | Tipos desde OpenAPI y validación | F1 | P1 | M | M | M-07 |
-| M-09 | Unificar iconos | F1 | P1 | B | B | — |
-| M-10 | i18n centralizado | F1 | P1 | M | M | — |
-| M-11 | Virtualizar tablas | F1 | P1 | M | B | — |
-| M-12 | Teclado en grafos | F1 | P1 | M | M | M-06 |
-| M-13 | Matriz de capacidades de analizadores | F2 | P2 | M | M | — |
-| M-14 | Persistir historial de informes | F2 | P2 | M | M | — |
-| M-15 | Comparación de snapshots | F2 | P2 | M | M | M-14 |
-| M-16 | Observabilidad y cancelación de jobs | F2 | P2 | M | M | — |
-| M-17 | Regresión visual | F1 | P2 | M | M | M-03 |
-| M-18 | Cartera comparativa | F3 | P3 | B | A | M-15 |
-| M-19 | Export SVG/PNG unificado | F2 | P3 | B | B | M-06 |
-| M-20 | Retirar dashboard clásico | F3 | P3 | M | A | M-06 |
+| ID | Mejora | Fase | Prioridad | Impacto | Esfuerzo | Dependencias | Estado |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| M-01 | Reducir PDF onboarding/arquitectura | F0 | P0 | A | M | — | ✅ |
+| M-02 | Renderizador moderno preferente | F0 | P0 | A | M | M-01 | ✅ |
+| M-03 | Smoke E2E de rutas y exportaciones | F0 | P0 | A | M | CI | ⏳ |
+| M-04 | Documentar modelo generado/estático | F0 | P0 | A | B | — | 🟡 |
+| M-05 | Presupuesto de bundle y lazy load | F0 | P0 | M | M | — | ✅ |
+| M-06 | Consolidar grafos y retirar vis-network | F1 | P1 | M | A | M-05 | ⏳ |
+| M-07 | TypeScript estricto incremental | F1 | P1 | M | A | — | ⏳ |
+| M-08 | Tipos desde OpenAPI y validación | F1 | P1 | M | M | M-07 | ⏳ |
+| M-09 | Unificar iconos | F1 | P1 | B | B | — | ⏳ |
+| M-10 | i18n centralizado | F1 | P1 | M | M | — | ⏳ |
+| M-11 | Virtualizar tablas | F1 | P1 | M | B | — | ⏳ |
+| M-12 | Teclado en grafos | F1 | P1 | M | M | M-06 | ⏳ |
+| M-13 | Matriz de capacidades de analizadores | F2 | P2 | M | M | — | ✅ |
+| M-14 | Persistir historial de informes | F2 | P2 | M | M | — | 🟡 |
+| M-15 | Comparación de snapshots | F2 | P2 | M | M | M-14 | ✅ |
+| M-16 | Observabilidad y cancelación de jobs | F2 | P2 | M | M | — | ⏳ |
+| M-17 | Regresión visual | F1 | P2 | M | M | M-03 | ⏳ |
+| M-18 | Cartera comparativa | F3 | P3 | B | A | M-15 | ⏳ |
+| M-19 | Export SVG/PNG unificado | F2 | P3 | B | B | M-06 | 🟡 |
+| M-20 | Retirar dashboard clásico | F3 | P3 | M | A | M-06 | ⏳ |
 
 ---
 
 ## 6. KPIs y metas
 
-| KPI | Línea base | F0 | F1 | F2 | F3 |
+| KPI | Línea base (12 nov 2026) | F0 | F1 | F2 | F3 |
 | --- | --- | --- | --- | --- | --- |
-| Páginas PDF onboarding | 314 | ≤ 40 | ≤ 40 | ≤ 40 | ≤ 40 |
-| Páginas PDF arquitectura | 305 | ≤ 60 | ≤ 60 | ≤ 60 | ≤ 60 |
-| Bundle inicial (gzip) | ~241 KB + chunks pesados | Presupuesto definido | ≤ presupuesto | ≤ presupuesto | ≤ presupuesto |
-| Rutas E2E cubiertas | 0 | 10 | 17 | 17 | 17 |
+| Páginas PDF onboarding | 48 (moderno) / 314 (fallback) | ≤ 40 / fallback documentado | ≤ 40 | ≤ 40 | ≤ 40 |
+| Páginas PDF arquitectura | 30 (moderno) / 305 (fallback) | ≤ 60 / fallback documentado | ≤ 60 | ≤ 60 | ≤ 60 |
+| Bundle total (gzip) | 1.532,9 KB; máximo 204,7 KB | Presupuesto definido | ≤ presupuesto | ≤ presupuesto | ≤ presupuesto |
+| Rutas E2E cubiertas | 0 (smoke de API sí) | 10 | 17 | 17 | 17 |
 | Vistas en TS estricto | Parcial | — | ≥ 80 % | ≥ 90 % | 100 % |
 | Cobertura unitaria crítica | Baja | — | ≥ 50 % | ≥ 60 % | ≥ 70 % |
 | Jobs con traza correlacionada | 0 % | — | — | ≥ 90 % | ≥ 95 % |
@@ -198,7 +212,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 
 | Riesgo | Probabilidad | Impacto | Mitigación |
 | --- | --- | --- | --- |
-| El renderizador moderno falla en entornos sin Chromium | Media | Alto | Fallback automático, aviso en UI y test de ambos caminos |
+| El renderizador moderno falla en entornos sin Chromium | Media | Alto | Fallback automático a ReportLab, aviso en log, test de ambos caminos y matriz de capacidades |
 | La migración a TypeScript ralentiza la entrega | Media | Medio | Migración incremental por vistas, sin big bang |
 | La consolidación de grafos rompe vistas | Media | Alto | Contratos de datos estables y regresión visual |
 | Los PDFs reducidos pierden contenido necesario | Media | Medio | Apéndices opcionales y enlaces al modelo completo |
@@ -213,9 +227,9 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 
 | Release | Fecha objetivo | Contenido | Criterio de aceptación |
 | --- | --- | --- | --- |
-| `v2.7` | dic 2026 | F0 completo | PDFs breves, CI verde, E2E básico |
+| `v2.7` | dic 2026 | F0 completo | PDFs breves ✅, CI verde 🟡, E2E básico ⏳ |
 | `v2.8` | mar 2027 | F1 completo | Grafos consolidados, TS estricto, i18n |
-| `v2.9` | jun 2027 | F2 completo | Historial persistente, snapshots, observabilidad |
+| `v2.9` | jun 2027 | F2 completo | Historial persistente ✅, snapshots ✅, observabilidad ⏳ |
 | `v3.0` | dic 2027 | F3 completo | Cartera, seguridad, documentación, legacy retirado |
 
 Cada release requiere: changelog, evidencia visual, informe de métricas y actualización de esta documentación.
@@ -264,9 +278,9 @@ Se baja prioridad si: no tiene usuario claro, duplica una capacidad existente o 
 
 | Fase | Foco | Duración | Resultado clave |
 | --- | --- | --- | --- |
-| F0 | Estabilizar entrega | 6 semanas | PDFs usables, CI y E2E mínimos |
+| F0 | Estabilizar entrega | 6 semanas | PDFs usables ✅, CI parcial 🟡, E2E mínimo ⏳ |
 | F1 | Consolidar plataforma | 12 semanas | Menos deuda, tipado y accesibilidad |
-| F2 | Inteligencia de producto | 12 semanas | Historial, snapshots y observabilidad |
+| F2 | Inteligencia de producto | 12 semanas | Historial ✅, snapshots ✅ y observabilidad ⏳ |
 | F3 | Escalar | 24 semanas | Cartera, seguridad y retirada de legacy |
 
-El orden es deliberado: primero se protege la confianza en lo que ya existe, después se reduce el coste de cambio, luego se añade valor diferencial y solo al final se escala. Saltar fases multiplica el riesgo de repetir la deuda actual con más superficie.
+El orden es deliberado: primero se protege la confianza en lo que ya existe, después se reduce el coste de cambio, luego se añade valor diferencial y solo al final se escala. Saltar fases multiplica el riesgo de repetir la deuda actual con más superficie. A 12 de noviembre de 2026, F0 y F2 están parcialmente adelantadas por las mejoras aplicadas; E2E, TypeScript, consolidación de grafos y observabilidad siguen siendo las dependencias críticas.

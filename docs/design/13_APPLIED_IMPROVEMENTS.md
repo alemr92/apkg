@@ -1,0 +1,121 @@
+# 13 — Mejoras aplicadas
+
+**Fecha:** 12 de noviembre de 2026
+**Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
+**Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
+**Estado:** 7 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+
+---
+
+## 1. Resumen
+
+| # | Mejora | Commit | Evidencia |
+| --- | --- | --- | --- |
+| 1 | Renderizador PDF moderno por defecto con fallback automático | `a6ebcc8` | Onboarding 48 páginas / 1.707,9 KB; arquitectura 30 / 992,3 KB; resumen 11 / 492,0 KB |
+| 2 | Historial de informes persistente en el navegador | `61e949d` | `localStorage` con prefijo `apkg.generatedReports.v1` y acción de vaciado |
+| 3 | Endpoint real de capacidades del entorno | `9e5eaaa` | `GET /api/capabilities` y matriz en Integraciones |
+| 4 | Exportación SVG/PNG de diagramas Mermaid | `84dcd33` | Controles de descarga en el explorador C4 |
+| 5 | Chunks de vendor estables y presupuesto de bundle | `4f5348c` | 1.532,9 KB gzip total; chunk máximo 204,7 KB |
+| 6 | CI de frontend y backend con smoke de API | `d1848e8` | Matriz Python 3.10–3.12; tests, build, bundle y smoke |
+| 7 | Comparación real de snapshots junto a ramas git | `7fd1a8c` | Pestañas «Ramas git» y «Snapshots» con datos reales |
+
+---
+
+## 2. Detalle por mejora
+
+### 2.1 PDF moderno por defecto
+
+- `apkg/exporters/pdf_modern_selection.py` devuelve `True` salvo que `APKG_PDF_RENDERER` valga `legacy`, `reportlab`, `off`, `false` o `0`.
+- Los tres exportadores capturan fallos de importación o ejecución del renderizador HTML y caen a ReportLab con aviso en el log.
+- Pruebas nuevas: `tests/test_pdf_modern_selection.py` (12 casos) y los casos de fallback ya existentes en `tests/test_exporters.py` (36 pruebas).
+- Medición real sobre `spring-rest-full`:
+
+| Informe | Moderno (por defecto) | Fallback ReportLab |
+| --- | --- | --- |
+| Resumen (`audit`) | 11 páginas · 492,0 KB | 7 páginas · 15,5 KB |
+| Onboarding | 48 páginas · 1.707,9 KB | 314 páginas · 690,6 KB |
+| Arquitectura (`technical`) | 30 páginas · 992,3 KB | 305 páginas · 668,7 KB |
+
+El renderizador moderno prioriza legibilidad y estructura; el fallback conserva la exportación completa cuando no hay Chromium.
+
+### 2.2 Historial de informes persistente
+
+- `ReportsView` migró de `sessionStorage` a `localStorage`, por proyecto, con la clave `apkg.generatedReports.v1.<projectId>`.
+- La lectura tolera JSON inválido y almacenamiento no disponible; el historial sobrevive a la recarga.
+- Se añadió «Vaciar historial» y el contador pasó de «informes en esta sesión» a «informes guardados».
+
+### 2.3 Capacidades del entorno
+
+- `GET /api/capabilities` informa versión de APKG y Python, renderizador PDF activo, analizadores y renderizadores disponibles.
+- La vista de Integraciones muestra la matriz real y declara lo que falta en lugar de simularlo.
+- Pruebas: `tests/test_capabilities.py` (3 casos).
+- Instantánea del entorno actual: Semgrep, PyDriller, Lizard, PostgreSQL y WeasyPrint no disponibles; GitPython, tree-sitter, Playwright y ReportLab disponibles; PDF en modo `modern`.
+
+### 2.4 Exportación de diagramas
+
+- `MermaidRenderer` incorpora descarga SVG y PNG (rasterizado a 2×) con fondo según el tema.
+- El explorador C4 activa `exportable` en el diagrama principal.
+- La exportación reutiliza el SVG ya renderizado; no vuelve a ejecutar Mermaid.
+
+### 2.5 Rendimiento y presupuesto de bundle
+
+- `vite.config.js` agrupa solo vendors estables (`react`, `charts`, `graphs`, `motion`, `icons`); Mermaid, Cytoscape y vis-network permanecen como chunks dinámicos para no crear un vendor gigante.
+- `scripts/check-bundle.mjs` impone 1.650 KB gzip totales y 240 KB por chunk; `npm run verify` ejecuta tests, build y presupuesto.
+- Resultado actual:
+
+```text
+Total JS gzip: 1532.9 KB / 1650 KB
+Chunk máximo:  204.7 KB / 240 KB
+```
+
+Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB), `cynefin` (151,5 KB), `mermaid.core` (144,0 KB) y `cytoscape` (139,1 KB).
+
+### 2.6 Integración continua
+
+- `.github/workflows/tests.yaml` se ejecuta en `main` y `master`, con `workflow_dispatch`, concurrencia y permisos de solo lectura.
+- Backend: matriz Python 3.10, 3.11 y 3.12 con `pytest`.
+- Frontend: `npm ci`, `npm test`, `npm run build` y `npm run check:bundle`.
+- `scripts/smoke-api.mjs` valida health, capacidades, proyectos y modelo contra una API viva; se ejecuta manualmente con `npm run smoke:api`.
+- No se instala Chromium en CI: el pipeline valida el fallback y los tests, no la ruta moderna de extremo a extremo.
+
+### 2.7 Comparación de snapshots
+
+- `CompareView` mantiene la comparación real de ramas git y añade un modo de snapshots persistidos.
+- Usa `api.getSnapshots` y `api.compareSnapshots`; muestra deltas de score, clases, hallazgos y dimensiones.
+- Con menos de dos snapshots muestra un estado vacío honesto y desactiva la acción, en lugar de inventar una comparación.
+- Verificado en la app real: dos pestañas, estado vacío correcto y 0 errores de consola.
+
+---
+
+## 3. Validación acumulada
+
+| Comprobación | Resultado |
+| --- | --- |
+| `pytest tests/test_pdf_modern_selection.py tests/test_capabilities.py tests/test_exporters.py` | 51 pruebas correctas |
+| `npm test` | 6 archivos / 16 pruebas correctas |
+| `vite build` | Correcto |
+| `npm run check:bundle` | Dentro del presupuesto |
+| `npm run smoke:api` | health, capabilities, projects y model correctos |
+| Navegador real | Comparar versiones sin errores de consola |
+| `git diff --check` | Sin errores de whitespace |
+
+---
+
+## 4. Pendiente y deliberadamente no aplicado
+
+| Elemento | Motivo |
+| --- | --- |
+| Suite E2E Playwright de rutas | Requiere navegador y datos estables en CI; el smoke actual cubre API, no UI |
+| Consolidación total de grafos | Cambio amplio con riesgo de regresión visual; requiere fase propia |
+| Migración completa a TypeScript estricto | Trabajo incremental de varias iteraciones |
+| Tipos generados desde OpenAPI | Depende de la migración de tipos y de un generador acordado |
+| Historial de informes en servidor | Requiere modelo de datos y retención; se mantiene local al navegador |
+| Presupuesto de páginas/tamaño de PDF en CI | Requiere instalar Chromium y fijar umbrales por informe |
+| Observabilidad de jobs y cancelación | Fuera del alcance de esta pasada |
+| Analizadores ausentes (Semgrep, PyDriller, Lizard, PostgreSQL) | No disponibles en el entorno; ahora se declaran en `/api/capabilities` |
+
+---
+
+## 5. Relación con el roadmap
+
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-05, M-13, M-14, M-15 y M-19 del backlog. La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.

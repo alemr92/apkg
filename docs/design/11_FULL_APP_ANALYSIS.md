@@ -1,15 +1,15 @@
 # 11 — Análisis completo de la aplicación
 
-**Fecha:** 11 de noviembre de 2026
+**Fecha:** 11 de noviembre de 2026 · **Actualizado:** 12 de noviembre de 2026
 **Alcance:** producto completo (frontend `dashboard-ui/`, backend `apkg/`, exportadores, contratos de API y PDFs)
 **Base analizada:** proyecto real `afb6a88d-7802-4f5e-bb2e-e867c4a42e14` (`spring-rest-full`)
-**Estado:** análisis de producto cerrado; las propuestas de evolución se detallan en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** análisis de producto cerrado; las mejoras aplicadas se documentan en `13_APPLIED_IMPROVEMENTS.md` y las propuestas restantes en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
 ## 1. Resumen ejecutivo
 
-APKG es una plataforma local-first de análisis estático de arquitectura orientada a proyectos Java/Spring Boot. Combina un pipeline de parsing y enriquecimiento en Python con un frontend React que expone 17 secciones de proyecto, 44 operaciones de API y tres informes PDF reales.
+APKG es una plataforma local-first de análisis estático de arquitectura orientada a proyectos Java/Spring Boot. Combina un pipeline de parsing y enriquecimiento en Python con un frontend React que expone 17 secciones de proyecto, 45 operaciones de API y tres informes PDF reales con renderizador moderno por defecto.
 
 ### Fortalezas
 
@@ -18,24 +18,24 @@ APKG es una plataforma local-first de análisis estático de arquitectura orient
 | Producto | Cobertura amplia: arquitectura, calidad, riesgos, entrega, integraciones y sistema en un mismo espacio de proyecto |
 | Datos | Las vistas principales consumen modelo real, API real o git real; se eliminaron datos inventados en la rediseño premium |
 | Diseño | Sistema visual coherente, oscuro-first, con contraste verificado y estados de carga/error/vacío |
-| Entrega | Exportación a PDF, JSON, Markdown y HTML; comparación real de ramas git; modo estático offline |
-| Backend | Pipeline modular con caché de parsing, análisis incremental, jobs asíncronos y capacidades opcionales |
-| Informes | Tres audiencias diferenciadas: resumen ejecutivo, onboarding y arquitectura técnica |
+| Entrega | Exportación a 7 formatos (3 PDF + JSON + CSV + Markdown + HTML); comparación real de ramas git y de snapshots persistidos; modo estático offline |
+| Backend | Pipeline modular con caché de parsing, análisis incremental, jobs asíncronos y capacidades opcionales declaradas en `/api/capabilities` |
+| Informes | Tres audiencias diferenciadas con renderizador HTML moderno por defecto y fallback determinista a ReportLab |
 
 ### Brechas principales
 
 | # | Brecha | Evidencia | Impacto |
 | --- | --- | --- | --- |
-| G-1 | Los PDF de onboarding y arquitectura superan las 300 páginas por defecto | 314 y 305 páginas; 690 KB y 668 KB | Informes poco usables para su audiencia; coste de generación y almacenamiento |
-| G-2 | El renderizador moderno de PDF es opt-in | `APKG_PDF_RENDERER=modern\|playwright\|html` | La mejor calidad visual no es la experiencia por defecto |
+| G-1 | ~~PDF de onboarding y arquitectura fuera de propósito~~ **Resuelto por defecto** | Renderizador moderno: 48 y 30 páginas; fallback ReportLab: 314 y 305 | Informes legibles por defecto; el fallback conserva la exportación completa |
+| G-2 | ~~Renderizador moderno opt-in~~ **Resuelto** | Ahora es el camino preferente; opt-out con `APKG_PDF_RENDERER=legacy` | Mejor calidad por defecto con fallback automático |
 | G-3 | Cuatro stacks de grafos conviven | ReactFlow, Cytoscape, Mermaid y vis-network | Peso de bundle, inconsistencias visuales y mantenimiento duplicado |
 | G-4 | Código JS, JSX y TS mezclado | 133 archivos de frontend; vistas `.tsx` junto a páginas `.jsx` | Tipado parcial y refactors más costosos |
-| G-5 | Sin suite E2E ni CI verificable en el repositorio | Solo `vitest`; no hay Playwright E2E ni pipeline | Regresiones visuales y funcionales dependen de revisión manual |
-| G-6 | Chunks legacy muy pesados | `LegacyDashboard` 813 KB, `cynefin` 691 KB, `mermaid.core` 649 KB, `cytoscape` 444 KB | Carga inicial y memoria en equipos modestos |
-| G-7 | Analizadores opcionales no disponibles en el entorno | Semgrep, PyDriller y PostgreSQL | Cobertura parcial declarada en la UI, pero no hay matriz de capacidades centralizada |
+| G-5 | CI presente, pero sin suite E2E de UI | Matriz backend, tests/build/bundle frontend y smoke de API | Cobertura automatizada parcial; las rutas críticas siguen sin E2E |
+| G-6 | Chunks legacy todavía pesados, ya acotados | `LegacyDashboard` 204,7 KB; `cynefin` 151,5 KB; presupuesto de 1.650 KB total | Regresiones de tamaño bloqueadas por `check:bundle` |
+| G-7 | ~~Sin matriz de capacidades centralizada~~ **Resuelto** | `GET /api/capabilities` y matriz en Integraciones | Transparencia sobre Semgrep, PyDriller, Lizard, PostgreSQL y WeasyPrint |
 | G-8 | Internacionalización parcial | Ternarios `isEs` y textos inline en varias vistas | Deuda de localización y riesgo de textos inconsistentes |
 
-**Veredicto de producto:** **APROBADO CON RESERVAS**. El producto es real, coherente y utilizable; las reservas se concentran en usabilidad de informes, consolidación técnica y automatización de calidad.
+**Veredicto de producto:** **APROBADO CON RESERVAS**. El producto es real, coherente y utilizable; las reservas se concentran en usabilidad de informes, consolidación técnica y automatización de calidad. Las mejoras del 12 de noviembre reducen las reservas de informes, bundle y capacidades, pero no eliminan la deuda de E2E, TypeScript y grafos.
 
 ---
 
@@ -71,9 +71,9 @@ APKG es una plataforma local-first de análisis estático de arquitectura orient
 | Calidad | Riesgos | `risks` | 68 hallazgos reales, 62 críticos, 6 medios | Barras Recharts, filtros, tabla |
 | Calidad | Salud técnica | `compliance` | 6 dimensiones estructurales, sin certificaciones | Barras y tarjetas de estado |
 | Calidad | Recomendaciones | `ai-insights` | Recomendaciones priorizadas y asistente | Tarjetas, chat |
-| Entrega | Informes | `reports` | 5 plantillas reales e historial de sesión | Tarjetas y tablas |
-| Entrega | Exportar | `export` | 6 formatos de descarga | Tarjetas de formato |
-| Entrega | Comparar | `compare` | Comparación real de ramas git | Recharts, tablas de delta |
+| Entrega | Informes | `reports` | 5 plantillas reales e historial persistente en el navegador | Tarjetas y tablas |
+| Entrega | Exportar | `export` | 7 formatos de descarga | Tarjetas de formato |
+| Entrega | Comparar | `compare` | Comparación real de ramas git y de snapshots persistidos | Recharts, tablas de delta |
 | Sistema | Integraciones | `integrations` | Configuración de integraciones | Formularios |
 | Sistema | Ajustes | `settings` | Tema, idioma y preferencias | Formularios |
 
@@ -81,7 +81,7 @@ APKG es una plataforma local-first de análisis estático de arquitectura orient
 
 ### 2.3 Superficie de API
 
-44 operaciones OpenAPI agrupadas por capacidad:
+45 operaciones OpenAPI agrupadas por capacidad:
 
 | Capacidad | Operaciones representativas |
 | --- | --- |
@@ -94,6 +94,7 @@ APKG es una plataforma local-first de análisis estático de arquitectura orient
 | Telemetría y seguridad | `GET /telemetry/dead-endpoints`, `POST /telemetry/traces`, `POST /vulnerabilities/scan` |
 | IA | `POST /ai/chat` |
 | Exportación | `POST /export` |
+| Capacidades | `GET /api/capabilities` |
 | Integraciones | `GET/POST /api/settings/integrations`, `DELETE /api/settings/integrations/{name}` |
 | Operación | `GET /worker/status`, `POST /ws-ticket`, `POST/DELETE /watch`, `GET /audit` |
 
@@ -110,8 +111,8 @@ Repositorio
    ▼
 Modelo de análisis persistido (JSON versionado)
    │
-   ├─ API FastAPI (44 operaciones, jobs asíncronos, worker)
-   ├─ Exportadores (PDF, HTML, Markdown, Mermaid, OpenAPI, Confluence)
+   ├─ API FastAPI (45 operaciones, jobs asíncronos, worker, capacidades del entorno)
+   ├─ Exportadores (PDF moderno y ReportLab, HTML, Markdown, CSV, Mermaid, OpenAPI, Confluence)
    └─ Frontend React (React Query + Zustand)
          ├─ 17 secciones de proyecto
          ├─ Modo API en vivo
@@ -153,8 +154,8 @@ Modelo de análisis persistido (JSON versionado)
 | Parsing | tree-sitter + tree-sitter-java | Extracción de entidades y endpoints |
 | Grafos | NetworkX | Dependencias, ciclos, comunidades |
 | Git | GitPython | Ramas, comparación, evolución, hotspots |
-| PDF | ReportLab | Informes offline deterministas |
-| PDF moderno | Playwright + Chromium (opcional) | HTML-to-PDF de alta fidelidad |
+| PDF | ReportLab | Fallback offline determinista |
+| PDF moderno | Playwright + Chromium (preferente) | HTML-to-PDF de alta fidelidad con fallback automático |
 | PDF alternativo | WeasyPrint (opcional) | Renderizado HTML alternativo |
 | Persistencia | Sistema de archivos + PostgreSQL opcional | Workspace local o compartido |
 | Progreso | WebSocket + worker manager | Análisis y jobs asíncronos |
@@ -198,10 +199,10 @@ Modelo de análisis persistido (JSON versionado)
 ### Problemas detectados en visualizaciones
 
 1. **Cuatro stacks de grafos** con estilos, layouts y comportamientos distintos. ReactFlow y Mermaid cubren la mayoría de casos; Cytoscape solo se justifica para grafos grandes; vis-network es deuda legacy.
-2. **Carga de librerías pesadas** no siempre diferida por ruta: `mermaid.core` (634 KB) y `cytoscape` (434 KB) aparecen como chunks separados, pero siguen siendo costosos.
+2. **Carga de librerías pesadas** diferida por ruta: `mermaid.core` (144,0 KB), `cytoscape` (139,1 KB) y `cynefin` (151,5 KB) se cargan bajo demanda, pero siguen siendo costosos en proyectos grandes.
 3. **Falta de navegación por teclado** en grafos interactivos (ReactFlow/Cytoscape); los controles básicos son accesibles, pero los nodos no son navegables con Tab.
 4. **Sin virtualización** en tablas de hallazgos/clases cuando el proyecto crece.
-5. **Exportación de diagramas** limitada a Mermaid/PlantUML y captura de imagen; no hay export SVG/PNG unificado por vista.
+5. **Exportación de diagramas** resuelta para Mermaid en SVG y PNG; falta un export unificado en todas las vistas y para PlantUML/Cytoscape.
 6. **Umbrales de color** (score, severidad, salud) repartidos entre vistas; conviene centralizarlos.
 
 ---
@@ -231,7 +232,7 @@ Modelo de análisis persistido (JSON versionado)
 | tree-sitter, tree-sitter-java | Núcleo | Presente |
 | NetworkX, GitPython | Núcleo | Presente |
 | ReportLab, Pygments | Núcleo | Presente |
-| Playwright | Opcional (`pdf-modern`) | Opt-in; no validado en CI |
+| Playwright | Preferente (`pdf-modern`) | Activo por defecto cuando está disponible; fallback automático a ReportLab |
 | WeasyPrint, Pillow | Opcional (`pdf`) | Alternativa HTML-to-PDF |
 | psycopg2 | Opcional (`postgres`) | No disponible en el entorno actual |
 | Streamlit, Plotly | Opcional (`dashboard`) | Dashboard clásico |
@@ -251,36 +252,36 @@ Modelo de análisis persistido (JSON versionado)
 
 ### 6.1 Inventario real
 
-| Informe | ID | Audiencia | Páginas | Tamaño | Motor por defecto |
+| Informe | ID | Audiencia | Páginas (moderno / fallback) | Tamaño (moderno / fallback) | Motor por defecto |
 | --- | --- | --- | --- | --- | --- |
-| Resumen | `audit` | Dirección y arquitectura | 7 | 15.546 B | ReportLab |
-| Onboarding | `onboarding` | Nuevos desarrolladores | 314 | 690.614 B | ReportLab (fallback) |
-| Arquitectura | `technical` | Equipo técnico | 305 | 668.719 B | ReportLab (fallback) |
+| Resumen | `audit` | Dirección y arquitectura | 11 / 7 | 492,0 KB / 15.546 B | Moderno con fallback |
+| Onboarding | `onboarding` | Nuevos desarrolladores | 48 / 314 | 1.707,9 KB / 690.614 B | Moderno con fallback |
+| Arquitectura | `technical` | Equipo técnico | 30 / 305 | 992,3 KB / 668.719 B | Moderno con fallback |
 
-Existe un renderizador moderno HTML-to-PDF (Playwright/Chromium) para los tres informes, activado solo con `APKG_PDF_RENDERER=modern|playwright|html`. El renderizador moderno no es el camino por defecto para no romper entornos sin navegador.
+El renderizador moderno HTML-to-PDF (Playwright/Chromium) es ahora el camino preferente para los tres informes. Si Playwright o Chromium no están disponibles, o si la renderización falla, el exportador cae a ReportLab y registra el motivo. `APKG_PDF_RENDERER=legacy|reportlab|off|false|0` fuerza el fallback.
 
 ### 6.2 Contenido y valor
 
-- **Resumen (`audit`)**: score, hallazgos, insights y recomendaciones. Formato ejecutivo correcto; 7 páginas es una extensión razonable.
-- **Onboarding (`onboarding`)**: topología, diagramas UML, capas y guías. El contenido es útil, pero 314 páginas no es un manual de incorporación: es una exportación completa del modelo.
-- **Arquitectura (`technical`)**: análisis técnico detallado con diagramas y tablas. Igual que onboarding, la extensión desborda el propósito.
+- **Resumen (`audit`)**: score, hallazgos, insights y recomendaciones. Formato ejecutivo correcto; 11 páginas en el renderizador moderno y 7 en el fallback.
+- **Onboarding (`onboarding`)**: topología, diagramas UML, capas y guías. El renderizador moderno lo deja en 48 páginas, una extensión manejable para incorporación.
+- **Arquitectura (`technical`)**: análisis técnico detallado con diagramas y tablas. El renderizador moderno lo reduce a 30 páginas sin perder las secciones principales.
 
 ### 6.3 Problemas
 
 | # | Problema | Consecuencia |
 | --- | --- | --- |
-| PDF-1 | Onboarding y arquitectura superan 300 páginas | Difícil de leer, imprimir y compartir; generación lenta |
-| PDF-2 | Renderizador moderno opt-in | La mejor calidad no se usa por defecto |
-| PDF-3 | Dos pipelines de contenido (ReportLab vs HTML) | Riesgo de divergencia entre versiones |
-| PDF-4 | Sin índice navegable/bookmarks declarado en el fallback | Navegación pobre en documentos largos |
-| PDF-5 | Sin presupuesto de tamaño ni de páginas | Regresiones silenciosas |
+| PDF-1 | ~~Onboarding y arquitectura superan 300 páginas~~ **Resuelto por defecto** | El renderizador moderno deja 48 y 30 páginas; el fallback conserva 314 y 305 |
+| PDF-2 | ~~Renderizador moderno opt-in~~ **Resuelto** | El camino preferente es el moderno, con fallback automático |
+| PDF-3 | Dos pipelines de contenido (ReportLab vs HTML) | Riesgo de divergencia entre versiones; mitigado por pruebas de ambos caminos |
+| PDF-4 | Sin índice navegable/bookmarks declarado en el fallback | Navegación pobre en documentos largos del fallback |
+| PDF-5 | Sin presupuesto de páginas ni de tamaño en CI | Regresiones silenciosas; el presupuesto de bundle no cubre PDFs |
 | PDF-6 | Metadatos y determinismo no verificados en CI | Adjuntos con fechas/versiones inconsistentes |
 
 ### 6.4 Recomendaciones
 
-1. **Invertir el valor por defecto**: usar el renderizador moderno cuando Playwright esté disponible y caer al fallback solo si falla, con aviso explícito.
-2. **Reducir el alcance de onboarding** a una guía de 20–40 páginas: mapa, arranque, convenciones, puntos de entrada y enlaces al resto.
-3. **Reducir el alcance de arquitectura** a 30–60 páginas: decisiones, capas, dependencias críticas, riesgos y apéndices.
+1. **Invertir el valor por defecto** ✅ aplicado: el renderizador moderno es el camino preferente y el fallback ReportLab se activa solo si falla.
+2. **Reducir el alcance de onboarding** ✅ aplicado por el renderizador moderno: 48 páginas; el fallback mantiene la exportación completa.
+3. **Reducir el alcance de arquitectura** ✅ aplicado por el renderizador moderno: 30 páginas; el fallback mantiene la exportación completa.
 4. **Compartir una capa de diseño** entre ReportLab y HTML (tokens, tipografía, tablas, portada).
 5. **Añadir TOC, bookmarks, numeración y metadatos** en ambos motores.
 6. **Presupuesto de PDF en CI**: páginas máximas, tamaño máximo y smoke test de los tres informes.
@@ -304,24 +305,24 @@ Existe un renderizador moderno HTML-to-PDF (Playwright/Chromium) para los tres i
 
 | Métrica | Observación |
 | --- | --- |
-| Chunk legacy | 813 KB (`LegacyDashboard`) |
-| Chunks de diagramas | `mermaid.core` 649 KB, `cytoscape` 444 KB, `cynefin` 691 KB |
-| Chunk principal | 241 KB (`index`) |
-| Vistas de proyecto | 392 KB (`ProjectDashboard`) |
-| Estrategia | Rutas lazy y Suspense; falta presupuesto y análisis continuo |
+| Total JS gzip | 1.532,9 KB (presupuesto 1.650 KB) |
+| Chunk máximo | 204,7 KB (`LegacyDashboard`; presupuesto 240 KB) |
+| Chunks de diagramas | `cynefin` 151,5 KB, `mermaid.core` 144,0 KB, `cytoscape` 139,1 KB |
+| Chunks de aplicación | `vendor-charts` 163,8 KB, `ProjectDashboard` 65,7 KB, `vendor-react` 51,3 KB |
+| Estrategia | Rutas lazy y Suspense; Mermaid/Cytoscape bajo demanda; presupuesto automático en `npm run verify` |
 
-Acciones: retirar el dashboard clásico o aislarlo tras un flag, cargar Mermaid/Cytoscape bajo demanda, virtualizar tablas, memoizar transformaciones de modelo y medir con Lighthouse/Web Vitals.
+Acciones pendientes: retirar o aislar el dashboard clásico, virtualizar tablas, memoizar transformaciones de modelo y medir con Lighthouse/Web Vitals.
 
 ### 7.3 Pruebas
 
 | Nivel | Estado actual | Brecha |
 | --- | --- | --- |
 | Unitarias frontend | `vitest`; 6 archivos / 16 pruebas en la última pasada | Cobertura limitada a Timeline y utilidades |
-| Unitarias backend | 99 módulos de prueba presentes | No se ejecutó la suite completa en esta pasada |
-| E2E | No hay suite Playwright en el repositorio | Sin smoke de rutas, exportaciones ni PDFs |
+| Unitarias backend | 99 módulos de prueba presentes; matriz de CI Python 3.10–3.12 | No se ejecutó la suite completa en esta pasada local |
+| E2E | No hay suite Playwright de UI en el repositorio | Sin smoke de rutas, exportaciones ni PDFs |
 | Visual | Evidencia manual en `docs/design/evidence` | Sin regresión visual automatizada |
-| Contrato | OpenAPI disponible en `/openapi.json` | Sin generación de tipos ni validación de esquemas |
-| CI | No verificada en el repositorio | Sin gates de lint, tipos, tests, build y PDF |
+| Contrato | OpenAPI disponible en `/openapi.json` (45 operaciones) | Sin generación de tipos ni validación de esquemas |
+| CI | Backend + frontend en `.github/workflows/tests.yaml`; smoke de API manual | Sin gates de lint, tipos, E2E ni PDF |
 
 ### 7.4 Seguridad y operación
 
@@ -340,28 +341,28 @@ Acciones: retirar el dashboard clásico o aislarlo tras un flag, cargar Mermaid/
 
 Prioridad: **P0** = siguiente sprint; **P1** = 1–3 meses; **P2** = 3–6 meses; **P3** = 6–12 meses.
 
-| ID | Prioridad | Punto de mejora | Evidencia | Impacto | Esfuerzo |
-| --- | --- | --- | --- | --- | --- |
-| M-01 | P0 | Reducir los PDF de onboarding/arquitectura a su propósito | 314 y 305 páginas | Alto | M |
-| M-02 | P0 | Hacer el renderizador moderno el camino preferente con fallback | `APKG_PDF_RENDERER` opt-in | Alto | M |
-| M-03 | P0 | Añadir smoke E2E de rutas y exportaciones | Sin Playwright E2E | Alto | M |
-| M-04 | P0 | Documentar el flujo de modelo generado/estático | `apkg-model.js` y `apkg-summary.js`; ya existe `VITE_APKG_FORCE_API=true` para desarrollo | Alto | S |
-| M-05 | P0 | Presupuesto de bundle y carga diferida de Mermaid/Cytoscape | 649 KB + 444 KB | Medio | M |
-| M-06 | P1 | Consolidar grafos: ReactFlow + Mermaid; retirar vis-network | Cuatro stacks | Medio | L |
-| M-07 | P1 | Migración incremental a TypeScript estricto | JS/JSX/TS mezclado | Medio | L |
-| M-08 | P1 | Generar tipos TS desde OpenAPI y validar respuestas | Contrato solo en Python | Medio | M |
-| M-09 | P1 | Unificar iconos en lucide-react | Dos librerías | Bajo | S |
-| M-10 | P1 | Completar i18n con diccionario central | Ternarios `isEs` inline | Medio | M |
-| M-11 | P1 | Añadir virtualización a tablas grandes | Riesgos/clases | Medio | S |
-| M-12 | P1 | Navegación por teclado en grafos | ReactFlow/Cytoscape | Medio | M |
-| M-13 | P2 | Matriz de capacidades de analizadores opcionales | Semgrep/PyDriller/Postgres ausentes | Medio | M |
-| M-14 | P2 | Persistir historial de informes y programaciones | Historial solo de sesión | Medio | M |
-| M-15 | P2 | Comparación de snapshots además de ramas | `CompareView` solo git | Medio | M |
-| M-16 | P2 | Observabilidad: correlación, métricas y cancelación de jobs | Worker básico | Medio | M |
-| M-17 | P2 | Regresión visual automatizada | Evidencia manual | Medio | M |
-| M-18 | P3 | Cartera comparativa entre proyectos | Portfolio summary básico | Bajo | L |
-| M-19 | P3 | Export SVG/PNG unificado de diagramas | Mermaid/PlantUML | Bajo | S |
-| M-20 | P3 | Retirar dashboard clásico y `styles-legacy.css` | Chunk de 785 KB | Medio | L |
+| ID | Prioridad | Punto de mejora | Evidencia | Impacto | Esfuerzo | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| M-01 | P0 | Reducir los PDF de onboarding/arquitectura a su propósito | 48 y 30 páginas con el renderizador moderno | Alto | M | ✅ Aplicado |
+| M-02 | P0 | Hacer el renderizador moderno el camino preferente con fallback | Activo por defecto; opt-out `APKG_PDF_RENDERER=legacy` | Alto | M | ✅ Aplicado |
+| M-03 | P0 | Añadir smoke E2E de rutas y exportaciones | Smoke de API presente; sin Playwright UI | Alto | M | ⏳ Pendiente |
+| M-04 | P0 | Documentar el flujo de modelo generado/estático | `VITE_APKG_FORCE_API=true` y `.env.example` | Alto | S | 🟡 Parcial |
+| M-05 | P0 | Presupuesto de bundle y carga diferida de Mermaid/Cytoscape | 1.532,9 KB total; 204,7 KB máximo; `check:bundle` | Medio | M | ✅ Aplicado |
+| M-06 | P1 | Consolidar grafos: ReactFlow + Mermaid; retirar vis-network | Cuatro stacks | Medio | L | ⏳ Pendiente |
+| M-07 | P1 | Migración incremental a TypeScript estricto | JS/JSX/TS mezclado | Medio | L | ⏳ Pendiente |
+| M-08 | P1 | Generar tipos TS desde OpenAPI y validar respuestas | Contrato solo en Python | Medio | M | ⏳ Pendiente |
+| M-09 | P1 | Unificar iconos en lucide-react | Dos librerías | Bajo | S | ⏳ Pendiente |
+| M-10 | P1 | Completar i18n con diccionario central | Ternarios `isEs` inline | Medio | M | ⏳ Pendiente |
+| M-11 | P1 | Añadir virtualización a tablas grandes | Riesgos/clases | Medio | S | ⏳ Pendiente |
+| M-12 | P1 | Navegación por teclado en grafos | ReactFlow/Cytoscape | Medio | M | ⏳ Pendiente |
+| M-13 | P2 | Matriz de capacidades de analizadores opcionales | `GET /api/capabilities` + Integraciones | Medio | M | ✅ Aplicado |
+| M-14 | P2 | Persistir historial de informes y programaciones | Historial en `localStorage`; programaciones pendientes | Medio | M | 🟡 Parcial |
+| M-15 | P2 | Comparación de snapshots además de ramas | Modo «Snapshots» en `CompareView` | Medio | M | ✅ Aplicado |
+| M-16 | P2 | Observabilidad: correlación, métricas y cancelación de jobs | Worker básico | Medio | M | ⏳ Pendiente |
+| M-17 | P2 | Regresión visual automatizada | Evidencia manual | Medio | M | ⏳ Pendiente |
+| M-18 | P3 | Cartera comparativa entre proyectos | Portfolio summary básico | Bajo | L | ⏳ Pendiente |
+| M-19 | P3 | Export SVG/PNG unificado de diagramas | Mermaid SVG/PNG; falta unificar el resto | Bajo | S | 🟡 Parcial |
+| M-20 | P3 | Retirar dashboard clásico y `styles-legacy.css` | Chunk de 204,7 KB | Medio | L | ⏳ Pendiente |
 
 ---
 
@@ -375,17 +376,18 @@ Prioridad: **P0** = siguiente sprint; **P1** = 1–3 meses; **P2** = 3–6 meses
 | Tamaño fuente backend | ~1,98 MB |
 | Módulos de prueba backend | 99 |
 | Secciones de proyecto | 17 |
-| Operaciones OpenAPI | 44 |
+| Operaciones OpenAPI | 45 |
 | Plantillas de informe | 5 (3 PDF + CSV + JSON) |
-| Formatos de exportación | 6 (3 PDF + JSON + Markdown + HTML) |
+| Formatos de exportación | 7 (3 PDF + JSON + CSV + Markdown + HTML) |
 | Vistas C4/diagrama | 7 |
 | Dimensiones de salud técnica | 6 |
-| PDFs validados | 3 |
+| PDFs validados | 3 modernos + 3 fallback |
+| Bundle JS gzip | 1.532,9 KB total; 204,7 KB máximo por chunk |
 
 ---
 
 ## 10. Conclusión
 
-APKG tiene una base de producto sólida y honesta: los datos principales son reales, la navegación cubre el ciclo completo de análisis y el rediseño premium dio coherencia visual sin reescribir la pila. Las reservas no son de concepto sino de **acabado y escala**: informes demasiado largos, elección de renderizador conservadora, duplicidad de librerías de grafos, tipado parcial y ausencia de automatización E2E/CI.
+APKG tiene una base de producto sólida y honesta: los datos principales son reales, la navegación cubre el ciclo completo de análisis y el rediseño premium dio coherencia visual sin reescribir la pila. Las mejoras aplicadas el 12 de noviembre resuelven la entrega de informes, el presupuesto de bundle, la transparencia de capacidades, el historial persistente, la exportación de diagramas y la comparación de snapshots. Las reservas que quedan son de **consolidación y escala**: E2E de UI, tipado estricto, unificación de grafos e internacionalización.
 
-La secuencia recomendada es: **estabilizar la entrega** (PDFs, E2E, bundle), **consolidar la plataforma** (grafos, TypeScript, contratos), **añadir inteligencia de producto** (historial persistente, comparación de snapshots, capacidades de analizadores) y **escalar** (cartera, observabilidad, regresión visual). El detalle, dependencias y KPIs están en `12_EVOLUTION_ROADMAP.md`.
+La secuencia recomendada es: **completar la estabilización** (E2E de rutas, presupuesto de PDF, metadatos), **consolidar la plataforma** (grafos, TypeScript, contratos), **añadir inteligencia de producto** (alertas, tendencias, observabilidad) y **escalar** (cartera, seguridad, retirada de legacy). El detalle, dependencias y KPIs están en `12_EVOLUTION_ROADMAP.md`; la evidencia de lo aplicado está en `13_APPLIED_IMPROVEMENTS.md`.

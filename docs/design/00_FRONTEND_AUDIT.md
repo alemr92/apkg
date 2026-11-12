@@ -104,3 +104,4 @@ Evidencia “después”: `docs/design/evidence/` y `docs/design/evidence/sectio
 
 - `11_FULL_APP_ANALYSIS.md`: análisis completo de producto, secciones, visualizaciones, librerías, PDFs y puntos de mejora priorizados.
 - `12_EVOLUTION_ROADMAP.md`: roadmap de evolución a 12 meses con fases, backlog, KPIs y riesgos.
+- `13_APPLIED_IMPROVEMENTS.md`: mejoras aplicadas con evidencia, mediciones y elementos deliberadamente aplazados.
