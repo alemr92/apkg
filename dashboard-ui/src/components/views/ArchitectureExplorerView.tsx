@@ -698,7 +698,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                       willChange: 'transform',
                     }}
                   >
-                    <MermaidRenderer code={localizedDiagram || diagramCode} onRenderComplete={handleDiagramRendered} />
+                    <MermaidRenderer code={localizedDiagram || diagramCode} onRenderComplete={handleDiagramRendered} exportable />
                   </div>
                   {!svgSize && (
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

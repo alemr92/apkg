@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Download, Image as ImageIcon } from 'lucide-react';
 
 interface MermaidRendererProps {
   code: string;
@@ -6,6 +7,8 @@ interface MermaidRendererProps {
   onRenderComplete?: (width: number, height: number) => void;
   /** Force a theme; defaults to the current document theme. */
   theme?: 'dark' | 'light';
+  /** Show SVG/PNG download controls above the diagram. */
+  exportable?: boolean;
 }
 
 const DARK_VARIABLES = {
@@ -64,15 +67,47 @@ const LIGHT_VARIABLES = {
   nodeTextColor: '#10201d',
 };
 
-export function MermaidRenderer({ code, onRenderComplete, theme }: MermaidRendererProps) {
+function triggerDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  URL.revokeObjectURL(url);
+}
+
+function cloneSvg(svg: SVGSVGElement): { clone: SVGSVGElement; width: number; height: number } | null {
+  const clone = svg.cloneNode(true) as SVGSVGElement;
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  const box = svg.getBoundingClientRect();
+  const viewBox = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/);
+  const width =
+    Number.parseFloat(svg.getAttribute('width') || '') ||
+    (viewBox.length === 4 ? Number.parseFloat(viewBox[2]) : 0) ||
+    box.width;
+  const height =
+    Number.parseFloat(svg.getAttribute('height') || '') ||
+    (viewBox.length === 4 ? Number.parseFloat(viewBox[3]) : 0) ||
+    box.height;
+  if (!width || !height) return null;
+  clone.setAttribute('width', String(width));
+  clone.setAttribute('height', String(height));
+  return { clone, width, height };
+}
+
+export function MermaidRenderer({ code, onRenderComplete, theme, exportable = false }: MermaidRendererProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [svgReady, setSvgReady] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     const render = async () => {
       if (!containerRef.current) return;
       setError(null);
+      setSvgReady(false);
       containerRef.current.innerHTML = '';
       try {
         const mermaid = await import('mermaid');
@@ -121,6 +156,7 @@ export function MermaidRenderer({ code, onRenderComplete, theme }: MermaidRender
             if (onRenderComplete && w > 0 && h > 0) {
               onRenderComplete(w, h);
             }
+            setSvgReady(true);
           }
         }
       } catch (err: any) {
@@ -133,6 +169,46 @@ export function MermaidRenderer({ code, onRenderComplete, theme }: MermaidRender
     return () => { cancelled = true; };
   }, [code, theme]);
 
+  const downloadSvg = () => {
+    const svg = containerRef.current?.querySelector('svg');
+    if (!svg) return;
+    const prepared = cloneSvg(svg);
+    if (!prepared) return;
+    const source = new XMLSerializer().serializeToString(prepared.clone);
+    triggerDownload(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }), 'diagrama.svg');
+  };
+
+  const downloadPng = async () => {
+    const svg = containerRef.current?.querySelector('svg');
+    if (!svg) return;
+    const prepared = cloneSvg(svg);
+    if (!prepared) return;
+    const source = new XMLSerializer().serializeToString(prepared.clone);
+    const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }));
+    try {
+      const image = new Image();
+      await new Promise<void>((resolve, reject) => {
+        image.onload = () => resolve();
+        image.onerror = () => reject(new Error('No se pudo rasterizar el diagrama.'));
+        image.src = url;
+      });
+      const scale = 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(prepared.width * scale));
+      canvas.height = Math.max(1, Math.round(prepared.height * scale));
+      const context = canvas.getContext('2d');
+      if (!context) return;
+      const isLight = document.documentElement.classList.contains('light');
+      context.fillStyle = isLight ? '#ffffff' : '#0b1a18';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (blob) triggerDownload(blob, 'diagrama.png');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  };
+
   if (error) {
     return (
       <div className="p-3 rounded text-xs font-mono" style={{ background: 'color-mix(in oklch, var(--coral) 8%, transparent)', border: '1px solid var(--coral)', color: 'var(--coral)' }}>
@@ -141,5 +217,31 @@ export function MermaidRenderer({ code, onRenderComplete, theme }: MermaidRender
     );
   }
 
-  return <div ref={containerRef} />;
+  return (
+    <div className="relative">
+      {exportable && svgReady && (
+        <div className="absolute right-2 top-2 z-10 flex gap-1">
+          <button
+            type="button"
+            onClick={downloadSvg}
+            title="Descargar SVG"
+            aria-label="Descargar diagrama en SVG"
+            className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-1.5 text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+          >
+            <Download size={13} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={downloadPng}
+            title="Descargar PNG"
+            aria-label="Descargar diagrama en PNG"
+            className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-1.5 text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+          >
+            <ImageIcon size={13} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      <div ref={containerRef} />
+    </div>
+  );
 }
