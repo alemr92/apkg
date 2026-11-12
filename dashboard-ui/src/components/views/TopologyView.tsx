@@ -359,7 +359,11 @@ export function TopologyView({ model }: TopologyViewProps) {
             <StatusPill tone="teal">Modelo estático</StatusPill>
           </div>
 
-          <div style={{ height: '100%', width: '100%' }}>
+          <div
+            style={{ height: '100%', width: '100%' }}
+            role="group"
+            aria-label="Grafo interactivo de topología del sistema"
+          >
             <ReactFlow
               nodes={rfNodes}
               edges={currentEdges}
@@ -367,6 +371,8 @@ export function TopologyView({ model }: TopologyViewProps) {
               defaultEdgeOptions={defaultEdgeOptions}
               onNodeClick={handleNodeClick}
               onPaneClick={handlePaneClick}
+              nodesFocusable
+              edgesFocusable
               fitView
               fitViewOptions={{ padding: 0.15 }}
               minZoom={0.5}

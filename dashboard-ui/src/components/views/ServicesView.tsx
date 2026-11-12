@@ -277,22 +277,30 @@ export function ServicesView({ model }: ServicesViewProps) {
 
   const renderGraph = () => (
     <PremiumCard className="h-[520px] overflow-hidden p-0">
-      <ReactFlow
-        nodes={graphNodes}
-        edges={graphEdges}
-        nodeTypes={nodeTypes}
-        fitView
-        onNodeClick={(_event, node) =>
-          navigate(`/project/${projectId}/snapshot/${snapshotId}/services/${node.id}`)
-        }
-        fitViewOptions={{ padding: 0.15 }}
-        minZoom={0.3}
-        maxZoom={2}
-        proOptions={{ hideAttribution: true }}
+      <div
+        className="h-full w-full"
+        role="group"
+        aria-label="Grafo interactivo de servicios"
       >
-        <Controls showInteractive={false} />
-        <Background variant={BackgroundVariant.Dots} gap={16} size={1} style={{ fill: 'var(--border)' }} />
-      </ReactFlow>
+        <ReactFlow
+          nodes={graphNodes}
+          edges={graphEdges}
+          nodeTypes={nodeTypes}
+          nodesFocusable
+          edgesFocusable
+          fitView
+          onNodeClick={(_event, node) =>
+            navigate(`/project/${projectId}/snapshot/${snapshotId}/services/${node.id}`)
+          }
+          fitViewOptions={{ padding: 0.15 }}
+          minZoom={0.3}
+          maxZoom={2}
+          proOptions={{ hideAttribution: true }}
+        >
+          <Controls showInteractive={false} />
+          <Background variant={BackgroundVariant.Dots} gap={16} size={1} style={{ fill: 'var(--border)' }} />
+        </ReactFlow>
+      </div>
     </PremiumCard>
   );
 
