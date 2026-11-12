@@ -29,6 +29,8 @@ interface GeneratedReport {
   size: string;
 }
 
+const REPORTS_STORAGE_PREFIX = 'apkg.generatedReports.v1';
+
 const TEMPLATES: ReportTemplate[] = [
   {
     id: 'audit',
@@ -76,10 +78,13 @@ export function ReportsView({ model }: ReportsViewProps) {
 
   const [reports, setReports] = useState<GeneratedReport[]>(() => {
     try {
-      const saved = sessionStorage.getItem(`generated_reports_${projectId || 'default'}`);
-      if (saved) return JSON.parse(saved);
+      const saved = localStorage.getItem(`${REPORTS_STORAGE_PREFIX}.${projectId || 'default'}`);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
     } catch {
-      /* sessionStorage may be unavailable */
+      /* localStorage may be unavailable or contain invalid JSON */
     }
     return [];
   });
@@ -87,10 +92,17 @@ export function ReportsView({ model }: ReportsViewProps) {
   const saveReports = (nextReports: GeneratedReport[]) => {
     setReports(nextReports);
     try {
-      sessionStorage.setItem(`generated_reports_${projectId || 'default'}`, JSON.stringify(nextReports));
+      localStorage.setItem(
+        `${REPORTS_STORAGE_PREFIX}.${projectId || 'default'}`,
+        JSON.stringify(nextReports),
+      );
     } catch {
-      /* sessionStorage may be unavailable */
+      /* localStorage may be unavailable or full */
     }
+  };
+
+  const clearReports = () => {
+    saveReports([]);
   };
 
   useEffect(() => {
@@ -166,17 +178,29 @@ export function ReportsView({ model }: ReportsViewProps) {
       <PageHeader
         eyebrow="Entrega"
         title="Informes"
-        description="Genera y descarga la documentación del proyecto. El historial de esta pantalla se guarda solo en la sesión del navegador."
-        meta={<span className="text-xs text-[var(--muted-foreground)]">{reports.length} informes en esta sesión</span>}
+        description="Genera y descarga la documentación del proyecto. El historial se guarda en este navegador y sobrevive a la recarga."
+        meta={<span className="text-xs text-[var(--muted-foreground)]">{reports.length} informes guardados</span>}
         actions={
-          <button
-            type="button"
-            onClick={() => setShowNewModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--gold)] px-3 py-2 text-sm font-semibold text-[#07110f] transition-opacity hover:opacity-90"
-          >
-            <Plus size={15} aria-hidden="true" />
-            Nuevo informe
-          </button>
+          <div className="flex items-center gap-2">
+            {reports.length > 0 && (
+              <button
+                type="button"
+                onClick={clearReports}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-sm font-semibold text-[var(--muted-foreground)] transition-colors hover:border-[var(--coral)] hover:text-[var(--coral)]"
+              >
+                <Trash2 size={15} aria-hidden="true" />
+                Vaciar historial
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowNewModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--gold)] px-3 py-2 text-sm font-semibold text-[#07110f] transition-opacity hover:opacity-90"
+            >
+              <Plus size={15} aria-hidden="true" />
+              Nuevo informe
+            </button>
+          </div>
         }
       />
 
