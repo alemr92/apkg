@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import type { AnalysisModel } from '@/types';
 import { Boxes, Search } from 'lucide-react';
+import { usePagination } from '@/hooks/usePagination';
+import { Pagination } from '@/components/ui/Pagination';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 
 interface ClassesViewProps {
@@ -89,6 +91,8 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
     return [...list].sort((a: any, b: any) => classLoc(b) - classLoc(a));
   }, [classes, search]);
 
+  const pagination = usePagination(filtered, 25);
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -134,7 +138,7 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((cls: any, index: number) => {
+                {pagination.pageItems.map((cls: any, index: number) => {
                   const type = cls.stereotype || cls.kind || 'class';
                   const coupling = (cls.coupling_metrics?.fan_in || 0) + (cls.coupling_metrics?.fan_out || 0);
                   const risk = smellsByEntity.get(cls.name);
@@ -180,6 +184,15 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
               </tbody>
             </table>
           </div>
+          <Pagination
+            page={pagination.page}
+            pageCount={pagination.pageCount}
+            total={pagination.total}
+            startIndex={pagination.startIndex}
+            endIndex={pagination.endIndex}
+            onPageChange={pagination.setPage}
+            label="Paginación de clases"
+          />
         </PremiumCard>
       )}
     </div>

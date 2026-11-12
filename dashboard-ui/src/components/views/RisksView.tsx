@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, Search, ShieldAlert } from 'lucide-react';
 import { ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { Drawer2026, DrawerSection } from '../ui/Drawer2026.tsx';
+import { usePagination } from '@/hooks/usePagination';
+import { Pagination } from '@/components/ui/Pagination';
 import type { AnalysisModel } from '@/types';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 
@@ -102,6 +104,8 @@ export function RisksView({ model }: RisksViewProps) {
       return matchesSearch && matchesSeverity;
     });
   }, [risks, search, severityFilter]);
+
+  const pagination = usePagination(filteredRisks, 20);
 
   const counts = useMemo(() => {
     const base: Record<string, number> = { critical: 0, high: 0, medium: 0, low: 0, info: 0 };
@@ -244,7 +248,7 @@ export function RisksView({ model }: RisksViewProps) {
                 icon={<Search size={20} aria-hidden="true" />}
               />
             ) : (
-              filteredRisks.map((risk) => {
+              pagination.pageItems.map((risk) => {
                 const color = SEVERITY_COLORS[risk.severity] || 'var(--muted-foreground)';
                 const reviewed = reviewedSet.has(risk.id);
                 return (
@@ -299,6 +303,17 @@ export function RisksView({ model }: RisksViewProps) {
               })
             )}
           </div>
+          {filteredRisks.length > 0 && (
+            <Pagination
+              page={pagination.page}
+              pageCount={pagination.pageCount}
+              total={pagination.total}
+              startIndex={pagination.startIndex}
+              endIndex={pagination.endIndex}
+              onPageChange={pagination.setPage}
+              label="Paginación de hallazgos"
+            />
+          )}
         </PremiumCard>
       </div>
 
