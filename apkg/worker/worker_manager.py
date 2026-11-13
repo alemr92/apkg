@@ -35,6 +35,7 @@ class WorkerManager:
             max_queue_size: Max jobs in queue before rejecting
         """
         self.queue = JobQueue(max_size=max_queue_size)
+        self._max_workers = max_workers
         self._executor = ThreadPoolExecutor(
             max_workers=max_workers, thread_name_prefix="apkg-worker"
         )
@@ -183,9 +184,41 @@ class WorkerManager:
         job = self.queue.get_job(job_id)
         return job.to_dict() if job else None
 
+    def get_job(self, job_id: str) -> Optional[Job]:
+        """Return the raw job (includes params) for internal callers."""
+        return self.queue.get_job(job_id)
+
     def get_all_jobs(self) -> list[dict[str, Any]]:
         """Get all jobs."""
         return self.queue.get_all_jobs()
+
+    async def cancel_job(self, job_id: str) -> bool:
+        """Cancel a pending job and notify subscribers.
+
+        Returns False when the job does not exist or is already running or
+        finished. Callers that need to distinguish those cases should read
+        ``get_job_status`` first.
+        """
+        job = self.queue.get_job(job_id)
+        if job is None:
+            return False
+        cancelled = await self.queue.cancel(job_id)
+        if cancelled:
+            logger.info("Job cancelled: %s type=%s", job.id, job.type)
+            self._notify_subscribers(job)
+        return cancelled
+
+    def get_metrics(self) -> dict[str, Any]:
+        """Observability snapshot for the worker pool and queue."""
+        metrics = self.queue.metrics()
+        metrics.update(
+            {
+                "running": self._running,
+                "max_workers": self._max_workers,
+                "watchers": len(self._watchers),
+            }
+        )
+        return metrics
 
     def get_watcher_status(self) -> dict[str, Any]:
         """Get file watcher status for all projects."""

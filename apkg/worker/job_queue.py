@@ -52,8 +52,19 @@ class Job:
         end = self.completed_at or time.time()
         return end - self.started_at
 
+    @property
+    def queue_time(self) -> Optional[float]:
+        """Seconds spent waiting in the queue before execution started."""
+        if self.started_at is None:
+            return None
+        return self.started_at - self.created_at
+
     def to_dict(self) -> dict[str, Any]:
-        """Serialize job to dict (for API responses)."""
+        """Serialize job to dict (for API responses).
+
+        ``params`` is deliberately omitted: it can contain filesystem paths
+        and is not needed by the UI to render progress.
+        """
         return {
             "id": self.id,
             "type": self.type,
@@ -65,6 +76,7 @@ class Job:
             "started_at": self.started_at,
             "completed_at": self.completed_at,
             "elapsed": self.elapsed,
+            "queue_time": self.queue_time,
         }
 
 
@@ -109,12 +121,69 @@ class JobQueue:
         return [j for j in self._jobs.values() if j.status == JobStatus.PENDING]
 
     async def cancel(self, job_id: str) -> bool:
-        """Cancel a pending job."""
+        """Cancel a pending job.
+
+        Running jobs execute in a thread pool and cannot be interrupted
+        safely, so they are not cancellable. Cancelled jobs stay in the
+        priority queue until the consumer discards them, but they are never
+        executed and no longer count as pending work.
+        """
         job = self._jobs.get(job_id)
         if job and job.status == JobStatus.PENDING:
             job.status = JobStatus.CANCELLED
+            job.completed_at = time.time()
             return True
         return False
+
+    def get_status_counts(self) -> dict[str, int]:
+        """Count jobs by status, including empty statuses."""
+        counts = {
+            JobStatus.PENDING: 0,
+            JobStatus.RUNNING: 0,
+            JobStatus.COMPLETED: 0,
+            JobStatus.FAILED: 0,
+            JobStatus.CANCELLED: 0,
+        }
+        for job in self._jobs.values():
+            counts[job.status] = counts.get(job.status, 0) + 1
+        return counts
+
+    def get_duration_stats(self) -> dict[str, Any]:
+        """Execution duration statistics for finished jobs."""
+        finished = [
+            job
+            for job in self._jobs.values()
+            if job.started_at is not None and job.completed_at is not None
+        ]
+        durations = [job.elapsed for job in finished if job.elapsed is not None]
+        if not durations:
+            return {"samples": 0, "last_seconds": None, "average_seconds": None, "max_seconds": None}
+
+        finished.sort(key=lambda job: job.completed_at or 0.0)
+        last = finished[-1].elapsed
+        return {
+            "samples": len(durations),
+            "last_seconds": round(last, 3) if last is not None else None,
+            "average_seconds": round(sum(durations) / len(durations), 3),
+            "max_seconds": round(max(durations), 3),
+        }
+
+    def metrics(self) -> dict[str, Any]:
+        """Snapshot of queue depth, job counts and execution durations."""
+        pending = [job for job in self._jobs.values() if job.status == JobStatus.PENDING]
+        oldest_pending = (
+            round(time.time() - min(job.created_at for job in pending), 3)
+            if pending
+            else None
+        )
+        return {
+            "queue_depth": self._queue.qsize(),
+            "queue_capacity": self._queue.maxsize,
+            "total": len(self._jobs),
+            "by_status": self.get_status_counts(),
+            "oldest_pending_seconds": oldest_pending,
+            "durations": self.get_duration_stats(),
+        }
 
     def cleanup_old(self, max_age_seconds: float = 3600) -> int:
         """Remove completed/failed jobs older than max_age_seconds."""

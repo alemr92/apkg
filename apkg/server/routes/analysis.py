@@ -26,6 +26,17 @@ _manager = WorkspaceManager()
 _active_jobs: dict[str, dict[str, Any]] = {}
 
 
+def _set_active_job(project_id: str, **fields: Any) -> dict[str, Any]:
+    """Merge fields into the project's analysis status.
+
+    Merging keeps the ``job_id`` attached to later progress updates so the UI
+    can correlate the project status with the worker queue.
+    """
+    current = _active_jobs.setdefault(project_id, {})
+    current.update(fields)
+    return current
+
+
 @router.post("/projects/{project_id}/analyze")
 async def trigger_analysis(project_id: str):
     """Trigger analysis for a project via background worker."""
@@ -64,6 +75,7 @@ async def trigger_analysis(project_id: str):
             detail="Could not start analysis",
         ) from exc
 
+    _set_active_job(project_id, job_id=job_id)
     record_event("analysis.started", project_id=project_id, home=_manager.home)
     return {"status": "started", "project_id": project_id, "job_id": job_id}
 
@@ -106,7 +118,7 @@ async def analysis_websocket(websocket: WebSocket, project_id: str):
             job = _active_jobs.get(project_id, {"status": "idle"})
             await websocket.send_json(job)
 
-            if job.get("status") in ("completed", "failed", "idle"):
+            if job.get("status") in ("completed", "failed", "cancelled", "idle"):
                 break
 
             await asyncio.sleep(0.5)
@@ -138,12 +150,63 @@ async def stop_watching(project_id: str):
 
 @router.get("/worker/status")
 async def worker_status():
-    """Get worker and watcher status."""
+    """Get worker, queue and watcher status."""
     from apkg.server.app import worker_manager
     return {
         "jobs": worker_manager.get_all_jobs(),
         "watchers": worker_manager.get_watcher_status(),
+        "metrics": worker_manager.get_metrics(),
     }
+
+
+@router.get("/worker/jobs/{job_id}")
+async def get_worker_job(job_id: str):
+    """Get a single background job by ID."""
+    from apkg.server.app import worker_manager
+    status = worker_manager.get_job_status(job_id)
+    if not status:
+        raise HTTPException(status_code=404, detail="Job not found")
+    return status
+
+
+@router.post("/worker/jobs/{job_id}/cancel")
+async def cancel_worker_job(job_id: str):
+    """Cancel a pending job.
+
+    Running jobs cannot be interrupted because handlers execute in a thread
+    pool; the endpoint returns 409 for them instead of pretending to stop them.
+    """
+    from apkg.server.app import worker_manager
+
+    job = worker_manager.get_job(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Job not found")
+
+    if job.status != JobStatus.PENDING:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Job is {job.status} and cannot be cancelled",
+        )
+
+    cancelled = await worker_manager.cancel_job(job_id)
+    if not cancelled:
+        raise HTTPException(status_code=409, detail="Job could not be cancelled")
+
+    project_id = job.params.get("project_id")
+    if job.type == "analysis" and project_id:
+        _set_active_job(
+            project_id,
+            status="cancelled",
+            progress="Cancelado por el usuario",
+            cancelled_at=time.time(),
+        )
+        record_event(
+            "analysis.cancelled",
+            project_id=project_id,
+            home=_manager.home,
+        )
+
+    return {"status": "cancelled", "job": job.to_dict()}
 
 
 def _handle_analysis_job(job: Job) -> dict[str, Any]:
@@ -158,7 +221,7 @@ def _handle_analysis_job(job: Job) -> dict[str, Any]:
     try:
         def progress(msg: str):
             job.progress = msg
-            _active_jobs[project_id] = {"status": "running", "progress": msg}
+            _set_active_job(project_id, status="running", progress=msg)
 
         workspace = _manager.get_workspace_path(project_id)
 
@@ -170,7 +233,7 @@ def _handle_analysis_job(job: Job) -> dict[str, Any]:
         if model is None:
             errors = result.get("errors", [])
             error_msg = "; ".join(e.get("message", "") for e in errors) if errors else "Analysis failed"
-            _active_jobs[project_id] = {"status": "failed", "error": error_msg}
+            _set_active_job(project_id, status="failed", error=error_msg)
             raise RuntimeError(error_msg)
 
         timing = result.get("timing", {})
@@ -210,20 +273,21 @@ def _handle_analysis_job(job: Job) -> dict[str, Any]:
             duration_seconds=duration,
         )
 
-        _active_jobs[project_id] = {
-            "status": "completed",
-            "progress": "Done.",
-            "score": score,
-            "grade": grade,
-            "classes_count": classes_count,
-            "endpoints_count": endpoints_count,
-            "duration_seconds": duration,
-        }
+        _set_active_job(
+            project_id,
+            status="completed",
+            progress="Done.",
+            score=score,
+            grade=grade,
+            classes_count=classes_count,
+            endpoints_count=endpoints_count,
+            duration_seconds=duration,
+        )
 
         return {"score": score, "grade": grade, "classes": classes_count}
 
     except Exception as e:
-        _active_jobs[project_id] = {"status": "failed", "error": str(e)}
+        _set_active_job(project_id, status="failed", error=str(e))
         raise
 
 
