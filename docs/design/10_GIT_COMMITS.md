@@ -83,11 +83,12 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `4bed9fc` | `test(e2e): add Playwright smoke suite and optional workflow` | 3 rutas críticas, siembra de workspace y workflow `E2E` |
 | `ab3b8ff` | `test(e2e): wait for report history before asserting the empty state` | Espera del estado vacío real antes de aseverar |
 | `f3b23e0` | `refactor(ui): unify icons on lucide-react and fix focus mode` | 21 componentes migrados; `@heroicons/react` retirado |
+| `2230439` | `feat(pdf): add document outline, metadata and page numbers` | Marcadores, autor/asunto y «Página X de Y»; 3 pruebas |
 
 ### Validación acumulada de las mejoras
 
 ```text
-pytest (selección PDF + capacidades + exportadores) → 51 passed
+pytest (selección PDF + calidad documental + exportadores) → 51 passed
 npm test → 8 files / 27 tests passed
 vite build → OK
 npm run check:bundle → 1529.8 KB / 1650 KB; máx. 204.7 KB / 240 KB

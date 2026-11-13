@@ -75,7 +75,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F0-5 | CI con lint, tipos, unitarias, build y PDF smoke | Gate obligatorio en cada cambio | 🟡 CI de tests/build/bundle y E2E opcional; faltan lint, tipos y PDF |
 | F0-6 | Presupuesto de bundle y carga diferida de Mermaid/Cytoscape | Reducción del coste inicial | ✅ Aplicado |
 | F0-7 | Documentar el flujo modelo generado/estático | Eliminar el nullado manual para probar API | 🟡 `VITE_APKG_FORCE_API` documentado; falta guía extendida |
-| F0-8 | TOC, bookmarks y metadatos en los tres PDF | Navegación y trazabilidad | ⏳ Pendiente |
+| F0-8 | TOC, bookmarks y metadatos en los tres PDF | Navegación y trazabilidad | ✅ Marcadores, autor y numeración |
 
 **Criterio de salida:** tres PDF por debajo de 60 páginas (excepto apéndices opcionales), CI verde, bundle inicial por debajo del presupuesto acordado, E2E de 10 rutas críticas.
 

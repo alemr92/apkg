@@ -254,11 +254,13 @@ Modelo de análisis persistido (JSON versionado)
 
 | Informe | ID | Audiencia | Páginas (moderno / fallback) | Tamaño (moderno / fallback) | Motor por defecto |
 | --- | --- | --- | --- | --- | --- |
-| Resumen | `audit` | Dirección y arquitectura | 11 / 7 | 492,0 KB / 15.546 B | Moderno con fallback |
-| Onboarding | `onboarding` | Nuevos desarrolladores | 48 / 314 | 1.707,9 KB / 690.614 B | Moderno con fallback |
-| Arquitectura | `technical` | Equipo técnico | 30 / 305 | 992,3 KB / 668.719 B | Moderno con fallback |
+| Resumen | `audit` | Dirección y arquitectura | 11 / 7 | 523,3 KB / 15.546 B | Moderno con fallback |
+| Onboarding | `onboarding` | Nuevos desarrolladores | 48 / 314 | 1.764,4 KB / 690.614 B | Moderno con fallback |
+| Arquitectura | `technical` | Equipo técnico | 30 / 305 | 1.040,6 KB / 668.719 B | Moderno con fallback |
 
 El renderizador moderno HTML-to-PDF (Playwright/Chromium) es ahora el camino preferente para los tres informes. Si Playwright o Chromium no están disponibles, o si la renderización falla, el exportador cae a ReportLab y registra el motivo. `APKG_PDF_RENDERER=legacy|reportlab|off|false|0` fuerza el fallback.
+
+Los tres PDF modernos incluyen marcadores generados desde los encabezados (21 en auditoría, 70 en arquitectura y 80 en onboarding), metadatos de título, autor, asunto y palabras clave, y un pie con «Página X de Y». El documento se marca como etiquetado (`/MarkInfo`, `/StructTreeRoot` y `/Lang`) para lectores de pantalla.
 
 ### 6.2 Contenido y valor
 

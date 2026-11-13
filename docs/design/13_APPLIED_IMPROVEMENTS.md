@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 12 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 13 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -23,6 +23,7 @@
 | 10 | Paginación reutilizable en tablas y listas | `e62e799` | Hook `usePagination` + 4 pruebas; clases y hallazgos paginados |
 | 11 | Suite E2E de humo y workflow opcional | `4bed9fc` | 3 pruebas Playwright sobre rutas reales; workflow `E2E` bajo demanda |
 | 12 | Iconografía unificada en lucide-react | `f3b23e0` | 21 componentes migrados; `@heroicons/react` retirado; total 1.529,8 KB |
+| 13 | PDF con índice, metadatos y numeración | `2230439` | 21/70/80 marcadores reales; autor, asunto y «Página X de Y» |
 
 ---
 
@@ -125,13 +126,22 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Se corrigieron referencias a iconos sin importar en `components/panels/FocusModePanel.jsx`, que habrían fallado al abrir el modo foco del grafo Cytoscape.
 - El bundle total baja de 1.533,0 KB a 1.529,8 KB gzip; el dashboard clásico se renderiza con 82 iconos y 0 errores de consola.
 
+### 2.13 Índice, metadatos y numeración en los PDF
+
+- `render_html_to_pdf` activa `outline` y `tagged` en Chromium: el PDF incluye marcadores construidos desde los encabezados y un árbol de estructura accesible.
+- El pie de página muestra el título del informe y «Página X de Y»; el encabezado queda vacío para no invadir el contenido.
+- `apply_pdf_metadata` añade autor (`APKG`), asunto, palabras clave y versión mediante `pypdf`, conservando `/MarkInfo`, `/StructTreeRoot` y `/Lang` para no perder el etiquetado.
+- `wrap_report_html` declara autor, descripción, palabras clave y generador también en el HTML.
+- Verificado con los tres informes reales: 21 marcadores en auditoría, 70 en arquitectura y 80 en onboarding; 11/30/48 páginas y 523,3/1.040,6/1.764,4 KB.
+- `tests/test_pdf_document_quality.py` cubre extracción de título, metadatos HTML y un PDF real con marcadores anidados, etiquetado y numeración.
+
 ---
 
 ## 3. Validación acumulada
 
 | Comprobación | Resultado |
 | --- | --- |
-| `pytest tests/test_pdf_modern_selection.py tests/test_capabilities.py tests/test_exporters.py` | 51 pruebas correctas |
+| `pytest tests/test_pdf_document_quality.py tests/test_pdf_modern_selection.py tests/test_exporters.py` | 51 pruebas correctas |
 | `npm test` | 8 archivos / 27 pruebas correctas |
 | `vite build` | Correcto |
 | `npm run check:bundle` | Dentro del presupuesto: 1.529,8 KB total, 204,7 KB máximo |
@@ -159,4 +169,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-13, M-14, M-15 y M-19 del backlog. La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-13, M-14, M-15 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF). La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
