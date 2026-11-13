@@ -96,7 +96,7 @@ APKG es una plataforma local-first de análisis estático de arquitectura orient
 | Exportación | `POST /export` |
 | Capacidades | `GET /api/capabilities` |
 | Integraciones | `GET/POST /api/settings/integrations`, `DELETE /api/settings/integrations/{name}` |
-| Operación | `GET /worker/status`, `POST /ws-ticket`, `POST/DELETE /watch`, `GET /audit` |
+| Operación | `GET /worker/status`, `GET /worker/jobs/{id}`, `POST /worker/jobs/{id}/cancel`, `POST /ws-ticket`, `POST/DELETE /watch`, `GET /audit` |
 
 ### 2.4 Flujo de datos
 
@@ -360,7 +360,7 @@ Prioridad: **P0** = siguiente sprint; **P1** = 1–3 meses; **P2** = 3–6 meses
 | M-13 | P2 | Matriz de capacidades de analizadores opcionales | `GET /api/capabilities` + Integraciones | Medio | M | ✅ Aplicado |
 | M-14 | P2 | Persistir historial de informes y programaciones | Historial en `localStorage`; programaciones pendientes | Medio | M | 🟡 Parcial |
 | M-15 | P2 | Comparación de snapshots además de ramas | Modo «Snapshots» en `CompareView` | Medio | M | ✅ Aplicado |
-| M-16 | P2 | Observabilidad: correlación, métricas y cancelación de jobs | Worker básico | Medio | M | ⏳ Pendiente |
+| M-16 | P2 | Observabilidad: correlación, métricas y cancelación de jobs | Métricas, `job_id` correlacionado y cancelación de pendientes | Medio | M | ✅ Aplicado |
 | M-17 | P2 | Regresión visual automatizada | Evidencia manual | Medio | M | ⏳ Pendiente |
 | M-18 | P3 | Cartera comparativa entre proyectos | Portfolio summary básico | Bajo | L | ⏳ Pendiente |
 | M-19 | P3 | Export SVG/PNG unificado de diagramas | Mermaid SVG/PNG; falta unificar el resto | Bajo | S | 🟡 Parcial |

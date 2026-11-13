@@ -2,7 +2,7 @@
 
 **Rama:** `master`
 **Política:** un commit por feature, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 8 commits de producto, 12 mejoras aplicadas y varios commits de documentación y pruebas.
+**Estado:** 8 commits de producto, 14 mejoras aplicadas y varios commits de documentación y pruebas.
 
 ## 1. Secuencia
 
@@ -84,11 +84,13 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `ab3b8ff` | `test(e2e): wait for report history before asserting the empty state` | Espera del estado vacío real antes de aseverar |
 | `f3b23e0` | `refactor(ui): unify icons on lucide-react and fix focus mode` | 21 componentes migrados; `@heroicons/react` retirado |
 | `2230439` | `feat(pdf): add document outline, metadata and page numbers` | Marcadores, autor/asunto y «Página X de Y»; 3 pruebas |
+| `8ece460` | `feat(worker): expose job metrics and cancel pending jobs` | Métricas de cola/duración, correlación `job_id` y cancelación con auditoría |
 
 ### Validación acumulada de las mejoras
 
 ```text
 pytest (selección PDF + calidad documental + exportadores) → 51 passed
+pytest (worker + observabilidad + análisis/WebSocket) → 48 passed
 npm test → 8 files / 27 tests passed
 vite build → OK
 npm run check:bundle → 1529.8 KB / 1650 KB; máx. 204.7 KB / 240 KB

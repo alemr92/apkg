@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 13 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 14 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -24,6 +24,7 @@
 | 11 | Suite E2E de humo y workflow opcional | `4bed9fc` | 3 pruebas Playwright sobre rutas reales; workflow `E2E` bajo demanda |
 | 12 | Iconografía unificada en lucide-react | `f3b23e0` | 21 componentes migrados; `@heroicons/react` retirado; total 1.529,8 KB |
 | 13 | PDF con índice, metadatos y numeración | `2230439` | 21/70/80 marcadores reales; autor, asunto y «Página X de Y» |
+| 14 | Observabilidad y cancelación de jobs | `8ece460` | Métricas de cola y duración; `POST /api/worker/jobs/{id}/cancel` |
 
 ---
 
@@ -135,6 +136,16 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Verificado con los tres informes reales: 21 marcadores en auditoría, 70 en arquitectura y 80 en onboarding; 11/30/48 páginas y 523,3/1.040,6/1.764,4 KB.
 - `tests/test_pdf_document_quality.py` cubre extracción de título, metadatos HTML y un PDF real con marcadores anidados, etiquetado y numeración.
 
+### 2.14 Observabilidad y cancelación de jobs
+
+- `GET /api/worker/status` añade `metrics`: profundidad y capacidad de la cola, recuento por estado, antigüedad del job pendiente más viejo y estadísticas de duración (`last`, `average`, `max`).
+- Cada job expone `queue_time` (espera antes de ejecutarse) además de `elapsed`; `params` sigue fuera de la respuesta para no filtrar rutas.
+- `GET /api/worker/jobs/{job_id}` consulta un job concreto y `POST /api/worker/jobs/{job_id}/cancel` cancela los que están pendientes.
+- Cancelar un job de análisis actualiza el estado del proyecto a `cancelled`, conserva el `job_id` para correlación y cierra el WebSocket; el evento queda en el log de auditoría.
+- Los jobs en ejecución devuelven `409` de forma honesta: corren en un hilo y no se pueden interrumpir sin matar el proceso.
+- Los jobs cancelados sellan `completed_at`, dejan de bloquear la deduplicación y se recogen en la limpieza periódica.
+- `tests/test_worker_observability.py` cubre métricas, duraciones, antigüedad, cancelación, deduplicación, auditoría de estado y los códigos 404/409 de la API.
+
 ---
 
 ## 3. Validación acumulada
@@ -142,6 +153,7 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | Comprobación | Resultado |
 | --- | --- |
 | `pytest tests/test_pdf_document_quality.py tests/test_pdf_modern_selection.py tests/test_exporters.py` | 51 pruebas correctas |
+| `pytest tests/test_worker_observability.py tests/test_worker.py tests/test_analysis_trigger.py tests/test_analysis_websocket.py` | 48 pruebas correctas |
 | `npm test` | 8 archivos / 27 pruebas correctas |
 | `vite build` | Correcto |
 | `npm run check:bundle` | Dentro del presupuesto: 1.529,8 KB total, 204,7 KB máximo |
@@ -169,4 +181,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-13, M-14, M-15 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF). La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF). La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
