@@ -38,7 +38,7 @@ Convertir APKG en la herramienta de referencia para **entender, vigilar y mejora
 ### Deuda que condiciona el roadmap
 
 - Sin regresión visual automatizada; el E2E de rutas críticas ya existe (3 rutas).
-- Cuatro librerías de grafos y dos de iconos.
+- Cuatro librerías de grafos y una de iconos.
 - Mezcla JS/JSX/TS sin `strict`.
 - Presupuesto de PDF (páginas, tamaño, metadatos) fuera de CI.
 - Observabilidad y cancelación de jobs pendientes.
@@ -176,7 +176,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | M-06 | Consolidar grafos y retirar vis-network | F1 | P1 | M | A | M-05 | ⏳ |
 | M-07 | TypeScript estricto incremental | F1 | P1 | M | A | — | ⏳ |
 | M-08 | Tipos desde OpenAPI y validación | F1 | P1 | M | M | M-07 | ⏳ |
-| M-09 | Unificar iconos | F1 | P1 | B | B | — | ⏳ |
+| M-09 | Unificar iconos | F1 | P1 | B | B | — | ✅ |
 | M-10 | i18n centralizado | F1 | P1 | M | M | — | ⏳ |
 | M-11 | Virtualizar tablas | F1 | P1 | M | B | — | ⏳ |
 | M-12 | Teclado en grafos | F1 | P1 | M | M | M-06 | 🟡 |

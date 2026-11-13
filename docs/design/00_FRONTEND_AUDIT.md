@@ -22,7 +22,7 @@
 | Estilos | Tailwind 3 + `styles.css` con tokens `oklch`; `styles-legacy.css` histórico |
 | Estado | Zustand + React Query |
 | Gráficos | Recharts, ReactFlow, Cytoscape, Mermaid |
-| UI | Radix, lucide-react, heroicons, Framer Motion |
+| UI | Radix, lucide-react, Framer Motion |
 | Rutas | `HashRouter`; proyecto real `afb6a88d-…` (`spring-rest-full`) |
 | Autenticación | **No existe login real**. La entrada correcta es bienvenida + selección de proyecto |
 | Informes | 3 PDF reales: `audit` (Resumen), `onboarding` (Onboarding), `technical` (Arquitectura) |

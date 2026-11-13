@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 11 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 12 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -22,6 +22,7 @@
 | 9 | Historial de informes extraído y cubierto con pruebas | `13bc824` | `reportHistory.ts` + 7 pruebas de almacenamiento |
 | 10 | Paginación reutilizable en tablas y listas | `e62e799` | Hook `usePagination` + 4 pruebas; clases y hallazgos paginados |
 | 11 | Suite E2E de humo y workflow opcional | `4bed9fc` | 3 pruebas Playwright sobre rutas reales; workflow `E2E` bajo demanda |
+| 12 | Iconografía unificada en lucide-react | `f3b23e0` | 21 componentes migrados; `@heroicons/react` retirado; total 1.529,8 KB |
 
 ---
 
@@ -117,6 +118,13 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - `.github/workflows/e2e.yaml` se ejecuta bajo demanda y semanalmente; instala Chromium, arranca API y Vite, y publica los logs si falla.
 - Se ejecuta en local con `APKG_E2E_URL=http://127.0.0.1:5174 npm --prefix dashboard-ui run smoke:ui`.
 
+### 2.12 Iconografía unificada
+
+- Los 21 componentes que aún importaban `@heroicons/react` usan ahora `lucide-react`; la dependencia desaparece de `package.json` y `package-lock.json`.
+- Las equivalencias son directas (`XMarkIcon` → `X`, `MagnifyingGlassIcon` → `Search`, `ChartBarIcon` → `BarChart3`, `ArrowPathIcon` → `Loader2` o `RotateCw` según el contexto).
+- Se corrigieron referencias a iconos sin importar en `components/panels/FocusModePanel.jsx`, que habrían fallado al abrir el modo foco del grafo Cytoscape.
+- El bundle total baja de 1.533,0 KB a 1.529,8 KB gzip; el dashboard clásico se renderiza con 82 iconos y 0 errores de consola.
+
 ---
 
 ## 3. Validación acumulada
@@ -126,7 +134,7 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_pdf_modern_selection.py tests/test_capabilities.py tests/test_exporters.py` | 51 pruebas correctas |
 | `npm test` | 8 archivos / 27 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto |
+| `npm run check:bundle` | Dentro del presupuesto: 1.529,8 KB total, 204,7 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 3 pruebas E2E correctas, 0 errores de consola |
 | Navegador real | Comparar versiones sin errores de consola |
@@ -151,4 +159,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-13, M-14, M-15 y M-19 del backlog. La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-13, M-14, M-15 y M-19 del backlog. La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.

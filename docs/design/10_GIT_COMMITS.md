@@ -2,7 +2,7 @@
 
 **Rama:** `master`
 **Política:** un commit por feature, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 8 commits de producto, 7 mejoras aplicadas y 4 commits de documentación.
+**Estado:** 8 commits de producto, 12 mejoras aplicadas y varios commits de documentación y pruebas.
 
 ## 1. Secuencia
 
@@ -81,6 +81,8 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `13bc824` | `test(reports): extract and cover browser report history storage` | Helper `reportHistory.ts` y 7 pruebas |
 | `e62e799` | `feat(tables): paginate large class and risk collections` | `usePagination`, `Pagination` y 4 pruebas |
 | `4bed9fc` | `test(e2e): add Playwright smoke suite and optional workflow` | 3 rutas críticas, siembra de workspace y workflow `E2E` |
+| `ab3b8ff` | `test(e2e): wait for report history before asserting the empty state` | Espera del estado vacío real antes de aseverar |
+| `f3b23e0` | `refactor(ui): unify icons on lucide-react and fix focus mode` | 21 componentes migrados; `@heroicons/react` retirado |
 
 ### Validación acumulada de las mejoras
 
@@ -88,7 +90,7 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 pytest (selección PDF + capacidades + exportadores) → 51 passed
 npm test → 8 files / 27 tests passed
 vite build → OK
-npm run check:bundle → 1533.0 KB / 1650 KB; máx. 204.7 KB / 240 KB
+npm run check:bundle → 1529.8 KB / 1650 KB; máx. 204.7 KB / 240 KB
 npm run smoke:api → health, capabilities, projects y model OK
 APKG_E2E_URL=… pytest tests/e2e -q → 3 passed
 Navegador real → Comparar versiones sin errores de consola

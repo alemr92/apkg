@@ -136,7 +136,7 @@ Modelo de análisis persistido (JSON versionado)
 | Datos servidor | TanStack React Query | 5.59 | Caché, reintentos, estados |
 | Estado cliente | Zustand | 4.5 | Sección activa, búsqueda, UI |
 | Componentes | Radix UI | 1.x | Diálogos y pestañas accesibles |
-| Iconos | lucide-react + heroicons | 0.468 / 2.2 | Iconografía (dos librerías) |
+| Iconos | lucide-react | 0.468 | Iconografía unificada |
 | Animación | Framer Motion | 11.15 | Transiciones de página |
 | Gráficos | Recharts | 2.13 | Series, barras, donuts |
 | Grafos interactivos | ReactFlow | 11.11 | Topología y servicios |
@@ -218,7 +218,7 @@ Modelo de análisis persistido (JSON versionado)
 | Cytoscape (+3 layouts) | Grafos grandes y detalle | Alto (peso y API) | Limitar a un caso de uso o sustituir por ReactFlow |
 | Mermaid | C4 y secuencia | Alto (peso) | Mantener; carga diferida y caché de render |
 | vis-network | Legacy | Alto (duplicado) | Retirar junto con el dashboard clásico |
-| lucide-react + heroicons | Iconos | Bajo | Unificar en lucide-react |
+| lucide-react | Iconos | Bajo | Estándar único tras retirar heroicons |
 | Framer Motion | Transiciones | Medio | Mantener; respetar `prefers-reduced-motion` |
 | cmdk | Búsqueda global | Bajo | Mantener |
 | html-to-image | Export de imagen | Bajo | Mantener; validar en todos los navegadores |
@@ -240,7 +240,7 @@ Modelo de análisis persistido (JSON versionado)
 
 ### 5.3 Duplicidades y deuda
 
-- Dos librerías de iconos.
+- ~~Dos librerías de iconos~~ **Resuelto**: todo el frontend usa `lucide-react`.
 - Cuatro librerías de grafos.
 - Dos generadores PDF (ReportLab y Playwright) con dos pipelines de contenido.
 - Componentes legacy `.jsx` y vistas nuevas `.tsx` con patrones distintos.
@@ -351,7 +351,7 @@ Prioridad: **P0** = siguiente sprint; **P1** = 1–3 meses; **P2** = 3–6 meses
 | M-06 | P1 | Consolidar grafos: ReactFlow + Mermaid; retirar vis-network | Cuatro stacks | Medio | L | ⏳ Pendiente |
 | M-07 | P1 | Migración incremental a TypeScript estricto | JS/JSX/TS mezclado | Medio | L | ⏳ Pendiente |
 | M-08 | P1 | Generar tipos TS desde OpenAPI y validar respuestas | Contrato solo en Python | Medio | M | ⏳ Pendiente |
-| M-09 | P1 | Unificar iconos en lucide-react | Dos librerías | Bajo | S | ⏳ Pendiente |
+| M-09 | P1 | Unificar iconos en lucide-react | `@heroicons/react` retirado; 21 componentes migrados | Bajo | S | ✅ Aplicado |
 | M-10 | P1 | Completar i18n con diccionario central | Ternarios `isEs` inline | Medio | M | ⏳ Pendiente |
 | M-11 | P1 | Añadir virtualización a tablas grandes | Riesgos/clases | Medio | S | ⏳ Pendiente |
 | M-12 | P1 | Navegación por teclado en grafos | ReactFlow con foco de nodos/aristas; Cytoscape pendiente | Medio | M | 🟡 Parcial |
