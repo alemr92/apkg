@@ -30,12 +30,12 @@ APKG es una plataforma local-first de análisis estático de arquitectura orient
 | G-2 | ~~Renderizador moderno opt-in~~ **Resuelto** | Ahora es el camino preferente; opt-out con `APKG_PDF_RENDERER=legacy` | Mejor calidad por defecto con fallback automático |
 | G-3 | Cuatro stacks de grafos conviven | ReactFlow, Cytoscape, Mermaid y vis-network | Peso de bundle, inconsistencias visuales y mantenimiento duplicado |
 | G-4 | Código JS, JSX y TS mezclado | 133 archivos de frontend; vistas `.tsx` junto a páginas `.jsx` | Tipado parcial y refactors más costosos |
-| G-5 | CI presente, pero sin suite E2E de UI | Matriz backend, tests/build/bundle frontend y smoke de API | Cobertura automatizada parcial; las rutas críticas siguen sin E2E |
+| G-5 | CI y E2E inicial, sin regresión visual | Matriz backend, tests/build/bundle frontend, smoke de API y 3 rutas E2E opcionales | Rutas críticas cubiertas; falta regresión visual y E2E de exportaciones/PDF |
 | G-6 | Chunks legacy todavía pesados, ya acotados | `LegacyDashboard` 204,7 KB; `cynefin` 151,5 KB; presupuesto de 1.650 KB total | Regresiones de tamaño bloqueadas por `check:bundle` |
 | G-7 | ~~Sin matriz de capacidades centralizada~~ **Resuelto** | `GET /api/capabilities` y matriz en Integraciones | Transparencia sobre Semgrep, PyDriller, Lizard, PostgreSQL y WeasyPrint |
 | G-8 | Internacionalización parcial | Ternarios `isEs` y textos inline en varias vistas | Deuda de localización y riesgo de textos inconsistentes |
 
-**Veredicto de producto:** **APROBADO CON RESERVAS**. El producto es real, coherente y utilizable; las reservas se concentran en usabilidad de informes, consolidación técnica y automatización de calidad. Las mejoras del 12 de noviembre reducen las reservas de informes, bundle y capacidades, pero no eliminan la deuda de E2E, TypeScript y grafos.
+**Veredicto de producto:** **APROBADO CON RESERVAS**. El producto es real, coherente y utilizable; las reservas se concentran en usabilidad de informes, consolidación técnica y automatización de calidad. Las mejoras del 12 de noviembre reducen las reservas de informes, bundle, capacidades y rutas críticas, pero no eliminan la deuda de TypeScript, grafos y regresión visual.
 
 ---
 
@@ -317,9 +317,9 @@ Acciones pendientes: retirar o aislar el dashboard clásico, virtualizar tablas,
 
 | Nivel | Estado actual | Brecha |
 | --- | --- | --- |
-| Unitarias frontend | `vitest`; 6 archivos / 16 pruebas en la última pasada | Cobertura limitada a Timeline y utilidades |
+| Unitarias frontend | `vitest`; 8 archivos / 27 pruebas en la última pasada | Cobertura limitada a Timeline, historial de informes y paginación |
 | Unitarias backend | 99 módulos de prueba presentes; matriz de CI Python 3.10–3.12 | No se ejecutó la suite completa en esta pasada local |
-| E2E | No hay suite Playwright de UI en el repositorio | Sin smoke de rutas, exportaciones ni PDFs |
+| E2E | `tests/e2e` con Playwright: 3 rutas críticas, opcional vía `APKG_E2E_URL` | Faltan exportaciones, PDFs y regresión visual |
 | Visual | Evidencia manual en `docs/design/evidence` | Sin regresión visual automatizada |
 | Contrato | OpenAPI disponible en `/openapi.json` (45 operaciones) | Sin generación de tipos ni validación de esquemas |
 | CI | Backend + frontend en `.github/workflows/tests.yaml`; smoke de API manual | Sin gates de lint, tipos, E2E ni PDF |
@@ -345,7 +345,7 @@ Prioridad: **P0** = siguiente sprint; **P1** = 1–3 meses; **P2** = 3–6 meses
 | --- | --- | --- | --- | --- | --- | --- |
 | M-01 | P0 | Reducir los PDF de onboarding/arquitectura a su propósito | 48 y 30 páginas con el renderizador moderno | Alto | M | ✅ Aplicado |
 | M-02 | P0 | Hacer el renderizador moderno el camino preferente con fallback | Activo por defecto; opt-out `APKG_PDF_RENDERER=legacy` | Alto | M | ✅ Aplicado |
-| M-03 | P0 | Añadir smoke E2E de rutas y exportaciones | Smoke de API presente; sin Playwright UI | Alto | M | ⏳ Pendiente |
+| M-03 | P0 | Añadir smoke E2E de rutas y exportaciones | 3 rutas críticas cubiertas en local; workflow E2E opcional | Alto | M | 🟡 Parcial |
 | M-04 | P0 | Documentar el flujo de modelo generado/estático | `VITE_APKG_FORCE_API=true` y `.env.example` | Alto | S | 🟡 Parcial |
 | M-05 | P0 | Presupuesto de bundle y carga diferida de Mermaid/Cytoscape | 1.533,0 KB total; 204,7 KB máximo; `check:bundle` | Medio | M | ✅ Aplicado |
 | M-06 | P1 | Consolidar grafos: ReactFlow + Mermaid; retirar vis-network | Cuatro stacks | Medio | L | ⏳ Pendiente |
@@ -388,6 +388,6 @@ Prioridad: **P0** = siguiente sprint; **P1** = 1–3 meses; **P2** = 3–6 meses
 
 ## 10. Conclusión
 
-APKG tiene una base de producto sólida y honesta: los datos principales son reales, la navegación cubre el ciclo completo de análisis y el rediseño premium dio coherencia visual sin reescribir la pila. Las mejoras aplicadas el 12 de noviembre resuelven la entrega de informes, el presupuesto de bundle, la transparencia de capacidades, el historial persistente, la exportación de diagramas y la comparación de snapshots. Las reservas que quedan son de **consolidación y escala**: E2E de UI, tipado estricto, unificación de grafos e internacionalización.
+APKG tiene una base de producto sólida y honesta: los datos principales son reales, la navegación cubre el ciclo completo de análisis y el rediseño premium dio coherencia visual sin reescribir la pila. Las mejoras aplicadas el 12 de noviembre resuelven la entrega de informes, el presupuesto de bundle, la transparencia de capacidades, el historial persistente, la exportación de diagramas, la comparación de snapshots, la paginación de colecciones y un E2E inicial de rutas críticas. Las reservas que quedan son de **consolidación y escala**: regresión visual, tipado estricto, unificación de grafos e internacionalización.
 
-La secuencia recomendada es: **completar la estabilización** (E2E de rutas, presupuesto de PDF, metadatos), **consolidar la plataforma** (grafos, TypeScript, contratos), **añadir inteligencia de producto** (alertas, tendencias, observabilidad) y **escalar** (cartera, seguridad, retirada de legacy). El detalle, dependencias y KPIs están en `12_EVOLUTION_ROADMAP.md`; la evidencia de lo aplicado está en `13_APPLIED_IMPROVEMENTS.md`.
+La secuencia recomendada es: **completar la estabilización** (E2E de exportaciones y PDFs, presupuesto de PDF, metadatos), **consolidar la plataforma** (grafos, TypeScript, contratos), **añadir inteligencia de producto** (alertas, tendencias, observabilidad) y **escalar** (cartera, seguridad, retirada de legacy). El detalle, dependencias y KPIs están en `12_EVOLUTION_ROADMAP.md`; la evidencia de lo aplicado está en `13_APPLIED_IMPROVEMENTS.md`.

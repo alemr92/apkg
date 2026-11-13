@@ -79,15 +79,18 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `7fd1a8c` | `feat(compare): add real snapshot comparison alongside git branches` | Modo snapshots en `CompareView` |
 | `e57be5b` | `feat(a11y): expose interactive graphs to keyboard and assistive tech` | Foco de nodos/aristas y etiquetas ARIA en topología y servicios |
 | `13bc824` | `test(reports): extract and cover browser report history storage` | Helper `reportHistory.ts` y 7 pruebas |
+| `e62e799` | `feat(tables): paginate large class and risk collections` | `usePagination`, `Pagination` y 4 pruebas |
+| `4bed9fc` | `test(e2e): add Playwright smoke suite and optional workflow` | 3 rutas críticas, siembra de workspace y workflow `E2E` |
 
 ### Validación acumulada de las mejoras
 
 ```text
 pytest (selección PDF + capacidades + exportadores) → 51 passed
-npm test → 7 files / 23 tests passed
+npm test → 8 files / 27 tests passed
 vite build → OK
 npm run check:bundle → 1533.0 KB / 1650 KB; máx. 204.7 KB / 240 KB
 npm run smoke:api → health, capabilities, projects y model OK
+APKG_E2E_URL=… pytest tests/e2e -q → 3 passed
 Navegador real → Comparar versiones sin errores de consola
 git diff --check → sin errores
 ```

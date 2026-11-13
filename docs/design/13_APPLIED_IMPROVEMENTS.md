@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 9 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 11 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -20,6 +20,8 @@
 | 7 | Comparación real de snapshots junto a ramas git | `7fd1a8c` | Pestañas «Ramas git» y «Snapshots» con datos reales |
 | 8 | Grafos interactivos accesibles por teclado | `e57be5b` | `nodesFocusable`, `edgesFocusable` y etiquetas ARIA en topología y servicios |
 | 9 | Historial de informes extraído y cubierto con pruebas | `13bc824` | `reportHistory.ts` + 7 pruebas de almacenamiento |
+| 10 | Paginación reutilizable en tablas y listas | `e62e799` | Hook `usePagination` + 4 pruebas; clases y hallazgos paginados |
+| 11 | Suite E2E de humo y workflow opcional | `4bed9fc` | 3 pruebas Playwright sobre rutas reales; workflow `E2E` bajo demanda |
 
 ---
 
@@ -99,6 +101,22 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - `ReportsView` conserva el mismo comportamiento y ahora delega en el helper.
 - `src/lib/reportHistory.test.ts` cubre round-trip, aislamiento por proyecto, clave por defecto, JSON inválido, valor no-array, borrado selectivo y fallo de escritura.
 
+### 2.10 Paginación de colecciones largas
+
+- `src/hooks/usePagination.ts` encapsula el estado de página, el recorte de elementos y el reinicio al cambiar el tamaño de la colección o de la página.
+- `src/components/ui/Pagination.tsx` muestra el rango visible, el total y los controles anterior/siguiente con etiquetas ARIA.
+- `ClassesView` pagina de 25 en 25 y `RisksView` de 20 en 20; los filtros siguen operando sobre la colección completa antes de paginar.
+- `usePagination.test.ts` cubre primera página, salto y recorte de página final, reinicio al cambiar el total y colección vacía.
+
+### 2.11 Suite E2E de humo
+
+- `tests/e2e/test_ui_smoke.py` abre la app real con Playwright y valida tres rutas críticas: portada + vista general, informes y comparación de snapshots, y topología con su grafo etiquetado.
+- Las pruebas comprueban datos reales y estados vacíos honestos, no píxeles: la regresión visual queda como trabajo aparte.
+- La suite se omite salvo que `APKG_E2E_URL` apunte a un dashboard en ejecución, así que `pytest tests/` sigue siendo rápido y offline.
+- `tests/e2e/conftest.py` puede sembrar el workspace en CI (`APKG_E2E_SEED=1`): registra y analiza `examples/spring-basic` por la API pública antes de abrir el navegador.
+- `.github/workflows/e2e.yaml` se ejecuta bajo demanda y semanalmente; instala Chromium, arranca API y Vite, y publica los logs si falla.
+- Se ejecuta en local con `APKG_E2E_URL=http://127.0.0.1:5174 npm --prefix dashboard-ui run smoke:ui`.
+
 ---
 
 ## 3. Validación acumulada
@@ -106,10 +124,11 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | Comprobación | Resultado |
 | --- | --- |
 | `pytest tests/test_pdf_modern_selection.py tests/test_capabilities.py tests/test_exporters.py` | 51 pruebas correctas |
-| `npm test` | 7 archivos / 23 pruebas correctas |
+| `npm test` | 8 archivos / 27 pruebas correctas |
 | `vite build` | Correcto |
 | `npm run check:bundle` | Dentro del presupuesto |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
+| `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 3 pruebas E2E correctas, 0 errores de consola |
 | Navegador real | Comparar versiones sin errores de consola |
 | `git diff --check` | Sin errores de whitespace |
 
@@ -119,7 +138,7 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 | Elemento | Motivo |
 | --- | --- |
-| Suite E2E Playwright de rutas | Requiere navegador y datos estables en CI; el smoke actual cubre API, no UI |
+| Regresión visual automatizada | La suite E2E cubre rutas y estados, no comparación de píxeles; requiere baseline y almacenamiento de capturas |
 | Consolidación total de grafos | Cambio amplio con riesgo de regresión visual; requiere fase propia |
 | Migración completa a TypeScript estricto | Trabajo incremental de varias iteraciones |
 | Tipos generados desde OpenAPI | Depende de la migración de tipos y de un generador acordado |
@@ -132,4 +151,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-05, M-13, M-14, M-15 y M-19 del backlog. La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-13, M-14, M-15 y M-19 del backlog. La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.

@@ -37,7 +37,7 @@ Convertir APKG en la herramienta de referencia para **entender, vigilar y mejora
 
 ### Deuda que condiciona el roadmap
 
-- Sin suite E2E de UI ni regresión visual automatizada.
+- Sin regresión visual automatizada; el E2E de rutas críticas ya existe (3 rutas).
 - Cuatro librerías de grafos y dos de iconos.
 - Mezcla JS/JSX/TS sin `strict`.
 - Presupuesto de PDF (páginas, tamaño, metadatos) fuera de CI.
@@ -71,8 +71,8 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F0-1 | PDF de onboarding reescrito a 20–40 páginas | Manual de incorporación usable | ✅ 48 páginas con el renderizador moderno |
 | F0-2 | PDF de arquitectura reescrito a 30–60 páginas | Informe técnico legible | ✅ 30 páginas con el renderizador moderno |
 | F0-3 | Renderizador moderno preferente con fallback | Mejor calidad por defecto sin romper offline | ✅ Aplicado |
-| F0-4 | Smoke E2E de rutas, exportaciones y PDFs | Red de seguridad mínima | ⏳ Pendiente (hay smoke de API) |
-| F0-5 | CI con lint, tipos, unitarias, build y PDF smoke | Gate obligatorio en cada cambio | 🟡 CI de tests/build/bundle; faltan lint, tipos y PDF |
+| F0-4 | Smoke E2E de rutas, exportaciones y PDFs | Red de seguridad mínima | 🟡 Rutas críticas cubiertas (3); faltan exportaciones y PDFs |
+| F0-5 | CI con lint, tipos, unitarias, build y PDF smoke | Gate obligatorio en cada cambio | 🟡 CI de tests/build/bundle y E2E opcional; faltan lint, tipos y PDF |
 | F0-6 | Presupuesto de bundle y carga diferida de Mermaid/Cytoscape | Reducción del coste inicial | ✅ Aplicado |
 | F0-7 | Documentar el flujo modelo generado/estático | Eliminar el nullado manual para probar API | 🟡 `VITE_APKG_FORCE_API` documentado; falta guía extendida |
 | F0-8 | TOC, bookmarks y metadatos en los tres PDF | Navegación y trazabilidad | ⏳ Pendiente |
@@ -170,7 +170,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | M-01 | Reducir PDF onboarding/arquitectura | F0 | P0 | A | M | — | ✅ |
 | M-02 | Renderizador moderno preferente | F0 | P0 | A | M | M-01 | ✅ |
-| M-03 | Smoke E2E de rutas y exportaciones | F0 | P0 | A | M | CI | ⏳ |
+| M-03 | Smoke E2E de rutas y exportaciones | F0 | P0 | A | M | CI | 🟡 Rutas críticas cubiertas |
 | M-04 | Documentar modelo generado/estático | F0 | P0 | A | B | — | 🟡 |
 | M-05 | Presupuesto de bundle y lazy load | F0 | P0 | M | M | — | ✅ |
 | M-06 | Consolidar grafos y retirar vis-network | F1 | P1 | M | A | M-05 | ⏳ |
@@ -198,7 +198,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | Páginas PDF onboarding | 48 (moderno) / 314 (fallback) | ≤ 40 / fallback documentado | ≤ 40 | ≤ 40 | ≤ 40 |
 | Páginas PDF arquitectura | 30 (moderno) / 305 (fallback) | ≤ 60 / fallback documentado | ≤ 60 | ≤ 60 | ≤ 60 |
 | Bundle total (gzip) | 1.533,0 KB; máximo 204,7 KB | Presupuesto definido | ≤ presupuesto | ≤ presupuesto | ≤ presupuesto |
-| Rutas E2E cubiertas | 0 (smoke de API sí) | 10 | 17 | 17 | 17 |
+| Rutas E2E cubiertas | 3 (smoke de API y UI) | 10 | 17 | 17 | 17 |
 | Vistas en TS estricto | Parcial | — | ≥ 80 % | ≥ 90 % | 100 % |
 | Cobertura unitaria crítica | Baja | — | ≥ 50 % | ≥ 60 % | ≥ 70 % |
 | Jobs con traza correlacionada | 0 % | — | — | ≥ 90 % | ≥ 95 % |
@@ -227,7 +227,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 
 | Release | Fecha objetivo | Contenido | Criterio de aceptación |
 | --- | --- | --- | --- |
-| `v2.7` | dic 2026 | F0 completo | PDFs breves ✅, CI verde 🟡, E2E básico ⏳ |
+| `v2.7` | dic 2026 | F0 completo | PDFs breves ✅, CI verde 🟡, E2E básico 🟡 |
 | `v2.8` | mar 2027 | F1 completo | Grafos consolidados, TS estricto, i18n |
 | `v2.9` | jun 2027 | F2 completo | Historial persistente ✅, snapshots ✅, observabilidad ⏳ |
 | `v3.0` | dic 2027 | F3 completo | Cartera, seguridad, documentación, legacy retirado |
@@ -283,4 +283,4 @@ Se baja prioridad si: no tiene usuario claro, duplica una capacidad existente o 
 | F2 | Inteligencia de producto | 12 semanas | Historial ✅, snapshots ✅ y observabilidad ⏳ |
 | F3 | Escalar | 24 semanas | Cartera, seguridad y retirada de legacy |
 
-El orden es deliberado: primero se protege la confianza en lo que ya existe, después se reduce el coste de cambio, luego se añade valor diferencial y solo al final se escala. Saltar fases multiplica el riesgo de repetir la deuda actual con más superficie. A 12 de noviembre de 2026, F0 y F2 están parcialmente adelantadas por las mejoras aplicadas; E2E, TypeScript, consolidación de grafos y observabilidad siguen siendo las dependencias críticas.
+El orden es deliberado: primero se protege la confianza en lo que ya existe, después se reduce el coste de cambio, luego se añade valor diferencial y solo al final se escala. Saltar fases multiplica el riesgo de repetir la deuda actual con más superficie. A 12 de noviembre de 2026, F0 y F2 están parcialmente adelantadas por las mejoras aplicadas; el E2E de rutas críticas ya existe, mientras que TypeScript estricto, consolidación de grafos, regresión visual y observabilidad siguen siendo las dependencias críticas.
