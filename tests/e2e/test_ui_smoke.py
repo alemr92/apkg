@@ -93,9 +93,8 @@ def test_reports_and_snapshot_comparison_empty_states(page_and_errors) -> None:
     project_id = _open_first_project(page)
 
     _navigate(page, project_id, "reports")
-    page.get_by_text("Informes").first.wait_for()
+    page.get_by_text("0 informes guardados").wait_for()
     assert "Sin informes generados" in page.inner_text("body")
-    assert "0 informes guardados" in page.inner_text("body")
 
     _navigate(page, project_id, "compare")
     page.get_by_role("heading", name="Comparar versiones").wait_for()
