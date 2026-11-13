@@ -8,7 +8,7 @@ import React from 'react';
 import { BarChart, Bar, LineChart, Line, AreaChart, Area, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { Card, Panel, ProgressBar, StatCard } from './ui/SharedComponents';
 import { colors } from '../lib/design-tokens';
-import { ChartBarIcon, CodeBracketIcon, FlagIcon } from '@heroicons/react/24/outline';
+import { BarChart3, Code, Flag } from 'lucide-react';
 
 // ─── Complexity Distribution Chart ────────────────────────────────────────────
 
@@ -20,7 +20,7 @@ export function ComplexityDistributionChart({ entities, title = 'Distribución d
   })).sort((a, b) => b.complexity - a.complexity).slice(0, 10);
 
   return (
-    <Panel icon={ChartBarIcon} title={title} subtitle="Top 10 componentes por complejidad">
+    <Panel icon={BarChart3} title={title} subtitle="Top 10 componentes por complejidad">
       <ResponsiveContainer width="100%" height={300}>
         <BarChart data={data}>
           <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
@@ -84,7 +84,7 @@ export function ConfidenceTrendChart({ entities, title = 'Tendencia de Confianza
   const avgConfidence = data.length > 0 ? (data.reduce((sum, d) => sum + d.confidence, 0) / data.length) : 0;
 
   return (
-    <Panel icon={FlagIcon} title={title} subtitle="Nivel de confianza del análisis por entidad">
+    <Panel icon={Flag} title={title} subtitle="Nivel de confianza del análisis por entidad">
       <ResponsiveContainer width="100%" height={250}>
         <AreaChart data={data}>
           <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
@@ -128,7 +128,7 @@ export function MethodDistributionChart({ controllers, services, repositories })
   const total = data.reduce((sum, d) => sum + d.value, 0);
 
   return (
-    <Panel icon={CodeBracketIcon} title="Distribución de Métodos" subtitle="Por tipo de componente">
+    <Panel icon={Code} title="Distribución de Métodos" subtitle="Por tipo de componente">
       <ResponsiveContainer width="100%" height={300}>
         <PieChart>
           <Pie

@@ -1,15 +1,6 @@
 import React from 'react';
-import {
-  CubeIcon,
-  CircleStackIcon,
-  ShieldCheckIcon,
-  ExclamationTriangleIcon,
-  FireIcon,
-  BoltIcon,
-  ChartBarIcon,
-  CodeBracketIcon,
-} from '@heroicons/react/24/outline';
 import { KPICard, KPIGrid } from './ui/KPICard';
+import { Box, Database, ShieldCheck, AlertTriangle, Flame, Zap, BarChart3, Code } from 'lucide-react';
 
 export function ModernHero({ model, summary }) {
   // Extract metrics from model
@@ -63,7 +54,7 @@ export function ModernHero({ model, summary }) {
             title="Total Classes"
             value={totalClasses}
             subtitle="Analyzed components"
-            icon={CubeIcon}
+            icon={Box}
             trend="neutral"
           />
           
@@ -71,7 +62,7 @@ export function ModernHero({ model, summary }) {
             title="REST Endpoints"
             value={totalEndpoints}
             subtitle="HTTP endpoints exposed"
-            icon={BoltIcon}
+            icon={Zap}
             trend="neutral"
           />
           
@@ -79,7 +70,7 @@ export function ModernHero({ model, summary }) {
             title="Architecture Score"
             value={scoreValue}
             subtitle={`Grade: ${grade}`}
-            icon={ShieldCheckIcon}
+            icon={ShieldCheck}
             variant={scoreValue >= 80 ? 'gradient-success' : scoreValue >= 60 ? 'gradient-warning' : 'gradient-danger'}
             trend="neutral"
           />
@@ -88,7 +79,7 @@ export function ModernHero({ model, summary }) {
             title="Code Smells"
             value={smells.total || 0}
             subtitle="Issues detected"
-            icon={ExclamationTriangleIcon}
+            icon={AlertTriangle}
             variant={smells.total === 0 ? 'gradient-success' : smells.total <= 5 ? 'default' : 'gradient-warning'}
             trend="neutral"
             trendValue={smells.total > 0 ? `${smells.total} found` : 'Clean'}
@@ -106,7 +97,7 @@ export function ModernHero({ model, summary }) {
             title="Controllers"
             value={controllers.length}
             subtitle={`${percentage(controllers.length)}% of total`}
-            icon={CodeBracketIcon}
+            icon={Code}
             trend="neutral"
           />
           
@@ -114,7 +105,7 @@ export function ModernHero({ model, summary }) {
             title="Services"
             value={services.length}
             subtitle={`${percentage(services.length)}% of total`}
-            icon={CircleStackIcon}
+            icon={Database}
             trend="neutral"
           />
           
@@ -122,7 +113,7 @@ export function ModernHero({ model, summary }) {
             title="Repositories"
             value={repositories.length}
             subtitle={`${percentage(repositories.length)}% of total`}
-            icon={CircleStackIcon}
+            icon={Database}
             trend="neutral"
           />
           
@@ -130,7 +121,7 @@ export function ModernHero({ model, summary }) {
             title="DTOs"
             value={dtos.length}
             subtitle={`${percentage(dtos.length)}% of total`}
-            icon={ChartBarIcon}
+            icon={BarChart3}
             trend="neutral"
           />
         </KPIGrid>
@@ -147,7 +138,7 @@ export function ModernHero({ model, summary }) {
               title="Hotspots"
               value={hotspots.length}
               subtitle="Critical components"
-              icon={FireIcon}
+              icon={Flame}
               variant={hotspots.length > 5 ? 'gradient-danger' : hotspots.length > 0 ? 'gradient-warning' : 'gradient-success'}
               trend="neutral"
               trendValue={hotspots.length > 0 ? 'Attention needed' : 'All good'}
@@ -157,7 +148,7 @@ export function ModernHero({ model, summary }) {
               title="Circular Dependencies"
               value={cycleCount}
               subtitle="Cycles detected"
-              icon={BoltIcon}
+              icon={Zap}
               variant={cycleCount > 0 ? 'gradient-danger' : 'gradient-success'}
               trend={cycleCount > 0 ? 'up' : 'neutral'}
               trendValue={cycleCount > 0 ? 'Action required' : 'Clean'}
@@ -167,7 +158,7 @@ export function ModernHero({ model, summary }) {
               title="High Coupling"
               value={smells.high_coupling || 0}
               subtitle="Tightly coupled classes"
-              icon={ExclamationTriangleIcon}
+              icon={AlertTriangle}
               variant={(smells.high_coupling || 0) > 3 ? 'gradient-warning' : 'default'}
               trend={(smells.high_coupling || 0) > 0 ? 'up' : 'neutral'}
               trendValue={(smells.high_coupling || 0) > 0 ? 'Review needed' : 'Good'}

@@ -1,14 +1,6 @@
 import React, { useMemo } from 'react';
-import {
-  ChartBarIcon,
-  CheckCircleIcon,
-  ExclamationCircleIcon,
-  ArrowTrendingUpIcon,
-  ArrowTrendingDownIcon,
-  LightBulbIcon,
-  ShieldCheckIcon,
-} from '@heroicons/react/24/outline';
 import { RadialBarChart, RadialBar, ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
+import { BarChart3, CheckCircle2, AlertCircle, TrendingUp, TrendingDown, Lightbulb, ShieldCheck } from 'lucide-react';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -312,7 +304,7 @@ function RecommendationsSection({ recommendations }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <LightBulbIcon className="h-5 w-5 text-amber-500" />
+        <Lightbulb className="h-5 w-5 text-amber-500" />
         <h3 className="text-lg font-bold text-slate-900 dark:text-white">
           Recomendaciones Prioritarias
         </h3>
@@ -352,7 +344,7 @@ function RecommendationsSection({ recommendations }) {
                   
                   {rec.impact && (
                     <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-                      <ArrowTrendingUpIcon className="h-4 w-4" />
+                      <TrendingUp className="h-4 w-4" />
                       <span>Impacto estimado: {rec.impact}</span>
                     </div>
                   )}
@@ -383,7 +375,7 @@ function ScoreTrend({ score, previousScore }) {
   const isImproving = diff > 0;
   const isStable = Math.abs(diff) < 1;
   
-  const TrendIcon = isImproving ? ArrowTrendingUpIcon : ArrowTrendingDownIcon;
+  const TrendIcon = isImproving ? TrendingUp : TrendingDown;
   const trendColor = isImproving
     ? 'text-emerald-700 dark:text-emerald-300'
     : isStable
@@ -442,7 +434,7 @@ export function ArchitectureScorePanel({ model, summary }) {
       {/* Header */}
       <div className="flex items-center gap-3">
         <div className="rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 p-3 shadow-lg">
-          <ShieldCheckIcon className="h-6 w-6 text-white" />
+          <ShieldCheck className="h-6 w-6 text-white" />
         </div>
         <div>
           <h2 className="text-2xl font-black text-slate-900 dark:text-white">
@@ -487,7 +479,7 @@ export function ArchitectureScorePanel({ model, summary }) {
             </h3>
             <div className="space-y-3">
               <div className="flex items-start gap-3">
-                <CheckCircleIcon className="h-5 w-5 flex-shrink-0 text-emerald-500" />
+                <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-emerald-500" />
                 <div className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
                   <span className="font-semibold text-slate-900 dark:text-white">
                     {scoreData.overall >= 85 ? 'Excelente arquitectura' : 

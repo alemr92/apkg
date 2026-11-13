@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ModernSidebar } from './ui/ModernSidebar';
 import { ModernHeader } from './ui/ModernHeader';
 import { useDashboardStore } from '../state/dashboardStore';
-import { ExclamationTriangleIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
+import { AlertTriangle, Info } from 'lucide-react';
 
 export function Layout({ model, summary, loading, error, children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -118,7 +118,7 @@ function InfoBanner({ type, title, message }) {
       icon: 'text-info-600 dark:text-info-400',
       title: 'text-info-900 dark:text-info-100',
       message: 'text-info-700 dark:text-info-300',
-      Icon: InformationCircleIcon,
+      Icon: Info,
     },
     warning: {
       bg: 'bg-warning-50 dark:bg-warning-900/20',
@@ -126,7 +126,7 @@ function InfoBanner({ type, title, message }) {
       icon: 'text-warning-600 dark:text-warning-400',
       title: 'text-warning-900 dark:text-warning-100',
       message: 'text-warning-700 dark:text-warning-300',
-      Icon: ExclamationTriangleIcon,
+      Icon: AlertTriangle,
     },
   };
 

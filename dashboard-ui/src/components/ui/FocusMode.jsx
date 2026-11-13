@@ -1,10 +1,6 @@
 import React, { useState } from 'react';
-import {
-  FunnelIcon,
-  XMarkIcon,
-  AdjustmentsHorizontalIcon,
-} from '@heroicons/react/24/outline';
 import { useDashboardStore } from '../../state/dashboardStore';
+import { Filter, X, SlidersHorizontal } from 'lucide-react';
 
 /**
  * Focus Mode Filter Component
@@ -69,7 +65,7 @@ export function FocusMode({ model }) {
           ${activeFilterCount > 0 ? 'ring-2 ring-primary-500' : ''}
         `}
       >
-        <AdjustmentsHorizontalIcon className="h-5 w-5" />
+        <SlidersHorizontal className="h-5 w-5" />
         <span>Focus Mode</span>
         {activeFilterCount > 0 && (
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white">
@@ -90,7 +86,7 @@ export function FocusMode({ model }) {
               {/* Header */}
               <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 px-4 py-3">
                 <div className="flex items-center gap-2">
-                  <FunnelIcon className="h-5 w-5 text-slate-600 dark:text-slate-400" />
+                  <Filter className="h-5 w-5 text-slate-600 dark:text-slate-400" />
                   <h3 className="font-semibold text-slate-900 dark:text-white">
                     Focus Filters
                   </h3>

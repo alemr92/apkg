@@ -1,19 +1,6 @@
 import React, { useState } from 'react';
-import {
-  MagnifyingGlassIcon,
-  MoonIcon,
-  SunIcon,
-  ArrowDownTrayIcon,
-  ShareIcon,
-  PrinterIcon,
-  Bars3Icon,
-  XMarkIcon,
-  ChevronDownIcon,
-  DocumentTextIcon,
-  DocumentArrowDownIcon,
-  TableCellsIcon,
-} from '@heroicons/react/24/outline';
 import { useDashboardStore } from '../../state/dashboardStore';
+import { Search, Moon, Sun, Download, Share2, Printer, Menu, X, ChevronDown, FileText, FileDown, Table } from 'lucide-react';
 
 function downloadFile(filename, content, type) {
   const blob = new Blob([content], { type });
@@ -103,16 +90,16 @@ export function ModernHeader({ onToggleSidebar, sidebarOpen, model, summary }) {
           aria-label="Toggle sidebar"
         >
           {sidebarOpen ? (
-            <XMarkIcon className="h-5 w-5" />
+            <X className="h-5 w-5" />
           ) : (
-            <Bars3Icon className="h-5 w-5" />
+            <Menu className="h-5 w-5" />
           )}
         </button>
 
         {/* Search Bar */}
         <div className="flex-1 max-w-xl">
           <div className="relative">
-            <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={filters.query || ''}
@@ -131,9 +118,9 @@ export function ModernHeader({ onToggleSidebar, sidebarOpen, model, summary }) {
               onClick={() => setShowExportMenu(!showExportMenu)}
               className="btn-secondary hidden sm:flex items-center gap-2 h-10"
             >
-              <ArrowDownTrayIcon className="h-4 w-4" />
+              <Download className="h-4 w-4" />
               <span className="hidden lg:inline">Export</span>
-              <ChevronDownIcon className="h-3 w-3" />
+              <ChevronDown className="h-3 w-3" />
             </button>
             
             {showExportMenu && (
@@ -147,21 +134,21 @@ export function ModernHeader({ onToggleSidebar, sidebarOpen, model, summary }) {
                     onClick={() => handleExport('pdf')}
                     className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
                   >
-                    <DocumentTextIcon className="h-4 w-4" />
+                    <FileText className="h-4 w-4" />
                     Print / Save as PDF
                   </button>
                   <button
                     onClick={() => handleExport('json')}
                     className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
                   >
-                    <DocumentArrowDownIcon className="h-4 w-4" />
+                    <FileDown className="h-4 w-4" />
                     Export as JSON
                   </button>
                   <button
                     onClick={() => handleExport('csv')}
                     className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
                   >
-                    <TableCellsIcon className="h-4 w-4" />
+                    <Table className="h-4 w-4" />
                     Export as CSV
                   </button>
                 </div>
@@ -175,7 +162,7 @@ export function ModernHeader({ onToggleSidebar, sidebarOpen, model, summary }) {
             className="btn-ghost hidden sm:flex h-10 w-10 p-0"
             title="Share"
           >
-            <ShareIcon className="h-5 w-5" />
+            <Share2 className="h-5 w-5" />
           </button>
 
           {/* Print Button */}
@@ -184,7 +171,7 @@ export function ModernHeader({ onToggleSidebar, sidebarOpen, model, summary }) {
             className="btn-ghost hidden sm:flex h-10 w-10 p-0"
             title="Print"
           >
-            <PrinterIcon className="h-5 w-5" />
+            <Printer className="h-5 w-5" />
           </button>
 
           {/* Language Selector */}
@@ -211,9 +198,9 @@ export function ModernHeader({ onToggleSidebar, sidebarOpen, model, summary }) {
             title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
           >
             {theme === 'dark' ? (
-              <SunIcon className="h-5 w-5" />
+              <Sun className="h-5 w-5" />
             ) : (
-              <MoonIcon className="h-5 w-5" />
+              <Moon className="h-5 w-5" />
             )}
           </button>
         </div>

@@ -1,12 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import {
-  ChevronUpIcon,
-  ChevronDownIcon,
-  MagnifyingGlassIcon,
-  FunnelIcon,
-  ArrowDownTrayIcon,
-  CheckIcon,
-} from '@heroicons/react/24/outline';
+import { ChevronUp, ChevronDown, Search, Filter, Download, Check } from 'lucide-react';
 
 /**
  * Modern Table Component with sort, filter, pagination, and export
@@ -147,7 +140,7 @@ export function ModernTable({
         {/* Search */}
         {searchable && (
           <div className="relative flex-1 min-w-[200px] max-w-xs">
-            <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
@@ -167,7 +160,7 @@ export function ModernTable({
           {exportable && (
             <div className="relative group">
               <button className="btn-secondary flex items-center gap-2">
-                <ArrowDownTrayIcon className="h-4 w-4" />
+                <Download className="h-4 w-4" />
                 <span>Export</span>
               </button>
               <div className="absolute right-0 top-full mt-2 w-40 hidden group-hover:block z-10">
@@ -226,9 +219,9 @@ export function ModernTable({
                       <span>{col.label}</span>
                       {col.sortable !== false && sortConfig.key === col.key && (
                         sortConfig.direction === 'asc' ? (
-                          <ChevronUpIcon className="h-4 w-4" />
+                          <ChevronUp className="h-4 w-4" />
                         ) : (
-                          <ChevronDownIcon className="h-4 w-4" />
+                          <ChevronDown className="h-4 w-4" />
                         )
                       )}
                     </div>

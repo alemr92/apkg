@@ -1,18 +1,7 @@
 import React, { useState } from 'react';
-import {
-  XMarkIcon,
-  ExclamationTriangleIcon,
-  LightBulbIcon,
-  CodeBracketSquareIcon,
-  ArrowRightIcon,
-  ArrowLeftIcon,
-  ChevronRightIcon,
-  CircleStackIcon,
-  CubeIcon,
-  CheckBadgeIcon,
-} from '@heroicons/react/24/outline';
 import { useDashboardStore } from '../state/dashboardStore';
 import { getUICopy } from '../lib/uiCopy';
+import { X, AlertTriangle, Lightbulb, SquareCode, ArrowRight, ArrowLeft, ChevronRight, Database, Box, BadgeCheck } from 'lucide-react';
 
 // ─── Navigation helper ────────────────────────────────────────────────
 
@@ -55,7 +44,7 @@ function ConfidenceBadge({ value }) {
       : 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-800';
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${tone}`}>
-      <CheckBadgeIcon className="mr-1 h-3 w-3" />
+      <BadgeCheck className="mr-1 h-3 w-3" />
       {value}%
     </span>
   );
@@ -84,9 +73,9 @@ function FindingRow({ finding }) {
   return (
     <div className="flex items-start gap-2 py-1.5 text-sm border-b border-slate-100 last:border-0 dark:border-slate-800/60">
       {isRisk ? (
-        <ExclamationTriangleIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500" />
+        <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500" />
       ) : (
-        <LightBulbIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-violet-500" />
+        <Lightbulb className="mt-0.5 h-4 w-4 flex-shrink-0 text-violet-500" />
       )}
       <span className="text-slate-700 dark:text-slate-300">{finding.message}</span>
     </div>
@@ -133,12 +122,12 @@ function DepChip({ name, dir, onClick }) {
       }`}
     >
       {dir === 'out' ? (
-        <ArrowRightIcon className="h-3 w-3 text-slate-400" />
+        <ArrowRight className="h-3 w-3 text-slate-400" />
       ) : (
-        <ArrowLeftIcon className="h-3 w-3 text-slate-400" />
+        <ArrowLeft className="h-3 w-3 text-slate-400" />
       )}
       <span className="truncate max-w-[12rem]">{name}</span>
-      {isNav && <ChevronRightIcon className="h-3 w-3 ml-0.5 text-indigo-400" />}
+      {isNav && <ChevronRight className="h-3 w-3 ml-0.5 text-indigo-400" />}
     </div>
   );
 }
@@ -203,10 +192,10 @@ export function EntityDetailModal({ entity: initialEntity, model, summary, onClo
               onClick={navigateBack}
               className="flex items-center gap-1.5 text-sm text-indigo-600 transition hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-200"
             >
-              <ArrowLeftIcon className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-3.5 w-3.5" />
               {navStack[navStack.length - 2].name}
             </button>
-            <ChevronRightIcon className="h-3.5 w-3.5 text-slate-400" />
+            <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
             <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{entity.name}</span>
           </div>
         )}
@@ -237,7 +226,7 @@ export function EntityDetailModal({ entity: initialEntity, model, summary, onClo
             onClick={onClose}
             className="tabler-icon-button shrink-0 rounded-xl p-2 text-slate-500 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
           >
-            <XMarkIcon className="h-5 w-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
@@ -265,7 +254,7 @@ export function EntityDetailModal({ entity: initialEntity, model, summary, onClo
             <div className="sm:col-span-2">
               <Block
                 title={`${em.findings || 'Hallazgos detectados'} (${findings.length})`}
-                icon={ExclamationTriangleIcon}
+                icon={AlertTriangle}
                 accent="warning"
               >
                 {findings.map((f, i) => (
@@ -276,7 +265,7 @@ export function EntityDetailModal({ entity: initialEntity, model, summary, onClo
           )}
 
           {/* Methods */}
-          <Block title={`${em.methods || 'Métodos'} (${methodCount})`} icon={CodeBracketSquareIcon}>
+          <Block title={`${em.methods || 'Métodos'} (${methodCount})`} icon={SquareCode}>
             {methodCount > 0 ? (
               <div className="max-h-52 overflow-y-auto">
                 {entity.methods.map((m, i) => (
@@ -289,7 +278,7 @@ export function EntityDetailModal({ entity: initialEntity, model, summary, onClo
           </Block>
 
           {/* Dependencies */}
-          <Block title={em.dependsOn || 'Depende de'} icon={ArrowRightIcon}>
+          <Block title={em.dependsOn || 'Depende de'} icon={ArrowRight}>
             {depCount > 0 ? (
               <div className="flex flex-wrap gap-2">
                 {entity.dependencies.map((name) => (
@@ -308,7 +297,7 @@ export function EntityDetailModal({ entity: initialEntity, model, summary, onClo
 
           {/* Used by */}
           {usedByCount > 0 && (
-            <Block title={em.usedBy || 'Usado por'} icon={ArrowLeftIcon}>
+            <Block title={em.usedBy || 'Usado por'} icon={ArrowLeft}>
               <div className="flex flex-wrap gap-2">
                 {entity.usedBy.map((name) => (
                   <DepChip
@@ -324,7 +313,7 @@ export function EntityDetailModal({ entity: initialEntity, model, summary, onClo
 
           {/* Annotation + base path */}
           {entity.annotation && (
-            <Block title={em.annotations || 'Anotación / rol'} icon={CubeIcon}>
+            <Block title={em.annotations || 'Anotación / rol'} icon={Box}>
               <code className="text-sm font-mono text-violet-700 dark:text-violet-300">
                 {entity.annotation}
               </code>
@@ -348,7 +337,7 @@ export function EntityDetailModal({ entity: initialEntity, model, summary, onClo
 
           {/* Repository entity */}
           {entity.type === 'repository' && entity.entity && (
-            <Block title={em.entity || 'Entidad gestionada'} icon={CircleStackIcon}>
+            <Block title={em.entity || 'Entidad gestionada'} icon={Database}>
               <p className="text-sm font-semibold text-slate-900 dark:text-white">{entity.entity}</p>
               {entity.customMethods?.length > 0 && (
                 <div className="mt-2">

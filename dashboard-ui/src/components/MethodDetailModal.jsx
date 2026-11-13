@@ -1,7 +1,7 @@
 import React from 'react';
-import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useDashboardStore } from '../state/dashboardStore';
 import { getUICopy } from '../lib/uiCopy';
+import { X } from 'lucide-react';
 
 function DetailBlock({ title, children }) {
   return (
@@ -46,7 +46,7 @@ export function MethodDetailModal({ method, onClose }) {
             <p className="app-modal__meta">{method.description}</p>
           </div>
           <button onClick={onClose} className="tabler-icon-button rounded-xl p-2 text-slate-500 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white">
-            <XMarkIcon className="h-5 w-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
         <div className="app-modal__body grid gap-4 lg:grid-cols-2">

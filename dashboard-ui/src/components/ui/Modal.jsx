@@ -1,5 +1,5 @@
 import React, { Fragment, useEffect, useRef } from 'react';
-import { XMarkIcon } from '@heroicons/react/24/outline';
+import { X } from 'lucide-react';
 
 /**
  * Modern Slide-Over Panel Component
@@ -76,7 +76,7 @@ export function SlideOver({ isOpen, onClose, title, subtitle, children, size = '
                   className="btn-ghost ml-4 h-10 w-10 p-0 flex-shrink-0"
                   aria-label="Close panel"
                 >
-                  <XMarkIcon className="h-5 w-5" />
+                  <X className="h-5 w-5" />
                 </button>
               </div>
             </div>
@@ -157,7 +157,7 @@ export function Modal({ isOpen, onClose, title, children, footer, size = 'md' })
                   className="btn-ghost ml-4 h-10 w-10 p-0"
                   aria-label="Close modal"
                 >
-                  <XMarkIcon className="h-5 w-5" />
+                  <X className="h-5 w-5" />
                 </button>
               </div>
             </div>

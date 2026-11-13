@@ -1,17 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ExclamationTriangleIcon,
-  LightBulbIcon,
-  ArrowRightIcon,
-  CheckCircleIcon,
-  FireIcon,
-  BoltIcon,
-  CubeTransparentIcon,
-  ChartBarIcon,
-  SignalIcon,
-  CpuChipIcon,
-} from '@heroicons/react/24/outline';
-import {
   BarChart,
   Bar,
   XAxis,
@@ -24,6 +12,7 @@ import { useDashboardStore } from '../state/dashboardStore';
 import { getUICopy } from '../lib/uiCopy';
 import { hasSummaryData } from '../lib/summary';
 import { EnhancedDependencyGraph } from './EnhancedDependencyGraph';
+import { AlertTriangle, Lightbulb, ArrowRight, CheckCircle2, Flame, Zap, Box, BarChart3, Signal, Cpu } from 'lucide-react';
 
 // ─── Score color helpers ──────────────────────────────────────────────────────
 
@@ -57,14 +46,14 @@ function severityBadge(severity) {
 }
 
 function insightIcon(kind) {
-  if (kind === 'riesgo') return <ExclamationTriangleIcon className="h-4 w-4 text-amber-500 flex-shrink-0 mt-0.5" />;
-  if (kind === 'recomendación') return <ArrowRightIcon className="h-4 w-4 text-sky-500 flex-shrink-0 mt-0.5" />;
-  return <LightBulbIcon className="h-4 w-4 text-violet-500 flex-shrink-0 mt-0.5" />;
+  if (kind === 'riesgo') return <AlertTriangle className="h-4 w-4 text-amber-500 flex-shrink-0 mt-0.5" />;
+  if (kind === 'recomendación') return <ArrowRight className="h-4 w-4 text-sky-500 flex-shrink-0 mt-0.5" />;
+  return <Lightbulb className="h-4 w-4 text-violet-500 flex-shrink-0 mt-0.5" />;
 }
 
 function findingIcon(kind) {
-  if (kind === 'riesgo') return <ExclamationTriangleIcon className="h-3.5 w-3.5 text-amber-500 flex-shrink-0 mt-0.5" />;
-  return <LightBulbIcon className="h-3.5 w-3.5 text-violet-500 flex-shrink-0 mt-0.5" />;
+  if (kind === 'riesgo') return <AlertTriangle className="h-3.5 w-3.5 text-amber-500 flex-shrink-0 mt-0.5" />;
+  return <Lightbulb className="h-3.5 w-3.5 text-violet-500 flex-shrink-0 mt-0.5" />;
 }
 
 // ─── Panel wrapper ────────────────────────────────────────────────────────────
@@ -112,7 +101,7 @@ function ScorePanel({ score }) {
   };
 
   return (
-    <Panel title="Puntuación arquitectónica" subtitle="Score global y desglose por dimensión" icon={ChartBarIcon}>
+    <Panel title="Puntuación arquitectónica" subtitle="Score global y desglose por dimensión" icon={BarChart3}>
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
         {/* Big number */}
         <div className={`flex flex-col items-center justify-center rounded-2xl border p-6 ${scoreBg(overall)}`}>
@@ -315,11 +304,11 @@ function SmellsPanel({ smells }) {
     <Panel
       title={`Smells detectados${total > 0 ? ` · ${total} total` : ''}`}
       subtitle="Patrones que indican posibles problemas de diseño o acoplamiento"
-      icon={FireIcon}
+      icon={Flame}
     >
       {total === 0 ? (
         <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300">
-          <CheckCircleIcon className="h-5 w-5 flex-shrink-0" />
+          <CheckCircle2 className="h-5 w-5 flex-shrink-0" />
           <span>No se detectaron smells arquitectónicos. La base de código presenta una distribución equilibrada.</span>
         </div>
       ) : (
@@ -409,7 +398,7 @@ function SmellsPanel({ smells }) {
 function LayerNarrativePanel({ layers }) {
   if (!layers.length) return null;
   return (
-    <Panel title="Narrativa por capa" subtitle="Estado y resumen de cada capa arquitectónica" icon={CubeTransparentIcon}>
+    <Panel title="Narrativa por capa" subtitle="Estado y resumen de cada capa arquitectónica" icon={Box}>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {layers.map((layer) => (
           <div
@@ -425,9 +414,9 @@ function LayerNarrativePanel({ layers }) {
                 {layer.layer}
               </p>
               {layer.issueCount > 0 ? (
-                <ExclamationTriangleIcon className="h-4 w-4 flex-shrink-0 text-amber-500" />
+                <AlertTriangle className="h-4 w-4 flex-shrink-0 text-amber-500" />
               ) : (
-                <CheckCircleIcon className="h-4 w-4 flex-shrink-0 text-emerald-500" />
+                <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-emerald-500" />
               )}
             </div>
             <p className="mt-1 text-lg font-black text-slate-900 dark:text-slate-100">{layer.count}</p>
@@ -470,7 +459,7 @@ function InsightsPanel({ insights, insightsSummary }) {
   };
   
   return (
-    <Panel title="Insights arquitectónicos" subtitle="Hallazgos, riesgos y recomendaciones del análisis" icon={LightBulbIcon}>
+    <Panel title="Insights arquitectónicos" subtitle="Hallazgos, riesgos y recomendaciones del análisis" icon={Lightbulb}>
       {/* Summary stats if available */}
       {insightsSummary && insightsSummary.total > 0 && (
         <div className="mb-4 grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/50 sm:grid-cols-5">
@@ -657,7 +646,7 @@ function EntityInsightsPanel({ entityInsights }) {
     <Panel
       title="Hallazgos por entidad"
       subtitle="Clases con smells, inestabilidad o alta centralidad"
-      icon={ExclamationTriangleIcon}
+      icon={AlertTriangle}
     >
       <ul className="divide-y divide-slate-100 dark:divide-slate-800">
         {entityInsights.map((entity) => (
@@ -676,7 +665,7 @@ function EntityInsightsPanel({ entityInsights }) {
                 <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
                   {entity.findingCount} hallazgo{entity.findingCount !== 1 ? 's' : ''}
                 </span>
-                <ArrowRightIcon
+                <ArrowRight
                   className={`h-4 w-4 text-slate-400 transition-transform ${expanded[entity.name] ? 'rotate-90' : ''}`}
                 />
               </div>
@@ -705,7 +694,7 @@ function HotspotsPanel({ hotspots, graph }) {
   if (!hasData) return null;
 
   return (
-    <Panel title="Nodos críticos" subtitle="Clases con mayor centralidad y su impacto en la red" icon={SignalIcon}>
+    <Panel title="Nodos críticos" subtitle="Clases con mayor centralidad y su impacto en la red" icon={Signal}>
       <div className="mb-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
         {[
           { label: 'Nodos', value: graph.nodeTotal },
@@ -724,7 +713,7 @@ function HotspotsPanel({ hotspots, graph }) {
         <ul className="space-y-2">
           {hotspots.map((h, i) => (
             <li key={i} className="flex items-start gap-3 rounded-xl bg-slate-50 px-4 py-2.5 dark:bg-slate-800/50">
-              <BoltIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500" />
+              <Zap className="mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500" />
               <div>
                 <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">{h.name}</span>
                 {h.whyItMatters && (
@@ -751,7 +740,7 @@ function GraphVisualizationPanel({ model, summary, onOpenEntity }) {
 
   return (
     <Panel
-      icon={CubeTransparentIcon}
+      icon={Box}
       title="Grafo de Dependencias Interactivo"
       badge={
         summary.hasEnrichedAnalysis ? (
@@ -816,7 +805,7 @@ function GraphVisualizationPanel({ model, summary, onOpenEntity }) {
 function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-8 py-16 text-center dark:border-slate-700 dark:bg-slate-900/50">
-      <CubeTransparentIcon className="h-12 w-12 text-slate-300 dark:text-slate-600" />
+      <Box className="h-12 w-12 text-slate-300 dark:text-slate-600" />
       <div>
         <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">Sin datos de inteligencia</p>
         <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
@@ -841,7 +830,7 @@ export function ArchitectureSection({ model, summary, onOpenEntity }) {
       <div className="app-page-header">
         <div className="space-y-2">
           <span className="app-page-kicker">
-            <CpuChipIcon className="h-3.5 w-3.5" />
+            <Cpu className="h-3.5 w-3.5" />
             {archCopy.kicker || 'Inteligencia'}
           </span>
           <div>

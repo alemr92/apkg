@@ -12,12 +12,9 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
   LineChart, Line, AreaChart, Area
 } from 'recharts';
-import {
-  ArrowTrendingUpIcon, ArrowTrendingDownIcon, PlusCircleIcon, MinusCircleIcon,
-  CheckCircleIcon, ExclamationTriangleIcon, DocumentTextIcon, ShieldCheckIcon
-} from '@heroicons/react/24/outline';
 import { Card, Panel, Badge, StatCard } from './ui/SharedComponents';
 import { colors } from '../lib/design-tokens';
+import { TrendingUp, TrendingDown, PlusCircle, MinusCircle, CheckCircle2, AlertTriangle, FileText, ShieldCheck } from 'lucide-react';
 
 // ─── Helper Functions ─────────────────────────────────────────────────────────
 
@@ -36,7 +33,7 @@ function getDeltaTone(delta) {
 
 function getDeltaIcon(delta) {
   if (!delta || delta === '—' || delta === 0) return null;
-  return delta > 0 ? ArrowTrendingUpIcon : ArrowTrendingDownIcon;
+  return delta > 0 ? TrendingUp : TrendingDown;
 }
 
 // ─── Comparison Summary Card ──────────────────────────────────────────────────
@@ -65,7 +62,7 @@ function ComparisonSummaryCard({ comparison }) {
         <StatCard
           label="Métricas Comparadas"
           value={totalMetrics}
-          icon={DocumentTextIcon}
+          icon={FileText}
           color={colors.brand.primary}
         />
         <StatCard
@@ -73,13 +70,13 @@ function ComparisonSummaryCard({ comparison }) {
           value={changedMetrics}
           hint={`${totalMetrics - changedMetrics} sin cambios`}
           trend={changedMetrics === 0 ? 0 : changedMetrics}
-          icon={ExclamationTriangleIcon}
+          icon={AlertTriangle}
           color={changedMetrics > 0 ? colors.status.warning : colors.status.success}
         />
         <StatCard
           label="Huellas Analizadas"
           value={totalFingerprints}
-          icon={ShieldCheckIcon}
+          icon={ShieldCheck}
           color={colors.brand.secondary}
         />
         <StatCard
@@ -87,7 +84,7 @@ function ComparisonSummaryCard({ comparison }) {
           value={changedFingerprints}
           hint={`${totalFingerprints - changedFingerprints} sin cambios`}
           trend={changedFingerprints}
-          icon={changedFingerprints > 0 ? ExclamationTriangleIcon : CheckCircleIcon}
+          icon={changedFingerprints > 0 ? AlertTriangle : CheckCircle2}
           color={changedFingerprints > 0 ? colors.status.error : colors.status.success}
         />
       </div>
@@ -169,7 +166,7 @@ function MetricsChangeTable({ metrics }) {
   if (changedMetrics.length === 0) {
     return (
       <div className="flex h-32 items-center justify-center text-slate-500">
-        <CheckCircleIcon className="mr-2 h-5 w-5 text-emerald-500" />
+        <CheckCircle2 className="mr-2 h-5 w-5 text-emerald-500" />
         No hay cambios en las métricas
       </div>
     );
@@ -237,7 +234,7 @@ function ModuleChanges({ audit }) {
     return (
       <Card padding="lg">
         <div className="flex items-center justify-center py-8 text-slate-500">
-          <CheckCircleIcon className="mr-2 h-5 w-5 text-emerald-500" />
+          <CheckCircle2 className="mr-2 h-5 w-5 text-emerald-500" />
           No hay cambios en módulos
         </div>
       </Card>
@@ -253,7 +250,7 @@ function ModuleChanges({ audit }) {
       {modulesAdded.length > 0 && (
         <div className="mb-6">
           <div className="mb-2 flex items-center gap-2">
-            <PlusCircleIcon className="h-5 w-5 text-emerald-600" />
+            <PlusCircle className="h-5 w-5 text-emerald-600" />
             <h4 className="font-medium text-emerald-700 dark:text-emerald-400">
               Módulos Añadidos ({modulesAdded.length})
             </h4>
@@ -271,7 +268,7 @@ function ModuleChanges({ audit }) {
       {modulesRemoved.length > 0 && (
         <div>
           <div className="mb-2 flex items-center gap-2">
-            <MinusCircleIcon className="h-5 w-5 text-red-600" />
+            <MinusCircle className="h-5 w-5 text-red-600" />
             <h4 className="font-medium text-red-700 dark:text-red-400">
               Módulos Eliminados ({modulesRemoved.length})
             </h4>
@@ -300,7 +297,7 @@ function FingerprintsTable({ fingerprints }) {
   if (changedFingerprints.length === 0) {
     return (
       <div className="flex h-32 items-center justify-center text-slate-500">
-        <ShieldCheckIcon className="mr-2 h-5 w-5 text-emerald-500" />
+        <ShieldCheck className="mr-2 h-5 w-5 text-emerald-500" />
         No hay cambios en huellas detectados
       </div>
     );
@@ -348,7 +345,7 @@ export function ComparisonSection({ comparison }) {
       <section id="comparison" className="section-container">
         <Card padding="xl">
           <div className="flex flex-col items-center justify-center py-16 text-center">
-            <DocumentTextIcon className="mb-4 h-16 w-16 text-slate-300" />
+            <FileText className="mb-4 h-16 w-16 text-slate-300" />
             <h2 className="mb-2 text-xl font-semibold text-slate-700 dark:text-slate-300">
               No hay datos de comparación
             </h2>

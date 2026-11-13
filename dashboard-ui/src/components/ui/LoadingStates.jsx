@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowPathIcon, InboxIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
+import { Loader2, Inbox, AlertCircle } from 'lucide-react';
 
 /**
  * Loading State Component with spinner
@@ -13,7 +13,7 @@ export function LoadingState({ message = 'Loading...', size = 'md' }) {
 
   return (
     <div className="flex flex-col items-center justify-center p-12">
-      <ArrowPathIcon className={`${sizeClasses[size]} animate-spin text-primary-600 dark:text-primary-400 mb-4`} />
+      <Loader2 className={`${sizeClasses[size]} animate-spin text-primary-600 dark:text-primary-400 mb-4`} />
       <p className="text-slate-600 dark:text-slate-400 text-sm font-medium">
         {message}
       </p>
@@ -25,7 +25,7 @@ export function LoadingState({ message = 'Loading...', size = 'md' }) {
  * Empty State Component with icon and message
  */
 export function EmptyState({ 
-  icon: Icon = InboxIcon,
+  icon: Icon = Inbox,
   title = 'No data',
   message = 'There is no data to display',
   action,
@@ -62,7 +62,7 @@ export function ErrorState({
   return (
     <div className="flex flex-col items-center justify-center p-12 text-center">
       <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-danger-100 dark:bg-danger-900/30">
-        <ExclamationCircleIcon className="h-8 w-8 text-danger-600 dark:text-danger-400" />
+        <AlertCircle className="h-8 w-8 text-danger-600 dark:text-danger-400" />
       </div>
       <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">
         {title}

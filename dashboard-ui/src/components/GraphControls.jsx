@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  MagnifyingGlassPlusIcon,
-  MagnifyingGlassMinusIcon,
-  ArrowsPointingOutIcon,
-  ArrowPathIcon,
-  ArrowDownTrayIcon,
-  MapIcon,
-} from '@heroicons/react/24/outline';
+import { ZoomIn, ZoomOut, Maximize2, RotateCw, Download, Map } from 'lucide-react';
 
 // ─── Graph Controls Component ─────────────────────────────────────────────────
 
@@ -31,7 +24,7 @@ export function GraphControls({
           title="Zoom In (+ key)"
           aria-label="Zoom in"
         >
-          <MagnifyingGlassPlusIcon className="h-5 w-5" />
+          <ZoomIn className="h-5 w-5" />
         </button>
         
         {/* Zoom Out */}
@@ -41,7 +34,7 @@ export function GraphControls({
           title="Zoom Out (- key)"
           aria-label="Zoom out"
         >
-          <MagnifyingGlassMinusIcon className="h-5 w-5" />
+          <ZoomOut className="h-5 w-5" />
         </button>
         
         {/* Fit to View */}
@@ -51,7 +44,7 @@ export function GraphControls({
           title="Fit to View"
           aria-label="Fit graph to view"
         >
-          <ArrowsPointingOutIcon className="h-5 w-5" />
+          <Maximize2 className="h-5 w-5" />
         </button>
         
         {/* Reset View */}
@@ -61,7 +54,7 @@ export function GraphControls({
           title="Reset View"
           aria-label="Reset view"
         >
-          <ArrowPathIcon className="h-5 w-5" />
+          <RotateCw className="h-5 w-5" />
         </button>
       </div>
       
@@ -74,7 +67,7 @@ export function GraphControls({
           title="Export as Image"
           aria-label="Export graph as PNG"
         >
-          <ArrowDownTrayIcon className="h-5 w-5" />
+          <Download className="h-5 w-5" />
         </button>
         
         {/* Toggle Minimap */}
@@ -84,7 +77,7 @@ export function GraphControls({
           title="Toggle Minimap"
           aria-label="Toggle minimap"
         >
-          <MapIcon className="h-5 w-5" />
+          <Map className="h-5 w-5" />
         </button>
       </div>
     </div>
@@ -322,7 +315,7 @@ export function ExportModal({ isOpen, onClose, onExport }) {
               <p className="font-semibold text-slate-900 dark:text-white">PNG</p>
               <p className="text-xs text-slate-500">Imagen raster de alta calidad</p>
             </div>
-            <ArrowDownTrayIcon className="h-5 w-5 text-slate-400" />
+            <Download className="h-5 w-5 text-slate-400" />
           </button>
           
           <button
@@ -333,7 +326,7 @@ export function ExportModal({ isOpen, onClose, onExport }) {
               <p className="font-semibold text-slate-900 dark:text-white">SVG</p>
               <p className="text-xs text-slate-500">Gráfico vectorial escalable</p>
             </div>
-            <ArrowDownTrayIcon className="h-5 w-5 text-slate-400" />
+            <Download className="h-5 w-5 text-slate-400" />
           </button>
         </div>
         

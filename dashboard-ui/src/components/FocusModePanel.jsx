@@ -1,15 +1,5 @@
 import React, { useMemo } from 'react';
-import {
-  XMarkIcon,
-  ArrowRightIcon,
-  ArrowLeftIcon,
-  ChartBarIcon,
-  FireIcon,
-  ExclamationTriangleIcon,
-  CheckCircleIcon,
-  CubeIcon,
-  ArrowsRightLeftIcon,
-} from '@heroicons/react/24/outline';
+import { X, ArrowRight, ArrowLeft, BarChart3, Flame, AlertTriangle, CheckCircle2, Box, ArrowLeftRight } from 'lucide-react';
 
 // ─── Helper Functions ─────────────────────────────────────────────────────────
 
@@ -134,7 +124,7 @@ function DependencyList({ title, items, icon: Icon, onNavigate, emptyMessage }) 
               <span className="font-medium text-slate-900 dark:text-white">
                 {item}
               </span>
-              <ArrowRightIcon className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-indigo-600" />
+              <ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-indigo-600" />
             </button>
           </li>
         ))}
@@ -152,17 +142,17 @@ function EntityMetrics({ entity, smells }) {
     {
       label: 'Métodos',
       value: entity?.num_methods || entity?.methods?.length || 0,
-      icon: ChartBarIcon,
+      icon: BarChart3,
     },
     {
       label: 'LOC',
       value: entity?.lines_of_code || 0,
-      icon: ChartBarIcon,
+      icon: BarChart3,
     },
     {
       label: 'Smells',
       value: smells.length,
-      icon: ExclamationTriangleIcon,
+      icon: AlertTriangle,
       color: smells.length > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400',
     },
   ];
@@ -171,7 +161,7 @@ function EntityMetrics({ entity, smells }) {
     metrics.push({
       label: 'Complejidad',
       value: `${complexity.value} (${complexity.level})`,
-      icon: ChartBarIcon,
+      icon: BarChart3,
       color: complexity.color,
     });
   }
@@ -205,7 +195,7 @@ function SmellsList({ smells }) {
   if (smells.length === 0) {
     return (
       <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm dark:border-emerald-800 dark:bg-emerald-950/30">
-        <CheckCircleIcon className="h-5 w-5 flex-shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-emerald-600 dark:text-emerald-400" />
         <span className="text-emerald-700 dark:text-emerald-300">
           No se detectaron smells
         </span>
@@ -230,7 +220,7 @@ function SmellsList({ smells }) {
             className={`rounded-lg border p-3 ${colorClass}`}
           >
             <div className="flex items-center gap-2">
-              <ExclamationTriangleIcon className="h-4 w-4 flex-shrink-0" />
+              <AlertTriangle className="h-4 w-4 flex-shrink-0" />
               <span className="text-xs font-semibold uppercase">{smell.severity}</span>
             </div>
             <p className="mt-1 text-sm font-medium">
@@ -268,7 +258,7 @@ export function FocusModePanel({ focusedEntity, model, summary, onNavigate, onCl
   if (!entity) {
     return (
       <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center dark:border-red-800 dark:bg-red-950/30">
-        <ExclamationTriangleIcon className="mx-auto h-12 w-12 text-red-600 dark:text-red-400" />
+        <AlertTriangle className="mx-auto h-12 w-12 text-red-600 dark:text-red-400" />
         <p className="mt-4 text-sm font-medium text-red-700 dark:text-red-300">
           Entidad "{focusedEntity}" no encontrada
         </p>
@@ -289,7 +279,7 @@ export function FocusModePanel({ focusedEntity, model, summary, onNavigate, onCl
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1">
             <div className="flex items-center gap-2">
-              <CubeIcon className={`h-6 w-6 ${layerColors.text}`} />
+              <Box className={`h-6 w-6 ${layerColors.text}`} />
               <h3 className="text-lg font-black text-slate-900 dark:text-white">
                 {focusedEntity}
               </h3>
@@ -319,7 +309,7 @@ export function FocusModePanel({ focusedEntity, model, summary, onNavigate, onCl
             className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-white"
             aria-label="Cerrar focus mode"
           >
-            <XMarkIcon className="h-5 w-5" />
+            <X className="h-5 w-5" />
           </button>
         </div>
       </div>
@@ -343,7 +333,7 @@ export function FocusModePanel({ focusedEntity, model, summary, onNavigate, onCl
           <DependencyList
             title="Dependencias Salientes"
             items={dependencies.outgoing}
-            icon={ArrowRightIcon}
+            icon={ArrowRight}
             onNavigate={onNavigate}
             emptyMessage="No depende de otras entidades"
           />
@@ -351,7 +341,7 @@ export function FocusModePanel({ focusedEntity, model, summary, onNavigate, onCl
           <DependencyList
             title="Dependencias Entrantes"
             items={dependencies.incoming}
-            icon={ArrowLeftIcon}
+            icon={ArrowLeft}
             onNavigate={onNavigate}
             emptyMessage="Ninguna entidad depende de esta"
           />
@@ -360,7 +350,7 @@ export function FocusModePanel({ focusedEntity, model, summary, onNavigate, onCl
         {/* Smells */}
         <div>
           <div className="mb-3 flex items-center gap-2">
-            <FireIcon className="h-5 w-5 text-amber-500" />
+            <Flame className="h-5 w-5 text-amber-500" />
             <h4 className="text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
               Code Smells
             </h4>
@@ -384,7 +374,7 @@ export function FocusModePanel({ focusedEntity, model, summary, onNavigate, onCl
             className="flex w-full items-center justify-between rounded-lg border border-indigo-300 bg-indigo-50 px-4 py-3 text-sm font-medium text-indigo-700 transition-all hover:bg-indigo-100 dark:border-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-300 dark:hover:bg-indigo-950/50"
           >
             <span>Ver detalles completos</span>
-            <ArrowRightIcon className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4" />
           </button>
           
           <button
@@ -411,7 +401,7 @@ export function FocusModeToggle({ isActive, onToggle }) {
           : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
       }`}
     >
-      <ArrowsRightLeftIcon className="h-4 w-4" />
+      <ArrowLeftRight className="h-4 w-4" />
       {isActive ? 'Desactivar Focus' : 'Activar Focus Mode'}
     </button>
   );

@@ -17,7 +17,6 @@
     "verify": "npm test && vite build && npm run check:bundle"
   },
   "dependencies": {
-    "@heroicons/react": "^2.2.0",
     "@radix-ui/react-dialog": "^1.1.4",
     "@radix-ui/react-tabs": "^1.1.2",
     "@tanstack/react-query": "^5.59.16",

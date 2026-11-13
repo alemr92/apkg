@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckIcon, ClipboardIcon } from '@heroicons/react/24/outline';
+import { Check, Clipboard } from 'lucide-react';
 
 /**
  * Copy to Clipboard Button Component with visual feedback
@@ -37,11 +37,11 @@ export function CopyButton({ text, className = '', size = 'md' }) {
     >
       {copied ? (
         <>
-          <CheckIcon className={sizeClasses[size]} />
+          <Check className={sizeClasses[size]} />
           <span className="text-xs font-medium">Copied!</span>
         </>
       ) : (
-        <ClipboardIcon className={sizeClasses[size]} />
+        <Clipboard className={sizeClasses[size]} />
       )}
     </button>
   );

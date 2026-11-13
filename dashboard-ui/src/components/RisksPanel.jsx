@@ -1,15 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import {
-  ExclamationTriangleIcon,
-  FireIcon,
-  FunnelIcon,
-  MagnifyingGlassIcon,
-  XMarkIcon,
-  ChevronDownIcon,
-  ChevronRightIcon,
-  ArrowTrendingUpIcon,
-} from '@heroicons/react/24/outline';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, BarChart, Bar, CartesianGrid, XAxis, YAxis } from 'recharts';
+import { AlertTriangle, Flame, Filter, Search, X, ChevronDown, ChevronRight, TrendingUp } from 'lucide-react';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -60,9 +51,9 @@ function SmellCard({ smell, onEntityClick }) {
               className="flex items-center gap-2 text-sm font-semibold text-slate-900 hover:underline dark:text-slate-100"
             >
               {expanded ? (
-                <ChevronDownIcon className="h-4 w-4" />
+                <ChevronDown className="h-4 w-4" />
               ) : (
-                <ChevronRightIcon className="h-4 w-4" />
+                <ChevronRight className="h-4 w-4" />
               )}
               <span>{entityName}</span>
             </button>
@@ -91,7 +82,7 @@ function SmellCard({ smell, onEntityClick }) {
         <div className="flex flex-col items-end gap-1">
           {smell.impact_score && (
             <div className="flex items-center gap-1 text-sm font-bold text-slate-700 dark:text-slate-300">
-              <ArrowTrendingUpIcon className="h-4 w-4" />
+              <TrendingUp className="h-4 w-4" />
               <span>{smell.impact_score.toFixed(1)}</span>
             </div>
           )}
@@ -269,7 +260,7 @@ function SmellFilters({ filters, onFilterChange, availableLayers, availableTypes
       {/* Search and Filter Toggle */}
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-[200px]">
-          <MagnifyingGlassIcon className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             placeholder="Buscar smells..."
@@ -283,7 +274,7 @@ function SmellFilters({ filters, onFilterChange, availableLayers, availableTypes
           onClick={() => setShowFilters(!showFilters)}
           className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
         >
-          <FunnelIcon className="h-4 w-4" />
+          <Filter className="h-4 w-4" />
           Filtros
           {(filters.severity !== 'all' || filters.layer !== 'all' || filters.smellType !== 'all') && (
             <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-xs font-semibold text-white">
@@ -297,7 +288,7 @@ function SmellFilters({ filters, onFilterChange, availableLayers, availableTypes
             onClick={() => onFilterChange({ search: '', severity: 'all', layer: 'all', smellType: 'all' })}
             className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
           >
-            <XMarkIcon className="h-4 w-4" />
+            <X className="h-4 w-4" />
             Limpiar
           </button>
         )}
@@ -480,7 +471,7 @@ export function RisksPanel({ model, summary, onOpenEntity }) {
       {/* Header */}
       <div className="flex items-center gap-3">
         <div className="rounded-xl bg-gradient-to-br from-red-500 to-orange-500 p-3 shadow-lg">
-          <ExclamationTriangleIcon className="h-6 w-6 text-white" />
+          <AlertTriangle className="h-6 w-6 text-white" />
         </div>
         <div>
           <h2 className="text-2xl font-black text-slate-900 dark:text-white">
@@ -506,7 +497,7 @@ export function RisksPanel({ model, summary, onOpenEntity }) {
                 <span className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
                   {sev}
                 </span>
-                <FireIcon className="h-5 w-5 text-slate-400" />
+                <Flame className="h-5 w-5 text-slate-400" />
               </div>
               <p className={`mt-2 text-3xl font-black ${config.text}`}>
                 {count}
@@ -545,7 +536,7 @@ export function RisksPanel({ model, summary, onOpenEntity }) {
         
         {sortedSmells.length === 0 ? (
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center dark:border-slate-800 dark:bg-slate-900/50">
-            <FireIcon className="mx-auto h-12 w-12 text-slate-300 dark:text-slate-700" />
+            <Flame className="mx-auto h-12 w-12 text-slate-300 dark:text-slate-700" />
             <p className="mt-4 text-sm font-medium text-slate-600 dark:text-slate-400">
               {allSmells.length === 0 
                 ? '✅ No se detectaron smells arquitectónicos' 

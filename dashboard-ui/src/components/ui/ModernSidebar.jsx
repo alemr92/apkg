@@ -1,42 +1,32 @@
 import React from 'react';
-import {
-  HomeIcon,
-  ChartBarIcon,
-  CubeIcon,
-  ShieldExclamationIcon,
-  DocumentChartBarIcon,
-  Cog6ToothIcon,
-  SparklesIcon,
-  BoltIcon,
-  RocketLaunchIcon,
-} from '@heroicons/react/24/outline';
 import { useDashboardStore } from '../../state/dashboardStore';
+import { Home, BarChart3, Box, ShieldAlert, FileBarChart, Settings, Sparkles, Zap, Rocket } from 'lucide-react';
 
 const navigationSections = [
   {
     title: 'Overview',
     items: [
-      { id: 'home', label: 'Dashboard', icon: HomeIcon, badge: null },
-      { id: 'score', label: 'Health Score', icon: SparklesIcon, badge: null },
-      { id: 'risks', label: 'Risks & Smells', icon: ShieldExclamationIcon, badge: 'alert' },
+      { id: 'home', label: 'Dashboard', icon: Home, badge: null },
+      { id: 'score', label: 'Health Score', icon: Sparkles, badge: null },
+      { id: 'risks', label: 'Risks & Smells', icon: ShieldAlert, badge: 'alert' },
     ],
   },
   {
     title: 'Analysis',
     items: [
-      { id: 'architecture', label: 'Architecture', icon: CubeIcon, badge: null },
-      { id: 'advanced-metrics', label: 'Metrics', icon: ChartBarIcon, badge: 'new' },
-      { id: 'sequences', label: 'Sequences', icon: BoltIcon, badge: 'new' },
-      { id: 'performance', label: 'Performance', icon: RocketLaunchIcon, badge: 'new' },
+      { id: 'architecture', label: 'Architecture', icon: Box, badge: null },
+      { id: 'advanced-metrics', label: 'Metrics', icon: BarChart3, badge: 'new' },
+      { id: 'sequences', label: 'Sequences', icon: Zap, badge: 'new' },
+      { id: 'performance', label: 'Performance', icon: Rocket, badge: 'new' },
     ],
   },
   {
     title: 'Components',
     items: [
-      { id: 'controllers', label: 'Controllers', icon: DocumentChartBarIcon, badge: null },
-      { id: 'services', label: 'Services', icon: DocumentChartBarIcon, badge: null },
-      { id: 'repositories', label: 'Repositories', icon: DocumentChartBarIcon, badge: null },
-      { id: 'dtos', label: 'DTOs', icon: DocumentChartBarIcon, badge: null },
+      { id: 'controllers', label: 'Controllers', icon: FileBarChart, badge: null },
+      { id: 'services', label: 'Services', icon: FileBarChart, badge: null },
+      { id: 'repositories', label: 'Repositories', icon: FileBarChart, badge: null },
+      { id: 'dtos', label: 'DTOs', icon: FileBarChart, badge: null },
     ],
   },
 ];
@@ -124,7 +114,7 @@ export function ModernSidebar({ model, summary, onClose }) {
       {/* Footer */}
       <div className="border-t border-slate-200 dark:border-slate-800 p-4">
         <button className="group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200">
-          <Cog6ToothIcon className="h-5 w-5 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
+          <Settings className="h-5 w-5 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300" />
           <span>Settings</span>
         </button>
       </div>
