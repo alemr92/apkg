@@ -16,6 +16,7 @@ from __future__ import annotations
 import asyncio
 import html
 import json
+import re
 import tempfile
 from io import BytesIO
 from pathlib import Path
@@ -109,10 +110,15 @@ class PlaywrightPDFExporter:
                 pdf_bytes = await page.pdf(
                     format='A4',
                     print_background=True,
-                    prefer_css_page_size=True
+                    prefer_css_page_size=True,
+                    outline=True,
+                    tagged=True,
                 )
                 
-                return pdf_bytes
+                return apply_pdf_metadata(
+                    pdf_bytes,
+                    document_title(html_content, fallback="APKG Architecture Analysis Report"),
+                )
             finally:
                 await browser.close()
 
@@ -521,6 +527,70 @@ def export_pdf_playwright(
         raise RuntimeError(f"PDF export failed: {e}")
 
 
+def document_title(html_content: str, fallback: str = "Informe APKG") -> str:
+    """Read the document title from the generated HTML."""
+    match = re.search(r"<title>(.*?)</title>", html_content, re.IGNORECASE | re.DOTALL)
+    if not match:
+        return fallback
+    title = re.sub(r"<[^>]+>", "", match.group(1))
+    return html.unescape(title).strip() or fallback
+
+
+def _footer_template(title: str) -> str:
+    """Build the Chromium footer with the report title and page numbers."""
+    safe_title = html.escape(title, quote=True)
+    return (
+        '<div style="width:100%;font-size:8px;color:#64748b;'
+        'font-family:Outfit,Arial,sans-serif;padding:0 1.5cm;'
+        'display:flex;justify-content:space-between;align-items:center;">'
+        f'<span>{safe_title}</span>'
+        '<span>Página <span class="pageNumber"></span> de '
+        '<span class="totalPages"></span></span></div>'
+    )
+
+
+def apply_pdf_metadata(
+    pdf_bytes: bytes,
+    title: str,
+    subject: str | None = None,
+    keywords: str | None = None,
+) -> bytes:
+    """Add author, subject and keywords that Chromium does not write.
+
+    The rewrite also copies the structure tree and language back into the
+    document, so the PDF stays tagged after pypdf processes it. If pypdf is
+    not installed the original bytes are returned unchanged.
+    """
+    try:
+        from pypdf import PdfReader, PdfWriter
+        from pypdf.generic import NameObject
+    except ImportError:
+        return pdf_bytes
+
+    reader = PdfReader(BytesIO(pdf_bytes))
+    root = reader.trailer["/Root"]
+    writer = PdfWriter()
+    writer.append(reader)
+    writer.add_metadata(
+        {
+            "/Title": title,
+            "/Author": "APKG",
+            "/Subject": subject or "Informe generado por APKG",
+            "/Keywords": keywords or "arquitectura, análisis estático, apkg",
+            "/Creator": f"APKG v{APKG_VERSION}",
+            "/Producer": f"APKG v{APKG_VERSION}",
+        }
+    )
+    # Keep accessibility and language metadata across the rewrite.
+    for key in ("/MarkInfo", "/StructTreeRoot", "/Lang"):
+        if key in root:
+            writer._root_object[NameObject(key)] = root[key]
+
+    output = BytesIO()
+    writer.write(output)
+    return output.getvalue()
+
+
 def render_html_to_pdf(html_content: str) -> bytes:
     """Render HTML to PDF using Playwright Chromium Headless.
     
@@ -529,6 +599,9 @@ def render_html_to_pdf(html_content: str) -> bytes:
     """
     if not PLAYWRIGHT_AVAILABLE:
         raise ImportError("Playwright is not available.")
+
+    title = document_title(html_content)
+    footer = _footer_template(title)
 
     async def _run():
         async with async_playwright() as p:
@@ -565,13 +638,21 @@ def render_html_to_pdf(html_content: str) -> bytes:
                     format='A4',
                     print_background=True,
                     prefer_css_page_size=True,
-                    margin={'top': '1.5cm', 'bottom': '1.5cm', 'left': '1.5cm', 'right': '1.5cm'}
+                    margin={'top': '1.5cm', 'bottom': '1.5cm', 'left': '1.5cm', 'right': '1.5cm'},
+                    display_header_footer=True,
+                    header_template='<div></div>',
+                    footer_template=footer,
+                    # Chromium builds the PDF outline from the heading structure
+                    # and marks the document as tagged for assistive technology.
+                    outline=True,
+                    tagged=True,
                 )
                 return pdf_bytes
             finally:
                 await browser.close()
     
-    return asyncio.run(_run())
+    return apply_pdf_metadata(asyncio.run(_run()), title)
+
 
 
 def wrap_report_html(title: str, content: str) -> str:
@@ -582,6 +663,10 @@ def wrap_report_html(title: str, content: str) -> str:
 <head>
     <meta charset="UTF-8">
     <title>{safe_title}</title>
+    <meta name="author" content="APKG">
+    <meta name="description" content="Informe generado por APKG a partir del análisis estático del repositorio.">
+    <meta name="keywords" content="arquitectura, análisis estático, apkg">
+    <meta name="generator" content="APKG v{APKG_VERSION}">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
     <script>
