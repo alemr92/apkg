@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 16 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 17 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -27,6 +27,7 @@
 | 14 | Observabilidad y cancelación de jobs | `8ece460` | Métricas de cola y duración; `POST /api/worker/jobs/{id}/cancel` |
 | 15 | i18n centralizado de la vista de Ajustes | `22a419f` | 0 ternarios `isEs`; 2 idiomas verificados; paridad es/en en pruebas |
 | 16 | i18n centralizado de Recomendaciones | `2a69c9c` | 0 ternarios `isEs`; categorías, impacto y esfuerzo traducidos |
+| 17 | Reintentos de jobs con backoff exponencial | `256fe70` | Política por tipo, `attempts`/`max_retries` visibles y cancelación durante la espera |
 
 ---
 
@@ -166,6 +167,18 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - `AIInsightsView.test.tsx` cubre render en español, filtros y razonamiento, cambio completo a inglés y envío de mensajes al asistente.
 - Verificado con el proyecto real `spring-rest-full`: 10 recomendaciones, español e inglés sin errores de consola.
 
+### 2.17 Reintentos de jobs con backoff exponencial
+
+- `RetryPolicy` define `max_retries`, `base_delay` y `max_delay`; `delay_for` aplica backoff exponencial con techo. El valor por defecto es `max_retries=0`, de modo que ningún tipo de job cambia de comportamiento sin optar explícitamente.
+- `Job` expone `attempts`, `max_retries`, `next_attempt_at` y la propiedad `retrying`; `to_dict` los publica para que `GET /api/worker/status` y `GET /api/worker/jobs/{id}` muestren el presupuesto y la espera reales.
+- `WorkerManager.register_handler` acepta una política por tipo y la copia al job en `submit`. Los jobs de análisis se registran con un reintento a los 5 s (techo 15 s); las comparaciones y la evolución git, con un reintento a los 2 s (techo 10 s).
+- La espera se implementa con una tarea de asyncio por job en backoff, registrada en `_retry_tasks`; `stop()` las cancela para que ningún reintento se ejecute tras el apagado.
+- La cancelación es cooperativa: `JobQueue.cancel` limpia `next_attempt_at` y la tarea comprueba el estado antes de reencolar, así que un job cancelado durante el backoff no se ejecuta.
+- El callback de finalización solo se invoca en estados terminales; un reintento intermedio ya no lo dispara.
+- En el análisis, el handler mantiene el proyecto en `running` con `retrying=true` mientras quede presupuesto y solo marca `failed` cuando se agota; así el WebSocket no anuncia un fallo que el worker va a reintentar.
+- `JobQueue.metrics()["retries"]` informa de jobs en espera (`scheduled`), intentos totales (`attempts`) y presupuestos agotados (`exhausted`).
+- `tests/test_worker_retries.py` cubre backoff y techo, serialización, cancelación durante la espera, métricas, reintento hasta el éxito, agotamiento del presupuesto, ausencia de reintentos por defecto, callback único, apagado durante el backoff y la configuración real de la app (14 pruebas).
+
 ---
 
 ## 3. Validación acumulada
@@ -173,7 +186,8 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | Comprobación | Resultado |
 | --- | --- |
 | `pytest tests/test_pdf_document_quality.py tests/test_pdf_modern_selection.py tests/test_exporters.py` | 51 pruebas correctas |
-| `pytest tests/test_worker_observability.py tests/test_worker.py tests/test_analysis_trigger.py tests/test_analysis_websocket.py` | 48 pruebas correctas |
+| `pytest tests/test_worker_retries.py tests/test_worker_observability.py tests/test_worker.py tests/test_analysis_trigger.py tests/test_analysis_websocket.py` | 54 pruebas correctas |
+| `pytest -q` | 1.120 pruebas correctas, 8 omitidas |
 | `npm test` | 11 archivos / 37 pruebas correctas |
 | `vite build` | Correcto |
 | `npm run check:bundle` | Dentro del presupuesto: 1.530,8 KB total, 204,7 KB máximo |
@@ -194,7 +208,7 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | Tipos generados desde OpenAPI | Depende de la migración de tipos y de un generador acordado |
 | Historial de informes en servidor | Requiere modelo de datos y retención; se mantiene local al navegador |
 | Presupuesto de páginas/tamaño de PDF en CI | Requiere instalar Chromium y fijar umbrales por informe |
-| Reintentos automáticos de jobs | Hoy los fallos se registran, pero no hay política de reintento con backoff |
+| Persistencia de reintentos entre reinicios | La cola y sus políticas viven en memoria; un reinicio descarta los jobs pendientes |
 | i18n del resto de vistas | Ajustes queda migrado; las vistas clásicas aún conservan ternarios `isEs` |
 | Analizadores ausentes (Semgrep, PyDriller, Lizard, PostgreSQL) | No disponibles en el entorno; ahora se declaran en `/api/capabilities` |
 
@@ -202,4 +216,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF) y F1-7 (i18n centralizado, aplicado en Ajustes y Recomendaciones). La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF) y F1-7 (i18n centralizado, aplicado en Ajustes y Recomendaciones) y F2-7 (reintentos con backoff, además de métricas y cancelación). La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.

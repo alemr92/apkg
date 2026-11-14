@@ -2,7 +2,7 @@
 
 **Rama:** `master`
 **Política:** un commit por feature, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 8 commits de producto, 16 mejoras aplicadas y varios commits de documentación y pruebas.
+**Estado:** 8 commits de producto, 17 mejoras aplicadas y varios commits de documentación y pruebas.
 
 ## 1. Secuencia
 
@@ -87,12 +87,14 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `8ece460` | `feat(worker): expose job metrics and cancel pending jobs` | Métricas de cola/duración, correlación `job_id` y cancelación con auditoría |
 | `22a419f` | `refactor(i18n): centralize settings view strings` | 0 ternarios `isEs` en Ajustes; paridad es/en cubierta por pruebas |
 | `2a69c9c` | `refactor(i18n): centralize recommendations view strings` | 0 ternarios `isEs` en Recomendaciones; categorías, impacto y esfuerzo traducidos |
+| `256fe70` | `feat(worker): retry failed jobs with exponential backoff` | Política por tipo, `attempts`/`max_retries` visibles y cancelación durante la espera |
 
 ### Validación acumulada de las mejoras
 
 ```text
 pytest (selección PDF + calidad documental + exportadores) → 51 passed
-pytest (worker + observabilidad + análisis/WebSocket) → 48 passed
+pytest (reintentos + worker + observabilidad + análisis/WebSocket) → 54 passed
+pytest -q → 1120 passed, 8 skipped
 npm test → 11 files / 37 tests passed
 vite build → OK
 npm run check:bundle → 1529.8 KB / 1650 KB; máx. 204.7 KB / 240 KB

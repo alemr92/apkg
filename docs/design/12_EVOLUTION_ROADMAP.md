@@ -33,7 +33,7 @@ Convertir APKG en la herramienta de referencia para **entender, vigilar y mejora
 | Backend | 4/5 — pipeline modular y capacidades declaradas | 4/5 — observabilidad y jobs cancelables |
 | Informes | 4/5 — moderno por defecto, breve y con fallback | 5/5 — deterministas, con TOC y presupuesto en CI |
 | Calidad | 3/5 — CI de tests/build/bundle y smoke de API | 4/5 — E2E de rutas críticas y regresión visual |
-| Operación | 3/5 — worker y jobs básicos | 4/5 — métricas, cancelación y reintentos (métricas y cancelación aplicadas; reintentos pendientes) |
+| Operación | 3/5 — worker y jobs básicos | 4/5 — métricas, cancelación y reintentos con backoff aplicados |
 
 ### Deuda que condiciona el roadmap
 
@@ -118,7 +118,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F2-4 | Recomendaciones con esfuerzo e impacto verificables | Priorización accionable | ⏳ Pendiente |
 | F2-5 | Tendencias por dimensión y por capa | Detectar degradación temprana | ⏳ Pendiente |
 | F2-6 | Alertas de umbral (score, críticos, ciclos) | Vigilancia proactiva | ⏳ Pendiente |
-| F2-7 | Observabilidad de jobs: correlación, métricas, cancelación | Operación fiable | ✅ Métricas y cancelación; reintentos pendientes |
+| F2-7 | Observabilidad de jobs: correlación, métricas, cancelación | Operación fiable | ✅ Métricas, cancelación y reintentos con backoff |
 | F2-8 | Export SVG/PNG unificado de diagramas | Compartir arquitectura fuera de APKG | 🟡 Mermaid SVG/PNG; falta unificar el resto |
 
 **Criterio de salida:** historial persistente, comparación de snapshots, matriz de capacidades visible y alertas configurables.
@@ -183,7 +183,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | M-13 | Matriz de capacidades de analizadores | F2 | P2 | M | M | — | ✅ |
 | M-14 | Persistir historial de informes | F2 | P2 | M | M | — | 🟡 |
 | M-15 | Comparación de snapshots | F2 | P2 | M | M | M-14 | ✅ |
-| M-16 | Observabilidad y cancelación de jobs | F2 | P2 | M | M | — | ✅ |
+| M-16 | Observabilidad y cancelación de jobs | F2 | P2 | M | M | — | ✅ Métricas, cancelación y reintentos |
 | M-17 | Regresión visual | F1 | P2 | M | M | M-03 | ⏳ |
 | M-18 | Cartera comparativa | F3 | P3 | B | A | M-15 | ⏳ |
 | M-19 | Export SVG/PNG unificado | F2 | P3 | B | B | M-06 | 🟡 |
