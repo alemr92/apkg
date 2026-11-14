@@ -37,14 +37,14 @@ const TAB_ICONS = {
   integrations: Puzzle,
 } as const;
 
-const TABS: Array<{ id: SettingsTab; es: string; en: string }> = [
-  { id: 'profile', es: 'Perfil', en: 'Profile' },
-  { id: 'team', es: 'Equipo', en: 'Team' },
-  { id: 'billing', es: 'Facturación', en: 'Billing' },
-  { id: 'appearance', es: 'Apariencia', en: 'Appearance' },
-  { id: 'api-keys', es: 'Claves API', en: 'API keys' },
-  { id: 'notifications', es: 'Notificaciones', en: 'Notifications' },
-  { id: 'integrations', es: 'Integraciones', en: 'Integrations' },
+const TABS: Array<{ id: SettingsTab; key: string }> = [
+  { id: 'profile', key: 'settingsView.tabs.profile' },
+  { id: 'team', key: 'settingsView.tabs.team' },
+  { id: 'billing', key: 'settingsView.tabs.billing' },
+  { id: 'appearance', key: 'settingsView.tabs.appearance' },
+  { id: 'api-keys', key: 'settingsView.tabs.apiKeys' },
+  { id: 'notifications', key: 'settingsView.tabs.notifications' },
+  { id: 'integrations', key: 'settingsView.tabs.integrations' },
 ];
 
 // Only providers with a real server-side validation routine are listed here.
@@ -55,12 +55,12 @@ const INTEGRATIONS_LIST = [
 ];
 
 const ACCENT_COLORS = [
-  { name: 'gold', es: 'Oro', en: 'Gold' },
-  { name: 'teal', es: 'Turquesa', en: 'Teal' },
-  { name: 'rose', es: 'Rosa', en: 'Rose' },
-  { name: 'sky', es: 'Cielo', en: 'Sky' },
-  { name: 'emerald', es: 'Esmeralda', en: 'Emerald' },
-  { name: 'coral', es: 'Coral', en: 'Coral' },
+  { name: 'gold', key: 'settingsView.accent.gold' },
+  { name: 'teal', key: 'settingsView.accent.teal' },
+  { name: 'rose', key: 'settingsView.accent.rose' },
+  { name: 'sky', key: 'settingsView.accent.sky' },
+  { name: 'emerald', key: 'settingsView.accent.emerald' },
+  { name: 'coral', key: 'settingsView.accent.coral' },
 ];
 
 const ACCENT_HEX = {
@@ -83,10 +83,11 @@ const ACCENT_HEX = {
 } as const;
 
 function UnavailablePanel({ title, description }: { title: string; description: string }) {
+  const { t } = useTranslation();
   return (
     <PremiumCard className="space-y-2 p-5">
       <div className="flex items-center gap-2">
-        <StatusPill tone="neutral">No disponible</StatusPill>
+        <StatusPill tone="neutral">{t.get('settingsView.unavailable')}</StatusPill>
       </div>
       <h3 className="text-sm font-semibold text-[var(--foreground)]">{title}</h3>
       <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">{description}</p>
@@ -95,8 +96,7 @@ function UnavailablePanel({ title, description }: { title: string; description: 
 }
 
 export function SettingsView() {
-  const { locale } = useTranslation();
-  const isEs = locale === 'es';
+  const { t } = useTranslation();
   const theme = useDashboardStore((s) => s.theme);
   const setTheme = useDashboardStore((s) => s.setTheme);
   const accentColor = useDashboardStore((s) => s.accentColor);
@@ -148,9 +148,10 @@ export function SettingsView() {
     if (!target) return;
 
     if (target.connected) {
-      const message = isEs
-        ? `¿Desconectar ${name}? Se eliminará la credencial almacenada.`
-        : `Disconnect ${name}? The stored credential will be removed.`;
+      const message = t.replace(
+        t.get('settingsView.disconnectConfirm', '¿Desconectar {name}? Se eliminará la credencial almacenada.'),
+        { name },
+      );
       if (window.confirm(message)) {
         try {
           await api.deleteIntegration(name);
@@ -162,7 +163,7 @@ export function SettingsView() {
             ),
           );
         } catch (err: any) {
-          window.alert(err.message || (isEs ? 'No se pudo desconectar la integración' : 'Failed to disconnect integration'));
+          window.alert(err.message || t.get('settingsView.disconnectFailed'));
         }
       }
     } else {
@@ -209,7 +210,7 @@ export function SettingsView() {
       setModalError(
         err.data?.detail ||
           err.message ||
-          (isEs ? 'La verificación falló. Revisa las credenciales.' : 'Verification failed. Check your credentials.'),
+          t.get('settingsView.verificationFailed'),
       );
     } finally {
       setModalLoading(false);
@@ -221,14 +222,14 @@ export function SettingsView() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Sistema"
-        title="Ajustes"
-        description="Preferencias visuales y credenciales de integración. Las secciones sin backend real se muestran como no disponibles."
+        eyebrow={t.get('settingsView.eyebrow')}
+        title={t.get('settingsView.title')}
+        description={t.get('settingsView.description')}
       />
 
       <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
         <nav
-          aria-label={isEs ? 'Secciones de ajustes' : 'Settings sections'}
+          aria-label={t.get('settingsView.sectionsAria')}
           className="flex w-full flex-shrink-0 gap-1 overflow-x-auto pb-1 lg:block lg:w-48 lg:pb-0"
         >
           {TABS.map((tab) => {
@@ -247,7 +248,7 @@ export function SettingsView() {
                 }}
               >
                 <Icon aria-hidden="true" size={14} />
-                {isEs ? tab.es : tab.en}
+                {t.get(tab.key)}
               </button>
             );
           })}
@@ -256,34 +257,22 @@ export function SettingsView() {
         <div className="w-full min-w-0 max-w-2xl flex-1 space-y-6">
           {activeTab === 'profile' && (
             <UnavailablePanel
-              title={isEs ? 'Perfil de usuario' : 'User profile'}
-              description={
-                isEs
-                  ? 'APKG no tiene cuentas locales, capa de autenticación ni persistencia de perfiles. El formulario anterior mostraba una identidad inventada y un botón Guardar que descartaba los cambios.'
-                  : 'APKG has no local accounts, authentication layer, or profile persistence. The previous form showed invented identity data and a Save button that discarded every edit.'
-              }
+              title={t.get('settingsView.profileTitle')}
+              description={t.get('settingsView.profileDescription')}
             />
           )}
 
           {activeTab === 'team' && (
             <UnavailablePanel
-              title={isEs ? 'Gestión de equipo' : 'Team management'}
-              description={
-                isEs
-                  ? 'APKG 2.6.0 no tiene backend de equipos, invitaciones ni roles. La pantalla anterior listaba colaboradores ficticios y un botón Invitar que no hacía nada.'
-                  : 'APKG 2.6.0 has no team, invitation, or role backend. The previous screen listed fictitious collaborators and an Invite button that did nothing.'
-              }
+              title={t.get('settingsView.teamTitle')}
+              description={t.get('settingsView.teamDescription')}
             />
           )}
 
           {activeTab === 'billing' && (
             <UnavailablePanel
-              title={isEs ? 'Plan y facturación' : 'Plan and billing'}
-              description={
-                isEs
-                  ? 'APKG 2.6.0 es una herramienta local con licencia MIT y sin servicio de facturación. La tarjeta PRO PLAN ($49/mes) era contenido de demostración estático.'
-                  : 'APKG 2.6.0 is a local, MIT-licensed tool with no billing service. The PRO PLAN card ($49/month) was static demo content.'
-              }
+              title={t.get('settingsView.billingTitle')}
+              description={t.get('settingsView.billingDescription')}
             />
           )}
 
@@ -291,10 +280,10 @@ export function SettingsView() {
             <>
               <PremiumCard className="p-5">
                 <h3 className="mb-1 text-sm font-semibold text-[var(--foreground)]">
-                  {isEs ? 'Tema' : 'Theme'}
+                  {t.get('settingsView.themeTitle')}
                 </h3>
                 <p className="mb-4 text-xs text-[var(--muted-foreground)]">
-                  {isEs ? 'Elige el tema de la interfaz.' : 'Choose the interface theme.'}
+                  {t.get('settingsView.themeDescription')}
                 </p>
                 <div className="flex gap-3">
                   {(['light', 'dark'] as const).map((value) => {
@@ -318,7 +307,9 @@ export function SettingsView() {
                         }}
                       >
                         <Icon size={16} aria-hidden="true" />
-                        {value === 'light' ? (isEs ? 'Claro' : 'Light') : isEs ? 'Oscuro' : 'Dark'}
+                        {value === 'light'
+                          ? t.get('settingsView.light')
+                          : t.get('settingsView.dark')}
                       </button>
                     );
                   })}
@@ -327,10 +318,10 @@ export function SettingsView() {
 
               <PremiumCard className="p-5">
                 <h3 className="mb-1 text-sm font-semibold text-[var(--foreground)]">
-                  {isEs ? 'Color de acento' : 'Accent color'}
+                  {t.get('settingsView.accentTitle')}
                 </h3>
                 <p className="mb-4 text-xs text-[var(--muted-foreground)]">
-                  {isEs ? 'Personaliza el color de énfasis de la interfaz.' : 'Customize the interface accent color.'}
+                  {t.get('settingsView.accentDescription')}
                 </p>
                 <div className="flex flex-wrap gap-3">
                   {ACCENT_COLORS.map((color) => {
@@ -341,9 +332,9 @@ export function SettingsView() {
                         key={color.name}
                         type="button"
                         onClick={() => setAccentColor(color.name)}
-                        aria-label={isEs ? color.es : color.en}
+                        aria-label={t.get(color.key)}
                         aria-pressed={active}
-                        title={isEs ? color.es : color.en}
+                        title={t.get(color.key)}
                         className="h-9 w-9 rounded-full transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
                         style={{
                           background: value,
@@ -359,14 +350,14 @@ export function SettingsView() {
 
               <PremiumCard className="p-5">
                 <h3 className="mb-3 text-sm font-semibold text-[var(--foreground)]">
-                  {isEs ? 'Tipografía' : 'Typography'}
+                  {t.get('settingsView.typographyTitle')}
                 </h3>
                 <div>
                   <label
                     htmlFor="settings-font-family"
                     className="mb-1 block text-xs font-semibold text-[var(--muted-foreground)]"
                   >
-                    {isEs ? 'Familia tipográfica' : 'Font family'}
+                    {t.get('settingsView.fontFamily')}
                   </label>
                   <select
                     id="settings-font-family"
@@ -393,35 +384,25 @@ export function SettingsView() {
 
           {activeTab === 'api-keys' && (
             <UnavailablePanel
-              title={isEs ? 'Claves API' : 'API keys'}
-              description={
-                isEs
-                  ? 'APKG no tiene backend de autenticación ni de claves API. El generador anterior creaba una cadena aleatoria en memoria del navegador y la perdía al recargar; no concedía ni revocaba acceso a nada.'
-                  : 'APKG has no authentication or API-key backend. The previous generator created a random display string in browser memory and lost it on reload; it did not grant or revoke access to anything.'
-              }
+              title={t.get('settingsView.apiKeysTitle')}
+              description={t.get('settingsView.apiKeysDescription')}
             />
           )}
 
           {activeTab === 'notifications' && (
             <UnavailablePanel
-              title={isEs ? 'Notificaciones' : 'Notifications'}
-              description={
-                isEs
-                  ? 'No existe un worker de entrega por correo, en la aplicación o Slack en APKG 2.6.0. Las preferencias anteriores se guardaban en sessionStorage y nunca se enviaban.'
-                  : 'No email, in-app, or Slack delivery worker exists in APKG 2.6.0. Previous preferences were stored in sessionStorage and never sent.'
-              }
+              title={t.get('settingsView.notificationsTitle')}
+              description={t.get('settingsView.notificationsDescription')}
             />
           )}
 
           {activeTab === 'integrations' && (
             <PremiumCard className="p-5">
               <h3 className="mb-1 text-sm font-semibold text-[var(--foreground)]">
-                {isEs ? 'Integraciones' : 'Integrations'}
+                {t.get('settingsView.integrationsTitle')}
               </h3>
               <p className="mb-4 text-xs leading-relaxed text-[var(--muted-foreground)]">
-                {isEs
-                  ? 'La API valida las credenciales de los proveedores. No hay sincronización en segundo plano ni worker de notificaciones.'
-                  : 'The API validates provider credentials. No background synchronization or notification worker is implemented.'}
+                {t.get('settingsView.integrationsDescription')}
               </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {integrations.map((integration) => {
@@ -449,12 +430,8 @@ export function SettingsView() {
                           }}
                         >
                           {integration.connected
-                            ? isEs
-                              ? 'Conectado'
-                              : 'Connected'
-                            : isEs
-                              ? 'No conectado'
-                              : 'Not connected'}
+                            ? t.get('settingsView.connected')
+                            : t.get('settingsView.notConnected')}
                         </span>
                       </div>
                       <button
@@ -472,12 +449,8 @@ export function SettingsView() {
                         }}
                       >
                         {integration.connected
-                          ? isEs
-                            ? 'Desconectar'
-                            : 'Disconnect'
-                          : isEs
-                            ? 'Conectar'
-                            : 'Connect'}
+                          ? t.get('settingsView.disconnect')
+                          : t.get('settingsView.connect')}
                       </button>
                     </div>
                   );
@@ -514,12 +487,14 @@ export function SettingsView() {
                   />
                 </div>
                 <h3 id="connect-integration-title" className="text-sm font-semibold text-[var(--foreground)]">
-                  {isEs ? `Conectar ${selectedIntegration.name}` : `Connect ${selectedIntegration.name}`}
+                  {t.replace(t.get('settingsView.connectTitle', 'Conectar {name}'), {
+                    name: selectedIntegration.name,
+                  })}
                 </h3>
               </div>
               <button
                 type="button"
-                aria-label={isEs ? 'Cerrar diálogo' : 'Close dialog'}
+                aria-label={t.get('settingsView.closeDialog')}
                 onClick={() => setShowConnectModal(false)}
                 className="rounded p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
               >
@@ -541,7 +516,7 @@ export function SettingsView() {
                       htmlFor="integration-jira-url"
                       className="mb-1 block text-xs font-semibold text-[var(--muted-foreground)]"
                     >
-                      {isEs ? 'URL del servidor Jira' : 'Jira server URL'}
+                      {t.get('settingsView.jiraUrl')}
                     </label>
                     <input
                       id="integration-jira-url"
@@ -558,7 +533,7 @@ export function SettingsView() {
                       htmlFor="integration-jira-email"
                       className="mb-1 block text-xs font-semibold text-[var(--muted-foreground)]"
                     >
-                      {isEs ? 'Correo electrónico' : 'Email address'}
+                      {t.get('settingsView.jiraEmail')}
                     </label>
                     <input
                       id="integration-jira-email"
@@ -579,12 +554,8 @@ export function SettingsView() {
                   className="mb-1 block text-xs font-semibold text-[var(--muted-foreground)]"
                 >
                   {selectedIntegration.name === 'Slack'
-                    ? isEs
-                      ? 'URL del webhook'
-                      : 'Webhook URL'
-                    : isEs
-                      ? 'Token de API / token de acceso personal'
-                      : 'API token / personal access token'}
+                    ? t.get('settingsView.webhookUrl')
+                    : t.get('settingsView.tokenLabel')}
                 </label>
                 <input
                   id="integration-token"
@@ -595,9 +566,7 @@ export function SettingsView() {
                   placeholder={
                     selectedIntegration.name === 'Slack'
                       ? 'https://hooks.slack.com/services/...'
-                      : isEs
-                        ? 'Introduce el token'
-                        : 'Enter your token'
+                      : t.get('settingsView.tokenPlaceholder')
                   }
                   className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
                 />
@@ -605,9 +574,7 @@ export function SettingsView() {
 
               {selectedIntegration.name === 'GitHub' && (
                 <p className="text-[10px] leading-relaxed text-[var(--muted-foreground)]">
-                  {isEs
-                    ? 'Solo para pruebas: el servidor acepta tokens que empiezan por apkg_mock_ si se inicia con APKG_ALLOW_MOCK_INTEGRATIONS=1.'
-                    : 'Testing only: the server accepts tokens starting with apkg_mock_ when started with APKG_ALLOW_MOCK_INTEGRATIONS=1.'}
+                  {t.get('settingsView.githubMockNotice')}
                 </p>
               )}
 
@@ -618,7 +585,7 @@ export function SettingsView() {
                   disabled={modalLoading}
                   className="rounded-lg px-3 py-1.5 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
                 >
-                  {isEs ? 'Cancelar' : 'Cancel'}
+                  {t.get('settingsView.cancel')}
                 </button>
                 <button
                   type="submit"
@@ -628,12 +595,10 @@ export function SettingsView() {
                   {modalLoading ? (
                     <>
                       <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#07110f]/30 border-t-[#07110f]" />
-                      {isEs ? 'Conectando…' : 'Connecting…'}
+                      {t.get('settingsView.connecting')}
                     </>
-                  ) : isEs ? (
-                    'Conectar integración'
                   ) : (
-                    'Connect integration'
+                    t.get('settingsView.connectIntegration')
                   )}
                 </button>
               </div>
