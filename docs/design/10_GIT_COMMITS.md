@@ -2,7 +2,7 @@
 
 **Rama:** `master`
 **Política:** un commit por feature, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 8 commits de producto, 18 mejoras aplicadas y varios commits de documentación y pruebas.
+**Estado:** 8 commits de producto, 19 mejoras aplicadas y varios commits de documentación y pruebas.
 
 ## 1. Secuencia
 
@@ -89,13 +89,15 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `2a69c9c` | `refactor(i18n): centralize recommendations view strings` | 0 ternarios `isEs` en Recomendaciones; categorías, impacto y esfuerzo traducidos |
 | `256fe70` | `feat(worker): retry failed jobs with exponential backoff` | Política por tipo, `attempts`/`max_retries` visibles y cancelación durante la espera |
 | `fdbc3e9` | `refactor(i18n): localize workspace shell and settings page` | 0 textos fijos en la topbar; notificaciones, tema e idioma traducidos |
+| `8cd10ad` | `feat(api): generate frontend types from the OpenAPI schema` | Esquemas y operaciones generados; prueba de deriva contra el esquema vivo |
 
 ### Validación acumulada de las mejoras
 
 ```text
 pytest (selección PDF + calidad documental + exportadores) → 51 passed
 pytest (reintentos + worker + observabilidad + análisis/WebSocket) → 54 passed
-pytest -q → 1120 passed, 8 skipped
+pytest (tipos OpenAPI) → 2 passed
+pytest -q → 1122 passed, 8 skipped
 npm test → 13 files / 44 tests passed
 vite build → OK
 npm run check:bundle → 1531.4 KB / 1650 KB; máx. 204.7 KB / 240 KB

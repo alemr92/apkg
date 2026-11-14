@@ -352,7 +352,7 @@ Prioridad: **P0** = siguiente sprint; **P1** = 1–3 meses; **P2** = 3–6 meses
 | M-05 | P0 | Presupuesto de bundle y carga diferida de Mermaid/Cytoscape | 1.533,0 KB total; 204,7 KB máximo; `check:bundle` | Medio | M | ✅ Aplicado |
 | M-06 | P1 | Consolidar grafos: ReactFlow + Mermaid; retirar vis-network | Cuatro stacks | Medio | L | ⏳ Pendiente |
 | M-07 | P1 | Migración incremental a TypeScript estricto | JS/JSX/TS mezclado | Medio | L | ⏳ Pendiente |
-| M-08 | P1 | Generar tipos TS desde OpenAPI y validar respuestas | Contrato solo en Python | Medio | M | ⏳ Pendiente |
+| M-08 | P1 | Generar tipos TS desde OpenAPI y validar respuestas | `api.generated.ts`, generador y prueba de deriva; respuestas sin `response_model` quedan `unknown` | Medio | M | ✅ Aplicado |
 | M-09 | P1 | Unificar iconos en lucide-react | `@heroicons/react` retirado; 21 componentes migrados | Bajo | S | ✅ Aplicado |
 | M-10 | P1 | Completar i18n con diccionario central | Vistas activas y shell migrados; legacy se retira con F3-4 | Medio | M | ✅ Aplicado |
 | M-11 | P1 | Añadir virtualización a tablas grandes | Riesgos/clases | Medio | S | ⏳ Pendiente |

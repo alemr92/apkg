@@ -93,7 +93,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F1-2 | Mermaid como estándar de diagramas declarativos | C4 y secuencia consistentes |
 | F1-3 | Retirada de vis-network de componentes activos | Menos duplicidad |
 | F1-4 | Migración incremental a TypeScript estricto | Tipado en vistas y hooks |
-| F1-5 | Tipos generados desde OpenAPI + validación | Contrato frontend/backend verificable |
+| F1-5 | Tipos generados desde OpenAPI + validación | Contrato frontend/backend verificable — ✅ generador y prueba de deriva |
 | F1-6 | Unificación de iconos en lucide-react | Menos dependencias |
 | F1-7 | i18n con diccionario central | Textos consistentes y traducibles — ✅ aplicado en vistas activas y shell |
 | F1-8 | Virtualización de tablas grandes | Rendimiento con proyectos grandes |
@@ -175,7 +175,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | M-05 | Presupuesto de bundle y lazy load | F0 | P0 | M | M | — | ✅ |
 | M-06 | Consolidar grafos y retirar vis-network | F1 | P1 | M | A | M-05 | ⏳ |
 | M-07 | TypeScript estricto incremental | F1 | P1 | M | A | — | ⏳ |
-| M-08 | Tipos desde OpenAPI y validación | F1 | P1 | M | M | M-07 | ⏳ |
+| M-08 | Tipos desde OpenAPI y validación | F1 | P1 | M | M | M-07 | ✅ Generado; respuestas sin `response_model` quedan `unknown` |
 | M-09 | Unificar iconos | F1 | P1 | B | B | — | ✅ |
 | M-10 | i18n centralizado | F1 | P1 | M | M | — | ✅ Vistas activas migradas; legacy se retira con F3-4 |
 | M-11 | Virtualizar tablas | F1 | P1 | M | B | — | ⏳ |

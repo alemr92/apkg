@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 18 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 19 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -29,6 +29,7 @@
 | 16 | i18n centralizado de Recomendaciones | `2a69c9c` | 0 ternarios `isEs`; categorías, impacto y esfuerzo traducidos |
 | 17 | Reintentos de jobs con backoff exponencial | `256fe70` | Política por tipo, `attempts`/`max_retries` visibles y cancelación durante la espera |
 | 18 | i18n del shell y de la página de Ajustes del workspace | `fdbc3e9` | 0 textos fijos en la topbar; notificaciones, tema e idioma traducidos |
+| 19 | Tipos TypeScript generados desde OpenAPI | `8cd10ad` | Esquemas y operaciones generados; prueba de deriva contra el esquema vivo |
 
 ---
 
@@ -190,6 +191,16 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Verificado en el navegador real: topbar y página de Ajustes en ambos idiomas, panel de notificaciones y cambio de tema sin errores de consola.
 - Los componentes `ChartsSection.jsx` y `DashboardHome.jsx` conservan ternarios porque pertenecen al dashboard clásico y se retiran con F3-4; no forman parte de las rutas premium.
 
+### 2.19 Tipos TypeScript generados desde OpenAPI
+
+- `apkg/server/openapi_types.py` convierte el esquema OpenAPI vivo en TypeScript: interfaces para `components.schemas`, alias para enums y un mapa `ApiOperations` con el tipo de petición y respuesta de cada operación.
+- El generador resuelve `$ref`, `anyOf` con `null`, arrays, enums, objetos anidados y `additionalProperties`, y ordena esquemas y operaciones para que la salida sea determinista.
+- `scripts/generate_api_types.py` regenera `dashboard-ui/src/types/api.generated.ts`; no requiere Node ni un generador externo.
+- `tests/test_openapi_types.py` compara el archivo comprometido con el esquema vivo y falla con instrucciones de regeneración si hay deriva; además comprueba que el contrato de proyectos incluye `ProjectCreate`, `ProjectResponse` y las operaciones `GET/POST /api/projects`.
+- `api.ts` usa `ProjectResponse` y `ProjectCreate` generados. La comprobación reveló que el frontend leía `last_analyzed`, un campo que la API nunca devolvió; la página de Informes ahora usa `last_analysis_at` real.
+- Los endpoints que aún no declaran `response_model` aparecen como `unknown` en lugar de inventar una forma; la limitación queda visible en el propio contrato.
+- Verificado en el navegador real: la página de Informes muestra la fecha del último análisis del proyecto `spring-rest-full` sin errores de consola.
+
 ---
 
 ## 3. Validación acumulada
@@ -198,7 +209,8 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | --- | --- |
 | `pytest tests/test_pdf_document_quality.py tests/test_pdf_modern_selection.py tests/test_exporters.py` | 51 pruebas correctas |
 | `pytest tests/test_worker_retries.py tests/test_worker_observability.py tests/test_worker.py tests/test_analysis_trigger.py tests/test_analysis_websocket.py` | 54 pruebas correctas |
-| `pytest -q` | 1.120 pruebas correctas, 8 omitidas |
+| `pytest tests/test_openapi_types.py` | 2 pruebas correctas |
+| `pytest -q` | 1.122 pruebas correctas, 8 omitidas |
 | `npm test` | 13 archivos / 44 pruebas correctas |
 | `vite build` | Correcto |
 | `npm run check:bundle` | Dentro del presupuesto: 1.531,4 KB total, 204,7 KB máximo |
@@ -216,7 +228,7 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | Regresión visual automatizada | La suite E2E cubre rutas y estados, no comparación de píxeles; requiere baseline y almacenamiento de capturas |
 | Consolidación total de grafos | Cambio amplio con riesgo de regresión visual; requiere fase propia |
 | Migración completa a TypeScript estricto | Trabajo incremental de varias iteraciones |
-| Tipos generados desde OpenAPI | Depende de la migración de tipos y de un generador acordado |
+| Tipos completos de respuesta | Muchos endpoints devuelven `dict` sin `response_model`; el generador los marca como `unknown` |
 | Historial de informes en servidor | Requiere modelo de datos y retención; se mantiene local al navegador |
 | Presupuesto de páginas/tamaño de PDF en CI | Requiere instalar Chromium y fijar umbrales por informe |
 | Persistencia de reintentos entre reinicios | La cola y sus políticas viven en memoria; un reinicio descarta los jobs pendientes |
@@ -227,4 +239,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF) y F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, shell y página de Ajustes del workspace) y F2-7 (reintentos con backoff, además de métricas y cancelación). La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF) y F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, shell y página de Ajustes del workspace) F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
