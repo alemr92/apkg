@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 15 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 16 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -26,6 +26,7 @@
 | 13 | PDF con índice, metadatos y numeración | `2230439` | 21/70/80 marcadores reales; autor, asunto y «Página X de Y» |
 | 14 | Observabilidad y cancelación de jobs | `8ece460` | Métricas de cola y duración; `POST /api/worker/jobs/{id}/cancel` |
 | 15 | i18n centralizado de la vista de Ajustes | `22a419f` | 0 ternarios `isEs`; 2 idiomas verificados; paridad es/en en pruebas |
+| 16 | i18n centralizado de Recomendaciones | `2a69c9c` | 0 ternarios `isEs`; categorías, impacto y esfuerzo traducidos |
 
 ---
 
@@ -156,6 +157,15 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - `SettingsView.test.tsx` renderiza la vista en español e inglés, comprueba el cambio de pestañas, el estado no disponible y el modal de integración localizado.
 - Verificado en el navegador real: español e inglés sin errores de consola; el modal muestra «Conectar GitHub / Cancelar / Conectar integración» y su equivalente inglés.
 
+### 2.16 i18n centralizado de Recomendaciones
+
+- `AIInsightsView.tsx` pasa de 57 ternarios `isEs` a 0: encabezado, requisitos, filtros, tarjetas, vista previa, chat, avisos y etiquetas de accesibilidad leen de `aiInsights.*`.
+- Las tablas `CATEGORY_LABELS_ES/EN` y `EFFORT_LABELS_ES/EN` desaparecen; las etiquetas de categoría, esfuerzo e impacto se resuelven con `t.get` y una clave por valor.
+- El texto «Score:» de los títulos generados se sustituye por `aiInsights.scorePrefix`, de modo que el mismo `replace` funciona en ambos idiomas.
+- Los avisos con datos interpolados (archivo y copia de seguridad) usan `t.replace` en lugar de concatenar frases en dos idiomas.
+- `AIInsightsView.test.tsx` cubre render en español, filtros y razonamiento, cambio completo a inglés y envío de mensajes al asistente.
+- Verificado con el proyecto real `spring-rest-full`: 10 recomendaciones, español e inglés sin errores de consola.
+
 ---
 
 ## 3. Validación acumulada
@@ -164,12 +174,12 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | --- | --- |
 | `pytest tests/test_pdf_document_quality.py tests/test_pdf_modern_selection.py tests/test_exporters.py` | 51 pruebas correctas |
 | `pytest tests/test_worker_observability.py tests/test_worker.py tests/test_analysis_trigger.py tests/test_analysis_websocket.py` | 48 pruebas correctas |
-| `npm test` | 10 archivos / 33 pruebas correctas |
+| `npm test` | 11 archivos / 37 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.530,3 KB total, 204,7 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.530,8 KB total, 204,7 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 3 pruebas E2E correctas, 0 errores de consola |
-| Navegador real | Ajustes en español e inglés, modal de integración y comparación de versiones sin errores de consola |
+| Navegador real | Ajustes y Recomendaciones en español e inglés, modal de integración y comparación de versiones sin errores de consola |
 | `git diff --check` | Sin errores de whitespace |
 
 ---
@@ -192,4 +202,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF) y F1-7 (i18n centralizado, aplicado por ahora en Ajustes). La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF) y F1-7 (i18n centralizado, aplicado en Ajustes y Recomendaciones). La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.

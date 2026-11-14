@@ -2,7 +2,7 @@
 
 **Rama:** `master`
 **Política:** un commit por feature, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 8 commits de producto, 15 mejoras aplicadas y varios commits de documentación y pruebas.
+**Estado:** 8 commits de producto, 16 mejoras aplicadas y varios commits de documentación y pruebas.
 
 ## 1. Secuencia
 
@@ -86,13 +86,14 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `2230439` | `feat(pdf): add document outline, metadata and page numbers` | Marcadores, autor/asunto y «Página X de Y»; 3 pruebas |
 | `8ece460` | `feat(worker): expose job metrics and cancel pending jobs` | Métricas de cola/duración, correlación `job_id` y cancelación con auditoría |
 | `22a419f` | `refactor(i18n): centralize settings view strings` | 0 ternarios `isEs` en Ajustes; paridad es/en cubierta por pruebas |
+| `2a69c9c` | `refactor(i18n): centralize recommendations view strings` | 0 ternarios `isEs` en Recomendaciones; categorías, impacto y esfuerzo traducidos |
 
 ### Validación acumulada de las mejoras
 
 ```text
 pytest (selección PDF + calidad documental + exportadores) → 51 passed
 pytest (worker + observabilidad + análisis/WebSocket) → 48 passed
-npm test → 10 files / 33 tests passed
+npm test → 11 files / 37 tests passed
 vite build → OK
 npm run check:bundle → 1529.8 KB / 1650 KB; máx. 204.7 KB / 240 KB
 npm run smoke:api → health, capabilities, projects y model OK
