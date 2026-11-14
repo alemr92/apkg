@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 14 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 15 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -25,6 +25,7 @@
 | 12 | Iconografía unificada en lucide-react | `f3b23e0` | 21 componentes migrados; `@heroicons/react` retirado; total 1.529,8 KB |
 | 13 | PDF con índice, metadatos y numeración | `2230439` | 21/70/80 marcadores reales; autor, asunto y «Página X de Y» |
 | 14 | Observabilidad y cancelación de jobs | `8ece460` | Métricas de cola y duración; `POST /api/worker/jobs/{id}/cancel` |
+| 15 | i18n centralizado de la vista de Ajustes | `22a419f` | 0 ternarios `isEs`; 2 idiomas verificados; paridad es/en en pruebas |
 
 ---
 
@@ -146,6 +147,15 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Los jobs cancelados sellan `completed_at`, dejan de bloquear la deduplicación y se recogen en la limpieza periódica.
 - `tests/test_worker_observability.py` cubre métricas, duraciones, antigüedad, cancelación, deduplicación, auditoría de estado y los códigos 404/409 de la API.
 
+### 2.15 i18n centralizado de Ajustes
+
+- `SettingsView.tsx` ya no contiene ningún ternario `isEs`: pestañas, paneles no disponibles, tema, color de acento, tipografía e integraciones leen de `settingsView.*` en `i18n/translations.ts`.
+- Se añadieron 60 claves por idioma para la vista, incluidos los textos largos que explican qué funciones no existen realmente en APKG 2.6.0.
+- Se corrigió la estructura del diccionario: español usaba `kpi.*` para las métricas de cabecera mientras inglés las duplicaba en `header.*`; ambos idiomas comparten ahora `kpi.*` y las tres cadenas de estado (`lastAnalysis`, `improving`, `needsAttention`) existen en los dos.
+- `i18n/translations.test.ts` verifica paridad exacta de claves, ausencia de cadenas vacías y las claves obligatorias de Ajustes.
+- `SettingsView.test.tsx` renderiza la vista en español e inglés, comprueba el cambio de pestañas, el estado no disponible y el modal de integración localizado.
+- Verificado en el navegador real: español e inglés sin errores de consola; el modal muestra «Conectar GitHub / Cancelar / Conectar integración» y su equivalente inglés.
+
 ---
 
 ## 3. Validación acumulada
@@ -154,12 +164,12 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | --- | --- |
 | `pytest tests/test_pdf_document_quality.py tests/test_pdf_modern_selection.py tests/test_exporters.py` | 51 pruebas correctas |
 | `pytest tests/test_worker_observability.py tests/test_worker.py tests/test_analysis_trigger.py tests/test_analysis_websocket.py` | 48 pruebas correctas |
-| `npm test` | 8 archivos / 27 pruebas correctas |
+| `npm test` | 10 archivos / 33 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.529,8 KB total, 204,7 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.530,3 KB total, 204,7 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 3 pruebas E2E correctas, 0 errores de consola |
-| Navegador real | Comparar versiones sin errores de consola |
+| Navegador real | Ajustes en español e inglés, modal de integración y comparación de versiones sin errores de consola |
 | `git diff --check` | Sin errores de whitespace |
 
 ---
@@ -174,11 +184,12 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | Tipos generados desde OpenAPI | Depende de la migración de tipos y de un generador acordado |
 | Historial de informes en servidor | Requiere modelo de datos y retención; se mantiene local al navegador |
 | Presupuesto de páginas/tamaño de PDF en CI | Requiere instalar Chromium y fijar umbrales por informe |
-| Observabilidad de jobs y cancelación | Fuera del alcance de esta pasada |
+| Reintentos automáticos de jobs | Hoy los fallos se registran, pero no hay política de reintento con backoff |
+| i18n del resto de vistas | Ajustes queda migrado; las vistas clásicas aún conservan ternarios `isEs` |
 | Analizadores ausentes (Semgrep, PyDriller, Lizard, PostgreSQL) | No disponibles en el entorno; ahora se declaran en `/api/capabilities` |
 
 ---
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF). La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF) y F1-7 (i18n centralizado, aplicado por ahora en Ajustes). La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.

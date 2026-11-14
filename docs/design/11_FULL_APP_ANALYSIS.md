@@ -354,7 +354,7 @@ Prioridad: **P0** = siguiente sprint; **P1** = 1–3 meses; **P2** = 3–6 meses
 | M-07 | P1 | Migración incremental a TypeScript estricto | JS/JSX/TS mezclado | Medio | L | ⏳ Pendiente |
 | M-08 | P1 | Generar tipos TS desde OpenAPI y validar respuestas | Contrato solo en Python | Medio | M | ⏳ Pendiente |
 | M-09 | P1 | Unificar iconos en lucide-react | `@heroicons/react` retirado; 21 componentes migrados | Bajo | S | ✅ Aplicado |
-| M-10 | P1 | Completar i18n con diccionario central | Ternarios `isEs` inline | Medio | M | ⏳ Pendiente |
+| M-10 | P1 | Completar i18n con diccionario central | Ajustes migrado a `settingsView.*`; resto de vistas pendiente | Medio | M | ✅ Parcial |
 | M-11 | P1 | Añadir virtualización a tablas grandes | Riesgos/clases | Medio | S | ⏳ Pendiente |
 | M-12 | P1 | Navegación por teclado en grafos | ReactFlow con foco de nodos/aristas; Cytoscape pendiente | Medio | M | 🟡 Parcial |
 | M-13 | P2 | Matriz de capacidades de analizadores opcionales | `GET /api/capabilities` + Integraciones | Medio | M | ✅ Aplicado |
