@@ -83,7 +83,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
       : null;
 
   const projectName =
-    currentProject?.name || model?.metadata?.project_name || model?.project_name || 'Proyecto';
+    currentProject?.name || model?.metadata?.project_name || model?.project_name || t.get('topbar.projectFallback');
   const version = model?.metadata?.version || model?.summary?.archScore?.grade || '—';
   const currentBranch = git?.current_branch || model?.git?.current_branch || null;
 
@@ -110,7 +110,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
             setMobileSidebarOpen(true);
           }}
           className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] lg:hidden"
-          aria-label="Abrir navegación"
+          aria-label={t.get('topbar.openNavigation')}
         >
           <Menu size={18} aria-hidden="true" />
         </button>
@@ -121,7 +121,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
             onClick={() => navigate('/')}
             className="hidden text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)] sm:inline"
           >
-            Proyecto
+            {t.get('topbar.projectBreadcrumb')}
           </button>
           <span className="mx-2 hidden text-[var(--faint-foreground)] sm:inline" aria-hidden="true">
             /
@@ -133,7 +133,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
               onClick={() => setDropdownOpen(!dropdownOpen)}
               aria-haspopup="menu"
               aria-expanded={dropdownOpen}
-              aria-label={`Proyecto: ${projectName}`}
+              aria-label={t.replace(t.get('topbar.projectSelectorAria'), { name: projectName })}
               className="flex min-w-0 max-w-[46vw] items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] sm:max-w-[220px]"
             >
               <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--primary)]" aria-hidden="true" />
@@ -152,7 +152,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
               <>
                 <button
                   type="button"
-                  aria-label="Cerrar selector de proyecto"
+                  aria-label={t.get('topbar.closeProjectSelector')}
                   className="fixed inset-0 z-40 cursor-default"
                   onClick={() => setDropdownOpen(false)}
                 />
@@ -167,11 +167,11 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
                   <div className="px-2 py-1.5">
                     <input
                       type="text"
-                      placeholder="Buscar proyecto…"
+                      placeholder={t.get('topbar.searchProjectPlaceholder')}
                       value={projectSearchQuery}
                       onChange={(e) => setProjectSearchQuery(e.target.value)}
                       className="input-field px-2.5 py-1.5 text-[11px]"
-                      aria-label="Buscar proyecto"
+                      aria-label={t.get('topbar.searchProjectAria')}
                     />
                   </div>
                   <div className="max-h-60 space-y-0.5 overflow-y-auto">
@@ -207,7 +207,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
                     })}
                     {filteredProjects.length === 0 && (
                       <p className="py-3 text-center text-[11px] text-[var(--muted-foreground)]">
-                        No se encontraron proyectos
+                        {t.get('topbar.noProjectsFound')}
                       </p>
                     )}
                   </div>
@@ -236,7 +236,9 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
             /
           </span>
           <div className="hidden min-w-0 items-center gap-1.5 text-[var(--muted-foreground)] md:flex">
-            <span className="max-w-[100px] truncate">Snapshot {version}</span>
+            <span className="max-w-[100px] truncate">
+              {t.replace(t.get('topbar.snapshotLabel'), { version })}
+            </span>
           </div>
         </div>
 
@@ -259,14 +261,14 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
           onClick={handleAnalyze}
           disabled={!projectId || analysisStatus === 'running'}
           className="hidden items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] font-bold text-[var(--primary)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-40 sm:flex"
-          title="Ejecutar análisis de arquitectura"
+          title={t.get('topbar.runAnalysisTitle')}
         >
           {analysisStatus === 'running' ? (
             <span className="h-3 w-3 flex-shrink-0 animate-spin rounded-full border-[1.5px] border-[var(--primary)] border-t-transparent" />
           ) : (
             <Play size={11} fill="currentColor" aria-hidden="true" />
           )}
-          <span>{analysisStatus === 'running' ? 'Analizando…' : 'Analizar'}</span>
+          <span>{analysisStatus === 'running' ? t.get('topbar.analyzing') : t.get('topbar.analyze')}</span>
         </button>
       </div>
 
@@ -304,15 +306,17 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
           }
         >
           <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-          {analysisDate ? `Análisis: ${analysisDate}` : 'Sin análisis reciente'}
+          {analysisDate
+            ? t.replace(t.get('topbar.lastAnalysis'), { date: analysisDate })
+            : t.get('topbar.noRecentAnalysis')}
         </div>
 
         <button
           type="button"
           onClick={() => setLocale(locale === 'es' ? 'en' : 'es')}
           className="hidden h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-xs font-extrabold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)] sm:flex"
-          aria-label={locale === 'es' ? 'Switch to English' : 'Cambiar a español'}
-          title={locale === 'es' ? 'Switch to English' : 'Cambiar a Español'}
+          aria-label={t.get('topbar.languageSwitchAria')}
+          title={t.get('topbar.languageSwitchTitle')}
         >
           {locale === 'es' ? 'EN' : 'ES'}
         </button>
@@ -323,7 +327,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
             onClick={() => setNotificationsOpen(!notificationsOpen)}
             aria-expanded={notificationsOpen}
             className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
-            aria-label="Notificaciones"
+            aria-label={t.get('topbar.notifications')}
           >
             <Bell size={17} aria-hidden="true" />
           </button>
@@ -332,13 +336,13 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
             <>
               <button
                 type="button"
-                aria-label="Cerrar notificaciones"
+                aria-label={t.get('topbar.closeNotifications')}
                 className="fixed inset-0 z-40 cursor-default"
                 onClick={() => setNotificationsOpen(false)}
               />
               <div
                 role="dialog"
-                aria-label="Notificaciones"
+                aria-label={t.get('topbar.notifications')}
                 className="absolute right-0 z-50 mt-2 w-80 rounded-xl border p-2.5 shadow-xl"
                 style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
               >
@@ -348,7 +352,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
                   </span>
                 </div>
                 <p className="py-6 text-center text-xs text-[var(--muted-foreground)]">
-                  No hay notificaciones
+                  {t.get('topbar.noNotifications')}
                 </p>
                 <div className="border-t border-[var(--border)] pt-1.5 text-center">
                   <button
@@ -371,7 +375,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
           type="button"
           onClick={toggleTheme}
           className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
-          aria-label={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+          aria-label={isDark ? t.get('topbar.switchToLight') : t.get('topbar.switchToDark')}
         >
           {isDark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
         </button>
@@ -379,7 +383,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
         <div
           className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[10px] font-bold text-[var(--primary)]"
           style={{ background: 'var(--surface-muted)' }}
-          title="Espacio local"
+          title={t.get('topbar.localWorkspace')}
         >
           AP
         </div>

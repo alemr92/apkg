@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { useDashboardStore } from '@/state/dashboardStore';
+import { useTranslation } from '@/hooks/useTranslation';
 import { Sun, Moon, Globe, User, Shield, Palette } from 'lucide-react';
 import { WorkspaceLayout } from '@/components/layout/WorkspaceLayout';
 
@@ -8,11 +8,12 @@ export function SettingsPage() {
   const setTheme = useDashboardStore((s) => s.setTheme);
   const locale = useDashboardStore((s) => s.locale);
   const setLocale = useDashboardStore((s) => s.setLocale);
-  const [dark, setDark] = useState(theme === 'dark');
+  const { t } = useTranslation();
+
+  const isDark = theme === 'dark';
 
   const toggleTheme = () => {
-    const nextDark = !dark;
-    setDark(nextDark);
+    const nextDark = !isDark;
     setTheme(nextDark ? 'dark' : 'light');
     document.documentElement.classList.toggle('dark', nextDark);
     document.documentElement.classList.toggle('light', !nextDark);
@@ -22,20 +23,36 @@ export function SettingsPage() {
   const isFile = typeof window !== 'undefined' && window.location.protocol === 'file:';
   const sections = [
     {
-      title: 'Workspace',
+      title: t.get('settingsPage.workspace'),
       icon: User,
       fields: [
-        { label: 'Mode', value: isFile ? 'Static artifact' : 'Local server' },
-        { label: 'Location', value: isFile ? 'Local file' : window.location.origin },
-        { label: 'Sign-in', value: 'Not implemented' },
+        {
+          label: t.get('settingsPage.mode'),
+          value: isFile ? t.get('settingsPage.staticArtifact') : t.get('settingsPage.localServer'),
+        },
+        {
+          label: t.get('settingsPage.location'),
+          value: isFile ? t.get('settingsPage.localFile') : window.location.origin,
+        },
+        { label: t.get('settingsPage.signIn'), value: t.get('settingsPage.notImplemented') },
       ],
     },
     {
-      title: 'Preferences',
+      title: t.get('settingsPage.preferences'),
       icon: Palette,
       fields: [
-        { label: 'Theme', value: theme === 'dark' ? 'Dark' : 'Light', action: toggleTheme, icon: dark ? Sun : Moon },
-        { label: 'Language', value: locale === 'es' ? 'Spanish' : 'English', action: () => setLocale(locale === 'es' ? 'en' : 'es'), icon: Globe },
+        {
+          label: t.get('settingsPage.theme'),
+          value: isDark ? t.get('settingsPage.dark') : t.get('settingsPage.light'),
+          action: toggleTheme,
+          icon: isDark ? Sun : Moon,
+        },
+        {
+          label: t.get('settingsPage.language'),
+          value: locale === 'es' ? t.get('settingsPage.spanish') : t.get('settingsPage.english'),
+          action: () => setLocale(locale === 'es' ? 'en' : 'es'),
+          icon: Globe,
+        },
       ],
     },
   ];
@@ -44,9 +61,11 @@ export function SettingsPage() {
     <WorkspaceLayout>
     <div className="space-y-8 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-[var(--foreground)]">Settings</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight text-[var(--foreground)]">
+          {t.get('settingsPage.title')}
+        </h1>
         <p className="text-sm text-[var(--muted-foreground)] mt-1">
-          Manage your workspace configuration
+          {t.get('settingsPage.description')}
         </p>
       </div>
 
@@ -69,7 +88,7 @@ export function SettingsPage() {
                       {'action' in field && (
                         <button
                           type="button"
-                          aria-label={`Toggle ${field.label.toLowerCase()}`}
+                          aria-label={t.replace(t.get('settingsPage.toggleAria'), { field: field.label })}
                           onClick={field.action}
                           className="p-1.5 rounded-lg hover:bg-[var(--surface-muted)] transition-colors"
                           style={{ color: 'var(--violet)' }}>
@@ -89,7 +108,7 @@ export function SettingsPage() {
         style={{ background: 'var(--surface)' }}>
         <Shield size={20} className="mx-auto mb-2" style={{ color: 'var(--muted-foreground)' }} />
         <p className="text-xs text-[var(--muted-foreground)]">
-          APKG Architecture Platform v2.6.0
+          {t.get('settingsPage.versionLabel')}
         </p>
       </div>
     </div>
