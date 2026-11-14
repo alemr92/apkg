@@ -33,49 +33,17 @@ const CATEGORY_CONFIG: Record<string, { color: string; badge: 'critical' | 'warn
   strength: { color: 'var(--emerald)', badge: 'success' },
 };
 
-const CATEGORY_LABELS_ES: Record<string, string> = {
-  architecture: 'Arquitectura',
-  security: 'Seguridad',
-  performance: 'Rendimiento',
-  refactor: 'Refactorización',
-  compliance: 'Cumplimiento',
-  risk: 'Riesgo',
-  observation: 'Observación',
-  strength: 'Fortaleza',
-};
-
-const CATEGORY_LABELS_EN: Record<string, string> = {
-  architecture: 'Architecture',
-  security: 'Security',
-  performance: 'Performance',
-  refactor: 'Refactor',
-  compliance: 'Compliance',
-  risk: 'Risk',
-  observation: 'Observation',
-  strength: 'Strength',
-};
-
 const IMPACT_COLORS: Record<string, string> = {
   high: 'var(--coral)',
   medium: 'var(--gold)',
   low: 'var(--emerald)',
 };
 
-const EFFORT_LABELS_ES: Record<string, string> = {
-  quick: 'Rápido',
-  medium: 'Medio',
-  large: 'Grande',
-};
+type Translator = { get: (key: string, fallback?: string) => string };
 
-const EFFORT_LABELS_EN: Record<string, string> = {
-  quick: 'Quick',
-  medium: 'Medium',
-  large: 'Large',
-};
-
-function categoryLabel(category: string, isEs: boolean): string {
-  const labels = isEs ? CATEGORY_LABELS_ES : CATEGORY_LABELS_EN;
-  return labels[category] || category.charAt(0).toUpperCase() + category.slice(1);
+function categoryLabel(category: string, t: Translator): string {
+  const fallback = category.charAt(0).toUpperCase() + category.slice(1);
+  return t.get(`aiInsights.categories.${category}`, fallback);
 }
 
 function categoryBadge(category: string): 'critical' | 'warning' | 'success' | 'info' | 'error' {
@@ -93,8 +61,6 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
   const [filter, setFilter] = useState<string | null>(null);
   const [chatInput, setChatInput] = useState('');
   const { t, locale } = useTranslation();
-
-  const isEs = locale === 'es';
 
   const modelInsights = useMemo(() => {
     const archInsights = model?.architecture_analysis?.insights;
@@ -126,7 +92,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
             : r.severity === 'critical' || r.severity === 'high'
               ? 'performance'
               : 'architecture',
-        title: r.type || (isEs ? 'Riesgo' : 'Risk'),
+        title: r.type || t.get('aiInsights.fallbackRisk'),
         description: r.description || '',
         impact:
           r.severity === 'critical'
@@ -142,14 +108,14 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
       }));
     }
     return [];
-  }, [model, isEs]);
+  }, [model, t]);
 
   const recommendationsList = useMemo(() => {
     return modelInsights.slice(0, 12).map((ins: any, i: number) => ({
       id: ins.id || `insight_${i}`,
       type: ins.type || 'risk',
       category: ins.type || ins.category || 'architecture',
-      title: ins.title || ins.message || ins.description || (isEs ? 'Hallazgo' : 'Insight'),
+      title: ins.title || ins.message || ins.description || t.get('aiInsights.fallbackInsight'),
       description: ins.description || ins.message || ins.title || '',
       impact:
         ins.priority === 'critical' || ins.severity === 'critical'
@@ -161,14 +127,11 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
               : 'low',
       effort: ins.effort || (ins.priority === 'critical' ? 'large' : ins.priority === 'high' ? 'medium' : 'quick'),
       reasoning:
-        ins.recommendation ||
-        ins.reasoning ||
-        (isEs ? 'Derivada del análisis de arquitectura.' : 'Derived from architecture analysis.'),
+        ins.recommendation || ins.reasoning || t.get('aiInsights.derivedReasoning'),
       affected_entities: Array.isArray(ins.affected_entities) ? ins.affected_entities : [],
     }));
-  }, [modelInsights, isEs]);
+  }, [modelInsights, t]);
 
-  const effortLabels = isEs ? EFFORT_LABELS_ES : EFFORT_LABELS_EN;
 
   const [chatMessages, setChatMessages] = useState<{ role: string; text: string }[]>([]);
   const [applied, setAppliedState] = useState<string[]>(() => {
@@ -211,15 +174,10 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
     setChatMessages([
       {
         role: 'assistant',
-        text: t.get(
-          'aiInsights.assistantWelcome',
-          isEs
-            ? 'Hola. Soy el asistente de arquitectura. Pregúntame lo que quieras sobre los resultados del análisis, dependencias circulares o puntos calientes de seguridad.'
-            : 'Hello. I am the architecture assistant. Ask me anything about the analysis results, circular dependencies, or security hotspots.',
-        ),
+        text: t.get('aiInsights.assistantWelcome'),
       },
     ]);
-  }, [locale, isEs]);
+  }, [t]);
 
   const [refactoringIds, setRefactoringIds] = useState<string[]>([]);
   const [pendingPreview, setPendingPreview] = useState<{
@@ -232,9 +190,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
   const handlePreviewRecommendation = async (rec: any) => {
     if (applied.includes(rec.id)) {
       setToast({
-        message: isEs
-          ? 'Esta recomendación ya tiene una anotación de revisión en el código.'
-          : 'This recommendation already has a review annotation in the source.',
+        message: t.get('aiInsights.toastAlreadyAnnotated'),
         type: 'info',
       });
       setTimeout(() => setToast(null), 5000);
@@ -243,9 +199,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
 
     if (!projectId || projectId === 'static-project') {
       setToast({
-        message: isEs
-          ? 'La demo estática no puede modificar código. Registra un proyecto real para revisar una recomendación.'
-          : 'The static demo cannot modify source code. Register a real project to review a recommendation.',
+        message: t.get('aiInsights.toastStaticNoModify'),
         type: 'warning',
       });
       setTimeout(() => setToast(null), 6000);
@@ -254,7 +208,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
 
     setRefactoringIds((prev) => [...prev, rec.id]);
     setToast({
-      message: isEs ? 'Generando una vista previa del cambio…' : 'Generating a change preview…',
+      message: t.get('aiInsights.toastGeneratingPreview'),
       type: 'info',
     });
 
@@ -279,16 +233,14 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
           backup: res.backup,
         });
         setToast({
-          message: isEs
-            ? 'Vista previa lista. Revisa el diff antes de escribir en el código.'
-            : 'Preview ready. Review the diff before writing to source.',
+          message: t.get('aiInsights.toastPreviewReady'),
           type: 'info',
         });
       }
       setTimeout(() => setToast(null), 6000);
     } catch (err: any) {
       setToast({
-        message: (isEs ? 'No se pudo preparar el cambio: ' : 'Could not prepare the change: ') + (err?.message || err),
+        message: t.get('aiInsights.toastPreviewError') + (err?.message || err),
         type: 'warning',
       });
       setTimeout(() => setToast(null), 7000);
@@ -314,20 +266,21 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
         true,
       );
       if (!res.applied) {
-        throw new Error(res.description || 'The backend did not apply the change.');
+        throw new Error(res.description || t.get('aiInsights.applyNotApplied'));
       }
       setApplied((prev) => [...prev, rec.id]);
       setPendingPreview(null);
       setToast({
-        message: isEs
-          ? `Anotación de revisión escrita en ${res.file_modified}. Copia de seguridad: ${res.backup || 'N/D'}.`
-          : `Review annotation written to ${res.file_modified}. Backup: ${res.backup || 'N/A'}.`,
+        message: t.replace(t.get('aiInsights.toastAnnotationWritten'), {
+          file: res.file_modified,
+          backup: res.backup || t.get('aiInsights.backupFallback'),
+        }),
         type: 'success',
       });
       setTimeout(() => setToast(null), 7000);
     } catch (err: any) {
       setToast({
-        message: (isEs ? 'No se pudo aplicar el cambio: ' : 'Could not apply the change: ') + (err?.message || err),
+        message: t.get('aiInsights.toastApplyError') + (err?.message || err),
         type: 'warning',
       });
       setTimeout(() => setToast(null), 7000);
@@ -347,9 +300,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
     }
     if (!projectId || projectId === 'static-project') {
       setToast({
-        message: isEs
-          ? 'La demo estática no ejecuta análisis. Abre un proyecto registrado para iniciar uno real.'
-          : 'The static demo does not run analysis. Open a registered project to start a real run.',
+        message: t.get('aiInsights.toastStaticNoAnalysis'),
         type: 'warning',
       });
       setTimeout(() => setToast(null), 5000);
@@ -357,22 +308,20 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
     }
     setAnalyzing(true);
     setToast({
-      message: isEs ? 'Iniciando nuevo análisis…' : 'Starting new analysis…',
+      message: t.get('aiInsights.toastStartingAnalysis'),
       type: 'info',
     });
     try {
       await api.startAnalysis(projectId);
       setToast({
-        message: isEs
-          ? 'Análisis iniciado. Espera a que finalice para ver los resultados.'
-          : 'Analysis started. Wait for it to finish to see the results.',
+        message: t.get('aiInsights.toastAnalysisStarted'),
         type: 'success',
       });
       setTimeout(() => setToast(null), 5000);
     } catch (err: any) {
       console.error(err);
       setToast({
-        message: (isEs ? 'Error al iniciar el análisis: ' : 'Error starting analysis: ') + err.message,
+        message: t.get('aiInsights.toastAnalysisError') + err.message,
         type: 'warning',
       });
       setTimeout(() => setToast(null), 5000);
@@ -399,7 +348,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
         ...prev,
         {
           role: 'assistant',
-          text: `${isEs ? 'No se pudo contactar con el asistente' : 'Could not reach the assistant'}: ${err.message || ''}`,
+          text: `${t.get('aiInsights.chatError')}: ${err.message || ''}`,
         },
       ]);
     }
@@ -410,12 +359,15 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Calidad"
-        title="Recomendaciones del análisis"
-        description="Hallazgos priorizados a partir del modelo de análisis y del asistente de arquitectura. Cada recomendación se puede revisar antes de anotar el código."
+        eyebrow={t.get('aiInsights.eyebrow')}
+        title={t.get('aiInsights.pageTitle')}
+        description={t.get('aiInsights.pageDescription')}
         meta={
           <span className="text-xs text-[var(--muted-foreground)]">
-            {recommendationsList.length} recomendaciones · {model?.project_name || 'proyecto'}
+            {t.replace(t.get('aiInsights.meta'), {
+              count: recommendationsList.length,
+              project: model?.project_name || t.get('aiInsights.projectFallback'),
+            })}
           </span>
         }
         actions={
@@ -427,8 +379,8 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
           >
             <Sparkles size={14} aria-hidden="true" />
             {analysisStatus === 'running' || analyzing
-              ? t.get('aiInsights.analyzing', isEs ? 'Analizando…' : 'Analyzing…')
-              : t.get('aiInsights.runAnalysis', isEs ? 'Ejecutar nuevo análisis' : 'Run new analysis')}
+              ? t.get('aiInsights.analyzing')
+              : t.get('aiInsights.runAnalysis')}
           </button>
         }
       />
@@ -437,29 +389,17 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
         <Info size={18} className="mt-0.5 flex-shrink-0 text-[var(--gold)]" aria-hidden="true" />
         <div className="text-xs leading-relaxed text-[var(--muted-foreground)]">
           <p className="font-semibold text-[var(--foreground)]">
-            {isEs ? 'Requisitos para anotar código' : 'Requirements to annotate source'}
+            {t.get('aiInsights.requirementsTitle')}
           </p>
           <ul className="mt-1 list-disc space-y-0.5 pl-4">
-            <li>
-              {isEs
-                ? 'El proyecto debe ser real (no una demostración estática) y estar registrado con su ruta local.'
-                : 'The project must be real (not a static demo) and registered with its local path.'}
-            </li>
-            <li>
-              {isEs
-                ? 'El código fuente debe contener los archivos del componente (por ejemplo, PaymentService.java).'
-                : 'The source code must contain the component files (for example, PaymentService.java).'}
-            </li>
-            <li>
-              {isEs
-                ? 'Solo se inserta una anotación de revisión. Se crea una copia de seguridad antes de escribir.'
-                : 'Only a review annotation is inserted. A backup is created before writing.'}
-            </li>
+            <li>{t.get('aiInsights.requirementRealProject')}</li>
+            <li>{t.get('aiInsights.requirementSourceFiles')}</li>
+            <li>{t.get('aiInsights.requirementAnnotationOnly')}</li>
           </ul>
         </div>
       </PremiumCard>
 
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={isEs ? 'Filtrar por categoría' : 'Filter by category'}>
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t.get('aiInsights.filterAria')}>
         <button
           type="button"
           onClick={() => setFilter(null)}
@@ -471,7 +411,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
             color: !filter ? 'var(--gold)' : 'var(--muted-foreground)',
           }}
         >
-          {t.get('aiInsights.all', isEs ? 'Todas' : 'All')}
+          {t.get('aiInsights.all')}
         </button>
         {filterCategories.map((category) => {
           const color = categoryColor(category);
@@ -489,7 +429,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                 color: active ? color : 'var(--muted-foreground)',
               }}
             >
-              {categoryLabel(category, isEs)}
+              {categoryLabel(category, t)}
             </button>
           );
         })}
@@ -499,12 +439,8 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
         <div className="col-span-12 lg:col-span-8">
           {recommendations.length === 0 ? (
             <EmptyState
-              title={isEs ? 'Sin recomendaciones' : 'No recommendations'}
-              description={
-                isEs
-                  ? 'Ejecuta un análisis o cambia el filtro para ver recomendaciones derivadas del modelo.'
-                  : 'Run an analysis or change the filter to see recommendations derived from the model.'
-              }
+              title={t.get('aiInsights.emptyTitle')}
+              description={t.get('aiInsights.emptyDescription')}
               icon={<MessageSquare size={20} aria-hidden="true" />}
             />
           ) : (
@@ -515,17 +451,17 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                 return (
                   <PremiumCard key={rec.id} className="flex flex-col gap-3 p-5">
                     <div className="flex items-center justify-between gap-2">
-                      <Badge severity={categoryBadge(rec.category)}>{categoryLabel(rec.category, isEs)}</Badge>
+                      <Badge severity={categoryBadge(rec.category)}>{categoryLabel(rec.category, t)}</Badge>
                       {applied.includes(rec.id) && (
                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--emerald)]">
                           <Check size={11} aria-hidden="true" />
-                          {t.get('aiInsights.applied', isEs ? 'Aplicado' : 'Applied')}
+                          {t.get('aiInsights.applied')}
                         </span>
                       )}
                     </div>
 
                     <h3 className="text-base font-semibold text-[var(--foreground)]">
-                      {isEs ? rec.title.replace(/\bScore:/g, 'Puntuación:') : rec.title}
+                      {rec.title.replace(/\bScore:/g, t.get('aiInsights.scorePrefix'))}
                     </h3>
 
                     <p className="flex-1 text-xs leading-relaxed text-[var(--muted-foreground)]">{rec.description}</p>
@@ -539,14 +475,12 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                           color: impactColor,
                         }}
                       >
-                        {t.replace(t.get('aiInsights.impact', isEs ? 'Impacto: {impact}' : 'Impact: {impact}'), {
-                          impact: isEs
-                            ? { high: 'Alto', medium: 'Medio', low: 'Bajo' }[rec.impact] || rec.impact
-                            : rec.impact,
+                        {t.replace(t.get('aiInsights.impact'), {
+                          impact: t.get(`aiInsights.impactLabels.${rec.impact}`, rec.impact),
                         })}
                       </span>
                       <span className="flex-shrink-0 rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--muted-foreground)]">
-                        {effortLabels[rec.effort] || rec.effort}
+                        {t.get(`aiInsights.effort.${rec.effort}`, rec.effort)}
                       </span>
                     </div>
 
@@ -562,7 +496,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                         ) : (
                           <ChevronRight size={13} aria-hidden="true" />
                         )}
-                        {t.get('aiInsights.why', isEs ? '¿Por qué?' : 'Why?')}
+                        {t.get('aiInsights.why')}
                       </button>
                       {expanded === rec.id && (
                         <p className="mt-2 rounded bg-[var(--surface-muted)] p-2.5 text-xs leading-relaxed text-[var(--muted-foreground)]">
@@ -576,7 +510,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                         {rec.type !== 'strength' && rec.type !== 'observation' && (
                           applied.includes(rec.id) ? (
                             <span className="rounded-lg border border-[color-mix(in_oklch,var(--emerald)_30%,var(--border))] bg-[color-mix(in_oklch,var(--emerald)_10%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--emerald)]">
-                              {isEs ? 'Revisión anotada' : 'Review annotated'}
+                              {t.get('aiInsights.reviewAnnotated')}
                             </span>
                           ) : (
                             <button
@@ -586,12 +520,8 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                               className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-50"
                             >
                               {refactoringIds.includes(rec.id)
-                                ? isEs
-                                  ? 'Preparando…'
-                                  : 'Preparing…'
-                                : isEs
-                                  ? 'Previsualizar cambio'
-                                  : 'Preview change'}
+                                ? t.get('aiInsights.preparing')
+                                : t.get('aiInsights.previewChange')}
                             </button>
                           )
                         )}
@@ -600,15 +530,17 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                           onClick={() => setDismissed((prev) => [...prev, rec.id])}
                           className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
                         >
-                          {t.get('aiInsights.dismiss', isEs ? 'Descartar' : 'Dismiss')}
+                          {t.get('aiInsights.dismiss')}
                         </button>
                       </div>
                       <button
                         type="button"
-                        onClick={() => handleChatSend(isEs ? `Explicar: "${rec.title}"` : `Explain: "${rec.title}"`)}
+                        onClick={() =>
+                          handleChatSend(t.replace(t.get('aiInsights.explainPrompt'), { title: rec.title }))
+                        }
                         className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--gold)] hover:underline"
                       >
-                        {t.get('aiInsights.discuss', isEs ? 'Consultar' : 'Discuss')}
+                        {t.get('aiInsights.discuss')}
                         <ChevronRight size={12} aria-hidden="true" />
                       </button>
                     </div>
@@ -617,17 +549,15 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                       <div className="mt-3 space-y-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3">
                         <div className="flex items-center justify-between gap-2">
                           <p className="text-xs font-semibold text-[var(--foreground)]">
-                            {isEs ? 'Vista previa del cambio' : 'Change preview'}
+                            {t.get('aiInsights.changePreview')}
                           </p>
                           <code className="text-[10px] text-[var(--muted-foreground)]">{pendingPreview.file}</code>
                         </div>
                         <pre className="max-h-48 overflow-auto rounded bg-[#07110f] p-2 text-[10px] leading-relaxed text-[#d1fae5]">
-                          {pendingPreview.diff || (isEs ? 'Sin cambios.' : 'No changes.')}
+                          {pendingPreview.diff || t.get('aiInsights.noChanges')}
                         </pre>
                         <p className="text-[10px] text-[var(--muted-foreground)]">
-                          {isEs
-                            ? 'Solo se insertará una anotación de revisión. Se creará una copia de seguridad antes de escribir.'
-                            : 'Only a review annotation will be inserted. A backup is created before writing.'}
+                          {t.get('aiInsights.previewNotice')}
                         </p>
                         <div className="flex gap-2">
                           <button
@@ -637,19 +567,15 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                             className="rounded-lg bg-[var(--gold)] px-3 py-1.5 text-xs font-semibold text-[#07110f] disabled:opacity-50"
                           >
                             {refactoringIds.includes(rec.id)
-                              ? isEs
-                                ? 'Escribiendo…'
-                                : 'Writing…'
-                              : isEs
-                                ? 'Confirmar y escribir'
-                                : 'Confirm and write'}
+                              ? t.get('aiInsights.writing')
+                              : t.get('aiInsights.confirmWrite')}
                           </button>
                           <button
                             type="button"
                             onClick={() => setPendingPreview(null)}
                             className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)]"
                           >
-                            {isEs ? 'Cancelar' : 'Cancel'}
+                            {t.get('aiInsights.cancel')}
                           </button>
                         </div>
                       </div>
@@ -666,7 +592,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
             <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
               <Sparkles size={15} className="text-[var(--gold)]" aria-hidden="true" />
               <span className="text-sm font-semibold text-[var(--foreground)]">
-                {t.get('aiInsights.chatTitle', isEs ? 'Asistente de arquitectura' : 'Architecture assistant')}
+                {t.get('aiInsights.chatTitle')}
               </span>
             </div>
 
@@ -721,19 +647,16 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
             <div className="flex items-center gap-2 border-t border-[var(--border)] px-4 py-3">
               <input
                 type="text"
-                aria-label={isEs ? 'Preguntar al asistente sobre la arquitectura' : 'Ask the assistant about the architecture'}
+                aria-label={t.get('aiInsights.chatInputAria')}
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleChatSend()}
-                placeholder={t.get(
-                  'aiInsights.chatPlaceholder',
-                  isEs ? 'Pregunta sobre acoplamiento, ciclos, cumplimiento…' : 'Ask about coupling, cycles, compliance…',
-                )}
+                placeholder={t.get('aiInsights.chatPlaceholder')}
                 className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
               />
               <button
                 type="button"
-                aria-label={isEs ? 'Enviar mensaje' : 'Send message'}
+                aria-label={t.get('aiInsights.sendMessageAria')}
                 onClick={() => handleChatSend()}
                 className="rounded-lg bg-[var(--gold)] p-2 text-[#07110f] transition-opacity hover:opacity-90"
               >
@@ -776,7 +699,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
           <button
             type="button"
             onClick={() => setToast(null)}
-            aria-label={isEs ? 'Cerrar aviso' : 'Dismiss notice'}
+            aria-label={t.get('aiInsights.dismissNotice')}
             className="ml-2 text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
           >
             <X size={13} aria-hidden="true" />
