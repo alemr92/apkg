@@ -1,0 +1,185 @@
+"""Generate TypeScript types from the FastAPI OpenAPI schema.
+
+The generated file is committed so the frontend has a typed view of the API
+contract without requiring Node tooling. ``tests/test_openapi_types.py`` fails
+when the committed file drifts from the live schema.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+OUTPUT_PATH = (
+    Path(__file__).resolve().parents[2]
+    / "dashboard-ui"
+    / "src"
+    / "types"
+    / "api.generated.ts"
+)
+
+_IDENTIFIER = re.compile(r"^[A-Za-z_$][A-Za-z0-9_$]*$")
+_METHOD_ORDER = ("get", "post", "put", "patch", "delete", "options", "head")
+
+
+def _literal(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False)
+
+
+def _property_name(name: str) -> str:
+    return name if _IDENTIFIER.match(name) else _literal(name)
+
+
+def _ts_type(schema: dict[str, Any] | None) -> str:
+    """Render a JSON schema fragment as a TypeScript type."""
+    if not schema:
+        return "unknown"
+
+    ref = schema.get("$ref")
+    if isinstance(ref, str):
+        return ref.rsplit("/", 1)[-1]
+
+    for keyword in ("anyOf", "oneOf"):
+        variants = schema.get(keyword)
+        if isinstance(variants, list):
+            rendered: list[str] = []
+            for variant in variants:
+                candidate = _ts_type(variant)
+                if candidate not in rendered:
+                    rendered.append(candidate)
+            if schema.get("nullable") and "null" not in rendered:
+                rendered.append("null")
+            return " | ".join(rendered) if rendered else "unknown"
+
+    enum = schema.get("enum")
+    if isinstance(enum, list):
+        return " | ".join(_literal(item) for item in enum) or "never"
+
+    if schema.get("nullable"):
+        base = _ts_type({key: value for key, value in schema.items() if key != "nullable"})
+        return f"{base} | null"
+
+    schema_type = schema.get("type")
+    if isinstance(schema_type, list):
+        return " | ".join(_ts_type({**schema, "type": item}) for item in schema_type)
+
+    if schema_type == "array":
+        item_type = _ts_type(schema.get("items"))
+        if "|" in item_type:
+            item_type = f"({item_type})"
+        return f"{item_type}[]"
+
+    if schema_type == "object" or "properties" in schema:
+        properties = schema.get("properties") or {}
+        if properties:
+            required = set(schema.get("required") or [])
+            fields = []
+            for name, prop in properties.items():
+                optional = "" if name in required else "?"
+                fields.append(f"{_property_name(name)}{optional}: {_ts_type(prop)}")
+            return "{ " + "; ".join(fields) + " }"
+        additional = schema.get("additionalProperties")
+        if isinstance(additional, dict):
+            return f"Record<string, {_ts_type(additional)}>"
+        return "Record<string, unknown>"
+
+    if schema_type == "integer" or schema_type == "number":
+        return "number"
+    if schema_type == "boolean":
+        return "boolean"
+    if schema_type == "string":
+        return "string"
+    if schema_type == "null":
+        return "null"
+
+    return "unknown"
+
+
+def _render_component(name: str, schema: dict[str, Any]) -> list[str]:
+    properties = schema.get("properties")
+    if not properties and schema.get("type") not in ("object", None):
+        return [f"export type {name} = {_ts_type(schema)};", ""]
+
+    if not properties:
+        return [f"export type {name} = {_ts_type(schema)};", ""]
+
+    required = set(schema.get("required") or [])
+    lines = [f"export interface {name} {{"]
+    for prop_name, prop_schema in properties.items():
+        optional = "" if prop_name in required else "?"
+        lines.append(
+            f"  {_property_name(prop_name)}{optional}: {_ts_type(prop_schema)};"
+        )
+    lines.append("}")
+    lines.append("")
+    return lines
+
+
+def _operation_type(operation: dict[str, Any]) -> tuple[str, str]:
+    request_schema = (
+        (operation.get("requestBody") or {})
+        .get("content", {})
+        .get("application/json", {})
+        .get("schema")
+    )
+    request = _ts_type(request_schema) if request_schema else "never"
+
+    responses = operation.get("responses") or {}
+    success_codes = sorted(
+        code for code in responses if str(code).startswith("2")
+    )
+    response = "unknown"
+    if success_codes:
+        response_schema = (
+            (responses[success_codes[0]].get("content") or {})
+            .get("application/json", {})
+            .get("schema")
+        )
+        response = _ts_type(response_schema) if response_schema else "unknown"
+    return request, response
+
+
+def render_types() -> str:
+    """Render the complete TypeScript file for the current OpenAPI schema."""
+    from apkg.server.app import create_app
+
+    schema = create_app().openapi()
+    lines = [
+        "// AUTO-GENERATED by apkg/server/openapi_types.py — do not edit by hand.",
+        "// Run `python scripts/generate_api_types.py` after changing API models.",
+        "",
+    ]
+
+    components = (schema.get("components") or {}).get("schemas") or {}
+    for name in sorted(components):
+        lines.extend(_render_component(name, components[name]))
+
+    lines.append("export interface ApiOperations {")
+    operations: list[tuple[str, dict[str, Any]]] = []
+    for path, path_item in (schema.get("paths") or {}).items():
+        for method in _METHOD_ORDER:
+            operation = path_item.get(method)
+            if operation:
+                operations.append((f"{method} {path}", operation))
+    for key, operation in sorted(operations, key=lambda item: item[0]):
+        request, response = _operation_type(operation)
+        lines.append(f"  {_literal(key)}: {{")
+        lines.append(f"    request: {request};")
+        lines.append(f"    response: {response};")
+        lines.append("  };")
+    lines.append("}")
+    lines.append("")
+
+    return "\n".join(lines)
+
+
+def write_types(path: Path = OUTPUT_PATH) -> Path:
+    path.write_text(render_types(), encoding="utf-8", newline="\n")
+    return path
+
+
+if __name__ == "__main__":
+    written = write_types()
+    print(f"wrote {written}")

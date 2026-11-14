@@ -3,18 +3,16 @@
  */
 
 import type { AnalysisModel, TimelineEntry, SnapshotSummary, SnapshotCompare } from '@/types';
+import type { ProjectCreate, ProjectResponse } from '@/types/api.generated';
 import { normalizeAnalysisStatus } from './analysisStatus';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export interface Project {
-  id: string;
-  name: string;
-  path: string;
-  language?: string;
-  last_analyzed?: string;
-  created_at?: string;
-}
+// The project shape is generated from the FastAPI OpenAPI schema so the
+// frontend cannot silently drift from the backend contract. ``language`` is a
+// frontend-only extension used by static artifacts; the live API does not
+// return it today.
+export type Project = ProjectResponse & { language?: string };
 
 export interface AnalysisStatus {
   status: 'running' | 'completed' | 'failed' | 'pending';
@@ -119,7 +117,7 @@ export const api = {
   
   getProject: (id: string) => apiFetch<Project>(`/projects/${id}`),
   
-  createProject: (data: { name: string; path: string; language?: string }) => 
+  createProject: (data: ProjectCreate) =>
     apiFetch<Project>('/projects', {
       method: 'POST',
       body: JSON.stringify(data),

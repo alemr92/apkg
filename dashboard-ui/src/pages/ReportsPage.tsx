@@ -75,8 +75,8 @@ export function ReportsPage() {
                     <p className="text-sm font-semibold text-[var(--foreground)] truncate">{project.name}</p>
                     <div className="flex items-center gap-3 mt-0.5">
                       <span className="text-[11px] text-[var(--muted-foreground)]">{project.language || '—'}</span>
-                      {project.last_analyzed && (
-                        <span className="text-[11px] text-[var(--muted-foreground)]">{new Date(project.last_analyzed).toLocaleDateString()}</span>
+                      {project.last_analysis_at && (
+                        <span className="text-[11px] text-[var(--muted-foreground)]">{new Date(project.last_analysis_at).toLocaleDateString()}</span>
                       )}
                     </div>
                   </div>
