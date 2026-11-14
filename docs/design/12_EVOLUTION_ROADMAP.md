@@ -95,7 +95,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F1-4 | Migración incremental a TypeScript estricto | Tipado en vistas y hooks |
 | F1-5 | Tipos generados desde OpenAPI + validación | Contrato frontend/backend verificable |
 | F1-6 | Unificación de iconos en lucide-react | Menos dependencias |
-| F1-7 | i18n con diccionario central | Textos consistentes y traducibles — ✅ aplicado en Ajustes y Recomendaciones |
+| F1-7 | i18n con diccionario central | Textos consistentes y traducibles — ✅ aplicado en vistas activas y shell |
 | F1-8 | Virtualización de tablas grandes | Rendimiento con proyectos grandes |
 | F1-9 | Navegación por teclado en grafos | Accesibilidad real |
 | F1-10 | Regresión visual automatizada | Detecta cambios no intencionados |
@@ -177,7 +177,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | M-07 | TypeScript estricto incremental | F1 | P1 | M | A | — | ⏳ |
 | M-08 | Tipos desde OpenAPI y validación | F1 | P1 | M | M | M-07 | ⏳ |
 | M-09 | Unificar iconos | F1 | P1 | B | B | — | ✅ |
-| M-10 | i18n centralizado | F1 | P1 | M | M | — | ✅ Vistas premium migradas; componentes legacy pendientes |
+| M-10 | i18n centralizado | F1 | P1 | M | M | — | ✅ Vistas activas migradas; legacy se retira con F3-4 |
 | M-11 | Virtualizar tablas | F1 | P1 | M | B | — | ⏳ |
 | M-12 | Teclado en grafos | F1 | P1 | M | M | M-06 | 🟡 |
 | M-13 | Matriz de capacidades de analizadores | F2 | P2 | M | M | — | ✅ |

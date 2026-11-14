@@ -2,7 +2,7 @@
 
 **Rama:** `master`
 **Política:** un commit por feature, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 8 commits de producto, 17 mejoras aplicadas y varios commits de documentación y pruebas.
+**Estado:** 8 commits de producto, 18 mejoras aplicadas y varios commits de documentación y pruebas.
 
 ## 1. Secuencia
 
@@ -88,6 +88,7 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `22a419f` | `refactor(i18n): centralize settings view strings` | 0 ternarios `isEs` en Ajustes; paridad es/en cubierta por pruebas |
 | `2a69c9c` | `refactor(i18n): centralize recommendations view strings` | 0 ternarios `isEs` en Recomendaciones; categorías, impacto y esfuerzo traducidos |
 | `256fe70` | `feat(worker): retry failed jobs with exponential backoff` | Política por tipo, `attempts`/`max_retries` visibles y cancelación durante la espera |
+| `fdbc3e9` | `refactor(i18n): localize workspace shell and settings page` | 0 textos fijos en la topbar; notificaciones, tema e idioma traducidos |
 
 ### Validación acumulada de las mejoras
 
@@ -95,9 +96,9 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 pytest (selección PDF + calidad documental + exportadores) → 51 passed
 pytest (reintentos + worker + observabilidad + análisis/WebSocket) → 54 passed
 pytest -q → 1120 passed, 8 skipped
-npm test → 11 files / 37 tests passed
+npm test → 13 files / 44 tests passed
 vite build → OK
-npm run check:bundle → 1529.8 KB / 1650 KB; máx. 204.7 KB / 240 KB
+npm run check:bundle → 1531.4 KB / 1650 KB; máx. 204.7 KB / 240 KB
 npm run smoke:api → health, capabilities, projects y model OK
 APKG_E2E_URL=… pytest tests/e2e -q → 3 passed
 Navegador real → Comparar versiones sin errores de consola

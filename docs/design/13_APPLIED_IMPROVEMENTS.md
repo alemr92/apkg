@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 17 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 18 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -28,6 +28,7 @@
 | 15 | i18n centralizado de la vista de Ajustes | `22a419f` | 0 ternarios `isEs`; 2 idiomas verificados; paridad es/en en pruebas |
 | 16 | i18n centralizado de Recomendaciones | `2a69c9c` | 0 ternarios `isEs`; categorías, impacto y esfuerzo traducidos |
 | 17 | Reintentos de jobs con backoff exponencial | `256fe70` | Política por tipo, `attempts`/`max_retries` visibles y cancelación durante la espera |
+| 18 | i18n del shell y de la página de Ajustes del workspace | `fdbc3e9` | 0 textos fijos en la topbar; notificaciones, tema e idioma traducidos |
 
 ---
 
@@ -179,6 +180,16 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - `JobQueue.metrics()["retries"]` informa de jobs en espera (`scheduled`), intentos totales (`attempts`) y presupuestos agotados (`exhausted`).
 - `tests/test_worker_retries.py` cubre backoff y techo, serialización, cancelación durante la espera, métricas, reintento hasta el éxito, agotamiento del presupuesto, ausencia de reintentos por defecto, callback único, apagado durante el backoff y la configuración real de la app (14 pruebas).
 
+### 2.18 i18n del shell y de la página de Ajustes del workspace
+
+- `NewTopbar.tsx` deja de mezclar español fijo con ternarios: migas de pan, selector de proyecto, búsqueda, botón de análisis, fecha del último análisis, notificaciones, cambio de idioma, cambio de tema y espacio local leen de `topbar.*`.
+- La página de Ajustes del workspace (`SettingsPage.tsx`) se migra por completo a `settingsPage.*`: título, descripción, modo, ubicación, inicio de sesión, tema, idioma y etiquetas de accesibilidad de los botones.
+- Se elimina el estado local `dark` duplicado: el icono y la etiqueta derivan del tema real del store, de modo que un cambio externo de tema no deja la página desincronizada.
+- `NewTopbar.test.tsx` cubre el shell en español, el panel de notificaciones localizado y el cambio completo a inglés desde el botón de idioma.
+- `SettingsPage.test.tsx` cubre render en español e inglés, cambio de tema y cambio de idioma desde los botones localizados.
+- Verificado en el navegador real: topbar y página de Ajustes en ambos idiomas, panel de notificaciones y cambio de tema sin errores de consola.
+- Los componentes `ChartsSection.jsx` y `DashboardHome.jsx` conservan ternarios porque pertenecen al dashboard clásico y se retiran con F3-4; no forman parte de las rutas premium.
+
 ---
 
 ## 3. Validación acumulada
@@ -188,12 +199,12 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_pdf_document_quality.py tests/test_pdf_modern_selection.py tests/test_exporters.py` | 51 pruebas correctas |
 | `pytest tests/test_worker_retries.py tests/test_worker_observability.py tests/test_worker.py tests/test_analysis_trigger.py tests/test_analysis_websocket.py` | 54 pruebas correctas |
 | `pytest -q` | 1.120 pruebas correctas, 8 omitidas |
-| `npm test` | 11 archivos / 37 pruebas correctas |
+| `npm test` | 13 archivos / 44 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.530,8 KB total, 204,7 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.531,4 KB total, 204,7 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 3 pruebas E2E correctas, 0 errores de consola |
-| Navegador real | Ajustes y Recomendaciones en español e inglés, modal de integración y comparación de versiones sin errores de consola |
+| Navegador real | Ajustes, Recomendaciones, shell y página de Ajustes del workspace en español e inglés, sin errores de consola |
 | `git diff --check` | Sin errores de whitespace |
 
 ---
@@ -209,11 +220,11 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | Historial de informes en servidor | Requiere modelo de datos y retención; se mantiene local al navegador |
 | Presupuesto de páginas/tamaño de PDF en CI | Requiere instalar Chromium y fijar umbrales por informe |
 | Persistencia de reintentos entre reinicios | La cola y sus políticas viven en memoria; un reinicio descarta los jobs pendientes |
-| i18n del resto de vistas | Ajustes queda migrado; las vistas clásicas aún conservan ternarios `isEs` |
+| i18n de componentes legacy | `ChartsSection.jsx` y `DashboardHome.jsx` se retiran con el dashboard clásico en F3-4 |
 | Analizadores ausentes (Semgrep, PyDriller, Lizard, PostgreSQL) | No disponibles en el entorno; ahora se declaran en `/api/capabilities` |
 
 ---
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF) y F1-7 (i18n centralizado, aplicado en Ajustes y Recomendaciones) y F2-7 (reintentos con backoff, además de métricas y cancelación). La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF) y F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, shell y página de Ajustes del workspace) y F2-7 (reintentos con backoff, además de métricas y cancelación). La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
