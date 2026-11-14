@@ -277,6 +277,7 @@ def _handle_analysis_job(job: Job) -> dict[str, Any]:
             project_id,
             status="completed",
             progress="Done.",
+            retrying=False,
             score=score,
             grade=grade,
             classes_count=classes_count,
@@ -287,7 +288,26 @@ def _handle_analysis_job(job: Job) -> dict[str, Any]:
         return {"score": score, "grade": grade, "classes": classes_count}
 
     except Exception as e:
-        _set_active_job(project_id, status="failed", error=str(e))
+        if job.attempts <= job.max_retries:
+            # A retry is still available: keep the project "running" so the
+            # WebSocket stays open and the UI does not announce a failure that
+            # the worker is about to retry.
+            _set_active_job(
+                project_id,
+                status="running",
+                progress=(
+                    f"Retrying after error "
+                    f"({job.attempts}/{job.max_retries}): {e}"
+                ),
+                retrying=True,
+            )
+        else:
+            _set_active_job(
+                project_id,
+                status="failed",
+                error=str(e),
+                retrying=False,
+            )
         raise
 
 

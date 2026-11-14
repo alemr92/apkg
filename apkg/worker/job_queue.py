@@ -27,6 +27,26 @@ class JobStatus:
     CANCELLED = "cancelled"
 
 
+@dataclass(frozen=True)
+class RetryPolicy:
+    """Retry policy for a job type.
+
+    ``max_retries`` counts additional attempts after the first failure, so the
+    default policy disables retries. Delays grow exponentially and are capped
+    by ``max_delay`` to avoid unbounded waits.
+    """
+
+    max_retries: int = 0
+    base_delay: float = 1.0
+    max_delay: float = 60.0
+
+    def delay_for(self, attempt: int) -> float:
+        """Seconds to wait after ``attempt`` failures (1-based)."""
+        if attempt < 1:
+            return 0.0
+        return min(self.base_delay * (2 ** (attempt - 1)), self.max_delay)
+
+
 @dataclass(order=True)
 class Job:
     """A unit of work to be processed by the worker."""
@@ -43,6 +63,14 @@ class Job:
     started_at: Optional[float] = field(default=None, compare=False)
     completed_at: Optional[float] = field(default=None, compare=False)
     callback: Optional[Callable] = field(default=None, compare=False, repr=False)
+    attempts: int = field(default=0, compare=False)
+    max_retries: int = field(default=0, compare=False)
+    next_attempt_at: Optional[float] = field(default=None, compare=False)
+
+    @property
+    def retrying(self) -> bool:
+        """True while the job waits for its next attempt."""
+        return self.status == JobStatus.PENDING and self.next_attempt_at is not None
 
     @property
     def elapsed(self) -> Optional[float]:
@@ -77,6 +105,10 @@ class Job:
             "completed_at": self.completed_at,
             "elapsed": self.elapsed,
             "queue_time": self.queue_time,
+            "attempts": self.attempts,
+            "max_retries": self.max_retries,
+            "next_attempt_at": self.next_attempt_at,
+            "retrying": self.retrying,
         }
 
 
@@ -132,6 +164,7 @@ class JobQueue:
         if job and job.status == JobStatus.PENDING:
             job.status = JobStatus.CANCELLED
             job.completed_at = time.time()
+            job.next_attempt_at = None
             return True
         return False
 
@@ -168,6 +201,27 @@ class JobQueue:
             "max_seconds": round(max(durations), 3),
         }
 
+    def get_retry_stats(self) -> dict[str, Any]:
+        """Retry counters for the queue.
+
+        ``scheduled`` counts jobs waiting for their next attempt, ``attempts``
+        totals every execution attempt and ``exhausted`` counts failed jobs
+        that used their whole retry budget.
+        """
+        scheduled = [job for job in self._jobs.values() if job.retrying]
+        exhausted = [
+            job
+            for job in self._jobs.values()
+            if job.status == JobStatus.FAILED
+            and job.max_retries > 0
+            and job.attempts > job.max_retries
+        ]
+        return {
+            "scheduled": len(scheduled),
+            "attempts": sum(job.attempts for job in self._jobs.values()),
+            "exhausted": len(exhausted),
+        }
+
     def metrics(self) -> dict[str, Any]:
         """Snapshot of queue depth, job counts and execution durations."""
         pending = [job for job in self._jobs.values() if job.status == JobStatus.PENDING]
@@ -183,6 +237,7 @@ class JobQueue:
             "by_status": self.get_status_counts(),
             "oldest_pending_seconds": oldest_pending,
             "durations": self.get_duration_stats(),
+            "retries": self.get_retry_stats(),
         }
 
     def cleanup_old(self, max_age_seconds: float = 3600) -> int:

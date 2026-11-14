@@ -16,7 +16,7 @@ from .routes.analysis_ext import router as analysis_ext_router
 from .routes.vulnerabilities import router as vulnerabilities_router
 from .routes.architecture_views import router as architecture_views_router
 from .routes.capabilities import router as capabilities_router
-from apkg.worker import WorkerManager
+from apkg.worker import RetryPolicy, WorkerManager
 from apkg import __version__ as APKG_VERSION
 
 
@@ -30,9 +30,21 @@ async def lifespan(app: FastAPI):
     from .routes.analysis import _handle_analysis_job
     from .routes.git_routes import _handle_git_compare_job, _handle_git_evolution_job
 
-    worker_manager.register_handler("analysis", _handle_analysis_job)
-    worker_manager.register_handler("git_compare", _handle_git_compare_job)
-    worker_manager.register_handler("git_evolution", _handle_git_evolution_job)
+    worker_manager.register_handler(
+        "analysis",
+        _handle_analysis_job,
+        retry_policy=RetryPolicy(max_retries=1, base_delay=5.0, max_delay=15.0),
+    )
+    worker_manager.register_handler(
+        "git_compare",
+        _handle_git_compare_job,
+        retry_policy=RetryPolicy(max_retries=1, base_delay=2.0, max_delay=10.0),
+    )
+    worker_manager.register_handler(
+        "git_evolution",
+        _handle_git_evolution_job,
+        retry_policy=RetryPolicy(max_retries=1, base_delay=2.0, max_delay=10.0),
+    )
 
     await worker_manager.start()
     yield

@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable, Optional, Set
 
-from apkg.worker.job_queue import Job, JobPriority, JobQueue, JobStatus
+from apkg.worker.job_queue import Job, JobPriority, JobQueue, JobStatus, RetryPolicy
 from apkg.worker.file_watcher import FileWatcher
 
 logger = logging.getLogger(__name__)
@@ -44,16 +44,28 @@ class WorkerManager:
         self._consumer_task: Optional[asyncio.Task] = None
         self._cleanup_task: Optional[asyncio.Task] = None
         self._job_handlers: dict[str, Callable] = {}
+        self._retry_policies: dict[str, RetryPolicy] = {}
+        self._retry_tasks: set[asyncio.Task] = set()
         self._subscribers: dict[str, list[Callable]] = {}
 
-    def register_handler(self, job_type: str, handler: Callable) -> None:
+    def register_handler(
+        self,
+        job_type: str,
+        handler: Callable,
+        retry_policy: Optional[RetryPolicy] = None,
+    ) -> None:
         """
         Register a handler function for a job type.
         
         Handler signature: handler(job: Job) -> Any
         The handler runs in a thread pool (can be blocking).
+
+        Retries are disabled unless ``retry_policy`` is provided; the policy is
+        copied onto every submitted job of this type so the API can report the
+        retry budget.
         """
         self._job_handlers[job_type] = handler
+        self._retry_policies[job_type] = retry_policy or RetryPolicy()
 
     def subscribe(self, job_type: str, callback: Callable[[Job], None]) -> None:
         """Subscribe to job status changes (for WebSocket broadcasting)."""
@@ -92,7 +104,18 @@ class WorkerManager:
                 await self._cleanup_task
             except asyncio.CancelledError:
                 pass
-        
+
+        # Cancel pending backoff waits so retries do not fire after shutdown.
+        retry_tasks = list(self._retry_tasks)
+        for task in retry_tasks:
+            task.cancel()
+        for task in retry_tasks:
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+        self._retry_tasks.clear()
+
         self._executor.shutdown(wait=False)
         logger.info("WorkerManager stopped")
 
@@ -132,6 +155,8 @@ class WorkerManager:
             params=params,
             callback=callback,
         )
+        policy = self._retry_policies.get(job_type)
+        job.max_retries = policy.max_retries if policy else 0
         
         await self.queue.put(job)
         logger.info(f"Job submitted: {job.id} type={job_type} priority={priority.name}")
@@ -249,27 +274,54 @@ class WorkerManager:
                     continue
                 
                 # Execute in thread pool
+                job.attempts += 1
+                job.next_attempt_at = None
                 job.status = JobStatus.RUNNING
                 job.started_at = time.time()
+                job.completed_at = None
                 self._notify_subscribers(job)
-                
+
+                retry_scheduled = False
+                retry_delay = 0.0
                 try:
                     result = await loop.run_in_executor(
                         self._executor, self._execute_job, handler, job
                     )
                     job.status = JobStatus.COMPLETED
                     job.result = result
+                    job.error = None
                     job.completed_at = time.time()
                     logger.info(f"Job completed: {job.id} in {job.elapsed:.1f}s")
                 except Exception as e:
-                    job.status = JobStatus.FAILED
                     job.error = str(e)
-                    job.completed_at = time.time()
-                    logger.error(f"Job failed: {job.id} - {e}")
-                
+                    policy = self._retry_policies.get(job.type, RetryPolicy())
+                    if job.attempts <= policy.max_retries:
+                        retry_scheduled = True
+                        retry_delay = policy.delay_for(job.attempts)
+                        job.status = JobStatus.PENDING
+                        job.started_at = None
+                        job.completed_at = None
+                        job.next_attempt_at = time.time() + retry_delay
+                        logger.warning(
+                            "Job failed, retrying in %.2fs: %s attempt %d/%d - %s",
+                            retry_delay,
+                            job.id,
+                            job.attempts,
+                            policy.max_retries,
+                            e,
+                        )
+                    else:
+                        job.status = JobStatus.FAILED
+                        job.completed_at = time.time()
+                        logger.error(f"Job failed: {job.id} - {e}")
+
                 self._notify_subscribers(job)
-                
-                # Fire completion callback
+
+                if retry_scheduled:
+                    self._schedule_retry(job, retry_delay)
+                    continue
+
+                # Fire completion callback only for terminal states
                 if job.callback:
                     try:
                         job.callback(job)
@@ -281,6 +333,35 @@ class WorkerManager:
             except Exception as e:
                 logger.error(f"Consumer error: {e}")
                 await asyncio.sleep(1)
+
+    def _schedule_retry(self, job: Job, delay: float) -> None:
+        """Schedule a failed job to be requeued after the backoff delay."""
+        task = asyncio.create_task(self._requeue_after(job, delay))
+        self._retry_tasks.add(task)
+        task.add_done_callback(self._retry_tasks.discard)
+
+    async def _requeue_after(self, job: Job, delay: float) -> None:
+        """Wait for the backoff delay, then requeue the job if still pending.
+
+        Cancellation is cooperative: if the job was cancelled or the manager
+        stopped while waiting, the job is not requeued.
+        """
+        try:
+            await asyncio.sleep(delay)
+        except asyncio.CancelledError:
+            raise
+
+        if not self._running:
+            return
+        if job.status != JobStatus.PENDING:
+            logger.info(
+                "Retry skipped for job %s: status=%s", job.id, job.status
+            )
+            return
+
+        job.next_attempt_at = None
+        await self.queue.put(job)
+        logger.info("Job requeued for retry: %s attempt %d", job.id, job.attempts + 1)
 
     def _execute_job(self, handler: Callable, job: Job) -> Any:
         """Execute a job handler (runs in thread pool)."""
