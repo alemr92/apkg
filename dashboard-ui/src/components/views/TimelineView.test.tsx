@@ -35,6 +35,9 @@ vi.mock('recharts', () => {
     YAxis: () => null,
     CartesianGrid: () => null,
     Tooltip: () => null,
+    LineChart: Passthrough,
+    Line: () => null,
+    Legend: () => null,
   };
 });
 

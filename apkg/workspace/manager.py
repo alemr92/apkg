@@ -391,12 +391,64 @@ class WorkspaceManager:
         snapshot_size = len(model_json.encode("utf-8"))
         fingerprint = hashlib.sha256(model_json.encode()).hexdigest()[:16]
 
+        # Per-layer snapshot: counts and smells are real model data. Older
+        # snapshots do not have this block, so consumers must treat it as
+        # optional instead of assuming a zero.
+        layer_entities = model.get("entities", {})
+        arch_smell_list: list[dict[str, Any]] = []
+        if isinstance(arch, dict):
+            arch_smells = arch.get("smells", {})
+            if isinstance(arch_smells, dict) and isinstance(arch_smells.get("detected"), list):
+                arch_smell_list = [
+                    smell for smell in arch_smells["detected"] if isinstance(smell, dict)
+                ]
+        smell_block = model.get("smell_analysis", {})
+        code_smell_list = (
+            smell_block.get("smells", []) if isinstance(smell_block, dict) else []
+        )
+
+        def _smells_by_entity(smells: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+            grouped: dict[str, list[dict[str, Any]]] = {}
+            for smell in smells:
+                entity = str(smell.get("entity", "")).split(".")[0]
+                if entity:
+                    grouped.setdefault(entity, []).append(smell)
+            return grouped
+
+        arch_by_entity = _smells_by_entity(arch_smell_list)
+        code_by_entity = _smells_by_entity(
+            [smell for smell in code_smell_list if isinstance(smell, dict)]
+        )
+        layers: dict[str, dict[str, int]] = {}
+        if isinstance(layer_entities, dict):
+            for layer_name, items in layer_entities.items():
+                if not isinstance(items, list):
+                    continue
+                names = {item.get("name") for item in items if isinstance(item, dict)}
+                arch_layer_smells = [
+                    smell for name in names for smell in arch_by_entity.get(name, [])
+                ]
+                code_layer_smells = [
+                    smell for name in names for smell in code_by_entity.get(name, [])
+                ]
+                layers[layer_name] = {
+                    "entities": len(items),
+                    "smells": len(arch_layer_smells),
+                    "code_smells": len(code_layer_smells),
+                    "critical": sum(
+                        1
+                        for smell in code_layer_smells
+                        if smell.get("severity") == "critical"
+                    ),
+                }
+
         summary = {
             "score": score, "grade": grade,
             "classes_count": classes_count, "endpoints_count": endpoints_count,
             "smells_count": smells_count, "entities_count": entities_count,
             "relations_count": relations_count, "cycles_count": cycles_count,
             "hotspots_count": hotspots_count,
+            "layers": layers,
             "duration_seconds": duration_seconds,
         }
         summary_json = json.dumps(summary, ensure_ascii=False)
@@ -482,13 +534,28 @@ class WorkspaceManager:
         with get_connection(self.db_path) as conn:
             select = "analyzed_at, score, grade, classes_count, endpoints_count, smells_count"
             if dimensions:
-                select += ", complexity_score, coupling_score, maintainability_score, cohesion_score"
+                select += (
+                    ", complexity_score, coupling_score, maintainability_score,"
+                    " cohesion_score, summary_json"
+                )
             rows = conn.execute(
                 f"SELECT {select} FROM snapshots "
                 "WHERE project_id = ? ORDER BY analyzed_at ASC",
                 (project_id,),
             ).fetchall()
-            return [dict(r) for r in rows]
+            timeline: list[dict[str, Any]] = []
+            for row in rows:
+                entry = dict(row)
+                raw_summary = entry.pop("summary_json", None)
+                if raw_summary:
+                    try:
+                        summary = json.loads(raw_summary)
+                    except (TypeError, ValueError):
+                        summary = {}
+                    if isinstance(summary, dict):
+                        entry["layers"] = summary.get("layers")
+                timeline.append(entry)
+            return timeline
 
     def compare_snapshots(
         self, snapshot_a: WorkspaceSnapshot, snapshot_b: WorkspaceSnapshot,

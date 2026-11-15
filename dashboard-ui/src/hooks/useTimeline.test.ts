@@ -36,7 +36,7 @@ describe('useTimeline', () => {
     expect(result.current.isLoading).toBe(true);
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    expect(getProjectTimeline).toHaveBeenCalledWith('project-1');
+    expect(getProjectTimeline).toHaveBeenCalledWith('project-1', true);
     expect(result.current.timeline).toHaveLength(2);
     expect(result.current.error).toBeNull();
   });
@@ -66,7 +66,7 @@ describe('useTimeline', () => {
 
     rerender({ projectId: 'project-2' });
 
-    await waitFor(() => expect(getProjectTimeline).toHaveBeenCalledWith('project-2'));
+    await waitFor(() => expect(getProjectTimeline).toHaveBeenCalledWith('project-2', true));
     await waitFor(() => expect(result.current.timeline[0].score).toBe(90));
   });
 });

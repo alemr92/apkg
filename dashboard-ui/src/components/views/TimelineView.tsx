@@ -17,6 +17,7 @@ import type { AnalysisModel } from '@/types';
 import { api } from '@/lib/api';
 import { buildTimelineVersions, type TimelineVersion } from '@/lib/timeline';
 import { EmptyState, PageHeader, PremiumCard, SectionHeader, StatusPill } from '@/components/premium';
+import { DimensionTrends } from '@/components/charts/DimensionTrends';
 import { useTimeline } from '../../hooks';
 
 interface TimelineViewProps {
@@ -404,6 +405,8 @@ export function TimelineView({ model }: TimelineViewProps) {
                   </ResponsiveContainer>
                 </div>
               </PremiumCard>
+
+              <DimensionTrends timeline={timeline} />
 
               <PremiumCard className="p-5">
                 <SectionHeader title="Cronología de versiones" description="Análisis registrados, de más reciente a más antiguo." />

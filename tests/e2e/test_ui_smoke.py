@@ -101,9 +101,14 @@ def test_reports_and_snapshot_comparison_empty_states(page_and_errors) -> None:
     page.get_by_role("tab", name="Snapshots").click()
 
     body = page.inner_text("body")
+    # A project with a single snapshot shows the "at least two snapshots"
+    # empty state. A project with several snapshots shows the selectors and
+    # asks for two of them. Both are honest states; a selected pair shows the
+    # real metric delta.
     has_empty_state = "Se necesitan al menos dos snapshots" in body
+    has_selection_state = "Selecciona dos snapshots" in body
     has_comparison = "Delta de métricas" in body
-    assert has_empty_state or has_comparison
+    assert has_empty_state or has_selection_state or has_comparison
     assert errors == []
 
 

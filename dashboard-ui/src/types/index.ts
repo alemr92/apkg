@@ -288,6 +288,13 @@ export interface EntityComponentProps extends BaseComponentProps {
 
 // ─── Timeline / Snapshot Types ────────────────────────────────────────
 
+export interface TimelineLayerSummary {
+  entities: number;
+  smells: number;
+  code_smells?: number;
+  critical: number;
+}
+
 export interface TimelineEntry {
   analyzed_at: string;
   score: number | null;
@@ -299,6 +306,7 @@ export interface TimelineEntry {
   coupling_score?: number | null;
   maintainability_score?: number | null;
   cohesion_score?: number | null;
+  layers?: Record<string, TimelineLayerSummary> | null;
 }
 
 export interface SnapshotSummary {

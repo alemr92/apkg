@@ -95,6 +95,54 @@ def test_get_snapshot_timeline(tmp_path):
     assert timeline[-1]["score"] == 88
 
 
+def test_timeline_dimensions_include_real_layer_summary(tmp_path):
+    manager = WorkspaceManager(apkg_home=tmp_path)
+    project = manager.register_project("test-project", str(tmp_path))
+
+    model = _make_model(overall_score=70)
+    model["entities"] = {
+        "controllers": [{"name": "UserController"}],
+        "services": [{"name": "UserService"}, {"name": "AuditService"}],
+        "repositories": [{"name": "UserRepository"}],
+    }
+    model["smell_analysis"] = {
+        "smells": [
+            {"entity": "UserController", "severity": "medium", "type": "fat_controller"},
+            {"entity": "UserService", "severity": "critical", "type": "god_class"},
+            {"entity": "Unknown", "severity": "critical", "type": "other"},
+        ]
+    }
+    model["architecture_analysis"]["smells"]["detected"] = [
+        {"entity": "UserController", "severity": "medium", "type": "excessive_dependencies"}
+    ]
+    manager.save_snapshot_to_db(project.id, model)
+
+    timeline = manager.get_snapshot_timeline(project.id, dimensions=True)
+
+    assert len(timeline) == 1
+    entry = timeline[0]
+    assert entry["complexity_score"] == 80
+    assert entry["coupling_score"] == 75
+    assert entry["maintainability_score"] == 90
+    assert entry["cohesion_score"] == 85
+    assert entry["layers"] == {
+        "controllers": {"entities": 1, "smells": 1, "code_smells": 1, "critical": 0},
+        "services": {"entities": 2, "smells": 0, "code_smells": 1, "critical": 1},
+        "repositories": {"entities": 1, "smells": 0, "code_smells": 0, "critical": 0},
+    }
+
+
+def test_timeline_without_dimensions_does_not_pay_for_layer_summary(tmp_path):
+    manager = WorkspaceManager(apkg_home=tmp_path)
+    project = manager.register_project("test-project", str(tmp_path))
+    manager.save_snapshot_to_db(project.id, _make_model())
+
+    timeline = manager.get_snapshot_timeline(project.id)
+
+    assert "layers" not in timeline[0]
+    assert "complexity_score" not in timeline[0]
+
+
 def test_compare_snapshots(tmp_path):
     manager = WorkspaceManager(apkg_home=tmp_path)
     project = manager.register_project("test-project", str(tmp_path))

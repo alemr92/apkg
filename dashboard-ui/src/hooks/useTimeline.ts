@@ -43,7 +43,7 @@ export function useTimeline(projectId: string): UseTimelineReturn {
           return;
         }
 
-        const data = await api.getProjectTimeline(projectId);
+        const data = await api.getProjectTimeline(projectId, true);
         if (!cancelled) {
           setTimeline(data);
         }
