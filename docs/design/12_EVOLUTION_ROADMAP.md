@@ -117,7 +117,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F2-3 | Matriz de capacidades de analizadores | Transparencia sobre Semgrep/PyDriller/Postgres | ✅ `GET /api/capabilities` |
 | F2-4 | Recomendaciones con esfuerzo e impacto verificables | Priorización accionable | ⏳ Pendiente |
 | F2-5 | Tendencias por dimensión y por capa | Detectar degradación temprana | ⏳ Pendiente |
-| F2-6 | Alertas de umbral (score, críticos, ciclos) | Vigilancia proactiva | ⏳ Pendiente |
+| F2-6 | Alertas de umbral (score, críticos, ciclos) | Vigilancia proactiva | ✅ Umbrales persistidos y panel de notificaciones |
 | F2-7 | Observabilidad de jobs: correlación, métricas, cancelación | Operación fiable | ✅ Métricas, cancelación y reintentos con backoff |
 | F2-8 | Export SVG/PNG unificado de diagramas | Compartir arquitectura fuera de APKG | 🟡 Mermaid SVG/PNG; falta unificar el resto |
 
