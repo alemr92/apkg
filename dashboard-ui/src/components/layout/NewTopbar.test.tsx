@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { NewTopbar } from './NewTopbar';
 
-const model = {
+const baseModel = {
   metadata: { project_name: 'Demo', version: '2.6.0' },
 };
 
-function renderTopbar() {
+function renderTopbar(model: Record<string, any> = baseModel) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -30,6 +30,7 @@ function renderTopbar() {
 
 describe('NewTopbar', () => {
   beforeEach(() => {
+    localStorage.clear();
     useDashboardStore.setState({ locale: 'es', theme: 'dark' });
     sessionStorage.setItem('isStaticMode', 'true');
     sessionStorage.setItem(
@@ -55,6 +56,27 @@ describe('NewTopbar', () => {
 
     expect(screen.getByText('No hay notificaciones')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cerrar notificaciones' })).toBeInTheDocument();
+  });
+
+  it('shows threshold alerts computed from the analysis model', () => {
+    renderTopbar({
+      ...baseModel,
+      architecture_analysis: {
+        score: { overall: 44.17 },
+        graph: { num_cycles: 0 },
+      },
+      smell_analysis: { summary: { critical: 62 } },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Notificaciones' }));
+
+    expect(
+      screen.getByText('Puntuación 44 por debajo del mínimo 70'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('62 hallazgos críticos superan el máximo de 10'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('No hay notificaciones')).not.toBeInTheDocument();
   });
 
   it('switches to English from the language button', () => {

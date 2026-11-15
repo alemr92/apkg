@@ -1,7 +1,13 @@
+import { useState } from 'react';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { useTranslation } from '@/hooks/useTranslation';
-import { Sun, Moon, Globe, User, Shield, Palette } from 'lucide-react';
+import { Sun, Moon, Globe, User, Shield, Palette, BellRing } from 'lucide-react';
 import { WorkspaceLayout } from '@/components/layout/WorkspaceLayout';
+import {
+  type AlertThresholds,
+  loadAlertThresholds,
+  saveAlertThresholds,
+} from '@/lib/alerts';
 
 export function SettingsPage() {
   const theme = useDashboardStore((s) => s.theme);
@@ -9,8 +15,17 @@ export function SettingsPage() {
   const locale = useDashboardStore((s) => s.locale);
   const setLocale = useDashboardStore((s) => s.setLocale);
   const { t } = useTranslation();
+  const [thresholds, setThresholds] = useState<AlertThresholds>(() => loadAlertThresholds());
 
   const isDark = theme === 'dark';
+
+  const updateThreshold = (key: keyof AlertThresholds, rawValue: string) => {
+    const next = saveAlertThresholds({
+      ...thresholds,
+      [key]: Number(rawValue),
+    } as Partial<AlertThresholds>);
+    setThresholds(next);
+  };
 
   const toggleTheme = () => {
     const nextDark = !isDark;
@@ -54,6 +69,36 @@ export function SettingsPage() {
           icon: Globe,
         },
       ],
+    },
+  ];
+
+  const alertRows: Array<{
+    key: keyof AlertThresholds;
+    label: string;
+    hint: string;
+    min: number;
+    max: number;
+  }> = [
+    {
+      key: 'scoreMin',
+      label: t.get('alerts.scoreMinLabel'),
+      hint: t.get('alerts.scoreMinHint'),
+      min: 0,
+      max: 100,
+    },
+    {
+      key: 'criticalMax',
+      label: t.get('alerts.criticalMaxLabel'),
+      hint: t.get('alerts.criticalMaxHint'),
+      min: 0,
+      max: 100000,
+    },
+    {
+      key: 'cyclesMax',
+      label: t.get('alerts.cyclesMaxLabel'),
+      hint: t.get('alerts.cyclesMaxHint'),
+      min: 0,
+      max: 100000,
     },
   ];
 
@@ -102,6 +147,38 @@ export function SettingsPage() {
             </div>
           );
         })}
+      </div>
+
+      <div className="rounded-2xl border border-border/60 overflow-hidden"
+        style={{ background: 'var(--surface)' }}>
+        <div className="px-5 py-4 border-b border-border/60 flex items-center gap-2.5">
+          <BellRing aria-hidden="true" size={15} style={{ color: 'var(--violet)' }} />
+          <h2 className="text-sm font-bold text-[var(--foreground)]">{t.get('alerts.title')}</h2>
+        </div>
+        <p className="px-5 pt-4 text-xs text-[var(--muted-foreground)]">
+          {t.get('alerts.description')}
+        </p>
+        <div className="divide-y divide-border/60 mt-3">
+          {alertRows.map((row) => (
+            <div key={row.key} className="flex items-center justify-between gap-4 px-5 py-3.5">
+              <div className="min-w-0">
+                <p className="text-sm text-[var(--foreground)]">{row.label}</p>
+                <p className="text-xs text-[var(--muted-foreground)] mt-0.5">{row.hint}</p>
+              </div>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={row.min}
+                max={row.max}
+                step={1}
+                value={thresholds[row.key]}
+                aria-label={row.label}
+                onChange={(event) => updateThreshold(row.key, event.target.value)}
+                className="input-field w-20 shrink-0 px-2.5 py-1.5 text-right text-sm"
+              />
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="rounded-2xl border border-border/60 p-5 text-center"

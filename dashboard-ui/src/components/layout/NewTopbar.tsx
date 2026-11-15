@@ -5,6 +5,12 @@ import { Bell, ChevronDown, GitBranch, Menu, Moon, Play, Search, Sun } from 'luc
 import { useSearchStore } from '@/state/searchStore';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import {
+  ALERT_THRESHOLDS_EVENT,
+  type ThresholdAlert,
+  evaluateThresholds,
+  loadAlertThresholds,
+} from '@/lib/alerts';
 import { useNavigate, useParams } from 'react-router-dom';
 
 interface NewTopbarProps {
@@ -29,6 +35,49 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [projectSearchQuery, setProjectSearchQuery] = useState('');
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [alertThresholds, setAlertThresholds] = useState(() => loadAlertThresholds());
+
+  useEffect(() => {
+    const refresh = () => setAlertThresholds(loadAlertThresholds());
+    window.addEventListener(ALERT_THRESHOLDS_EVENT, refresh);
+    return () => window.removeEventListener(ALERT_THRESHOLDS_EVENT, refresh);
+  }, []);
+
+  const alerts = useMemo(
+    () => evaluateThresholds(model, alertThresholds),
+    [model, alertThresholds],
+  );
+
+  const alertMessage = useCallback(
+    (alert: ThresholdAlert): string => {
+      if (alert.id === 'score') {
+        return t.replace(t.get('alerts.scoreAlert'), {
+          value: alert.value,
+          threshold: alert.threshold,
+        });
+      }
+      if (alert.id === 'critical') {
+        return t.replace(t.get('alerts.criticalAlert'), {
+          value: alert.value,
+          threshold: alert.threshold,
+        });
+      }
+      return t.replace(t.get('alerts.cyclesAlert'), {
+        value: alert.value,
+        threshold: alert.threshold,
+      });
+    },
+    [t],
+  );
+
+  const alertViewLabel = useCallback(
+    (alert: ThresholdAlert): string => {
+      if (alert.id === 'score') return t.get('alerts.viewOverview');
+      if (alert.id === 'critical') return t.get('alerts.viewRisks');
+      return t.get('alerts.viewArchitecture');
+    },
+    [t],
+  );
 
   const { projectId, '*': section } = useParams();
   const isDark = theme !== 'light';
@@ -330,6 +379,15 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
             aria-label={t.get('topbar.notifications')}
           >
             <Bell size={17} aria-hidden="true" />
+            {alerts.length > 0 && (
+              <span
+                className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold text-white"
+                style={{ background: 'var(--coral)' }}
+                aria-hidden="true"
+              >
+                {alerts.length}
+              </span>
+            )}
           </button>
 
           {notificationsOpen && (
@@ -351,9 +409,43 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
                     {t.get('topbar.notifications', 'Notificaciones')}
                   </span>
                 </div>
-                <p className="py-6 text-center text-xs text-[var(--muted-foreground)]">
-                  {t.get('topbar.noNotifications')}
-                </p>
+                {alerts.length === 0 ? (
+                  <p className="py-6 text-center text-xs text-[var(--muted-foreground)]">
+                    {t.get('topbar.noNotifications')}
+                  </p>
+                ) : (
+                  <ul className="max-h-64 space-y-1 overflow-y-auto py-1.5">
+                    {alerts.map((alert) => (
+                      <li key={alert.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            useDashboardStore.getState().setActiveSection(alert.route);
+                            setNotificationsOpen(false);
+                          }}
+                          className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-[var(--surface-muted)]"
+                        >
+                          <span
+                            className="mt-1 h-1.5 w-1.5 flex-shrink-0 rounded-full"
+                            style={{
+                              background:
+                                alert.severity === 'critical' ? 'var(--coral)' : 'var(--gold)',
+                            }}
+                            aria-hidden="true"
+                          />
+                          <span className="min-w-0">
+                            <span className="block text-[11px] font-semibold text-[var(--foreground)]">
+                              {alertMessage(alert)}
+                            </span>
+                            <span className="block text-[10px] text-[var(--muted-foreground)]">
+                              {alertViewLabel(alert)}
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <div className="border-t border-[var(--border)] pt-1.5 text-center">
                   <button
                     type="button"
