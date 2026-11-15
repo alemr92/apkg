@@ -15,6 +15,7 @@ import { useParams } from 'react-router-dom';
 import { api } from '@/lib/api';
 import { useTranslation } from '@/hooks/useTranslation';
 import { EmptyState, PageHeader, PremiumCard } from '@/components/premium';
+import { formatMetricKey, normalizeRecommendations } from '@/lib/recommendations';
 
 interface AIInsightsViewProps {
   model: AnalysisModel;
@@ -24,6 +25,11 @@ interface AIInsightsViewProps {
 
 const CATEGORY_CONFIG: Record<string, { color: string; badge: 'critical' | 'warning' | 'success' | 'info' | 'error' }> = {
   architecture: { color: 'var(--gold)', badge: 'info' },
+  coupling: { color: 'var(--gold)', badge: 'warning' },
+  cohesion: { color: 'var(--sky)', badge: 'info' },
+  quality: { color: 'var(--rose)', badge: 'warning' },
+  dependencies: { color: 'var(--emerald)', badge: 'success' },
+  complexity: { color: 'var(--sky)', badge: 'info' },
   security: { color: 'var(--coral)', badge: 'critical' },
   performance: { color: 'var(--rose)', badge: 'warning' },
   refactor: { color: 'var(--sky)', badge: 'info' },
@@ -34,9 +40,18 @@ const CATEGORY_CONFIG: Record<string, { color: string; badge: 'critical' | 'warn
 };
 
 const IMPACT_COLORS: Record<string, string> = {
+  very_high: 'var(--coral)',
   high: 'var(--coral)',
   medium: 'var(--gold)',
   low: 'var(--emerald)',
+};
+
+const PRIORITY_COLORS: Record<string, string> = {
+  critical: 'var(--coral)',
+  high: 'var(--coral)',
+  medium: 'var(--gold)',
+  low: 'var(--emerald)',
+  info: 'var(--sky)',
 };
 
 type Translator = { get: (key: string, fallback?: string) => string };
@@ -62,75 +77,15 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
   const [chatInput, setChatInput] = useState('');
   const { t, locale } = useTranslation();
 
-  const modelInsights = useMemo(() => {
-    const archInsights = model?.architecture_analysis?.insights;
-    const summaryInsights = model?.summary?.insights;
+  const formatNumber = (value: number) =>
+    new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'es-ES', {
+      maximumFractionDigits: 2,
+    }).format(value);
 
-    let safeArch: any[] = [];
-    if (archInsights) {
-      if (Array.isArray(archInsights)) {
-        safeArch = archInsights;
-      } else if (Array.isArray((archInsights as any).all)) {
-        safeArch = (archInsights as any).all;
-      } else if (Array.isArray((archInsights as any).top_insights)) {
-        safeArch = (archInsights as any).top_insights;
-      }
-    }
-    const safeSummary = Array.isArray(summaryInsights) ? summaryInsights : [];
-    const combined = [...safeArch, ...safeSummary];
-    if (combined.length > 0) return combined;
+  const metricLabel = (key: string) =>
+    t.get(`aiInsights.metricLabels.${key}`, formatMetricKey(key));
 
-    const summaryRisks = model?.summary?.risks;
-    if (Array.isArray(summaryRisks) && summaryRisks.length > 0) {
-      return summaryRisks.map((r: any, i: number) => ({
-        id: `risk-derived-${i}`,
-        type: r.type || 'risk',
-        category: r.type?.toLowerCase?.().includes('security')
-          ? 'security'
-          : r.type?.toLowerCase?.().includes('circular')
-            ? 'architecture'
-            : r.severity === 'critical' || r.severity === 'high'
-              ? 'performance'
-              : 'architecture',
-        title: r.type || t.get('aiInsights.fallbackRisk'),
-        description: r.description || '',
-        impact:
-          r.severity === 'critical'
-            ? 'high'
-            : r.severity === 'high'
-              ? 'high'
-              : r.severity === 'medium'
-                ? 'medium'
-                : 'low',
-        effort: r.severity === 'critical' ? 'large' : r.severity === 'high' ? 'medium' : 'quick',
-        reasoning: r.recommendation || '',
-        affected_entities: r.component ? [r.component] : [],
-      }));
-    }
-    return [];
-  }, [model, t]);
-
-  const recommendationsList = useMemo(() => {
-    return modelInsights.slice(0, 12).map((ins: any, i: number) => ({
-      id: ins.id || `insight_${i}`,
-      type: ins.type || 'risk',
-      category: ins.type || ins.category || 'architecture',
-      title: ins.title || ins.message || ins.description || t.get('aiInsights.fallbackInsight'),
-      description: ins.description || ins.message || ins.title || '',
-      impact:
-        ins.priority === 'critical' || ins.severity === 'critical'
-          ? 'high'
-          : ins.priority === 'high' || ins.severity === 'high'
-            ? 'high'
-            : ins.priority === 'medium'
-              ? 'medium'
-              : 'low',
-      effort: ins.effort || (ins.priority === 'critical' ? 'large' : ins.priority === 'high' ? 'medium' : 'quick'),
-      reasoning:
-        ins.recommendation || ins.reasoning || t.get('aiInsights.derivedReasoning'),
-      affected_entities: Array.isArray(ins.affected_entities) ? ins.affected_entities : [],
-    }));
-  }, [modelInsights, t]);
+  const recommendationsList = useMemo(() => normalizeRecommendations(model), [model]);
 
 
   const [chatMessages, setChatMessages] = useState<{ role: string; text: string }[]>([]);
@@ -446,8 +401,11 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
           ) : (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {recommendations.map((rec) => {
-                const color = categoryColor(rec.category);
-                const impactColor = IMPACT_COLORS[rec.impact] || 'var(--muted-foreground)';
+                const impactColor = rec.impact ? IMPACT_COLORS[rec.impact] || 'var(--muted-foreground)' : null;
+                const priorityColor = rec.priority
+                  ? PRIORITY_COLORS[rec.priority.toLowerCase()] || 'var(--muted-foreground)'
+                  : null;
+                const isStrength = rec.category === 'strength' || rec.category === 'observation';
                 return (
                   <PremiumCard key={rec.id} className="flex flex-col gap-3 p-5">
                     <div className="flex items-center justify-between gap-2">
@@ -466,22 +424,74 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
 
                     <p className="flex-1 text-xs leading-relaxed text-[var(--muted-foreground)]">{rec.description}</p>
 
+                    {rec.metrics.length > 0 && (
+                      <ul className="space-y-1" aria-label={t.get('aiInsights.metricsTitle')}>
+                        {rec.metrics.slice(0, 3).map((metric) => (
+                          <li
+                            key={metric.key}
+                            className="flex flex-wrap items-baseline gap-1.5 text-[10px] text-[var(--muted-foreground)]"
+                          >
+                            <span className="font-semibold text-[var(--foreground)]">
+                              {metricLabel(metric.key)}
+                            </span>
+                            {metric.before !== null && (
+                              <span>
+                                {t.replace(t.get('aiInsights.metricBefore'), {
+                                  value: formatNumber(metric.before),
+                                })}
+                              </span>
+                            )}
+                            {metric.after !== null && (
+                              <span className="text-[var(--emerald)]">
+                                {t.replace(t.get('aiInsights.metricAfter'), {
+                                  value: formatNumber(metric.after),
+                                })}
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
                     <div className="mt-auto flex flex-wrap items-center gap-2 pt-2">
-                      <span
-                        className="flex-shrink-0 rounded border px-2 py-0.5 text-[10px] font-semibold uppercase"
-                        style={{
-                          borderColor: impactColor,
-                          background: `color-mix(in oklch, ${impactColor} 8%, transparent)`,
-                          color: impactColor,
-                        }}
-                      >
-                        {t.replace(t.get('aiInsights.impact'), {
-                          impact: t.get(`aiInsights.impactLabels.${rec.impact}`, rec.impact),
-                        })}
-                      </span>
-                      <span className="flex-shrink-0 rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--muted-foreground)]">
-                        {t.get(`aiInsights.effort.${rec.effort}`, rec.effort)}
-                      </span>
+                      {rec.priority && (
+                        <span
+                          className="flex-shrink-0 rounded border px-2 py-0.5 text-[10px] font-semibold uppercase"
+                          style={{
+                            borderColor: priorityColor || 'var(--border)',
+                            background: `color-mix(in oklch, ${priorityColor || 'var(--muted-foreground)'} 8%, transparent)`,
+                            color: priorityColor || 'var(--muted-foreground)',
+                          }}
+                        >
+                          {t.replace(t.get('aiInsights.priority'), {
+                            priority: t.get(`aiInsights.priorityLabels.${rec.priority}`, rec.priority),
+                          })}
+                        </span>
+                      )}
+                      {rec.impact && (
+                        <span
+                          className="flex-shrink-0 rounded border px-2 py-0.5 text-[10px] font-semibold uppercase"
+                          style={{
+                            borderColor: impactColor || 'var(--border)',
+                            background: `color-mix(in oklch, ${impactColor || 'var(--muted-foreground)'} 8%, transparent)`,
+                            color: impactColor || 'var(--muted-foreground)',
+                          }}
+                        >
+                          {t.replace(t.get('aiInsights.impact'), {
+                            impact: t.get(`aiInsights.impactLabels.${rec.impact}`, rec.impact),
+                          })}
+                        </span>
+                      )}
+                      {rec.effort && (
+                        <span className="flex-shrink-0 rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--muted-foreground)]">
+                          {t.get(`aiInsights.effort.${rec.effort}`, rec.effort)}
+                        </span>
+                      )}
+                      {rec.roiScore !== null && (
+                        <span className="flex-shrink-0 rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--muted-foreground)]">
+                          {t.replace(t.get('aiInsights.roi'), { roi: formatNumber(rec.roiScore) })}
+                        </span>
+                      )}
                     </div>
 
                     <div className="border-t border-[var(--border)] pt-3">
@@ -499,15 +509,76 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                         {t.get('aiInsights.why')}
                       </button>
                       {expanded === rec.id && (
-                        <p className="mt-2 rounded bg-[var(--surface-muted)] p-2.5 text-xs leading-relaxed text-[var(--muted-foreground)]">
-                          {rec.reasoning}
-                        </p>
+                        <div className="mt-2 space-y-3 rounded bg-[var(--surface-muted)] p-2.5 text-xs leading-relaxed text-[var(--muted-foreground)]">
+                          {rec.rationale && <p>{rec.rationale}</p>}
+                          {rec.confidence !== null && (
+                            <p className="text-[10px] font-semibold uppercase text-[var(--muted-foreground)]">
+                              {t.replace(t.get('aiInsights.confidence'), {
+                                value: formatNumber(Math.round(rec.confidence * 100)),
+                              })}
+                            </p>
+                          )}
+                          {rec.actionSteps.length > 0 && (
+                            <div>
+                              <p className="font-semibold text-[var(--foreground)]">
+                                {t.get('aiInsights.actionStepsTitle')}
+                              </p>
+                              <ol className="mt-1 list-decimal space-y-1 pl-4">
+                                {rec.actionSteps.map((step) => (
+                                  <li key={step.stepNumber}>
+                                    {step.description}
+                                    {step.expectedOutcome && (
+                                      <span className="block text-[10px] text-[var(--muted-foreground)]">
+                                        {t.replace(t.get('aiInsights.expectedOutcome'), {
+                                          outcome: step.expectedOutcome,
+                                        })}
+                                      </span>
+                                    )}
+                                  </li>
+                                ))}
+                              </ol>
+                            </div>
+                          )}
+                          {rec.affectedEntities.length > 0 && (
+                            <p>
+                              {t.replace(t.get('aiInsights.affectedEntities'), {
+                                entities: rec.affectedEntities.join(', '),
+                              })}
+                            </p>
+                          )}
+                          {rec.evidence && Object.keys(rec.evidence).length > 0 && (
+                            <div>
+                              <p className="font-semibold text-[var(--foreground)]">
+                                {t.get('aiInsights.evidenceTitle')}
+                              </p>
+                              <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                                {Object.entries(rec.evidence)
+                                  .filter(
+                                    ([, value]) =>
+                                      typeof value === 'number' || typeof value === 'string',
+                                  )
+                                  .slice(0, 6)
+                                  .map(([key, value]) => (
+                                    <li key={key}>
+                                      {metricLabel(key)}:{' '}
+                                      {typeof value === 'number' ? formatNumber(value) : value}
+                                    </li>
+                                  ))}
+                              </ul>
+                            </div>
+                          )}
+                          {!rec.rationale &&
+                            rec.actionSteps.length === 0 &&
+                            (!rec.evidence || Object.keys(rec.evidence).length === 0) && (
+                              <p>{t.get('aiInsights.derivedReasoning')}</p>
+                            )}
+                        </div>
                       )}
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-1">
                       <div className="flex gap-1.5">
-                        {rec.type !== 'strength' && rec.type !== 'observation' && (
+                        {!isStrength && (
                           applied.includes(rec.id) ? (
                             <span className="rounded-lg border border-[color-mix(in_oklch,var(--emerald)_30%,var(--border))] bg-[color-mix(in_oklch,var(--emerald)_10%,transparent)] px-3 py-1.5 text-xs font-semibold text-[var(--emerald)]">
                               {t.get('aiInsights.reviewAnnotated')}
