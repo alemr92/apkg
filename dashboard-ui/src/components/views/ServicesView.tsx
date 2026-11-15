@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Search, Grid3X3, List, Share2, Server } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -7,6 +7,11 @@ import 'reactflow/dist/style.css';
 import type { AnalysisModel } from '@/types';
 import { Drawer2026, DrawerSection } from '../ui/Drawer2026.tsx';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
+import { computeVirtualWindow } from '@/lib/virtualRows';
+
+const TABLE_ROW_HEIGHT = 37;
+const TABLE_VIEWPORT_HEIGHT = 520;
+const TABLE_OVERSCAN = 6;
 
 interface ServicesViewProps {
   model: AnalysisModel;
@@ -137,6 +142,30 @@ export function ServicesView({ model }: ServicesViewProps) {
     );
   }, [entities, search]);
 
+  const [tableScrollTop, setTableScrollTop] = useState(0);
+  const tableScrollerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setTableScrollTop(0);
+    if (tableScrollerRef.current) {
+      tableScrollerRef.current.scrollTop = 0;
+    }
+  }, [search]);
+
+  const tableWindow = useMemo(
+    () =>
+      computeVirtualWindow({
+        count: filtered.length,
+        rowHeight: TABLE_ROW_HEIGHT,
+        viewportHeight: TABLE_VIEWPORT_HEIGHT,
+        scrollTop: tableScrollTop,
+        overscan: TABLE_OVERSCAN,
+      }),
+    [filtered.length, tableScrollTop],
+  );
+
+  const visibleRows = filtered.slice(tableWindow.start, tableWindow.end);
+
   const getRisk = useCallback(
     (entity: any): RiskLevel => smellsByEntity.get(entity.name) || 'none',
     [smellsByEntity],
@@ -234,9 +263,16 @@ export function ServicesView({ model }: ServicesViewProps) {
 
   const renderTable = () => (
     <PremiumCard className="overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-xs">
-          <thead>
+      <div
+        ref={tableScrollerRef}
+        className="max-h-[520px] overflow-auto"
+        onScroll={(event) => setTableScrollTop(event.currentTarget.scrollTop)}
+      >
+        <table
+          className="w-full border-collapse text-xs"
+          aria-rowcount={filtered.length + 1}
+        >
+          <thead className="sticky top-0 z-10" style={{ background: 'var(--surface)' }}>
             <tr className="border-b border-[var(--border)]">
               {['Nombre', 'Tipo', 'Métodos', 'Dependencias', 'LOC', 'Riesgo estático'].map((label) => (
                 <th key={label} className="px-4 py-2.5 text-left text-[11px] font-semibold text-[var(--muted-foreground)]">
@@ -246,29 +282,42 @@ export function ServicesView({ model }: ServicesViewProps) {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((service: any) => {
+            {tableWindow.topPadding > 0 && (
+              <tr aria-hidden="true" style={{ height: tableWindow.topPadding }}>
+                <td colSpan={6} style={{ padding: 0, border: 0 }} />
+              </tr>
+            )}
+            {visibleRows.map((service: any, offset: number) => {
               const risk = getRisk(service);
+              const rowIndex = tableWindow.start + offset;
               return (
                 <tr
-                  key={service.name}
+                  key={`${service._category || 'entity'}-${service.name || 'row'}-${rowIndex}`}
+                  aria-rowindex={rowIndex + 2}
                   onClick={() => handleServiceClick(service)}
+                  style={{ height: TABLE_ROW_HEIGHT }}
                   className="cursor-pointer border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-muted)]"
                 >
-                  <td className="px-4 py-2.5 font-medium text-[var(--foreground)]">{service.name}</td>
-                  <td className="px-4 py-2.5 text-[var(--muted-foreground)]">
+                  <td className="whitespace-nowrap px-4 py-2.5 font-medium text-[var(--foreground)]">{service.name}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5 text-[var(--muted-foreground)]">
                     {displayType(service)}
                   </td>
-                  <td className="px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">{service.methods?.length || 0}</td>
-                  <td className="px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">
+                  <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">{service.methods?.length || 0}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">
                     {service.dependencies?.length || 0}
                   </td>
-                  <td className="px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">{entityLoc(service)}</td>
-                  <td className="px-4 py-2.5 font-semibold" style={{ color: riskColor(risk) }}>
+                  <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">{entityLoc(service)}</td>
+                  <td className="whitespace-nowrap px-4 py-2.5 font-semibold" style={{ color: riskColor(risk) }}>
                     {riskLabel(risk)}
                   </td>
                 </tr>
               );
             })}
+            {tableWindow.bottomPadding > 0 && (
+              <tr aria-hidden="true" style={{ height: tableWindow.bottomPadding }}>
+                <td colSpan={6} style={{ padding: 0, border: 0 }} />
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
