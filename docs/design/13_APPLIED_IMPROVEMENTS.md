@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 20 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 23 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -31,6 +31,9 @@
 | 18 | i18n del shell y de la página de Ajustes del workspace | `fdbc3e9` | 0 textos fijos en la topbar; notificaciones, tema e idioma traducidos |
 | 19 | Tipos TypeScript generados desde OpenAPI | `8cd10ad` | Esquemas y operaciones generados; prueba de deriva contra el esquema vivo |
 | 20 | Alertas de umbral sobre el modelo real | `b6a88bb` | Puntuación, hallazgos críticos y ciclos; umbrales persistidos y panel de notificaciones |
+| 21 | Virtualización de la tabla ilimitada de Servicios | `14900d3` | Ventana de filas de 520 px con espaciadores, `aria-rowcount`/`aria-rowindex` y reinicio al buscar |
+| 22 | Recomendaciones con esfuerzo, impacto y evidencia reales | `77050cdf` | 13 recomendaciones reales en `spring-rest-full`; esfuerzo/impacto/ROI/métricas/pasos/evidencia del modelo |
+| 23 | Tendencias por dimensión y por capa | `022b170` | Series reales de snapshots; capa con olores de arquitectura, olores de código y críticos separados |
 
 ---
 
@@ -211,6 +214,33 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - `alerts.test.ts` cubre la lectura del modelo real, los respaldos, los valores ausentes, las severidades, la evaluación y el almacenamiento con normalización (10 pruebas). `NewTopbar.test.tsx` verifica las alertas visibles y `SettingsPage.test.tsx` la persistencia desde los campos.
 - Verificado en el navegador real con `spring-rest-full`: puntuación 43 y 62 hallazgos críticos generan 2 alertas; al fijar la puntuación mínima en 40 queda solo la alerta de hallazgos críticos, sin errores de consola.
 
+### 2.21 Virtualización de la tabla de Servicios
+
+- `lib/virtualRows.ts` calcula la ventana visible (`start`, `end`, `topSpacer`, `bottomSpacer`) a partir del scroll, la altura de fila y el alto del viewport, con funciones puras y 5 pruebas (`virtualRows.test.ts`).
+- `ServicesView` mantiene la vista de tarjetas y la de grafo, y solo la tabla usa ventana: el contenedor mide 520 px, inserta filas espaciadoras arriba y abajo y conserva la cabecera pegajosa.
+- La tabla expone `aria-rowcount` y `aria-rowindex` para que la semántica siga siendo correcta aunque solo haya una ventana de filas en el DOM; las claves de fila combinan categoría, nombre e índice para evitar duplicados.
+- Al cambiar la búsqueda se reinicia el scroll y la ventana, de modo que el filtro no deja al usuario en una posición vacía.
+- Verificado con `spring-rest-full`: 27 filas reales, 22 en el DOM, `aria-rowcount=28`, la ventana se desplaza al hacer scroll y el filtro reinicia el scroll; 0 errores de consola.
+- Resultado: 17 archivos / 74 pruebas, build correcto y bundle 1.534,0 KB total / 204,7 KB máximo.
+
+### 2.22 Recomendaciones con esfuerzo, impacto y evidencia
+
+- `lib/recommendations.ts` normaliza las dos fuentes reales del modelo: `analysis_report.recommendations` (esfuerzo, impacto, ROI, pasos y métricas antes/después explícitos) y `architecture_analysis.insights` (prioridad, confianza y evidencia).
+- Cuando una fuente no aporta esfuerzo o impacto, el campo queda en `null` y la interfaz no lo inventa: las insights muestran prioridad y evidencia, no una estimación falsa.
+- La vista muestra métricas del modelo (`metrics_before`/`metrics_after_expected`), pasos de acción con resultado esperado, entidades afectadas, confianza y evidencia; las etiquetas de métrica se traducen por clave.
+- Deduplica por título entre ambas fuentes y ordena primero las recomendaciones estructuradas, luego por ROI y prioridad.
+- Verificado con `spring-rest-full`: 13 recomendaciones reales (3 estructuradas + 10 insights), pasos y métricas visibles al expandir, 0 errores de consola.
+- `recommendations.test.ts` cubre ambas fuentes, la ausencia de esfuerzo/impacto, la deduplicación, el respaldo de riesgos y el formateo de claves (5 pruebas); `AIInsightsView.test.tsx` verifica render en español e inglés.
+
+### 2.23 Tendencias por dimensión y por capa
+
+- `WorkspaceManager.save_snapshot_to_db` persiste un bloque `layers` por snapshot con `entities`, `smells` (olores de arquitectura de `architecture_analysis.smells.detected`), `code_smells` y `critical` (de `smell_analysis.smells`). Los snapshots antiguos no lo tienen y se tratan como opcionales.
+- `get_snapshot_timeline(dimensions=True)` devuelve las puntuaciones de dimensión y el bloque `layers` ya parseado; la consulta sin dimensiones no paga el coste de leer `summary_json`.
+- `lib/trends.ts` construye las series de dimensión y de capa solo con datos reales: los snapshots sin dimensiones se omiten en lugar de dibujarse como cero, y las capas usan únicamente snapshots con el desglose actual (`code_smells`) para no mezclar semánticas antiguas en un delta engañoso.
+- `DimensionTrends` muestra una gráfica de líneas por dimensión y una tabla por capa con olores de arquitectura, olores de código y críticos, con deltas solo cuando hay dos puntos comparables; sin datos muestra un estado vacío honesto.
+- Verificado con `spring-basic-audit`: 6 snapshots, 4 con desglose, la tabla muestra controladores con 1 olor de arquitectura, 11 olores de código y 10 críticos; `spring-rest-full` (un snapshot) muestra ambos estados vacíos; 0 errores de consola.
+- `trends.test.ts` cubre orden, omisión de dimensiones ausentes, series por capa, separación de olores y deltas (6 pruebas); `tests/test_workspace_snapshots.py` añade 2 pruebas del bloque de capas.
+
 ---
 
 ## 3. Validación acumulada
@@ -220,10 +250,11 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_pdf_document_quality.py tests/test_pdf_modern_selection.py tests/test_exporters.py` | 51 pruebas correctas |
 | `pytest tests/test_worker_retries.py tests/test_worker_observability.py tests/test_worker.py tests/test_analysis_trigger.py tests/test_analysis_websocket.py` | 54 pruebas correctas |
 | `pytest tests/test_openapi_types.py` | 2 pruebas correctas |
+| `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 14 pruebas correctas |
 | `pytest -q` | 1.122 pruebas correctas, 8 omitidas |
-| `npm test` | 14 archivos / 56 pruebas correctas |
+| `npm test` | 17 archivos / 74 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.533,5 KB total, 204,7 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.537,2 KB total, 204,7 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 3 pruebas E2E correctas, 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |
@@ -250,4 +281,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, shell y página de Ajustes del workspace), F2-7 (reintentos con backoff, además de métricas y cancelación), F1-5 (tipos generados y prueba de deriva) y F2-6 (alertas de umbral configurables). La comparación de snapshots se validó con un único snapshot real, por lo que su gráfica de deltas queda pendiente de comprobar con un segundo análisis. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-11, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.

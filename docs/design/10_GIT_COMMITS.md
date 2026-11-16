@@ -91,6 +91,9 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `fdbc3e9` | `refactor(i18n): localize workspace shell and settings page` | 0 textos fijos en la topbar; notificaciones, tema e idioma traducidos |
 | `8cd10ad` | `feat(api): generate frontend types from the OpenAPI schema` | Esquemas y operaciones generados; prueba de deriva contra el esquema vivo |
 | `b6a88bb` | `feat(alerts): surface threshold alerts from the analysis model` | Puntuación, hallazgos críticos y ciclos; umbrales persistidos y panel de notificaciones |
+| `14900d3` | `perf(services): virtualize the unbounded services table` | Ventana de filas, espaciadores y `aria-rowcount`/`aria-rowindex`; reinicio al buscar |
+| `77050cdf` | `feat(recommendations): surface verifiable effort, impact and evidence` | Normalización de ambas fuentes; esfuerzo/impacto/ROI/métricas/pasos/evidencia reales |
+| `022b170` | `feat(trends): add dimension and layer trends from real snapshots` | Series por dimensión y por capa; olores de arquitectura/código separados y deltas honestos |
 
 ### Validación acumulada de las mejoras
 

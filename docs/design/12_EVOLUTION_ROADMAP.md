@@ -96,7 +96,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F1-5 | Tipos generados desde OpenAPI + validación | Contrato frontend/backend verificable — ✅ generador y prueba de deriva |
 | F1-6 | Unificación de iconos en lucide-react | Menos dependencias |
 | F1-7 | i18n con diccionario central | Textos consistentes y traducibles — ✅ aplicado en vistas activas y shell |
-| F1-8 | Virtualización de tablas grandes | Rendimiento con proyectos grandes |
+| F1-8 | Virtualización de tablas grandes | Rendimiento con proyectos grandes — ✅ tabla de Servicios con ventana de filas |
 | F1-9 | Navegación por teclado en grafos | Accesibilidad real |
 | F1-10 | Regresión visual automatizada | Detecta cambios no intencionados |
 
@@ -115,8 +115,8 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F2-1 | Historial de informes persistido | Reutilizar y comparar exportaciones | ✅ `localStorage` por proyecto |
 | F2-2 | Comparación de snapshots además de ramas | Ver qué cambió entre análisis | ✅ Aplicado |
 | F2-3 | Matriz de capacidades de analizadores | Transparencia sobre Semgrep/PyDriller/Postgres | ✅ `GET /api/capabilities` |
-| F2-4 | Recomendaciones con esfuerzo e impacto verificables | Priorización accionable | ⏳ Pendiente |
-| F2-5 | Tendencias por dimensión y por capa | Detectar degradación temprana | ⏳ Pendiente |
+| F2-4 | Recomendaciones con esfuerzo e impacto verificables | Priorización accionable | ✅ Esfuerzo/impacto/ROI/evidencia reales |
+| F2-5 | Tendencias por dimensión y por capa | Detectar degradación temprana | ✅ Series reales de snapshots |
 | F2-6 | Alertas de umbral (score, críticos, ciclos) | Vigilancia proactiva | ✅ Umbrales persistidos y panel de notificaciones |
 | F2-7 | Observabilidad de jobs: correlación, métricas, cancelación | Operación fiable | ✅ Métricas, cancelación y reintentos con backoff |
 | F2-8 | Export SVG/PNG unificado de diagramas | Compartir arquitectura fuera de APKG | 🟡 Mermaid SVG/PNG; falta unificar el resto |
@@ -178,7 +178,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | M-08 | Tipos desde OpenAPI y validación | F1 | P1 | M | M | M-07 | ✅ Generado; respuestas sin `response_model` quedan `unknown` |
 | M-09 | Unificar iconos | F1 | P1 | B | B | — | ✅ |
 | M-10 | i18n centralizado | F1 | P1 | M | M | — | ✅ Vistas activas migradas; legacy se retira con F3-4 |
-| M-11 | Virtualizar tablas | F1 | P1 | M | B | — | ⏳ |
+| M-11 | Virtualizar tablas | F1 | P1 | M | B | — | ✅ Servicios con ventana de filas |
 | M-12 | Teclado en grafos | F1 | P1 | M | M | M-06 | 🟡 |
 | M-13 | Matriz de capacidades de analizadores | F2 | P2 | M | M | — | ✅ |
 | M-14 | Persistir historial de informes | F2 | P2 | M | M | — | 🟡 |
