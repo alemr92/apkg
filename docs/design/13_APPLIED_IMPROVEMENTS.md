@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 23 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 24 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -241,6 +241,15 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Verificado con `spring-basic-audit`: 6 snapshots, 4 con desglose, la tabla muestra controladores con 1 olor de arquitectura, 11 olores de código y 10 críticos; `spring-rest-full` (un snapshot) muestra ambos estados vacíos; 0 errores de consola.
 - `trends.test.ts` cubre orden, omisión de dimensiones ausentes, series por capa, separación de olores y deltas (6 pruebas); `tests/test_workspace_snapshots.py` añade 2 pruebas del bloque de capas.
 
+### 2.24 i18n de Servicios y Línea de tiempo
+
+- `ServicesView` ya no contiene etiquetas en español: categorías, estereotipos, niveles de riesgo, cabeceras de tabla, modos de vista, estados vacíos y secciones del panel lateral se resuelven con `t.get` sobre `servicesView.*`.
+- `TimelineView` usa `timelineView.*` para cabecera, pestañas, comparación de análisis, cronología, comparación de ramas, delta de métricas y recomendación de fusión; `buildTimelineVersions` acepta etiquetas localizadas y conserva los valores por defecto en español para no romper consumidores existentes.
+- El filtro de Servicios busca también por la categoría traducida, y las etiquetas de riesgo se comparten entre tarjetas, tabla y panel lateral.
+- `ServicesView.test.tsx` (nuevo) cubre cuadrícula, tabla, búsqueda, grafo y traducción completa al inglés; `TimelineView.test.tsx` añade la vista en inglés y `timeline.test.ts` verifica las etiquetas localizadas.
+- Verificado en el navegador real: `spring-rest-full` (27 componentes) y `spring-basic-audit` (6 snapshots) en español e inglés, con 0 errores de consola.
+- Resultado: 18 archivos / 81 pruebas, build correcto y bundle 1.539,1 KB total / 204,7 KB máximo.
+
 ---
 
 ## 3. Validación acumulada
@@ -252,9 +261,9 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_openapi_types.py` | 2 pruebas correctas |
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 14 pruebas correctas |
 | `pytest -q` | 1.122 pruebas correctas, 8 omitidas |
-| `npm test` | 17 archivos / 74 pruebas correctas |
+| `npm test` | 18 archivos / 81 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.537,2 KB total, 204,7 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.539,1 KB total, 204,7 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 3 pruebas E2E correctas, 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |
@@ -281,4 +290,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-11, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-11, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.

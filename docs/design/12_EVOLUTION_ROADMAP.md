@@ -95,7 +95,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F1-4 | Migración incremental a TypeScript estricto | Tipado en vistas y hooks |
 | F1-5 | Tipos generados desde OpenAPI + validación | Contrato frontend/backend verificable — ✅ generador y prueba de deriva |
 | F1-6 | Unificación de iconos en lucide-react | Menos dependencias |
-| F1-7 | i18n con diccionario central | Textos consistentes y traducibles — ✅ aplicado en vistas activas y shell |
+| F1-7 | i18n con diccionario central | Textos consistentes y traducibles — ✅ aplicado en vistas activas, Servicios, Línea de tiempo y shell |
 | F1-8 | Virtualización de tablas grandes | Rendimiento con proyectos grandes — ✅ tabla de Servicios con ventana de filas |
 | F1-9 | Navegación por teclado en grafos | Accesibilidad real |
 | F1-10 | Regresión visual automatizada | Detecta cambios no intencionados |
