@@ -95,6 +95,7 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `77050cdf` | `feat(recommendations): surface verifiable effort, impact and evidence` | Normalización de ambas fuentes; esfuerzo/impacto/ROI/métricas/pasos/evidencia reales |
 | `022b170` | `feat(trends): add dimension and layer trends from real snapshots` | Series por dimensión y por capa; olores de arquitectura/código separados y deltas honestos |
 | `df1a8c4e` | `refactor(i18n): localize services and timeline views` | Diccionarios `servicesView.*`/`timelineView.*`; etiquetas de versión localizadas; pruebas de ambas vistas en español e inglés |
+| `89987c14` | `refactor(i18n): localize sidebar groups and layout chrome` | Grupos de navegación, espacio de trabajo, estado de conexión, salto al contenido y cierre de navegación |
 
 ### Validación acumulada de las mejoras
 

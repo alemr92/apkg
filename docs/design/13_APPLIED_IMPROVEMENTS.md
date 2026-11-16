@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 24 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 25 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -250,6 +250,14 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Verificado en el navegador real: `spring-rest-full` (27 componentes) y `spring-basic-audit` (6 snapshots) en español e inglés, con 0 errores de consola.
 - Resultado: 18 archivos / 81 pruebas, build correcto y bundle 1.539,1 KB total / 204,7 KB máximo.
 
+### 2.25 i18n del shell de navegación y layout
+
+- `NewSidebar` traduce los cinco grupos de navegación (`sidebar.navGroups.*`), la etiqueta del espacio de trabajo, el estado de conexión (`APKG Core conectado`/`sin conexión`, `En línea`, `Bundle offline`) y el nombre accesible de la navegación; también se añadió `sidebar.compare`, que faltaba y dejaba el elemento «Comparar» en español.
+- `MainLayout` traduce el enlace de salto al contenido, el título del panel de entidad y el botón de cierre de la navegación móvil (`layout.*`).
+- `NewSidebar.test.tsx` (nuevo) cubre español, inglés y el modo estático, incluyendo que no se consulta la salud de la API en modo bundle.
+- Verificado en el navegador real: el shell completo cambia a inglés (incluido «Skip to content», «Project workspace», «Quality», «Delivery», «System», «Online») y vuelve a español sin cadenas residuales ni errores de consola.
+- Resultado: 19 archivos / 84 pruebas, build correcto y bundle 1.539,4 KB total / 204,7 KB máximo.
+
 ---
 
 ## 3. Validación acumulada
@@ -261,9 +269,9 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_openapi_types.py` | 2 pruebas correctas |
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 14 pruebas correctas |
 | `pytest -q` | 1.122 pruebas correctas, 8 omitidas |
-| `npm test` | 18 archivos / 81 pruebas correctas |
+| `npm test` | 19 archivos / 84 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.539,1 KB total, 204,7 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.539,4 KB total, 204,7 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 3 pruebas E2E correctas, 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |
