@@ -32,12 +32,14 @@ interface NavItem {
 }
 
 interface NavGroup {
+  key: string;
   label: string;
   items: NavItem[];
 }
 
 const NAV_GROUPS: NavGroup[] = [
   {
+    key: 'panorama',
     label: 'Panorama',
     items: [
       { id: 'overview', label: 'Vista general', icon: LayoutDashboard },
@@ -45,6 +47,7 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: 'architecture',
     label: 'Arquitectura',
     items: [
       { id: 'architecture', label: 'Arquitectura', icon: Layers },
@@ -57,6 +60,7 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: 'quality',
     label: 'Calidad',
     items: [
       { id: 'risks', label: 'Riesgos', icon: ShieldAlert },
@@ -65,6 +69,7 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: 'delivery',
     label: 'Entrega',
     items: [
       { id: 'reports', label: 'Informes', icon: FileText },
@@ -73,6 +78,7 @@ const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: 'system',
     label: 'Sistema',
     items: [
       { id: 'integrations', label: 'Integraciones', icon: Puzzle },
@@ -116,11 +122,11 @@ export function NewSidebar({ onClose }: NewSidebarProps) {
   };
 
   return (
-    <aside className="flex h-full w-full flex-col select-none" aria-label="Secciones del proyecto">
+    <aside className="flex h-full w-full flex-col select-none" aria-label={t.get('sidebar.sectionsAria')}>
       <button
         type="button"
         onClick={() => navigate('/')}
-        aria-label="APKG · Volver al inicio"
+        aria-label={t.get('sidebar.homeAria')}
         className="flex h-16 flex-shrink-0 items-center gap-3 border-b border-[var(--border)] px-4 text-left transition-colors hover:bg-[var(--surface-muted)]"
       >
         <svg className="h-8 w-8 flex-shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
@@ -131,16 +137,16 @@ export function NewSidebar({ onClose }: NewSidebarProps) {
         <span className="flex min-w-0 flex-col">
           <span className="text-sm font-semibold leading-none tracking-tight text-[var(--foreground)]">APKG</span>
           <span className="mt-1 text-[10px] tracking-[0.02em] text-[var(--faint-foreground)]">
-            Espacio de proyecto
+            {t.get('sidebar.workspaceLabel')}
           </span>
         </span>
       </button>
 
       <div className="flex-1 space-y-5 overflow-y-auto px-2.5 py-4 scrollbar-hide">
         {NAV_GROUPS.map((group) => (
-          <nav key={group.label} aria-label={group.label} className="space-y-0.5">
+          <nav key={group.key} aria-label={t.get(`sidebar.navGroups.${group.key}`, group.label)} className="space-y-0.5">
             <p className="px-2.5 pb-1.5 text-[10px] font-semibold tracking-[0.02em] text-[var(--faint-foreground)]">
-              {group.label}
+              {t.get(`sidebar.navGroups.${group.key}`, group.label)}
             </p>
             {group.items.map((item) => {
               const Icon = item.icon;
@@ -211,13 +217,21 @@ export function NewSidebar({ onClose }: NewSidebarProps) {
               />
             </span>
             <span className="truncate text-[10px] font-bold text-[var(--foreground)]">
-              {isStatic ? 'Informe estático' : isOnline ? 'APKG Core conectado' : 'APKG Core sin conexión'}
+              {isStatic
+                ? t.get('sidebar.status.staticReport')
+                : isOnline
+                  ? t.get('sidebar.status.coreConnected')
+                  : t.get('sidebar.status.coreDisconnected')}
             </span>
           </div>
           <div className="mt-1.5 flex items-center justify-between text-[9px] font-medium text-[var(--muted-foreground)]">
             <span>{t.get('sidebar.connection', 'Conexión')}</span>
             <span className="font-bold text-[var(--foreground)]">
-              {isStatic ? 'Bundle offline' : isOnline ? 'En línea' : 'No disponible'}
+              {isStatic
+                ? t.get('sidebar.status.offlineBundle')
+                : isOnline
+                  ? t.get('sidebar.status.online')
+                  : t.get('sidebar.status.unavailable')}
             </span>
           </div>
         </div>

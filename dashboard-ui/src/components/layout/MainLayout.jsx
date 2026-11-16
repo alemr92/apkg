@@ -2,6 +2,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useDashboardStore } from '@/state/dashboardStore';
+import { useTranslation } from '@/hooks/useTranslation';
 import { Drawer2026 } from '../ui/Drawer2026.tsx';
 
 export function MainLayout({
@@ -15,6 +16,7 @@ export function MainLayout({
   const theme = useDashboardStore((state) => state.theme);
   const mobileSidebarOpen = useDashboardStore((state) => state.mobileSidebarOpen);
   const setMobileSidebarOpen = useDashboardStore((state) => state.setMobileSidebarOpen);
+  const { t } = useTranslation();
 
   useEffect(() => {
     const html = document.documentElement;
@@ -33,7 +35,7 @@ export function MainLayout({
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-[var(--primary)] focus:px-3 focus:py-2 focus:text-xs focus:font-bold focus:text-[var(--primary-foreground)]"
       >
-        Saltar al contenido
+        {t.get('layout.skipToContent')}
       </a>
 
       {sidebar && (
@@ -56,7 +58,7 @@ export function MainLayout({
         </main>
       </div>
 
-      <Drawer2026 open={panelOpen} onClose={onPanelClose} title="Detalle de entidad">
+      <Drawer2026 open={panelOpen} onClose={onPanelClose} title={t.get('layout.entityDetail')}>
         {panel}
       </Drawer2026>
 
@@ -71,7 +73,7 @@ export function MainLayout({
           >
             <button
               type="button"
-              aria-label="Cerrar navegación"
+              aria-label={t.get('layout.closeNavigation')}
               className="absolute inset-0 bg-black/55 backdrop-blur-sm"
               onClick={() => setMobileSidebarOpen(false)}
             />
@@ -86,7 +88,7 @@ export function MainLayout({
               <button
                 type="button"
                 onClick={() => setMobileSidebarOpen(false)}
-                aria-label="Cerrar navegación"
+                aria-label={t.get('layout.closeNavigation')}
                 className="absolute right-2 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)]"
               >
                 <X size={16} aria-hidden="true" />

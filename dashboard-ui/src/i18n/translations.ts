@@ -52,12 +52,36 @@ export const translations = {
       newAnalysis: 'Nuevo análisis',
       importRepository: 'Importar repositorio',
       compareVersions: 'Comparar versiones',
+      compare: 'Comparar',
       generateReport: 'Generar informe',
       systemStatus: 'Estado de conexión',
       allOperational: 'API conectada',
       connection: 'Conexión',
+      workspaceLabel: 'Espacio de proyecto',
+      sectionsAria: 'Secciones del proyecto',
+      homeAria: 'APKG · Volver al inicio',
+      navGroups: {
+        panorama: 'Panorama',
+        architecture: 'Arquitectura',
+        quality: 'Calidad',
+        delivery: 'Entrega',
+        system: 'Sistema',
+      },
+      status: {
+        staticReport: 'Informe estático',
+        coreConnected: 'APKG Core conectado',
+        coreDisconnected: 'APKG Core sin conexión',
+        offlineBundle: 'Bundle offline',
+        online: 'En línea',
+        unavailable: 'No disponible',
+      },
     },
 
+    layout: {
+      skipToContent: 'Saltar al contenido',
+      entityDetail: 'Detalle de entidad',
+      closeNavigation: 'Cerrar navegación',
+    },
     // ─── KPI Cards ────────────────────────────────────────────────────────────────────────
     kpi: {
       architectureScore: 'PUNTUACIÓN\nARQUITECTURA',
@@ -873,6 +897,12 @@ export const translations = {
       needsAttention: 'Needs attention',
     },
 
+    layout: {
+      skipToContent: 'Skip to content',
+      entityDetail: 'Entity detail',
+      closeNavigation: 'Close navigation',
+    },
+
     // ─── KPI ──────────────────────────────────────────────────────────────────────────────
     kpi: {
       architectureScore: 'ARCHITECTURE\nSCORE',
@@ -926,10 +956,29 @@ export const translations = {
       newAnalysis: 'New Analysis',
       importRepository: 'Import Repository',
       compareVersions: 'Compare Versions',
+      compare: 'Compare',
       generateReport: 'Generate Report',
       systemStatus: 'Connection status',
       allOperational: 'API Connected',
       connection: 'Connection',
+      workspaceLabel: 'Project workspace',
+      sectionsAria: 'Project sections',
+      homeAria: 'APKG · Back to home',
+      navGroups: {
+        panorama: 'Panorama',
+        architecture: 'Architecture',
+        quality: 'Quality',
+        delivery: 'Delivery',
+        system: 'System',
+      },
+      status: {
+        staticReport: 'Static report',
+        coreConnected: 'APKG Core connected',
+        coreDisconnected: 'APKG Core offline',
+        offlineBundle: 'Offline bundle',
+        online: 'Online',
+        unavailable: 'Unavailable',
+      },
     },
 
     // ─── Metrics ──────────────────────────────────────────────────────────────────────────
