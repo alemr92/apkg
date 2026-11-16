@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TimelineEntry } from '@/types';
+import { useDashboardStore } from '@/state/dashboardStore';
 import { TimelineView } from './TimelineView';
 
 const timelineMock = vi.hoisted(() => ({
@@ -72,6 +73,7 @@ function renderView() {
 
 describe('TimelineView', () => {
   beforeEach(() => {
+    useDashboardStore.setState({ locale: 'es' });
     timelineMock.value = { timeline: [], isLoading: false, error: null };
   });
 
@@ -114,5 +116,29 @@ describe('TimelineView', () => {
     await waitFor(() => expect(api.getBranches).toHaveBeenCalledWith('/tmp/demo'));
     expect(screen.getByLabelText('Rama base')).toHaveValue('main');
     expect(screen.getByLabelText('Rama a comparar')).toHaveValue('feature');
+  });
+
+  it('translates the whole view to English', () => {
+    useDashboardStore.setState({ locale: 'en' });
+    timelineMock.value = {
+      timeline: [
+        entry({ analyzed_at: '2026-10-20T10:00:00Z', score: 72 }),
+        entry({ analyzed_at: '2026-10-21T10:00:00Z', score: 86 }),
+      ],
+      isLoading: false,
+      error: null,
+    };
+
+    renderView();
+
+    expect(screen.getByRole('heading', { name: 'Timeline' })).toBeInTheDocument();
+    expect(screen.getByText('2 versions recorded')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'History' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Compare branches' })).toBeInTheDocument();
+    expect(screen.getByText('Score evolution')).toBeInTheDocument();
+    expect(screen.getByLabelText('First version to compare')).toBeInTheDocument();
+    expect(screen.getByLabelText('Second version to compare')).toBeInTheDocument();
+    expect(screen.getAllByText('Findings: 2').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Hallazgos: 2')).not.toBeInTheDocument();
   });
 });

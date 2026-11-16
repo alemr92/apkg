@@ -16,6 +16,28 @@ export interface TimelineVersion {
   metrics: TimelineMetric[];
 }
 
+export interface TimelineLabels {
+  classes: string;
+  endpoints: string;
+  smells: string;
+  complexity: string;
+  coupling: string;
+  maintainability: string;
+  cohesion: string;
+  snapshot: string;
+}
+
+const DEFAULT_LABELS: TimelineLabels = {
+  classes: 'Clases',
+  endpoints: 'Endpoints',
+  smells: 'Hallazgos',
+  complexity: 'Complejidad',
+  coupling: 'Acoplamiento',
+  maintainability: 'Mantenibilidad',
+  cohesion: 'Cohesión',
+  snapshot: 'Snapshot',
+};
+
 function clampScore(value: number | null | undefined): number | null {
   if (typeof value !== 'number' || !Number.isFinite(value)) return null;
   return Math.max(0, Math.min(100, Math.round(value)));
@@ -27,7 +49,10 @@ function clampScore(value: number | null | undefined): number | null {
  * When several analyses happen on the same day, keep the latest one so the
  * timeline stays readable. API results are ordered oldest-first.
  */
-export function buildTimelineVersions(timeline: TimelineEntry[]): TimelineVersion[] {
+export function buildTimelineVersions(
+  timeline: TimelineEntry[],
+  labels: TimelineLabels = DEFAULT_LABELS,
+): TimelineVersion[] {
   if (!timeline?.length) return [];
 
   const dailyMap = new Map<string, TimelineEntry>();
@@ -45,18 +70,18 @@ export function buildTimelineVersions(timeline: TimelineEntry[]): TimelineVersio
       score,
       date: new Date(entry.analyzed_at).toLocaleDateString(),
       author: 'Git Auditor',
-      commit: `Snapshot ${index + 1}`,
+      commit: `${labels.snapshot} ${index + 1}`,
       prevScore,
       changes: [
-        `Clases: ${entry.classes_count}`,
-        `Endpoints: ${entry.endpoints_count}`,
-        `Hallazgos: ${entry.smells_count}`,
+        `${labels.classes}: ${entry.classes_count}`,
+        `${labels.endpoints}: ${entry.endpoints_count}`,
+        `${labels.smells}: ${entry.smells_count}`,
       ],
       metrics: [
-        { label: 'Complejidad', value: clampScore(entry.complexity_score) },
-        { label: 'Acoplamiento', value: clampScore(entry.coupling_score) },
-        { label: 'Mantenibilidad', value: clampScore(entry.maintainability_score) },
-        { label: 'Cohesión', value: clampScore(entry.cohesion_score) },
+        { label: labels.complexity, value: clampScore(entry.complexity_score) },
+        { label: labels.coupling, value: clampScore(entry.coupling_score) },
+        { label: labels.maintainability, value: clampScore(entry.maintainability_score) },
+        { label: labels.cohesion, value: clampScore(entry.cohesion_score) },
       ],
     };
   });

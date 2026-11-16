@@ -59,4 +59,25 @@ describe('buildTimelineVersions', () => {
     ]);
     expect(latest.changes).toEqual(['Clases: 12', 'Endpoints: 4', 'Hallazgos: 2']);
   });
+
+  it('accepts localized labels without changing the data', () => {
+    const [version] = buildTimelineVersions([entry()], {
+      classes: 'Classes',
+      endpoints: 'Endpoints',
+      smells: 'Findings',
+      complexity: 'Complexity',
+      coupling: 'Coupling',
+      maintainability: 'Maintainability',
+      cohesion: 'Cohesion',
+      snapshot: 'Snapshot',
+    });
+
+    expect(version.changes).toEqual(['Classes: 12', 'Endpoints: 4', 'Findings: 2']);
+    expect(version.metrics.map((metric) => metric.label)).toEqual([
+      'Complexity',
+      'Coupling',
+      'Maintainability',
+      'Cohesion',
+    ]);
+  });
 });

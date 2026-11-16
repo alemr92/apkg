@@ -8,6 +8,7 @@ import type { AnalysisModel } from '@/types';
 import { Drawer2026, DrawerSection } from '../ui/Drawer2026.tsx';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 import { computeVirtualWindow } from '@/lib/virtualRows';
+import { useTranslation } from '@/hooks/useTranslation';
 
 const TABLE_ROW_HEIGHT = 37;
 const TABLE_VIEWPORT_HEIGHT = 520;
@@ -19,32 +20,18 @@ interface ServicesViewProps {
 
 type ViewMode = 'grid' | 'table' | 'graph';
 type RiskLevel = 'high' | 'medium' | 'low' | 'none';
+type Translate = (key: string, fallback?: string) => string;
 
-const TAB_LABELS = ['Resumen', 'Endpoints', 'Dependencias', 'Detalle'];
+const DRAWER_TABS = ['summary', 'endpoints', 'dependencies', 'detail'] as const;
 
-const CATEGORY_LABELS: Record<string, string> = {
-  controllers: 'Controlador',
-  services: 'Servicio',
-  repositories: 'Repositorio',
-  dtos: 'DTO',
-  configs: 'Configuración',
-  mappers: 'Mapper',
-};
+const TABLE_HEADERS = ['name', 'type', 'methods', 'dependencies', 'loc', 'risk'] as const;
 
-const STEREOTYPE_LABELS: Record<string, string> = {
-  restcontroller: 'Controlador',
-  controller: 'Controlador',
-  service: 'Servicio',
-  repository: 'Repositorio',
-  dto: 'DTO',
-  entity: 'Entidad',
-  configuration: 'Configuración',
-  component: 'Componente',
-};
-
-function displayType(entity: any): string {
-  const raw = entity?.stereotype || CATEGORY_LABELS[entity?._category] || 'Componente';
-  return STEREOTYPE_LABELS[String(raw).toLowerCase()] || raw;
+function displayType(entity: any, get: Translate): string {
+  const category = entity?._category
+    ? get(`servicesView.categories.${entity._category}`, entity._category)
+    : '';
+  const raw = entity?.stereotype || category || get('servicesView.componentFallback');
+  return get(`servicesView.stereotypes.${String(raw).toLowerCase()}`, raw);
 }
 
 function entityLoc(entity: any): number {
@@ -67,11 +54,8 @@ function riskColor(level: RiskLevel): string {
   return 'var(--faint-foreground)';
 }
 
-function riskLabel(level: RiskLevel): string {
-  if (level === 'high') return 'Riesgo alto';
-  if (level === 'medium') return 'Riesgo medio';
-  if (level === 'low') return 'Riesgo bajo';
-  return 'Sin hallazgos';
+function riskLabel(level: RiskLevel, get: Translate): string {
+  return get(`servicesView.riskLevels.${level}`, level);
 }
 
 function domainColor(index: number): string {
@@ -80,6 +64,7 @@ function domainColor(index: number): string {
 }
 
 function ServiceGraphNode({ data }: { data?: any }) {
+  const { t } = useTranslation();
   const color = data?.color || 'var(--gold)';
   return (
     <div
@@ -88,7 +73,7 @@ function ServiceGraphNode({ data }: { data?: any }) {
     >
       <div className="flex items-center gap-1.5">
         <span className="h-1.5 w-1.5 rounded-full" style={{ background: riskColor(data?.status || 'none') }} />
-        {data?.label || 'Componente'}
+        {data?.label || t.get('servicesView.componentFallback')}
       </div>
     </div>
   );
@@ -97,6 +82,7 @@ function ServiceGraphNode({ data }: { data?: any }) {
 const nodeTypes = { serviceNode: ServiceGraphNode };
 
 export function ServicesView({ model }: ServicesViewProps) {
+  const { t } = useTranslation();
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
   const [search, setSearch] = useState('');
   const [drawerService, setDrawerService] = useState<any>(null);
@@ -138,9 +124,12 @@ export function ServicesView({ model }: ServicesViewProps) {
       (entity: any) =>
         (entity.name || '').toLowerCase().includes(query) ||
         (entity.stereotype || '').toLowerCase().includes(query) ||
-        (CATEGORY_LABELS[entity._category] || entity._category || '').toLowerCase().includes(query),
+        t
+          .get(`servicesView.categories.${entity._category}`, entity._category || '')
+          .toLowerCase()
+          .includes(query),
     );
-  }, [entities, search]);
+  }, [entities, search, t]);
 
   const [tableScrollTop, setTableScrollTop] = useState(0);
   const tableScrollerRef = useRef<HTMLDivElement | null>(null);
@@ -185,12 +174,12 @@ export function ServicesView({ model }: ServicesViewProps) {
         type: 'serviceNode',
         position: { x: 120 + (index % 6) * 170, y: 60 + Math.floor(index / 6) * 110 },
         data: {
-          label: service.name || 'Componente',
+          label: service.name || t.get('servicesView.componentFallback'),
           status: getRisk(service),
           color: domainColor(index),
         },
       })),
-    [filtered, getRisk],
+    [filtered, getRisk, t],
   );
 
   const graphEdges: Edge[] = useMemo(() => {
@@ -241,18 +230,18 @@ export function ServicesView({ model }: ServicesViewProps) {
                 <Server size={18} aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-[var(--foreground)]">{service.name || 'Sin nombre'}</p>
+                <p className="truncate text-sm font-semibold text-[var(--foreground)]">{service.name || t.get('servicesView.unnamed')}</p>
                 <p className="text-[11px] text-[var(--muted-foreground)]">
-                  {displayType(service)}
+                  {displayType(service, t.get)}
                 </p>
               </div>
               <span className="text-[11px] font-semibold" style={{ color: riskColor(risk) }}>
-                {riskLabel(risk)}
+                {riskLabel(risk, t.get)}
               </span>
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted-foreground)]">
-              <span>{service.methods?.length || 0} métodos</span>
-              <span>{service.dependencies?.length || 0} dependencias</span>
+              <span>{t.replace(t.get('servicesView.methodsCount'), { count: service.methods?.length || 0 })}</span>
+              <span>{t.replace(t.get('servicesView.dependenciesCount'), { count: service.dependencies?.length || 0 })}</span>
               {entityLoc(service) ? <span>{entityLoc(service)} LOC</span> : null}
             </div>
           </motion.button>
@@ -274,9 +263,9 @@ export function ServicesView({ model }: ServicesViewProps) {
         >
           <thead className="sticky top-0 z-10" style={{ background: 'var(--surface)' }}>
             <tr className="border-b border-[var(--border)]">
-              {['Nombre', 'Tipo', 'Métodos', 'Dependencias', 'LOC', 'Riesgo estático'].map((label) => (
-                <th key={label} className="px-4 py-2.5 text-left text-[11px] font-semibold text-[var(--muted-foreground)]">
-                  {label}
+              {TABLE_HEADERS.map((key) => (
+                <th key={key} className="px-4 py-2.5 text-left text-[11px] font-semibold text-[var(--muted-foreground)]">
+                  {t.get(`servicesView.tableHeaders.${key}`)}
                 </th>
               ))}
             </tr>
@@ -300,7 +289,7 @@ export function ServicesView({ model }: ServicesViewProps) {
                 >
                   <td className="whitespace-nowrap px-4 py-2.5 font-medium text-[var(--foreground)]">{service.name}</td>
                   <td className="whitespace-nowrap px-4 py-2.5 text-[var(--muted-foreground)]">
-                    {displayType(service)}
+                    {displayType(service, t.get)}
                   </td>
                   <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">{service.methods?.length || 0}</td>
                   <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">
@@ -308,7 +297,7 @@ export function ServicesView({ model }: ServicesViewProps) {
                   </td>
                   <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">{entityLoc(service)}</td>
                   <td className="whitespace-nowrap px-4 py-2.5 font-semibold" style={{ color: riskColor(risk) }}>
-                    {riskLabel(risk)}
+                    {riskLabel(risk, t.get)}
                   </td>
                 </tr>
               );
@@ -329,7 +318,7 @@ export function ServicesView({ model }: ServicesViewProps) {
       <div
         className="h-full w-full"
         role="group"
-        aria-label="Grafo interactivo de servicios"
+        aria-label={t.get('servicesView.graphAria')}
       >
         <ReactFlow
           nodes={graphNodes}
@@ -356,10 +345,10 @@ export function ServicesView({ model }: ServicesViewProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Arquitectura"
-        title="Servicios y componentes"
-        description="Entidades detectadas en el análisis, con su tipo, tamaño y hallazgos estáticos asociados."
-        meta={<span className="text-xs text-[var(--muted-foreground)]">{filtered.length} de {entities.length} componentes</span>}
+        eyebrow={t.get('servicesView.eyebrow')}
+        title={t.get('servicesView.title')}
+        description={t.get('servicesView.description')}
+        meta={<span className="text-xs text-[var(--muted-foreground)]">{t.replace(t.get('servicesView.meta'), { filtered: filtered.length, total: entities.length })}</span>}
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -371,18 +360,18 @@ export function ServicesView({ model }: ServicesViewProps) {
           />
           <input
             className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] py-2 pl-8 pr-3 text-sm text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
-            placeholder="Buscar componentes..."
+            placeholder={t.get('servicesView.searchPlaceholder')}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            aria-label="Buscar componentes"
+            aria-label={t.get('servicesView.searchAria')}
           />
         </div>
-        <div className="flex overflow-hidden rounded-lg border border-[var(--border)]" role="group" aria-label="Modo de vista">
+        <div className="flex overflow-hidden rounded-lg border border-[var(--border)]" role="group" aria-label={t.get('servicesView.viewModeAria')}>
           {(
             [
-              { mode: 'grid' as ViewMode, label: 'Cuadrícula', icon: Grid3X3 },
-              { mode: 'table' as ViewMode, label: 'Tabla', icon: List },
-              { mode: 'graph' as ViewMode, label: 'Grafo', icon: Share2 },
+              { mode: 'grid' as ViewMode, label: t.get('servicesView.grid'), icon: Grid3X3 },
+              { mode: 'table' as ViewMode, label: t.get('servicesView.table'), icon: List },
+              { mode: 'graph' as ViewMode, label: t.get('servicesView.graph'), icon: Share2 },
             ] as const
           ).map(({ mode, label, icon: Icon }) => (
             <button
@@ -406,8 +395,8 @@ export function ServicesView({ model }: ServicesViewProps) {
 
       {filtered.length === 0 ? (
         <EmptyState
-          title="Sin componentes"
-          description={search ? 'Ningún componente coincide con la búsqueda.' : 'Ejecuta un análisis para poblar los componentes.'}
+          title={t.get('servicesView.emptyTitle')}
+          description={search ? t.get('servicesView.emptySearch') : t.get('servicesView.emptyBody')}
           icon={<Server size={20} aria-hidden="true" />}
         />
       ) : viewMode === 'grid' ? (
@@ -418,13 +407,13 @@ export function ServicesView({ model }: ServicesViewProps) {
         renderGraph()
       )}
 
-      <Drawer2026 open={!!drawerService} onClose={() => setDrawerService(null)} title={drawerService?.name || 'Componente'} width={520}>
+      <Drawer2026 open={!!drawerService} onClose={() => setDrawerService(null)} title={drawerService?.name || t.get('servicesView.componentFallback')} width={520}>
         {drawerService && (
           <div className="flex h-full flex-col">
             <div className="mb-4 flex w-fit gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-0.5">
-              {TAB_LABELS.map((label, index) => (
+              {DRAWER_TABS.map((tabKey, index) => (
                 <button
-                  key={label}
+                  key={tabKey}
                   type="button"
                   onClick={() => setDrawerTab(index)}
                   className="rounded px-3 py-1.5 text-[11px] font-semibold transition-colors"
@@ -434,30 +423,30 @@ export function ServicesView({ model }: ServicesViewProps) {
                     boxShadow: drawerTab === index ? 'var(--shadow-card)' : 'none',
                   }}
                 >
-                  {label}
+                  {t.get(`servicesView.tabs.${tabKey}`)}
                 </button>
               ))}
             </div>
 
             {drawerTab === 0 && (
               <div className="space-y-4">
-                <DrawerSection label="Tipo">
+                <DrawerSection label={t.get('servicesView.typeLabel')}>
                   <span className="text-sm font-medium text-[var(--gold)]">
-                    {displayType(drawerService)}
+                    {displayType(drawerService, t.get)}
                   </span>
                 </DrawerSection>
-                <DrawerSection label="Riesgo estático">
+                <DrawerSection label={t.get('servicesView.riskLabel')}>
                   <StatusPill tone={getRisk(drawerService) === 'high' ? 'coral' : getRisk(drawerService) === 'medium' ? 'gold' : getRisk(drawerService) === 'low' ? 'teal' : 'neutral'}>
-                    {riskLabel(getRisk(drawerService))}
+                    {riskLabel(getRisk(drawerService), t.get)}
                   </StatusPill>
                 </DrawerSection>
-                <DrawerSection label="Métricas">
+                <DrawerSection label={t.get('servicesView.metricsLabel')}>
                   <div className="grid grid-cols-2 gap-3">
                     {[
-                      { value: drawerService.methods?.length || 0, label: 'Métodos', color: 'var(--sky)' },
-                      { value: drawerService.dependencies?.length || 0, label: 'Dependencias', color: 'var(--teal)' },
-                      { value: entityLoc(drawerService), label: 'Líneas de código', color: 'var(--gold)' },
-                      { value: drawerService.fields?.length || 0, label: 'Campos', color: 'var(--rose)' },
+                      { value: drawerService.methods?.length || 0, label: t.get('servicesView.metricLabels.methods'), color: 'var(--sky)' },
+                      { value: drawerService.dependencies?.length || 0, label: t.get('servicesView.metricLabels.dependencies'), color: 'var(--teal)' },
+                      { value: entityLoc(drawerService), label: t.get('servicesView.metricLabels.loc'), color: 'var(--gold)' },
+                      { value: drawerService.fields?.length || 0, label: t.get('servicesView.metricLabels.fields'), color: 'var(--rose)' },
                     ].map((metric) => (
                       <div key={metric.label} className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-center">
                         <p className="text-lg font-semibold tabular-nums" style={{ color: metric.color }}>
@@ -469,7 +458,7 @@ export function ServicesView({ model }: ServicesViewProps) {
                   </div>
                 </DrawerSection>
                 {drawerService.package && (
-                  <DrawerSection label="Paquete">
+                  <DrawerSection label={t.get('servicesView.packageLabel')}>
                     <p className="break-all font-mono text-xs text-[var(--foreground)]">{drawerService.package}</p>
                   </DrawerSection>
                 )}
@@ -509,7 +498,7 @@ export function ServicesView({ model }: ServicesViewProps) {
                     })}
                   </div>
                 ) : (
-                  <p className="text-sm text-[var(--muted-foreground)]">Sin endpoints registrados.</p>
+                  <p className="text-sm text-[var(--muted-foreground)]">{t.get('servicesView.noEndpoints')}</p>
                 )}
               </div>
             )}
@@ -529,14 +518,14 @@ export function ServicesView({ model }: ServicesViewProps) {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-[var(--muted-foreground)]">Sin dependencias registradas.</p>
+                  <p className="text-sm text-[var(--muted-foreground)]">{t.get('servicesView.noDependencies')}</p>
                 )}
               </div>
             )}
 
             {drawerTab === 3 && (
               <div className="space-y-4">
-                <DrawerSection label="Métricas de acoplamiento">
+                <DrawerSection label={t.get('servicesView.couplingMetrics')}>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-center">
                       <p className="text-lg font-semibold tabular-nums text-[var(--sky)]">
@@ -552,11 +541,11 @@ export function ServicesView({ model }: ServicesViewProps) {
                     </div>
                   </div>
                 </DrawerSection>
-                <DrawerSection label="Métodos">
+                <DrawerSection label={t.get('servicesView.metricLabels.methods')}>
                   {drawerService.methods?.length > 0 ? (
                     <div className="space-y-1">
                       {drawerService.methods.slice(0, 12).map((method: any, index: number) => {
-                        const name = typeof method === 'string' ? method : method.name || `método_${index}`;
+                        const name = typeof method === 'string' ? method : method.name || t.replace(t.get('servicesView.methodFallback'), { index });
                         const loc = typeof method === 'object' ? method.lines_of_code ?? method.loc : undefined;
                         return (
                           <div
@@ -570,7 +559,7 @@ export function ServicesView({ model }: ServicesViewProps) {
                       })}
                     </div>
                   ) : (
-                    <p className="text-sm text-[var(--muted-foreground)]">Sin detalle de métodos.</p>
+                    <p className="text-sm text-[var(--muted-foreground)]">{t.get('servicesView.noMethodDetail')}</p>
                   )}
                 </DrawerSection>
               </div>

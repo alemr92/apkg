@@ -15,9 +15,10 @@ import {
 import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import type { AnalysisModel } from '@/types';
 import { api } from '@/lib/api';
-import { buildTimelineVersions, type TimelineVersion } from '@/lib/timeline';
+import { buildTimelineVersions, type TimelineLabels, type TimelineVersion } from '@/lib/timeline';
 import { EmptyState, PageHeader, PremiumCard, SectionHeader, StatusPill } from '@/components/premium';
 import { DimensionTrends } from '@/components/charts/DimensionTrends';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useTimeline } from '../../hooks';
 
 interface TimelineViewProps {
@@ -44,6 +45,7 @@ function VersionNode({
   isCompareTarget: boolean;
   versionsLength: number;
 }) {
+  const { t } = useTranslation();
   const color = VERSION_COLORS[index % VERSION_COLORS.length];
   const delta = version.score - version.prevScore;
   return (
@@ -70,7 +72,7 @@ function VersionNode({
           <span className="font-mono text-[10px] text-[var(--faint-foreground)]">
             {version.author}/{version.commit}
           </span>
-          {isCompareTarget && <StatusPill tone="gold">Seleccionada</StatusPill>}
+          {isCompareTarget && <StatusPill tone="gold">{t.get('timelineView.selected')}</StatusPill>}
         </div>
         <div className="flex items-baseline gap-2">
           <span className="text-lg font-semibold tabular-nums" style={{ color }}>
@@ -120,12 +122,27 @@ function VersionNode({
 }
 
 export function TimelineView({ model }: TimelineViewProps) {
+  const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
   const [activeTab, setActiveTab] = useState<'versions' | 'branches'>('versions');
 
+  const labels = useMemo<TimelineLabels>(
+    () => ({
+      classes: t.get('timelineView.labels.classes'),
+      endpoints: t.get('timelineView.labels.endpoints'),
+      smells: t.get('timelineView.labels.smells'),
+      complexity: t.get('timelineView.labels.complexity'),
+      coupling: t.get('timelineView.labels.coupling'),
+      maintainability: t.get('timelineView.labels.maintainability'),
+      cohesion: t.get('timelineView.labels.cohesion'),
+      snapshot: t.get('timelineView.labels.snapshot'),
+    }),
+    [t],
+  );
+
   const { timeline } = useTimeline(projectId || '');
   const versions = useMemo<TimelineVersion[]>(() => {
-    const built = buildTimelineVersions(timeline);
+    const built = buildTimelineVersions(timeline, labels);
     const realFindings = (model as any)?.smell_analysis?.smells?.length;
     if (built.length === 0 || typeof realFindings !== 'number') return built;
     const last = built[built.length - 1]!;
@@ -134,11 +151,11 @@ export function TimelineView({ model }: TimelineViewProps) {
       {
         ...last,
         changes: last.changes.map((change) =>
-          change.startsWith('Hallazgos:') ? `Hallazgos: ${realFindings}` : change,
+          change.startsWith(`${labels.smells}:`) ? `${labels.smells}: ${realFindings}` : change,
         ),
       },
     ];
-  }, [timeline, model]);
+  }, [timeline, model, labels]);
 
   const [compareA, setCompareA] = useState('');
   const [compareB, setCompareB] = useState('');
@@ -193,11 +210,11 @@ export function TimelineView({ model }: TimelineViewProps) {
           }
         }
       } catch (err) {
-        console.error('No se pudieron cargar las ramas:', err);
+        console.error(t.get('timelineView.branchesLoadError'), err);
       }
     };
     if (activeTab === 'branches') fetchBranches();
-  }, [projectId, activeTab]);
+  }, [projectId, activeTab, t]);
 
   const handleGitCompare = async () => {
     if (!projectId || !selectedBranch1 || !selectedBranch2) return;
@@ -215,7 +232,7 @@ export function TimelineView({ model }: TimelineViewProps) {
       setGitComparison(res);
     } catch (err: any) {
       console.error(err);
-      setError(err?.message || 'No se pudieron comparar las ramas.');
+      setError(err?.message || t.get('timelineView.branchesError'));
     } finally {
       setLoading(false);
     }
@@ -223,31 +240,33 @@ export function TimelineView({ model }: TimelineViewProps) {
 
   const gitChartData = gitComparison?.comparison
     ? [
-        { dimension: 'Puntuación', delta: gitComparison.comparison.score?.diff || 0 },
-        { dimension: 'Componentes', delta: gitComparison.comparison.components?.diff || 0 },
-        { dimension: 'Clases', delta: gitComparison.comparison.total_classes?.diff || 0 },
-        { dimension: 'Complejidad', delta: -(gitComparison.comparison.avg_complexity?.diff || 0) },
-        { dimension: 'Hallazgos', delta: -(gitComparison.comparison.smells?.diff || 0) },
-        { dimension: 'Endpoints', delta: gitComparison.comparison.endpoints?.diff || 0 },
+        { dimension: t.get('timelineView.dimensions.score'), delta: gitComparison.comparison.score?.diff || 0 },
+        { dimension: t.get('timelineView.dimensions.components'), delta: gitComparison.comparison.components?.diff || 0 },
+        { dimension: t.get('timelineView.dimensions.classes'), delta: gitComparison.comparison.total_classes?.diff || 0 },
+        { dimension: t.get('timelineView.dimensions.complexity'), delta: -(gitComparison.comparison.avg_complexity?.diff || 0) },
+        { dimension: t.get('timelineView.dimensions.smells'), delta: -(gitComparison.comparison.smells?.diff || 0) },
+        { dimension: t.get('timelineView.dimensions.endpoints'), delta: gitComparison.comparison.endpoints?.diff || 0 },
       ]
     : [];
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Panorama"
-        title="Línea de tiempo"
-        description="Evolución de la arquitectura entre análisis y comparación de ramas del repositorio."
+        eyebrow={t.get('timelineView.eyebrow')}
+        title={t.get('timelineView.title')}
+        description={t.get('timelineView.description')}
         meta={
           <span className="text-xs text-[var(--muted-foreground)]">
-            {versions.length === 1 ? '1 versión registrada' : `${versions.length} versiones registradas`}
+            {versions.length === 1
+              ? t.get('timelineView.versionMetaOne')
+              : t.replace(t.get('timelineView.versionsMeta'), { count: versions.length })}
           </span>
         }
         actions={
           <div
             className="flex w-fit gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-1"
             role="tablist"
-            aria-label="Vistas de la línea de tiempo"
+            aria-label={t.get('timelineView.tabsAria')}
           >
             <button
               type="button"
@@ -261,7 +280,7 @@ export function TimelineView({ model }: TimelineViewProps) {
                 boxShadow: activeTab === 'versions' ? 'var(--shadow-card)' : 'none',
               }}
             >
-              Historial
+              {t.get('timelineView.historyTab')}
             </button>
             <button
               type="button"
@@ -276,7 +295,7 @@ export function TimelineView({ model }: TimelineViewProps) {
               }}
             >
               <GitBranch size={13} aria-hidden="true" />
-              Comparar ramas
+              {t.get('timelineView.branchesTab')}
             </button>
           </div>
         }
@@ -286,8 +305,8 @@ export function TimelineView({ model }: TimelineViewProps) {
         <div className="space-y-6">
           {versions.length === 0 ? (
             <EmptyState
-              title="Sin historial de versiones"
-              description="Ejecuta al menos dos análisis para ver la evolución de la puntuación y los cambios estructurales."
+              title={t.get('timelineView.emptyTitle')}
+              description={t.get('timelineView.emptyDescription')}
               icon={<BarChart3 size={20} aria-hidden="true" />}
             />
           ) : (
@@ -295,11 +314,11 @@ export function TimelineView({ model }: TimelineViewProps) {
               <PremiumCard className="flex flex-wrap items-center gap-3 p-4">
                 <BarChart3 size={16} className="text-[var(--gold)]" aria-hidden="true" />
                 <label htmlFor="timeline-compare-a" className="text-xs font-semibold text-[var(--muted-foreground)]">
-                  Comparar análisis
+                  {t.get('timelineView.compareLabel')}
                 </label>
                 <select
                   id="timeline-compare-a"
-                  aria-label="Primera versión a comparar"
+                  aria-label={t.get('timelineView.compareAriaA')}
                   value={compareA}
                   onChange={(event) => setCompareA(event.target.value)}
                   className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-xs text-[var(--foreground)] outline-none"
@@ -310,10 +329,10 @@ export function TimelineView({ model }: TimelineViewProps) {
                     </option>
                   ))}
                 </select>
-                <span className="text-xs text-[var(--muted-foreground)]">frente a</span>
+                <span className="text-xs text-[var(--muted-foreground)]">{t.get('timelineView.versus')}</span>
                 <select
                   id="timeline-compare-b"
-                  aria-label="Segunda versión a comparar"
+                  aria-label={t.get('timelineView.compareAriaB')}
                   value={compareB}
                   onChange={(event) => setCompareB(event.target.value)}
                   className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 text-xs text-[var(--foreground)] outline-none"
@@ -332,7 +351,7 @@ export function TimelineView({ model }: TimelineViewProps) {
                   className="inline-flex items-center gap-1 rounded-lg bg-[var(--gold)] px-3 py-1.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90"
                 >
                   <GitCompare size={13} aria-hidden="true" />
-                  Comparar
+                  {t.get('timelineView.compare')}
                 </button>
               </PremiumCard>
 
@@ -352,7 +371,7 @@ export function TimelineView({ model }: TimelineViewProps) {
                           <span className="text-xs text-[var(--muted-foreground)]">/100</span>
                         </div>
                         <div className="mt-4 space-y-2">
-                          <p className="text-xs font-semibold text-[var(--muted-foreground)]">Cambios registrados</p>
+                          <p className="text-xs font-semibold text-[var(--muted-foreground)]">{t.get('timelineView.changesTitle')}</p>
                           {version.changes.length > 0 ? (
                             version.changes.map((change, changeIndex) => (
                               <div
@@ -363,7 +382,7 @@ export function TimelineView({ model }: TimelineViewProps) {
                               </div>
                             ))
                           ) : (
-                            <p className="text-xs text-[var(--muted-foreground)]">Sin cambios registrados.</p>
+                            <p className="text-xs text-[var(--muted-foreground)]">{t.get('timelineView.noChanges')}</p>
                           )}
                         </div>
                       </PremiumCard>
@@ -373,7 +392,7 @@ export function TimelineView({ model }: TimelineViewProps) {
               )}
 
               <PremiumCard className="p-5">
-                <SectionHeader title="Evolución de la puntuación" description="Puntuación global por versión analizada." />
+                <SectionHeader title={t.get('timelineView.scoreEvolutionTitle')} description={t.get('timelineView.scoreEvolutionDesc')} />
                 <div className="mt-3">
                   <ResponsiveContainer width="100%" height={200}>
                     <BarChart data={scoreHistory} margin={{ top: 4, right: 4, bottom: 0, left: -16 }}>
@@ -409,7 +428,7 @@ export function TimelineView({ model }: TimelineViewProps) {
               <DimensionTrends timeline={timeline} />
 
               <PremiumCard className="p-5">
-                <SectionHeader title="Cronología de versiones" description="Análisis registrados, de más reciente a más antiguo." />
+                <SectionHeader title={t.get('timelineView.chronologyTitle')} description={t.get('timelineView.chronologyDesc')} />
                 <div className="mt-4 max-w-2xl">
                   {versions.map((version, index) => (
                     <VersionNode
@@ -432,7 +451,7 @@ export function TimelineView({ model }: TimelineViewProps) {
           <PremiumCard className="flex flex-col gap-4 p-5 md:flex-row md:items-end">
             <div className="flex-1 space-y-1.5">
               <label htmlFor="timeline-base-branch" className="text-xs font-semibold text-[var(--muted-foreground)]">
-                Rama base
+                {t.get('timelineView.baseBranch')}
               </label>
               <select
                 id="timeline-base-branch"
@@ -440,7 +459,7 @@ export function TimelineView({ model }: TimelineViewProps) {
                 onChange={(event) => setSelectedBranch1(event.target.value)}
                 className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] outline-none"
               >
-                <option value="">Selecciona la rama base…</option>
+                <option value="">{t.get('timelineView.baseBranchPlaceholder')}</option>
                 {branches.map((branch) => (
                   <option key={branch} value={branch}>
                     {branch}
@@ -455,7 +474,7 @@ export function TimelineView({ model }: TimelineViewProps) {
 
             <div className="flex-1 space-y-1.5">
               <label htmlFor="timeline-compare-branch" className="text-xs font-semibold text-[var(--muted-foreground)]">
-                Rama a comparar
+                {t.get('timelineView.compareBranch')}
               </label>
               <select
                 id="timeline-compare-branch"
@@ -463,7 +482,7 @@ export function TimelineView({ model }: TimelineViewProps) {
                 onChange={(event) => setSelectedBranch2(event.target.value)}
                 className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] outline-none"
               >
-                <option value="">Selecciona la rama a comparar…</option>
+                <option value="">{t.get('timelineView.compareBranchPlaceholder')}</option>
                 {branches.map((branch) => (
                   <option key={branch} value={branch}>
                     {branch}
@@ -483,7 +502,7 @@ export function TimelineView({ model }: TimelineViewProps) {
               ) : (
                 <GitCompare size={13} aria-hidden="true" />
               )}
-              Comparar ramas
+              {t.get('timelineView.compareBranches')}
             </button>
           </PremiumCard>
 
@@ -504,7 +523,7 @@ export function TimelineView({ model }: TimelineViewProps) {
           {gitComparison ? (
             <div className="grid grid-cols-12 gap-6">
               <PremiumCard className="col-span-12 p-5 lg:col-span-8">
-                <SectionHeader title="Delta de métricas" description="Diferencia entre la rama base y la rama comparada." />
+                <SectionHeader title={t.get('timelineView.deltaTitle')} description={t.get('timelineView.deltaDesc')} />
                 <div className="mt-3">
                   <ResponsiveContainer width="100%" height={220}>
                     <BarChart data={gitChartData} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
@@ -538,21 +557,21 @@ export function TimelineView({ model }: TimelineViewProps) {
 
               <div className="col-span-12 space-y-4 lg:col-span-4">
                 <PremiumCard className="space-y-3 p-5">
-                  <h4 className="text-xs font-semibold text-[var(--muted-foreground)]">Resumen de la comparación</h4>
+                  <h4 className="text-xs font-semibold text-[var(--muted-foreground)]">{t.get('timelineView.summaryTitle')}</h4>
                   <div className="space-y-2 text-xs leading-relaxed">
                     {[
                       {
-                        label: 'Delta de puntuación',
-                        value: `${gitComparison.comparison?.score?.diff || 0} pts`,
+                        label: t.get('timelineView.scoreDelta'),
+                        value: `${gitComparison.comparison?.score?.diff || 0} ${t.get('timelineView.pointsSuffix')}`,
                         good: (gitComparison.comparison?.score?.diff || 0) >= 0,
                       },
                       {
-                        label: 'Delta de hallazgos',
+                        label: t.get('timelineView.smellsDelta'),
                         value: `${gitComparison.comparison?.smells?.diff || 0}`,
                         good: (gitComparison.comparison?.smells?.diff || 0) <= 0,
                       },
                       {
-                        label: 'Cambio de complejidad',
+                        label: t.get('timelineView.complexityChange'),
                         value: `${gitComparison.comparison?.avg_complexity?.diff || 0} CC`,
                         good: (gitComparison.comparison?.avg_complexity?.diff || 0) <= 0,
                       },
@@ -576,12 +595,12 @@ export function TimelineView({ model }: TimelineViewProps) {
                 <PremiumCard className="flex flex-col gap-2 p-5">
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--gold)]">
                     <AlertTriangle size={15} aria-hidden="true" />
-                    <span>Recomendación de fusión</span>
+                    <span>{t.get('timelineView.mergeTitle')}</span>
                   </div>
                   <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
                     {gitComparison.comparison?.smells?.diff > 0
-                      ? 'Precaución: la fusión introduce nuevos hallazgos arquitectónicos. Conviene refactorizar los hotspots críticos antes de continuar.'
-                      : 'La fusión mantiene o mejora las métricas arquitectónicas de la rama base.'}
+                      ? t.get('timelineView.mergeWarning')
+                      : t.get('timelineView.mergeOk')}
                   </p>
                 </PremiumCard>
               </div>
@@ -589,8 +608,8 @@ export function TimelineView({ model }: TimelineViewProps) {
           ) : (
             !loading && (
               <EmptyState
-                title="Selecciona dos ramas"
-                description="Elige una rama base y una rama a comparar para ejecutar el análisis diferencial."
+                title={t.get('timelineView.selectTwoBranches')}
+                description={t.get('timelineView.selectTwoDesc')}
                 icon={<GitBranch size={20} aria-hidden="true" />}
               />
             )
