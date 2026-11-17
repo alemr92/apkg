@@ -25,17 +25,18 @@ import {
 } from 'lucide-react';
 import type { AnalysisModel } from '@/types';
 import { useDashboardStore } from '@/state/dashboardStore';
+import { useTranslation } from '@/hooks/useTranslation';
 import { PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 
 interface TopologyNode {
   id: string;
   label: string;
-  tech: string;
+  techKey: string;
   icon: typeof Globe;
   accent: string;
-  description: string;
-  requests: string;
-  latency: string;
+  description?: string;
+  loc: number;
+  methodCount: number;
   dependencies: string[];
 }
 
@@ -52,8 +53,10 @@ const ACCENT_COLORS: Record<string, string> = {
 
 function TopologyNodeComponent({ data, selected }: NodeProps) {
   const node = data.node as TopologyNode;
+  const { t } = useTranslation();
   const accentColor = ACCENT_COLORS[node.accent] || 'var(--muted-foreground)';
   const Icon = node.icon;
+  const techLabel = t.get(`topologyView.types.${node.techKey}`);
 
   return (
     <div className="relative group cursor-pointer" style={{ minWidth: '180px' }}>
@@ -75,7 +78,7 @@ function TopologyNodeComponent({ data, selected }: NodeProps) {
             {node.label}
           </div>
           <div className="truncate text-[10px] uppercase tracking-wide" style={{ color: 'var(--muted-foreground)' }}>
-            {node.tech} · {node.requests}
+            {techLabel} · {t.replace(t.get('topologyView.loc'), { count: node.loc })}
           </div>
         </div>
         <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
@@ -109,13 +112,13 @@ function addInternalRelations(model: any, nodes: TopologyNode[], edges: Edge[], 
 function buildSystemNodes(model: any) {
   const entities = model?.entities || {};
   const types = [
-    { key: 'controllers', accent: 'violet', icon: 'Server', label: 'API' },
-    { key: 'services', accent: 'sky', icon: 'Lock', label: 'Servicio' },
-    { key: 'repositories', accent: 'emerald', icon: 'Database', label: 'Datos' },
-    { key: 'dtos', accent: 'amber', icon: 'HardDrive', label: 'DTO' },
-    { key: 'events', accent: 'teal', icon: 'Radio', label: 'Evento' },
-    { key: 'configs', accent: 'teal', icon: 'HardDrive', label: 'Configuración' },
-    { key: 'mappers', accent: 'violet', icon: 'Server', label: 'Mapeador' },
+    { key: 'controllers', accent: 'violet', icon: 'Server', techKey: 'controller' },
+    { key: 'services', accent: 'sky', icon: 'Lock', techKey: 'service' },
+    { key: 'repositories', accent: 'emerald', icon: 'Database', techKey: 'repository' },
+    { key: 'dtos', accent: 'amber', icon: 'HardDrive', techKey: 'dto' },
+    { key: 'events', accent: 'teal', icon: 'Radio', techKey: 'event' },
+    { key: 'configs', accent: 'teal', icon: 'HardDrive', techKey: 'config' },
+    { key: 'mappers', accent: 'violet', icon: 'Server', techKey: 'mapper' },
   ];
   const nodes: TopologyNode[] = [];
   const positions: Record<string, { x: number; y: number }> = {};
@@ -127,10 +130,11 @@ function buildSystemNodes(model: any) {
     items.slice(0, 10).forEach((item: any, i: number) => {
       const id = `sys_${item.name || `${t.key}_${i}`}`.replace(/[^a-zA-Z0-9_]/g, '_');
       nodes.push({
-        id, label: item.name || id, tech: t.label,
+        id, label: item.name || id, techKey: t.techKey,
         icon: ICON_MAP[t.icon] || Server, accent: t.accent,
-        description: item.package || `${t.label} · componente`,
-        requests: `${item.LOC || 0} LOC`, latency: `${Array.isArray(item.methods) ? item.methods.length : (parseInt(item.methods) || 0)} métodos`,
+        description: item.package || undefined,
+        loc: item.LOC || 0,
+        methodCount: Array.isArray(item.methods) ? item.methods.length : (parseInt(item.methods) || 0),
         dependencies: item.dependencies || [],
       });
       positions[id] = { x: 50 + col * 340, y: 50 + i * 130 };
@@ -156,10 +160,10 @@ function buildSystemNodes(model: any) {
 function buildLayerNodes(model: any) {
   const entities = model?.entities || {};
   const types = [
-    { key: 'controllers', accent: 'violet', icon: 'Server', label: 'Controlador' },
-    { key: 'services', accent: 'sky', icon: 'Lock', label: 'Servicio' },
-    { key: 'repositories', accent: 'emerald', icon: 'Database', label: 'Repositorio' },
-    { key: 'dtos', accent: 'amber', icon: 'HardDrive', label: 'DTO' },
+    { key: 'controllers', accent: 'violet', icon: 'Server', techKey: 'controller' },
+    { key: 'services', accent: 'sky', icon: 'Lock', techKey: 'service' },
+    { key: 'repositories', accent: 'emerald', icon: 'Database', techKey: 'repository' },
+    { key: 'dtos', accent: 'amber', icon: 'HardDrive', techKey: 'dto' },
   ];
   const nodes: TopologyNode[] = [];
   const positions: Record<string, { x: number; y: number }> = {};
@@ -170,11 +174,12 @@ function buildLayerNodes(model: any) {
     items.slice(0, 8).forEach((item: any, i: number) => {
       const id = `layer_${item.name || `${t.key}_${i}`}`.replace(/[^a-zA-Z0-9_]/g, '_');
       nodes.push({
-        id, label: item.name || id, tech: t.label,
+        id, label: item.name || id, techKey: t.techKey,
         icon: ICON_MAP[t.icon] || Server, accent: t.accent,
-        description: item.package || `${t.label} · componente`,
-        requests: `${item.LOC || 0} LOC`,
-        latency: `${Array.isArray(item.methods) ? item.methods.length : (parseInt(item.methods) || 0)} métodos`, dependencies: item.dependencies || [],
+        description: item.package || undefined,
+        loc: item.LOC || 0,
+        methodCount: Array.isArray(item.methods) ? item.methods.length : (parseInt(item.methods) || 0),
+        dependencies: item.dependencies || [],
       });
       positions[id] = { x: 50 + colIdx * 340, y: 50 + i * 130 };
     });
@@ -199,9 +204,9 @@ function buildLayerNodes(model: any) {
 const nodeTypes = { topologyNode: TopologyNodeComponent };
 
 const TOPOLOGY_TABS = [
-  { id: 'system', label: 'Sistema' },
-  { id: 'layers', label: 'Capas' },
-  { id: 'components', label: 'Componentes' },
+  { id: 'system', labelKey: 'system' },
+  { id: 'layers', labelKey: 'layers' },
+  { id: 'components', labelKey: 'components' },
 ];
 
 interface TopologyViewProps {
@@ -212,6 +217,7 @@ export function TopologyView({ model }: TopologyViewProps) {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [activeTopologyTab, setActiveTopologyTab] = useState('system');
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
+  const { t } = useTranslation();
 
   const systemData = useMemo(() => buildSystemNodes(model), [model]);
   const layerData = useMemo(() => buildLayerNodes(model), [model]);
@@ -230,16 +236,21 @@ export function TopologyView({ model }: TopologyViewProps) {
       controllers: 'violet', services: 'sky', repositories: 'emerald',
       dtos: 'amber', events: 'teal', configs: 'teal', mappers: 'violet',
     };
+    const techKeyMap: Record<string, string> = {
+      controllers: 'controller', services: 'service', repositories: 'repository',
+      dtos: 'dto', events: 'event', configs: 'config', mappers: 'mapper',
+    };
     allItems.forEach((item, i) => {
       const id = `comp_${item.name || `e${i}`}`.replace(/[^a-zA-Z0-9_]/g, '_');
       const kind = item._kind || 'services';
       const iconKey = kind === 'controllers' ? 'Server' : kind === 'services' ? 'Lock' : kind === 'repositories' ? 'Database' : 'HardDrive';
       nodes.push({
-        id, label: item.name || id, tech: kind.slice(0, -1).replace('ies', 'y') || 'Component',
+        id, label: item.name || id, techKey: techKeyMap[kind] || 'component',
         icon: ICON_MAP[iconKey] || Server, accent: accentMap[kind] || 'sky',
-        description: item.package || `${kind} · componente`,
-        requests: `${item.LOC || 0} LOC`,
-        latency: `${Array.isArray(item.methods) ? item.methods.length : (parseInt(item.methods) || 0)} métodos`, dependencies: item.dependencies || [],
+        description: item.package || undefined,
+        loc: item.LOC || 0,
+        methodCount: Array.isArray(item.methods) ? item.methods.length : (parseInt(item.methods) || 0),
+        dependencies: item.dependencies || [],
       });
       positions[id] = { x: 50 + (i % 5) * 320, y: 50 + Math.floor(i / 5) * 180 };
     });
@@ -291,18 +302,19 @@ export function TopologyView({ model }: TopologyViewProps) {
   return (
     <div className="flex flex-col gap-6" style={{ height: 'calc(100vh - 180px)', minHeight: '640px' }}>
       <PageHeader
-        eyebrow="Arquitectura"
-        title="Topología"
-        description="Malla de dependencias construida a partir de las entidades y relaciones reales del modelo de análisis."
+        eyebrow={t.get('topologyView.eyebrow')}
+        title={t.get('topologyView.title')}
+        description={t.get('topologyView.subtitle')}
         meta={
           <span className="text-xs text-[var(--muted-foreground)]">
-            {currentNodes.length} nodos · {currentEdges.length} relaciones
+            {t.replace(t.get('topologyView.nodesCount'), { count: currentNodes.length })} ·{' '}
+            {t.replace(t.get('topologyView.relationsCount'), { count: currentEdges.length })}
           </span>
         }
         actions={
           <div
             role="tablist"
-            aria-label="Vistas de topología"
+            aria-label={t.get('topologyView.tabsAria')}
             className="flex w-full max-w-full overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-1 sm:w-fit"
           >
             {TOPOLOGY_TABS.map((tab) => (
@@ -322,7 +334,7 @@ export function TopologyView({ model }: TopologyViewProps) {
                   boxShadow: activeTopologyTab === tab.id ? 'var(--shadow-card)' : 'none',
                 }}
               >
-                {tab.label}
+                {t.get(`topologyView.tabs.${tab.labelKey}`)}
               </button>
             ))}
           </div>
@@ -331,16 +343,16 @@ export function TopologyView({ model }: TopologyViewProps) {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
-          { label: 'Nodos', value: currentNodes.length, accent: 'var(--gold)' },
-          { label: 'Relaciones', value: currentEdges.length, accent: 'var(--sky)' },
+          { label: t.get('topologyView.meshNodes'), value: currentNodes.length, accent: 'var(--gold)' },
+          { label: t.get('topologyView.connections'), value: currentEdges.length, accent: 'var(--sky)' },
           {
-            label: 'Métodos',
-            value: currentNodes.reduce((total, node) => total + (parseInt(node.latency) || 0), 0),
+            label: t.get('topologyView.latency'),
+            value: currentNodes.reduce((total, node) => total + node.methodCount, 0),
             accent: 'var(--teal)',
           },
           {
-            label: 'Líneas de código',
-            value: currentNodes.reduce((total, node) => total + (parseInt(node.requests) || 0), 0),
+            label: t.get('topologyView.streams'),
+            value: currentNodes.reduce((total, node) => total + node.loc, 0),
             accent: 'var(--rose)',
           },
         ].map((item) => (
@@ -356,13 +368,13 @@ export function TopologyView({ model }: TopologyViewProps) {
       <div className="flex min-h-0 flex-1 gap-5">
         <PremiumCard className="relative flex-1 overflow-hidden p-0">
           <div className="absolute left-4 top-4 z-10">
-            <StatusPill tone="teal">Modelo estático</StatusPill>
+            <StatusPill tone="teal">{t.get('topologyView.live')}</StatusPill>
           </div>
 
           <div
             style={{ height: '100%', width: '100%' }}
             role="group"
-            aria-label="Grafo interactivo de topología del sistema"
+            aria-label={t.get('topologyView.graphAria')}
           >
             <ReactFlow
               nodes={rfNodes}
@@ -397,7 +409,7 @@ export function TopologyView({ model }: TopologyViewProps) {
                       color: ACCENT_COLORS[selectedNode.accent],
                     }}
                   >
-                    {selectedNode.tech}
+                    {t.get(`topologyView.types.${selectedNode.techKey}`)}
                   </span>
                   <h3 className="mt-2 break-words text-lg font-semibold text-[var(--foreground)]">
                     {selectedNode.label}
@@ -405,7 +417,7 @@ export function TopologyView({ model }: TopologyViewProps) {
                 </div>
                 <button
                   type="button"
-                  aria-label="Cerrar detalle del nodo"
+                  aria-label={t.get('topologyView.closeNode')}
                   onClick={() => setSelectedNodeId(null)}
                   className="rounded-lg p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
                 >
@@ -414,23 +426,30 @@ export function TopologyView({ model }: TopologyViewProps) {
               </div>
 
               <p className="mt-4 text-xs leading-relaxed text-[var(--muted-foreground)]">
-                {selectedNode.description}
+                {selectedNode.description ||
+                  t.replace(t.get('topologyView.componentFallback'), {
+                    type: t.get(`topologyView.types.${selectedNode.techKey}`),
+                  })}
               </p>
 
               <div className="mt-5 grid grid-cols-2 gap-3">
                 <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-2.5">
                   <div className="flex items-center gap-1 text-[10px] font-semibold text-[var(--muted-foreground)]">
                     <Activity size={12} aria-hidden="true" />
-                    <span>Líneas de código</span>
+                    <span>{t.get('topologyView.loadRatio')}</span>
                   </div>
-                  <p className="mt-1 text-xs font-semibold text-[var(--foreground)]">{selectedNode.requests}</p>
+                  <p className="mt-1 text-xs font-semibold text-[var(--foreground)]">
+                    {t.replace(t.get('topologyView.loc'), { count: selectedNode.loc })}
+                  </p>
                 </div>
                 <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-2.5">
                   <div className="flex items-center gap-1 text-[10px] font-semibold text-[var(--muted-foreground)]">
                     <Cpu size={12} aria-hidden="true" />
-                    <span>Métodos</span>
+                    <span>{t.get('topologyView.latencyLabel')}</span>
                   </div>
-                  <p className="mt-1 text-xs font-semibold text-[var(--foreground)]">{selectedNode.latency}</p>
+                  <p className="mt-1 text-xs font-semibold text-[var(--foreground)]">
+                    {t.replace(t.get('topologyView.methods'), { count: selectedNode.methodCount })}
+                  </p>
                 </div>
               </div>
             </div>
@@ -438,7 +457,7 @@ export function TopologyView({ model }: TopologyViewProps) {
             <div className="space-y-4 border-t border-[var(--border)] pt-4">
               <div>
                 <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-                  Dependencias directas
+                  {t.get('topologyView.dependencies')}
                 </h4>
                 {selectedNode.dependencies.length > 0 ? (
                   <div className="flex flex-wrap gap-1.5">
@@ -458,7 +477,7 @@ export function TopologyView({ model }: TopologyViewProps) {
                   </div>
                 ) : (
                   <p className="text-[10px] font-medium text-[var(--muted-foreground)]">
-                    Sin dependencias registradas.
+                    {t.get('topologyView.noDependenciesRegistered')}
                   </p>
                 )}
               </div>
@@ -469,7 +488,7 @@ export function TopologyView({ model }: TopologyViewProps) {
                 className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--gold)] px-3 py-2 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90"
               >
                 <ShieldCheck size={14} aria-hidden="true" />
-                Ver riesgos
+                {t.get('topologyView.viewRisks')}
               </button>
             </div>
           </PremiumCard>
