@@ -99,6 +99,8 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `4337cc42` | `test(e2e): cover exports and PDF reports end to end` | Página de exportación, descargas JSON/CSV/Markdown/HTML y los tres PDF por API y UI |
 | `2a85fabd` | `docs(design): document the static model and live API contract` | Modos estático/API, archivos generados, restauración, tipos OpenAPI y extensión `Project` |
 | `9bc15b0a` | `docs(adr): record six long-term architecture decisions` | PDF, SQLite local, tipos OpenAPI, i18n, grafos y reintentos con alternativas |
+| `6a999595` | `feat(api): add conservative security headers to every response` | `nosniff`, `DENY`, `no-referrer`, `Permissions-Policy`; cubre 401, 404 y preflight |
+| `e27e1be9` | `docs(design): document API security headers` | Evidencia, alcance y límites (sin CSP/HSTS) |
 
 ### Validación acumulada de las mejoras
 
