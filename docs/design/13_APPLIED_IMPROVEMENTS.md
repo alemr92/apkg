@@ -40,7 +40,7 @@
 | 27 | Contrato del modelo estático y de la API viva | `2a85fabd` | `14_MODEL_AND_API_CONTRACT.md`: modos, generación, restauración y tipos |
 | 28 | ADR de arquitectura | `9bc15b0a` | Seis decisiones en `docs/design/adr/` con contexto, consecuencias y alternativas |
 | 29 | Cabeceras de seguridad en todas las respuestas | `6a999595` | `nosniff`, `DENY`, `no-referrer` y `Permissions-Policy`; 4 pruebas, incluidas 401 y preflight |
-| 30 | Guía de contribución de frontend, API y E2E | _(pendiente)_ | `CONTRIBUTING.md`: setup, tests, contrato OpenAPI, i18n, presupuesto y checklist |
+| 30 | Guía de contribución de frontend, API y E2E | `7a42f32e` | `CONTRIBUTING.md`: setup, tests, contrato OpenAPI, i18n, presupuesto y checklist |
 
 ---
 

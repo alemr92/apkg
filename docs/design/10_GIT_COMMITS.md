@@ -101,6 +101,7 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `9bc15b0a` | `docs(adr): record six long-term architecture decisions` | PDF, SQLite local, tipos OpenAPI, i18n, grafos y reintentos con alternativas |
 | `6a999595` | `feat(api): add conservative security headers to every response` | `nosniff`, `DENY`, `no-referrer`, `Permissions-Policy`; cubre 401, 404 y preflight |
 | `e27e1be9` | `docs(design): document API security headers` | Evidencia, alcance y límites (sin CSP/HSTS) |
+| `7a42f32e` | `docs: expand the contributor guide for frontend, API and E2E` | Setup, tests, contrato OpenAPI, i18n, bundle, accesibilidad y checklist |
 
 ### Validación acumulada de las mejoras
 
