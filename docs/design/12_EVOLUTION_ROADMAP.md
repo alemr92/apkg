@@ -138,7 +138,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F3-3 | Informes programados y entrega | Informes en el momento adecuado |
 | F3-4 | Retirada del dashboard clásico y `styles-legacy.css` | Menos deuda y bundle |
 | F3-5 | Endurecimiento de seguridad (CORS, tokens, traversal) | Despliegue seguro |
-| F3-6 | Documentación de arquitectura y ADRs | Mantenibilidad a largo plazo |
+| F3-6 | Documentación de arquitectura y ADRs | Mantenibilidad a largo plazo — ✅ 6 ADR en `docs/design/adr/` |
 | F3-7 | Guía de contribución y plantillas de extensión | Ecosistema y nuevos analizadores |
 | F3-8 | Evaluación de analizadores adicionales | Cobertura más allá de Java/Spring |
 

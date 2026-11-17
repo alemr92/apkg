@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 25 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 28 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -34,6 +34,11 @@
 | 21 | Virtualización de la tabla ilimitada de Servicios | `14900d3` | Ventana de filas de 520 px con espaciadores, `aria-rowcount`/`aria-rowindex` y reinicio al buscar |
 | 22 | Recomendaciones con esfuerzo, impacto y evidencia reales | `77050cdf` | 13 recomendaciones reales en `spring-rest-full`; esfuerzo/impacto/ROI/métricas/pasos/evidencia del modelo |
 | 23 | Tendencias por dimensión y por capa | `022b170` | Series reales de snapshots; capa con olores de arquitectura, olores de código y críticos separados |
+| 24 | i18n de Servicios y Línea de tiempo | `df1a8c4e` | Diccionarios `servicesView.*`/`timelineView.*`; etiquetas de versión localizadas |
+| 25 | i18n del shell de navegación y layout | `89987c14` | Grupos, estado de conexión, salto al contenido y cierre de navegación móvil |
+| 26 | Smoke E2E de exportaciones y PDFs | `4337cc42` | 7 pruebas E2E: rutas, descargas JSON/CSV/Markdown/HTML y los tres PDF |
+| 27 | Contrato del modelo estático y de la API viva | `2a85fabd` | `14_MODEL_AND_API_CONTRACT.md`: modos, generación, restauración y tipos |
+| 28 | ADR de arquitectura | _(pendiente)_ | Seis decisiones en `docs/design/adr/` con contexto, consecuencias y alternativas |
 
 ---
 
@@ -275,6 +280,12 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Documenta el generador Python de `api.generated.ts`, la prueba de deriva, las limitaciones honestas (`unknown` sin `response_model`) y la extensión `Project = ProjectResponse & { language?: string }`, explicando por qué `language` sigue siendo opcional.
 - Cierra M-04/F0-7 sin cambiar código de producción: la documentación describe el comportamiento existente y evita que futuros cambios vuelvan a anular archivos generados a mano.
 
+### 2.28 ADR de arquitectura
+
+- Se crea `docs/design/adr/` con seis decisiones de mantenimiento a largo plazo: renderizador PDF moderno con fallback, persistencia local SQLite con PostgreSQL opcional, tipos generados desde OpenAPI, diccionario i18n central, stack de grafos con alcance acotado y reintentos de jobs con backoff cancelable.
+- Cada ADR documenta contexto, decisión, consecuencias y alternativas descartadas; el índice explica cómo añadir uno nuevo y cómo sustituir una decisión sin reescribir el historial.
+- El ADR de grafos es honesto sobre el estado actual: React Flow es la opción por defecto, Cytoscape queda acotado al vecindario de servicio, Mermaid a diagramas exportables y vis-network solo al dashboard legacy; la consolidación total sigue pendiente en F3-4/M-06.
+
 ---
 
 ## 3. Validación acumulada
@@ -315,4 +326,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-11, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-4 (smoke E2E de rutas, exportaciones y PDFs), F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre siete pruebas en local (cuatro rutas críticas, exportaciones de cliente y los tres informes PDF); su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-11, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-4 (smoke E2E de rutas, exportaciones y PDFs), F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre siete pruebas en local (cuatro rutas críticas, exportaciones de cliente y los tres informes PDF); su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. Se añadieron seis ADR (F3-6) que fijan las decisiones de PDF, persistencia, tipos, i18n, grafos y reintentos. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
