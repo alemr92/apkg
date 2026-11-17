@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 29 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 30 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -40,6 +40,7 @@
 | 27 | Contrato del modelo estático y de la API viva | `2a85fabd` | `14_MODEL_AND_API_CONTRACT.md`: modos, generación, restauración y tipos |
 | 28 | ADR de arquitectura | `9bc15b0a` | Seis decisiones en `docs/design/adr/` con contexto, consecuencias y alternativas |
 | 29 | Cabeceras de seguridad en todas las respuestas | `6a999595` | `nosniff`, `DENY`, `no-referrer` y `Permissions-Policy`; 4 pruebas, incluidas 401 y preflight |
+| 30 | Guía de contribución de frontend, API y E2E | _(pendiente)_ | `CONTRIBUTING.md`: setup, tests, contrato OpenAPI, i18n, presupuesto y checklist |
 
 ---
 
@@ -293,6 +294,13 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - El middleware se registra por fuera de CORS y del token bearer, por lo que las respuestas `401`, los `404` y los preflight `OPTIONS` también llevan las cabeceras. Se usa `setdefault` para no sobrescribir valores definidos por una ruta.
 - No se añaden CSP ni HSTS: el dashboard se sirve desde Vite/Electron y HTTP local, y una CSP incorrecta rompería el desarrollo sin proteger nada en ese contexto. Queda anotado en `11_FULL_APP_ANALYSIS.md`.
 - `tests/test_security_headers.py` (nuevo) cubre respuesta correcta, `401` con token, `404` y preflight CORS. Verificado en la API en marcha tras reiniciar: las cuatro cabeceras aparecen en `GET /api/health`.
+
+### 2.30 Guía de contribución de frontend, API y E2E
+
+- `CONTRIBUTING.md` deja de ser una guía solo de backend y documenta el setup completo: API con uvicorn, frontend con Vite, `VITE_APKG_FORCE_API`, variables de entorno y enlace al contrato del modelo.
+- Añade comandos reales para pruebas de frontend (`npm test`), build, presupuesto de bundle (1.650 KB total / 240 KB por chunk), restauración de `src/generated/*`, Playwright E2E con `APKG_E2E_URL` y los tres PDF.
+- Explica el flujo de tipos OpenAPI (`python scripts/generate_api_types.py` y prueba de deriva), las reglas de i18n (mismas claves, sin cadenas vacías, `kpi.*`) y las expectativas de accesibilidad (rol/etiqueta/teclado, tablas virtualizadas).
+- Actualiza el layout del repositorio y la checklist de revisión para que un cambio de ruta crítica, modelo o cadena no se cierre sin sus pruebas correspondientes.
 
 ---
 
