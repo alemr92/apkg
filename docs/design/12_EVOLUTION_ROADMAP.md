@@ -37,7 +37,7 @@ Convertir APKG en la herramienta de referencia para **entender, vigilar y mejora
 
 ### Deuda que condiciona el roadmap
 
-- Sin regresión visual automatizada; el E2E de rutas críticas ya existe (3 rutas).
+- Sin regresión visual automatizada; el E2E de rutas críticas ya existe (4 rutas + exportaciones y PDFs).
 - Cuatro librerías de grafos y una de iconos.
 - Mezcla JS/JSX/TS sin `strict`.
 - Presupuesto de PDF (páginas, tamaño, metadatos) fuera de CI.
@@ -71,8 +71,8 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F0-1 | PDF de onboarding reescrito a 20–40 páginas | Manual de incorporación usable | ✅ 48 páginas con el renderizador moderno |
 | F0-2 | PDF de arquitectura reescrito a 30–60 páginas | Informe técnico legible | ✅ 30 páginas con el renderizador moderno |
 | F0-3 | Renderizador moderno preferente con fallback | Mejor calidad por defecto sin romper offline | ✅ Aplicado |
-| F0-4 | Smoke E2E de rutas, exportaciones y PDFs | Red de seguridad mínima | 🟡 Rutas críticas cubiertas (3); faltan exportaciones y PDFs |
-| F0-5 | CI con lint, tipos, unitarias, build y PDF smoke | Gate obligatorio en cada cambio | 🟡 CI de tests/build/bundle y E2E opcional; faltan lint, tipos y PDF |
+| F0-4 | Smoke E2E de rutas, exportaciones y PDFs | Red de seguridad mínima | ✅ 7 pruebas: 4 rutas, exportaciones de cliente y los 3 PDF |
+| F0-5 | CI con lint, tipos, unitarias, build y PDF smoke | Gate obligatorio en cada cambio | 🟡 CI de tests/build/bundle y E2E opcional; PDF smoke en local, faltan lint y tipos en CI |
 | F0-6 | Presupuesto de bundle y carga diferida de Mermaid/Cytoscape | Reducción del coste inicial | ✅ Aplicado |
 | F0-7 | Documentar el flujo modelo generado/estático | Eliminar el nullado manual para probar API | 🟡 `VITE_APKG_FORCE_API` documentado; falta guía extendida |
 | F0-8 | TOC, bookmarks y metadatos en los tres PDF | Navegación y trazabilidad | ✅ Marcadores, autor y numeración |
@@ -198,7 +198,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | Páginas PDF onboarding | 48 (moderno) / 314 (fallback) | ≤ 40 / fallback documentado | ≤ 40 | ≤ 40 | ≤ 40 |
 | Páginas PDF arquitectura | 30 (moderno) / 305 (fallback) | ≤ 60 / fallback documentado | ≤ 60 | ≤ 60 | ≤ 60 |
 | Bundle total (gzip) | 1.533,0 KB; máximo 204,7 KB | Presupuesto definido | ≤ presupuesto | ≤ presupuesto | ≤ presupuesto |
-| Rutas E2E cubiertas | 3 (smoke de API y UI) | 10 | 17 | 17 | 17 |
+| Rutas E2E cubiertas | 4 rutas + 3 flujos de exportación (7 pruebas) | 10 | 17 | 17 | 17 |
 | Vistas en TS estricto | Parcial | — | ≥ 80 % | ≥ 90 % | 100 % |
 | Cobertura unitaria crítica | Baja | — | ≥ 50 % | ≥ 60 % | ≥ 70 % |
 | Jobs con traza correlacionada | 0 % | — | — | ≥ 90 % | ≥ 95 % |

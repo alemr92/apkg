@@ -96,6 +96,7 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `022b170` | `feat(trends): add dimension and layer trends from real snapshots` | Series por dimensión y por capa; olores de arquitectura/código separados y deltas honestos |
 | `df1a8c4e` | `refactor(i18n): localize services and timeline views` | Diccionarios `servicesView.*`/`timelineView.*`; etiquetas de versión localizadas; pruebas de ambas vistas en español e inglés |
 | `89987c14` | `refactor(i18n): localize sidebar groups and layout chrome` | Grupos de navegación, espacio de trabajo, estado de conexión, salto al contenido y cierre de navegación |
+| `4337cc42` | `test(e2e): cover exports and PDF reports end to end` | Página de exportación, descargas JSON/CSV/Markdown/HTML y los tres PDF por API y UI |
 
 ### Validación acumulada de las mejoras
 

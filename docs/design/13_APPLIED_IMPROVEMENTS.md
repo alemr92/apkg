@@ -258,6 +258,16 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Verificado en el navegador real: el shell completo cambia a inglés (incluido «Skip to content», «Project workspace», «Quality», «Delivery», «System», «Online») y vuelve a español sin cadenas residuales ni errores de consola.
 - Resultado: 19 archivos / 84 pruebas, build correcto y bundle 1.539,4 KB total / 204,7 KB máximo.
 
+### 2.26 Smoke E2E de exportaciones y PDFs
+
+- `tests/e2e/test_ui_smoke.py` añade cuatro pruebas reales sobre el servidor en marcha:
+  - la página de exportación ofrece los siete formatos existentes (tres PDF, JSON, CSV, Markdown y HTML);
+  - las exportaciones de cliente descargan contenido verificable: JSON con `_exported_at` y `project_name`, CSV con la cabecera `--- METADATA ---`, Markdown con el título del informe y HTML autocontenido con `<!DOCTYPE html>`;
+  - los tres informes PDF (`audit`, `onboarding`, `technical`) se solicitan a `POST /api/projects/{id}/export` a través del proxy de Vite y se validan por `content-type`, bytes mágicos `%PDF-` y tamaño mínimo;
+  - la descarga de un PDF desde la propia tarjeta de la UI produce un archivo válido.
+- Las pruebas usan el mismo origen que la UI, por lo que no requieren una URL de API adicional; respetan `APKG_E2E_TOKEN`/`APKG_API_TOKEN` si el despliegue activa el token bearer.
+- Resultado: 7 pruebas E2E correctas en local, 0 errores de consola, sin cambios en el bundle.
+
 ---
 
 ## 3. Validación acumulada
@@ -273,7 +283,7 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `vite build` | Correcto |
 | `npm run check:bundle` | Dentro del presupuesto: 1.539,4 KB total, 204,7 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
-| `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 3 pruebas E2E correctas, 0 errores de consola |
+| `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 7 pruebas E2E correctas (rutas, exportaciones y PDFs), 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |
 | `git diff --check` | Sin errores de whitespace |
 
@@ -298,4 +308,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-11, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre tres rutas críticas en local; su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-11, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-4 (smoke E2E de rutas, exportaciones y PDFs), F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre siete pruebas en local (cuatro rutas críticas, exportaciones de cliente y los tres informes PDF); su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
