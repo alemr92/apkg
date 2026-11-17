@@ -100,6 +100,25 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    # Conservative headers for an API that may also serve static artifacts.
+    # They are applied outside CORS and authentication so preflight and 401
+    # responses carry them too. CSP and HSTS are intentionally omitted: the
+    # dashboard is served by Vite/Electron and local HTTP, and a wrong CSP would
+    # break the dev server without adding real protection here.
+    security_headers = {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    }
+
+    @app.middleware("http")
+    async def add_security_headers(request: Request, call_next):
+        response = await call_next(request)
+        for name, value in security_headers.items():
+            response.headers.setdefault(name, value)
+        return response
+
     # API routes
     app.include_router(projects.router, prefix="/api")
     app.include_router(analysis.router, prefix="/api")
