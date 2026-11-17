@@ -331,6 +331,7 @@ Acciones pendientes: retirar o aislar el dashboard clásico, virtualizar tablas,
 | Tema | Estado | Acción |
 | --- | --- | --- |
 | Autenticación | Token bearer opcional en API | Documentar despliegue y rotación |
+| Cabeceras | `nosniff`, `DENY`, `no-referrer` y `Permissions-Policy` en toda respuesta | Revisar CSP al separar el serving estático |
 | CORS | Configurable por origen | Restringir en producción |
 | Rutas de proyecto | Rutas del workspace | Validar traversal y permisos |
 | Exportaciones | Sanitización HTML en render moderno | Añadir pruebas de contenido malicioso |

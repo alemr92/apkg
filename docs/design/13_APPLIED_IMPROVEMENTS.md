@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 28 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 29 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -39,6 +39,7 @@
 | 26 | Smoke E2E de exportaciones y PDFs | `4337cc42` | 7 pruebas E2E: rutas, descargas JSON/CSV/Markdown/HTML y los tres PDF |
 | 27 | Contrato del modelo estático y de la API viva | `2a85fabd` | `14_MODEL_AND_API_CONTRACT.md`: modos, generación, restauración y tipos |
 | 28 | ADR de arquitectura | `9bc15b0a` | Seis decisiones en `docs/design/adr/` con contexto, consecuencias y alternativas |
+| 29 | Cabeceras de seguridad en todas las respuestas | `6a999595` | `nosniff`, `DENY`, `no-referrer` y `Permissions-Policy`; 4 pruebas, incluidas 401 y preflight |
 
 ---
 
@@ -286,6 +287,13 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Cada ADR documenta contexto, decisión, consecuencias y alternativas descartadas; el índice explica cómo añadir uno nuevo y cómo sustituir una decisión sin reescribir el historial.
 - El ADR de grafos es honesto sobre el estado actual: React Flow es la opción por defecto, Cytoscape queda acotado al vecindario de servicio, Mermaid a diagramas exportables y vis-network solo al dashboard legacy; la consolidación total sigue pendiente en F3-4/M-06.
 
+### 2.29 Cabeceras de seguridad en la API
+
+- `apkg/server/app.py` añade un middleware HTTP que aplica `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` y `Permissions-Policy: camera=(), microphone=(), geolocation=()` a **todas** las respuestas.
+- El middleware se registra por fuera de CORS y del token bearer, por lo que las respuestas `401`, los `404` y los preflight `OPTIONS` también llevan las cabeceras. Se usa `setdefault` para no sobrescribir valores definidos por una ruta.
+- No se añaden CSP ni HSTS: el dashboard se sirve desde Vite/Electron y HTTP local, y una CSP incorrecta rompería el desarrollo sin proteger nada en ese contexto. Queda anotado en `11_FULL_APP_ANALYSIS.md`.
+- `tests/test_security_headers.py` (nuevo) cubre respuesta correcta, `401` con token, `404` y preflight CORS. Verificado en la API en marcha tras reiniciar: las cuatro cabeceras aparecen en `GET /api/health`.
+
 ---
 
 ## 3. Validación acumulada
@@ -296,7 +304,8 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_worker_retries.py tests/test_worker_observability.py tests/test_worker.py tests/test_analysis_trigger.py tests/test_analysis_websocket.py` | 54 pruebas correctas |
 | `pytest tests/test_openapi_types.py` | 2 pruebas correctas |
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 14 pruebas correctas |
-| `pytest -q` | 1.122 pruebas correctas, 8 omitidas |
+| `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
+| `pytest -q` | 1.128 pruebas correctas, 12 omitidas |
 | `npm test` | 19 archivos / 84 pruebas correctas |
 | `vite build` | Correcto |
 | `npm run check:bundle` | Dentro del presupuesto: 1.539,4 KB total, 204,7 KB máximo |
@@ -326,4 +335,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-11, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-4 (smoke E2E de rutas, exportaciones y PDFs), F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre siete pruebas en local (cuatro rutas críticas, exportaciones de cliente y los tres informes PDF); su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. Se añadieron seis ADR (F3-6) que fijan las decisiones de PDF, persistencia, tipos, i18n, grafos y reintentos. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-11, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-4 (smoke E2E de rutas, exportaciones y PDFs), F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre siete pruebas en local (cuatro rutas críticas, exportaciones de cliente y los tres informes PDF); su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. Se añadieron seis ADR (F3-6) que fijan las decisiones de PDF, persistencia, tipos, i18n, grafos y reintentos, y cabeceras de seguridad conservadoras con pruebas (F3-5). El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
