@@ -98,6 +98,7 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `89987c14` | `refactor(i18n): localize sidebar groups and layout chrome` | Grupos de navegación, espacio de trabajo, estado de conexión, salto al contenido y cierre de navegación |
 | `4337cc42` | `test(e2e): cover exports and PDF reports end to end` | Página de exportación, descargas JSON/CSV/Markdown/HTML y los tres PDF por API y UI |
 | `2a85fabd` | `docs(design): document the static model and live API contract` | Modos estático/API, archivos generados, restauración, tipos OpenAPI y extensión `Project` |
+| `9bc15b0a` | `docs(adr): record six long-term architecture decisions` | PDF, SQLite local, tipos OpenAPI, i18n, grafos y reintentos con alternativas |
 
 ### Validación acumulada de las mejoras
 

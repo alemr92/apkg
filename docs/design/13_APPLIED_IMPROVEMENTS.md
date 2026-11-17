@@ -38,7 +38,7 @@
 | 25 | i18n del shell de navegación y layout | `89987c14` | Grupos, estado de conexión, salto al contenido y cierre de navegación móvil |
 | 26 | Smoke E2E de exportaciones y PDFs | `4337cc42` | 7 pruebas E2E: rutas, descargas JSON/CSV/Markdown/HTML y los tres PDF |
 | 27 | Contrato del modelo estático y de la API viva | `2a85fabd` | `14_MODEL_AND_API_CONTRACT.md`: modos, generación, restauración y tipos |
-| 28 | ADR de arquitectura | _(pendiente)_ | Seis decisiones en `docs/design/adr/` con contexto, consecuencias y alternativas |
+| 28 | ADR de arquitectura | `9bc15b0a` | Seis decisiones en `docs/design/adr/` con contexto, consecuencias y alternativas |
 
 ---
 
