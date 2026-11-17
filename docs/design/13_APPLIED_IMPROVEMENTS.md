@@ -268,6 +268,13 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Las pruebas usan el mismo origen que la UI, por lo que no requieren una URL de API adicional; respetan `APKG_E2E_TOKEN`/`APKG_API_TOKEN` si el despliegue activa el token bearer.
 - Resultado: 7 pruebas E2E correctas en local, 0 errores de consola, sin cambios en el bundle.
 
+### 2.27 Contrato del modelo estático y de la API viva
+
+- `docs/design/14_MODEL_AND_API_CONTRACT.md` documenta los dos modos de ejecución (estático y API viva), el orden real de detección en `staticMode.ts`, los tres módulos de `src/generated/`, el comportamiento de `prebuild` con y sin `APKG_MODEL_PATH` y el comando de restauración de la muestra versionada.
+- Incluye el flujo completo para construir un artefacto estático, las variables `VITE_APKG_FORCE_API`, `VITE_API_URL` y `VITE_APKG_API_TOKEN`, y la comprobación `smoke:api`.
+- Documenta el generador Python de `api.generated.ts`, la prueba de deriva, las limitaciones honestas (`unknown` sin `response_model`) y la extensión `Project = ProjectResponse & { language?: string }`, explicando por qué `language` sigue siendo opcional.
+- Cierra M-04/F0-7 sin cambiar código de producción: la documentación describe el comportamiento existente y evita que futuros cambios vuelvan a anular archivos generados a mano.
+
 ---
 
 ## 3. Validación acumulada

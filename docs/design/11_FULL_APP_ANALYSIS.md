@@ -348,7 +348,7 @@ Prioridad: **P0** = siguiente sprint; **P1** = 1–3 meses; **P2** = 3–6 meses
 | M-01 | P0 | Reducir los PDF de onboarding/arquitectura a su propósito | 48 y 30 páginas con el renderizador moderno | Alto | M | ✅ Aplicado |
 | M-02 | P0 | Hacer el renderizador moderno el camino preferente con fallback | Activo por defecto; opt-out `APKG_PDF_RENDERER=legacy` | Alto | M | ✅ Aplicado |
 | M-03 | P0 | Añadir smoke E2E de rutas y exportaciones | 3 rutas críticas cubiertas en local; workflow E2E opcional | Alto | M | 🟡 Parcial |
-| M-04 | P0 | Documentar el flujo de modelo generado/estático | `VITE_APKG_FORCE_API=true` y `.env.example` | Alto | S | 🟡 Parcial |
+| M-04 | P0 | Documentar el flujo de modelo generado/estático | `docs/design/14_MODEL_AND_API_CONTRACT.md`: modos, archivos generados, restauración, API viva y tipos | Alto | S | ✅ Aplicado |
 | M-05 | P0 | Presupuesto de bundle y carga diferida de Mermaid/Cytoscape | 1.533,0 KB total; 204,7 KB máximo; `check:bundle` | Medio | M | ✅ Aplicado |
 | M-06 | P1 | Consolidar grafos: ReactFlow + Mermaid; retirar vis-network | Cuatro stacks | Medio | L | ⏳ Pendiente |
 | M-07 | P1 | Migración incremental a TypeScript estricto | JS/JSX/TS mezclado | Medio | L | ⏳ Pendiente |
