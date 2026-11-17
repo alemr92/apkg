@@ -10,8 +10,10 @@ snapshotting pixels: visual baselines are a separate concern.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
+from pathlib import Path
 
 import pytest
 
@@ -122,4 +124,117 @@ def test_topology_graph_is_labelled_and_loads(page_and_errors) -> None:
     graph = page.get_by_role("group", name="Grafo interactivo de topología del sistema")
     graph.wait_for()
     assert "Modelo estático" in page.inner_text("body")
+    assert errors == []
+
+
+def _export_button(page, label: str):
+    """Return the export card button that contains ``label``."""
+    return page.get_by_role("button").filter(has_text=label).first
+
+
+def _api_headers() -> dict[str, str]:
+    """Bearer token for deployments that enable ``APKG_API_TOKEN``."""
+    token = os.getenv("APKG_E2E_TOKEN", "").strip() or os.getenv("APKG_API_TOKEN", "").strip()
+    return {"Authorization": f"Bearer {token}"} if token else {}
+
+
+def test_export_page_offers_every_real_format(page_and_errors) -> None:
+    page, errors = page_and_errors
+    project_id = _open_first_project(page)
+
+    _navigate(page, project_id, "export")
+    page.get_by_text("Exportar análisis").first.wait_for()
+
+    body = page.inner_text("body")
+    for label in (
+        "Resumen del proyecto",
+        "Onboarding",
+        "Arquitectura",
+        "JSON",
+        "CSV",
+        "Markdown",
+        "HTML",
+    ):
+        assert label in body, f"Missing export format: {label}"
+    assert "Los tres informes PDF" in body
+    assert errors == []
+
+
+def test_client_side_exports_download_real_content(page_and_errors) -> None:
+    page, errors = page_and_errors
+    project_id = _open_first_project(page)
+
+    _navigate(page, project_id, "export")
+    page.get_by_text("Exportar análisis").first.wait_for()
+
+    payloads: dict[str, bytes] = {}
+    for label, suffix in (
+        ("JSON", ".json"),
+        ("CSV", ".csv"),
+        ("Markdown", ".md"),
+        ("HTML", ".html"),
+    ):
+        with page.expect_download() as download_info:
+            _export_button(page, label).click()
+        download = download_info.value
+        assert download.suggested_filename.endswith(suffix), download.suggested_filename
+        payloads[label] = Path(download.path()).read_bytes()
+
+    json_payload = json.loads(payloads["JSON"].decode("utf-8"))
+    assert json_payload.get("_exported_at")
+    assert "project_name" in json_payload
+
+    csv_text = payloads["CSV"].decode("utf-8")
+    assert csv_text.startswith("--- METADATA ---")
+    assert "Overall Architecture Score" in csv_text
+
+    markdown_text = payloads["Markdown"].decode("utf-8")
+    assert markdown_text.startswith("# Architecture Analysis Report:")
+
+    html_text = payloads["HTML"].decode("utf-8")
+    assert html_text.startswith("<!DOCTYPE html>")
+    assert "APKG Report" in html_text
+
+    assert errors == []
+
+
+def test_pdf_reports_are_valid_for_every_type(page_and_errors) -> None:
+    page, errors = page_and_errors
+    project_id = _open_first_project(page)
+
+    # The Vite dev server proxies /api to the backend, so the same origin is
+    # used for the UI and the direct API smoke check.
+    for report_type in ("audit", "onboarding", "technical"):
+        response = page.request.post(
+            f"{BASE_URL}/api/projects/{project_id}/export",
+            data={"type": report_type},
+            headers=_api_headers(),
+            timeout=180_000,
+        )
+        assert response.ok, (
+            f"{report_type}: HTTP {response.status} {response.text()[:300]}"
+        )
+        content_type = response.headers.get("content-type", "")
+        assert content_type.startswith("application/pdf"), content_type
+        payload = response.body()
+        assert payload.startswith(b"%PDF-"), f"{report_type}: missing PDF magic bytes"
+        assert len(payload) > 10_000, f"{report_type}: suspiciously small PDF ({len(payload)} bytes)"
+
+    assert errors == []
+
+
+def test_pdf_export_from_the_ui_downloads_a_pdf(page_and_errors) -> None:
+    page, errors = page_and_errors
+    project_id = _open_first_project(page)
+
+    _navigate(page, project_id, "export")
+    page.get_by_text("Exportar análisis").first.wait_for()
+
+    with page.expect_download(timeout=180_000) as download_info:
+        _export_button(page, "Onboarding").click()
+    download = download_info.value
+    assert download.suggested_filename.endswith(".pdf"), download.suggested_filename
+    payload = Path(download.path()).read_bytes()
+    assert payload.startswith(b"%PDF-")
+    assert len(payload) > 10_000
     assert errors == []
