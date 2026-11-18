@@ -72,6 +72,10 @@ describe('TopologyView', () => {
     expect(screen.getByText('Métodos totales')).toBeInTheDocument();
     expect(screen.getByText('Líneas de código')).toBeInTheDocument();
     expect(screen.getByTestId('topology-graph')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Descargar diagrama en PNG' })).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: 'SVG no disponible para este diagrama.' }),
+    ).toBeDisabled();
   });
 
   it('switches between topology tabs and keeps the graph populated', () => {

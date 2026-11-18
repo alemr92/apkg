@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, Image as ImageIcon } from 'lucide-react';
+import { DiagramExportControls } from '@/components/ui/DiagramExportControls';
+import {
+  downloadNodeAsPng,
+  downloadSvgElement,
+  sanitizeFilename,
+} from '@/lib/diagramExport';
 
 interface MermaidRendererProps {
   code: string;
@@ -9,6 +14,8 @@ interface MermaidRendererProps {
   theme?: 'dark' | 'light';
   /** Show SVG/PNG download controls above the diagram. */
   exportable?: boolean;
+  /** Base filename (without extension) for exports. */
+  filename?: string;
 }
 
 const DARK_VARIABLES = {
@@ -67,37 +74,13 @@ const LIGHT_VARIABLES = {
   nodeTextColor: '#10201d',
 };
 
-function triggerDownload(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  URL.revokeObjectURL(url);
-}
-
-function cloneSvg(svg: SVGSVGElement): { clone: SVGSVGElement; width: number; height: number } | null {
-  const clone = svg.cloneNode(true) as SVGSVGElement;
-  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  const box = svg.getBoundingClientRect();
-  const viewBox = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/);
-  const width =
-    Number.parseFloat(svg.getAttribute('width') || '') ||
-    (viewBox.length === 4 ? Number.parseFloat(viewBox[2]) : 0) ||
-    box.width;
-  const height =
-    Number.parseFloat(svg.getAttribute('height') || '') ||
-    (viewBox.length === 4 ? Number.parseFloat(viewBox[3]) : 0) ||
-    box.height;
-  if (!width || !height) return null;
-  clone.setAttribute('width', String(width));
-  clone.setAttribute('height', String(height));
-  return { clone, width, height };
-}
-
-export function MermaidRenderer({ code, onRenderComplete, theme, exportable = false }: MermaidRendererProps) {
+export function MermaidRenderer({
+  code,
+  onRenderComplete,
+  theme,
+  exportable = false,
+  filename = 'diagram',
+}: MermaidRendererProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [svgReady, setSvgReady] = useState(false);
@@ -171,42 +154,14 @@ export function MermaidRenderer({ code, onRenderComplete, theme, exportable = fa
 
   const downloadSvg = () => {
     const svg = containerRef.current?.querySelector('svg');
-    if (!svg) return;
-    const prepared = cloneSvg(svg);
-    if (!prepared) return;
-    const source = new XMLSerializer().serializeToString(prepared.clone);
-    triggerDownload(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }), 'diagrama.svg');
+    if (!svg) throw new Error('diagram-not-ready');
+    if (!downloadSvgElement(svg, sanitizeFilename(filename))) {
+      throw new Error('svg-not-measurable');
+    }
   };
 
   const downloadPng = async () => {
-    const svg = containerRef.current?.querySelector('svg');
-    if (!svg) return;
-    const prepared = cloneSvg(svg);
-    if (!prepared) return;
-    const source = new XMLSerializer().serializeToString(prepared.clone);
-    const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }));
-    try {
-      const image = new Image();
-      await new Promise<void>((resolve, reject) => {
-        image.onload = () => resolve();
-        image.onerror = () => reject(new Error('No se pudo rasterizar el diagrama.'));
-        image.src = url;
-      });
-      const scale = 2;
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(prepared.width * scale));
-      canvas.height = Math.max(1, Math.round(prepared.height * scale));
-      const context = canvas.getContext('2d');
-      if (!context) return;
-      const isLight = document.documentElement.classList.contains('light');
-      context.fillStyle = isLight ? '#ffffff' : '#0b1a18';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
-      if (blob) triggerDownload(blob, 'diagrama.png');
-    } finally {
-      URL.revokeObjectURL(url);
-    }
+    await downloadNodeAsPng(containerRef.current, filename);
   };
 
   if (error) {
@@ -220,26 +175,11 @@ export function MermaidRenderer({ code, onRenderComplete, theme, exportable = fa
   return (
     <div className="relative">
       {exportable && svgReady && (
-        <div className="absolute right-2 top-2 z-10 flex gap-1">
-          <button
-            type="button"
-            onClick={downloadSvg}
-            title="Descargar SVG"
-            aria-label="Descargar diagrama en SVG"
-            className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-1.5 text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
-          >
-            <Download size={13} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={downloadPng}
-            title="Descargar PNG"
-            aria-label="Descargar diagrama en PNG"
-            className="rounded-md border border-[var(--border)] bg-[var(--surface)] p-1.5 text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
-          >
-            <ImageIcon size={13} aria-hidden="true" />
-          </button>
-        </div>
+        <DiagramExportControls
+          onExportSvg={downloadSvg}
+          onExportPng={downloadPng}
+          className="absolute right-2 top-2 z-10"
+        />
       )}
       <div ref={containerRef} />
     </div>

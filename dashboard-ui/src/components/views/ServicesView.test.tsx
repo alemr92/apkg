@@ -110,6 +110,10 @@ describe('ServicesView', () => {
 
     expect(screen.getByTestId('services-graph')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'OrderService' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Descargar diagrama en PNG' })).toBeEnabled();
+    expect(
+      screen.getByRole('button', { name: 'SVG no disponible para este diagrama.' }),
+    ).toBeDisabled();
   });
 
   it('translates every visible string to English', () => {

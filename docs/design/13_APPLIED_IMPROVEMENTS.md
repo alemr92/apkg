@@ -312,6 +312,16 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Verificado en el navegador real con `spring-rest-full`: 27 nodos, 6 relaciones, 146 métodos y 959 LOC en ambos idiomas, panel de detalle de `OrderService` con «121 LOC / 7 métodos» y «LINES OF CODE / METHODS» en inglés; 0 errores de consola.
 - Resultado: 20 archivos / 87 pruebas, build correcto y bundle 1.539,8 KB total / 204,7 KB máximo.
 
+### 2.32 Exportación SVG/PNG unificada de diagramas
+
+- `src/lib/diagramExport.ts` centraliza la exportación: serialización de SVG con dimensiones explícitas, descarga por blob, rasterizado a PNG con fondo según el tema, medición de nodos de React Flow, cálculo de límites con padding y rasterizado del DOM con `html-to-image`.
+- `DiagramExportControls` sustituye los botones duplicados de Mermaid: muestra solo los formatos disponibles, deshabilita el resto con un motivo honesto, bloquea el botón mientras exporta y muestra `role="alert"` si la exportación falla. Todas las cadenas viven en `diagramExport.*` (es/en).
+- `MermaidRenderer` usa SVG para vector y `html-to-image` para PNG: los labels de Mermaid viven en `<foreignObject>` y el rasterizado directo del SVG fallaba en Chromium, así que ahora el PNG se genera desde el nodo renderizado y se verificó un archivo real de 91 KB.
+- `TopologyView` y `ServicesView` exportan el grafo completo de React Flow como PNG calculando los límites reales de los nodos (`topology-system.png`, `services-graph.png`), sin recortar nodos fuera del viewport. El botón SVG queda deshabilitado con el motivo visible porque React Flow renderiza HTML, no vectores.
+- `diagramExport.test.ts` (13 pruebas) cubre nombres de archivo, serialización, viewBox, descarga por blob, fallo de `fetch`, medición y límites de React Flow, grafo sin medir y fondo por tema; `DiagramExportControls.test.tsx` (5 pruebas) cubre es/en, formato no disponible, error localizado y reintento correcto.
+- Verificado en el navegador real: SVG de Mermaid descargado, PNG de Mermaid de 91 KB, PNG de Topología (`topology-system.png`) y PNG de Servicios (`services-graph.png`), sin alertas de error ni errores de consola.
+- Resultado: 22 archivos / 105 pruebas, build correcto y bundle 1.545,9 KB total / 204,6 KB máximo.
+
 ---
 
 ## 3. Validación acumulada
@@ -324,9 +334,9 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 14 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
 | `pytest -q` | 1.128 pruebas correctas, 12 omitidas |
-| `npm test` | 20 archivos / 87 pruebas correctas |
+| `npm test` | 22 archivos / 105 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.539,8 KB total, 204,7 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.545,9 KB total, 204,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 7 pruebas E2E correctas (rutas, exportaciones y PDFs), 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |
@@ -353,4 +363,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-11, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-4 (smoke E2E de rutas, exportaciones y PDFs), F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, Topología, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre siete pruebas en local (cuatro rutas críticas, exportaciones de cliente y los tres informes PDF); su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. Se añadieron seis ADR (F3-6) que fijan las decisiones de PDF, persistencia, tipos, i18n, grafos y reintentos, y cabeceras de seguridad conservadoras con pruebas (F3-5). El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-11, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-4 (smoke E2E de rutas, exportaciones y PDFs), F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, Topología, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre siete pruebas en local (cuatro rutas críticas, exportaciones de cliente y los tres informes PDF); su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. Se añadieron seis ADR (F3-6) que fijan las decisiones de PDF, persistencia, tipos, i18n, grafos y reintentos, y cabeceras de seguridad conservadoras con pruebas (F3-5). F2-8/M-19 queda cerrado con un helper común de exportación: Mermaid conserva SVG y PNG, los grafos de React Flow exportan PNG con los límites reales de sus nodos y cada superficie declara con honestidad el formato que no puede producir. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.

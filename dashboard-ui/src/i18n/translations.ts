@@ -554,6 +554,14 @@ export const translations = {
       patterns: 'Patrones detectados',
       empty: 'No se detectó ninguna pila tecnológica en este modelo de análisis.',
     },
+    diagramExport: {
+      ariaGroup: 'Exportar diagrama',
+      downloadSvg: 'Descargar diagrama en SVG',
+      downloadPng: 'Descargar diagrama en PNG',
+      svgUnavailable: 'SVG no disponible para este diagrama.',
+      pngUnavailable: 'PNG no disponible para este diagrama.',
+      error: 'No se pudo exportar el diagrama.',
+    },
     topologyView: {
       title: 'Topología de arquitectura interactiva',
       subtitle: 'Grafo de dependencias estáticas entre controladores, servicios, repositorios y DTOs.',
@@ -1454,6 +1462,14 @@ export const translations = {
       libraries: 'Libraries',
       patterns: 'Detected patterns',
       empty: 'No technology stack was detected in this analysis model.',
+    },
+    diagramExport: {
+      ariaGroup: 'Export diagram',
+      downloadSvg: 'Download diagram as SVG',
+      downloadPng: 'Download diagram as PNG',
+      svgUnavailable: 'SVG is not available for this diagram.',
+      pngUnavailable: 'PNG is not available for this diagram.',
+      error: 'The diagram could not be exported.',
     },
     topologyView: {
       title: 'Interactive Architecture Topology',

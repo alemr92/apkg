@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import ReactFlow, {
   Controls,
   Background,
@@ -27,6 +27,8 @@ import type { AnalysisModel } from '@/types';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { PageHeader, PremiumCard, StatusPill } from '@/components/premium';
+import { DiagramExportControls } from '@/components/ui/DiagramExportControls';
+import { downloadFlowAsPng } from '@/lib/diagramExport';
 
 interface TopologyNode {
   id: string;
@@ -218,6 +220,7 @@ export function TopologyView({ model }: TopologyViewProps) {
   const [activeTopologyTab, setActiveTopologyTab] = useState('system');
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
   const { t } = useTranslation();
+  const graphContainerRef = useRef<HTMLDivElement>(null);
 
   const systemData = useMemo(() => buildSystemNodes(model), [model]);
   const layerData = useMemo(() => buildLayerNodes(model), [model]);
@@ -299,6 +302,9 @@ export function TopologyView({ model }: TopologyViewProps) {
     setSelectedNodeId(null);
   };
 
+  const handleExportPng = () =>
+    downloadFlowAsPng(graphContainerRef.current, `topology-${activeTopologyTab}`);
+
   return (
     <div className="flex flex-col gap-6" style={{ height: 'calc(100vh - 180px)', minHeight: '640px' }}>
       <PageHeader
@@ -370,8 +376,12 @@ export function TopologyView({ model }: TopologyViewProps) {
           <div className="absolute left-4 top-4 z-10">
             <StatusPill tone="teal">{t.get('topologyView.live')}</StatusPill>
           </div>
+          <div className="absolute right-4 top-4 z-10">
+            <DiagramExportControls onExportPng={handleExportPng} />
+          </div>
 
           <div
+            ref={graphContainerRef}
             style={{ height: '100%', width: '100%' }}
             role="group"
             aria-label={t.get('topologyView.graphAria')}

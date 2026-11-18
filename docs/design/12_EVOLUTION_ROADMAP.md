@@ -119,7 +119,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F2-5 | Tendencias por dimensión y por capa | Detectar degradación temprana | ✅ Series reales de snapshots |
 | F2-6 | Alertas de umbral (score, críticos, ciclos) | Vigilancia proactiva | ✅ Umbrales persistidos y panel de notificaciones |
 | F2-7 | Observabilidad de jobs: correlación, métricas, cancelación | Operación fiable | ✅ Métricas, cancelación y reintentos con backoff |
-| F2-8 | Export SVG/PNG unificado de diagramas | Compartir arquitectura fuera de APKG | 🟡 Mermaid SVG/PNG; falta unificar el resto |
+| F2-8 | Export SVG/PNG unificado de diagramas | Compartir arquitectura fuera de APKG — ✅ helper común, Mermaid SVG/PNG y React Flow PNG |
 
 **Criterio de salida:** historial persistente, comparación de snapshots, matriz de capacidades visible y alertas configurables.
 
@@ -186,7 +186,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | M-16 | Observabilidad y cancelación de jobs | F2 | P2 | M | M | — | ✅ Métricas, cancelación y reintentos |
 | M-17 | Regresión visual | F1 | P2 | M | M | M-03 | ⏳ |
 | M-18 | Cartera comparativa | F3 | P3 | B | A | M-15 | ⏳ |
-| M-19 | Export SVG/PNG unificado | F2 | P3 | B | B | M-06 | 🟡 |
+| M-19 | Export SVG/PNG unificado | F2 | P3 | B | B | M-06 | ✅ Mermaid SVG/PNG, React Flow PNG y estados honestos |
 | M-20 | Retirar dashboard clásico | F3 | P3 | M | A | M-06 | ⏳ |
 
 ---

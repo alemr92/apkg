@@ -9,6 +9,8 @@ import { Drawer2026, DrawerSection } from '../ui/Drawer2026.tsx';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 import { computeVirtualWindow } from '@/lib/virtualRows';
 import { useTranslation } from '@/hooks/useTranslation';
+import { DiagramExportControls } from '@/components/ui/DiagramExportControls';
+import { downloadFlowAsPng } from '@/lib/diagramExport';
 
 const TABLE_ROW_HEIGHT = 37;
 const TABLE_VIEWPORT_HEIGHT = 520;
@@ -89,6 +91,7 @@ export function ServicesView({ model }: ServicesViewProps) {
   const [drawerTab, setDrawerTab] = useState(0);
   const navigate = useNavigate();
   const { projectId = 'ecommerce-api', snapshotId = 'latest' } = useParams();
+  const graphContainerRef = useRef<HTMLDivElement>(null);
 
   const smellsByEntity = useMemo(() => {
     const map = new Map<string, RiskLevel>();
@@ -314,8 +317,14 @@ export function ServicesView({ model }: ServicesViewProps) {
   );
 
   const renderGraph = () => (
-    <PremiumCard className="h-[520px] overflow-hidden p-0">
+    <PremiumCard className="relative h-[520px] overflow-hidden p-0">
+      <div className="absolute right-3 top-3 z-10">
+        <DiagramExportControls
+          onExportPng={() => downloadFlowAsPng(graphContainerRef.current, 'services-graph')}
+        />
+      </div>
       <div
+        ref={graphContainerRef}
         className="h-full w-full"
         role="group"
         aria-label={t.get('servicesView.graphAria')}
