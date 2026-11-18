@@ -97,7 +97,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F1-6 | Unificación de iconos en lucide-react | Menos dependencias |
 | F1-7 | i18n con diccionario central | Textos consistentes y traducibles — ✅ aplicado en vistas activas, Servicios, Línea de tiempo, Topología y shell |
 | F1-8 | Virtualización de tablas grandes | Rendimiento con proyectos grandes — ✅ tabla de Servicios con ventana de filas |
-| F1-9 | Navegación por teclado en grafos | Accesibilidad real |
+| F1-9 | Navegación por teclado en grafos | Accesibilidad real — ✅ Enter/Espacio activan nodos y Escape cierra el detalle |
 | F1-10 | Regresión visual automatizada | Detecta cambios no intencionados |
 
 **Criterio de salida:** un solo stack de grafos interactivos, `strict` activo en el perímetro migrado, tipos de API generados, i18n sin ternarios inline en vistas nuevas.
@@ -179,7 +179,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | M-09 | Unificar iconos | F1 | P1 | B | B | — | ✅ |
 | M-10 | i18n centralizado | F1 | P1 | M | M | — | ✅ Vistas activas migradas; legacy se retira con F3-4 |
 | M-11 | Virtualizar tablas | F1 | P1 | M | B | — | ✅ Servicios con ventana de filas |
-| M-12 | Teclado en grafos | F1 | P1 | M | M | M-06 | 🟡 |
+| M-12 | Teclado en grafos | F1 | P1 | M | M | M-06 | ✅ Enter/Espacio y Escape en Topología y Servicios |
 | M-13 | Matriz de capacidades de analizadores | F2 | P2 | M | M | — | ✅ |
 | M-14 | Persistir historial de informes | F2 | P2 | M | M | — | 🟡 |
 | M-15 | Comparación de snapshots | F2 | P2 | M | M | M-14 | ✅ |

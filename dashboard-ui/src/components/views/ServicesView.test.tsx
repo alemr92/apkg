@@ -9,7 +9,13 @@ vi.mock('reactflow', () => {
   const Graph = ({ nodes, onNodeClick }: any) => (
     <div data-testid="services-graph">
       {nodes?.map((node: any) => (
-        <button key={node.id} type="button" onClick={() => onNodeClick?.({}, node)}>
+        <button
+          key={node.id}
+          type="button"
+          className="react-flow__node"
+          data-id={node.id}
+          onClick={() => onNodeClick?.({}, node)}
+        >
           {node.data.label}
         </button>
       ))}
@@ -54,6 +60,10 @@ function renderView() {
   return render(
     <MemoryRouter initialEntries={['/project/project-1/snapshot/latest/services']}>
       <Routes>
+        <Route
+          path="/project/:projectId/snapshot/:snapshotId/services/:serviceId"
+          element={<div>Detalle del servicio</div>}
+        />
         <Route
           path="/project/:projectId/snapshot/:snapshotId/*"
           element={<ServicesView model={model} />}
@@ -114,6 +124,15 @@ describe('ServicesView', () => {
     expect(
       screen.getByRole('button', { name: 'SVG no disponible para este diagrama.' }),
     ).toBeDisabled();
+  });
+
+  it('opens the focused service with the keyboard', () => {
+    renderView();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Grafo' }));
+    fireEvent.keyDown(screen.getByRole('button', { name: 'OrderService' }), { key: 'Enter' });
+
+    expect(screen.getByText('Detalle del servicio')).toBeInTheDocument();
   });
 
   it('translates every visible string to English', () => {

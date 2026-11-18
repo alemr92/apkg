@@ -316,6 +316,16 @@ export function ServicesView({ model }: ServicesViewProps) {
     </PremiumCard>
   );
 
+  const handleGraphKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const target = event.target as HTMLElement | null;
+    const nodeElement = target?.closest<HTMLElement>('.react-flow__node');
+    const nodeId = nodeElement?.getAttribute('data-id');
+    if (!nodeId) return;
+    event.preventDefault();
+    navigate(`/project/${projectId}/snapshot/${snapshotId}/services/${nodeId}`);
+  };
+
   const renderGraph = () => (
     <PremiumCard className="relative h-[520px] overflow-hidden p-0">
       <div className="absolute right-3 top-3 z-10">
@@ -328,6 +338,7 @@ export function ServicesView({ model }: ServicesViewProps) {
         className="h-full w-full"
         role="group"
         aria-label={t.get('servicesView.graphAria')}
+        onKeyDown={handleGraphKeyDown}
       >
         <ReactFlow
           nodes={graphNodes}

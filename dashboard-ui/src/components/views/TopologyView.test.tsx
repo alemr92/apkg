@@ -8,7 +8,9 @@ vi.mock('reactflow', () => {
   const Graph = ({ nodes }: any) => (
     <div data-testid="topology-graph">
       {nodes?.map((node: any) => (
-        <span key={node.id}>{node.data.node.label}</span>
+        <div key={node.id} className="react-flow__node" data-id={node.id} tabIndex={0}>
+          {node.data.node.label}
+        </div>
       ))}
     </div>
   );
@@ -86,6 +88,22 @@ describe('TopologyView', () => {
     expect(screen.getByRole('tab', { name: 'Capas' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByText('OrderController')).toBeInTheDocument();
     expect(screen.getByText('OrderService')).toBeInTheDocument();
+  });
+
+  it('selects a node with the keyboard and closes it with Escape', () => {
+    renderView();
+
+    const node = screen.getByText('OrderService').closest('.react-flow__node') as HTMLElement;
+    fireEvent.keyDown(node, { key: 'Enter' });
+
+    expect(screen.getByRole('heading', { name: 'OrderService' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cerrar detalle del nodo' })).toBeInTheDocument();
+
+    fireEvent.keyDown(node, { key: 'Escape' });
+
+    expect(
+      screen.queryByRole('button', { name: 'Cerrar detalle del nodo' }),
+    ).not.toBeInTheDocument();
   });
 
   it('translates the topology chrome to English', () => {

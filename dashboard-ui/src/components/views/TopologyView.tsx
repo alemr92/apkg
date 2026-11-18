@@ -305,6 +305,20 @@ export function TopologyView({ model }: TopologyViewProps) {
   const handleExportPng = () =>
     downloadFlowAsPng(graphContainerRef.current, `topology-${activeTopologyTab}`);
 
+  const handleGraphKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      setSelectedNodeId(null);
+      return;
+    }
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const target = event.target as HTMLElement | null;
+    const nodeElement = target?.closest<HTMLElement>('.react-flow__node');
+    const nodeId = nodeElement?.getAttribute('data-id');
+    if (!nodeId) return;
+    event.preventDefault();
+    setSelectedNodeId(nodeId);
+  };
+
   return (
     <div className="flex flex-col gap-6" style={{ height: 'calc(100vh - 180px)', minHeight: '640px' }}>
       <PageHeader
@@ -385,6 +399,7 @@ export function TopologyView({ model }: TopologyViewProps) {
             style={{ height: '100%', width: '100%' }}
             role="group"
             aria-label={t.get('topologyView.graphAria')}
+            onKeyDown={handleGraphKeyDown}
           >
             <ReactFlow
               nodes={rfNodes}

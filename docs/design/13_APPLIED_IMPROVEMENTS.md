@@ -322,6 +322,15 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Verificado en el navegador real: SVG de Mermaid descargado, PNG de Mermaid de 91 KB, PNG de Topología (`topology-system.png`) y PNG de Servicios (`services-graph.png`), sin alertas de error ni errores de consola.
 - Resultado: 22 archivos / 105 pruebas, build correcto y bundle 1.545,9 KB total / 204,6 KB máximo.
 
+### 2.33 Navegación por teclado en los grafos
+
+- React Flow ya marcaba los nodos como `role="button"` y `tabIndex=0`, pero Enter y Espacio no activaban nada. `TopologyView` escucha el teclado en el contenedor del grafo, localiza el nodo enfocado por su `data-id` y abre su panel de detalle; Escape lo cierra.
+- `ServicesView` hace lo mismo y navega al detalle real del servicio con Enter o Espacio, reutilizando la misma ruta que el clic.
+- El manejador vive en el contenedor (no en cada nodo) para no duplicar listeners ni añadir paradas de tabulación extra; los eventos burbujean desde el nodo enfocado.
+- `TopologyView.test.tsx` añade una prueba de Enter/Escape y `ServicesView.test.tsx` verifica que Enter abre el detalle; ambas usan nodos con `data-id` en el mock de React Flow.
+- Verificado en el navegador real: Enter sobre `AdminController` abre su panel, Escape lo cierra y Enter en Servicios navega a `#/.../services/AdminController`.
+- Resultado: 22 archivos / 107 pruebas, sin cambios de bundle.
+
 ---
 
 ## 3. Validación acumulada
@@ -334,7 +343,7 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 14 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
 | `pytest -q` | 1.128 pruebas correctas, 12 omitidas |
-| `npm test` | 22 archivos / 105 pruebas correctas |
+| `npm test` | 22 archivos / 107 pruebas correctas |
 | `vite build` | Correcto |
 | `npm run check:bundle` | Dentro del presupuesto: 1.545,9 KB total, 204,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
@@ -363,4 +372,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-11, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-4 (smoke E2E de rutas, exportaciones y PDFs), F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, Topología, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre siete pruebas en local (cuatro rutas críticas, exportaciones de cliente y los tres informes PDF); su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. Se añadieron seis ADR (F3-6) que fijan las decisiones de PDF, persistencia, tipos, i18n, grafos y reintentos, y cabeceras de seguridad conservadoras con pruebas (F3-5). F2-8/M-19 queda cerrado con un helper común de exportación: Mermaid conserva SVG y PNG, los grafos de React Flow exportan PNG con los límites reales de sus nodos y cada superficie declara con honestidad el formato que no puede producir. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-11, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-4 (smoke E2E de rutas, exportaciones y PDFs), F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, Topología, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre siete pruebas en local (cuatro rutas críticas, exportaciones de cliente y los tres informes PDF); su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. Se añadieron seis ADR (F3-6) que fijan las decisiones de PDF, persistencia, tipos, i18n, grafos y reintentos, y cabeceras de seguridad conservadoras con pruebas (F3-5). F2-8/M-19 queda cerrado con un helper común de exportación: Mermaid conserva SVG y PNG, los grafos de React Flow exportan PNG con los límites reales de sus nodos y cada superficie declara con honestidad el formato que no puede producir. F1-9/M-12 añade activación por teclado en Topología y Servicios, con Escape para cerrar el detalle. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
