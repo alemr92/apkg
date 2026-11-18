@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>APKG · Propuesta 4 · Creative Tech</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0b0817; --bg2:#110c24; --surface:#171130; --surface2:#1d1639;
+    --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+    --ink:#f3f0ff; --muted:#a99fc4; --faint:#776d96;
+    --violet:#8b5cf6; --cyan:#22d3ee; --coral:#fb7185; --mint:#34d399; --amber:#fbbf24;
+  }
+  html,body{width:1920px;height:1080px;overflow:hidden}
+  body{font-family:"Segoe UI",Inter,sans-serif;background:
+    radial-gradient(900px 500px at 78% -8%,rgba(139,92,246,.22),transparent 60%),
+    radial-gradient(700px 420px at 8% 108%,rgba(34,211,238,.12),transparent 60%),
+    var(--bg);color:var(--ink);display:grid;grid-template-columns:220px 1fr;grid-template-rows:64px 1fr}
+  /* sidebar */
+  aside{grid-row:1/3;background:rgba(13,9,28,.85);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;backdrop-filter:blur(8px)}
+  .brand{display:flex;align-items:center;gap:10px;padding:0 6px 16px}
+  .logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#8b5cf6,#22d3ee);display:grid;place-items:center;font-weight:800;font-size:15px;color:#0b0817;box-shadow:0 6px 20px rgba(139,92,246,.45)}
+  .brand b{font-size:16px;letter-spacing:.6px}
+  .brand small{display:block;font-size:8px;letter-spacing:1.5px;color:var(--faint);margin-top:1px}
+  .repo{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:12px;padding:9px 10px;margin-bottom:14px}
+  .repo b{font-size:11px;display:block}
+  .repo small{font-size:8.5px;color:var(--faint);display:block;margin-top:2px}
+  .repo .pill{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:7.5px;letter-spacing:.4px;color:#a7f3d0;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);border-radius:20px;padding:1px 6px}
+  .repo .pill i{width:4px;height:4px;border-radius:50%;background:var(--mint)}
+  .lbl{font-size:8px;letter-spacing:1.5px;color:var(--faint);font-weight:700;padding:10px 8px 5px}
+  .nav a{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;font-size:11px;color:#b6acd0;text-decoration:none;margin-bottom:1px}
+  .nav a svg{width:13px;height:13px;stroke:#7f73a3;fill:none;stroke-width:1.7}
+  .nav a.on{background:linear-gradient(90deg,rgba(139,92,246,.28),rgba(139,92,246,.05));color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px rgba(139,92,246,.25)}
+  .nav a.on svg{stroke:#c4b5fd}
+  .nav a .n{margin-left:auto;font-size:8px;color:#c4b5fd;background:rgba(139,92,246,.18);border-radius:8px;padding:1px 5px}
+  .nav a .n.c{color:#fda4af;background:rgba(251,113,133,.12)}
+  .side-foot{margin-top:auto;border-top:1px solid var(--line);padding:10px 4px 0;font-size:8.5px;color:var(--faint);line-height:1.7}
+  .side-foot .u{display:flex;align-items:center;gap:7px;margin-top:8px;color:#cfc6e6;font-size:9.5px}
+  .side-foot .u i{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#22d3ee);display:grid;place-items:center;font-size:7.5px;font-style:normal;color:#0b0817;font-weight:800}
+  /* header */
+  header{display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--line);background:rgba(11,8,23,.55)}
+  .crumb{font-size:10.5px;color:var(--faint)}
+  .crumb b{color:#e9e4ff;font-weight:600}
+  .crumb span{color:#c4b5fd}
+  .cmd{margin-left:auto;display:flex;align-items:center;gap:7px;width:240px;border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:9.5px;color:var(--faint);background:rgba(255,255,255,.03)}
+  .cmd kbd{margin-left:auto;font-size:8px;border:1px solid var(--line2);border-radius:3px;padding:0 3px}
+  .btn{font-family:inherit;font-size:9.5px;font-weight:600;border-radius:8px;border:1px solid var(--line2);background:rgba(255,255,255,.05);color:#ded6f5;padding:6px 10px;display:inline-flex;gap:5px;align-items:center;cursor:default}
+  .btn.grad{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(109,40,217,.35)}
+  .btn.cyan{background:linear-gradient(135deg,#22d3ee,#0891b2);border-color:transparent;color:#04222b}
+  .btn svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2}
+  .avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#fb7185,#fbbf24);display:grid;place-items:center;font-size:9px;font-weight:800;color:#2b0a11}
+  /* main */
+  main{padding:18px 24px 16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+  .titlerow{display:flex;align-items:center;gap:10px;height:38px;flex:none}
+  .titlerow h1{font-size:23px;letter-spacing:-.5px;font-weight:700}
+  .titlerow h1 span{background:linear-gradient(90deg,#c4b5fd,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .badge{font-size:8.5px;font-weight:700;letter-spacing:.5px;border-radius:20px;padding:3px 8px;border:1px solid}
+  .badge.mint{color:#a7f3d0;border-color:rgba(52,211,153,.3);background:rgba(52,211,153,.08)}
+  .badge.amber{color:#fde68a;border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.08)}
+  .titlerow .right{margin-left:auto;display:flex;align-items:center;gap:7px}
+  .meta{font-size:9px;color:var(--faint);margin-right:4px}
+  /* bento */
+  .top{display:grid;grid-template-columns:1.42fr 1fr 1fr 1fr;gap:12px;height:272px;flex:none}
+  .card{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.018));border:1px solid var(--line);border-radius:18px;padding:14px 15px;position:relative;overflow:hidden}
+  .card:before{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+  .hero{background:
+      radial-gradient(420px 260px at 85% 12%,rgba(34,211,238,.28),transparent 60%),
+      radial-gradient(380px 300px at 5% 100%,rgba(251,113,133,.22),transparent 60%),
+      linear-gradient(150deg,#3b1d7a,#1d1440 55%,#14102e);
+    border-color:rgba(167,139,250,.32);display:flex;flex-direction:column}
+  .hero .k{font-size:9px;letter-spacing:1.4px;color:#c4b5fd;font-weight:700;display:flex;gap:7px;align-items:center}
+  .hero .k i{width:5px;height:5px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+  .hero .score{display:flex;align-items:flex-end;gap:10px;margin-top:10px}
+  .hero .score b{font-size:62px;line-height:.9;letter-spacing:-3px;font-weight:800;background:linear-gradient(180deg,#fff,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .score span{font-size:13px;color:#b9a8e6;padding-bottom:5px}
+  .hero .score .sev{margin-left:auto;font-size:9px;font-weight:700;letter-spacing:.5px;color:#fde68a;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3);border-radius:20px;padding:3px 8px;margin-bottom:6px}
+  .hero .desc{font-size:10px;color:#c9bce8;margin-top:8px;line-height:1.45}
+  .dims{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .dim{display:grid;grid-template-columns:82px 1fr 28px;gap:8px;align-items:center;font-size:9px;color:#d8cef2}
+  .dim .t{height:6px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden}
+  .dim .t i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#22d3ee,#8b5cf6)}
+  .dim .t i.warn{background:linear-gradient(90deg,#fbbf24,#fb7185)}
+  .dim b{text-align:right;font-weight:700;font-size:9.5px}
+  .hero .foot{display:flex;gap:12px;margin-top:auto;padding-top:10px;border-top:1px solid rgba(255,255,255,.12);font-size:8.5px;color:#bfb2df}
+  .hero .foot b{color:#fff;font-size:10px}
+  .stack{display:flex;flex-direction:column;gap:12px}
+  .mini{flex:1;padding:11px 13px;border-radius:16px}
+  .mini .l{font-size:8.5px;letter-spacing:.8px;color:var(--muted);font-weight:600;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+  .mini .l span{font-size:7.5px;color:var(--faint);text-transform:none;letter-spacing:0}
+  .mini .v{font-size:28px;font-weight:750;letter-spacing:-1px;margin-top:3px;line-height:1;display:flex;align-items:baseline;gap:4px}
+  .mini .v small{font-size:9px;color:var(--faint);font-weight:400;letter-spacing:0}
+  .mini .s{font-size:8.5px;color:var(--muted);margin-top:4px}
+  .mini .s b{color:#a7f3d0;font-weight:600}
+  .mini .s b.w{color:#fde68a}
+  .mini svg{position:absolute;right:11px;bottom:10px}
+  .accent-v{box-shadow:inset 2px 0 0 rgba(139,92,246,.9)} .accent-c{box-shadow:inset 2px 0 0 rgba(34,211,238,.9)}
+  .accent-r{box-shadow:inset 2px 0 0 rgba(251,113,133,.9)} .accent-m{box-shadow:inset 2px 0 0 rgba(52,211,153,.9)}
+  /* middle */
+  .mid{display:grid;grid-template-columns:1.75fr 1fr 1fr;gap:12px;height:266px;flex:none}
+  .card .ph{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+  .card .ph h3{font-size:11px;font-weight:650;letter-spacing:.1px}
+  .card .ph .h{font-size:8.5px;color:var(--faint)}
+  .card .ph a{margin-left:auto;font-size:8.5px;color:#c4b5fd;text-decoration:none;font-weight:600}
+  .flow{position:relative;flex:1;min-height:150px} .mid .card{display:flex;flex-direction:column}
+  .flow svg{position:absolute;inset:0;width:100%;height:100%}
+  .flegend{position:absolute;left:2px;bottom:0;display:flex;gap:10px;font-size:7.5px;color:var(--faint)}
+  .flegend i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:3px}
+  .donutwrap{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;flex:1}
+  .donut{position:relative;width:108px;height:108px}
+  .donut .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .donut .c b{font-size:25px;font-weight:800;line-height:1}
+  .donut .c span{font-size:7.5px;color:var(--faint);display:block;margin-top:2px}
+  .mlist{display:flex;flex-direction:column;gap:6px}
+  .mrow{display:grid;grid-template-columns:58px 1fr 16px;gap:6px;align-items:center;font-size:8.5px;color:var(--muted)}
+  .mrow .t{height:5px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}
+  .mrow .t i{display:block;height:100%;border-radius:5px}
+  .mrow b{text-align:right;color:#e9e4ff;font-weight:700;font-size:8.5px}
+  .hot{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .hot:last-child{border-bottom:none}
+  .hot .rk{width:18px;height:18px;border-radius:6px;display:grid;place-items:center;font-size:8px;font-weight:800;color:#2b0a11;flex:none}
+  .hot b{font-size:9.5px;display:block;font-weight:600}
+  .hot small{font-size:8px;color:var(--faint)}
+  .hot .n{margin-left:auto;font-size:9px;font-weight:700;color:#fda4af}
+  /* bottom */
+  .bottom{display:grid;grid-template-columns:1.75fr 1fr;gap:12px;flex:1;min-height:0}
+  table{width:100%;border-collapse:collapse;font-size:9px}
+  thead th{text-align:left;font-size:7.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--faint);padding:0 8px 5px;border-bottom:1px solid var(--line)}
+  tbody td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.05);color:#c3b9da}
+  tbody tr:last-child td{border-bottom:none}
+  td.nm{font-family:Consolas,monospace;color:#f0ebff;font-weight:600;font-size:9px}
+  td.nm i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--coral);margin-right:5px}
+  td.r{text-align:right;font-variant-numeric:tabular-nums}
+  .chip{font-size:7px;font-weight:800;letter-spacing:.4px;border-radius:10px;padding:2px 5px;color:#fde68a;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.25)}
+  .minibar{height:4px;width:46px;border-radius:3px;background:rgba(255,255,255,.08);display:inline-block;vertical-align:middle;overflow:hidden}
+  .minibar i{display:block;height:100%;background:linear-gradient(90deg,#fb7185,#fbbf24)}
+  .rightcol{display:grid;grid-template-rows:1fr auto;gap:12px;min-height:0}
+  .docs{display:flex;flex-direction:column;gap:6px}
+  .doc{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:9px;padding:6px 8px}
+  .doc .pdf{width:22px;height:24px;border-radius:5px;background:linear-gradient(135deg,rgba(251,113,133,.28),rgba(251,113,133,.08));border:1px solid rgba(251,113,133,.3);display:grid;place-items:center;font-size:6px;font-weight:800;color:#fecdd3;flex:none}
+  .doc b{font-size:8.5px;display:block;font-weight:600}
+  .doc small{font-size:7.5px;color:var(--faint)}
+  .doc .a{margin-left:auto;color:#67e8f9;font-size:10px}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .actions .btn{justify-content:center;font-size:8.5px;padding:6px 4px}
+  /* strip */
+  .strip{height:62px;flex:none;display:grid;grid-template-columns:1.75fr 1fr;gap:12px}
+  .eps{display:flex;align-items:center;gap:6px;overflow:hidden}
+  .ep{font-family:Consolas,monospace;font-size:8px;white-space:nowrap;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:6px;padding:3px 6px;color:#c3b9da}
+  .ep b{font-size:6.5px;margin-right:3px;letter-spacing:.3px}
+  .ep.get b{color:#67e8f9}.ep.post b{color:#c4b5fd}.ep.del b{color:#fda4af}
+  .strip .card{padding:9px 12px;display:flex;align-items:center;gap:8px}
+  .strip .card h3{font-size:10px;font-weight:650;margin-bottom:3px}
+  .strip .card .h{font-size:8px;color:var(--faint)}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><div class="logo">A</div><div><b>APKG</b><small>ARCHITECTURE PLATFORM</small></div></div>
+  <div class="repo"><b>spring-rest-full</b><small>examples\spring-rest-full</small><span class="pill"><i></i>ANÁLISIS COMPLETADO</span></div>
+  <div class="lbl">EXPLORAR</div>
+  <nav class="nav">
+    <a class="on"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Vista General</a>
+    <a><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Arquitectura</a>
+    <a><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Servicios <span class="n">9</span></a>
+    <a><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Aplicaciones</a>
+    <a><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></svg>Infraestructura</a>
+    <a><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8M18 8l-5 8"/></svg>Topología</a>
+    <a><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="19" cy="18" r="2"/></svg>Explorador</a>
+  </nav>
+  <div class="lbl">CALIDAD</div>
+  <nav class="nav">
+    <a><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/></svg>Riesgos <span class="n c">10</span></a>
+    <a><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg>Cumplimiento</a>
+    <a><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z"/></svg>AI Insights</a>
+    <a><svg viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 012-2h9l5 5v11a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M14 3v6h6"/></svg>Reports</a>
+    <a><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 007 0l2-2a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-2 2a5 5 0 007 7l1-1"/></svg>Integrations</a>
+    <a><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Línea de Tiempo</a>
+    <a><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1l2-1.5-2-3.4-2.3 1a7 7 0 00-1.7-1L14.5 3h-4l-.4 2.6a7 7 0 00-1.7 1l-2.3-1-2 3.4L6 11a7 7 0 000 2l-2 1.5 2 3.4 2.3-1a7 7 0 001.7 1l.4 2.6h4l.4-2.6a7 7 0 001.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.7.1-1z"/></svg>Configuración</a>
+  </nav>
+  <div class="side-foot">APKG v1.1.0 · schema 1.0<br>Modelo 1,4 MB · 209 aristas<div class="u"><i>AM</i><span>Alejandro M.</span></div></div>
+</aside>
+
+<header>
+  <div class="crumb">spring-rest-full <span>/</span> <b>vista general</b></div>
+  <div class="cmd">Buscar clases, smells, endpoints… <kbd>⌘K</kbd></div>
+  <button class="btn">Comparar versiones</button>
+  <button class="btn cyan"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0114-5.3M20 12a8 8 0 01-14 5.3"/></svg>Reanalizar</button>
+  <button class="btn grad"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Importar repositorio</button>
+  <div class="avatar">AM</div>
+</header>
+
+<main>
+  <div class="titlerow">
+    <h1>Vista general <span>· spring-rest-full</span></h1>
+    <span class="badge mint">● 0 ciclos</span>
+    <span class="badge amber">salud moderada</span>
+    <div class="right">
+      <span class="meta">27 may 2026 · 0,59 s · confianza 94%</span>
+      <button class="btn">Exportar</button>
+      <button class="btn grad">Generar informe</button>
+    </div>
+  </div>
+
+  <section class="top">
+    <div class="card hero">
+      <div class="k"><i></i>SALUD DE LA ARQUITECTURA · 5 DIMENSIONES</div>
+      <div class="score"><b>83</b><span>/100</span><span class="sev">MODERADA</span></div>
+      <div class="desc">Aplicación Java/Spring por capas con 6 controladores, 9 servicios y 4 repositorios. El layering es sano; la deuda se concentra en la inestabilidad.</div>
+      <div class="dims">
+        <div class="dim"><span>Complejidad</span><div class="t"><i style="width:100%"></i></div><b>100</b></div>
+        <div class="dim"><span>Acoplamiento</span><div class="t"><i style="width:81%"></i></div><b>81</b></div>
+        <div class="dim"><span>Inestabilidad</span><div class="t"><i class="warn" style="width:40%"></i></div><b>40</b></div>
+        <div class="dim"><span>Layering</span><div class="t"><i style="width:100%"></i></div><b>100</b></div>
+        <div class="dim"><span>Modularidad</span><div class="t"><i style="width:92%"></i></div><b>92</b></div>
+      </div>
+      <div class="foot"><span><b>209</b> aristas</span><span><b>7</b> módulos</span><span><b>5</b> capas</span><span><b>0</b> ciclos</span></div>
+    </div>
+
+    <div class="stack">
+      <div class="card mini accent-v">
+        <div class="l">Clases <span>30 archivos</span></div>
+        <div class="v">37</div>
+        <div class="s">242 métodos · 142 campos</div>
+        <svg width="56" height="20" viewBox="0 0 56 20"><path d="M1 16L8 13L15 15L22 9L29 11L36 7L43 9L50 4L55 6" fill="none" stroke="#8b5cf6" stroke-width="1.5"/></svg>
+      </div>
+      <div class="card mini accent-c">
+        <div class="l">Endpoints <span>6 controladores</span></div>
+        <div class="v">27</div>
+        <div class="s"><b>5 capas</b> · 7 módulos</div>
+        <svg width="56" height="20" viewBox="0 0 56 20"><rect x="1" y="12" width="5" height="7" fill="#164e63"/><rect x="9" y="8" width="5" height="11" fill="#164e63"/><rect x="17" y="10" width="5" height="9" fill="#164e63"/><rect x="25" y="4" width="5" height="15" fill="#22d3ee"/><rect x="33" y="7" width="5" height="12" fill="#164e63"/><rect x="41" y="2" width="5" height="17" fill="#22d3ee"/><rect x="49" y="6" width="5" height="13" fill="#164e63"/></svg>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card mini accent-r">
+        <div class="l">Smells <span>todos medios</span></div>
+        <div class="v">10</div>
+        <div class="s"><b class="w">10 medios</b> · 0 críticos</div>
+        <svg width="56" height="20" viewBox="0 0 56 20"><circle cx="8" cy="10" r="4" fill="#fb7185"/><circle cx="22" cy="10" r="4" fill="#3b1d2b"/><circle cx="36" cy="10" r="4" fill="#3b1d2b"/><circle cx="50" cy="10" r="4" fill="#3b1d2b"/></svg>
+      </div>
+      <div class="card mini accent-m">
+        <div class="l">Hotspots <span>nodos de paso</span></div>
+        <div class="v">3</div>
+        <div class="s">OrderService · OrderRepository</div>
+        <svg width="56" height="20" viewBox="0 0 56 20"><path d="M1 16L10 12L19 14L28 7L37 9L46 4L55 5" fill="none" stroke="#34d399" stroke-width="1.5"/></svg>
+      </div>
+    </div>
+
+    <div class="stack">
+      <div class="card mini accent-v">
+        <div class="l">Módulos <span>contextos</span></div>
+        <div class="v">7</div>
+        <div class="s">Catalog 8 · Orders 6 · Auth 4</div>
+        <svg width="56" height="20" viewBox="0 0 56 20"><circle cx="28" cy="10" r="8" fill="none" stroke="#8b5cf6" stroke-width="3" stroke-dasharray="38 12" transform="rotate(-90 28 10)"/></svg>
+      </div>
+      <div class="card mini accent-c">
+        <div class="l">Ciclos <span>dependencias</span></div>
+        <div class="v">0</div>
+        <div class="s"><b>Layering sano</b> · 0 issues</div>
+        <svg width="56" height="20" viewBox="0 0 56 20"><path d="M4 10l8 6l14-13l10 9l16-8" fill="none" stroke="#22d3ee" stroke-width="1.5"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="mid">
+    <div class="card">
+      <div class="ph"><h3>Mapa de dependencias</h3><span class="h">37 nodos · 209 aristas</span><a>Topología →</a></div>
+      <div class="flow">
+        <svg viewBox="0 0 660 170">
+          <defs>
+            <linearGradient id="l1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+            <radialGradient id="glow"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".45"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient>
+          </defs>
+          <circle cx="330" cy="86" r="62" fill="url(#glow)"/>
+          <g stroke="url(#l1)" stroke-width="1.1" opacity=".85">
+            <path d="M330 86L170 34M330 86L505 30M330 86L560 92M330 86L500 150M330 86L160 140M330 86L88 84"/>
+          </g>
+          <g stroke="rgba(255,255,255,.14)" stroke-width=".8" stroke-dasharray="2 4">
+            <path d="M170 34L505 30M505 30L560 92M560 92L500 150M500 150L160 140M160 140L88 84M88 84L170 34M170 34L330 86"/>
+          </g>
+          <circle cx="330" cy="86" r="27" fill="#241a4d" stroke="#a78bfa" stroke-width="2"/>
+          <circle cx="330" cy="86" r="38" fill="none" stroke="#8b5cf6" stroke-opacity=".25"/>
+          <circle cx="170" cy="34" r="15" fill="#2b1a3f" stroke="#22d3ee" stroke-width="1.5"/>
+          <circle cx="505" cy="30" r="13" fill="#2b1a3f" stroke="#fb7185" stroke-width="1.5"/>
+          <circle cx="560" cy="92" r="16" fill="#1c2a45" stroke="#22d3ee" stroke-width="1.5"/>
+          <circle cx="500" cy="150" r="12" fill="#1a2f2a" stroke="#34d399" stroke-width="1.5"/>
+          <circle cx="160" cy="140" r="12" fill="#1a2f2a" stroke="#34d399" stroke-width="1.5"/>
+          <circle cx="88" cy="84" r="10" fill="#3a2a12" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="330" y="90" text-anchor="middle" fill="#ede9fe" font-size="10" font-family="Consolas" font-weight="bold">OS</text>
+          <text x="170" y="38" text-anchor="middle" fill="#a5f3fc" font-size="7" font-family="Consolas">CC</text>
+          <text x="505" y="34" text-anchor="middle" fill="#fecdd3" font-size="7" font-family="Consolas">PC</text>
+          <text x="560" y="96" text-anchor="middle" fill="#a5f3fc" font-size="7" font-family="Consolas">OR</text>
+          <text x="500" y="154" text-anchor="middle" fill="#a7f3d0" font-size="7" font-family="Consolas">PR</text>
+          <text x="160" y="144" text-anchor="middle" fill="#a7f3d0" font-size="7" font-family="Consolas">AR</text>
+          <text x="88" y="88" text-anchor="middle" fill="#fde68a" font-size="7" font-family="Consolas">TS</text>
+        </svg>
+        <div class="flegend"><span><i style="background:#22d3ee"></i>servicio</span><span><i style="background:#8b5cf6"></i>controlador</span><span><i style="background:#34d399"></i>repositorio</span><span><i style="background:#fbbf24"></i>auth</span><span style="margin-left:8px;color:#a99fc4">OrderService · 12 conexiones</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ph"><h3>Módulos</h3><span class="h">37 entidades</span><a>Explorar →</a></div>
+      <div class="donutwrap">
+        <div class="donut">
+          <svg width="108" height="108" viewBox="0 0 108 108">
+            <circle cx="54" cy="54" r="44" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="12"/>
+            <circle cx="54" cy="54" r="44" fill="none" stroke="#8b5cf6" stroke-width="12" stroke-dasharray="60 216" transform="rotate(-90 54 54)"/>
+            <circle cx="54" cy="54" r="44" fill="none" stroke="#22d3ee" stroke-width="12" stroke-dasharray="45 231" stroke-dashoffset="-60" transform="rotate(-90 54 54)"/>
+            <circle cx="54" cy="54" r="44" fill="none" stroke="#fb7185" stroke-width="12" stroke-dasharray="30 246" stroke-dashoffset="-105" transform="rotate(-90 54 54)"/>
+            <circle cx="54" cy="54" r="44" fill="none" stroke="#34d399" stroke-width="12" stroke-dasharray="22 254" stroke-dashoffset="-135" transform="rotate(-90 54 54)"/>
+            <circle cx="54" cy="54" r="44" fill="none" stroke="#fbbf24" stroke-width="12" stroke-dasharray="25 251" stroke-dashoffset="-157" transform="rotate(-90 54 54)"/>
+          </svg>
+          <div class="c"><div><b>7</b><span>módulos</span></div></div>
+        </div>
+        <div class="mlist">
+          <div class="mrow"><span>Catalog</span><div class="t"><i style="width:100%;background:#8b5cf6"></i></div><b>8</b></div>
+          <div class="mrow"><span>Orders</span><div class="t"><i style="width:75%;background:#22d3ee"></i></div><b>6</b></div>
+          <div class="mrow"><span>Auth</span><div class="t"><i style="width:50%;background:#fb7185"></i></div><b>4</b></div>
+          <div class="mrow"><span>Payment</span><div class="t"><i style="width:38%;background:#34d399"></i></div><b>3</b></div>
+          <div class="mrow"><span>Resto</span><div class="t"><i style="width:25%;background:#fbbf24"></i></div><b>6</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="ph"><h3>Hotspots</h3><span class="h">nodos de paso</span><a>Riesgos →</a></div>
+      <div class="hot"><span class="rk" style="background:#fb7185">1</span><div><b>OrderService</b><small>12 conexiones · servicio</small></div><span class="n">12</span></div>
+      <div class="hot"><span class="rk" style="background:#fbbf24">2</span><div><b>OrderRepository</b><small>10 conexiones · repositorio</small></div><span class="n">10</span></div>
+      <div class="hot"><span class="rk" style="background:#34d399">3</span><div><b>ProductRepository</b><small>9 conexiones · repositorio</small></div><span class="n">9</span></div>
+      <div class="hot"><span class="rk" style="background:#8b5cf6">4</span><div><b>CheckoutController</b><small>7 conexiones · controlador</small></div><span class="n">7</span></div>
+      <div style="margin-top:auto;padding-top:6px;font-size:8px;color:var(--faint)">Fan-in 0 en las 10 entidades · severidad media</div>
+    </div>
+  </section>
+
+  <section class="bottom">
+    <div class="card">
+      <div class="ph"><h3>Entidades inestables</h3><span class="h">10 hallazgos · 0 críticos</span><a>Ver todos →</a></div>
+      <table>
+        <thead><tr><th>ENTIDAD</th><th>MÓDULO</th><th style="text-align:right">FAN-IN</th><th style="text-align:right">FAN-OUT</th><th>INESTABILIDAD</th><th style="text-align:right">SEV</th></tr></thead>
+        <tbody>
+          <tr><td class="nm"><i></i>OrderService</td><td>Orders</td><td class="r">0</td><td class="r">12</td><td><span class="minibar"><i style="width:100%"></i></span></td><td class="r"><span class="chip">MEDIA</span></td></tr>
+          <tr><td class="nm"><i></i>ProductRepository</td><td>Catalog</td><td class="r">0</td><td class="r">9</td><td><span class="minibar"><i style="width:100%"></i></span></td><td class="r"><span class="chip">MEDIA</span></td></tr>
+          <tr><td class="nm"><i></i>CategoryRepository</td><td>Catalog</td><td class="r">0</td><td class="r">9</td><td><span class="minibar"><i style="width:100%"></i></span></td><td class="r"><span class="chip">MEDIA</span></td></tr>
+          <tr><td class="nm"><i></i>CheckoutController</td><td>Orders</td><td class="r">0</td><td class="r">7</td><td><span class="minibar"><i style="width:100%"></i></span></td><td class="r"><span class="chip">MEDIA</span></td></tr>
+          <tr><td class="nm"><i></i>AccountRepository</td><td>Auth</td><td class="r">0</td><td class="r">7</td><td><span class="minibar"><i style="width:100%"></i></span></td><td class="r"><span class="chip">MEDIA</span></td></tr>
+          <tr><td class="nm"><i></i>TokenService</td><td>Auth</td><td class="r">0</td><td class="r">6</td><td><span class="minibar"><i style="width:100%"></i></span></td><td class="r"><span class="chip">MEDIA</span></td></tr>
+          <tr><td class="nm"><i></i>AuditService</td><td>Full</td><td class="r">0</td><td class="r">6</td><td><span class="minibar"><i style="width:100%"></i></span></td><td class="r"><span class="chip">MEDIA</span></td></tr>
+          <tr><td class="nm"><i></i>PaymentController</td><td>Payment</td><td class="r">0</td><td class="r">5</td><td><span class="minibar"><i style="width:100%"></i></span></td><td class="r"><span class="chip">MEDIA</span></td></tr>
+          <tr><td class="nm"><i></i>Order</td><td>Orders</td><td class="r">0</td><td class="r">5</td><td><span class="minibar"><i style="width:100%"></i></span></td><td class="r"><span class="chip">MEDIA</span></td></tr>
+          <tr><td class="nm"><i></i>AdminController</td><td>Admin</td><td class="r">0</td><td class="r">5</td><td><span class="minibar"><i style="width:100%"></i></span></td><td class="r"><span class="chip">MEDIA</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rightcol">
+      <div class="card">
+        <div class="ph"><h3>Documentación</h3><span class="h">3 PDF · HTML · CSV · JSON</span><a>Reports →</a></div>
+        <div class="docs">
+          <div class="doc"><div class="pdf">PDF</div><div><b>Resumen del proyecto</b><small>12 páginas · 184 KB</small></div><span class="a">↓</span></div>
+          <div class="doc"><div class="pdf">PDF</div><div><b>Guía de onboarding</b><small>18 páginas · 240 KB</small></div><span class="a">↓</span></div>
+          <div class="doc"><div class="pdf">PDF</div><div><b>Informe arquitectónico</b><small>66 páginas · 184 KB</small></div><span class="a">↓</span></div>
+        </div>
+      </div>
+      <div class="card" style="padding:10px 12px">
+        <div class="actions">
+          <button class="btn">Exportar HTML</button><button class="btn">Exportar CSV</button>
+          <button class="btn">Comparar versiones</button><button class="btn grad">Generar informe</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip">
+    <div class="card">
+      <div style="min-width:170px"><h3>Superficie de API</h3><div class="h">27 endpoints · 6 controladores</div></div>
+      <div class="eps">
+        <span class="ep get"><b>GET</b>/api/admin/stats</span>
+        <span class="ep get"><b>GET</b>/api/admin/health</span>
+        <span class="ep post"><b>POST</b>/api/auth/login</span>
+        <span class="ep post"><b>POST</b>/api/auth/register</span>
+        <span class="ep post"><b>POST</b>/api/orders</span>
+        <span class="ep del"><b>DEL</b>/api/admin/catalog/cache</span>
+      </div>
+    </div>
+    <div class="card">
+      <div><h3>Java · Spring Boot · Maven</h3><div class="h">30 archivos · 1.481 líneas · 0,59 s · confianza 94%</div></div>
+      <div style="margin-left:auto;display:flex;gap:5px"><span class="badge mint">0 ciclos</span><span class="badge amber">10 medios</span></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,50 @@
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: apkg-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: apkg
+      POSTGRES_USER: apkg
+      POSTGRES_PASSWORD: apkg
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U apkg"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: apkg-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://apkg:apkg@postgres:5432/apkg
+      CORS_ORIGINS: http://localhost:3000
+      APKG_HOME: /data/apkg
+    volumes:
+      - apkg-data:/data/apkg
+    ports:
+      - "4200:4200"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: apkg-ui
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:
+  apkg-data:

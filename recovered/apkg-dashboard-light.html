@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APKG Architecture Platform – Light</title>
+<style>
+  /* ── RESET & BASE ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:            #f4f5f7;
+    --surface:       #ffffff;
+    --sidebar-bg:    #ffffff;
+    --border:        #e8eaed;
+    --text-primary:  #1a1d23;
+    --text-secondary:#6b7280;
+    --text-muted:    #9ca3af;
+    --accent-blue:   #4f6ef7;
+    --accent-purple: #8b5cf6;
+    --accent-teal:   #14b8a6;
+    --accent-green:  #22c55e;
+    --accent-orange: #f97316;
+    --accent-red:    #ef4444;
+    --accent-yellow: #eab308;
+    --badge-critical:#ef4444;
+    --badge-high:    #f97316;
+    --badge-medium:  #eab308;
+    --nav-active-bg: #eff2ff;
+    --nav-active-txt:#4f6ef7;
+    --radius-sm:     6px;
+    --radius-md:     10px;
+    --radius-lg:     14px;
+    --shadow-card:   0 1px 4px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+    --font:          'Inter', system-ui, sans-serif;
+  }
+  html, body { height: 100%; font-family: var(--font); font-size: 13px; background: var(--bg); color: var(--text-primary); }
+
+  /* ── LAYOUT SHELL ── */
+  .shell { display: grid; grid-template-columns: 200px 1fr; grid-template-rows: auto 1fr; min-height: 100vh; }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 12px;
+    padding: 0 20px; height: 52px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 8px; width: 170px; flex-shrink: 0; }
+  .brand-icon { width: 30px; height: 30px; background: linear-gradient(135deg,#4f6ef7,#8b5cf6); border-radius: 8px; display: flex; align-items: center; justify-content: center; color:#fff; font-weight:800; font-size:13px; }
+  .brand-text { line-height:1.1; }
+  .brand-text strong { font-size:14px; font-weight:700; }
+  .brand-text span { font-size:10px; color: var(--text-muted); display:block; }
+  .repo-selector {
+    display:flex; align-items:center; gap:6px; padding:5px 10px;
+    border:1px solid var(--border); border-radius: var(--radius-sm); cursor:pointer; font-size:12px; color:var(--text-primary);
+  }
+  .repo-selector .icon { font-size:14px; }
+  .version-badge { background:#4f6ef7; color:#fff; font-size:10px; font-weight:600; padding:2px 8px; border-radius:20px; }
+  .search-bar {
+    flex:1; display:flex; align-items:center; gap:8px;
+    border:1px solid var(--border); border-radius: var(--radius-sm); padding:6px 12px;
+    background:#f9fafb; font-size:12px; color:var(--text-muted); max-width:460px;
+  }
+  .search-bar span { margin-left:auto; background:#e5e7eb; border-radius:4px; padding:1px 6px; font-size:10px; }
+  .topbar-right { margin-left:auto; display:flex; align-items:center; gap:14px; }
+  .analysis-badge { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-secondary); }
+  .analysis-badge .dot { width:7px; height:7px; border-radius:50%; background:var(--accent-green); }
+  .status-pill { background:#dcfce7; color:#16a34a; font-size:10px; font-weight:600; padding:2px 8px; border-radius:20px; }
+  .icon-btn { width:30px; height:30px; border-radius:50%; border:1px solid var(--border); background:var(--surface); display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative; font-size:14px; }
+  .icon-btn .badge { position:absolute; top:-3px; right:-3px; background:var(--accent-blue); color:#fff; font-size:9px; font-weight:700; width:15px; height:15px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .user-chip { display:flex; align-items:center; gap:6px; font-size:11px; }
+  .avatar { width:30px; height:30px; border-radius:50%; background:#e5e7eb; display:flex; align-items:center; justify-content:center; font-size:12px; }
+  .user-chip div { line-height:1.2; }
+  .user-chip strong { font-size:12px; }
+  .user-chip span { font-size:10px; color:var(--text-muted); display:block; }
+
+  /* ── SIDEBAR ── */
+  .sidebar { background: var(--sidebar-bg); border-right:1px solid var(--border); padding: 16px 0; display:flex; flex-direction:column; }
+  .nav-section-label { font-size:9px; font-weight:700; letter-spacing:.08em; color:var(--text-muted); text-transform:uppercase; padding:0 16px; margin-bottom:6px; margin-top:10px; }
+  .nav-item {
+    display:flex; align-items:center; gap:8px;
+    padding:7px 16px; cursor:pointer; border-radius: var(--radius-sm); margin: 0 8px;
+    font-size:12.5px; color:var(--text-secondary); font-weight:500; transition:background .15s;
+  }
+  .nav-item:hover { background:#f3f4f6; }
+  .nav-item.active { background: var(--nav-active-bg); color: var(--nav-active-txt); font-weight:600; }
+  .nav-item .nav-icon { font-size:15px; width:18px; text-align:center; }
+  .nav-item .warn-dot { width:7px;height:7px;border-radius:50%;background:var(--accent-orange);margin-left:auto; }
+  .sidebar-divider { height:1px; background:var(--border); margin:12px 16px; }
+  .quick-actions-label { font-size:9px; font-weight:700; letter-spacing:.08em; color:var(--text-muted); text-transform:uppercase; padding:0 16px; margin-bottom:6px; margin-top:12px; }
+  .quick-action { display:flex; align-items:center; gap:8px; padding:7px 16px; cursor:pointer; font-size:12px; color:var(--text-secondary); font-weight:500; border-radius:var(--radius-sm); margin: 0 8px; }
+  .quick-action:hover { background:#f3f4f6; }
+  .quick-action .qa-icon { font-size:15px; width:18px; text-align:center; color:var(--accent-blue); }
+  .sys-status { margin-top:auto; padding:12px 16px; border-top:1px solid var(--border); }
+  .sys-label { font-size:9px; font-weight:700; letter-spacing:.08em; color:var(--text-muted); text-transform:uppercase; margin-bottom:8px; }
+  .sparkline { height:32px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='32'%3E%3Cpolyline points='0,24 20,18 40,22 60,14 80,10 100,16 120,8 140,12 160,6' fill='none' stroke='%2322c55e' stroke-width='2'/%3E%3C/svg%3E") no-repeat center; }
+  .sys-row { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--text-secondary); margin-top:4px; }
+  .sys-row .dot { width:6px;height:6px;border-radius:50%;background:var(--accent-green); }
+
+  /* ── MAIN ── */
+  .main { padding:18px; overflow-y:auto; display:flex; flex-direction:column; gap:16px; }
+
+  /* ── KPI CARDS ── */
+  .kpi-row { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; align-items:start; }
+  .kpi-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px; box-shadow:var(--shadow-card); }
+  .kpi-label { font-size:9px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--text-muted); display:flex; align-items:center; gap:6px; margin-bottom:10px; }
+  .kpi-label .kpi-icon { font-size:14px; }
+  .kpi-value { font-size:30px; font-weight:800; line-height:1; color:var(--text-primary); display:flex; align-items:baseline; gap:4px; }
+  .kpi-value .unit { font-size:13px; font-weight:500; color:var(--text-muted); }
+  .kpi-delta { margin-top:6px; font-size:10px; font-weight:600; }
+  .kpi-delta.up { color:var(--accent-green); }
+  .kpi-delta.down { color:var(--accent-orange); }
+  .kpi-chart { float:right; margin-top:-46px; }
+  /* Donut mini */
+  .donut-mini { width:54px; height:54px; }
+  /* Sparkline mini inline */
+  .spark-mini { width:80px; height:36px; }
+
+  /* export panel – top right of KPI row */
+  .export-panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:14px; box-shadow:var(--shadow-card); }
+  .export-title { font-size:9px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--text-muted); margin-bottom:10px; }
+  .export-btn { display:flex; align-items:center; gap:6px; padding:5px 0; font-size:11px; color:var(--text-primary); cursor:pointer; border-radius:4px; font-weight:500; }
+  .export-btn:hover { color:var(--accent-blue); }
+  .export-btn .ex-icon { font-size:15px; }
+
+  /* ── TOPOLOGY CARD ── */
+  .topology-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px; box-shadow:var(--shadow-card); }
+  .card-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .card-title { font-size:13px; font-weight:700; color:var(--text-primary); }
+  .live-badge { display:flex; align-items:center; gap:4px; font-size:10px; font-weight:600; color:var(--accent-green); }
+  .live-badge .live-dot { width:6px;height:6px;border-radius:50%;background:var(--accent-green);animation:pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .card-actions { margin-left:auto; display:flex; gap:8px; }
+  .topo-btn { display:flex; align-items:center; gap:4px; padding:5px 10px; border:1px solid var(--border); border-radius:var(--radius-sm); font-size:11px; color:var(--text-secondary); cursor:pointer; background:var(--surface); }
+  .topo-btn:hover { background:#f3f4f6; }
+  .topology-canvas { position:relative; height:220px; background:#fafbfc; border-radius:var(--radius-md); overflow:hidden; }
+  /* Zoom controls */
+  .zoom-controls { position:absolute; left:10px; top:10px; display:flex; flex-direction:column; gap:2px; }
+  .zoom-btn { width:24px; height:24px; border:1px solid var(--border); border-radius:4px; background:var(--surface); font-size:14px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--text-secondary); }
+  /* Service nodes */
+  .topo-nodes { position:absolute; inset:0; }
+  .node {
+    position:absolute; background:var(--surface); border:1.5px solid var(--border);
+    border-radius:var(--radius-md); padding:8px 12px;
+    display:flex; align-items:center; gap:7px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.07); font-size:11px;
+    white-space:nowrap;
+  }
+  .node strong { font-weight:700; font-size:11px; display:block; }
+  .node span { font-size:9px; color:var(--text-muted); }
+  .node-icon { font-size:18px; flex-shrink:0; }
+  /* SVG connections */
+  .topo-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+
+  /* ── BOTTOM GRID ── */
+  .bottom-row { display:grid; grid-template-columns:1fr 1.3fr 1fr; gap:12px; }
+  .bottom-right { display:flex; flex-direction:column; gap:12px; }
+
+  /* ── ALERTS ── */
+  .alerts-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px; box-shadow:var(--shadow-card); }
+  .alerts-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .severity-select { font-size:10px; border:1px solid var(--border); border-radius:4px; padding:3px 6px; color:var(--text-secondary); background:var(--surface); cursor:pointer; }
+  .alert-item { display:flex; align-items:flex-start; gap:8px; padding:7px 0; border-bottom:1px solid var(--border); }
+  .alert-item:last-child { border-bottom:none; }
+  .alert-badge { font-size:9px; font-weight:700; padding:2px 7px; border-radius:4px; text-transform:uppercase; flex-shrink:0; }
+  .alert-badge.critical { background:#fee2e2; color:#b91c1c; }
+  .alert-badge.high { background:#ffedd5; color:#c2410c; }
+  .alert-badge.medium { background:#fef9c3; color:#854d0e; }
+  .alert-content { flex:1; }
+  .alert-content strong { font-size:11.5px; font-weight:600; display:block; }
+  .alert-content span { font-size:10px; color:var(--text-muted); font-family:'Courier New',monospace; }
+  .alert-time { font-size:10px; color:var(--text-muted); white-space:nowrap; }
+  .view-all { display:flex; align-items:center; gap:4px; font-size:11px; color:var(--accent-blue); font-weight:600; margin-top:8px; cursor:pointer; }
+
+  /* ── ARCH HEALTH ── */
+  .health-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px; box-shadow:var(--shadow-card); }
+  .health-gauge-wrap { display:flex; align-items:center; gap:16px; margin-bottom:12px; }
+  .gauge-svg { width:80px; height:80px; }
+  .health-pct { font-size:26px; font-weight:800; color:var(--text-primary); line-height:1; }
+  .health-sub { font-size:11px; color:var(--accent-green); font-weight:600; }
+  .health-legend { display:flex; flex-direction:column; gap:4px; }
+  .legend-row { display:flex; align-items:center; gap:6px; font-size:11px; }
+  .legend-dot { width:8px;height:8px;border-radius:50%; }
+
+  /* ── QUICK INSIGHTS ── */
+  .insights-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px; box-shadow:var(--shadow-card); }
+  .insight-item { display:flex; align-items:flex-start; gap:8px; padding:6px 0; border-bottom:1px solid var(--border); font-size:11.5px; }
+  .insight-item:last-child { border-bottom:none; }
+  .insight-icon { font-size:15px; flex-shrink:0; margin-top:1px; }
+
+  /* ── DATA ROW: assets / trends / compliance ── */
+  .data-row { display:grid; grid-template-columns:1fr 1.6fr 1fr; gap:12px; }
+  .data-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px; box-shadow:var(--shadow-card); }
+  .data-card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .data-card-title { font-size:12px; font-weight:700; }
+  .period-select { font-size:10px; border:1px solid var(--border); border-radius:4px; padding:3px 6px; color:var(--text-secondary); background:var(--surface); cursor:pointer; }
+  /* Assets donut */
+  .assets-body { display:flex; align-items:center; gap:16px; }
+  .donut-lg-wrap { flex-shrink:0; position:relative; width:100px; height:100px; }
+  .donut-lg-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.2; }
+  .donut-lg-center strong { font-size:18px; font-weight:800; }
+  .donut-lg-center span { font-size:9px; color:var(--text-muted); }
+  .asset-legend { display:flex; flex-direction:column; gap:5px; }
+  .asset-row { display:flex; align-items:center; gap:5px; font-size:10.5px; color:var(--text-secondary); }
+  .asset-dot { width:7px;height:7px;border-radius:50%; }
+  .asset-row .name { flex:1; }
+  .asset-row .val { font-weight:600; color:var(--text-primary); }
+  /* Trends chart */
+  .trends-legend { display:flex; gap:10px; margin-bottom:8px; }
+  .trend-key { display:flex; align-items:center; gap:4px; font-size:10px; color:var(--text-secondary); }
+  .trend-line { width:16px; height:2px; }
+  .trends-svg-wrap { height:100px; }
+  .trends-axis { display:flex; justify-content:space-between; font-size:9px; color:var(--text-muted); margin-top:4px; }
+  /* Compliance bars */
+  .compliance-bars { display:flex; align-items:flex-end; gap:10px; height:90px; margin-top:6px; }
+  .comp-bar-group { display:flex; flex-direction:column; align-items:center; gap:3px; flex:1; }
+  .comp-bar { width:100%; border-radius:4px 4px 0 0; }
+  .comp-pct { font-size:10px; font-weight:700; }
+  .comp-name { font-size:9px; color:var(--text-muted); }
+
+  /* ── TIMELINE ── */
+  .timeline-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px; box-shadow:var(--shadow-card); }
+  .timeline-track { display:flex; align-items:center; position:relative; padding:10px 0; }
+  .tl-line { position:absolute; top:50%; left:0; right:0; height:2px; background:var(--border); z-index:0; margin-top:-1px; }
+  .tl-item { display:flex; flex-direction:column; align-items:center; gap:6px; z-index:1; flex:1; }
+  .tl-dot { width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff; }
+  .tl-date { font-size:9px; color:var(--text-muted); }
+  .tl-score { font-size:13px; font-weight:800; }
+  .tl-nav { width:26px;height:26px;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--text-secondary);flex-shrink:0; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">A</div>
+      <div class="brand-text">
+        <strong>APKG</strong>
+        <span>Architecture Platform</span>
+      </div>
+    </div>
+    <div class="repo-selector">
+      <span class="icon">📄</span>
+      ecommerce-api
+      <span>▾</span>
+    </div>
+    <span class="version-badge">v7 (Latest)</span>
+    <div class="search-bar">
+      <span>🔍</span>
+      Search classes, services, endpoints, dependencies…
+      <span>⌘K</span>
+    </div>
+    <div class="topbar-right">
+      <div class="analysis-badge">
+        <span class="dot"></span>
+        Analysis: 22 May 2026, 14:32
+        <span class="status-pill">Completed</span>
+      </div>
+      <div class="icon-btn">🔔<span class="badge">3</span></div>
+      <div class="icon-btn">☀️</div>
+      <div class="user-chip">
+        <div class="avatar">👤</div>
+        <div>
+          <strong>Architect</strong>
+          <span>Admin</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="nav-section-label">Navigation</div>
+    <div class="nav-item active"><span class="nav-icon">🏠</span>Overview</div>
+    <div class="nav-item"><span class="nav-icon">🏗️</span>Architecture</div>
+    <div class="nav-item"><span class="nav-icon">⚙️</span>Services</div>
+    <div class="nav-item"><span class="nav-icon">📱</span>Applications</div>
+    <div class="nav-item"><span class="nav-icon">🖥️</span>Infrastructure</div>
+    <div class="nav-item"><span class="nav-icon">🌐</span>Topology</div>
+    <div class="nav-item"><span class="nav-icon">⚠️</span>Risks<span class="warn-dot"></span></div>
+    <div class="nav-item"><span class="nav-icon">✅</span>Compliance</div>
+    <div class="nav-item"><span class="nav-icon">🤖</span>AI Insights</div>
+    <div class="nav-item"><span class="nav-icon">📊</span>Reports</div>
+    <div class="nav-item"><span class="nav-icon">📅</span>Timeline</div>
+    <div class="nav-item"><span class="nav-icon">⚙️</span>Settings</div>
+
+    <div class="sidebar-divider"></div>
+    <div class="quick-actions-label">Quick Actions</div>
+    <div class="quick-action"><span class="qa-icon">＋</span>New Analysis</div>
+    <div class="quick-action"><span class="qa-icon">⬇️</span>Import Repository</div>
+    <div class="quick-action"><span class="qa-icon">⇄</span>Compare Versions</div>
+    <div class="quick-action"><span class="qa-icon">📄</span>Generate Report</div>
+
+    <div class="sys-status">
+      <div class="sys-label">System Status</div>
+      <div class="sparkline"></div>
+      <div class="sys-row"><span class="dot"></span>All Systems Operational</div>
+      <div class="sys-row" style="margin-top:2px;padding-left:11px;">99.9% Uptime</div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+      <!-- Architecture Score -->
+      <div class="kpi-card">
+        <div class="kpi-label"><span class="kpi-icon">🏗️</span>Architecture Score</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div class="kpi-value">82<span class="unit">/100</span></div>
+            <div class="kpi-delta up">▲ 6.4% vs last analysis</div>
+          </div>
+          <svg class="donut-mini" viewBox="0 0 54 54">
+            <circle cx="27" cy="27" r="22" fill="none" stroke="#e5e7eb" stroke-width="6"/>
+            <circle cx="27" cy="27" r="22" fill="none" stroke="url(#gBlue)" stroke-width="6"
+              stroke-dasharray="113 25" stroke-dashoffset="34" stroke-linecap="round"/>
+            <defs><linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#4f6ef7"/><stop offset="1" stop-color="#8b5cf6"/>
+            </linearGradient></defs>
+          </svg>
+        </div>
+      </div>
+      <!-- Total Assets -->
+      <div class="kpi-card">
+        <div class="kpi-label"><span class="kpi-icon">📦</span>Total Assets</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div class="kpi-value">2,843</div>
+            <div class="kpi-delta up">▲ 12.8% vs last 7 days</div>
+          </div>
+          <svg class="spark-mini" viewBox="0 0 80 36">
+            <polyline points="0,28 13,22 26,24 40,16 53,10 66,14 80,6"
+              fill="none" stroke="#22c55e" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="80" cy="6" r="3" fill="#22c55e"/>
+          </svg>
+        </div>
+      </div>
+      <!-- Active Services -->
+      <div class="kpi-card">
+        <div class="kpi-label"><span class="kpi-icon">⚙️</span>Active Services</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div class="kpi-value">412</div>
+            <div class="kpi-delta up">▲ 8.7% vs last 7 days</div>
+          </div>
+          <svg class="spark-mini" viewBox="0 0 80 36">
+            <polyline points="0,30 13,24 26,26 40,18 53,12 66,16 80,8"
+              fill="none" stroke="#4f6ef7" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="80" cy="8" r="3" fill="#4f6ef7"/>
+          </svg>
+        </div>
+      </div>
+      <!-- Risk Score -->
+      <div class="kpi-card">
+        <div class="kpi-label"><span class="kpi-icon">🛡️</span>Risk Score</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div class="kpi-value">24<span class="unit">/100</span></div>
+            <div class="kpi-delta down">▼ 15.3% vs last 7 days</div>
+          </div>
+          <svg class="donut-mini" viewBox="0 0 54 54">
+            <circle cx="27" cy="27" r="22" fill="none" stroke="#e5e7eb" stroke-width="6"/>
+            <circle cx="27" cy="27" r="22" fill="none" stroke="#f97316" stroke-width="6"
+              stroke-dasharray="33 105" stroke-dashoffset="34" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+      <!-- Compliance Score -->
+      <div class="kpi-card">
+        <div class="kpi-label"><span class="kpi-icon">✅</span>Compliance Score</div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <div class="kpi-value">89.2<span class="unit">%</span></div>
+            <div class="kpi-delta up">▲ 6.1% vs last 7 days</div>
+          </div>
+          <svg class="donut-mini" viewBox="0 0 54 54">
+            <circle cx="27" cy="27" r="22" fill="none" stroke="#e5e7eb" stroke-width="6"/>
+            <circle cx="27" cy="27" r="22" fill="none" stroke="#14b8a6" stroke-width="6"
+              stroke-dasharray="122 16" stroke-dashoffset="34" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPORT PANEL (separate row) -->
+    <div style="display:flex;justify-content:flex-end;margin-top:-8px;">
+      <div class="export-panel" style="min-width:140px;">
+        <div class="export-title">Export Report</div>
+        <div class="export-btn"><span class="ex-icon">📄</span>PDF</div>
+        <div class="export-btn"><span class="ex-icon">📋</span>HTML</div>
+        <div class="export-btn"><span class="ex-icon">📊</span>CSV</div>
+        <div class="export-btn"><span class="ex-icon">{ }</span>JSON</div>
+      </div>
+    </div>
+
+    <!-- TOPOLOGY + ALERTS ROW -->
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:12px;">
+      <!-- Topology -->
+      <div class="topology-card">
+        <div class="card-header">
+          <span class="card-title">Architecture Topology</span>
+          <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+          <div class="card-actions">
+            <div class="topo-btn">🗂️ Layout</div>
+            <div class="topo-btn">🔽 Filters</div>
+            <div class="topo-btn">＋ Legend</div>
+            <div class="topo-btn">⛶</div>
+          </div>
+        </div>
+        <div class="topology-canvas">
+          <div class="zoom-controls">
+            <div class="zoom-btn">＋</div>
+            <div class="zoom-btn">－</div>
+            <div class="zoom-btn" style="font-size:11px;">⛶</div>
+            <div class="zoom-btn" style="font-size:11px;">⊕</div>
+          </div>
+          <!-- SVG arrows -->
+          <svg class="topo-svg" viewBox="0 0 680 220">
+            <!-- Web App → API Gateway -->
+            <line x1="130" y1="110" x2="190" y2="110" stroke="#4f6ef7" stroke-width="1.5" marker-end="url(#arr)"/>
+            <!-- API Gateway → Auth Service -->
+            <path d="M280,100 Q330,60 370,68" fill="none" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#arr2)"/>
+            <!-- API Gateway → Order Service -->
+            <line x1="280" y1="110" x2="370" y2="110" stroke="#4f6ef7" stroke-width="1.5" marker-end="url(#arr)"/>
+            <!-- API Gateway → Payment Service -->
+            <path d="M280,120 Q330,155 370,148" fill="none" stroke="#f97316" stroke-width="1.5" marker-end="url(#arr3)"/>
+            <!-- Auth → User DB -->
+            <line x1="490" y1="68" x2="550" y2="68" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#arr2)"/>
+            <!-- Order → Order DB -->
+            <line x1="490" y1="110" x2="550" y2="110" stroke="#22c55e" stroke-width="1.5" marker-end="url(#arr4)"/>
+            <!-- Order → Cache -->
+            <path d="M490,120 Q520,155 550,148" fill="none" stroke="#f97316" stroke-width="1.5" marker-end="url(#arr3)"/>
+            <!-- Order → Event Bus -->
+            <path d="M490,105 Q570,80 610,100" fill="none" stroke="#14b8a6" stroke-width="1.5" marker-end="url(#arr5)"/>
+            <!-- Payment → Cache -->
+            <line x1="490" y1="148" x2="550" y2="148" stroke="#f97316" stroke-width="1.5" marker-end="url(#arr3)"/>
+            <!-- Payment → Event Bus -->
+            <path d="M490,148 Q570,140 610,120" fill="none" stroke="#14b8a6" stroke-width="1.5" marker-end="url(#arr5)"/>
+            <defs>
+              <marker id="arr"  markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#4f6ef7"/></marker>
+              <marker id="arr2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8b5cf6"/></marker>
+              <marker id="arr3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#f97316"/></marker>
+              <marker id="arr4" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#22c55e"/></marker>
+              <marker id="arr5" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#14b8a6"/></marker>
+            </defs>
+          </svg>
+          <!-- Nodes -->
+          <div class="topo-nodes">
+            <div class="node" style="left:30px;top:87px;border-color:#4f6ef7;">
+              <span class="node-icon">🌐</span>
+              <div><strong>Web App</strong><span>React</span></div>
+            </div>
+            <div class="node" style="left:185px;top:87px;border-color:#4f6ef7;">
+              <span class="node-icon">&lt;/&gt;</span>
+              <div><strong>API Gateway</strong><span>Spring Cloud</span></div>
+            </div>
+            <div class="node" style="left:355px;top:44px;border-color:#8b5cf6;">
+              <span class="node-icon">🛡️</span>
+              <div><strong>Auth Service</strong><span>Spring Boot</span></div>
+            </div>
+            <div class="node" style="left:355px;top:87px;border-color:#22c55e;">
+              <span class="node-icon">📦</span>
+              <div><strong>Order Service</strong><span>Spring Boot</span></div>
+            </div>
+            <div class="node" style="left:355px;top:130px;border-color:#f97316;">
+              <span class="node-icon">💳</span>
+              <div><strong>Payment Service</strong><span>Spring Boot</span></div>
+            </div>
+            <div class="node" style="left:525px;top:44px;border-color:#8b5cf6;">
+              <span class="node-icon">🗄️</span>
+              <div><strong>User DB</strong><span>PostgreSQL</span></div>
+            </div>
+            <div class="node" style="left:525px;top:87px;border-color:#22c55e;">
+              <span class="node-icon">🍃</span>
+              <div><strong>Order DB</strong><span>MongoDB</span></div>
+            </div>
+            <div class="node" style="left:525px;top:130px;border-color:#f97316;">
+              <span class="node-icon">⚡</span>
+              <div><strong>Cache</strong><span>Redis</span></div>
+            </div>
+            <div class="node" style="left:640px;top:87px;border-color:#14b8a6;">
+              <span class="node-icon">🚌</span>
+              <div><strong>Event Bus</strong><span>Kafka</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risk Alert Feed -->
+      <div class="alerts-card">
+        <div class="alerts-header">
+          <span class="card-title">Risk Alert Feed</span>
+          <select class="severity-select"><option>All Severities ▾</option></select>
+        </div>
+        <div class="alert-item">
+          <span class="alert-badge critical">Critical</span>
+          <div class="alert-content">
+            <strong>Exposed Admin Endpoint</strong>
+            <span>/admin/api/users</span>
+          </div>
+          <span class="alert-time">2m ago</span>
+        </div>
+        <div class="alert-item">
+          <span class="alert-badge critical">Critical</span>
+          <div class="alert-content">
+            <strong>Hardcoded Secret Detected</strong>
+            <span>AWS_SECRET_ACCESS_KEY</span>
+          </div>
+          <span class="alert-time">7m ago</span>
+        </div>
+        <div class="alert-item">
+          <span class="alert-badge high">High</span>
+          <div class="alert-content">
+            <strong>Outdated Dependency</strong>
+            <span>Spring Framework 5.2.3</span>
+          </div>
+          <span class="alert-time">15m ago</span>
+        </div>
+        <div class="alert-item">
+          <span class="alert-badge high">High</span>
+          <div class="alert-content">
+            <strong>Overly Permissive IAM Policy</strong>
+            <span>Allow * on Resource *</span>
+          </div>
+          <span class="alert-time">22m ago</span>
+        </div>
+        <div class="alert-item">
+          <span class="alert-badge medium">Medium</span>
+          <div class="alert-content">
+            <strong>Unencrypted S3 Bucket</strong>
+            <span>s3://archintel-logs-prod</span>
+          </div>
+          <span class="alert-time">38m ago</span>
+        </div>
+        <div class="view-all">View all alerts →</div>
+      </div>
+    </div>
+
+    <!-- DATA ROW -->
+    <div class="data-row">
+      <!-- Assets by Type -->
+      <div class="data-card">
+        <div class="data-card-header">
+          <span class="data-card-title">Assets by Type</span>
+          <select class="period-select"><option>This 7 Days ▾</option></select>
+        </div>
+        <div class="assets-body">
+          <div class="donut-lg-wrap">
+            <svg viewBox="0 0 100 100" width="100" height="100">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#e5e7eb" stroke-width="14"/>
+              <!-- Libraries 70% -->
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#4f6ef7" stroke-width="14"
+                stroke-dasharray="176 251" stroke-dashoffset="62" stroke-linecap="butt"/>
+              <!-- Services 16% -->
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#22c55e" stroke-width="14"
+                stroke-dasharray="40 389" stroke-dashoffset="-114"/>
+              <!-- Applications 5% -->
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#8b5cf6" stroke-width="14"
+                stroke-dasharray="12 415" stroke-dashoffset="-154"/>
+              <!-- Others 5% -->
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#f97316" stroke-width="14"
+                stroke-dasharray="12 415" stroke-dashoffset="-166"/>
+              <!-- Databases 1% -->
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#14b8a6" stroke-width="14"
+                stroke-dasharray="3 424" stroke-dashoffset="-178"/>
+            </svg>
+            <div class="donut-lg-center"><strong>2,843</strong><span>Total</span></div>
+          </div>
+          <div class="asset-legend">
+            <div class="asset-row"><span class="asset-dot" style="background:#22c55e"></span><span class="name">Services</span><span class="val">412 (16%)</span></div>
+            <div class="asset-row"><span class="asset-dot" style="background:#8b5cf6"></span><span class="name">Applications</span><span class="val">128 (5%)</span></div>
+            <div class="asset-row"><span class="asset-dot" style="background:#14b8a6"></span><span class="name">Databases</span><span class="val">37 (1%)</span></div>
+            <div class="asset-row"><span class="asset-dot" style="background:#f97316"></span><span class="name">Infrastructure</span><span class="val">86 (3%)</span></div>
+            <div class="asset-row"><span class="asset-dot" style="background:#4f6ef7"></span><span class="name">Libraries</span><span class="val">1,982 (70%)</span></div>
+            <div class="asset-row"><span class="asset-dot" style="background:#9ca3af"></span><span class="name">Others</span><span class="val">198 (5%)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trends over Time -->
+      <div class="data-card">
+        <div class="data-card-header">
+          <span class="data-card-title">Trends over Time</span>
+          <select class="period-select"><option>This 7 Days ▾</option></select>
+        </div>
+        <div class="trends-legend">
+          <div class="trend-key"><div class="trend-line" style="background:#8b5cf6"></div>Complexity</div>
+          <div class="trend-key"><div class="trend-line" style="background:#4f6ef7"></div>Dependencies</div>
+          <div class="trend-key"><div class="trend-line" style="background:#ef4444"></div>Risks</div>
+        </div>
+        <div class="trends-svg-wrap">
+          <svg viewBox="0 0 280 100" width="100%" height="100">
+            <!-- Y axis labels -->
+            <text x="0" y="8" font-size="8" fill="#9ca3af">100</text>
+            <text x="0" y="38" font-size="8" fill="#9ca3af">75</text>
+            <text x="0" y="68" font-size="8" fill="#9ca3af">50</text>
+            <text x="0" y="95" font-size="8" fill="#9ca3af">25</text>
+            <!-- Gridlines -->
+            <line x1="18" y1="4" x2="280" y2="4" stroke="#f3f4f6" stroke-width="1"/>
+            <line x1="18" y1="34" x2="280" y2="34" stroke="#f3f4f6" stroke-width="1"/>
+            <line x1="18" y1="64" x2="280" y2="64" stroke="#f3f4f6" stroke-width="1"/>
+            <line x1="18" y1="94" x2="280" y2="94" stroke="#f3f4f6" stroke-width="1"/>
+            <!-- Complexity line -->
+            <polyline points="20,30 60,25 100,35 140,28 180,20 220,22 260,18"
+              fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Dependencies line -->
+            <polyline points="20,40 60,45 100,38 140,50 180,42 220,38 260,44"
+              fill="none" stroke="#4f6ef7" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Risks line -->
+            <polyline points="20,65 60,70 100,58 140,75 180,68 220,72 260,80"
+              fill="none" stroke="#ef4444" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Dots Complexity -->
+            <circle cx="20" cy="30" r="3" fill="#8b5cf6"/>
+            <circle cx="60" cy="25" r="3" fill="#8b5cf6"/>
+            <circle cx="100" cy="35" r="3" fill="#8b5cf6"/>
+            <circle cx="140" cy="28" r="3" fill="#8b5cf6"/>
+            <circle cx="180" cy="20" r="3" fill="#8b5cf6"/>
+            <circle cx="220" cy="22" r="3" fill="#8b5cf6"/>
+            <circle cx="260" cy="18" r="3" fill="#8b5cf6"/>
+          </svg>
+        </div>
+        <div class="trends-axis">
+          <span>May 16</span><span>May 17</span><span>May 18</span>
+          <span>May 19</span><span>May 20</span><span>May 21</span><span>May 22</span>
+        </div>
+      </div>
+
+      <!-- Compliance Frameworks -->
+      <div class="data-card">
+        <div class="data-card-header">
+          <span class="data-card-title">Compliance Frameworks</span>
+          <select class="period-select"><option>This 7 Days ▾</option></select>
+        </div>
+        <div class="compliance-bars">
+          <div class="comp-bar-group">
+            <span class="comp-pct">92%</span>
+            <div class="comp-bar" style="height:70px;background:linear-gradient(180deg,#8b5cf6,#4f6ef7);"></div>
+            <span class="comp-name">SOC 2</span>
+          </div>
+          <div class="comp-bar-group">
+            <span class="comp-pct">88%</span>
+            <div class="comp-bar" style="height:64px;background:linear-gradient(180deg,#8b5cf6,#4f6ef7);"></div>
+            <span class="comp-name">ISO 27001</span>
+          </div>
+          <div class="comp-bar-group">
+            <span class="comp-pct">85%</span>
+            <div class="comp-bar" style="height:60px;background:linear-gradient(180deg,#8b5cf6,#4f6ef7);"></div>
+            <span class="comp-name">NIST CSF</span>
+          </div>
+          <div class="comp-bar-group">
+            <span class="comp-pct">78%</span>
+            <div class="comp-bar" style="height:54px;background:linear-gradient(180deg,#ec4899,#ef4444);"></div>
+            <span class="comp-name">PCI DSS</span>
+          </div>
+          <div class="comp-bar-group">
+            <span class="comp-pct">65%</span>
+            <div class="comp-bar" style="height:44px;background:linear-gradient(180deg,#14b8a6,#22c55e);"></div>
+            <span class="comp-name">HIPAA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARCH HEALTH + QUICK INSIGHTS (right column) and TIMELINE (full width) -->
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:12px;">
+      <!-- TIMELINE -->
+      <div class="timeline-card">
+        <div class="card-header">
+          <span class="card-title">Analysis Timeline</span>
+        </div>
+        <div class="timeline-track">
+          <div class="tl-nav">‹</div>
+          <div class="tl-line"></div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:linear-gradient(135deg,#4f6ef7,#8b5cf6)">v7</div>
+            <span class="tl-date">22 May 2026</span>
+            <span class="tl-score" style="color:#4f6ef7">82</span>
+            <span class="tl-date">Score</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:#6b7280">v6</div>
+            <span class="tl-date">15 May 2026</span>
+            <span class="tl-score">81</span>
+            <span class="tl-date">Score</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:#22c55e">v5</div>
+            <span class="tl-date">8 May 2026</span>
+            <span class="tl-score">77</span>
+            <span class="tl-date">Score</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:#4f6ef7">v4</div>
+            <span class="tl-date">1 May 2026</span>
+            <span class="tl-score">72</span>
+            <span class="tl-date">Score</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:#f97316">v3</div>
+            <span class="tl-date">24 Apr 2026</span>
+            <span class="tl-score">69</span>
+            <span class="tl-date">Score</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:#8b5cf6">v2</div>
+            <span class="tl-date">17 Apr 2026</span>
+            <span class="tl-score">66</span>
+            <span class="tl-date">Score</span>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot" style="background:#ef4444">v1</div>
+            <span class="tl-date">10 Apr 2026</span>
+            <span class="tl-score">61</span>
+            <span class="tl-date">Score</span>
+          </div>
+          <div class="tl-nav">›</div>
+        </div>
+      </div>
+
+      <!-- Arch Health + Quick Insights stacked -->
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="health-card">
+          <div class="card-header">
+            <span class="card-title">Architecture Health</span>
+          </div>
+          <div class="health-gauge-wrap">
+            <div>
+              <!-- Gauge arc SVG -->
+              <svg class="gauge-svg" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="32" fill="none" stroke="#e5e7eb" stroke-width="8"/>
+                <circle cx="40" cy="40" r="32" fill="none"
+                  stroke="url(#gHealth)" stroke-width="8"
+                  stroke-dasharray="190 11" stroke-dashoffset="50" stroke-linecap="round"/>
+                <defs>
+                  <linearGradient id="gHealth" x1="0" y1="0" x2="1" y2="0">
+                    <stop stop-color="#ef4444"/><stop offset=".5" stop-color="#eab308"/>
+                    <stop offset="1" stop-color="#22c55e"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div>
+              <div class="health-pct">98.7%</div>
+              <div class="health-sub">Healthy</div>
+            </div>
+            <div class="health-legend">
+              <div class="legend-row"><span class="legend-dot" style="background:#22c55e"></span>Healthy <strong style="margin-left:auto;padding-left:10px;">124</strong></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#eab308"></span>Warning <strong style="margin-left:auto;padding-left:10px;">8</strong></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#ef4444"></span>Critical <strong style="margin-left:auto;padding-left:10px;">2</strong></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#9ca3af"></span>Unknown <strong style="margin-left:auto;padding-left:10px;">3</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="insights-card">
+          <div class="card-header">
+            <span class="card-title">Quick Insights</span>
+          </div>
+          <div class="insight-item"><span class="insight-icon">🔥</span>Payment Service is the most critical component</div>
+          <div class="insight-item"><span class="insight-icon">🔄</span>3 circular dependencies detected</div>
+          <div class="insight-item"><span class="insight-icon">🔗</span>12 services have high coupling</div>
+          <div class="insight-item"><span class="insight-icon">🗄️</span>Database layer is well distributed</div>
+          <div class="view-all">View all insights →</div>
+        </div>
+      </div>
+    </div>
+
+  </main><!-- /main -->
+</div><!-- /shell -->
+</body>
+</html>

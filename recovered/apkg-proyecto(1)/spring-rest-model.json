@@ -1,0 +1,244 @@
+{
+  "project": {
+    "name": "Spring REST Application",
+    "description": "Real-time Insights & Metrics",
+    "version": "1.0.0",
+    "lastAnalysis": "2026-06-01T10:00:00Z"
+  },
+  "summary": {
+    "totalClasses": 27,
+    "totalMethods": 156,
+    "totalEndpoints": 24,
+    "totalRisks": 5,
+    "archScore": {
+      "overall": 78,
+      "dimensions": {
+        "complexity": 72,
+        "coupling": 85,
+        "maintainability": 76,
+        "hotspots": 5,
+        "criticalRisks": 2
+      }
+    },
+    "evolution": [
+      { "timestamp": "2026-05-18", "score": 65 },
+      { "timestamp": "2026-05-20", "score": 68 },
+      { "timestamp": "2026-05-22", "score": 71 },
+      { "timestamp": "2026-05-24", "score": 74 },
+      { "timestamp": "2026-05-26", "score": 75 },
+      { "timestamp": "2026-05-27", "score": 76 },
+      { "timestamp": "2026-05-28", "score": 77 },
+      { "timestamp": "2026-05-29", "score": 77 },
+      { "timestamp": "2026-05-31", "score": 78 },
+      { "timestamp": "2026-06-01", "score": 78 }
+    ],
+    "risks": [
+      {
+        "id": "risk1",
+        "title": "High Complexity in UserService",
+        "severity": "HIGH",
+        "type": "complexity",
+        "component": "UserService"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "c1",
+      "name": "UserController",
+      "type": "Controller",
+      "package": "com.example.api.controllers",
+      "LOC": 145,
+      "complexity": 8,
+      "coupling": 6,
+      "methods": 12,
+      "endpoints": 3,
+      "dependencies": 4,
+      "risks": []
+    },
+    {
+      "id": "c2",
+      "name": "OrderController",
+      "type": "Controller",
+      "package": "com.example.api.controllers",
+      "LOC": 178,
+      "complexity": 9,
+      "coupling": 7,
+      "methods": 14,
+      "endpoints": 4,
+      "dependencies": 4,
+      "risks": []
+    },
+    {
+      "id": "c3",
+      "name": "ProductController",
+      "type": "Controller",
+      "package": "com.example.api.controllers",
+      "LOC": 156,
+      "complexity": 7,
+      "coupling": 5,
+      "methods": 11,
+      "endpoints": 3,
+      "dependencies": 3,
+      "risks": []
+    },
+    {
+      "id": "c4",
+      "name": "ReportController",
+      "type": "Controller",
+      "package": "com.example.api.controllers",
+      "LOC": 201,
+      "complexity": 8,
+      "coupling": 6,
+      "methods": 13,
+      "endpoints": 2,
+      "dependencies": 3,
+      "risks": []
+    },
+    {
+      "id": "c5",
+      "name": "AuthController",
+      "type": "Controller",
+      "package": "com.example.api.controllers",
+      "LOC": 134,
+      "complexity": 5,
+      "coupling": 4,
+      "methods": 8,
+      "endpoints": 2,
+      "dependencies": 2,
+      "risks": []
+    },
+    {
+      "id": "s1",
+      "name": "UserService",
+      "type": "Service",
+      "package": "com.example.service",
+      "LOC": 234,
+      "complexity": 15,
+      "coupling": 9,
+      "methods": 18,
+      "dependencies": 7,
+      "risks": ["complexity_high", "coupling_high"]
+    },
+    {
+      "id": "s2",
+      "name": "OrderService",
+      "type": "Service",
+      "package": "com.example.service",
+      "LOC": 289,
+      "complexity": 12,
+      "coupling": 7,
+      "methods": 16,
+      "dependencies": 5,
+      "risks": []
+    },
+    {
+      "id": "s3",
+      "name": "ProductService",
+      "type": "Service",
+      "package": "com.example.service",
+      "LOC": 267,
+      "complexity": 10,
+      "coupling": 6,
+      "methods": 14,
+      "dependencies": 4,
+      "risks": []
+    },
+    {
+      "id": "s4",
+      "name": "ReportService",
+      "type": "Service",
+      "package": "com.example.service",
+      "LOC": 312,
+      "complexity": 11,
+      "coupling": 8,
+      "methods": 17,
+      "dependencies": 5,
+      "risks": []
+    },
+    {
+      "id": "s5",
+      "name": "CacheService",
+      "type": "Service",
+      "package": "com.example.service",
+      "LOC": 189,
+      "complexity": 7,
+      "coupling": 4,
+      "methods": 10,
+      "dependencies": 2,
+      "risks": []
+    },
+    {
+      "id": "s6",
+      "name": "EmailService",
+      "type": "Service",
+      "package": "com.example.service",
+      "LOC": 145,
+      "complexity": 5,
+      "coupling": 3,
+      "methods": 7,
+      "dependencies": 2,
+      "risks": []
+    },
+    {
+      "id": "r1",
+      "name": "UserRepository",
+      "type": "Repository",
+      "package": "com.example.repository",
+      "LOC": 98,
+      "complexity": 2,
+      "coupling": 1,
+      "methods": 5,
+      "dependencies": 1,
+      "risks": []
+    },
+    {
+      "id": "r2",
+      "name": "OrderRepository",
+      "type": "Repository",
+      "package": "com.example.repository",
+      "LOC": 112,
+      "complexity": 2,
+      "coupling": 1,
+      "methods": 5,
+      "dependencies": 1,
+      "risks": []
+    },
+    {
+      "id": "r3",
+      "name": "ProductRepository",
+      "type": "Repository",
+      "package": "com.example.repository",
+      "LOC": 89,
+      "complexity": 2,
+      "coupling": 1,
+      "methods": 4,
+      "dependencies": 1,
+      "risks": []
+    },
+    {
+      "id": "d1",
+      "name": "UserDTO",
+      "type": "DTO",
+      "package": "com.example.dto",
+      "LOC": 67,
+      "complexity": 1,
+      "coupling": 0,
+      "methods": 2,
+      "dependencies": 0,
+      "risks": []
+    },
+    {
+      "id": "d2",
+      "name": "OrderDTO",
+      "type": "DTO",
+      "package": "com.example.dto",
+      "LOC": 72,
+      "complexity": 1,
+      "coupling": 0,
+      "methods": 2,
+      "dependencies": 0,
+      "risks": []
+    }
+  ]
+}

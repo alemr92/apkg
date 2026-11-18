@@ -1,0 +1,161 @@
+{
+  "project": {
+    "name": "Spring REST Application",
+    "description": "Real-time Insights & Metrics",
+    "version": "1.0.0",
+    "lastAnalysis": "2026-06-01T10:00:00Z"
+  },
+  "summary": {
+    "totalClasses": 27,
+    "totalMethods": 156,
+    "totalEndpoints": 24,
+    "totalRisks": 5,
+    "archScore": {
+      "overall": 78,
+      "dimensions": {
+        "complexity": 72,
+        "coupling": 85,
+        "maintainability": 76,
+        "hotspots": 5,
+        "criticalRisks": 2
+      }
+    },
+    "evolution": [
+      { "timestamp": "2026-05-18", "score": 65 },
+      { "timestamp": "2026-05-20", "score": 68 },
+      { "timestamp": "2026-05-22", "score": 71 },
+      { "timestamp": "2026-05-24", "score": 74 },
+      { "timestamp": "2026-05-26", "score": 75 },
+      { "timestamp": "2026-05-27", "score": 76 },
+      { "timestamp": "2026-05-28", "score": 77 },
+      { "timestamp": "2026-05-29", "score": 77 },
+      { "timestamp": "2026-05-31", "score": 78 },
+      { "timestamp": "2026-06-01", "score": 78 }
+    ]
+  },
+  "components": [
+    {
+      "id": "c1",
+      "name": "UserController",
+      "type": "Controller",
+      "package": "com.example.api.controllers",
+      "LOC": 145,
+      "complexity": 8,
+      "coupling": 6,
+      "methods": 12,
+      "dependencies": 4,
+      "risks": []
+    },
+    {
+      "id": "c2",
+      "name": "UserService",
+      "type": "Service",
+      "package": "com.example.service",
+      "LOC": 234,
+      "complexity": 15,
+      "coupling": 9,
+      "methods": 18,
+      "dependencies": 7,
+      "risks": ["complexity_high", "coupling_high"]
+    },
+    {
+      "id": "c3",
+      "name": "UserRepository",
+      "type": "Repository",
+      "package": "com.example.repository",
+      "LOC": 89,
+      "complexity": 5,
+      "coupling": 4,
+      "methods": 8,
+      "dependencies": 2,
+      "risks": []
+    },
+    {
+      "id": "c4",
+      "name": "AuthController",
+      "type": "Controller",
+      "package": "com.example.api.controllers",
+      "LOC": 167,
+      "complexity": 10,
+      "coupling": 8,
+      "methods": 9,
+      "dependencies": 5,
+      "risks": ["complexity_medium"]
+    },
+    {
+      "id": "c5",
+      "name": "AuthService",
+      "type": "Service",
+      "package": "com.example.service",
+      "LOC": 198,
+      "complexity": 12,
+      "coupling": 7,
+      "methods": 14,
+      "dependencies": 6,
+      "risks": []
+    }
+  ],
+  "risks": [
+    {
+      "id": "risk1",
+      "title": "High Complexity in UserService",
+      "severity": "HIGH",
+      "type": "complexity",
+      "component": "UserService",
+      "affectedEntities": ["UserService", "UserController"],
+      "recommendation": "Consider breaking down UserService into smaller, more focused services",
+      "timestamp": "2026-06-01T09:30:00Z"
+    },
+    {
+      "id": "risk2",
+      "title": "Tight Coupling Detected",
+      "severity": "MEDIUM",
+      "type": "coupling",
+      "component": "AuthService",
+      "affectedEntities": ["AuthService", "UserService"],
+      "recommendation": "Use dependency injection to reduce direct coupling",
+      "timestamp": "2026-06-01T09:15:00Z"
+    },
+    {
+      "id": "risk3",
+      "title": "Missing Null Checks",
+      "severity": "HIGH",
+      "type": "code_quality",
+      "component": "UserController",
+      "affectedEntities": ["UserController"],
+      "recommendation": "Add null safety checks in request handlers",
+      "timestamp": "2026-06-01T08:45:00Z"
+    },
+    {
+      "id": "risk4",
+      "title": "Deprecated API Usage",
+      "severity": "MEDIUM",
+      "type": "api_usage",
+      "component": "AuthController",
+      "affectedEntities": ["AuthController"],
+      "recommendation": "Update to use the new authentication API",
+      "timestamp": "2026-06-01T08:20:00Z"
+    },
+    {
+      "id": "risk5",
+      "title": "Circular Dependencies",
+      "severity": "LOW",
+      "type": "dependency",
+      "component": "UserService",
+      "affectedEntities": ["UserService", "UserRepository"],
+      "recommendation": "Refactor to eliminate circular references",
+      "timestamp": "2026-06-01T07:50:00Z"
+    }
+  ],
+  "endpoints": [
+    { "id": "ep1", "path": "GET /api/users", "component": "UserController" },
+    { "id": "ep2", "path": "POST /api/users", "component": "UserController" },
+    { "id": "ep3", "path": "GET /api/users/:id", "component": "UserController" },
+    { "id": "ep4", "path": "PUT /api/users/:id", "component": "UserController" },
+    { "id": "ep5", "path": "DELETE /api/users/:id", "component": "UserController" },
+    { "id": "ep6", "path": "POST /api/auth/login", "component": "AuthController" },
+    { "id": "ep7", "path": "POST /api/auth/logout", "component": "AuthController" },
+    { "id": "ep8", "path": "POST /api/auth/register", "component": "AuthController" },
+    { "id": "ep9", "path": "GET /api/auth/profile", "component": "AuthController" }
+  ]
+}

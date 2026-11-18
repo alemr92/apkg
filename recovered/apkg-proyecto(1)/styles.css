@@ -1,0 +1,404 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ── Design System 2026 — Light Tokens (oklch) ── */
+    --background: oklch(0.985 0.005 95);    /* off-white cálido */
+    --foreground: oklch(0.22 0.03 270);     /* graphite suave */
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.22 0.03 270);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.22 0.03 270);
+
+    --primary: oklch(0.66 0.18 295);        /* violeta pastel */
+    --primary-foreground: oklch(0.99 0 0);
+    --secondary: oklch(0.96 0.02 290);      /* lavanda muy claro */
+    --secondary-foreground: oklch(0.3 0.04 280);
+    --muted: oklch(0.96 0.01 280);
+    --muted-foreground: oklch(0.5 0.02 270);
+    --accent: oklch(0.93 0.06 310);         /* lavanda/violeta pastel */
+    --accent-foreground: oklch(0.25 0.05 290);
+    --destructive: oklch(0.65 0.2 25);      /* coral */
+
+    --border: oklch(0.92 0.01 280);
+    --input: oklch(0.92 0.01 280);
+    --ring: oklch(0.66 0.18 295);
+
+    --chart-1: oklch(0.66 0.18 295);  /* violeta */
+    --chart-2: oklch(0.75 0.14 310);  /* lavanda/violeta */
+    --chart-3: oklch(0.78 0.13 150);  /* sage */
+    --chart-4: oklch(0.8 0.14 60);    /* peach */
+    --chart-5: oklch(0.7 0.18 25);    /* coral */
+
+    /* Bento glass pastel — halos */
+    --halo-violet: oklch(0.78 0.15 295);
+    --halo-sky:    oklch(0.82 0.12 230);
+    --halo-mint:   oklch(0.85 0.12 160);
+    --halo-rose:   oklch(0.82 0.14 25);
+    --halo-amber:  oklch(0.86 0.13 75);
+    --halo-cyan:   oklch(0.85 0.11 200);
+    --halo-opacity: 0.22;
+
+    /* Semantics */
+    --ok:   oklch(0.66 0.16 155);
+    --warn: oklch(0.72 0.16 70);
+    --risk: oklch(0.62 0.20 25);
+
+    /* Map new tokens to old surface/brand names for backwards compatibility */
+    --surface: var(--card);
+    --surface-muted: var(--muted);
+    --border-strong: oklch(0.86 0.015 280);
+    --violet: var(--primary);
+    --sky: var(--accent);
+    --teal: var(--chart-3);
+    --coral: var(--destructive);
+    --amber: var(--chart-4);
+    --emerald: oklch(0.72 0.15 155);
+
+    --radius-card: 16px;
+    --shadow-card: 0 3px 0 0 var(--border), 0 6px 12px rgba(16 24 40 / 0.08);
+    --kpi-blend: 5%;
+    --kpi-border-blend: 12%;
+
+    /* ── Backward compatibility aliases (old → new) ── */
+    --theme-bg: var(--background);
+    --theme-bg-secondary: var(--surface-muted);
+    --theme-bg-tertiary: oklch(0.94 0.006 260);
+    --theme-text: var(--foreground);
+    --theme-text-secondary: var(--muted-foreground);
+    --theme-text-tertiary: oklch(0.60 0.015 260);
+    --theme-card: var(--surface);
+    --theme-sidebar-bg: oklch(0.94 0 0);
+    --theme-input: var(--input);
+    --theme-border-dark: oklch(0.85 0.008 260);
+
+    --color-brand-primary: var(--violet);
+    --color-brand-secondary: oklch(0.55 0.20 295);
+    --color-brand-accent: var(--sky);
+    --color-success: var(--emerald);
+    --color-warning: var(--amber);
+    --color-danger: var(--coral);
+    --color-info: var(--sky);
+    --color-critical: var(--coral);
+    --color-high: oklch(0.72 0.18 45);
+    --color-medium: var(--amber);
+    --color-low: oklch(0.72 0.12 145);
+
+    --spacing-xs: 0.5rem;
+    --spacing-sm: 0.75rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+
+    --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  .dark {
+    /* ── Design System 2026 — Dark Tokens (oklch) ── */
+    --background: oklch(0.12 0.04 295);     /* morado-noche profundo (más oscuro) */
+    --foreground: oklch(0.96 0.01 295);
+    --card: oklch(0.16 0.04 295);          /* superficie elevada */
+    --card-foreground: oklch(0.96 0.01 295);
+    --popover: oklch(0.16 0.04 295);
+    --popover-foreground: oklch(0.96 0.01 295);
+
+    --primary: oklch(0.72 0.18 295);        /* violeta luminoso */
+    --primary-foreground: oklch(0.15 0.02 295);
+    --secondary: oklch(0.25 0.04 295);
+    --secondary-foreground: oklch(0.96 0.01 295);
+    --muted: oklch(0.25 0.04 295);
+    --muted-foreground: oklch(0.70 0.02 295);
+    --accent: oklch(0.72 0.16 310);         /* violeta/magenta brillante para contrastar */
+    --accent-foreground: oklch(0.15 0.02 295);
+    --destructive: oklch(0.60 0.20 20);     /* rojo profundo */
+    --destructive-foreground: oklch(0.96 0.01 295);
+    --border: oklch(0.28 0.04 295);
+    --input: oklch(0.28 0.04 295);
+    --ring: oklch(0.72 0.18 295);
+
+    --chart-1: oklch(0.72 0.18 295);
+    --chart-2: oklch(0.72 0.16 310);
+    --chart-3: oklch(0.78 0.13 150);
+    --chart-4: oklch(0.8 0.14 60);
+    --chart-5: oklch(0.7 0.18 25);
+
+    --surface: var(--card);
+    --surface-muted: var(--muted);
+    --border-strong: oklch(1 0 0 / 15%);
+
+    /* Bento glass pastel — dark halos */
+    --halo-violet: oklch(0.68 0.22 295);
+    --halo-sky:    oklch(0.70 0.18 230);
+    --halo-mint:   oklch(0.72 0.16 160);
+    --halo-rose:   oklch(0.68 0.20 25);
+    --halo-amber:  oklch(0.74 0.18 75);
+    --halo-cyan:   oklch(0.72 0.16 200);
+    --halo-opacity: 0.40;
+
+    /* Semantics (dark) */
+    --ok:   oklch(0.78 0.18 155);
+    --warn: oklch(0.82 0.17 70);
+    --risk: oklch(0.72 0.20 25);
+
+    --violet:  var(--primary);
+    --sky:     var(--chart-2);
+    --teal:    var(--chart-3);
+    --coral:   var(--destructive);
+    --amber:   var(--chart-4);
+    --emerald: oklch(0.76 0.15 155);
+
+    --glow-violet: 0 0 24px oklch(0.72 0.18 295 / 0.25);
+    --glow-coral:  0 0 24px oklch(0.65 0.2 25 / 0.25);
+
+    --shadow-card: 0 3px 0 0 var(--border-strong), 0 8px 16px rgba(0 0 0 / 0.35);
+    --kpi-blend: 8%;
+    --kpi-border-blend: 30%;
+
+    /* ── Backward compatibility aliases ── */
+    --theme-bg: var(--background);
+    --theme-bg-secondary: var(--surface-muted);
+    --theme-bg-tertiary: oklch(0.26 0.022 265);
+    --theme-text: var(--foreground);
+    --theme-text-secondary: var(--muted-foreground);
+    --theme-text-tertiary: oklch(0.55 0.020 260);
+    --theme-card: var(--surface);
+    --theme-sidebar-bg: oklch(0.06 0.01 260);
+    --theme-input: var(--input);
+    --theme-border-dark: var(--border-strong);
+
+    --color-brand-primary: var(--violet);
+    --color-brand-secondary: oklch(0.62 0.22 295);
+    --color-brand-accent: var(--sky);
+    --color-success: var(--emerald);
+    --color-warning: var(--amber);
+    --color-danger: var(--coral);
+    --color-info: var(--sky);
+    --color-critical: var(--coral);
+    --color-high: oklch(0.78 0.20 40);
+    --color-medium: var(--amber);
+    --color-low: oklch(0.78 0.16 145);
+  }
+
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+
+  * {
+    border-color: var(--border);
+    transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+    line-height: 1.6;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+  }
+  * {
+    scrollbar-color: var(--border-strong) transparent;
+    scrollbar-width: thin;
+  }
+}
+
+@layer components {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* ── Bento glass cards (2026 style) ── */
+  .glass-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .glass-card, .card-apkg {
+    background: color-mix(in oklch, var(--card) 70%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    padding: 1.25rem;
+    transition: box-shadow 200ms, transform 200ms;
+  }
+  .glass-card:hover, .card-apkg:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    transform: translateY(-2px);
+  }
+  .glass-sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+  }
+  .glass-hero {
+    background: color-mix(in oklch, var(--card) 60%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  /* Ambient halo blob (for <main> background) */
+  .halo-blob {
+    position: fixed;
+    pointer-events: none;
+    border-radius: 50%;
+    filter: blur(96px);
+    opacity: var(--halo-opacity, 0.22);
+    z-index: 0;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold transition-colors duration-200;
+  }
+  .badge-success {
+    background: color-mix(in oklch, var(--emerald) 12%, transparent);
+    color: var(--emerald);
+  }
+  .badge-warning {
+    background: color-mix(in oklch, var(--amber) 12%, transparent);
+    color: var(--amber);
+  }
+  .badge-danger {
+    background: color-mix(in oklch, var(--coral) 12%, transparent);
+    color: var(--coral);
+  }
+  .badge-info {
+    background: color-mix(in oklch, var(--sky) 12%, transparent);
+    color: var(--sky);
+  }
+
+  .input-field {
+    @apply w-full px-4 py-2.5 rounded-xl font-medium text-sm;
+    background: var(--surface);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    transition: all var(--transition-base);
+  }
+  .input-field:focus {
+    outline: none;
+    border-color: var(--violet);
+    box-shadow: 0 0 0 3px color-mix(in oklch, var(--violet) 12%, transparent);
+  }
+  .input-field::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-medium text-sm;
+    background: var(--violet);
+    color: white;
+    transition: all var(--transition-base);
+  }
+  .btn-primary:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px color-mix(in oklch, var(--violet) 30%, transparent);
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-medium text-sm;
+    background: var(--surface);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    transition: all var(--transition-base);
+  }
+  .btn-secondary:hover {
+    background: var(--surface-muted);
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-medium text-sm;
+    color: var(--muted-foreground);
+    transition: all var(--transition-base);
+  }
+  .btn-ghost:hover {
+    background: var(--surface-muted);
+    color: var(--foreground);
+  }
+
+  .tab-pill {
+    @apply px-5 py-2 rounded-full text-sm font-medium transition-all duration-200 whitespace-nowrap cursor-pointer;
+    color: var(--muted-foreground);
+  }
+  .tab-pill:hover {
+    color: var(--foreground);
+    background: var(--surface-muted);
+  }
+  .tab-pill.active {
+    color: white;
+    background: var(--violet);
+    box-shadow: 0 2px 12px color-mix(in oklch, var(--violet) 30%, transparent);
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, var(--violet), oklch(0.68 0.18 315));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .kpi-glass-card {
+    @apply glass-card p-6 flex flex-col gap-3 relative overflow-hidden;
+  }
+}
+
+/* ── F.8 Mobile Responsive Overrides ── */
+@media (max-width: 768px) {
+  /* KPI Cards and Bento Grids stack on mobile */
+  .grid-cols-12, .grid-cols-4, .grid-cols-3 {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  }
+  .grid-cols-2 {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  }
+  /* Ensure canvas graphs are navigable on smaller screens */
+  .react-flow, .cytoscape-container {
+    overflow-x: auto;
+    min-width: 280px;
+  }
+  /* Topbar sizing adjustments */
+  header {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+    gap: 0.25rem !important;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  /* Tablet KPI cards default to 2 columns */
+  .grid-cols-12, .grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+

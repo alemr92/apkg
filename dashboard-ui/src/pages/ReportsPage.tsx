@@ -3,9 +3,11 @@ import { api } from '@/lib/api';
 import { FileText, Download, Calendar, Shield, ArrowUpRight, FolderGit2 } from 'lucide-react';
 import { WorkspaceLayout } from '@/components/layout/WorkspaceLayout';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from '@/hooks/useTranslation';
 
 export function ReportsPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const { data: summary } = useQuery({
     queryKey: ['portfolio-summary'],
@@ -20,19 +22,29 @@ export function ReportsPage() {
   });
 
   const stats = [
-    { label: 'Total Projects', value: summary?.total_projects ?? '—', icon: FileText, color: 'var(--violet)' },
-    { label: 'Avg Score', value: summary?.average_score != null ? `${Math.round(summary.average_score)}%` : '—', icon: Calendar, color: 'var(--emerald)' },
-    { label: 'Total Classes', value: summary?.total_classes ?? '—', icon: Shield, color: 'var(--sky)' },
-    { label: 'Total Smells', value: summary?.total_smells ?? '—', icon: Download, color: 'var(--coral)' },
+    { label: t.get('reportsPage.totalProjects'), value: summary?.total_projects ?? '—', icon: FileText, color: 'var(--violet)' },
+    { label: t.get('reportsPage.avgScore'), value: summary?.average_score != null ? `${Math.round(summary.average_score)}%` : '—', icon: Calendar, color: 'var(--emerald)' },
+    { label: t.get('reportsPage.totalClasses'), value: summary?.total_classes ?? '—', icon: Shield, color: 'var(--sky)' },
+    { label: t.get('reportsPage.totalSmells'), value: summary?.total_smells ?? '—', icon: Download, color: 'var(--coral)' },
   ];
+
+  const projectCount = !projects
+    ? ''
+    : projects.length === 0
+      ? t.get('reportsPage.projectCountNone')
+      : projects.length === 1
+        ? t.get('reportsPage.projectCountOne')
+        : t.replace(t.get('reportsPage.projectCount'), { count: projects.length });
 
   return (
     <WorkspaceLayout>
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-extrabold tracking-tight text-[var(--foreground)]">Reports</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight text-[var(--foreground)]">
+          {t.get('reportsPage.title')}
+        </h1>
         <p className="text-sm text-[var(--muted-foreground)] mt-1">
-          Workspace-wide architecture metrics and generated reports
+          {t.get('reportsPage.subtitle')}
         </p>
       </div>
 
@@ -56,13 +68,13 @@ export function ReportsPage() {
 
       <div className="rounded-2xl border border-border/60 overflow-hidden" style={{ background: 'var(--surface)' }}>
         <div className="px-5 py-4 border-b border-border/60 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-[var(--foreground)]">Project Reports</h2>
-          {projects && <span className="text-[11px] text-[var(--muted-foreground)] font-medium">{projects.length} projects</span>}
+          <h2 className="text-sm font-bold text-[var(--foreground)]">{t.get('reportsPage.projectReports')}</h2>
+          {projectCount && <span className="text-[11px] text-[var(--muted-foreground)] font-medium">{projectCount}</span>}
         </div>
         {!projects ? (
-          <div className="px-5 py-8 text-center text-xs text-[var(--muted-foreground)]">Loading...</div>
+          <div className="px-5 py-8 text-center text-xs text-[var(--muted-foreground)]">{t.get('reportsPage.loading')}</div>
         ) : projects.length === 0 ? (
-          <div className="px-5 py-8 text-center text-xs text-[var(--muted-foreground)]">No projects analyzed yet</div>
+          <div className="px-5 py-8 text-center text-xs text-[var(--muted-foreground)]">{t.get('reportsPage.empty')}</div>
         ) : (
           <div className="divide-y divide-border/60">
             {projects.map((project) => (
@@ -83,7 +95,7 @@ export function ReportsPage() {
                 </div>
                 <button onClick={() => navigate(`/project/${project.id}`)}
                   className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-bold border border-border/60 text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)] transition-colors">
-                  <span>Open</span>
+                  <span>{t.get('reportsPage.open')}</span>
                   <ArrowUpRight size={12} />
                 </button>
               </div>

@@ -1,0 +1,122 @@
+{
+  "project": {
+    "name": "ecommerce-api",
+    "description": "E-commerce REST API with payment processing",
+    "version": "2.1.0",
+    "lastAnalysis": "2026-06-01T11:45:00Z"
+  },
+  "summary": {
+    "totalClasses": 42,
+    "totalMethods": 234,
+    "totalEndpoints": 28,
+    "totalRisks": 3,
+    "archScore": {
+      "overall": 82,
+      "dimensions": {
+        "complexity": 78,
+        "coupling": 82,
+        "maintainability": 86,
+        "hotspots": 2,
+        "criticalRisks": 1
+      }
+    },
+    "evolution": [
+      { "timestamp": "2026-05-18", "score": 72 },
+      { "timestamp": "2026-05-20", "score": 74 },
+      { "timestamp": "2026-05-22", "score": 76 },
+      { "timestamp": "2026-05-24", "score": 77 },
+      { "timestamp": "2026-05-26", "score": 79 },
+      { "timestamp": "2026-05-27", "score": 80 },
+      { "timestamp": "2026-05-28", "score": 81 },
+      { "timestamp": "2026-05-29", "score": 81 },
+      { "timestamp": "2026-05-31", "score": 82 },
+      { "timestamp": "2026-06-01", "score": 82 }
+    ],
+    "risks": [
+      {
+        "type": "God Class",
+        "severity": "high",
+        "component": "OrderService",
+        "count": 1,
+        "description": "Una clase que hace demasiadas cosas y tiene demasiadas responsabilidades. Viola el Principio de Responsabilidad Única (SRP). Deberías dividirla en clases más pequeñas y especializadas.",
+        "methods": [
+          { "name": "OrderService.processOrder()", "lineNumber": 45 },
+          { "name": "OrderService.validateOrder()", "lineNumber": 78 },
+          { "name": "OrderService.calculateTotal()", "lineNumber": 112 },
+          { "name": "OrderService.applyDiscount()", "lineNumber": 145 }
+        ],
+        "codeSnippet": "@Service\npublic class OrderService {\n  // Too many responsibilities:\n  // 1. Process orders\n  // 2. Validate business logic\n  // 3. Calculate pricing\n  // 4. Apply discounts\n  // 5. Handle payments\n  // 6. Send notifications\n  \n  public Order processOrder(Order order) {\n    validateOrder(order);\n    order.setTotal(calculateTotal(order));\n    order.setDiscount(applyDiscount(order));\n    // ... many more operations\n  }\n}",
+        "recommendation": "Divide esta clase en múltiples clases especializadas: OrderValidator, PricingService, DiscountService, OrderProcessor"
+      },
+      {
+        "type": "Circular Dependency",
+        "severity": "medium",
+        "component": "PaymentService",
+        "count": 1,
+        "description": "Dos o más componentes dependen el uno del otro, creando un ciclo. Esto hace que el código sea difícil de entender, mantener y probar.",
+        "methods": [
+          { "name": "PaymentService.processPayment()", "lineNumber": 67 },
+          { "name": "OrderService.confirmPayment()", "lineNumber": 89 }
+        ],
+        "codeSnippet": "// PaymentService depende de OrderService\npublic class PaymentService {\n  @Autowired\n  private OrderService orderService;\n  \n  public void processPayment(Payment payment) {\n    orderService.updateStatus(payment.getOrderId());\n  }\n}\n\n// OrderService también depende de PaymentService\npublic class OrderService {\n  @Autowired\n  private PaymentService paymentService;\n  \n  public void confirmOrder(Order order) {\n    paymentService.processPayment(order.getPayment());\n  }\n}",
+        "recommendation": "Introduce un intermediario (OrderProcessor) para romper la dependencia circular"
+      },
+      {
+        "type": "Long Method",
+        "severity": "low",
+        "component": "OrderService",
+        "count": 1,
+        "description": "Un método que hace demasiadas cosas. Métodos largos son difíciles de entender, probar y mantener. Divide en métodos más pequeños con responsabilidades claras.",
+        "methods": [
+          { "name": "OrderService.executeFullOrderCycle()", "lineNumber": 156 }
+        ],
+        "codeSnippet": "public Order executeFullOrderCycle(Order order, User user, Payment payment) {\n  // Validation (30 lines)\n  if (order == null) throw new IllegalArgumentException();\n  if (user == null) throw new IllegalArgumentException();\n  // ... many validation checks\n  \n  // Processing (40 lines)\n  order.setStatus(OrderStatus.PROCESSING);\n  inventory.reserveItems(order.getItems());\n  // ... inventory updates\n  \n  // Payment (25 lines)\n  payment.setAmount(order.getTotal());\n  paymentProcessor.charge(payment);\n  // ... payment handling\n  \n  // Notification (20 lines)\n  notificationService.sendEmail(user, order);\n  // ... multiple notifications\n  \n  return order;\n}",
+        "recommendation": "Extrae en métodos separados: validateOrder(), processInventory(), handlePayment(), sendNotifications()"
+      }
+    ]
+  },
+  "components": [
+    { "id": "c1", "name": "ProductController", "type": "Controller", "package": "com.ecommerce.api.controllers", "LOC": 289, "complexity": 9, "coupling": 7, "methods": 14, "endpoints": 4, "dependencies": 5, "risks": [] },
+    { "id": "c2", "name": "OrderController", "type": "Controller", "package": "com.ecommerce.api.controllers", "LOC": 345, "complexity": 11, "coupling": 6, "methods": 16, "endpoints": 5, "dependencies": 4, "risks": [] },
+    { "id": "c3", "name": "PaymentController", "type": "Controller", "package": "com.ecommerce.api.controllers", "LOC": 267, "complexity": 8, "coupling": 8, "methods": 12, "endpoints": 3, "dependencies": 3, "risks": [] },
+    { "id": "c4", "name": "UserController", "type": "Controller", "package": "com.ecommerce.api.controllers", "LOC": 234, "complexity": 7, "coupling": 5, "methods": 10, "endpoints": 4, "dependencies": 2, "risks": [] },
+    { "id": "c5", "name": "CartController", "type": "Controller", "package": "com.ecommerce.api.controllers", "LOC": 198, "complexity": 6, "coupling": 4, "methods": 8, "endpoints": 3, "dependencies": 2, "risks": [] },
+    { "id": "c6", "name": "InventoryController", "type": "Controller", "package": "com.ecommerce.api.controllers", "LOC": 212, "complexity": 7, "coupling": 6, "methods": 9, "endpoints": 3, "dependencies": 3, "risks": [] },
+    { "id": "c7", "name": "ReviewController", "type": "Controller", "package": "com.ecommerce.api.controllers", "LOC": 156, "complexity": 5, "coupling": 3, "methods": 6, "endpoints": 3, "dependencies": 2, "risks": [] },
+    { "id": "c8", "name": "NotificationController", "type": "Controller", "package": "com.ecommerce.api.controllers", "LOC": 178, "complexity": 6, "coupling": 4, "methods": 7, "endpoints": 2, "dependencies": 3, "risks": [] },
+    { "id": "c9", "name": "ReportController", "type": "Controller", "package": "com.ecommerce.api.controllers", "LOC": 223, "complexity": 8, "coupling": 5, "methods": 11, "endpoints": 2, "dependencies": 4, "risks": [] },
+    { "id": "c10", "name": "SearchController", "type": "Controller", "package": "com.ecommerce.api.controllers", "LOC": 189, "complexity": 7, "coupling": 4, "methods": 8, "endpoints": 1, "dependencies": 2, "risks": [] },
+    { "id": "c11", "name": "AuthController", "type": "Controller", "package": "com.ecommerce.api.controllers", "LOC": 145, "complexity": 5, "coupling": 3, "methods": 6, "endpoints": 2, "dependencies": 2, "risks": [] },
+    { "id": "c12", "name": "CategoryController", "type": "Controller", "package": "com.ecommerce.api.controllers", "LOC": 134, "complexity": 4, "coupling": 2, "methods": 5, "endpoints": 1, "dependencies": 1, "risks": [] },
+    { "id": "s1", "name": "ProductService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 445, "complexity": 12, "coupling": 4, "methods": 18, "dependencies": 3, "risks": ["High Complexity"] },
+    { "id": "s2", "name": "OrderService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 512, "complexity": 15, "coupling": 5, "methods": 22, "dependencies": 4, "risks": ["High Complexity"] },
+    { "id": "s3", "name": "PaymentService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 378, "complexity": 10, "coupling": 3, "methods": 14, "dependencies": 2, "risks": [] },
+    { "id": "s4", "name": "UserService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 334, "complexity": 8, "coupling": 3, "methods": 12, "dependencies": 2, "risks": [] },
+    { "id": "s5", "name": "CartService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 289, "complexity": 7, "coupling": 3, "methods": 10, "dependencies": 2, "risks": [] },
+    { "id": "s6", "name": "InventoryService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 412, "complexity": 11, "coupling": 4, "methods": 16, "dependencies": 3, "risks": [] },
+    { "id": "s7", "name": "ReviewService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 245, "complexity": 6, "coupling": 2, "methods": 8, "dependencies": 2, "risks": [] },
+    { "id": "s8", "name": "NotificationService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 301, "complexity": 8, "coupling": 3, "methods": 11, "dependencies": 2, "risks": [] },
+    { "id": "s9", "name": "ReportService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 356, "complexity": 9, "coupling": 4, "methods": 13, "dependencies": 3, "risks": [] },
+    { "id": "s10", "name": "SearchService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 267, "complexity": 7, "coupling": 3, "methods": 9, "dependencies": 2, "risks": [] },
+    { "id": "s11", "name": "AuthService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 423, "complexity": 13, "coupling": 4, "methods": 16, "dependencies": 3, "risks": [] },
+    { "id": "s12", "name": "EmailService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 178, "complexity": 5, "coupling": 2, "methods": 6, "dependencies": 1, "risks": [] },
+    { "id": "s13", "name": "CacheService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 201, "complexity": 6, "coupling": 2, "methods": 7, "dependencies": 1, "risks": [] },
+    { "id": "s14", "name": "ValidatorService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 234, "complexity": 7, "coupling": 2, "methods": 8, "dependencies": 1, "risks": [] },
+    { "id": "s15", "name": "LoggerService", "type": "Service", "package": "com.ecommerce.api.services", "LOC": 145, "complexity": 4, "coupling": 1, "methods": 5, "dependencies": 1, "risks": [] },
+    { "id": "r1", "name": "ProductRepository", "type": "Repository", "package": "com.ecommerce.api.repository", "LOC": 123, "complexity": 3, "coupling": 1, "methods": 5, "dependencies": 1, "risks": [] },
+    { "id": "r2", "name": "OrderRepository", "type": "Repository", "package": "com.ecommerce.api.repository", "LOC": 134, "complexity": 3, "coupling": 1, "methods": 5, "dependencies": 1, "risks": [] },
+    { "id": "r3", "name": "UserRepository", "type": "Repository", "package": "com.ecommerce.api.repository", "LOC": 98, "complexity": 2, "coupling": 1, "methods": 4, "dependencies": 1, "risks": [] },
+    { "id": "r4", "name": "PaymentRepository", "type": "Repository", "package": "com.ecommerce.api.repository", "LOC": 112, "complexity": 2, "coupling": 1, "methods": 4, "dependencies": 1, "risks": [] },
+    { "id": "r5", "name": "CartRepository", "type": "Repository", "package": "com.ecommerce.api.repository", "LOC": 87, "complexity": 2, "coupling": 1, "methods": 3, "dependencies": 1, "risks": [] },
+    { "id": "r6", "name": "ReviewRepository", "type": "Repository", "package": "com.ecommerce.api.repository", "LOC": 105, "complexity": 2, "coupling": 1, "methods": 4, "dependencies": 1, "risks": [] },
+    { "id": "r7", "name": "InventoryRepository", "type": "Repository", "package": "com.ecommerce.api.repository", "LOC": 128, "complexity": 3, "coupling": 1, "methods": 5, "dependencies": 1, "risks": [] },
+    { "id": "r8", "name": "NotificationRepository", "type": "Repository", "package": "com.ecommerce.api.repository", "LOC": 95, "complexity": 2, "coupling": 1, "methods": 3, "dependencies": 1, "risks": [] },
+    { "id": "r9", "name": "CategoryRepository", "type": "Repository", "package": "com.ecommerce.api.repository", "LOC": 78, "complexity": 2, "coupling": 1, "methods": 3, "dependencies": 1, "risks": [] },
+    { "id": "r10", "name": "TagRepository", "type": "Repository", "package": "com.ecommerce.api.repository", "LOC": 82, "complexity": 2, "coupling": 1, "methods": 3, "dependencies": 1, "risks": [] },
+    { "id": "d1", "name": "ProductDTO", "type": "DTO", "package": "com.ecommerce.api.dto", "LOC": 67, "complexity": 1, "coupling": 0, "methods": 2, "dependencies": 0, "risks": [] },
+    { "id": "d2", "name": "OrderDTO", "type": "DTO", "package": "com.ecommerce.api.dto", "LOC": 72, "complexity": 1, "coupling": 0, "methods": 2, "dependencies": 0, "risks": [] },
+    { "id": "d3", "name": "PaymentDTO", "type": "DTO", "package": "com.ecommerce.api.dto", "LOC": 54, "complexity": 1, "coupling": 0, "methods": 2, "dependencies": 0, "risks": [] },
+    { "id": "d4", "name": "UserDTO", "type": "DTO", "package": "com.ecommerce.api.dto", "LOC": 61, "complexity": 1, "coupling": 0, "methods": 2, "dependencies": 0, "risks": [] },
+    { "id": "d5", "name": "ResponseDTO", "type": "DTO", "package": "com.ecommerce.api.dto", "LOC": 45, "complexity": 1, "coupling": 0, "methods": 1, "dependencies": 0, "risks": [] }
+  ]
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState, lazy, Suspense, type ReactNode } from 'react';
 import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { useGlobalSearch } from '@/hooks/useGlobalSearch';
+import { useTranslation } from '@/hooks/useTranslation';
 import { isStaticMode, getStaticProject } from './lib/staticMode';
 
 const ProjectHub = lazy(() => import('./pages/ProjectHub').then((m) => ({ default: m.ProjectHub })));
@@ -12,6 +13,7 @@ const ProjectDashboard = lazy(() => import('./pages/ProjectDashboard.jsx'));
 const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage').then((m) => ({ default: m.ServiceDetailPage })));
 
 function StaticModeHandler({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
@@ -45,7 +47,7 @@ function StaticModeHandler({ children }: { children: ReactNode }) {
             className="mx-auto h-12 w-12 animate-spin rounded-full border-2 border-t-transparent"
             style={{ borderColor: 'var(--primary)', borderTopColor: 'transparent' }}
           />
-          <p className="mt-4 text-sm font-medium text-[var(--muted-foreground)]">Preparando el workspace…</p>
+          <p className="mt-4 text-sm font-medium text-[var(--muted-foreground)]">{t.get('workspace.preparing')}</p>
         </div>
       </div>
     );
@@ -61,6 +63,7 @@ function ProjectRedirect() {
 
 export function WorkspaceApp() {
   useGlobalSearch();
+  const { t } = useTranslation();
 
   return (
     <StaticModeHandler>
@@ -72,7 +75,7 @@ export function WorkspaceApp() {
                 className="mx-auto h-12 w-12 animate-spin rounded-full border-2 border-t-transparent"
                 style={{ borderColor: 'var(--primary)', borderTopColor: 'transparent' }}
               />
-              <p className="mt-4 text-sm font-medium text-[var(--muted-foreground)]">Cargando vista…</p>
+              <p className="mt-4 text-sm font-medium text-[var(--muted-foreground)]">{t.get('workspace.loading')}</p>
             </div>
           </div>
         }

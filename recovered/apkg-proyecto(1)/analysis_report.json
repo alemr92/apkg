@@ -1,0 +1,130 @@
+{
+  "errors": [],
+  "model": {
+    "endpoints": [
+      {
+        "controller": "UserController",
+        "method": "GET",
+        "route": "/api/users"
+      },
+      {
+        "controller": "UserController",
+        "method": "GET",
+        "route": "/api/users/{id}"
+      },
+      {
+        "controller": "UserController",
+        "method": "POST",
+        "route": "/api/users"
+      },
+      {
+        "controller": "UserController",
+        "method": "PUT",
+        "route": "/api/users/{id}"
+      },
+      {
+        "controller": "UserController",
+        "method": "DELETE",
+        "route": "/api/users/{id}"
+      }
+    ],
+    "entities": {
+      "controllers": [
+        {
+          "annotations": [
+            "RestController",
+            "RequestMapping"
+          ],
+          "file": "src\\main\\java\\com\\example\\UserController.java",
+          "line": 1,
+          "methods": [
+            "listUsers",
+            "getUser",
+            "createUser",
+            "updateUser",
+            "deleteUser"
+          ],
+          "name": "UserController",
+          "type": "controller"
+        }
+      ],
+      "dtos": [],
+      "repositories": [
+        {
+          "annotations": [
+            "Repository"
+          ],
+          "file": "src\\main\\java\\com\\example\\UserRepository.java",
+          "line": 1,
+          "methods": [
+            "findByNameContainingIgnoreCase",
+            "findByEmail"
+          ],
+          "name": "UserRepository",
+          "type": "repository"
+        }
+      ],
+      "services": [
+        {
+          "annotations": [
+            "Service"
+          ],
+          "file": "src\\main\\java\\com\\example\\UserService.java",
+          "line": 1,
+          "methods": [
+            "findAll",
+            "findById",
+            "create",
+            "update",
+            "delete"
+          ],
+          "name": "UserService",
+          "type": "service"
+        }
+      ]
+    },
+    "metadata": {
+      "apkg_version": "1.0.0",
+      "detection": {
+        "build_tool": {
+          "confidence": 0.95,
+          "name": "Maven"
+        },
+        "frameworks": [
+          {
+            "confidence": 0.95,
+            "name": "Spring Boot"
+          }
+        ],
+        "language": {
+          "confidence": 0.95,
+          "name": "Java"
+        }
+      },
+      "generated_at": "2026-05-21T10:37:43.035750+00:00",
+      "project_path": "examples\\spring-basic"
+    },
+    "relations": {
+      "calls": [
+        {
+          "from": "UserController",
+          "to": "UserService"
+        },
+        {
+          "from": "UserService",
+          "to": "UserRepository"
+        }
+      ],
+      "dependencies": []
+    },
+    "schema_version": "1.0"
+  },
+  "timing": {
+    "analyzer": 0.0003146000672131777,
+    "detector": 0.003577499883249402,
+    "model": 0.12765500019304454,
+    "parser": 0.04306529997847974,
+    "scanner": 0.013816599966958165,
+    "total": 0.18843550002202392
+  }
+}

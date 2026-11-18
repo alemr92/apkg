@@ -1,0 +1,32 @@
+﻿__pycache__/
+*.py[cod]
+*.so
+.Python
+env/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+.idea/
+.DS_Store
+.env
+
+# Generated outputs
+site/
+temp-*/
+*-output/
+output-*/
+demo-output/
+benchmark-*.txt
+benchmark-*.json
+*.log
+
+# Node
+node_modules/
+dashboard-ui/dist/
+
+# Workspace data (user-specific)
+.apkg/

@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: apkg-db-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: apkg
+      POSTGRES_USER: apkg
+      POSTGRES_PASSWORD: apkg
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata-dev:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U apkg"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: apkg-api-dev
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://apkg:apkg@postgres:5432/apkg
+      CORS_ORIGINS: http://localhost:5173
+      APKG_HOME: /data/apkg
+    volumes:
+      - ./apkg:/app/apkg/apkg:ro
+      - apkg-data-dev:/data/apkg
+    ports:
+      - "4200:4200"
+    command: >
+      sh -c "pip install -e . && uvicorn apkg.server.app:create_app --host 0.0.0.0 --port 4200 --reload"
+
+volumes:
+  pgdata-dev:
+  apkg-data-dev:

@@ -1,0 +1,92 @@
+{
+  "project": {
+    "name": "spring-medium",
+    "description": "Medium-scale Spring Microservices",
+    "version": "1.5.2",
+    "lastAnalysis": "2026-06-01T09:15:00Z"
+  },
+  "summary": {
+    "totalClasses": 31,
+    "totalMethods": 167,
+    "totalEndpoints": 19,
+    "totalRisks": 4,
+    "archScore": {
+      "overall": 71,
+      "dimensions": {
+        "complexity": 68,
+        "coupling": 74,
+        "maintainability": 73,
+        "hotspots": 3,
+        "criticalRisks": 2
+      }
+    },
+    "evolution": [
+      { "timestamp": "2026-05-18", "score": 62 },
+      { "timestamp": "2026-05-20", "score": 64 },
+      { "timestamp": "2026-05-22", "score": 66 },
+      { "timestamp": "2026-05-24", "score": 68 },
+      { "timestamp": "2026-05-26", "score": 69 },
+      { "timestamp": "2026-05-27", "score": 70 },
+      { "timestamp": "2026-05-28", "score": 70 },
+      { "timestamp": "2026-05-29", "score": 71 },
+      { "timestamp": "2026-05-31", "score": 71 },
+      { "timestamp": "2026-06-01", "score": 71 }
+    ],
+    "risks": [
+      {
+        "type": "Coupling",
+        "severity": "medium",
+        "component": "Services",
+        "count": 1,
+        "methods": [
+          { "name": "UserService.processOrder()", "lineNumber": 145 }
+        ],
+        "codeSnippet": "public void processOrder(Order order) {\n  // High coupling with multiple dependencies\n  userService.validate(order.getUser());\n  inventoryService.checkStock(order.getItems());\n  paymentService.processPayment(order.getAmount());\n}",
+        "recommendation": "Reduce las dependencias extrayendo una fachada o utilizando patrones de inyección de dependencias."
+      },
+      {
+        "type": "Hotspots",
+        "severity": "medium",
+        "component": "Repository",
+        "count": 2,
+        "methods": [
+          { "name": "OrderRepository.findByUserId()", "lineNumber": 87 },
+          { "name": "OrderRepository.updateStatus()", "lineNumber": 112 }
+        ],
+        "codeSnippet": "public List<Order> findByUserId(String userId) {\n  // Frequently modified - poor query performance\n  return db.query(\"SELECT * FROM orders WHERE user_id=?\" + userId);\n}",
+        "recommendation": "Optimiza el rendimiento de las consultas y considera estrategias de caché."
+      },
+      {
+        "type": "Complexity",
+        "severity": "low",
+        "component": "Utils",
+        "count": 1,
+        "methods": [
+          { "name": "ValidationUtils.validateEmail()", "lineNumber": 201 }
+        ],
+        "codeSnippet": "public static boolean validateEmail(String email) {\n  // Complex nested conditions\n  if (email != null && email.length() > 0 && ...) { }\n}",
+        "recommendation": "Simplifica dividiendo la lógica compleja en métodos más pequeños."
+      }
+    ]
+  },
+  "components": [
+    { "id": "c1", "name": "UserController", "type": "Controller", "package": "com.example.user", "LOC": 267, "complexity": 8, "coupling": 6, "methods": 12, "endpoints": 5, "dependencies": 3, "risks": [] },
+    { "id": "c2", "name": "OrderController", "type": "Controller", "package": "com.example.order", "LOC": 289, "complexity": 9, "coupling": 7, "methods": 14, "endpoints": 4, "dependencies": 3, "risks": [] },
+    { "id": "c3", "name": "ProductController", "type": "Controller", "package": "com.example.product", "LOC": 234, "complexity": 7, "coupling": 5, "methods": 10, "endpoints": 3, "dependencies": 2, "risks": [] },
+    { "id": "c4", "name": "PaymentController", "type": "Controller", "package": "com.example.payment", "LOC": 201, "complexity": 6, "coupling": 5, "methods": 8, "endpoints": 3, "dependencies": 3, "risks": [] },
+    { "id": "c5", "name": "ReviewController", "type": "Controller", "package": "com.example.review", "LOC": 178, "complexity": 5, "coupling": 4, "methods": 7, "endpoints": 2, "dependencies": 2, "risks": [] },
+    { "id": "s1", "name": "UserService", "type": "Service", "package": "com.example.user.service", "LOC": 345, "complexity": 10, "coupling": 5, "methods": 16, "dependencies": 3, "risks": [] },
+    { "id": "s2", "name": "OrderService", "type": "Service", "package": "com.example.order.service", "LOC": 378, "complexity": 11, "coupling": 6, "methods": 18, "dependencies": 3, "risks": ["High Complexity"] },
+    { "id": "s3", "name": "ProductService", "type": "Service", "package": "com.example.product.service", "LOC": 312, "complexity": 9, "coupling": 4, "methods": 14, "dependencies": 2, "risks": [] },
+    { "id": "s4", "name": "PaymentService", "type": "Service", "package": "com.example.payment.service", "LOC": 267, "complexity": 8, "coupling": 4, "methods": 11, "dependencies": 2, "risks": [] },
+    { "id": "s5", "name": "ReviewService", "type": "Service", "package": "com.example.review.service", "LOC": 223, "complexity": 6, "coupling": 3, "methods": 8, "dependencies": 2, "risks": [] },
+    { "id": "r1", "name": "UserRepository", "type": "Repository", "package": "com.example.user.repository", "LOC": 112, "complexity": 3, "coupling": 1, "methods": 5, "dependencies": 1, "risks": [] },
+    { "id": "r2", "name": "OrderRepository", "type": "Repository", "package": "com.example.order.repository", "LOC": 123, "complexity": 3, "coupling": 1, "methods": 5, "dependencies": 1, "risks": [] },
+    { "id": "r3", "name": "ProductRepository", "type": "Repository", "package": "com.example.product.repository", "LOC": 98, "complexity": 2, "coupling": 1, "methods": 4, "dependencies": 1, "risks": [] },
+    { "id": "r4", "name": "ReviewRepository", "type": "Repository", "package": "com.example.review.repository", "LOC": 87, "complexity": 2, "coupling": 1, "methods": 3, "dependencies": 1, "risks": [] },
+    { "id": "d1", "name": "UserDTO", "type": "DTO", "package": "com.example.dto", "LOC": 67, "complexity": 1, "coupling": 0, "methods": 2, "dependencies": 0, "risks": [] },
+    { "id": "d2", "name": "OrderDTO", "type": "DTO", "package": "com.example.dto", "LOC": 72, "complexity": 1, "coupling": 0, "methods": 2, "dependencies": 0, "risks": [] },
+    { "id": "d3", "name": "ProductDTO", "type": "DTO", "package": "com.example.dto", "LOC": 54, "complexity": 1, "coupling": 0, "methods": 2, "dependencies": 0, "risks": [] },
+    { "id": "d4", "name": "ReviewDTO", "type": "DTO", "package": "com.example.dto", "LOC": 48, "complexity": 1, "coupling": 0, "methods": 2, "dependencies": 0, "risks": [] }
+  ]
+}

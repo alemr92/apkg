@@ -1,0 +1,94 @@
+"""Architecture View API routes — generate and export C4 views."""
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import PlainTextResponse
+
+from apkg.workspace import WorkspaceManager
+from apkg.architecture_views import (
+    discover_generators,
+    get_registry,
+    ViewExportEngine,
+    ViewType,
+)
+
+router = APIRouter(prefix="/projects/{project_id}/views", tags=["architecture-views"])
+_manager = WorkspaceManager()
+_engine = ViewExportEngine()
+
+# Ensure generators are discovered
+discover_generators()
+
+
+def _get_model(project_id: str) -> dict[str, Any]:
+    # Try direct load by project ID (UUID)
+    model = _manager.load_model(project_id)
+    if model:
+        return model
+
+    # Fallback: try looking up by project name
+    project = _manager.get_project_by_name(project_id)
+    if project:
+        model = _manager.load_model(project.id)
+        if model:
+            return model
+
+    # Last fallback: check all projects in cache
+    for pid, cached in _manager._model_cache.items():
+        if pid == project_id or getattr(cached, "get", lambda: None)("project_name") == project_id:
+            return cached
+
+    raise HTTPException(status_code=404, detail="Model not found for project")
+
+
+@router.get("/")
+async def list_views(project_id: str):
+    """List available architecture views for a project."""
+    registry = get_registry()
+    return {"views": registry.list_types()}
+
+
+@router.get("/{view_type}")
+async def get_view(project_id: str, view_type: str):
+    """Generate a specific architecture view."""
+    try:
+        vt = ViewType(view_type)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=f"Invalid view type: {view_type}")
+
+    registry = get_registry()
+    generator = registry.get(vt)
+    if not generator:
+        raise HTTPException(status_code=404, detail=f"View generator not found for {view_type}")
+
+    model = _get_model(project_id)
+    view = generator.generate(model)
+    return view.to_dict()
+
+
+@router.get("/{view_type}/export/{format}")
+async def export_view(project_id: str, view_type: str, format: str):
+    """Export a view to a diagram format."""
+    try:
+        vt = ViewType(view_type)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=f"Invalid view type: {view_type}")
+
+    registry = get_registry()
+    generator = registry.get(vt)
+    if not generator:
+        raise HTTPException(status_code=404, detail=f"View generator not found for {view_type}")
+
+    model = _get_model(project_id)
+    view = generator.generate(model)
+
+    if format == "mermaid":
+        content = _engine.to_mermaid(view)
+        return PlainTextResponse(content, media_type="text/plain")
+    elif format == "plantuml":
+        content = _engine.to_plantuml(view)
+        return PlainTextResponse(content, media_type="text/plain")
+    else:
+        raise HTTPException(status_code=400, detail=f"Unsupported export format: {format}")

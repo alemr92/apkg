@@ -1,0 +1,59 @@
+{
+  "project": {
+    "name": "spring-basic",
+    "description": "Basic Spring Framework Application",
+    "version": "1.0.0",
+    "lastAnalysis": "2026-06-01T10:30:00Z"
+  },
+  "summary": {
+    "totalClasses": 15,
+    "totalMethods": 89,
+    "totalEndpoints": 8,
+    "totalRisks": 7,
+    "archScore": {
+      "overall": 58,
+      "dimensions": {
+        "complexity": 65,
+        "coupling": 52,
+        "maintainability": 61,
+        "hotspots": 4,
+        "criticalRisks": 3
+      }
+    },
+    "evolution": [
+      { "timestamp": "2026-05-18", "score": 48 },
+      { "timestamp": "2026-05-20", "score": 50 },
+      { "timestamp": "2026-05-22", "score": 52 },
+      { "timestamp": "2026-05-24", "score": 54 },
+      { "timestamp": "2026-05-26", "score": 56 },
+      { "timestamp": "2026-05-27", "score": 56 },
+      { "timestamp": "2026-05-28", "score": 57 },
+      { "timestamp": "2026-05-29", "score": 58 },
+      { "timestamp": "2026-05-31", "score": 58 },
+      { "timestamp": "2026-06-01", "score": 58 }
+    ],
+    "risks": [
+      { "type": "God Class", "severity": "high", "component": "MainController", "count": 1 },
+      { "type": "Layer Violations", "severity": "high", "component": "Service", "count": 2 },
+      { "type": "Hotspots", "severity": "medium", "component": "Repository", "count": 3 },
+      { "type": "High Coupling", "severity": "medium", "component": "Controller", "count": 1 }
+    ]
+  },
+  "components": [
+    { "id": "c1", "name": "AppController", "type": "Controller", "package": "com.example.app", "LOC": 178, "complexity": 6, "coupling": 5, "methods": 8, "endpoints": 4, "dependencies": 3, "risks": [] },
+    { "id": "c2", "name": "UserController", "type": "Controller", "package": "com.example.app", "LOC": 145, "complexity": 5, "coupling": 4, "methods": 6, "endpoints": 4, "dependencies": 2, "risks": [] },
+    { "id": "s1", "name": "AppService", "type": "Service", "package": "com.example.app.service", "LOC": 267, "complexity": 8, "coupling": 5, "methods": 12, "dependencies": 2, "risks": ["High Complexity"] },
+    { "id": "s2", "name": "UserService", "type": "Service", "package": "com.example.app.service", "LOC": 223, "complexity": 7, "coupling": 4, "methods": 9, "dependencies": 2, "risks": [] },
+    { "id": "s3", "name": "ValidationService", "type": "Service", "package": "com.example.app.service", "LOC": 156, "complexity": 5, "coupling": 2, "methods": 6, "dependencies": 1, "risks": [] },
+    { "id": "s4", "name": "ConfigService", "type": "Service", "package": "com.example.app.service", "LOC": 134, "complexity": 4, "coupling": 2, "methods": 5, "dependencies": 1, "risks": ["High Coupling"] },
+    { "id": "r1", "name": "AppRepository", "type": "Repository", "package": "com.example.app.repository", "LOC": 89, "complexity": 2, "coupling": 1, "methods": 4, "dependencies": 1, "risks": [] },
+    { "id": "r2", "name": "UserRepository", "type": "Repository", "package": "com.example.app.repository", "LOC": 78, "complexity": 2, "coupling": 1, "methods": 3, "dependencies": 1, "risks": [] },
+    { "id": "r3", "name": "EntityRepository", "type": "Repository", "package": "com.example.app.repository", "LOC": 95, "complexity": 2, "coupling": 1, "methods": 4, "dependencies": 1, "risks": [] },
+    { "id": "d1", "name": "AppDTO", "type": "DTO", "package": "com.example.app.dto", "LOC": 54, "complexity": 1, "coupling": 0, "methods": 2, "dependencies": 0, "risks": [] },
+    { "id": "d2", "name": "UserDTO", "type": "DTO", "package": "com.example.app.dto", "LOC": 48, "complexity": 1, "coupling": 0, "methods": 2, "dependencies": 0, "risks": [] },
+    { "id": "e1", "name": "AppEntity", "type": "DTO", "package": "com.example.app.entity", "LOC": 67, "complexity": 1, "coupling": 0, "methods": 2, "dependencies": 0, "risks": [] },
+    { "id": "e2", "name": "UserEntity", "type": "DTO", "package": "com.example.app.entity", "LOC": 61, "complexity": 1, "coupling": 0, "methods": 2, "dependencies": 0, "risks": [] },
+    { "id": "cfg1", "name": "SecurityConfig", "type": "Service", "package": "com.example.app.config", "LOC": 123, "complexity": 4, "coupling": 3, "methods": 5, "dependencies": 2, "risks": ["High Coupling"] },
+    { "id": "cfg2", "name": "WebConfig", "type": "Service", "package": "com.example.app.config", "LOC": 112, "complexity": 3, "coupling": 2, "methods": 4, "dependencies": 1, "risks": [] }
+  ]
+}
