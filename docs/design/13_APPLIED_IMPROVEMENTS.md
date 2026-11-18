@@ -15,7 +15,7 @@
 | 2 | Historial de informes persistente en el navegador | `61e949d` | `localStorage` con prefijo `apkg.generatedReports.v1` y acción de vaciado |
 | 3 | Endpoint real de capacidades del entorno | `9e5eaaa` | `GET /api/capabilities` y matriz en Integraciones |
 | 4 | Exportación SVG/PNG de diagramas Mermaid | `84dcd33` | Controles de descarga en el explorador C4 |
-| 5 | Chunks de vendor estables y presupuesto de bundle | `4f5348c` | 1.533,0 KB gzip total; chunk máximo 204,7 KB |
+| 5 | Chunks de vendor estables y presupuesto de bundle | `4f5348c` | 1.533,0 KB gzip total; presupuesto actual 1.450 KB y 200 KB por chunk |
 | 6 | CI de frontend y backend con smoke de API | `d1848e8` | Matriz Python 3.10–3.12; tests, build, bundle y smoke |
 | 7 | Comparación real de snapshots junto a ramas git | `7fd1a8c` | Pestañas «Ramas git» y «Snapshots» con datos reales |
 | 8 | Grafos interactivos accesibles por teclado | `e57be5b` | `nodesFocusable`, `edgesFocusable` y etiquetas ARIA en topología y servicios |
@@ -41,6 +41,10 @@
 | 28 | ADR de arquitectura | `9bc15b0a` | Seis decisiones en `docs/design/adr/` con contexto, consecuencias y alternativas |
 | 29 | Cabeceras de seguridad en todas las respuestas | `6a999595` | `nosniff`, `DENY`, `no-referrer` y `Permissions-Policy`; 4 pruebas, incluidas 401 y preflight |
 | 30 | Guía de contribución de frontend, API y E2E | `7a42f32e` | `CONTRIBUTING.md`: setup, tests, contrato OpenAPI, i18n, presupuesto y checklist |
+| 31 | i18n de Topología con nodos tipados | `5534844c` | Diccionario `topologyView.*`, etiquetas de tecnología traducidas y pruebas es/en |
+| 32 | Exportación SVG/PNG unificada de diagramas | `42620211` | Helper común, Mermaid SVG/PNG y PNG de Topología y Servicios con límites reales |
+| 33 | Navegación por teclado en los grafos | `10fa287a` | Enter/Espacio activan nodos y Escape cierra el detalle en Topología y Servicios |
+| 34 | Retirada del dashboard clásico y de `styles-legacy.css` | `91dd9f52` | 7 componentes y 32,7 KB de CSS menos; redirección de `/legacy` y `/classic` |
 
 ---
 
@@ -331,6 +335,16 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Verificado en el navegador real: Enter sobre `AdminController` abre su panel, Escape lo cierra y Enter en Servicios navega a `#/.../services/AdminController`.
 - Resultado: 22 archivos / 107 pruebas, sin cambios de bundle.
 
+### 2.34 Retirada del dashboard clásico y de la hoja de estilos legacy
+
+- Se eliminaron `LegacyDashboard.jsx`, `ArchitectureSection.jsx`, `ChartsSection.jsx`, `DashboardHome.jsx`, `DependencyGraph.jsx`, `EnhancedDependencyGraph.jsx` y `charts/CytoscapeGraph.tsx`: siete componentes que solo se importaban entre sí desde la ruta clásica.
+- `App.jsx` ya no carga el dashboard en diferido; `/legacy/*` y `/classic/*` redirigen a `/` para que los marcadores antiguos sigan funcionando sin renderizar código muerto.
+- `styles-legacy.css` se retiró tras comprobar que ninguna vista alcanzable usa sus clases ni sus variables `--apkg-*`, `--gradient-*` o `--idle`, y que `styles.css` ya define la base (`html`, `body`, Tailwind y tokens). El CSS de la aplicación pasó de 132,4 KB a 99,6 KB (21,9 → 17,2 KB gzip).
+- `check-bundle.mjs` baja el presupuesto a 1.450 KB total y 200 KB por chunk para bloquear regresiones ahora que el chunk legacy desapareció; el bundle queda en 1.332,6 KB y 156,6 KB máximo.
+- La prueba E2E `test_legacy_dashboard_routes_redirect_to_the_workspace` verifica que `/legacy` y `/classic` acaban en el espacio de trabajo y que el texto «dashboard clásico» ya no aparece.
+- Verificado en el navegador real: Vista general, Topología, Servicios, Riesgos, Línea de tiempo, Informes y Ajustes conservan fondo, tipografía y tarjetas tras retirar la hoja.
+- Resultado: 22 archivos / 107 pruebas, 8 pruebas E2E y build correcto.
+
 ---
 
 ## 3. Validación acumulada
@@ -345,9 +359,9 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest -q` | 1.128 pruebas correctas, 12 omitidas |
 | `npm test` | 22 archivos / 107 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.545,9 KB total, 204,6 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.332,6 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
-| `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 7 pruebas E2E correctas (rutas, exportaciones y PDFs), 0 errores de consola |
+| `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 8 pruebas E2E correctas (rutas, exportaciones, PDFs y redirección legacy), 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |
 | `git diff --check` | Sin errores de whitespace |
 
@@ -358,13 +372,13 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | Elemento | Motivo |
 | --- | --- |
 | Regresión visual automatizada | La suite E2E cubre rutas y estados, no comparación de píxeles; requiere baseline y almacenamiento de capturas |
-| Consolidación total de grafos | Cambio amplio con riesgo de regresión visual; requiere fase propia |
+| Consolidación total de grafos | vis-network se retiró con el dashboard clásico; Cytoscape se mantiene acotado a grafos grandes |
 | Migración completa a TypeScript estricto | Trabajo incremental de varias iteraciones |
 | Tipos completos de respuesta | Muchos endpoints devuelven `dict` sin `response_model`; el generador los marca como `unknown` |
 | Historial de informes en servidor | Requiere modelo de datos y retención; se mantiene local al navegador |
 | Presupuesto de páginas/tamaño de PDF en CI | Requiere instalar Chromium y fijar umbrales por informe |
 | Persistencia de reintentos entre reinicios | La cola y sus políticas viven en memoria; un reinicio descarta los jobs pendientes |
-| i18n de componentes legacy | `ChartsSection.jsx` y `DashboardHome.jsx` se retiran con el dashboard clásico en F3-4 |
+| i18n de componentes legacy | Resuelto: el dashboard clásico se retiró en F3-4 |
 | Analizadores ausentes (Semgrep, PyDriller, Lizard, PostgreSQL) | No disponibles en el entorno; ahora se declaran en `/api/capabilities` |
 | Entrega de alertas fuera de la app | No existe worker de correo, Slack o webhooks; las alertas se calculan y muestran en el navegador |
 
@@ -372,4 +386,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-09, M-10, M-11, M-13, M-14, M-15, M-16 y M-19 del backlog, además de F0-4 (smoke E2E de rutas, exportaciones y PDFs), F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, Topología, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre siete pruebas en local (cuatro rutas críticas, exportaciones de cliente y los tres informes PDF); su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. Se añadieron seis ADR (F3-6) que fijan las decisiones de PDF, persistencia, tipos, i18n, grafos y reintentos, y cabeceras de seguridad conservadoras con pruebas (F3-5). F2-8/M-19 queda cerrado con un helper común de exportación: Mermaid conserva SVG y PNG, los grafos de React Flow exportan PNG con los límites reales de sus nodos y cada superficie declara con honestidad el formato que no puede producir. F1-9/M-12 añade activación por teclado en Topología y Servicios, con Escape para cerrar el detalle. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-06, M-09, M-10, M-11, M-13, M-14, M-15, M-16, M-19 y M-20 del backlog, además de F0-4 (smoke E2E de rutas, exportaciones y PDFs), F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, Topología, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre ocho pruebas en local (rutas críticas, exportaciones de cliente, los tres informes PDF y la redirección legacy); su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. Se añadieron seis ADR (F3-6) que fijan las decisiones de PDF, persistencia, tipos, i18n, grafos y reintentos, y cabeceras de seguridad conservadoras con pruebas (F3-5). F2-8/M-19 queda cerrado con un helper común de exportación: Mermaid conserva SVG y PNG, los grafos de React Flow exportan PNG con los límites reales de sus nodos y cada superficie declara con honestidad el formato que no puede producir. F1-9/M-12 añade activación por teclado en Topología y Servicios, con Escape para cerrar el detalle. F3-4/M-20 retira el dashboard clásico, la hoja `styles-legacy.css` y siete componentes que solo existían para esa ruta, con redirección de los marcadores antiguos y un presupuesto de bundle más estricto. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.

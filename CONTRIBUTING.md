@@ -162,15 +162,15 @@ Rules:
 - add keys to both dictionaries in the same commit;
 - `translations.test.ts` enforces parity and rejects empty values.
 
-Legacy ternaries remain only in `ChartsSection.jsx` and `DashboardHome.jsx`,
-which are retired with the classic dashboard (F3-4).
+The central dictionary is the only source of user-facing copy. The classic
+dashboard was retired, so no inline `isEs` ternaries remain in the workspace.
 
 ## Bundle budget
 
 The initial bundle has a hard budget enforced by `npm run check:bundle`:
 
-- **1,650 KB total gzip**;
-- **240 KB per chunk**.
+- **1,450 KB total gzip**;
+- **200 KB per chunk**.
 
 Add manual chunks only for stable vendors, and lazy-load heavy features
 (Mermaid, Cytoscape, PDF tooling) instead of importing them at the top level.

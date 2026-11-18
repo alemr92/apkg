@@ -109,7 +109,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>. Use `#/legacy` only when you explicitly need the classic dashboard.
+Open <http://localhost:5173>. Old `#/legacy` and `#/classic` bookmarks redirect to the workspace.
 
 `apkg analyze` also writes a self-contained static dashboard to `documentation/APKG_DASHBOARD.html`. Open it directly, or run `apkg open --path ./docs`, without a local server.
 

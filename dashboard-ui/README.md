@@ -14,14 +14,14 @@ Fallbacks:
 
 ## Structure
 
-- `src/App.jsx`: app shell and analysis loading.
-- `src/components/Layout.jsx`: sidebar, header and shell.
-- `src/components/DashboardHome.jsx`: KPI cards and charts.
-- `src/components/DashboardSections.jsx`: controllers, services, repositories and DTOs.
-- `src/components/ChartsSection.jsx`: extra analytics and diagram blocks.
-- `src/components/MethodDetailModal.jsx`: method detail modal.
-- `src/lib/analysis.js`: loader and normalizer for APKG analysis JSON.
-- `src/state/dashboardStore.js`: Zustand state.
+- `src/App.jsx`: router shell; the retired classic dashboard redirects to the workspace.
+- `src/WorkspaceApp.tsx`: workspace routes (projects, reports, settings and the project snapshot sections).
+- `src/components/layout/WorkspaceLayout.tsx`: sidebar, topbar and shell.
+- `src/components/views/*`: project sections (overview, topology, services, risks, timeline, compare…).
+- `src/components/premium/index.tsx`: shared premium primitives (cards, tables, chips).
+- `src/lib/api.ts`: live API client; `src/lib/analysis.js` loads and normalizes static analysis JSON.
+- `src/state/dashboardStore.js`: Zustand state (locale, theme, thresholds).
+- `src/styles.css`: single stylesheet with the premium design tokens and Tailwind layers.
 
 ## Run
 
