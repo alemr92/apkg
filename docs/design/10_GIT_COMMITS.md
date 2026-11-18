@@ -103,6 +103,7 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `e27e1be9` | `docs(design): document API security headers` | Evidencia, alcance y límites (sin CSP/HSTS) |
 | `7a42f32e` | `docs: expand the contributor guide for frontend, API and E2E` | Setup, tests, contrato OpenAPI, i18n, bundle, accesibilidad y checklist |
 | `5534844c` | `feat(ui): localize the topology view and keep node data typed` | Diccionario `topologyView.*`, nodos tipados y pruebas es/en |
+| `42620211` | `feat(ui): unify diagram export across mermaid and react flow` | Helper común SVG/PNG, controles honestos y export de Topología/Servicios |
 
 ### Validación acumulada de las mejoras
 
