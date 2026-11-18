@@ -90,6 +90,18 @@ def test_welcome_and_overview_render_real_data(page_and_errors) -> None:
     assert errors == []
 
 
+def test_legacy_dashboard_routes_redirect_to_the_workspace(page_and_errors) -> None:
+    page, errors = page_and_errors
+
+    for legacy_path in ("legacy", "classic"):
+        page.goto(f"{BASE_URL}/#/{legacy_path}", wait_until="networkidle")
+        page.get_by_text("Tus proyectos").wait_for()
+        assert "#/legacy" not in page.url
+        assert "dashboard clásico" not in page.inner_text("body").lower()
+
+    assert errors == []
+
+
 def test_reports_and_snapshot_comparison_empty_states(page_and_errors) -> None:
     page, errors = page_and_errors
     project_id = _open_first_project(page)

@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const assetsDir = process.env.APKG_BUNDLE_DIR || 'dist/assets';
-const maxTotalKb = Number(process.env.APKG_MAX_TOTAL_GZIP_KB || 1650);
-const maxChunkKb = Number(process.env.APKG_MAX_CHUNK_GZIP_KB || 240);
+const maxTotalKb = Number(process.env.APKG_MAX_TOTAL_GZIP_KB || 1450);
+const maxChunkKb = Number(process.env.APKG_MAX_CHUNK_GZIP_KB || 200);
 
 let files;
 try {
