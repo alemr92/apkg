@@ -106,6 +106,8 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `42620211` | `feat(ui): unify diagram export across mermaid and react flow` | Helper común SVG/PNG, controles honestos y export de Topología/Servicios |
 | `10fa287a` | `feat(a11y): activate graph nodes with the keyboard` | Enter/Espacio y Escape en Topología y Servicios |
 | `91dd9f52` | `refactor(ui): retire the classic dashboard and its stylesheet` | 7 componentes y `styles-legacy.css` fuera; presupuesto 1.450/200 KB |
+| `159f31b0` | `feat(i18n): localize the global workspace shell and its pages` | Shell, Proyectos e Informes traducidos; estado vacío honesto |
+| `1505229a` | `feat(i18n): localize the project hub and shared error state` | Héroe, panel de estado, tarjetas, importación y `ErrorState` en es/en |
 
 ### Validación acumulada de las mejoras
 
@@ -114,9 +116,9 @@ pytest (selección PDF + calidad documental + exportadores) → 51 passed
 pytest (reintentos + worker + observabilidad + análisis/WebSocket) → 54 passed
 pytest (tipos OpenAPI) → 2 passed
 pytest -q → 1128 passed, 12 skipped
-npm test → 22 files / 107 tests passed
+npm test → 26 files / 119 tests passed
 vite build → OK
-npm run check:bundle → 1332.6 KB / 1450 KB; máx. 156.6 KB / 200 KB
+npm run check:bundle → 1335.1 KB / 1450 KB; máx. 156.6 KB / 200 KB
 npm run smoke:api → health, capabilities, projects y model OK
 APKG_E2E_URL=… pytest tests/e2e -q → 8 passed
 Navegador real → Vistas, exportaciones, teclado y redirección legacy sin errores de consola

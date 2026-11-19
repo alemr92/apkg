@@ -45,7 +45,8 @@
 | 32 | Exportación SVG/PNG unificada de diagramas | `42620211` | Helper común, Mermaid SVG/PNG y PNG de Topología y Servicios con límites reales |
 | 33 | Navegación por teclado en los grafos | `10fa287a` | Enter/Espacio activan nodos y Escape cierra el detalle en Topología y Servicios |
 | 34 | Retirada del dashboard clásico y de `styles-legacy.css` | `91dd9f52` | 7 componentes y 32,7 KB de CSS menos; redirección de `/legacy` y `/classic` |
-| 35 | i18n del shell global y de las páginas de proyectos e informes | pendiente | Navegación, menú de cuenta, pie y tarjetas traducidos; estado vacío honesto en Proyectos |
+| 35 | i18n del shell global y de las páginas de proyectos e informes | `159f31b0` | Navegación, menú de cuenta, pie y tarjetas traducidos; estado vacío honesto en Proyectos |
+| 36 | i18n del hub de proyectos y del estado de error compartido | `1505229a` | Héroe, panel de estado, tarjetas, flujo de importación y errores traducidos en es/en |
 
 ---
 
@@ -357,6 +358,15 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Verificado en el navegador real: en español la navegación muestra «Inicio/Proyectos/Informes/Integraciones/Ajustes» y en inglés «Home/Projects/Reports/Integrations/Settings», con encabezados y pie coherentes.
 - Resultado: 25 archivos / 116 pruebas correctas.
 
+### 2.36 i18n del hub de proyectos y del estado de error compartido
+
+- `ProjectHub` era la última gran página de entrada todavía fija en español. Ahora usa `projectHub.*` para el héroe, el panel de estado, las métricas, el buscador, las tarjetas de proyecto, los pasos «Analiza/Comprende/Documenta», el diálogo de importación y sus mensajes de error.
+- El texto de confirmación al borrar un proyecto (`confirm()`) también se tradujo, de modo que no queda ninguna cadena en español incrustada en el componente.
+- `ErrorState` de `components/premium` tenía dos cadenas fijas («No se pudo cargar la información» y «Reintentar»). Ahora usa `projectHub.loadError` y `projectHub.retry` como valores por defecto, respetando los `title` que pasan las vistas.
+- `ProjectHub.test.tsx` cubre el héroe, el panel de estado, las tarjetas y el estado vacío en español, además del mismo hub en inglés, con `api.getProjects` simulado.
+- Verificado en el navegador real: en español el hub muestra «Comprende el sistema / antes de cambiarlo» y «Estado del workspace»; en inglés, «Understand the system / before changing it» y «Workspace status», con las tarjetas y el estado vacío coherentes.
+- Resultado: 26 archivos / 119 pruebas correctas; bundle 1.335,1 KB gzip total y 156,6 KB de chunk máximo.
+
 ---
 
 ## 3. Validación acumulada
@@ -369,7 +379,7 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 14 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
 | `pytest -q` | 1.128 pruebas correctas, 12 omitidas |
-| `npm test` | 25 archivos / 116 pruebas correctas |
+| `npm test` | 26 archivos / 119 pruebas correctas |
 | `vite build` | Correcto |
 | `npm run check:bundle` | Dentro del presupuesto: 1.332,6 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
