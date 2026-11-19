@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { Project } from '@/lib/api';
+import { useTranslation } from '@/hooks/useTranslation';
 import { WorkspaceLayout } from '@/components/layout/WorkspaceLayout';
 import {
   EmptyState,
@@ -117,6 +118,7 @@ function WelcomeBackdrop() {
 
 export function ProjectHub() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [showNewModal, setShowNewModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -170,7 +172,7 @@ export function ProjectHub() {
 
   const handleDelete = (id: string, event: React.MouseEvent) => {
     event.stopPropagation();
-    if (confirm('¿Eliminar este proyecto? Se perderán todos los análisis guardados.')) {
+    if (confirm(t.get('projectHub.confirmDelete'))) {
       deleteMutation.mutate(id);
     }
   };
@@ -225,7 +227,7 @@ export function ProjectHub() {
       setManualPath('');
       setPathHint('');
     } catch (err: any) {
-      setSubmitError(err?.message || 'No se pudo registrar el proyecto.');
+      setSubmitError(err?.message || t.get('projectHub.submitError'));
     }
   };
 
@@ -245,25 +247,23 @@ export function ProjectHub() {
             <div className="max-w-2xl">
               <p className="eyebrow text-[var(--primary)]">Architecture Intelligence</p>
               <h1 className="display-serif mt-3 text-4xl text-[#f7f4ee] sm:text-5xl lg:text-[3.4rem]">
-                Comprende el sistema
+                {t.get('projectHub.heroTitleLine1')}
                 <br />
-                antes de cambiarlo.
+                {t.get('projectHub.heroTitleLine2')}
               </h1>
               <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#c9d6d1] sm:text-base">
-                APKG analiza repositorios reales con herramientas deterministas: estructura,
-                dependencias, arquitectura, calidad y documentación. Sin cajas negras y sin
-                inventar lo que el código no dice.
+                {t.get('projectHub.heroBody')}
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 {!isStatic && (
                   <button type="button" onClick={() => setShowNewModal(true)} className="btn-primary">
                     <Plus size={16} aria-hidden="true" />
-                    Importar proyecto
+                    {t.get('projectHub.importProject')}
                   </button>
                 )}
                 <a href="#projects" className="btn-secondary">
-                  Ver proyectos
+                  {t.get('projectHub.viewProjects')}
                   <ArrowUpRight size={15} aria-hidden="true" />
                 </a>
               </div>
@@ -271,15 +271,15 @@ export function ProjectHub() {
               <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-[#a9bab4]">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#5eead4]" aria-hidden="true" />
-                  Análisis local
+                  {t.get('projectHub.localAnalysis')}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#e9c46a]" aria-hidden="true" />
-                  Sin IA obligatoria
+                  {t.get('projectHub.noMandatoryAI')}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#f9a8d4]" aria-hidden="true" />
-                  3 informes PDF
+                  {t.get('projectHub.pdfReports')}
                 </span>
               </div>
             </div>
@@ -293,24 +293,24 @@ export function ProjectHub() {
               }}
             >
               <div className="flex items-center justify-between gap-3">
-                <p className="eyebrow text-[#a9bab4]">Estado del workspace</p>
+                <p className="eyebrow text-[#a9bab4]">{t.get('projectHub.workspaceStatus')}</p>
                 <StatusPill tone={kpiStats.avgHealth === null ? 'neutral' : healthTone as any} dot>
-                  {kpiStats.avgHealth === null ? 'Sin datos' : `${kpiStats.avgHealth}/100`}
+                  {kpiStats.avgHealth === null ? t.get('projectHub.noData') : `${kpiStats.avgHealth}/100`}
                 </StatusPill>
               </div>
 
               <div className="mt-5 grid grid-cols-3 gap-3">
                 <div>
                   <p className="display-serif text-3xl text-[#f7f4ee]">{kpiStats.totalProjects}</p>
-                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[#8fa19c]">Proyectos</p>
+                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[#8fa19c]">{t.get('projectHub.projects')}</p>
                 </div>
                 <div>
                   <p className="display-serif text-3xl text-[#f7f4ee]">{kpiStats.totalClasses}</p>
-                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[#8fa19c]">Clases</p>
+                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[#8fa19c]">{t.get('projectHub.classes')}</p>
                 </div>
                 <div>
                   <p className="display-serif text-3xl text-[#f7f4ee]">{kpiStats.totalRisks}</p>
-                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[#8fa19c]">Riesgos</p>
+                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[#8fa19c]">{t.get('projectHub.risks')}</p>
                 </div>
               </div>
 
@@ -318,9 +318,9 @@ export function ProjectHub() {
 
               <div className="mt-5 space-y-3">
                 {[
-                  { icon: Boxes, label: 'Analiza la estructura y las dependencias reales' },
-                  { icon: ShieldAlert, label: 'Prioriza hallazgos, hotspots y deuda técnica' },
-                  { icon: Sparkles, label: 'Genera resumen, onboarding y arquitectura' },
+                  { icon: Boxes, label: t.get('projectHub.capabilityStructure') },
+                  { icon: ShieldAlert, label: t.get('projectHub.capabilityFindings') },
+                  { icon: Sparkles, label: t.get('projectHub.capabilityReports') },
                 ].map((item) => {
                   const Icon = item.icon;
                   return (
@@ -337,7 +337,7 @@ export function ProjectHub() {
 
         {error && !isStatic && (
           <ErrorState
-            title="No se pudo conectar con el servidor APKG"
+            title={t.get('projectHub.connectionError')}
             description={error.message}
             onRetry={() => refetch()}
           />
@@ -346,13 +346,13 @@ export function ProjectHub() {
         {/* ---------------------------------------------------------------- */}
         {/* Real workspace metrics                                           */}
         {/* ---------------------------------------------------------------- */}
-        <section aria-label="Resumen del workspace" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <section aria-label={t.get('projectHub.summaryAria')} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {[
-            { label: 'Proyectos', value: kpiStats.totalProjects, icon: FolderGit2, tone: 'gold' as const },
-            { label: 'Clases analizadas', value: kpiStats.totalClasses, icon: Boxes, tone: 'teal' as const },
-            { label: 'Riesgos detectados', value: kpiStats.totalRisks, icon: ShieldAlert, tone: 'coral' as const },
+            { label: t.get('projectHub.projects'), value: kpiStats.totalProjects, icon: FolderGit2, tone: 'gold' as const },
+            { label: t.get('projectHub.classesAnalyzed'), value: kpiStats.totalClasses, icon: Boxes, tone: 'teal' as const },
+            { label: t.get('projectHub.risksDetected'), value: kpiStats.totalRisks, icon: ShieldAlert, tone: 'coral' as const },
             {
-              label: 'Salud media',
+              label: t.get('projectHub.avgHealth'),
               value: kpiStats.avgHealth === null ? '—' : `${kpiStats.avgHealth}%`,
               icon: Activity,
               tone: healthTone as any,
@@ -397,9 +397,9 @@ export function ProjectHub() {
         {/* ---------------------------------------------------------------- */}
         <section id="projects" className="scroll-mt-24 space-y-5">
           <PageHeader
-            eyebrow="Workspace"
-            title="Tus proyectos"
-            description="Cada proyecto conserva su último análisis. Abre uno para explorar arquitectura, calidad y documentación."
+            eyebrow={t.get('projectHub.projectsEyebrow')}
+            title={t.get('projectHub.projectsTitle')}
+            description={t.get('projectHub.projectsDescription')}
             actions={
               <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
                 <div className="relative">
@@ -412,15 +412,15 @@ export function ProjectHub() {
                     type="search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Buscar por nombre o ruta…"
-                    aria-label="Buscar proyectos"
+                    placeholder={t.get('projectHub.searchPlaceholder')}
+                    aria-label={t.get('projectHub.searchAria')}
                     className="input-field w-full py-2 pl-9 pr-3 text-xs sm:w-64"
                   />
                 </div>
                 {!isStatic && (
                   <button type="button" onClick={() => setShowNewModal(true)} className="btn-primary px-4 py-2 text-xs">
                     <Plus size={14} aria-hidden="true" />
-                    Importar
+                    {t.get('projectHub.import')}
                   </button>
                 )}
               </div>
@@ -428,8 +428,11 @@ export function ProjectHub() {
           />
 
           <SectionHeader
-            title="Proyectos importados"
-            description={`${filteredProjects.length} de ${allProjects.length} proyectos`}
+            title={t.get('projectHub.importedTitle')}
+            description={t.replace(t.get('projectHub.importedCount'), {
+              shown: filteredProjects.length,
+              total: allProjects.length,
+            })}
           />
 
           {isLoading ? (
@@ -437,23 +440,27 @@ export function ProjectHub() {
               {Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="skeleton h-[212px]" />
               ))}
-              <span className="sr-only">Cargando proyectos…</span>
+              <span className="sr-only">{t.get('projectHub.loadingProjects')}</span>
             </div>
           ) : filteredProjects.length === 0 ? (
             <EmptyState
-              title={searchQuery ? 'No hay proyectos que coincidan' : 'Todavía no hay proyectos'}
+              title={
+                searchQuery
+                  ? t.get('projectHub.noMatchesTitle')
+                  : t.get('projectHub.emptyTitle')
+              }
               description={
                 searchQuery
-                  ? 'Prueba con otro nombre o ruta.'
+                  ? t.get('projectHub.noMatchesHint')
                   : isStatic
-                    ? 'Este artefacto estático solo incluye el análisis embebido.'
-                    : 'Registra una ruta local accesible por el servidor para ejecutar el primer análisis.'
+                    ? t.get('projectHub.emptyStaticHint')
+                    : t.get('projectHub.emptyHint')
               }
               action={
                 !isStatic && !searchQuery ? (
                   <button type="button" onClick={() => setShowNewModal(true)} className="btn-primary px-4 py-2 text-xs">
                     <Plus size={14} aria-hidden="true" />
-                    Importar proyecto
+                    {t.get('projectHub.importProject')}
                   </button>
                 ) : undefined
               }
@@ -469,9 +476,9 @@ export function ProjectHub() {
                   <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--primary)] transition-transform ">
                     <Plus size={18} aria-hidden="true" />
                   </span>
-                  <span className="text-sm font-semibold text-[var(--foreground)]">Importar proyecto</span>
+                  <span className="text-sm font-semibold text-[var(--foreground)]">{t.get('projectHub.importProject')}</span>
                   <span className="mt-1 max-w-[210px] text-xs leading-relaxed text-[var(--muted-foreground)]">
-                    Registra una ruta local accesible por el servidor
+                    {t.get('projectHub.importHint')}
                   </span>
                 </button>
               )}
@@ -515,7 +522,7 @@ export function ProjectHub() {
                           <div className="min-w-0">
                             <h3 className="truncate text-sm font-semibold text-[var(--foreground)]">{project.name}</h3>
                             <p className="mt-0.5 truncate text-[11px] text-[var(--muted-foreground)]" title={project.path}>
-                              {project.path || 'Ruta no registrada'}
+                              {project.path || t.get('projectHub.pathMissing')}
                             </p>
                           </div>
                         </div>
@@ -524,8 +531,8 @@ export function ProjectHub() {
                             type="button"
                             onClick={(e) => handleDelete(project.id, e)}
                             className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--coral)]"
-                            aria-label={`Eliminar ${project.name}`}
-                            title="Eliminar proyecto"
+                            aria-label={t.replace(t.get('projectHub.deleteAria'), { name: project.name })}
+                            title={t.get('projectHub.deleteTitle')}
                           >
                             <X size={14} aria-hidden="true" />
                           </button>
@@ -534,9 +541,9 @@ export function ProjectHub() {
 
                       <div className="grid grid-cols-3 gap-2">
                         {[
-                          { label: 'Salud', value: score === null ? '—' : `${score}%`, color: healthColor },
-                          { label: 'Riesgos', value: smellsCount ?? '—', color: 'var(--coral)' },
-                          { label: 'Clases', value: classesCount ?? '—', color: 'var(--teal)' },
+                          { label: t.get('projectHub.health'), value: score === null ? '—' : `${score}%`, color: healthColor },
+                          { label: t.get('projectHub.risks'), value: smellsCount ?? '—', color: 'var(--coral)' },
+                          { label: t.get('projectHub.classes'), value: classesCount ?? '—', color: 'var(--teal)' },
                         ].map((metric) => (
                           <div
                             key={metric.label}
@@ -555,14 +562,14 @@ export function ProjectHub() {
                       <div className="flex items-center justify-between border-t border-[var(--border)] pt-3">
                         <span className="flex items-center gap-1.5 text-[10px] text-[var(--muted-foreground)]">
                           <span className="h-1.5 w-1.5 rounded-full" style={{ background: healthColor }} aria-hidden="true" />
-                          {project.language || 'Lenguaje no detectado'}
+                          {project.language || t.get('projectHub.languageMissing')}
                           <span aria-hidden="true">·</span>
                           {project.last_analysis_at
                             ? new Date(project.last_analysis_at).toLocaleDateString()
-                            : 'Sin análisis'}
+                            : t.get('projectHub.noAnalysis')}
                         </span>
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[var(--primary)]">
-                          Abrir
+                          {t.get('projectHub.open')}
                           <ArrowUpRight size={12} aria-hidden="true" />
                         </span>
                       </div>
@@ -577,22 +584,22 @@ export function ProjectHub() {
         {/* ---------------------------------------------------------------- */}
         {/* How the product works — real capabilities only                    */}
         {/* ---------------------------------------------------------------- */}
-        <section aria-label="Cómo funciona APKG" className="grid gap-4 md:grid-cols-3">
+        <section aria-label={t.get('projectHub.howItWorksAria')} className="grid gap-4 md:grid-cols-3">
           {[
             {
               step: '01',
-              title: 'Analiza',
-              body: 'Registra una ruta local. APKG recorre el repositorio y extrae clases, endpoints, dependencias y métricas reales.',
+              title: t.get('projectHub.stepAnalyzeTitle'),
+              body: t.get('projectHub.stepAnalyzeBody'),
             },
             {
               step: '02',
-              title: 'Comprende',
-              body: 'Explora arquitectura, C4, topología, riesgos, hotspots y cumplimiento con vistas conectadas a los mismos datos.',
+              title: t.get('projectHub.stepUnderstandTitle'),
+              body: t.get('projectHub.stepUnderstandBody'),
             },
             {
               step: '03',
-              title: 'Documenta',
-              body: 'Genera resumen del proyecto, guía de onboarding e informe de arquitectura en PDF, listos para compartir.',
+              title: t.get('projectHub.stepDocumentTitle'),
+              body: t.get('projectHub.stepDocumentBody'),
             },
           ].map((item) => (
             <PremiumCard key={item.step} flat className="p-5">
@@ -625,24 +632,23 @@ export function ProjectHub() {
               type="button"
               onClick={() => setShowNewModal(false)}
               className="absolute right-4 top-4 rounded-lg p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
-              aria-label="Cerrar"
+              aria-label={t.get('projectHub.close')}
             >
               <X size={15} aria-hidden="true" />
             </button>
 
-            <p className="eyebrow">Nuevo proyecto</p>
+            <p className="eyebrow">{t.get('projectHub.newProject')}</p>
             <h2 id="import-project-title" className="mt-1 text-lg font-semibold text-[var(--foreground)]">
-              Registrar proyecto local
+              {t.get('projectHub.dialogTitle')}
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-[var(--muted-foreground)]">
-              APKG analiza una ruta local accesible por el servidor. La importación desde GitHub o ZIP
-              todavía no está implementada.
+              {t.get('projectHub.dialogBody')}
             </p>
 
             <form onSubmit={handleImportSubmit} className="mt-5 space-y-4">
               <div className="space-y-1.5">
                 <label htmlFor="project-name" className="text-[11px] font-semibold tracking-[0.01em] text-[var(--muted-foreground)]">
-                  Nombre del proyecto *
+                  {t.get('projectHub.nameLabel')}
                 </label>
                 <input
                   id="project-name"
@@ -650,14 +656,14 @@ export function ProjectHub() {
                   required
                   value={manualName}
                   onChange={(e) => setManualName(e.target.value)}
-                  placeholder="Ej. e-commerce-checkout"
+                  placeholder={t.get('projectHub.namePlaceholder')}
                   className="input-field text-xs"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label htmlFor="project-path" className="text-[11px] font-semibold tracking-[0.01em] text-[var(--muted-foreground)]">
-                  Ruta local *
+                  {t.get('projectHub.pathLabel')}
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -669,7 +675,7 @@ export function ProjectHub() {
                       setManualPath(e.target.value);
                       if (pathHint) setPathHint('');
                     }}
-                    placeholder="Ej. C:\dev\repos\checkout-platform"
+                    placeholder={t.get('projectHub.pathPlaceholder')}
                     className="input-field text-xs"
                   />
                   <button
@@ -680,15 +686,15 @@ export function ProjectHub() {
                         if (!manualName) setManualName(dirHandle.name);
                         if (!manualPath) {
                           setManualPath('');
-                          setPathHint('El navegador no revela la ruta completa. Pégala manualmente.');
+                          setPathHint(t.get('projectHub.pickerHint'));
                         }
                       } catch {
                         /* picker cancelled */
                       }
                     }}
                     className="flex flex-shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)]"
-                    title="Usar el nombre de una carpeta local"
-                    aria-label="Seleccionar carpeta local"
+                    title={t.get('projectHub.pickerTitle')}
+                    aria-label={t.get('projectHub.pickerAria')}
                   >
                     <FolderGit2 size={16} aria-hidden="true" />
                   </button>
@@ -715,10 +721,10 @@ export function ProjectHub() {
                   onClick={() => setShowNewModal(false)}
                   className="btn-ghost px-4 py-2 text-xs"
                 >
-                  Cancelar
+                  {t.get('projectHub.cancel')}
                 </button>
                 <button type="submit" className="btn-primary px-5 py-2 text-xs">
-                  Crear proyecto
+                  {t.get('projectHub.create')}
                 </button>
               </div>
             </form>

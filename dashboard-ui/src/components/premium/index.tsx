@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { AlertTriangle, Inbox, RefreshCw } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 
 type Tone = 'gold' | 'teal' | 'rose' | 'sky' | 'emerald' | 'coral' | 'neutral';
 
@@ -183,7 +184,7 @@ export function EmptyState({
 }
 
 export function ErrorState({
-  title = 'No se pudo cargar la información',
+  title,
   description,
   onRetry,
 }: {
@@ -191,6 +192,8 @@ export function ErrorState({
   description?: string;
   onRetry?: () => void;
 }) {
+  const { t } = useTranslation();
+  const resolvedTitle = title ?? t.get('projectHub.loadError');
   return (
     <div
       className="flex flex-col items-center justify-center rounded-[var(--radius-lg)] border px-6 py-10 text-center"
@@ -200,12 +203,12 @@ export function ErrorState({
       }}
     >
       <AlertTriangle className="mb-3 text-[var(--coral)]" size={22} aria-hidden="true" />
-      <p className="text-sm font-semibold text-[var(--foreground)]">{title}</p>
+      <p className="text-sm font-semibold text-[var(--foreground)]">{resolvedTitle}</p>
       {description && <p className="mt-1 max-w-md text-xs text-[var(--muted-foreground)]">{description}</p>}
       {onRetry && (
         <button type="button" onClick={onRetry} className="btn-secondary mt-4 px-3 py-1.5 text-xs">
           <RefreshCw size={13} aria-hidden="true" />
-          Reintentar
+          {t.get('projectHub.retry')}
         </button>
       )}
     </div>
