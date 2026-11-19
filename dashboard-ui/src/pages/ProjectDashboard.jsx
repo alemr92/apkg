@@ -18,6 +18,7 @@ import { SettingsView } from '../components/views/SettingsView.tsx';
 import { CompareView } from '../components/views/CompareView.tsx';
 import { useAnalysisModel } from '../hooks';
 import { useDashboardStore } from '../state/dashboardStore';
+import { useTranslation } from '../hooks/useTranslation';
 import { PageTransition } from '../components/ui/PageTransition.tsx';
 import { DashboardSkeleton } from '../components/ui/LoadingSkeleton.tsx';
 import { GlobalSearchDialog } from '../components/shared/GlobalSearchDialog.tsx';
@@ -31,6 +32,7 @@ import { NewProjectModal } from '../components/shared/NewProjectModal.jsx';
 export default function ProjectDashboard() {
   const params = useParams();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const projectId = params.projectId || 'ecommerce-api';
   const snapshotId = params.snapshotId || 'latest';
   const section = params['*'] || 'overview';
@@ -111,7 +113,7 @@ export default function ProjectDashboard() {
           <div className="skeleton col-span-12 h-96 lg:col-span-8" />
           <div className="skeleton col-span-12 h-96 lg:col-span-4" />
         </div>
-        <span className="sr-only">Cargando análisis del proyecto…</span>
+        <span className="sr-only">{t.get('projectDashboard.loadingAnalysis')}</span>
       </div>
     );
 
@@ -132,10 +134,10 @@ export default function ProjectDashboard() {
 
   // Create a project entity object for selection
   const projectEntity = {
-    name: model.project_name || 'Project',
+    name: model.project_name || t.get('projectDashboard.projectFallback'),
     type: 'project',
     package: model.project_name,
-    file: 'Project Root',
+    file: t.get('projectDashboard.projectRoot'),
     methods_count: model.summary?.metrics?.methods_count || 0,
     properties_count: model.summary?.metrics?.properties_count || 0,
     dependencies_count: model.summary?.metrics?.dependencies_count || 0,
@@ -144,7 +146,7 @@ export default function ProjectDashboard() {
 
   // Build summary from model for HeaderHero compatibility
   const summary = {
-    projectName: model.project_name || 'Project',
+    projectName: model.project_name || t.get('projectDashboard.projectFallback'),
     score: {
       overall: Math.round(model.architecture_analysis?.score?.overall || model.summary?.archScore?.overall || 0),
       dimensions: {

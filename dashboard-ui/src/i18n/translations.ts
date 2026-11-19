@@ -965,6 +965,11 @@ export const translations = {
       footerTagline: 'APKG · Análisis determinista de arquitectura',
       footerVersion: 'v2.6 · local-first',
     },
+    projectDashboard: {
+      loadingAnalysis: 'Cargando análisis del proyecto…',
+      projectFallback: 'Proyecto',
+      projectRoot: 'Raíz del proyecto',
+    },
     serviceDetail: {
       component: 'Componente',
       file: 'Archivo',
@@ -2072,6 +2077,11 @@ export const translations = {
       preferences: 'Preferences',
       footerTagline: 'APKG · Deterministic architecture analysis',
       footerVersion: 'v2.6 · local-first',
+    },
+    projectDashboard: {
+      loadingAnalysis: 'Loading project analysis…',
+      projectFallback: 'Project',
+      projectRoot: 'Project root',
     },
     serviceDetail: {
       component: 'Component',
