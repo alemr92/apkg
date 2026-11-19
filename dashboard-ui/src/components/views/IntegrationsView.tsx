@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { Bell, CheckCircle2, Cpu, FileText, GitBranch, GitFork, Loader2, Webhook, XCircle } from 'lucide-react';
 import { PageHeader, PremiumCard, StatusPill } from '@/components/premium';
+import { useTranslation } from '@/hooks/useTranslation';
 
 const INTEGRATION_META = [
   {
@@ -9,37 +10,41 @@ const INTEGRATION_META = [
     name: 'GitHub',
     icon: GitFork,
     color: 'var(--gold)',
-    description: 'Almacena un token verificado de GitHub. El análisis por push no está implementado en esta versión.',
+    descriptionKey: 'integrationsView.github',
   },
   {
     id: 'gitlab',
     name: 'GitLab',
     icon: GitBranch,
     color: 'var(--sky)',
-    description: 'Solo almacenamiento de credenciales. No existe un worker de sincronización con GitLab.',
+    descriptionKey: 'integrationsView.gitlab',
   },
   {
     id: 'slack',
     name: 'Slack',
     icon: Bell,
     color: 'var(--teal)',
-    description: 'Almacena un webhook verificado de Slack. APKG todavía no envía notificaciones automáticas.',
+    descriptionKey: 'integrationsView.slack',
   },
   {
     id: 'webhook',
     name: 'Webhooks',
     icon: Webhook,
     color: 'var(--rose)',
-    description: 'No hay un worker de entrega de webhooks salientes implementado en esta versión.',
+    descriptionKey: 'integrationsView.webhook',
   },
 ];
 
 function CapabilityGroup({
   title,
   entries,
+  availableLabel,
+  unavailableLabel,
 }: {
   title: string;
   entries: Array<{ id: string; name: string; available: boolean; detail: string }>;
+  availableLabel: string;
+  unavailableLabel: string;
 }) {
   return (
     <div className="space-y-3">
@@ -52,7 +57,7 @@ function CapabilityGroup({
               <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--muted-foreground)]">{entry.detail}</p>
             </div>
             <StatusPill tone={entry.available ? 'emerald' : 'neutral'}>
-              {entry.available ? 'Disponible' : 'No disponible'}
+              {entry.available ? availableLabel : unavailableLabel}
             </StatusPill>
           </li>
         ))}
@@ -62,6 +67,7 @@ function CapabilityGroup({
 }
 
 export function IntegrationsView() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const isStatic = sessionStorage.getItem('isStaticMode') === 'true';
 
@@ -98,15 +104,15 @@ export function IntegrationsView() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Sistema"
-        title="Integraciones"
-        description="Estado de las credenciales reportado por la API. Esta pantalla no ejecuta sincronizaciones."
-        actions={<StatusPill tone="neutral">Solo credenciales</StatusPill>}
+        eyebrow={t.get('integrationsView.eyebrow')}
+        title={t.get('integrationsView.title')}
+        description={t.get('integrationsView.description')}
+        actions={<StatusPill tone="neutral">{t.get('integrationsView.credentialsOnly')}</StatusPill>}
       />
 
       {isStatic && (
         <PremiumCard className="p-4 text-xs text-[var(--muted-foreground)]">
-          Modo informe estático: las integraciones son de solo lectura hasta conectar un backend.
+          {t.get('integrationsView.staticMode')}
         </PremiumCard>
       )}
 
@@ -114,28 +120,39 @@ export function IntegrationsView() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Cpu size={16} className="text-[var(--teal)]" aria-hidden="true" />
-            <h2 className="text-sm font-semibold text-[var(--foreground)]">Capacidades del entorno</h2>
+            <h2 className="text-sm font-semibold text-[var(--foreground)]">{t.get('integrationsView.capabilitiesTitle')}</h2>
           </div>
           {capabilities && (
             <StatusPill tone={capabilities.pdf_renderer === 'modern' ? 'emerald' : 'gold'}>
-              PDF: {capabilities.pdf_renderer === 'modern' ? 'moderno' : 'ReportLab'}
+              {capabilities.pdf_renderer === 'modern'
+                ? t.get('integrationsView.pdfModern')
+                : t.get('integrationsView.pdfReportlab')}
             </StatusPill>
           )}
         </div>
         <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
-          Detección real de analizadores y renderizadores opcionales en el servidor. Las capacidades no disponibles se
-          declaran en la UI y no se simulan.
+          {t.get('integrationsView.capabilitiesBody')}
         </p>
         {capabilitiesLoading ? (
-          <p className="py-2 text-xs text-[var(--muted-foreground)]">Consultando capacidades…</p>
+          <p className="py-2 text-xs text-[var(--muted-foreground)]">{t.get('integrationsView.capabilitiesLoading')}</p>
         ) : capabilities ? (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <CapabilityGroup title="Analizadores" entries={capabilities.analyzers} />
-            <CapabilityGroup title="Renderizadores" entries={capabilities.renderers} />
+            <CapabilityGroup
+              title={t.get('integrationsView.analyzers')}
+              entries={capabilities.analyzers}
+              availableLabel={t.get('integrationsView.available')}
+              unavailableLabel={t.get('integrationsView.unavailable')}
+            />
+            <CapabilityGroup
+              title={t.get('integrationsView.renderers')}
+              entries={capabilities.renderers}
+              availableLabel={t.get('integrationsView.available')}
+              unavailableLabel={t.get('integrationsView.unavailable')}
+            />
           </div>
         ) : (
           <p className="py-2 text-xs text-[var(--muted-foreground)]">
-            No se pudieron consultar las capacidades del backend.
+            {t.get('integrationsView.capabilitiesUnavailable')}
           </p>
         )}
         {capabilities && (
@@ -168,15 +185,23 @@ export function IntegrationsView() {
                   <div className="min-w-0">
                     <h2 className="text-sm font-semibold text-[var(--foreground)]">{meta.name}</h2>
                     <p className="mt-0.5 text-xs leading-relaxed text-[var(--muted-foreground)]">
-                      {meta.description}
+                      {t.get(meta.descriptionKey)}
                     </p>
                   </div>
                 </div>
                 <span className="flex-shrink-0">
                   {connected ? (
-                    <CheckCircle2 size={16} className="text-[var(--emerald)]" aria-label="Conectado" />
+                    <CheckCircle2
+                      size={16}
+                      className="text-[var(--emerald)]"
+                      aria-label={t.get('integrationsView.connected')}
+                    />
                   ) : (
-                    <XCircle size={16} className="text-[var(--muted-foreground)]" aria-label="No configurado" />
+                    <XCircle
+                      size={16}
+                      className="text-[var(--muted-foreground)]"
+                      aria-label={t.get('integrationsView.notConfigured')}
+                    />
                   )}
                 </span>
               </div>
@@ -186,7 +211,11 @@ export function IntegrationsView() {
                 onClick={() => mutation.mutate(meta.id)}
                 className="w-full rounded-lg border border-[var(--border)] py-2 text-xs font-semibold text-[var(--muted-foreground)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {loading ? 'Eliminando…' : connected ? 'Eliminar credencial' : 'No configurado'}
+                {loading
+                  ? t.get('integrationsView.removing')
+                  : connected
+                    ? t.get('integrationsView.removeCredential')
+                    : t.get('integrationsView.notConfigured')}
               </button>
             </PremiumCard>
           );
@@ -194,13 +223,11 @@ export function IntegrationsView() {
       </div>
 
       <PremiumCard className="p-4 text-xs leading-relaxed text-[var(--muted-foreground)]">
-        Las credenciales de GitHub, Slack y Jira pueden configurarse a través de la API. GitLab y la entrega de
-        webhooks no están implementados. Almacenar una credencial no equivale a una sincronización activa, y no hay
-        ningún worker de integración en segundo plano en esta versión.
+        {t.get('integrationsView.footer')}
       </PremiumCard>
 
       {isLoading && (
-        <p className="py-6 text-center text-xs text-[var(--muted-foreground)]">Cargando integraciones…</p>
+        <p className="py-6 text-center text-xs text-[var(--muted-foreground)]">{t.get('integrationsView.loading')}</p>
       )}
     </div>
   );
