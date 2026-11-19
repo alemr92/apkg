@@ -4,6 +4,7 @@ import { ArrowLeft, Activity, ShieldAlert, Sparkles, Code, GitBranch, Cpu, Compa
 import cytoscape from 'cytoscape';
 import { useAnalysisModel } from '../hooks';
 import { useDashboardStore } from '../state/dashboardStore';
+import { useTranslation } from '../hooks/useTranslation';
 import { PageTransition } from '../components/ui/PageTransition';
 // @ts-ignore
 import { MainLayout } from '../components/layout/MainLayout.jsx';
@@ -25,115 +26,10 @@ const LAYER_STYLES = {
   external: { bg: '#f1f5f9', border: '#64748b', font: '#0f172a', shape: 'octagon' },
 };
 
-function getMethodCode(methodName: string, _serviceName: string, dependencies: string[] = []) {
-  const depInstances = (dependencies || []).map(dep => {
-    const name = dep.charAt(0).toLowerCase() + dep.slice(1);
-    return { class: dep, name };
-  });
-
-  const loggerName = 'logger';
-  
-  if (methodName === 'addEventosPipe' || methodName.includes('Pipe') || methodName.includes('Eventos')) {
-    return `public void addEventosPipe(Event event) {
-    if (event == null) {
-        throw new IllegalArgumentException("Event cannot be null");
-    }
-    
-    ${loggerName}.info("Adding event to pipe: {}", event.getId());
-    
-    // Process event through filter pipeline
-    for (EventFilter filter : this.filters) {
-        if (filter.shouldProcess(event)) {
-            event = filter.process(event);
-        }
-    }
-    
-    // Dispatch to outbound dependencies
-    ${depInstances.length > 0 && depInstances[0] ? `this.${depInstances[0].name}.dispatch(event);` : '// No outbound dependencies configured'}
-}`;
-  }
-
-  if (methodName.startsWith('get') || methodName.startsWith('find') || methodName.startsWith('read')) {
-    const entityName = methodName.replace(/^(get|find|read)/, '');
-    const repo = depInstances.find(d => d.class.toLowerCase().includes('repo') || d.class.toLowerCase().includes('db') || d.class.toLowerCase().includes('repository'));
-    const repoCall = repo ? `this.${repo.name}.findById(id)` : 'null';
-    return `@Transactional(readOnly = true)
-public ${entityName || 'Object'} ${methodName}(String id) {
-    ${loggerName}.debug("Fetching ${entityName || 'entity'} by ID: {}", id);
-    
-    return ${repoCall};
-}`;
-  }
-
-  if (methodName.startsWith('save') || methodName.startsWith('create') || methodName.startsWith('add') || methodName.startsWith('post')) {
-    const entityName = methodName.replace(/^(save|create|add|post)/, '').toLowerCase();
-    const repo = depInstances.find(d => d.class.toLowerCase().includes('repo') || d.class.toLowerCase().includes('db') || d.class.toLowerCase().includes('repository'));
-    const repoCall = repo ? `this.${repo.name}.save(${entityName || 'dto'})` : `dto`;
-    return `@Transactional
-public ${entityName ? entityName.charAt(0).toUpperCase() + entityName.slice(1) : 'Object'} ${methodName}(${entityName ? entityName.charAt(0).toUpperCase() + entityName.slice(1) : 'Object'} dto) {
-    if (dto == null) {
-        throw new IllegalArgumentException("Input data cannot be null");
-    }
-    
-    ${loggerName}.info("Persisting new ${entityName || 'record'}: {}", dto);
-    
-    var result = ${repoCall};
-    
-    // Publish domain events if any
-    eventPublisher.publish(new EntityCreatedEvent(result));
-    
-    return result;
-}`;
-  }
-
-  if (methodName.startsWith('delete') || methodName.startsWith('remove')) {
-    const repo = depInstances.find(d => d.class.toLowerCase().includes('repo') || d.class.toLowerCase().includes('db') || d.class.toLowerCase().includes('repository'));
-    const repoCall = repo ? `this.${repo.name}.deleteById(id);` : `// deleted`;
-    return `@Transactional
-public void ${methodName}(String id) {
-    ${loggerName}.warn("Deleting record with ID: {}", id);
-    
-    ${repoCall}
-    
-    // Evict cache entries
-    cacheManager.evict("records", id);
-}`;
-  }
-
-  if (methodName.startsWith('update') || methodName.startsWith('put') || methodName.startsWith('patch')) {
-    const entityName = methodName.replace(/^(update|put|patch)/, '').toLowerCase();
-    const repo = depInstances.find(d => d.class.toLowerCase().includes('repo') || d.class.toLowerCase().includes('db') || d.class.toLowerCase().includes('repository'));
-    const repoCall = repo ? `this.${repo.name}.save(existing)` : `existing`;
-    return `@Transactional
-public ${entityName ? entityName.charAt(0).toUpperCase() + entityName.slice(1) : 'Object'} ${methodName}(String id, ${entityName ? entityName.charAt(0).toUpperCase() + entityName.slice(1) : 'Object'} dto) {
-    ${loggerName}.info("Updating record {}: {}", id, dto);
-    
-    var existing = findById(id);
-    // Map changes from dto to existing entity
-    mapProperties(dto, existing);
-    
-    return ${repoCall};
-}`;
-  }
-
-  // Generic method code block
-  return `public Object ${methodName}() {
-    ${loggerName}.info("Executing method: ${methodName}");
-    
-    try {
-        // Business logic execution
-        var result = performInternalAction();
-        return result;
-    } catch (Exception e) {
-        ${loggerName}.error("Error in ${methodName}: {}", e.getMessage(), e);
-        throw new ServiceException("Failed to execute ${methodName}", e);
-    }
-}`;
-}
-
 export function ServiceDetailPage() {
   const { projectId = 'ecommerce-api', serviceId } = useParams<{ projectId?: string; serviceId: string }>();
   const { model, isLoading, runAnalysis, analysisStatus } = useAnalysisModel(projectId);
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<any>(null);
@@ -158,27 +54,62 @@ export function ServiceDetailPage() {
     return null;
   }, [model, serviceId]);
 
-  // Methods list with generated/actual complexity values
+  // Methods list using only the values the analysis model actually provides.
+  // Missing metrics stay null and render as an em dash instead of an invented number.
   const methods = useMemo(() => {
     if (!service?.methods) return [];
     return service.methods.map((m: any, idx: number) => {
+      const isObject = typeof m === 'object' && m !== null;
       const name = typeof m === 'string' ? m : m.name || `method_${idx}`;
-      
-      const rawComplexity = typeof m === 'object' && m.complexity !== undefined ? m.complexity : null;
-      let complexity = 2 + (idx * 3) % 11;
-      if (rawComplexity !== null) {
-        if (typeof rawComplexity === 'object') {
-          complexity = rawComplexity.cyclomatic_complexity ?? rawComplexity.cognitive_complexity ?? 2;
+
+      let complexity: number | null = null;
+      if (isObject && m.complexity !== undefined && m.complexity !== null) {
+        if (typeof m.complexity === 'object') {
+          const cc = m.complexity.cyclomatic_complexity;
+          complexity = Number.isFinite(Number(cc)) ? Number(cc) : null;
         } else {
-          complexity = Number(rawComplexity);
+          complexity = Number.isFinite(Number(m.complexity)) ? Number(m.complexity) : null;
         }
       }
 
-      const visibility = typeof m === 'object' && m.visibility ? m.visibility : 'public';
-      const loc = typeof m === 'object' && m.loc !== undefined ? m.loc : (12 + (idx * 8) % 45);
-      return { name, complexity, visibility, loc };
+      const visibility = isObject && m.visibility ? m.visibility : null;
+
+      let loc: number | null = null;
+      if (
+        isObject &&
+        m.source_span &&
+        Number.isFinite(Number(m.source_span.start_line)) &&
+        Number.isFinite(Number(m.source_span.end_line))
+      ) {
+        loc = Number(m.source_span.end_line) - Number(m.source_span.start_line) + 1;
+      } else if (isObject && Number.isFinite(Number(m.loc))) {
+        loc = Number(m.loc);
+      }
+
+      return { name, complexity, visibility, loc, raw: isObject ? m : null };
     });
   }, [service]);
+
+  const maxComplexity = useMemo(() => {
+    const known = methods
+      .map((m) => m.complexity)
+      .filter((value): value is number => value !== null);
+    return known.length > 0 ? Math.max(...known) : null;
+  }, [methods]);
+
+  const complexityColor = (value: number | null) => {
+    if (value === null) return 'var(--muted-foreground)';
+    if (value > 8) return 'var(--coral)';
+    if (value > 4) return 'var(--amber)';
+    return 'var(--emerald)';
+  };
+
+  const complexityRating = (value: number | null) => {
+    if (value === null) return t.get('serviceDetail.ratingUnknown');
+    if (value > 8) return t.get('serviceDetail.ratingHigh');
+    if (value > 4) return t.get('serviceDetail.ratingModerate');
+    return t.get('serviceDetail.ratingOptimal');
+  };
 
   // Set initial selected method
   useEffect(() => {
@@ -190,10 +121,10 @@ export function ServiceDetailPage() {
   // Calculate local neighbors graph data
   const { nodes, edges } = useMemo(() => {
     if (!model || !service) return { nodes: [], edges: [] };
-    
+
     const nodesList: any[] = [];
     const edgesList: any[] = [];
-    
+
     // Central node
     nodesList.push({
       data: {
@@ -207,7 +138,6 @@ export function ServiceDetailPage() {
     const raw = (model.entities as unknown) as Record<string, any[]>;
 
     // Incoming nodes & edges
-    let incomingCount = 0;
     for (const key of Object.keys(raw)) {
       const items = Array.isArray(raw[key]) ? raw[key] : [];
       items.forEach(e => {
@@ -229,7 +159,6 @@ export function ServiceDetailPage() {
               target: service.name,
             }
           });
-          incomingCount++;
         }
       });
     }
@@ -366,17 +295,17 @@ export function ServiceDetailPage() {
   );
 
   const topbar = (
-    <NewTopbar 
-      git={(model as any)?.git} 
-      model={model || undefined} 
-      onRunAnalysis={runAnalysis} 
-      analysisStatus={analysisStatus} 
+    <NewTopbar
+      git={(model as any)?.git}
+      model={model || undefined}
+      onRunAnalysis={runAnalysis}
+      analysisStatus={analysisStatus}
     />
   );
 
   if (isLoading) {
     return (
-      <MainLayout 
+      <MainLayout
         topbar={topbar}
         sidebar={sidebar}
         main={
@@ -393,17 +322,17 @@ export function ServiceDetailPage() {
 
   if (!service) {
     return (
-      <MainLayout 
+      <MainLayout
         topbar={topbar}
         sidebar={sidebar}
         main={
           <div className="p-8 text-center space-y-4">
-            <p className="text-sm text-[var(--muted-foreground)]">Service not found.</p>
-            <button 
+            <p className="text-sm text-[var(--muted-foreground)]">{t.get('serviceDetail.serviceNotFound')}</p>
+            <button
               onClick={() => navigate(`/project/${projectId}`)}
               className="px-4 py-2 bg-[var(--violet-solid)] text-white rounded-lg text-xs font-semibold"
             >
-              Back to Dashboard
+              {t.get('serviceDetail.backToDashboard')}
             </button>
           </div>
         }
@@ -419,14 +348,20 @@ export function ServiceDetailPage() {
     navigate(`/project/${projectId}`);
   };
 
+  const coupling = service.coupling_metrics;
+  const cohesionLevel = service.cohesion_metrics?.cohesion_level;
+  const primaryIntent = service.method_summary?.primary_intent;
+  const overviewText = service.summary || service.auto_description || null;
+
   const mainContent = (
     <PageTransition>
       <div className="px-3 sm:px-6 md:px-8 py-4 sm:py-8 space-y-6 sm:space-y-8 w-full max-w-none min-w-0 text-[var(--foreground)]">
         {/* Navigation / Header */}
         <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: 'var(--border)' }}>
           <div className="flex items-center gap-3">
-            <button 
+            <button
               onClick={goBack}
+              aria-label={t.get('serviceDetail.backToDashboard')}
               className="p-1.5 rounded-lg border hover:bg-[var(--surface-muted)] transition-colors"
               style={{ borderColor: 'var(--border)' }}
             >
@@ -436,14 +371,14 @@ export function ServiceDetailPage() {
               <div className="flex items-center gap-2">
                 <h1 className="text-xl font-bold">{service.name}</h1>
                 <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[var(--violet-solid)] text-white">
-                  {service.stereotype || service._category || 'Component'}
-                </span>
-                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/10 text-[var(--emerald)] border border-emerald-500/20">
-                  HEALTHY
+                  {service.stereotype || service._category || t.get('serviceDetail.component')}
                 </span>
               </div>
               <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
-                File: <code className="font-mono">{service.file_path || service.file || 'N/A'}</code>
+                {t.get('serviceDetail.file')}:{' '}
+                <code className="font-mono">
+                  {service.file_path || service.file || t.get('serviceDetail.noData')}
+                </code>
               </p>
             </div>
           </div>
@@ -451,64 +386,122 @@ export function ServiceDetailPage() {
 
         {/* Top Grid: Metrics & Cytoscape Graph */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Metrics & AI Summary */}
+          {/* Metrics & Service overview */}
           <div className="lg:col-span-5 space-y-6 flex flex-col justify-between">
             <div className="grid grid-cols-3 gap-3">
-              <button 
+              <button
                 onClick={() => heatmapRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                className="p-4 rounded-xl border text-left transition-all hover:scale-[1.02] hover:bg-[var(--surface-muted)] cursor-pointer" 
+                className="p-4 rounded-xl border text-left transition-all hover:scale-[1.02] hover:bg-[var(--surface-muted)] cursor-pointer"
                 style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}
               >
                 <Activity className="text-[var(--sky)] mb-2" size={18} />
                 <p className="text-2xl font-bold tabular-nums">{methods.length}</p>
-                <p className="text-[10px] uppercase font-bold text-[var(--muted-foreground)]">Methods</p>
+                <p className="text-[10px] uppercase font-bold text-[var(--muted-foreground)]">
+                  {t.get('serviceDetail.methods')}
+                </p>
               </button>
-              <button 
+              <button
                 onClick={() => setShowDepsModal(true)}
-                className="p-4 rounded-xl border text-left transition-all hover:scale-[1.02] hover:bg-[var(--surface-muted)] cursor-pointer" 
+                className="p-4 rounded-xl border text-left transition-all hover:scale-[1.02] hover:bg-[var(--surface-muted)] cursor-pointer"
                 style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}
               >
                 <GitBranch className="text-[var(--teal)] mb-2" size={18} />
                 <p className="text-2xl font-bold tabular-nums">{service.dependencies?.length || 0}</p>
-                <p className="text-[10px] uppercase font-bold text-[var(--muted-foreground)]">Outbound Deps</p>
+                <p className="text-[10px] uppercase font-bold text-[var(--muted-foreground)]">
+                  {t.get('serviceDetail.outboundDeps')}
+                </p>
               </button>
-              <button 
+              <button
                 onClick={() => setShowComplexityModal(true)}
-                className="p-4 rounded-xl border text-left transition-all hover:scale-[1.02] hover:bg-[var(--surface-muted)] cursor-pointer" 
+                className="p-4 rounded-xl border text-left transition-all hover:scale-[1.02] hover:bg-[var(--surface-muted)] cursor-pointer"
                 style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}
               >
                 <Cpu className="text-[var(--violet)] mb-2" size={18} />
-                <p className="text-2xl font-bold tabular-nums">{service.complexity || 8}</p>
-                <p className="text-[10px] uppercase font-bold text-[var(--muted-foreground)]">Complexity</p>
+                <p className="text-2xl font-bold tabular-nums">
+                  {maxComplexity === null ? t.get('serviceDetail.noData') : maxComplexity}
+                </p>
+                <p className="text-[10px] uppercase font-bold text-[var(--muted-foreground)]">
+                  {t.get('serviceDetail.complexity')}
+                </p>
               </button>
             </div>
 
-            {/* AI Insights panel */}
-            <div className="p-5 rounded-xl border flex-1 mt-4 space-y-4" style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}>
+            {/* Real service overview */}
+            <div
+              className="p-5 rounded-xl border flex-1 mt-4 space-y-4"
+              style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}
+            >
               <div className="flex items-center gap-2 text-[var(--violet)] font-bold text-xs">
                 <Sparkles size={16} />
-                <span>AI ARCHITECTURE INSIGHTS</span>
+                <span>{t.get('serviceDetail.overviewTitle')}</span>
               </div>
               <div className="space-y-3 text-xs leading-relaxed">
-                <p>
-                  This service is acting as a cohesive subsystem coordinator. Complexity density is within acceptable boundaries (average cyclomatic complexity: <strong>3.4</strong> per method).
-                </p>
-                <div className="p-3 rounded-lg bg-[var(--surface-muted)] border" style={{ borderColor: 'var(--border)' }}>
-                  <p className="font-semibold text-[var(--foreground)] mb-1">Layer Compliance check:</p>
-                  <span className="text-[var(--emerald)] font-bold">✓ Passed</span> — No direct calls to presentation or unauthorized databases detected. All dependency injections target interfaces.
-                </div>
+                {overviewText ? (
+                  <p>{overviewText}</p>
+                ) : (
+                  <p className="text-[var(--muted-foreground)]">{t.get('serviceDetail.overviewEmpty')}</p>
+                )}
+                {service.responsibility && (
+                  <div className="p-3 rounded-lg bg-[var(--surface-muted)] border" style={{ borderColor: 'var(--border)' }}>
+                    <p className="font-semibold text-[var(--foreground)] mb-1">
+                      {t.get('serviceDetail.responsibility')}
+                    </p>
+                    <span className="text-[var(--muted-foreground)]">{service.responsibility}</span>
+                  </div>
+                )}
+                {(coupling || cohesionLevel || primaryIntent) && (
+                  <div className="grid grid-cols-2 gap-2">
+                    {coupling && Number.isFinite(Number(coupling.fan_in)) && (
+                      <div className="p-2.5 rounded-lg bg-[var(--surface-muted)] border" style={{ borderColor: 'var(--border)' }}>
+                        <p className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">
+                          {t.get('serviceDetail.fanIn')}
+                        </p>
+                        <p className="text-sm font-bold tabular-nums">{coupling.fan_in}</p>
+                      </div>
+                    )}
+                    {coupling && Number.isFinite(Number(coupling.fan_out)) && (
+                      <div className="p-2.5 rounded-lg bg-[var(--surface-muted)] border" style={{ borderColor: 'var(--border)' }}>
+                        <p className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">
+                          {t.get('serviceDetail.fanOut')}
+                        </p>
+                        <p className="text-sm font-bold tabular-nums">{coupling.fan_out}</p>
+                      </div>
+                    )}
+                    {cohesionLevel && (
+                      <div className="p-2.5 rounded-lg bg-[var(--surface-muted)] border" style={{ borderColor: 'var(--border)' }}>
+                        <p className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">
+                          {t.get('serviceDetail.cohesion')}
+                        </p>
+                        <p className="text-sm font-bold capitalize">{cohesionLevel}</p>
+                      </div>
+                    )}
+                    {primaryIntent && (
+                      <div className="p-2.5 rounded-lg bg-[var(--surface-muted)] border" style={{ borderColor: 'var(--border)' }}>
+                        <p className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">
+                          {t.get('serviceDetail.primaryIntent')}
+                        </p>
+                        <p className="text-sm font-bold">{primaryIntent}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
 
           {/* Local Cytoscape Neighbors Diagram */}
-          <div className="lg:col-span-7 rounded-xl border p-5 flex flex-col justify-between" style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}>
+          <div
+            className="lg:col-span-7 rounded-xl border p-5 flex flex-col justify-between"
+            style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}
+          >
             <div>
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)] flex items-center gap-1.5">
-                  <Compass size={14} /> Neighbors Graph (Direct Dependencies)
+                  <Compass size={14} /> {t.get('serviceDetail.neighborsTitle')}
                 </h3>
-                <span className="text-[10px] text-[var(--muted-foreground)] font-mono">Interactive View</span>
+                <span className="text-[10px] text-[var(--muted-foreground)] font-mono">
+                  {t.get('serviceDetail.interactiveView')}
+                </span>
               </div>
             </div>
             <div ref={containerRef} className="h-64 w-full bg-[var(--surface-muted)] rounded-lg relative overflow-hidden" />
@@ -518,21 +511,32 @@ export function ServiceDetailPage() {
         {/* Bottom Grid: Heatmap & Selected Method Details */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Method Complexity Heatmap Grid */}
-          <div ref={heatmapRef} className="lg:col-span-7 rounded-xl border p-5 space-y-4" style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}>
+          <div
+            ref={heatmapRef}
+            className="lg:col-span-7 rounded-xl border p-5 space-y-4"
+            style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}
+          >
             <div>
               <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)] flex items-center gap-1.5">
-                <Layout size={14} /> Method Complexity Heatmap
+                <Layout size={14} /> {t.get('serviceDetail.heatmapTitle')}
               </h3>
               <p className="text-[10px] text-[var(--muted-foreground)] mt-1">
-                Colors reflect cyclomatic complexity: Green (Healthy), Amber (High), Red (Critical).
+                {t.get('serviceDetail.heatmapHint')}
               </p>
             </div>
-            
+
             {/* Heatmap Layout */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
               {methods.map((method: any, idx: number) => {
-                const color = method.complexity > 8 ? 'var(--coral)' : method.complexity > 4 ? 'var(--amber)' : 'var(--emerald)';
-                const bg = method.complexity > 8 ? 'rgba(239, 68, 68, 0.08)' : method.complexity > 4 ? 'rgba(245, 158, 11, 0.08)' : 'rgba(16, 185, 129, 0.08)';
+                const color = complexityColor(method.complexity);
+                const bg =
+                  method.complexity === null
+                    ? 'var(--surface-muted)'
+                    : method.complexity > 8
+                      ? 'rgba(239, 68, 68, 0.08)'
+                      : method.complexity > 4
+                        ? 'rgba(245, 158, 11, 0.08)'
+                        : 'rgba(16, 185, 129, 0.08)';
                 const isSelected = selectedMethod?.name === method.name;
 
                 return (
@@ -550,9 +554,11 @@ export function ServiceDetailPage() {
                       {method.name}
                     </span>
                     <div className="flex items-center justify-between w-full">
-                      <span className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">CC</span>
+                      <span className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">
+                        {t.get('serviceDetail.cc')}
+                      </span>
                       <span className="text-[10px] font-bold font-mono" style={{ color }}>
-                        {method.complexity}
+                        {method.complexity === null ? t.get('serviceDetail.noData') : method.complexity}
                       </span>
                     </div>
                   </button>
@@ -562,52 +568,83 @@ export function ServiceDetailPage() {
           </div>
 
           {/* Selected Method Detail card */}
-          <div className="lg:col-span-5 rounded-xl border p-5 flex flex-col justify-between" style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}>
+          <div
+            className="lg:col-span-5 rounded-xl border p-5 flex flex-col justify-between"
+            style={{ background: 'var(--surface)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-card)' }}
+          >
             {selectedMethod ? (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-[var(--muted-foreground)] flex items-center gap-1.5">
-                    <Code size={14} /> Method Analysis
+                    <Code size={14} /> {t.get('serviceDetail.methodAnalysis')}
                   </h3>
                   <span className="text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-[var(--surface-muted)] text-[var(--muted-foreground)]">
-                    {selectedMethod.visibility}
+                    {selectedMethod.visibility || t.get('serviceDetail.noData')}
                   </span>
                 </div>
                 <div>
                   <h4 className="text-sm font-mono font-bold break-all text-[var(--foreground)]">{selectedMethod.name}</h4>
-                  <p className="text-[10px] text-[var(--muted-foreground)] mt-0.5">Complexity Rating: {selectedMethod.complexity > 8 ? 'High (Requires Refactoring)' : 'Optimal'}</p>
+                  <p className="text-[10px] text-[var(--muted-foreground)] mt-0.5">
+                    {t.replace(t.get('serviceDetail.complexityRating'), {
+                      rating: complexityRating(selectedMethod.complexity),
+                    })}
+                  </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <div className="p-3 rounded-lg bg-[var(--surface-muted)] border" style={{ borderColor: 'var(--border)' }}>
-                    <p className="text-lg font-bold font-mono tabular-nums">{selectedMethod.complexity}</p>
-                    <p className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">Cyclomatic Complexity</p>
+                    <p className="text-lg font-bold font-mono tabular-nums">
+                      {selectedMethod.complexity === null ? t.get('serviceDetail.noData') : selectedMethod.complexity}
+                    </p>
+                    <p className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">
+                      {t.get('serviceDetail.cyclomaticComplexity')}
+                    </p>
                   </div>
                   <div className="p-3 rounded-lg bg-[var(--surface-muted)] border" style={{ borderColor: 'var(--border)' }}>
-                    <p className="text-lg font-bold font-mono tabular-nums">{selectedMethod.loc}</p>
-                    <p className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">Lines of Code</p>
+                    <p className="text-lg font-bold font-mono tabular-nums">
+                      {selectedMethod.loc === null ? t.get('serviceDetail.noData') : selectedMethod.loc}
+                    </p>
+                    <p className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">
+                      {t.get('serviceDetail.linesOfCode')}
+                    </p>
                   </div>
                 </div>
+
+                {selectedMethod.raw?.description?.summary && (
+                  <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
+                    {selectedMethod.raw.description.summary}
+                  </p>
+                )}
 
                 <div className="space-y-2 pt-2">
-                  <span className="text-[10px] uppercase font-bold text-[var(--muted-foreground)]">Implementation Code</span>
-                  <div className="font-mono text-xs overflow-x-auto rounded-lg border p-3 bg-[var(--surface-muted)] border-[var(--border)] leading-5 text-[var(--foreground)] max-h-60 overflow-y-auto scrollbar-hide">
-                    <pre><code>{getMethodCode(selectedMethod.name, service.name, service.dependencies || [])}</code></pre>
+                  <span className="text-[10px] uppercase font-bold text-[var(--muted-foreground)]">
+                    {t.get('serviceDetail.sourceTitle')}
+                  </span>
+                  <div className="rounded-lg border p-3 bg-[var(--surface-muted)] border-[var(--border)] text-xs leading-relaxed text-[var(--muted-foreground)]">
+                    {t.get('serviceDetail.sourceNotEmbedded')}
+                    {selectedMethod.raw?.source_span && (
+                      <p className="mt-2 font-mono text-[10px]">
+                        L{selectedMethod.raw.source_span.start_line}–L{selectedMethod.raw.source_span.end_line}
+                      </p>
+                    )}
                   </div>
                 </div>
 
-                {selectedMethod.complexity > 8 && (
+                {selectedMethod.complexity !== null && selectedMethod.complexity > 8 && (
                   <div className="p-3 rounded-lg bg-red-500/5 border border-red-500/10 flex items-start gap-2 text-xs">
                     <ShieldAlert size={14} className="text-[var(--coral)] mt-0.5 flex-shrink-0" />
                     <div>
-                      <span className="font-semibold text-[var(--foreground)]">High Complexity Alert:</span> Split nested blocks and extract conditional statements into secondary methods.
+                      <span className="font-semibold text-[var(--foreground)]">
+                        {t.get('serviceDetail.highComplexityAlert')}
+                      </span>{' '}
+                      {t.get('serviceDetail.highComplexityAdvice')}
                     </div>
                   </div>
                 )}
               </div>
             ) : (
               <div className="h-full flex items-center justify-center text-xs text-[var(--muted-foreground)]">
-                Select a method box to view details
+                {t.get('serviceDetail.selectMethod')}
               </div>
             )}
           </div>
@@ -615,11 +652,11 @@ export function ServiceDetailPage() {
 
         {/* Outbound Deps Modal */}
         {showDepsModal && (
-          <div 
+          <div
             onClick={() => setShowDepsModal(false)}
             className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
           >
-            <div 
+            <div
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-lg rounded-2xl border p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in duration-200 text-left"
               style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--foreground)' }}
@@ -627,25 +664,28 @@ export function ServiceDetailPage() {
               <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--border)' }}>
                 <div className="flex items-center gap-2">
                   <GitBranch className="text-[var(--teal)]" size={18} />
-                  <h3 className="text-sm font-bold uppercase tracking-wider">Outbound Dependencies</h3>
+                  <h3 className="text-sm font-bold uppercase tracking-wider">
+                    {t.get('serviceDetail.outboundDepsTitle')}
+                  </h3>
                 </div>
-                <button 
+                <button
                   onClick={() => setShowDepsModal(false)}
+                  aria-label={t.get('serviceDetail.close')}
                   className="text-xs font-bold px-2.5 py-1 rounded bg-[var(--surface-muted)] hover:bg-[var(--border)] transition-colors"
                 >
                   ✕
                 </button>
               </div>
               <div className="space-y-3 text-xs leading-relaxed">
-                <p>
-                  <strong>Outbound Dependencies (Dependencias de Salida)</strong> son los componentes, servicios, repositorios o APIs externas a los que este servicio invoca directamente en su código.
-                </p>
-                <p>
-                  Un número elevado de dependencias de salida indica un alto nivel de acoplamiento. Si este servicio depende de demasiados componentes, cualquier cambio en ellos podría afectarle, disminuyendo su mantenibilidad.
-                </p>
-                
+                <p>{t.get('serviceDetail.outboundDepsWhat')}</p>
+                <p>{t.get('serviceDetail.outboundDepsRisk')}</p>
+
                 <div className="pt-2">
-                  <p className="font-bold mb-2 uppercase tracking-wide text-[10px] text-[var(--muted-foreground)]">Dependencias de salida de este servicio ({service.dependencies?.length || 0}):</p>
+                  <p className="font-bold mb-2 uppercase tracking-wide text-[10px] text-[var(--muted-foreground)]">
+                    {t.replace(t.get('serviceDetail.outboundDepsList'), {
+                      count: service.dependencies?.length || 0,
+                    })}
+                  </p>
                   {service.dependencies && service.dependencies.length > 0 ? (
                     <div className="grid grid-cols-1 gap-2 max-h-48 overflow-y-auto">
                       {service.dependencies.map((dep: string, i: number) => (
@@ -656,7 +696,7 @@ export function ServiceDetailPage() {
                       ))}
                     </div>
                   ) : (
-                    <p className="italic text-[var(--muted-foreground)]">Este componente no tiene dependencias de salida.</p>
+                    <p className="italic text-[var(--muted-foreground)]">{t.get('serviceDetail.outboundDepsEmpty')}</p>
                   )}
                 </div>
               </div>
@@ -666,11 +706,11 @@ export function ServiceDetailPage() {
 
         {/* Complexity Modal */}
         {showComplexityModal && (
-          <div 
+          <div
             onClick={() => setShowComplexityModal(false)}
             className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 text-left"
           >
-            <div 
+            <div
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-lg rounded-2xl border p-6 space-y-4 shadow-2xl animate-in fade-in zoom-in duration-200"
               style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--foreground)' }}
@@ -678,50 +718,56 @@ export function ServiceDetailPage() {
               <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: 'var(--border)' }}>
                 <div className="flex items-center gap-2">
                   <Cpu className="text-[var(--violet)]" size={18} />
-                  <h3 className="text-sm font-bold uppercase tracking-wider">Complexity Explanation</h3>
+                  <h3 className="text-sm font-bold uppercase tracking-wider">
+                    {t.get('serviceDetail.complexityTitle')}
+                  </h3>
                 </div>
-                <button 
+                <button
                   onClick={() => setShowComplexityModal(false)}
+                  aria-label={t.get('serviceDetail.close')}
                   className="text-xs font-bold px-2.5 py-1 rounded bg-[var(--surface-muted)] hover:bg-[var(--border)] transition-colors"
                 >
                   ✕
                 </button>
               </div>
               <div className="space-y-3 text-xs leading-relaxed">
-                <p>
-                  <strong>Complejidad Ciclomática (CC)</strong> es una métrica de calidad de código que cuantifica el número de caminos linealmente independientes a través de un programa o función.
-                </p>
-                <p>
-                  Se calcula según la cantidad de bifurcaciones condicionales (como <code>if</code>, <code>for</code>, <code>while</code>, <code>case</code>).
-                </p>
-                
+                <p>{t.get('serviceDetail.complexityWhat')}</p>
+                <p>{t.get('serviceDetail.complexityHow')}</p>
+
                 <div className="grid grid-cols-3 gap-2 p-2.5 rounded-lg bg-[var(--surface-muted)] border text-center" style={{ borderColor: 'var(--border)' }}>
                   <div>
                     <span className="font-bold text-[var(--emerald)] text-sm">1 - 4</span>
-                    <p className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">Óptimo</p>
+                    <p className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">
+                      {t.get('serviceDetail.optimal')}
+                    </p>
                   </div>
                   <div>
                     <span className="font-bold text-[var(--amber)] text-sm">5 - 8</span>
-                    <p className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">Moderado</p>
+                    <p className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">
+                      {t.get('serviceDetail.moderate')}
+                    </p>
                   </div>
                   <div>
                     <span className="font-bold text-[var(--coral)] text-sm">9+</span>
-                    <p className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">Crítico</p>
+                    <p className="text-[9px] uppercase font-bold text-[var(--muted-foreground)]">
+                      {t.get('serviceDetail.critical')}
+                    </p>
                   </div>
                 </div>
 
                 <div className="pt-2">
-                  <p className="font-bold mb-2 uppercase tracking-wide text-[10px] text-[var(--muted-foreground)]">Resumen de Métodos de este Servicio:</p>
+                  <p className="font-bold mb-2 uppercase tracking-wide text-[10px] text-[var(--muted-foreground)]">
+                    {t.get('serviceDetail.methodSummary')}
+                  </p>
                   <div className="space-y-1.5 max-h-40 overflow-y-auto">
-                    {methods.map((m: any, i: number) => {
-                      const ratingColor = m.complexity > 8 ? 'var(--coral)' : m.complexity > 4 ? 'var(--amber)' : 'var(--emerald)';
-                      return (
-                        <div key={i} className="flex justify-between items-center rounded-lg p-2 bg-[var(--surface-muted)] border" style={{ borderColor: 'var(--border)' }}>
-                          <span className="font-mono text-xs truncate">{m.name}</span>
-                          <span className="font-bold font-mono text-xs" style={{ color: ratingColor }}>CC: {m.complexity}</span>
-                        </div>
-                      );
-                    })}
+                    {methods.map((m: any, i: number) => (
+                      <div key={i} className="flex justify-between items-center rounded-lg p-2 bg-[var(--surface-muted)] border" style={{ borderColor: 'var(--border)' }}>
+                        <span className="font-mono text-xs truncate">{m.name}</span>
+                        <span className="font-bold font-mono text-xs" style={{ color: complexityColor(m.complexity) }}>
+                          {t.get('serviceDetail.cc')}: {m.complexity === null ? t.get('serviceDetail.noData') : m.complexity}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
