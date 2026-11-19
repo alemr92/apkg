@@ -177,7 +177,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | M-07 | TypeScript estricto incremental | F1 | P1 | M | A | — | ⏳ |
 | M-08 | Tipos desde OpenAPI y validación | F1 | P1 | M | M | M-07 | ✅ Generado; respuestas sin `response_model` quedan `unknown` |
 | M-09 | Unificar iconos | F1 | P1 | B | B | — | ✅ |
-| M-10 | i18n centralizado | F1 | P1 | M | M | — | 🟡 Vistas activas, shell global, Proyectos, Informes y hub; faltan Integraciones y detalle de servicio |
+| M-10 | i18n centralizado | F1 | P1 | M | M | — | 🟡 Vistas activas, shell global, Proyectos, Informes, hub e Integraciones; falta el detalle de servicio |
 | M-11 | Virtualizar tablas | F1 | P1 | M | B | — | ✅ Servicios con ventana de filas |
 | M-12 | Teclado en grafos | F1 | P1 | M | M | M-06 | ✅ Enter/Espacio y Escape en Topología y Servicios |
 | M-13 | Matriz de capacidades de analizadores | F2 | P2 | M | M | — | ✅ |

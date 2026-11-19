@@ -47,6 +47,7 @@
 | 34 | Retirada del dashboard clásico y de `styles-legacy.css` | `91dd9f52` | 7 componentes y 32,7 KB de CSS menos; redirección de `/legacy` y `/classic` |
 | 35 | i18n del shell global y de las páginas de proyectos e informes | `159f31b0` | Navegación, menú de cuenta, pie y tarjetas traducidos; estado vacío honesto en Proyectos |
 | 36 | i18n del hub de proyectos y del estado de error compartido | `1505229a` | Héroe, panel de estado, tarjetas, flujo de importación y errores traducidos en es/en |
+| 37 | i18n de la vista de integraciones | `f4f3eb0c` | Capacidades, credenciales, estados y pie traducidos; datos reales del servidor intactos |
 
 ---
 
@@ -367,6 +368,15 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Verificado en el navegador real: en español el hub muestra «Comprende el sistema / antes de cambiarlo» y «Estado del workspace»; en inglés, «Understand the system / before changing it» y «Workspace status», con las tarjetas y el estado vacío coherentes.
 - Resultado: 26 archivos / 119 pruebas correctas; bundle 1.335,1 KB gzip total y 156,6 KB de chunk máximo.
 
+### 2.37 i18n de la vista de integraciones
+
+- `IntegrationsView` era una de las dos vistas activas con todo el texto fijo en español. Ahora usa `integrationsView.*` para el encabezado, el aviso de modo estático, el panel de capacidades, las tarjetas de credenciales, los estados «Conectado/No configurado» y el pie explicativo.
+- Las descripciones de GitHub, GitLab, Slack y webhooks se movieron al diccionario central; los nombres y detalles de analizadores y renderizadores siguen viniendo tal cual de `GET /api/capabilities`, sin inventar disponibilidad.
+- La etiqueta del renderizador PDF se traduce (`PDF: moderno` / `PDF: modern`) manteniendo el valor real que reporta la API.
+- `IntegrationsView.test.tsx` cubre es/en con `getIntegrations` y `getCapabilities` simulados, incluyendo los estados disponible/no disponible.
+- Verificado en el navegador real: `#/integrations` muestra «Integraciones / Solo credenciales» en español y «Integrations / Credentials only» en inglés, con capacidades y credenciales reales.
+- Resultado: 27 archivos / 121 pruebas correctas; bundle 1.336,6 KB gzip total y 156,6 KB de chunk máximo.
+
 ---
 
 ## 3. Validación acumulada
@@ -379,7 +389,7 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 14 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
 | `pytest -q` | 1.128 pruebas correctas, 12 omitidas |
-| `npm test` | 26 archivos / 119 pruebas correctas |
+| `npm test` | 27 archivos / 121 pruebas correctas |
 | `vite build` | Correcto |
 | `npm run check:bundle` | Dentro del presupuesto: 1.332,6 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
