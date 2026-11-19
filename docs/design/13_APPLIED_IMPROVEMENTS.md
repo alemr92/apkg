@@ -48,6 +48,8 @@
 | 35 | i18n del shell global y de las páginas de proyectos e informes | `159f31b0` | Navegación, menú de cuenta, pie y tarjetas traducidos; estado vacío honesto en Proyectos |
 | 36 | i18n del hub de proyectos y del estado de error compartido | `1505229a` | Héroe, panel de estado, tarjetas, flujo de importación y errores traducidos en es/en |
 | 37 | i18n de la vista de integraciones | `f4f3eb0c` | Capacidades, credenciales, estados y pie traducidos; datos reales del servidor intactos |
+| 38 | i18n del detalle de servicio y retirada de métricas inventadas | `303b0ac5` | Etiquetas, modales y avisos traducidos; complejidad/LOC reales o «—» |
+| 39 | i18n del shell del snapshot | `ee68f834` | Carga y fallbacks del proyecto traducidos en es/en |
 
 ---
 
@@ -377,6 +379,22 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Verificado en el navegador real: `#/integrations` muestra «Integraciones / Solo credenciales» en español y «Integrations / Credentials only» en inglés, con capacidades y credenciales reales.
 - Resultado: 27 archivos / 121 pruebas correctas; bundle 1.336,6 KB gzip total y 156,6 KB de chunk máximo.
 
+### 2.38 i18n del detalle de servicio y retirada de métricas inventadas
+
+- `ServiceDetailPage` era la última página de detalle con texto fijo y, además, con datos inventados: una insignia «HEALTHY», un párrafo de «AI ARCHITECTURE INSIGHTS» con cifras ficticias, una complejidad por defecto de 8, complejidad y líneas de código pseudoaleatorias cuando faltaban, y un generador de código Java de ejemplo presentado como implementación real.
+- Toda la interfaz usa ahora `serviceDetail.*` en español e inglés: encabezado, métricas, resumen, grafo de vecinos, mapa de complejidad, detalle del método y los dos modales.
+- Los valores salen del modelo: `complexity.cyclomatic_complexity`, `source_span` para las líneas, `visibility`, `coupling_metrics`, `cohesion_metrics`, `method_summary` y `summary/responsibility`. Cuando un dato no existe se muestra «—» o un texto honesto, nunca una cifra inventada.
+- El panel «AI Insights» se sustituyó por «Resumen del servicio» con la descripción, responsabilidad, fan-in/fan-out, cohesión e intención dominante reales. El bloque de código generado se reemplazó por una nota que explica que el modelo no embebe el código fuente y muestra el rango de líneas.
+- `ServiceDetailPage.test.tsx` cubre es/en y comprueba que solo aparecen valores reales del modelo.
+- Verificado en el navegador real con `AdminController`: en español muestra «Métodos / Dependencias de salida / Complejidad» y «Resumen del servicio»; en inglés, «Methods / Outbound deps / Complexity» y «Service overview», sin la insignia ni el panel de IA ficticios.
+
+### 2.39 i18n del shell del snapshot
+
+- `ProjectDashboard` conserva las pestañas y vistas, pero su estado de carga y los fallbacks de nombre y raíz del proyecto ya no están fijos en español.
+- Usa `projectDashboard.*` (`loadingAnalysis`, `projectFallback`, `projectRoot`) en el aviso `sr-only` y en la entidad de proyecto que alimenta el panel de detalle.
+- `ProjectDashboard.test.tsx` verifica el anuncio de carga en ambos idiomas.
+- Resultado acumulado: 29 archivos / 125 pruebas correctas; bundle 1.336,8 KB gzip total y 156,6 KB de chunk máximo.
+
 ---
 
 ## 3. Validación acumulada
@@ -389,7 +407,7 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 14 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
 | `pytest -q` | 1.128 pruebas correctas, 12 omitidas |
-| `npm test` | 27 archivos / 121 pruebas correctas |
+| `npm test` | 29 archivos / 125 pruebas correctas |
 | `vite build` | Correcto |
 | `npm run check:bundle` | Dentro del presupuesto: 1.332,6 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |

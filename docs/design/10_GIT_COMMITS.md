@@ -109,6 +109,8 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `159f31b0` | `feat(i18n): localize the global workspace shell and its pages` | Shell, Proyectos e Informes traducidos; estado vacío honesto |
 | `1505229a` | `feat(i18n): localize the project hub and shared error state` | Héroe, panel de estado, tarjetas, importación y `ErrorState` en es/en |
 | `f4f3eb0c` | `feat(i18n): localize the integrations view` | Capacidades, credenciales, estados y pie en es/en |
+| `303b0ac5` | `feat(i18n): localize the service detail page and drop invented metrics` | Etiquetas y modales en es/en; métricas reales o «—» |
+| `ee68f834` | `feat(i18n): localize the snapshot dashboard shell` | Carga y fallbacks del proyecto en es/en |
 
 ### Validación acumulada de las mejoras
 
@@ -117,7 +119,7 @@ pytest (selección PDF + calidad documental + exportadores) → 51 passed
 pytest (reintentos + worker + observabilidad + análisis/WebSocket) → 54 passed
 pytest (tipos OpenAPI) → 2 passed
 pytest -q → 1128 passed, 12 skipped
-npm test → 27 files / 121 tests passed
+npm test → 29 files / 125 tests passed
 vite build → OK
 npm run check:bundle → 1336.6 KB / 1450 KB; máx. 156.6 KB / 200 KB
 npm run smoke:api → health, capabilities, projects y model OK
