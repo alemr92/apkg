@@ -11,6 +11,7 @@ import {
   Activity,
 } from 'lucide-react';
 import { useDashboardStore } from '@/state/dashboardStore';
+import { useTranslation } from '@/hooks/useTranslation';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 interface WorkspaceLayoutProps {
@@ -18,11 +19,11 @@ interface WorkspaceLayoutProps {
 }
 
 const GLOBAL_TABS = [
-  { id: '/', label: 'Inicio', icon: LayoutDashboard },
-  { id: '/projects', label: 'Proyectos', icon: FolderGit2 },
-  { id: '/reports', label: 'Informes', icon: FileText },
-  { id: '/integrations', label: 'Integraciones', icon: Puzzle },
-  { id: '/settings', label: 'Ajustes', icon: Settings },
+  { id: '/', labelKey: 'workspaceLayout.home', icon: LayoutDashboard },
+  { id: '/projects', labelKey: 'workspaceLayout.projects', icon: FolderGit2 },
+  { id: '/reports', labelKey: 'workspaceLayout.reports', icon: FileText },
+  { id: '/integrations', labelKey: 'workspaceLayout.integrations', icon: Puzzle },
+  { id: '/settings', labelKey: 'workspaceLayout.settings', icon: Settings },
 ];
 
 function BrandMark() {
@@ -36,6 +37,7 @@ function BrandMark() {
 }
 
 export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
+  const { t } = useTranslation();
   const theme = useDashboardStore((s) => s.theme);
   const setTheme = useDashboardStore((s) => s.setTheme);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -82,7 +84,7 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                 type="button"
                 onClick={() => navigate('/')}
                 className="flex items-center gap-3 rounded-lg text-left"
-                aria-label="APKG · Inicio"
+                aria-label={t.get('workspaceLayout.homeAria')}
               >
                 <BrandMark />
                 <span className="flex flex-col">
@@ -95,7 +97,7 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                 </span>
               </button>
 
-              <nav className="hidden items-center gap-1 md:flex" aria-label="Navegación principal">
+              <nav className="hidden items-center gap-1 md:flex" aria-label={t.get('workspaceLayout.mainNav')}>
                 {GLOBAL_TABS.map((tab) => {
                   const Icon = tab.icon;
                   const isActive = tab.id === '/' ? location.pathname === '/' : location.pathname.startsWith(tab.id);
@@ -112,7 +114,7 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                       }}
                     >
                       <Icon size={14} aria-hidden="true" />
-                      <span>{tab.label}</span>
+                      <span>{t.get(tab.labelKey)}</span>
                     </button>
                   );
                 })}
@@ -122,12 +124,12 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
             <div className="flex items-center gap-2">
               <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 py-1 text-[10px] font-semibold text-[var(--muted-foreground)] lg:inline-flex">
                 <Activity size={11} className="text-[var(--teal)]" aria-hidden="true" />
-                Local-first
+                {t.get('workspaceLayout.localFirst')}
               </span>
               <button
                 type="button"
                 onClick={toggleTheme}
-                aria-label={isDark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'}
+                aria-label={isDark ? t.get('workspaceLayout.themeToLight') : t.get('workspaceLayout.themeToDark')}
                 className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
               >
                 {isDark ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
@@ -138,6 +140,7 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                   onClick={() => setMenuOpen(!menuOpen)}
                   aria-haspopup="menu"
                   aria-expanded={menuOpen}
+                  aria-label={t.get('workspaceLayout.accountMenu')}
                   className="flex h-9 items-center gap-1.5 rounded-full border border-[var(--border)] pl-1 pr-2 transition-colors hover:bg-[var(--surface-muted)]"
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[10px] font-bold text-[var(--primary)]">
@@ -152,8 +155,8 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                     style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border)' }}
                   >
                     <div className="px-3 py-2">
-                      <p className="text-xs font-semibold text-[var(--foreground)]">Workspace local</p>
-                      <p className="mt-0.5 text-[10px] text-[var(--faint-foreground)]">Sin autenticación configurada</p>
+                      <p className="text-xs font-semibold text-[var(--foreground)]">{t.get('workspaceLayout.workspaceName')}</p>
+                      <p className="mt-0.5 text-[10px] text-[var(--faint-foreground)]">{t.get('workspaceLayout.noAuth')}</p>
                     </div>
                     <div className="my-1 h-px bg-[var(--border)]" role="presentation" />
                     <button
@@ -163,7 +166,7 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                       className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
                     >
                       <Settings size={14} aria-hidden="true" />
-                      Preferencias
+                      {t.get('workspaceLayout.preferences')}
                     </button>
                     <button
                       type="button"
@@ -172,7 +175,7 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                       className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
                     >
                       <FolderGit2 size={14} aria-hidden="true" />
-                      Proyectos
+                      {t.get('workspaceLayout.projects')}
                     </button>
                   </div>
                 )}
@@ -180,7 +183,7 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
             </div>
           </div>
 
-          <nav className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-2 md:hidden" aria-label="Navegación principal móvil">
+          <nav className="-mx-1 flex items-center gap-1 overflow-x-auto px-1 pb-2 md:hidden" aria-label={t.get('workspaceLayout.mobileNav')}>
             {GLOBAL_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = tab.id === '/' ? location.pathname === '/' : location.pathname.startsWith(tab.id);
@@ -197,7 +200,7 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                   }}
                 >
                   <Icon size={13} aria-hidden="true" />
-                  {tab.label}
+                  {t.get(tab.labelKey)}
                 </button>
               );
             })}
@@ -209,8 +212,8 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
 
       <footer className="app-content px-4 pb-8 pt-2 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-4 text-[10px] text-[var(--faint-foreground)]">
-          <span>APKG · Análisis determinista de arquitectura</span>
-          <span>v2.6 · local-first</span>
+          <span>{t.get('workspaceLayout.footerTagline')}</span>
+          <span>{t.get('workspaceLayout.footerVersion')}</span>
         </div>
       </footer>
     </div>

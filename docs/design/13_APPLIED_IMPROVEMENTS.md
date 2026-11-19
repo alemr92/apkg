@@ -45,6 +45,7 @@
 | 32 | Exportación SVG/PNG unificada de diagramas | `42620211` | Helper común, Mermaid SVG/PNG y PNG de Topología y Servicios con límites reales |
 | 33 | Navegación por teclado en los grafos | `10fa287a` | Enter/Espacio activan nodos y Escape cierra el detalle en Topología y Servicios |
 | 34 | Retirada del dashboard clásico y de `styles-legacy.css` | `91dd9f52` | 7 componentes y 32,7 KB de CSS menos; redirección de `/legacy` y `/classic` |
+| 35 | i18n del shell global y de las páginas de proyectos e informes | pendiente | Navegación, menú de cuenta, pie y tarjetas traducidos; estado vacío honesto en Proyectos |
 
 ---
 
@@ -345,6 +346,17 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Verificado en el navegador real: Vista general, Topología, Servicios, Riesgos, Línea de tiempo, Informes y Ajustes conservan fondo, tipografía y tarjetas tras retirar la hoja.
 - Resultado: 22 archivos / 107 pruebas, 8 pruebas E2E y build correcto.
 
+### 2.35 i18n del shell global y de las páginas de proyectos e informes
+
+- `WorkspaceLayout` (el shell de Inicio, Proyectos, Informes, Integraciones y Ajustes) tenía la navegación, el menú de cuenta, el botón de tema y el pie fijos en español. Ahora usa `workspaceLayout.*` y acepta `labelKey` en `GLOBAL_TABS`, con nombres accesibles traducidos para las dos navegaciones (escritorio y móvil).
+- `ProjectsPage` estaba completamente en inglés aunque el idioma por defecto es español. Se tradujo con `projectsPage.*`, incluidos los contadores singular/plural (`1 proyecto` / `N proyectos`) y el fallback de idioma del proyecto.
+- `ReportsPage` también estaba en inglés. Usa `reportsPage.*` y conserva las métricas reales de `portfolio-summary`; cuando la puntuación media es `null` sigue mostrando `—` en vez de inventar un valor.
+- Se añadió un estado vacío honesto a `ProjectsPage`, distinguiendo «todavía no hay proyectos» de «ningún proyecto coincide con la búsqueda», algo que antes dejaba una rejilla vacía sin explicación.
+- `WorkspaceApp` traduce sus dos pantallas de carga (`workspace.preparing` y `workspace.loading`).
+- `WorkspaceLayout.test.tsx`, `ProjectsPage.test.tsx` y `ReportsPage.test.tsx` cubren es/en, el estado vacío y las métricas reales con `api` simulado.
+- Verificado en el navegador real: en español la navegación muestra «Inicio/Proyectos/Informes/Integraciones/Ajustes» y en inglés «Home/Projects/Reports/Integrations/Settings», con encabezados y pie coherentes.
+- Resultado: 25 archivos / 116 pruebas correctas.
+
 ---
 
 ## 3. Validación acumulada
@@ -357,7 +369,7 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 14 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
 | `pytest -q` | 1.128 pruebas correctas, 12 omitidas |
-| `npm test` | 22 archivos / 107 pruebas correctas |
+| `npm test` | 25 archivos / 116 pruebas correctas |
 | `vite build` | Correcto |
 | `npm run check:bundle` | Dentro del presupuesto: 1.332,6 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
