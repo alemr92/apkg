@@ -1,15 +1,16 @@
 import { type ReactNode } from 'react';
+import { useTranslation } from '@/hooks/useTranslation';
 
 const SEVERITY_CONFIG = {
-  critical: { color: 'var(--coral)', label: 'Crítico' },
-  high:     { color: 'var(--coral)', label: 'Alto' },
-  medium:   { color: 'var(--amber)', label: 'Medio' },
-  low:      { color: 'var(--sky)',   label: 'Bajo' },
-  info:     { color: 'var(--sky)',   label: 'Info' },
-  ok:       { color: 'var(--emerald)', label: 'Correcto' },
-  success:  { color: 'var(--emerald)', label: 'Correcto' },
-  warning:  { color: 'var(--amber)', label: 'Aviso' },
-  error:    { color: 'var(--coral)', label: 'Error' },
+  critical: { color: 'var(--coral)', labelKey: 'severity.critical' },
+  high:     { color: 'var(--coral)', labelKey: 'severity.high' },
+  medium:   { color: 'var(--amber)', labelKey: 'severity.medium' },
+  low:      { color: 'var(--sky)',   labelKey: 'severity.low' },
+  info:     { color: 'var(--sky)',   labelKey: 'severity.info' },
+  ok:       { color: 'var(--emerald)', labelKey: 'severity.ok' },
+  success:  { color: 'var(--emerald)', labelKey: 'severity.success' },
+  warning:  { color: 'var(--amber)', labelKey: 'severity.warning' },
+  error:    { color: 'var(--coral)', labelKey: 'severity.error' },
 } as const;
 
 type Severity = keyof typeof SEVERITY_CONFIG;
@@ -40,6 +41,7 @@ interface SeverityBadgeProps {
 }
 
 export function SeverityBadge({ severity }: SeverityBadgeProps) {
+  const { t } = useTranslation();
   const cfg = SEVERITY_CONFIG[severity] ?? SEVERITY_CONFIG.info;
   return (
     <span
@@ -49,7 +51,7 @@ export function SeverityBadge({ severity }: SeverityBadgeProps) {
         color: cfg.color,
       }}
     >
-      {cfg.label}
+      {t.get(cfg.labelKey)}
     </span>
   );
 }

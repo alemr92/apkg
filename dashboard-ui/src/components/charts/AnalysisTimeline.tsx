@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, GitCompare, Clock } from 'lucide-react';
 import type { AnalysisModel, TimelineEntry } from '@/types';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { EmptyState } from '@/components/premium';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface AnalysisTimelineProps {
   model?: AnalysisModel;
@@ -10,6 +11,7 @@ interface AnalysisTimelineProps {
 }
 
 export function AnalysisTimeline({ model, timeline }: AnalysisTimelineProps) {
+  const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [showLeft, setShowLeft] = useState(false);
   const [showRight, setShowRight] = useState(true);
@@ -64,22 +66,22 @@ export function AnalysisTimeline({ model, timeline }: AnalysisTimelineProps) {
   return (
     <div className="premium-card flex h-full flex-col">
       <div className="flex items-center justify-between gap-3">
-        <p className="eyebrow">Historial de análisis</p>
+        <p className="eyebrow">{t.get('analysisTimeline.eyebrow')}</p>
         <button
           type="button"
           onClick={() => setActiveSection('compare')}
           className="flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1 text-[10px] font-semibold text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
         >
           <GitCompare size={12} aria-hidden="true" />
-          Comparar
+          {t.get('analysisTimeline.compare')}
         </button>
       </div>
 
       <div className="relative mt-4 flex flex-1 items-center">
         {versions.length === 0 ? (
           <EmptyState
-            title="Sin historial todavía"
-            description="El historial aparecerá después del primer análisis guardado."
+            title={t.get('analysisTimeline.emptyTitle')}
+            description={t.get('analysisTimeline.emptyDesc')}
             icon={<Clock size={18} aria-hidden="true" />}
           />
         ) : (
@@ -87,7 +89,7 @@ export function AnalysisTimeline({ model, timeline }: AnalysisTimelineProps) {
             {showLeft && (
               <button
                 type="button"
-                aria-label="Desplazar el historial a la izquierda"
+                aria-label={t.get('analysisTimeline.scrollLeft')}
                 onClick={() => scroll('left')}
                 className="absolute left-0 top-1/2 z-10 -translate-y-1/2 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1"
               >
@@ -97,7 +99,7 @@ export function AnalysisTimeline({ model, timeline }: AnalysisTimelineProps) {
             {showRight && versions.length > 3 && (
               <button
                 type="button"
-                aria-label="Desplazar el historial a la derecha"
+                aria-label={t.get('analysisTimeline.scrollRight')}
                 onClick={() => scroll('right')}
                 className="absolute right-0 top-1/2 z-10 -translate-y-1/2 rounded-full border border-[var(--border)] bg-[var(--surface)] p-1"
               >
@@ -145,17 +147,20 @@ export function AnalysisTimeline({ model, timeline }: AnalysisTimelineProps) {
                       <span className="mt-0.5 text-xs font-semibold tabular-nums" style={{ color: version.color }}>
                         {version.score}
                       </span>
-                      <span className="text-[9px] text-[var(--faint-foreground)]">puntuación</span>
+                      <span className="text-[9px] text-[var(--faint-foreground)]">
+                        {t.get('analysisTimeline.score')}
+                      </span>
                     </div>
                   </div>
                 );
               })}
               {versions.length === 1 && (
                 <div className="flex min-w-0 flex-1 flex-col justify-center gap-2 border-l border-[var(--border)] pl-5">
-                  <p className="text-xs font-semibold text-[var(--foreground)]">Línea base</p>
+                  <p className="text-xs font-semibold text-[var(--foreground)]">
+                    {t.get('analysisTimeline.baseline')}
+                  </p>
                   <p className="text-[11px] leading-relaxed text-[var(--muted-foreground)]">
-                    Solo hay una instantánea guardada. Ejecuta un nuevo análisis para comparar la
-                    evolución de la puntuación, el acoplamiento y los hallazgos.
+                    {t.get('analysisTimeline.baselineDesc')}
                   </p>
                 </div>
               )}

@@ -14,6 +14,7 @@ import { AnalysisTimeline } from '../charts/AnalysisTimeline.tsx';
 import { ExportReportPanel } from '../panels/ExportReportPanel.tsx';
 import { useTimeline } from '../../hooks';
 import { useDashboardStore } from '@/state/dashboardStore';
+import { useTranslation } from '@/hooks/useTranslation';
 import { SectionHeader, StatusPill } from '@/components/premium';
 
 interface OverviewDashboardProps {
@@ -32,16 +33,18 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.32, ease: 'easeOut' } },
 };
 
-function scoreBand(score: number | null) {
-  if (score === null) return { label: 'Sin puntuación', tone: 'neutral' as const, color: 'var(--muted-foreground)' };
-  if (score >= 80) return { label: 'Sólida', tone: 'emerald' as const, color: 'var(--emerald)' };
-  if (score >= 60) return { label: 'Moderada', tone: 'gold' as const, color: 'var(--gold)' };
-  if (score >= 40) return { label: 'En riesgo', tone: 'coral' as const, color: 'var(--coral)' };
-  return { label: 'Crítica', tone: 'coral' as const, color: 'var(--coral)' };
+type Translator = { get: (key: string, fallback?: string) => string };
+
+function scoreBand(score: number | null, t: Translator) {
+  if (score === null) return { label: t.get('overviewView.scoreNoData'), tone: 'neutral' as const, color: 'var(--muted-foreground)' };
+  if (score >= 80) return { label: t.get('overviewView.scoreSolid'), tone: 'emerald' as const, color: 'var(--emerald)' };
+  if (score >= 60) return { label: t.get('overviewView.scoreModerate'), tone: 'gold' as const, color: 'var(--gold)' };
+  if (score >= 40) return { label: t.get('overviewView.scoreAtRisk'), tone: 'coral' as const, color: 'var(--coral)' };
+  return { label: t.get('overviewView.scoreCritical'), tone: 'coral' as const, color: 'var(--coral)' };
 }
 
-function ScoreDial({ score }: { score: number | null }) {
-  const band = scoreBand(score);
+function ScoreDial({ score, t }: { score: number | null; t: Translator }) {
+  const band = scoreBand(score, t);
   const value = score === null ? 0 : Math.max(0, Math.min(100, score));
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
@@ -66,16 +69,16 @@ function ScoreDial({ score }: { score: number | null }) {
           <span className="text-4xl font-semibold leading-none tracking-tight tabular-nums text-[var(--foreground)]">
             {score === null ? '—' : Math.round(score)}
           </span>
-          <span className="mt-1 text-[11px] font-medium text-[var(--muted-foreground)]">de 100</span>
+          <span className="mt-1 text-[11px] font-medium text-[var(--muted-foreground)]">{t.get('overviewView.outOf100')}</span>
         </div>
       </div>
       <div className="min-w-0">
-        <p className="eyebrow">Puntuación global</p>
+        <p className="eyebrow">{t.get('overviewView.globalScore')}</p>
         <p className="mt-1 text-lg font-semibold" style={{ color: band.color }}>
           {band.label}
         </p>
         <p className="mt-1 max-w-[190px] text-xs leading-relaxed text-[var(--muted-foreground)]">
-          Combina complejidad, acoplamiento, mantenibilidad y salud del código.
+          {t.get('overviewView.scoreBody')}
         </p>
       </div>
     </div>
@@ -86,6 +89,7 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
   const { projectId } = useParams<{ projectId: string }>();
   const { timeline } = useTimeline(projectId || 'ecommerce-api');
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
+  const { t } = useTranslation();
 
   const semgrep = (model as any)?.semgrep_status as
     | { available?: boolean; error?: string }
@@ -93,14 +97,14 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
 
   const scoreRaw = (model as any)?.architecture_analysis?.score?.overall;
   const score = typeof scoreRaw === 'number' && Number.isFinite(scoreRaw) ? scoreRaw : null;
-  const band = scoreBand(score);
+  const band = scoreBand(score, t);
 
   const metadata = (model as any)?.metadata;
   const projectName =
     metadata?.project_name ||
     (model as any)?.project_name ||
     (summary as any)?.projectName ||
-    'Proyecto';
+    t.get('overviewView.projectFallback');
   const language = metadata?.detection?.language?.name || null;
   const generatedAt = metadata?.generated_at ? new Date(metadata.generated_at) : null;
   const branch = (model as any)?.git?.current_branch || null;
@@ -109,10 +113,10 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
   const services = (model as any)?.entities?.services?.length || 0;
 
   const metaItems = [
-    language ? { label: 'Lenguaje', value: language } : null,
-    branch ? { label: 'Rama', value: branch } : null,
+    language ? { label: t.get('overviewView.language'), value: language } : null,
+    branch ? { label: t.get('overviewView.branch'), value: branch } : null,
     generatedAt
-      ? { label: 'Analizado', value: generatedAt.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }) }
+      ? { label: t.get('overviewView.analyzed'), value: generatedAt.toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' }) }
       : null,
   ].filter(Boolean) as Array<{ label: string; value: string }>;
 
@@ -137,7 +141,7 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
         <div className="relative grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="eyebrow">Panorama del proyecto</p>
+              <p className="eyebrow">{t.get('overviewView.panorama')}</p>
               <StatusPill tone={band.tone}>{band.label}</StatusPill>
             </div>
             <h1
@@ -148,8 +152,7 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
               {projectName}
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted-foreground)]">
-              Lectura determinista de la estructura, las dependencias y la calidad del repositorio.
-              Abre una vista para investigar el detalle.
+              {t.get('overviewView.heroBody')}
             </p>
 
             {metaItems.length > 0 && (
@@ -170,7 +173,7 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
                 className="btn-primary px-4 py-2 text-xs"
               >
                 <FileText size={14} aria-hidden="true" />
-                Ver informes
+                {t.get('overviewView.viewReports')}
               </button>
               <button
                 type="button"
@@ -178,19 +181,19 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
                 className="btn-secondary px-4 py-2 text-xs"
               >
                 <ShieldAlert size={14} aria-hidden="true" />
-                Revisar riesgos
+                {t.get('overviewView.reviewRisks')}
                 <ArrowUpRight size={13} aria-hidden="true" />
               </button>
             </div>
           </div>
 
           <div className="flex flex-col gap-6 lg:items-end">
-            <ScoreDial score={score} />
+            <ScoreDial score={score} t={t} />
             <dl className="grid w-full grid-cols-3 gap-3 lg:w-auto">
               {[
-                { label: 'Clases', value: classes },
-                { label: 'Endpoints', value: endpoints },
-                { label: 'Servicios', value: services },
+                { label: t.get('overviewView.classes'), value: classes },
+                { label: t.get('overviewView.endpoints'), value: endpoints },
+                { label: t.get('overviewView.services'), value: services },
               ].map((item) => (
                 <div
                   key={item.label}
@@ -218,9 +221,9 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
           }}
           role="status"
         >
-          <strong className="font-semibold">Semgrep no disponible.</strong>
+          <strong className="font-semibold">{t.get('overviewView.semgrepUnavailable')}</strong>
           <span className="text-[var(--muted-foreground)]">
-            Los hallazgos de seguridad pueden estar incompletos.
+            {t.get('overviewView.semgrepIncomplete')}
           </span>
         </motion.div>
       )}
@@ -234,8 +237,8 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
       {/* ------------------------------------------------------------------ */}
       <motion.div variants={itemVariants} className="space-y-3">
         <SectionHeader
-          title="Mapa del sistema"
-          description="Componentes detectados y relaciones reales entre ellos. Selecciona un nodo para ver su detalle."
+          title={t.get('overviewView.systemMap')}
+          description={t.get('overviewView.systemMapDesc')}
         />
         <div className="grid grid-cols-12 gap-4">
           <div className="col-span-12 min-h-[420px] xl:col-span-8 xl:min-h-[500px]">

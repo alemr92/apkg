@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { AnalysisModel } from '@/types';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface HealthGaugeProps {
   model?: AnalysisModel;
@@ -40,6 +41,7 @@ function GaugeArc({ value, color }: { value: number; color: string }) {
 }
 
 export function HealthGauge({ model }: HealthGaugeProps) {
+  const { t } = useTranslation();
   const score = useMemo(() => {
     const raw = (model as any)?.architecture_analysis?.score?.overall;
     return typeof raw === 'number' && Number.isFinite(raw) ? Math.round(raw) : null;
@@ -55,11 +57,17 @@ export function HealthGauge({ model }: HealthGaugeProps) {
           ? 'var(--gold)'
           : 'var(--coral)';
   const status =
-    score === null ? 'Sin datos' : score >= 80 ? 'Saludable' : score >= 50 ? 'Atención' : 'Crítica';
+    score === null
+      ? t.get('healthGauge.noData')
+      : score >= 80
+        ? t.get('healthGauge.healthy')
+        : score >= 50
+          ? t.get('healthGauge.warning')
+          : t.get('healthGauge.critical');
 
   return (
     <div className="premium-card flex flex-col gap-4">
-      <p className="eyebrow">Salud de la arquitectura</p>
+      <p className="eyebrow">{t.get('healthGauge.eyebrow')}</p>
 
       <div className="flex items-center justify-between gap-4">
         <div className="flex w-1/2 items-center justify-center">
@@ -67,7 +75,11 @@ export function HealthGauge({ model }: HealthGaugeProps) {
             viewBox={`0 0 ${VIEWBOX} ${VIEWBOX}`}
             className="w-full max-w-[112px]"
             role="img"
-            aria-label={score === null ? 'Sin puntuación de salud' : `Salud de la arquitectura: ${score} de 100`}
+            aria-label={
+              score === null
+                ? t.get('healthGauge.noScoreAria')
+                : t.replace(t.get('healthGauge.scoreAria'), { score })
+            }
           >
             <GaugeArc value={score ?? 0} color={healthColor} />
             <text
@@ -90,15 +102,15 @@ export function HealthGauge({ model }: HealthGaugeProps) {
               fontSize="8"
               fontFamily="var(--font-sans), system-ui, sans-serif"
             >
-              de 100
+              {t.get('healthGauge.outOf100')}
             </text>
           </svg>
         </div>
 
         <dl className="flex w-1/2 flex-col gap-2.5">
           {[
-            { label: 'Estado', value: status, color: healthColor },
-            { label: 'Nota', value: grade || '—', color: healthColor },
+            { label: t.get('healthGauge.status'), value: status, color: healthColor },
+            { label: t.get('healthGauge.grade'), value: grade || '—', color: healthColor },
           ].map((item) => (
             <div key={item.label} className="flex items-center justify-between gap-2 text-[11px]">
               <dt className="text-[var(--muted-foreground)]">{item.label}</dt>
@@ -112,8 +124,8 @@ export function HealthGauge({ model }: HealthGaugeProps) {
 
       <p className="text-[11px] leading-relaxed text-[var(--muted-foreground)]">
         {score === null
-          ? 'El modelo no incluye una puntuación de arquitectura.'
-          : 'Calculada a partir de las dimensiones medidas en el último análisis.'}
+          ? t.get('healthGauge.noScoreBody')
+          : t.get('healthGauge.body')}
       </p>
     </div>
   );

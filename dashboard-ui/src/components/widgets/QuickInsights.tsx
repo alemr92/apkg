@@ -3,6 +3,7 @@ import { ArrowRight, Info } from 'lucide-react';
 import type { AnalysisModel } from '@/types';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { EmptyState } from '@/components/premium';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface QuickInsightsProps {
   model?: AnalysisModel;
@@ -10,6 +11,7 @@ interface QuickInsightsProps {
 
 export function QuickInsights({ model }: QuickInsightsProps) {
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
+  const { t } = useTranslation();
 
   const insights = useMemo(() => {
     const archInsights = (model as any)?.architecture_analysis?.insights;
@@ -21,10 +23,10 @@ export function QuickInsights({ model }: QuickInsightsProps) {
 
     if (!Array.isArray(list)) return [];
     return list.slice(0, 4).map((insight: any) => ({
-      title: insight.title || insight.message || insight.description || 'Observación del análisis',
+      title: insight.title || insight.message || insight.description || t.get('insightsWidget.fallback'),
       priority: String(insight.priority || 'info').toLowerCase(),
     }));
-  }, [model]);
+  }, [model, t]);
 
   const priorityColor = (priority: string) => {
     if (priority === 'critical') return 'var(--coral)';
@@ -35,12 +37,12 @@ export function QuickInsights({ model }: QuickInsightsProps) {
   return (
     <div className="premium-card flex h-full flex-col justify-between gap-4">
       <div>
-        <p className="eyebrow">Observaciones</p>
+        <p className="eyebrow">{t.get('insightsWidget.eyebrow')}</p>
         {insights.length === 0 ? (
           <div className="mt-3">
             <EmptyState
-              title="Sin observaciones"
-              description="El análisis no generó insights para este proyecto."
+              title={t.get('insightsWidget.emptyTitle')}
+              description={t.get('insightsWidget.emptyDesc')}
               icon={<Info size={18} aria-hidden="true" />}
             />
           </div>
@@ -65,7 +67,7 @@ export function QuickInsights({ model }: QuickInsightsProps) {
         onClick={() => setActiveSection('architecture')}
         className="flex items-center gap-1 self-start text-[11px] font-semibold text-[var(--primary)] transition-colors hover:text-[var(--foreground)]"
       >
-        Ver arquitectura
+        {t.get('insightsWidget.viewArchitecture')}
         <ArrowRight size={12} aria-hidden="true" />
       </button>
     </div>

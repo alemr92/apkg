@@ -39,10 +39,10 @@ const ACCENT_COLORS: Record<string, string> = {
 };
 
 const ACCENT_LEGEND = [
-  { label: 'API / Controller', color: 'var(--gold)' },
-  { label: 'Service', color: 'var(--teal)' },
-  { label: 'Data / Repository', color: 'var(--rose)' },
-  { label: 'DTO', color: 'var(--sky)' },
+  { labelKey: 'topologyCard.api', color: 'var(--gold)' },
+  { labelKey: 'topologyCard.service', color: 'var(--teal)' },
+  { labelKey: 'topologyCard.data', color: 'var(--rose)' },
+  { labelKey: 'topologyCard.dto', color: 'var(--sky)' },
 ];
 
 const ICON_MAP: Record<string, typeof Globe> = {
@@ -100,13 +100,13 @@ function TopologyNodeComponent({ data, selected }: NodeProps) {
 
 const nodeTypes = { topologyNode: TopologyNodeComponent };
 
-function buildSystemNodes(model: any) {
+function buildSystemNodes(model: any, t: ReturnType<typeof useTranslation>['t']) {
   const entities = model?.entities || {};
   const types = [
-    { key: 'controllers', accent: 'gold', icon: 'Server', label: 'API' },
-    { key: 'services', accent: 'teal', icon: 'Lock', label: 'Service' },
-    { key: 'repositories', accent: 'rose', icon: 'Database', label: 'Repository' },
-    { key: 'dtos', accent: 'sky', icon: 'HardDrive', label: 'DTO' },
+    { key: 'controllers', accent: 'gold', icon: 'Server', label: t.get('topologyCard.api') },
+    { key: 'services', accent: 'teal', icon: 'Lock', label: t.get('topologyCard.service') },
+    { key: 'repositories', accent: 'rose', icon: 'Database', label: t.get('topologyCard.data') },
+    { key: 'dtos', accent: 'sky', icon: 'HardDrive', label: t.get('topologyCard.dto') },
   ];
 
   const nodes: TopologyNode[] = [];
@@ -130,7 +130,8 @@ function buildSystemNodes(model: any) {
         tech: type.label,
         icon: ICON_MAP[type.icon] || Server,
         accent: type.accent,
-        description: item.package || `${type.key} component`,
+        description:
+          item.package || t.replace(t.get('topologyCard.component'), { key: type.key }),
         requests: `${item.LOC || 0} LOC`,
         latency: `${methodsCount}`,
         dependencies: item.dependencies || [],
@@ -182,7 +183,7 @@ export function TopologyCard({ model }: { model?: AnalysisModel }) {
   const { t } = useTranslation();
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
 
-  const { nodes, edges, positions } = useMemo(() => buildSystemNodes(model), [model]);
+  const { nodes, edges, positions } = useMemo(() => buildSystemNodes(model, t), [model, t]);
 
   const selectedNode = useMemo(
     () => nodes.find((node) => node.id === selectedNodeId) || null,
@@ -212,21 +213,21 @@ export function TopologyCard({ model }: { model?: AnalysisModel }) {
         <div className="flex min-w-0 items-center gap-2">
           <Network size={14} className="flex-shrink-0 text-[var(--gold)]" aria-hidden="true" />
           <span className="truncate text-xs font-semibold text-[var(--foreground)]">
-            {t.get('topologyView.title', 'Mapa de componentes')}
+            {t.get('topologyCard.title')}
           </span>
           <span className="flex-shrink-0 rounded-full bg-[var(--surface-muted)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted-foreground)]">
-            Modelo estático
+            {t.get('topologyCard.staticModel')}
           </span>
         </div>
         <span className="hidden flex-shrink-0 text-[10px] text-[var(--faint-foreground)] sm:inline">
-          {nodes.length} nodos · {edges.length} conexiones
+          {t.replace(t.get('topologyCard.nodeCount'), { nodes: nodes.length, edges: edges.length })}
         </span>
       </div>
 
       <div className="relative flex min-h-0 flex-1">
         {nodes.length === 0 ? (
           <div className="flex flex-1 items-center justify-center" style={{ minHeight: 320 }}>
-            <span className="text-xs text-[var(--muted-foreground)]">Sin datos de topología</span>
+            <span className="text-xs text-[var(--muted-foreground)]">{t.get('topologyCard.empty')}</span>
           </div>
         ) : (
           <div className="flex min-h-0 flex-1">
@@ -276,7 +277,7 @@ export function TopologyCard({ model }: { model?: AnalysisModel }) {
                     type="button"
                     onClick={() => setSelectedNodeId(null)}
                     className="rounded p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--foreground)]"
-                    aria-label="Cerrar detalle del nodo"
+                    aria-label={t.get('topologyCard.close')}
                   >
                     <X size={12} aria-hidden="true" />
                   </button>
@@ -284,8 +285,8 @@ export function TopologyCard({ model }: { model?: AnalysisModel }) {
 
                 <dl className="grid grid-cols-2 gap-2">
                   {[
-                    { label: 'Tamaño', value: selectedNode.requests },
-                    { label: 'Métodos', value: selectedNode.latency },
+                    { label: t.get('topologyCard.size'), value: selectedNode.requests },
+                    { label: t.get('topologyCard.methods'), value: selectedNode.latency },
                   ].map((item) => (
                     <div
                       key={item.label}
@@ -298,7 +299,9 @@ export function TopologyCard({ model }: { model?: AnalysisModel }) {
                 </dl>
 
                 <div className="flex-1 space-y-2 border-t border-[var(--border)] pt-2">
-                  <p className="text-[10px] font-semibold text-[var(--muted-foreground)]">Dependencias</p>
+                  <p className="text-[10px] font-semibold text-[var(--muted-foreground)]">
+                    {t.get('topologyCard.dependencies')}
+                  </p>
                   {selectedNode.dependencies.length > 0 ? (
                     <div className="flex flex-wrap gap-1">
                       {selectedNode.dependencies.map((dependency) => {
@@ -316,7 +319,9 @@ export function TopologyCard({ model }: { model?: AnalysisModel }) {
                       })}
                     </div>
                   ) : (
-                    <p className="text-[10px] text-[var(--muted-foreground)]">Sin dependencias mapeadas.</p>
+                    <p className="text-[10px] text-[var(--muted-foreground)]">
+                      {t.get('topologyCard.noDependencies')}
+                    </p>
                   )}
                 </div>
 
@@ -326,7 +331,7 @@ export function TopologyCard({ model }: { model?: AnalysisModel }) {
                   className="btn-secondary mt-auto w-full justify-center py-1.5 text-[10px]"
                 >
                   <ShieldCheck size={11} aria-hidden="true" />
-                  Ver hallazgos
+                  {t.get('topologyCard.viewFindings')}
                 </button>
               </div>
             )}
@@ -336,14 +341,16 @@ export function TopologyCard({ model }: { model?: AnalysisModel }) {
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-4 py-2">
         <div className="flex flex-wrap items-center gap-3">
-          {ACCENT_LEGEND.map(({ label, color }) => (
-            <span key={label} className="flex items-center gap-1.5 text-[10px] text-[var(--muted-foreground)]">
+          {ACCENT_LEGEND.map(({ labelKey, color }) => (
+            <span key={labelKey} className="flex items-center gap-1.5 text-[10px] text-[var(--muted-foreground)]">
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} aria-hidden="true" />
-              {label}
+              {t.get(labelKey)}
             </span>
           ))}
         </div>
-        <span className="text-[10px] text-[var(--faint-foreground)]">Selecciona un nodo para ver el detalle</span>
+        <span className="text-[10px] text-[var(--faint-foreground)]">
+          {t.get('topologyCard.selectHint')}
+        </span>
       </div>
     </div>
   );

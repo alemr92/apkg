@@ -3,31 +3,33 @@ import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, LabelList, CartesianG
 import type { AnalysisModel } from '@/types';
 import { EmptyState } from '@/components/premium';
 import { Gauge } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface ComplianceBarsProps {
   model?: AnalysisModel;
 }
 
 export function ComplianceBars({ model }: ComplianceBarsProps) {
+  const { t } = useTranslation();
   const data = useMemo(() => {
     const dims = (model as any)?.architecture_analysis?.score?.dimensions;
     if (!dims) return [];
     const extract = (d: any) => Math.round(typeof d === 'number' ? d : d?.score || 0);
     return [
-      { name: 'Complejidad', score: extract(dims.complexity) },
-      { name: 'Acoplamiento', score: extract(dims.coupling) },
-      { name: 'Mantenibilidad', score: extract(dims.maintainability) },
-      { name: 'Cohesión', score: extract(dims.cohesion || dims.modularity) },
-      { name: 'Capas', score: extract(dims.layering) },
+      { name: t.get('complianceBars.complexity'), score: extract(dims.complexity) },
+      { name: t.get('complianceBars.coupling'), score: extract(dims.coupling) },
+      { name: t.get('complianceBars.maintainability'), score: extract(dims.maintainability) },
+      { name: t.get('complianceBars.cohesion'), score: extract(dims.cohesion || dims.modularity) },
+      { name: t.get('complianceBars.layering'), score: extract(dims.layering) },
     ];
-  }, [model]);
+  }, [model, t]);
 
   if (!data.length) {
     return (
       <div className="premium-card flex h-full items-center justify-center">
         <EmptyState
-          title="Sin dimensiones medidas"
-          description="El análisis no devolvió puntuaciones por dimensión."
+          title={t.get('complianceBars.emptyTitle')}
+          description={t.get('complianceBars.emptyDesc')}
           icon={<Gauge size={18} aria-hidden="true" />}
         />
       </div>
@@ -37,7 +39,7 @@ export function ComplianceBars({ model }: ComplianceBarsProps) {
   return (
     <div className="premium-card flex h-full flex-col">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="eyebrow">Dimensiones de arquitectura</p>
+        <p className="eyebrow">{t.get('complianceBars.eyebrow')}</p>
         <span className="text-[10px] text-[var(--faint-foreground)]">0–100</span>
       </div>
 

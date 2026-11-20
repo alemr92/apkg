@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Line, LineChart } from 'recharts';
 import type { AnalysisModel, TimelineEntry } from '@/types';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface TrendsChartProps {
   model?: AnalysisModel;
@@ -8,12 +9,13 @@ interface TrendsChartProps {
 }
 
 const SERIES = [
-  { key: 'Complejidad', color: 'var(--gold)' },
-  { key: 'Acoplamiento', color: 'var(--teal)' },
-  { key: 'Riesgos', color: 'var(--rose)' },
+  { key: 'complexity', color: 'var(--gold)' },
+  { key: 'coupling', color: 'var(--teal)' },
+  { key: 'findings', color: 'var(--rose)' },
 ];
 
 export function TrendsChart({ model, timeline }: TrendsChartProps) {
+  const { t } = useTranslation();
   const series = useMemo(() => {
     if (!timeline || timeline.length < 2) return [];
 
@@ -28,9 +30,9 @@ export function TrendsChart({ model, timeline }: TrendsChartProps) {
         month: 'short',
         day: 'numeric',
       }),
-      Complejidad: Math.round(entry.complexity_score || 0),
-      Acoplamiento: Math.round(entry.coupling_score || 0),
-      Riesgos: entry.smells_count || 0,
+      complexity: Math.round(entry.complexity_score || 0),
+      coupling: Math.round(entry.coupling_score || 0),
+      findings: entry.smells_count || 0,
     }));
   }, [timeline]);
 
@@ -40,18 +42,18 @@ export function TrendsChart({ model, timeline }: TrendsChartProps) {
     const smells = (model as any)?.smell_analysis;
     const total = typeof smells?.total_count === 'number' ? smells.total_count : 0;
     return [
-      { label: 'Complejidad', value: extract(dims?.complexity), color: 'var(--gold)' },
-      { label: 'Acoplamiento', value: extract(dims?.coupling), color: 'var(--teal)' },
-      { label: 'Hallazgos', value: total, color: 'var(--rose)' },
+      { label: t.get('trendsChart.complexity'), value: extract(dims?.complexity), color: 'var(--gold)' },
+      { label: t.get('trendsChart.coupling'), value: extract(dims?.coupling), color: 'var(--teal)' },
+      { label: t.get('trendsChart.findings'), value: total, color: 'var(--rose)' },
     ];
-  }, [model]);
+  }, [model, t]);
 
   if (series.length === 0) {
     return (
       <div className="premium-card flex h-full flex-col">
-        <p className="eyebrow">Evolución</p>
+        <p className="eyebrow">{t.get('trendsChart.eyebrow')}</p>
         <p className="mt-1 text-[11px] leading-relaxed text-[var(--muted-foreground)]">
-          La tendencia aparecerá después del segundo análisis.
+          {t.get('trendsChart.emptyDesc')}
         </p>
         <dl className="mt-4 flex flex-1 flex-col justify-center gap-3">
           {current.map((item) => (
@@ -71,7 +73,7 @@ export function TrendsChart({ model, timeline }: TrendsChartProps) {
           ))}
         </dl>
         <p className="mt-3 border-t border-[var(--border)] pt-2 text-[10px] text-[var(--faint-foreground)]">
-          Valores de la instantánea actual
+          {t.get('trendsChart.currentValues')}
         </p>
       </div>
     );
@@ -79,7 +81,7 @@ export function TrendsChart({ model, timeline }: TrendsChartProps) {
 
   return (
     <div className="premium-card flex h-full flex-col">
-      <p className="eyebrow">Evolución</p>
+      <p className="eyebrow">{t.get('trendsChart.eyebrow')}</p>
       <div className="mt-3 flex-1" style={{ minHeight: 0 }}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={series} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
@@ -124,7 +126,7 @@ export function TrendsChart({ model, timeline }: TrendsChartProps) {
         {SERIES.map(({ key, color }) => (
           <span key={key} className="flex items-center gap-1.5 text-[10px] text-[var(--muted-foreground)]">
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} aria-hidden="true" />
-            {key}
+            {t.get(`trendsChart.${key}`)}
           </span>
         ))}
       </div>

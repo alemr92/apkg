@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { AnalysisModel, Summary } from '@/types';
 import { KpiCard2026 } from '../ui/KpiCard2026.tsx';
 import { SectionHeader } from '../premium';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface KPICardsSectionProps {
   model: AnalysisModel;
@@ -19,14 +20,15 @@ function readScore(value: unknown): number {
   return 0;
 }
 
-function bandFor(score: number): { label: string; tone: Tone } {
-  if (score >= 80) return { label: 'Arquitectura sólida', tone: 'emerald' };
-  if (score >= 60) return { label: 'Arquitectura moderada', tone: 'gold' };
-  if (score >= 40) return { label: 'Arquitectura en riesgo', tone: 'coral' };
-  return { label: 'Arquitectura crítica', tone: 'coral' };
+function bandFor(score: number, t: { get: (key: string) => string }): { label: string; tone: Tone } {
+  if (score >= 80) return { label: t.get('kpiCards.solid'), tone: 'emerald' };
+  if (score >= 60) return { label: t.get('kpiCards.moderate'), tone: 'gold' };
+  if (score >= 40) return { label: t.get('kpiCards.atRisk'), tone: 'coral' };
+  return { label: t.get('kpiCards.critical'), tone: 'coral' };
 }
 
 export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
+  const { t } = useTranslation();
   const kpiData = useMemo(() => {
     const score = summary?.score || {};
     const overall = typeof score.overall === 'number' ? Math.round(score.overall) : 0;
@@ -58,7 +60,7 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
     };
   }, [summary, model]);
 
-  const band = bandFor(kpiData.overall);
+  const band = bandFor(kpiData.overall, t);
 
   const cards: Array<{
     label: string;
@@ -70,63 +72,62 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
     tooltip: string;
   }> = [
     {
-      label: 'Puntuación',
+      label: t.get('kpiCards.score'),
       value: kpiData.overall,
       unit: '/100',
       hint: band.label,
       tone: band.tone,
       progress: kpiData.overall,
-      tooltip:
-        'Puntuación global que combina complejidad, acoplamiento, mantenibilidad y salud del código.',
+      tooltip: t.get('kpiCards.scoreTooltip'),
     },
     {
-      label: 'Complejidad',
+      label: t.get('kpiCards.complexity'),
       value: kpiData.complexity,
       unit: '/100',
-      hint: 'Cuanto más alta, mejor',
+      hint: t.get('kpiCards.complexityHint'),
       tone: 'teal',
       progress: kpiData.complexity,
-      tooltip: 'Puntuación de la dimensión de complejidad. 100 es el mejor valor posible.',
+      tooltip: t.get('kpiCards.complexityTooltip'),
     },
     {
-      label: 'Acoplamiento',
+      label: t.get('kpiCards.coupling'),
       value: kpiData.coupling,
       unit: '/100',
-      hint: 'Dependencias entre componentes',
+      hint: t.get('kpiCards.couplingHint'),
       tone: 'sky',
       progress: kpiData.coupling,
-      tooltip: 'Puntuación de acoplamiento. Un valor bajo indica muchas dependencias entre componentes.',
+      tooltip: t.get('kpiCards.couplingTooltip'),
     },
     {
-      label: 'Mantenibilidad',
+      label: t.get('kpiCards.maintainability'),
       value: kpiData.maintainability,
       unit: '/100',
-      hint: 'Legibilidad y estructura',
+      hint: t.get('kpiCards.maintainabilityHint'),
       tone: 'emerald',
       progress: kpiData.maintainability,
-      tooltip: 'Índice de mantenibilidad basado en legibilidad, duplicación y documentación.',
+      tooltip: t.get('kpiCards.maintainabilityTooltip'),
     },
     {
-      label: 'Hallazgos',
+      label: t.get('kpiCards.findings'),
       value: kpiData.totalSmells,
-      hint: 'Detectados en el último análisis',
+      hint: t.get('kpiCards.findingsHint'),
       tone: 'rose',
-      tooltip: 'Número total de smells detectados por los analizadores deterministas.',
+      tooltip: t.get('kpiCards.findingsTooltip'),
     },
     {
-      label: 'Riesgos críticos',
+      label: t.get('kpiCards.criticalRisks'),
       value: kpiData.criticalRisks,
-      hint: kpiData.criticalRisks > 0 ? 'Requieren atención inmediata' : 'Sin hallazgos críticos',
+      hint: kpiData.criticalRisks > 0 ? t.get('kpiCards.criticalYes') : t.get('kpiCards.criticalNo'),
       tone: 'coral',
-      tooltip: 'Hallazgos de severidad crítica, como violaciones de capas o accesos directos a datos.',
+      tooltip: t.get('kpiCards.criticalTooltip'),
     },
   ];
 
   return (
     <section aria-labelledby="quality-heading" className="space-y-3">
       <SectionHeader
-        title={<span id="quality-heading">Calidad medida</span>}
-        description="Puntuaciones del último análisis. No hay baseline histórico fiable, así que no se muestran deltas."
+        title={<span id="quality-heading">{t.get('kpiCards.sectionTitle')}</span>}
+        description={t.get('kpiCards.sectionDesc')}
       />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {cards.map((card) => (

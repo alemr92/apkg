@@ -49,7 +49,7 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
       setTimeout(() => setDone(null), 3000);
     } catch (err: any) {
       console.error(err);
-      setError(err?.message || t.get('exportReportPanel.error', 'No se pudo exportar'));
+      setError(err?.message || t.get('exportReportPanel.error'));
       setTimeout(() => setError(null), 5000);
     } finally {
       setExporting(null);
@@ -92,7 +92,7 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
       setTimeout(() => setDone(null), 3000);
     } catch (err: any) {
       console.error(err);
-      setError(err?.message || t.get('exportReportPanel.error', 'No se pudo exportar'));
+      setError(err?.message || t.get('exportReportPanel.error'));
       setTimeout(() => setError(null), 5000);
     } finally {
       setExporting(null);
@@ -102,7 +102,7 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
   return (
     <div className="premium-card flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="eyebrow">{t.get('exportReportPanel.title', 'Entrega')}</p>
+        <p className="eyebrow">{t.get('exportReportPanel.title')}</p>
         {error && (
           <span className="truncate text-[10px] font-medium text-[var(--coral)]" role="alert">
             {error}
@@ -120,7 +120,7 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
               type="button"
               onClick={() => handleExport(id)}
               disabled={exporting !== null}
-              title={t.replace(t.get('exportReportPanel.exportAs', 'Exportar como {format}'), { format: label })}
+              title={t.replace(t.get('exportReportPanel.exportAs'), { format: label })}
               className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-50"
             >
               {isExporting ? (
@@ -140,7 +140,7 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
       </div>
 
       <p className="text-[10px] leading-relaxed text-[var(--muted-foreground)]">
-        PDF incluye los informes de auditoría, técnico y onboarding.
+        {t.get('exportReportPanel.pdfHint')}
       </p>
 
       {showPdfModal && (
@@ -157,30 +157,30 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
             onClick={(event) => event.stopPropagation()}
           >
             <h3 id="pdf-report-title" className="text-base font-semibold text-[var(--foreground)]">
-              {t.get('exportView.pdfModalTitle', 'Seleccionar informe PDF')}
+              {t.get('exportView.pdfModalTitle')}
             </h3>
             <p className="mt-1 text-[11px] leading-relaxed text-[var(--muted-foreground)]">
-              {t.get('exportView.pdfModalDesc', 'Selecciona el tipo de informe que deseas generar.')}
+              {t.get('exportView.pdfModalDesc')}
             </p>
 
             <div className="my-4 flex flex-col gap-2.5">
               {[
                 {
                   type: 'audit' as const,
-                  label: t.get('exportView.auditLabel', 'Auditoría'),
-                  description: t.get('exportView.auditDesc', 'Deuda técnica, smells y prioridades.'),
+                  label: t.get('exportView.auditLabel'),
+                  description: t.get('exportView.auditDesc'),
                   color: 'var(--coral)',
                 },
                 {
                   type: 'technical' as const,
-                  label: t.get('exportView.techLabel', 'Técnico'),
-                  description: t.get('exportView.techDesc', 'Especificación y catálogo de componentes.'),
+                  label: t.get('exportView.techLabel'),
+                  description: t.get('exportView.techDesc'),
                   color: 'var(--teal)',
                 },
                 {
                   type: 'onboarding' as const,
-                  label: t.get('exportView.onboardingLabel', 'Onboarding'),
-                  description: t.get('exportView.onboardingDesc', 'Guía para nuevos desarrolladores.'),
+                  label: t.get('exportView.onboardingLabel'),
+                  description: t.get('exportView.onboardingDesc'),
                   color: 'var(--gold)',
                 },
               ].map((option) => (
@@ -207,7 +207,7 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
                 onClick={() => setShowPdfModal(false)}
                 className="btn-secondary px-3.5 py-1.5 text-xs"
               >
-                {t.get('exportView.cancel', 'Cancelar')}
+                {t.get('exportView.cancel')}
               </button>
             </div>
           </div>

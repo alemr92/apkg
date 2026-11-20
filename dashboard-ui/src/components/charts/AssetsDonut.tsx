@@ -3,28 +3,30 @@ import { PieChart, Pie, Cell, ResponsiveContainer } from 'recharts';
 import type { AnalysisModel } from '@/types';
 import { EmptyState } from '@/components/premium';
 import { Boxes } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface AssetsDonutProps {
   model?: AnalysisModel;
 }
 
 export function AssetsDonut({ model }: AssetsDonutProps) {
+  const { t } = useTranslation();
   const data = useMemo(() => {
     if (!model?.entities) return [];
     const e = model.entities as any;
     return [
-      { name: 'Controllers', value: e.controllers?.length || 0, color: 'var(--gold)' },
-      { name: 'Services', value: e.services?.length || 0, color: 'var(--teal)' },
-      { name: 'Repositories', value: e.repositories?.length || 0, color: 'var(--rose)' },
-      { name: 'DTOs', value: e.dtos?.length || 0, color: 'var(--sky)' },
-      { name: 'Configs', value: e.configs?.length || 0, color: 'var(--emerald)' },
+      { name: t.get('assetsDonut.controllers'), value: e.controllers?.length || 0, color: 'var(--gold)' },
+      { name: t.get('assetsDonut.services'), value: e.services?.length || 0, color: 'var(--teal)' },
+      { name: t.get('assetsDonut.repositories'), value: e.repositories?.length || 0, color: 'var(--rose)' },
+      { name: t.get('assetsDonut.dtos'), value: e.dtos?.length || 0, color: 'var(--sky)' },
+      { name: t.get('assetsDonut.configs'), value: e.configs?.length || 0, color: 'var(--emerald)' },
       {
-        name: 'Otros',
+        name: t.get('assetsDonut.other'),
         value: (e.mappers?.length || 0) + (e.entities?.length || 0),
         color: 'var(--coral)',
       },
     ].filter((d) => d.value > 0);
-  }, [model]);
+  }, [model, t]);
 
   const total = useMemo(() => data.reduce((sum, d) => sum + d.value, 0), [data]);
 
@@ -32,8 +34,8 @@ export function AssetsDonut({ model }: AssetsDonutProps) {
     return (
       <div className="premium-card flex h-full items-center justify-center">
         <EmptyState
-          title="Sin entidades clasificadas"
-          description="El modelo no contiene controllers, services, repositories ni DTOs."
+          title={t.get('assetsDonut.emptyTitle')}
+          description={t.get('assetsDonut.emptyDesc')}
           icon={<Boxes size={18} aria-hidden="true" />}
         />
       </div>
@@ -43,9 +45,9 @@ export function AssetsDonut({ model }: AssetsDonutProps) {
   return (
     <div className="premium-card flex h-full flex-col">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="eyebrow">Composición del sistema</p>
+        <p className="eyebrow">{t.get('assetsDonut.eyebrow')}</p>
         <span className="text-xs font-semibold tabular-nums text-[var(--foreground)]">
-          {total} entidades
+          {t.replace(t.get('assetsDonut.totalEntities'), { count: total })}
         </span>
       </div>
 
@@ -73,7 +75,7 @@ export function AssetsDonut({ model }: AssetsDonutProps) {
             <span className="text-xl font-semibold leading-none tabular-nums text-[var(--foreground)]">
               {total}
             </span>
-            <span className="mt-1 text-[10px] text-[var(--muted-foreground)]">Total</span>
+            <span className="mt-1 text-[10px] text-[var(--muted-foreground)]">{t.get('assetsDonut.total')}</span>
           </div>
         </div>
 
