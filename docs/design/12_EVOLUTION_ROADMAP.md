@@ -95,7 +95,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F1-4 | Migración incremental a TypeScript estricto | Tipado en vistas y hooks |
 | F1-5 | Tipos generados desde OpenAPI + validación | Contrato frontend/backend verificable — ✅ generador y prueba de deriva |
 | F1-6 | Unificación de iconos en lucide-react | Menos dependencias |
-| F1-7 | i18n con diccionario central | Textos consistentes y traducibles — ✅ aplicado en vistas activas, Servicios, Línea de tiempo, Topología, shell y páginas globales de proyectos e informes |
+| F1-7 | i18n con diccionario central | Textos consistentes y traducibles — ✅ aplicado en vistas activas, Servicios, Línea de tiempo, Topología, shell, panorama y páginas globales de proyectos e informes |
 | F1-8 | Virtualización de tablas grandes | Rendimiento con proyectos grandes — ✅ tabla de Servicios con ventana de filas |
 | F1-9 | Navegación por teclado en grafos | Accesibilidad real — ✅ Enter/Espacio activan nodos y Escape cierra el detalle |
 | F1-10 | Regresión visual automatizada | Detecta cambios no intencionados |
@@ -177,7 +177,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | M-07 | TypeScript estricto incremental | F1 | P1 | M | A | — | ⏳ |
 | M-08 | Tipos desde OpenAPI y validación | F1 | P1 | M | M | M-07 | ✅ Generado; respuestas sin `response_model` quedan `unknown` |
 | M-09 | Unificar iconos | F1 | P1 | B | B | — | ✅ |
-| M-10 | i18n centralizado | F1 | P1 | M | M | — | 🟡 Shell global, páginas de entrada, detalle de servicio y snapshot; faltan vistas internas del dashboard (Arquitectura, Clases, Riesgos, Cumplimiento, Comparar, Exportar y widgets) |
+| M-10 | i18n centralizado | F1 | P1 | M | M | — | 🟡 Shell global, panorama, páginas de entrada, detalle de servicio y snapshot; faltan vistas internas del dashboard (Arquitectura, Clases, Riesgos, Cumplimiento, Comparar, Exportar) |
 | M-11 | Virtualizar tablas | F1 | P1 | M | B | — | ✅ Servicios con ventana de filas |
 | M-12 | Teclado en grafos | F1 | P1 | M | M | M-06 | ✅ Enter/Espacio y Escape en Topología y Servicios |
 | M-13 | Matriz de capacidades de analizadores | F2 | P2 | M | M | — | ✅ |

@@ -395,6 +395,17 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - `ProjectDashboard.test.tsx` verifica el anuncio de carga en ambos idiomas.
 - Resultado acumulado: 29 archivos / 125 pruebas correctas; bundle 1.336,8 KB gzip total y 156,6 KB de chunk máximo.
 
+### 2.40 i18n del panel de panorama y de sus widgets
+
+- `OverviewDashboard` era la vista principal que aún mezclaba español fijo con datos reales: hero del proyecto, puntuación global, metadatos, aviso de Semgrep y encabezado del mapa del sistema.
+- Todo el panel usa ahora `overviewView.*` en español e inglés, incluida la banda de puntuación (`Sólida`, `Moderada`, `En riesgo`, `Crítica`, `Sin puntuación`) y el botón de revisión de riesgos.
+- Se localizaron los widgets que alimentan el panel: `KPICardsSection`, `QuickInsights`, `RiskAlertFeed`, `HealthGauge`, `AssetsDonut`, `ComplianceBars`, `TrendsChart`, `AnalysisTimeline` y `TopologyCard`, además de las etiquetas de `SeverityBadge` y el panel de entrega `ExportReportPanel`.
+- `TopologyCard` recibe el traductor en la construcción del grafo para que las etiquetas de tipo (`API / Controller`, `Service`, `Data / Repository`, `DTO`), el contador de nodos y conexiones, el detalle del nodo y la leyenda sean coherentes en ambos idiomas.
+- `badge.tsx` deja de tener etiquetas en español en una constante de módulo: guarda claves `severity.*` y las resuelve con el hook, de modo que cualquier insignia de severidad cambia con el idioma.
+- `ExportReportPanel` elimina los fallbacks duplicados y usa las claves `exportReportPanel.*` y `exportView.*` ya existentes; se añadió `pdfHint` para explicar que el PDF agrupa los tres informes.
+- `OverviewDashboard.test.tsx` cubre el hero y los metadatos en es/en, el aviso condicional de Semgrep y la presencia de los diez bloques del panel, con los hijos pesados simulados.
+- Verificado con `vitest`, `vite build` y `check-bundle`; el panel se comprobó en el navegador real en ambos idiomas.
+
 ---
 
 ## 3. Validación acumulada
@@ -407,9 +418,9 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 14 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
 | `pytest -q` | 1.128 pruebas correctas, 12 omitidas |
-| `npm test` | 29 archivos / 125 pruebas correctas |
+| `npm test` | 30 archivos / 129 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.332,6 KB total, 156,6 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.338,7 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 8 pruebas E2E correctas (rutas, exportaciones, PDFs y redirección legacy), 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |
