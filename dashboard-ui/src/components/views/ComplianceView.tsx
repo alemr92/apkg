@@ -4,40 +4,41 @@ import { CheckCircle2, Download, Info, ShieldAlert, ShieldCheck } from 'lucide-r
 import type { AnalysisModel } from '@/types';
 import { api } from '@/lib/api';
 import { PageHeader, PremiumCard, SectionHeader, StatusPill } from '@/components/premium';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface ComplianceViewProps {
   model: AnalysisModel;
 }
 
-const DIMENSION_META: Record<string, { label: string; description: string; color: string }> = {
+const DIMENSION_META: Record<string, { labelKey: string; descriptionKey: string; color: string }> = {
   maintainability: {
-    label: 'Mantenibilidad',
-    description: 'Facilidad para modificar y extender el código sin introducir regresiones.',
+    labelKey: 'complianceView.dimensionMeta.maintainability.label',
+    descriptionKey: 'complianceView.dimensionMeta.maintainability.description',
     color: 'var(--teal)',
   },
   modularity: {
-    label: 'Modularidad',
-    description: 'Separación de responsabilidades entre módulos y paquetes.',
+    labelKey: 'complianceView.dimensionMeta.modularity.label',
+    descriptionKey: 'complianceView.dimensionMeta.modularity.description',
     color: 'var(--gold)',
   },
   cohesion: {
-    label: 'Cohesión',
-    description: 'Grado en que cada componente agrupa responsabilidades relacionadas.',
+    labelKey: 'complianceView.dimensionMeta.cohesion.label',
+    descriptionKey: 'complianceView.dimensionMeta.cohesion.description',
     color: 'var(--sky)',
   },
   complexity: {
-    label: 'Complejidad',
-    description: 'Control de la complejidad ciclomática y del tamaño de los métodos.',
+    labelKey: 'complianceView.dimensionMeta.complexity.label',
+    descriptionKey: 'complianceView.dimensionMeta.complexity.description',
     color: 'var(--rose)',
   },
   layering: {
-    label: 'Capas',
-    description: 'Respeto de las dependencias permitidas entre capas arquitectónicas.',
+    labelKey: 'complianceView.dimensionMeta.layering.label',
+    descriptionKey: 'complianceView.dimensionMeta.layering.description',
     color: 'var(--coral)',
   },
   coupling: {
-    label: 'Acoplamiento',
-    description: 'Dependencias entrantes y salientes entre entidades del sistema.',
+    labelKey: 'complianceView.dimensionMeta.coupling.label',
+    descriptionKey: 'complianceView.dimensionMeta.coupling.description',
     color: 'var(--emerald)',
   },
 };
@@ -56,10 +57,10 @@ function statusFor(score: number): 'pass' | 'partial' | 'fail' {
   return 'fail';
 }
 
-const STATUS_LABEL: Record<'pass' | 'partial' | 'fail', string> = {
-  pass: 'Adecuado',
-  partial: 'Parcial',
-  fail: 'Requiere atención',
+const STATUS_KEYS: Record<'pass' | 'partial' | 'fail', string> = {
+  pass: 'complianceView.dimensionStatus.pass',
+  partial: 'complianceView.dimensionStatus.partial',
+  fail: 'complianceView.dimensionStatus.fail',
 };
 
 const STATUS_TONE = {
@@ -69,6 +70,7 @@ const STATUS_TONE = {
 } as const;
 
 export function ComplianceView({ model }: ComplianceViewProps) {
+  const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
   const [generating, setGenerating] = useState(false);
   const [pdfError, setPdfError] = useState('');
@@ -76,17 +78,20 @@ export function ComplianceView({ model }: ComplianceViewProps) {
   const dimensions = useMemo(() => {
     const raw = (model as any)?.architecture_analysis?.score?.dimensions || {};
     return Object.entries(DIMENSION_META)
+      .filter(([key]) => raw[key] !== undefined && raw[key] !== null)
       .map(([key, meta]) => {
         const score = Math.round(toNumber(raw[key]));
         return {
           key,
           ...meta,
+          label: t.get(meta.labelKey),
+          description: t.get(meta.descriptionKey),
           score,
           status: statusFor(score),
         };
       })
       .sort((a, b) => a.score - b.score);
-  }, [model]);
+  }, [model, t]);
 
   const smells = useMemo(() => {
     const list = (model as any)?.smell_analysis?.smells;
@@ -128,7 +133,7 @@ export function ComplianceView({ model }: ComplianceViewProps) {
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (err: any) {
-      setPdfError(err?.message || 'No se pudo generar el PDF. Ejecuta un análisis primero.');
+      setPdfError(err?.message || t.get('complianceView.pdfError'));
     } finally {
       setGenerating(false);
     }
@@ -137,17 +142,23 @@ export function ComplianceView({ model }: ComplianceViewProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Calidad"
-        title="Salud y preparación técnica"
-        description="Evaluación de las dimensiones estructurales del análisis. No es una certificación de cumplimiento normativo."
+        eyebrow={t.get('complianceView.eyebrow')}
+        title={t.get('complianceView.title')}
+        description={t.get('complianceView.description')}
         meta={
           <span className="text-xs text-[var(--muted-foreground)]">
-            Preparación global: {readiness}/100
+            {t.replace(t.get('complianceView.readiness'), { score: readiness })}
           </span>
         }
         actions={
           <StatusPill tone={readiness >= 70 ? 'emerald' : readiness >= 50 ? 'gold' : 'coral'}>
-            {readiness >= 70 ? 'Base sólida' : readiness >= 50 ? 'Mejorable' : 'Frágil'}
+            {t.get(
+              readiness >= 70
+                ? 'complianceView.statuses.solid'
+                : readiness >= 50
+                  ? 'complianceView.statuses.improving'
+                  : 'complianceView.statuses.fragile',
+            )}
           </StatusPill>
         }
       />
@@ -155,11 +166,10 @@ export function ComplianceView({ model }: ComplianceViewProps) {
       <div className="flex items-start gap-3 rounded-xl border border-[color-mix(in_oklch,var(--gold)_28%,var(--border))] bg-[color-mix(in_oklch,var(--gold)_7%,var(--surface))] p-4">
         <Info size={18} className="mt-0.5 flex-shrink-0 text-[var(--gold)]" aria-hidden="true" />
         <div className="text-xs leading-relaxed text-[var(--muted-foreground)]">
-          <p className="font-semibold text-[var(--foreground)]">Alcance de esta vista</p>
-          <p className="mt-1">
-            APKG analiza el código de forma determinista. Las puntuaciones reflejan estructura, capas, cohesión y
-            acoplamiento reales. No emiten certificaciones SOC 2, ISO 27001, NIST, PCI DSS ni HIPAA.
+          <p className="font-semibold text-[var(--foreground)]">
+            {t.get('complianceView.scopeTitle')}
           </p>
+          <p className="mt-1">{t.get('complianceView.scopeBody')}</p>
         </div>
       </div>
 
@@ -187,8 +197,12 @@ export function ComplianceView({ model }: ComplianceViewProps) {
               />
             </div>
             <div className="mt-3 flex items-center justify-between">
-              <span className="text-[11px] text-[var(--muted-foreground)]">Escala 0–100</span>
-              <StatusPill tone={STATUS_TONE[dimension.status]}>{STATUS_LABEL[dimension.status]}</StatusPill>
+              <span className="text-[11px] text-[var(--muted-foreground)]">
+                {t.get('complianceView.scale')}
+              </span>
+              <StatusPill tone={STATUS_TONE[dimension.status]}>
+                {t.get(STATUS_KEYS[dimension.status])}
+              </StatusPill>
             </div>
           </PremiumCard>
         ))}
@@ -197,14 +211,14 @@ export function ComplianceView({ model }: ComplianceViewProps) {
       <div className="grid grid-cols-12 gap-4">
         <PremiumCard className="col-span-12 p-5 lg:col-span-7">
           <SectionHeader
-            title="Brechas prioritarias"
-            description="Dimensiones por debajo del umbral de 70. Ordenadas de menor a mayor puntuación."
+            title={t.get('complianceView.gapsTitle')}
+            description={t.get('complianceView.gapsDesc')}
           />
           <div className="mt-4 space-y-2">
             {gaps.length === 0 ? (
               <div className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-xs text-[var(--emerald)]">
                 <CheckCircle2 size={16} aria-hidden="true" />
-                Todas las dimensiones evaluadas superan el umbral de 70.
+                {t.get('complianceView.allPass')}
               </div>
             ) : (
               gaps.map((gap) => (
@@ -231,18 +245,26 @@ export function ComplianceView({ model }: ComplianceViewProps) {
 
         <PremiumCard className="col-span-12 p-5 lg:col-span-5">
           <SectionHeader
-            title="Indicadores verificables"
-            description="Datos contados directamente sobre el modelo de análisis."
+            title={t.get('complianceView.indicatorsTitle')}
+            description={t.get('complianceView.indicatorsDesc')}
           />
           <div className="mt-4 space-y-2">
             {[
-              { label: 'Clases analizadas', value: classes },
-              { label: 'Endpoints detectados', value: endpoints },
-              { label: 'Hallazgos estáticos', value: smells.length },
-              { label: 'Hallazgos críticos', value: criticalCount, danger: criticalCount > 0 },
-              { label: 'Nodos del grafo', value: graph.num_nodes ?? 0 },
-              { label: 'Aristas del grafo', value: graph.num_edges ?? 0 },
-              { label: 'Ciclos detectados', value: graph.num_cycles ?? 0, danger: (graph.num_cycles ?? 0) > 0 },
+              { label: t.get('complianceView.indicators.classes'), value: classes },
+              { label: t.get('complianceView.indicators.endpoints'), value: endpoints },
+              { label: t.get('complianceView.indicators.smells'), value: smells.length },
+              {
+                label: t.get('complianceView.indicators.critical'),
+                value: criticalCount,
+                danger: criticalCount > 0,
+              },
+              { label: t.get('complianceView.indicators.nodes'), value: graph.num_nodes ?? 0 },
+              { label: t.get('complianceView.indicators.edges'), value: graph.num_edges ?? 0 },
+              {
+                label: t.get('complianceView.indicators.cycles'),
+                value: graph.num_cycles ?? 0,
+                danger: (graph.num_cycles ?? 0) > 0,
+              },
             ].map((item) => (
               <div
                 key={item.label}
@@ -274,7 +296,7 @@ export function ComplianceView({ model }: ComplianceViewProps) {
           ) : (
             <Download size={15} aria-hidden="true" />
           )}
-          {generating ? 'Generando…' : 'Exportar resumen del proyecto'}
+          {generating ? t.get('complianceView.generating') : t.get('complianceView.exportSummary')}
         </button>
       </div>
     </div>

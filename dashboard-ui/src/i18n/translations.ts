@@ -1475,6 +1475,70 @@ export const translations = {
       defaultEntity: 'Entidad',
       layerViolationFallback: 'Violación de capas detectada',
     },
+    complianceView: {
+      eyebrow: 'Calidad',
+      title: 'Salud y preparación técnica',
+      description:
+        'Evaluación de las dimensiones estructurales del análisis. No es una certificación de cumplimiento normativo.',
+      readiness: 'Preparación global: {score}/100',
+      statuses: {
+        solid: 'Base sólida',
+        improving: 'Mejorable',
+        fragile: 'Frágil',
+      },
+      scopeTitle: 'Alcance de esta vista',
+      scopeBody:
+        'APKG analiza el código de forma determinista. Las puntuaciones reflejan estructura, capas, cohesión y acoplamiento reales. No emiten certificaciones SOC 2, ISO 27001, NIST, PCI DSS ni HIPAA.',
+      scale: 'Escala 0–100',
+      dimensionStatus: {
+        pass: 'Adecuado',
+        partial: 'Parcial',
+        fail: 'Requiere atención',
+      },
+      dimensionMeta: {
+        maintainability: {
+          label: 'Mantenibilidad',
+          description: 'Facilidad para modificar y extender el código sin introducir regresiones.',
+        },
+        modularity: {
+          label: 'Modularidad',
+          description: 'Separación de responsabilidades entre módulos y paquetes.',
+        },
+        cohesion: {
+          label: 'Cohesión',
+          description: 'Grado en que cada componente agrupa responsabilidades relacionadas.',
+        },
+        complexity: {
+          label: 'Complejidad',
+          description: 'Control de la complejidad ciclomática y del tamaño de los métodos.',
+        },
+        layering: {
+          label: 'Capas',
+          description: 'Respeto de las dependencias permitidas entre capas arquitectónicas.',
+        },
+        coupling: {
+          label: 'Acoplamiento',
+          description: 'Dependencias entrantes y salientes entre entidades del sistema.',
+        },
+      },
+      gapsTitle: 'Brechas prioritarias',
+      gapsDesc: 'Dimensiones por debajo del umbral de 70. Ordenadas de menor a mayor puntuación.',
+      allPass: 'Todas las dimensiones evaluadas superan el umbral de 70.',
+      indicatorsTitle: 'Indicadores verificables',
+      indicatorsDesc: 'Datos contados directamente sobre el modelo de análisis.',
+      indicators: {
+        classes: 'Clases analizadas',
+        endpoints: 'Endpoints detectados',
+        smells: 'Hallazgos estáticos',
+        critical: 'Hallazgos críticos',
+        nodes: 'Nodos del grafo',
+        edges: 'Aristas del grafo',
+        cycles: 'Ciclos detectados',
+      },
+      pdfError: 'No se pudo generar el PDF. Ejecuta un análisis primero.',
+      generating: 'Generando…',
+      exportSummary: 'Exportar resumen del proyecto',
+    },
   },
 
   en: {
@@ -2945,6 +3009,70 @@ export const translations = {
       unknownEntity: 'Unknown entity',
       defaultEntity: 'Entity',
       layerViolationFallback: 'Layer violation detected',
+    },
+    complianceView: {
+      eyebrow: 'Quality',
+      title: 'Health and technical readiness',
+      description:
+        'Assessment of the structural dimensions of the analysis. It is not a regulatory compliance certification.',
+      readiness: 'Global readiness: {score}/100',
+      statuses: {
+        solid: 'Solid base',
+        improving: 'Needs work',
+        fragile: 'Fragile',
+      },
+      scopeTitle: 'Scope of this view',
+      scopeBody:
+        'APKG analyzes code deterministically. Scores reflect real structure, layering, cohesion and coupling. They do not issue SOC 2, ISO 27001, NIST, PCI DSS or HIPAA certifications.',
+      scale: 'Scale 0–100',
+      dimensionStatus: {
+        pass: 'Adequate',
+        partial: 'Partial',
+        fail: 'Needs attention',
+      },
+      dimensionMeta: {
+        maintainability: {
+          label: 'Maintainability',
+          description: 'Ease of modifying and extending the code without introducing regressions.',
+        },
+        modularity: {
+          label: 'Modularity',
+          description: 'Separation of responsibilities between modules and packages.',
+        },
+        cohesion: {
+          label: 'Cohesion',
+          description: 'Degree to which each component groups related responsibilities.',
+        },
+        complexity: {
+          label: 'Complexity',
+          description: 'Control of cyclomatic complexity and method size.',
+        },
+        layering: {
+          label: 'Layering',
+          description: 'Respect for the allowed dependencies between architectural layers.',
+        },
+        coupling: {
+          label: 'Coupling',
+          description: 'Incoming and outgoing dependencies between system entities.',
+        },
+      },
+      gapsTitle: 'Priority gaps',
+      gapsDesc: 'Dimensions below the threshold of 70. Ordered from lowest to highest score.',
+      allPass: 'Every evaluated dimension exceeds the threshold of 70.',
+      indicatorsTitle: 'Verifiable indicators',
+      indicatorsDesc: 'Data counted directly from the analysis model.',
+      indicators: {
+        classes: 'Classes analyzed',
+        endpoints: 'Endpoints detected',
+        smells: 'Static findings',
+        critical: 'Critical findings',
+        nodes: 'Graph nodes',
+        edges: 'Graph edges',
+        cycles: 'Cycles detected',
+      },
+      pdfError: 'The PDF could not be generated. Run an analysis first.',
+      generating: 'Generating…',
+      exportSummary: 'Export project summary',
     },
   },
 };
