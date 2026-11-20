@@ -6,6 +6,7 @@ import { usePagination } from '@/hooks/usePagination';
 import { Pagination } from '@/components/ui/Pagination';
 import type { AnalysisModel } from '@/types';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface RisksViewProps {
   model: AnalysisModel;
@@ -19,31 +20,24 @@ const SEVERITY_COLORS: Record<string, string> = {
   info: 'var(--muted-foreground)',
 };
 
-const SEVERITY_LABELS: Record<string, string> = {
-  critical: 'Crítico',
-  high: 'Alto',
-  medium: 'Medio',
-  low: 'Bajo',
-  info: 'Informativo',
-};
-
-const SMELL_LABELS: Record<string, string> = {
-  layer_violation: 'Violación de capas',
-  fat_controller: 'Controlador con exceso de responsabilidad',
-  god_class: 'Clase con exceso de responsabilidad',
-  low_cohesion: 'Baja cohesión',
-  cyclic_dependency: 'Dependencia circular',
-  circular_dependency: 'Dependencia circular',
-  long_method: 'Método largo',
-  high_coupling: 'Acoplamiento alto',
-  code_duplication: 'Duplicación de código',
-  excessive_dependencies: 'Exceso de dependencias',
-  security_vulnerability: 'Vulnerabilidad de seguridad',
+const SMELL_KEYS: Record<string, string> = {
+  layer_violation: 'risksView.smells.layer_violation',
+  fat_controller: 'risksView.smells.fat_controller',
+  god_class: 'risksView.smells.god_class',
+  low_cohesion: 'risksView.smells.low_cohesion',
+  cyclic_dependency: 'risksView.smells.cyclic_dependency',
+  circular_dependency: 'risksView.smells.circular_dependency',
+  long_method: 'risksView.smells.long_method',
+  high_coupling: 'risksView.smells.high_coupling',
+  code_duplication: 'risksView.smells.code_duplication',
+  excessive_dependencies: 'risksView.smells.excessive_dependencies',
+  security_vulnerability: 'risksView.smells.security_vulnerability',
 };
 
 const SEVERITY_KEYS = ['critical', 'high', 'medium', 'low', 'info'];
 
 export function RisksView({ model }: RisksViewProps) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [severityFilter, setSeverityFilter] = useState<string>('all');
   const [selectedRisk, setSelectedRisk] = useState<any>(null);
@@ -73,11 +67,11 @@ export function RisksView({ model }: RisksViewProps) {
     if (!Array.isArray(smells)) return [];
     return smells.map((smell: any, index: number) => {
       const type = String(smell.type || 'smell');
-      const entity = String(smell.entity || 'Entidad desconocida');
+      const entity = String(smell.entity || t.get('risksView.unknownEntity'));
       return {
         id: `${type}-${entity}-${index}`,
         type,
-        typeLabel: SMELL_LABELS[type] || type,
+        typeLabel: SMELL_KEYS[type] ? t.get(SMELL_KEYS[type]) : type,
         severity: String(smell.severity || 'info').toLowerCase(),
         component: entity,
         description: (smell.description || '')
@@ -88,7 +82,7 @@ export function RisksView({ model }: RisksViewProps) {
         filePath: smell.file_path || null,
       };
     });
-  }, [model]);
+  }, [model, t]);
 
   const reviewedSet = useMemo(() => new Set(reviewedRisks), [reviewedRisks]);
 
@@ -119,7 +113,7 @@ export function RisksView({ model }: RisksViewProps) {
   );
 
   const donutData = SEVERITY_KEYS.filter((key) => counts[key] > 0).map((key) => ({
-    name: SEVERITY_LABELS[key] || key,
+    name: t.get(`risksView.severities.${key}`),
     value: counts[key] || 0,
     color: SEVERITY_COLORS[key],
   }));
@@ -132,23 +126,30 @@ export function RisksView({ model }: RisksViewProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Calidad"
-        title="Riesgos y hallazgos"
-        description="Hallazgos estáticos deterministas del analizador: violaciones de capas, controladores con exceso de responsabilidad y acoplamiento."
+        eyebrow={t.get('risksView.eyebrow')}
+        title={t.get('risksView.title')}
+        description={t.get('risksView.description')}
         meta={
           <span className="text-xs text-[var(--muted-foreground)]">
-            {risks.length} hallazgos · {affectedEntities} entidades afectadas
+            {t.replace(t.get('risksView.meta'), {
+              findings: risks.length,
+              entities: affectedEntities,
+            })}
           </span>
         }
-        actions={<StatusPill tone="coral">{counts.critical || 0} críticos</StatusPill>}
+        actions={
+          <StatusPill tone="coral">
+            {t.replace(t.get('risksView.criticalPill'), { count: counts.critical || 0 })}
+          </StatusPill>
+        }
       />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
-          { label: 'Hallazgos totales', value: risks.length, color: 'var(--foreground)' },
-          { label: 'Críticos', value: counts.critical || 0, color: 'var(--coral)' },
-          { label: 'Medios', value: counts.medium || 0, color: 'var(--sky)' },
-          { label: 'Entidades afectadas', value: affectedEntities, color: 'var(--gold)' },
+          { label: t.get('risksView.stats.total'), value: risks.length, color: 'var(--foreground)' },
+          { label: t.get('risksView.stats.critical'), value: counts.critical || 0, color: 'var(--coral)' },
+          { label: t.get('risksView.stats.medium'), value: counts.medium || 0, color: 'var(--sky)' },
+          { label: t.get('risksView.stats.affected'), value: affectedEntities, color: 'var(--gold)' },
         ].map((stat) => (
           <PremiumCard key={stat.label} className="p-4">
             <p className="text-xs text-[var(--muted-foreground)]">{stat.label}</p>
@@ -161,9 +162,13 @@ export function RisksView({ model }: RisksViewProps) {
 
       <div className="grid grid-cols-12 gap-4">
         <PremiumCard className="col-span-12 p-5 lg:col-span-4">
-          <h3 className="text-sm font-semibold text-[var(--foreground)]">Distribución por severidad</h3>
+          <h3 className="text-sm font-semibold text-[var(--foreground)]">
+            {t.get('risksView.distributionTitle')}
+          </h3>
           {donutData.length === 0 ? (
-            <p className="mt-4 text-xs text-[var(--muted-foreground)]">Sin hallazgos registrados.</p>
+            <p className="mt-4 text-xs text-[var(--muted-foreground)]">
+              {t.get('risksView.distributionEmpty')}
+            </p>
           ) : (
             <>
               <div className="mx-auto mt-2 max-w-[220px]">
@@ -209,42 +214,45 @@ export function RisksView({ model }: RisksViewProps) {
               />
               <input
                 type="text"
-                aria-label="Buscar hallazgos"
+                aria-label={t.get('risksView.searchAria')}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Buscar por tipo, entidad o descripción…"
+                placeholder={t.get('risksView.searchPlaceholder')}
                 className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] py-2 pl-8 pr-3 text-sm text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
               />
             </div>
             <select
-              aria-label="Filtrar por severidad"
+              aria-label={t.get('risksView.filterAria')}
               value={severityFilter}
               onChange={(event) => setSeverityFilter(event.target.value)}
               className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-sm text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
             >
-              <option value="all">Todas las severidades</option>
-              <option value="critical">Crítico</option>
-              <option value="high">Alto</option>
-              <option value="medium">Medio</option>
-              <option value="low">Bajo</option>
-              <option value="info">Informativo</option>
+              <option value="all">{t.get('risksView.allSeverities')}</option>
+              {SEVERITY_KEYS.map((key) => (
+                <option key={key} value={key}>
+                  {t.get(`risksView.severities.${key}`)}
+                </option>
+              ))}
             </select>
             <span className="text-xs text-[var(--muted-foreground)]">
-              {filteredRisks.length} de {risks.length}
+              {t.replace(t.get('risksView.showing'), {
+                filtered: filteredRisks.length,
+                total: risks.length,
+              })}
             </span>
           </div>
 
           <div className="mt-4 max-h-[420px] space-y-2 overflow-y-auto pr-1">
             {risks.length === 0 ? (
               <EmptyState
-                title="Sin hallazgos"
-                description="El análisis no ha registrado problemas estáticos para este proyecto."
+                title={t.get('risksView.emptyTitle')}
+                description={t.get('risksView.emptyDesc')}
                 icon={<ShieldAlert size={20} aria-hidden="true" />}
               />
             ) : filteredRisks.length === 0 ? (
               <EmptyState
-                title="Sin coincidencias"
-                description="Ningún hallazgo coincide con la búsqueda o el filtro de severidad."
+                title={t.get('risksView.noMatchTitle')}
+                description={t.get('risksView.noMatchDesc')}
                 icon={<Search size={20} aria-hidden="true" />}
               />
             ) : (
@@ -275,12 +283,12 @@ export function RisksView({ model }: RisksViewProps) {
                           className="rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase"
                           style={{ background: `color-mix(in oklch, ${color} 18%, transparent)`, color }}
                         >
-                          {SEVERITY_LABELS[risk.severity] || risk.severity}
+                          {t.get(`risksView.severities.${risk.severity}`)}
                         </span>
                         {reviewed && (
                           <span className="inline-flex items-center gap-1 text-[10px] text-[var(--teal)]">
                             <CheckCircle2 size={11} aria-hidden="true" />
-                            Revisado
+                            {t.get('risksView.reviewed')}
                           </span>
                         )}
                       </span>
@@ -311,7 +319,7 @@ export function RisksView({ model }: RisksViewProps) {
               startIndex={pagination.startIndex}
               endIndex={pagination.endIndex}
               onPageChange={pagination.setPage}
-              label="Paginación de hallazgos"
+              label={t.get('risksView.pagination')}
             />
           )}
         </PremiumCard>
@@ -320,12 +328,12 @@ export function RisksView({ model }: RisksViewProps) {
       <Drawer2026
         open={!!selectedRisk}
         onClose={() => setSelectedRisk(null)}
-        title={selectedRisk?.typeLabel || 'Detalle del hallazgo'}
+        title={selectedRisk?.typeLabel || t.get('risksView.drawer.detailTitle')}
         width={520}
       >
         {selectedRisk && (
           <div className="space-y-4">
-            <DrawerSection label="Severidad">
+            <DrawerSection label={t.get('risksView.drawer.severity')}>
               <StatusPill
                 tone={
                   selectedRisk.severity === 'critical'
@@ -337,28 +345,28 @@ export function RisksView({ model }: RisksViewProps) {
                         : 'teal'
                 }
               >
-                {SEVERITY_LABELS[selectedRisk.severity] || selectedRisk.severity}
+                {t.get(`risksView.severities.${selectedRisk.severity}`)}
               </StatusPill>
             </DrawerSection>
 
-            <DrawerSection label="Entidad">
+            <DrawerSection label={t.get('risksView.drawer.entity')}>
               <p className="break-all font-mono text-sm text-[var(--gold)]">{selectedRisk.component}</p>
             </DrawerSection>
 
             {selectedRisk.filePath && (
-              <DrawerSection label="Archivo">
+              <DrawerSection label={t.get('risksView.drawer.file')}>
                 <p className="break-all font-mono text-xs text-[var(--foreground)]">{selectedRisk.filePath}</p>
               </DrawerSection>
             )}
 
-            <DrawerSection label="Descripción">
+            <DrawerSection label={t.get('risksView.drawer.description')}>
               <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
-                {selectedRisk.description || 'Hallazgo detectado por el analizador estático.'}
+                {selectedRisk.description || t.get('risksView.drawer.descriptionFallback')}
               </p>
             </DrawerSection>
 
             {selectedRisk.metrics?.details?.affected_nodes?.length > 0 && (
-              <DrawerSection label="Nodos implicados">
+              <DrawerSection label={t.get('risksView.drawer.nodes')}>
                 <div className="space-y-1.5">
                   {selectedRisk.metrics.details.affected_nodes.map((node: string) => (
                     <div
@@ -372,7 +380,7 @@ export function RisksView({ model }: RisksViewProps) {
               </DrawerSection>
             )}
 
-            <DrawerSection label="Recomendación del analizador">
+            <DrawerSection label={t.get('risksView.drawer.recommendation')}>
               {selectedRisk.recommendation ? (
                 <div className="space-y-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-xs leading-relaxed text-[var(--foreground)]">
                   {String(selectedRisk.recommendation)
@@ -384,7 +392,7 @@ export function RisksView({ model }: RisksViewProps) {
                 </div>
               ) : (
                 <p className="text-sm text-[var(--muted-foreground)]">
-                  El analizador no ha generado una recomendación para este hallazgo.
+                  {t.get('risksView.drawer.recommendationFallback')}
                 </p>
               )}
             </DrawerSection>
@@ -395,18 +403,18 @@ export function RisksView({ model }: RisksViewProps) {
                 onClick={() => handleMarkReviewed(selectedRisk)}
                 className="flex-1 rounded-lg bg-[var(--gold)] px-3 py-1.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90"
               >
-                Marcar como revisado
+                {t.get('risksView.drawer.markReviewed')}
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedRisk(null)}
                 className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
               >
-                Cerrar
+                {t.get('risksView.drawer.close')}
               </button>
             </div>
             <p className="text-[10px] leading-relaxed text-[var(--muted-foreground)]">
-              El estado de revisión se guarda solo en esta sesión del navegador. No modifica el código ni crea tareas.
+              {t.get('risksView.drawer.reviewNote')}
             </p>
           </div>
         )}

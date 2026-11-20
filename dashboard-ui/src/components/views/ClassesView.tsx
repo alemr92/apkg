@@ -4,22 +4,23 @@ import { Boxes, Search } from 'lucide-react';
 import { usePagination } from '@/hooks/usePagination';
 import { Pagination } from '@/components/ui/Pagination';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface ClassesViewProps {
   model: AnalysisModel;
   onSelectEntity?: (entity: any) => void;
 }
 
-const TYPE_LABELS: Record<string, string> = {
-  controller: 'Controlador',
-  restcontroller: 'Controlador',
-  service: 'Servicio',
-  repository: 'Repositorio',
-  dto: 'DTO',
-  entity: 'Entidad',
-  class: 'Clase',
-  config: 'Configuración',
-  mapper: 'Mapper',
+const TYPE_KEYS: Record<string, string> = {
+  controller: 'classesView.types.controller',
+  restcontroller: 'classesView.types.controller',
+  service: 'classesView.types.service',
+  repository: 'classesView.types.repository',
+  dto: 'classesView.types.dto',
+  entity: 'classesView.types.entity',
+  class: 'classesView.types.class',
+  config: 'classesView.types.config',
+  mapper: 'classesView.types.mapper',
 };
 
 function typeColor(type: string) {
@@ -49,6 +50,7 @@ function classComplexity(cls: any): number {
 }
 
 export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
+  const { t } = useTranslation();
   const [search, setSearch] = useState('');
 
   const classes = useMemo(() => {
@@ -96,10 +98,14 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Calidad"
-        title="Clases y componentes"
-        description="Inventario real de clases detectadas por el analizador, con tamaño, acoplamiento y hallazgos estáticos."
-        meta={<span className="text-xs text-[var(--muted-foreground)]">{classes.length} clases analizadas</span>}
+        eyebrow={t.get('classesView.eyebrow')}
+        title={t.get('classesView.title')}
+        description={t.get('classesView.description')}
+        meta={
+          <span className="text-xs text-[var(--muted-foreground)]">
+            {t.replace(t.get('classesView.analyzed'), { count: classes.length })}
+          </span>
+        }
         actions={
           <div className="relative w-56">
             <Search
@@ -110,8 +116,8 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Buscar clase o paquete..."
-              aria-label="Buscar clase o paquete"
+              placeholder={t.get('classesView.searchPlaceholder')}
+              aria-label={t.get('classesView.searchAria')}
               className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] py-2 pl-8 pr-3 text-sm text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
             />
           </div>
@@ -120,8 +126,10 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
 
       {filtered.length === 0 ? (
         <EmptyState
-          title="Sin clases"
-          description={search ? 'Ninguna clase coincide con la búsqueda.' : 'Ejecuta un análisis para poblar el inventario.'}
+          title={t.get('classesView.emptyTitle')}
+          description={
+            search ? t.get('classesView.emptySearch') : t.get('classesView.emptyNoAnalysis')
+          }
           icon={<Boxes size={20} aria-hidden="true" />}
         />
       ) : (
@@ -130,9 +138,21 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
             <table className="w-full border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[var(--border)]">
-                  {['Nombre', 'Tipo', 'Paquete', 'Métodos', 'LOC', 'Complejidad', 'Acoplamiento', 'Riesgo'].map((label) => (
-                    <th key={label} className="px-4 py-2.5 text-left text-[11px] font-semibold text-[var(--muted-foreground)]">
-                      {label}
+                  {[
+                    'name',
+                    'type',
+                    'package',
+                    'methods',
+                    'loc',
+                    'complexity',
+                    'coupling',
+                    'risk',
+                  ].map((column) => (
+                    <th
+                      key={column}
+                      className="px-4 py-2.5 text-left text-[11px] font-semibold text-[var(--muted-foreground)]"
+                    >
+                      {t.get(`classesView.columns.${column}`)}
                     </th>
                   ))}
                 </tr>
@@ -153,7 +173,7 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
                       <td className="px-4 py-2.5 font-medium text-[var(--foreground)]">{cls.name}</td>
                       <td className="px-4 py-2.5">
                         <span className="font-semibold" style={{ color: typeColor(type.toLowerCase()) }}>
-                          {TYPE_LABELS[type.toLowerCase()] || type}
+                          {t.get(TYPE_KEYS[type.toLowerCase()] ?? 'classesView.types.class')}
                         </span>
                       </td>
                       <td className="max-w-[220px] truncate px-4 py-2.5 font-mono text-[10px] text-[var(--faint-foreground)]">
@@ -172,7 +192,7 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
                       <td className="px-4 py-2.5">
                         {risk ? (
                           <StatusPill tone={risk === 'critical' || risk === 'high' ? 'coral' : risk === 'medium' ? 'gold' : 'teal'}>
-                            {risk === 'critical' ? 'Crítico' : risk === 'high' ? 'Alto' : risk === 'medium' ? 'Medio' : 'Bajo'}
+                            {t.get(`severity.${risk}`)}
                           </StatusPill>
                         ) : (
                           <span className="text-[var(--faint-foreground)]">—</span>
@@ -191,7 +211,7 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
             startIndex={pagination.startIndex}
             endIndex={pagination.endIndex}
             onPageChange={pagination.setPage}
-            label="Paginación de clases"
+            label={t.get('classesView.pagination')}
           />
         </PremiumCard>
       )}
