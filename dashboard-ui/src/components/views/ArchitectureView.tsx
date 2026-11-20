@@ -4,62 +4,63 @@ import type { AnalysisModel } from '@/types';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { EmptyState, PageHeader, PremiumCard, SectionHeader, StatusPill } from '@/components/premium';
 import { Check, Layers, X } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface ArchitectureViewProps {
   model: AnalysisModel;
 }
 
 const TABS = [
-  { id: 'layers', label: 'Capas' },
-  { id: 'modules', label: 'Módulos' },
-  { id: 'dependencies', label: 'Dependencias' },
-  { id: 'hotspots', label: 'Hotspots' },
+  { id: 'layers', labelKey: 'architectureView.tabs.layers' },
+  { id: 'modules', labelKey: 'architectureView.tabs.modules' },
+  { id: 'dependencies', labelKey: 'architectureView.tabs.dependencies' },
+  { id: 'hotspots', labelKey: 'architectureView.tabs.hotspots' },
 ] as const;
 
-const LAYER_META: Record<string, { label: string; description: string; color: string }> = {
+const LAYER_META: Record<string, { labelKey: string; descriptionKey: string; color: string }> = {
   controllers: {
-    label: 'Presentación',
-    description: 'Controladores y puntos de entrada HTTP',
+    labelKey: 'architectureView.layerMeta.controllers.label',
+    descriptionKey: 'architectureView.layerMeta.controllers.description',
     color: 'var(--sky)',
   },
   services: {
-    label: 'Aplicación',
-    description: 'Servicios y casos de uso',
+    labelKey: 'architectureView.layerMeta.services.label',
+    descriptionKey: 'architectureView.layerMeta.services.description',
     color: 'var(--gold)',
   },
   dtos: {
-    label: 'Dominio',
-    description: 'DTOs, modelos y contratos',
+    labelKey: 'architectureView.layerMeta.dtos.label',
+    descriptionKey: 'architectureView.layerMeta.dtos.description',
     color: 'var(--teal)',
   },
   repositories: {
-    label: 'Infraestructura',
-    description: 'Repositorios y acceso a datos',
+    labelKey: 'architectureView.layerMeta.repositories.label',
+    descriptionKey: 'architectureView.layerMeta.repositories.description',
     color: 'var(--rose)',
   },
 };
 
-const DIMENSION_LABELS: Record<string, string> = {
-  maintainability: 'Mantenibilidad',
-  modularity: 'Modularidad',
-  cohesion: 'Cohesión',
-  complexity: 'Complejidad',
-  layering: 'Capas',
-  coupling: 'Acoplamiento',
+const DIMENSION_KEYS: Record<string, string> = {
+  maintainability: 'architectureView.dimensions.maintainability',
+  modularity: 'architectureView.dimensions.modularity',
+  cohesion: 'architectureView.dimensions.cohesion',
+  complexity: 'architectureView.dimensions.complexity',
+  layering: 'architectureView.dimensions.layering',
+  coupling: 'architectureView.dimensions.coupling',
 };
 
-const ENTITY_TYPE_LABELS: Record<string, string> = {
-  controllers: 'Controladores',
-  services: 'Servicios',
-  repositories: 'Repositorios',
-  dtos: 'DTOs',
-  configs: 'Configuración',
-  mappers: 'Mappers',
-  restcontroller: 'Controlador',
-  service: 'Servicio',
-  repository: 'Repositorio',
-  class: 'Clase',
-  entity: 'Entidad',
+const ENTITY_TYPE_KEYS: Record<string, string> = {
+  controllers: 'architectureView.types.controllers',
+  services: 'architectureView.types.services',
+  repositories: 'architectureView.types.repositories',
+  dtos: 'architectureView.types.dtos',
+  configs: 'architectureView.types.configs',
+  mappers: 'architectureView.types.mappers',
+  restcontroller: 'architectureView.types.restcontroller',
+  service: 'architectureView.types.service',
+  repository: 'architectureView.types.repository',
+  class: 'architectureView.types.class',
+  entity: 'architectureView.types.entity',
 };
 
 function round(value: unknown) {
@@ -74,18 +75,12 @@ function layerColor(score: number) {
   return 'var(--rose)';
 }
 
-const MODULE_COLORS: Record<string, string> = {
-  Presentación: 'var(--sky)',
-  Aplicación: 'var(--gold)',
-  Dominio: 'var(--teal)',
-  Infraestructura: 'var(--rose)',
-};
-
 function TreemapCell(props: any) {
+  const { t } = useTranslation();
   const { x, y, width, height, name, size, payload } = props;
   const displayName = name || payload?.name || '';
   const displaySize = size ?? payload?.size ?? 0;
-  const color = payload?.color || MODULE_COLORS[displayName] || 'var(--gold)';
+  const color = payload?.color || 'var(--gold)';
   return (
     <g>
       <rect x={x} y={y} width={width} height={height} fill={color} stroke="var(--surface)" strokeWidth={2} rx={6} />
@@ -95,7 +90,7 @@ function TreemapCell(props: any) {
             {displayName}
           </text>
           <text x={x + width / 2} y={y + height / 2 + 12} textAnchor="middle" fill="rgba(7,17,15,0.72)" fontSize={9}>
-            {displaySize} {displaySize === 1 ? 'entidad' : 'entidades'}
+            {displaySize} {t.get(displaySize === 1 ? 'architectureView.entitiesOne' : 'architectureView.entitiesMany')}
           </text>
         </>
       )}
@@ -104,6 +99,7 @@ function TreemapCell(props: any) {
 }
 
 export function ArchitectureView({ model }: ArchitectureViewProps) {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<(typeof TABS)[number]['id']>('layers');
   const [showViolations, setShowViolations] = useState(false);
   const setSelectedComponent = useDashboardStore((s) => s.setSelectedComponent);
@@ -111,7 +107,9 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
   const archAnalysis = (model as any)?.architecture_analysis;
   const graph = archAnalysis?.graph;
   const projectName =
-    (model as any)?.metadata?.project_name || (model as any)?.project_name || 'Proyecto';
+    (model as any)?.metadata?.project_name ||
+    (model as any)?.project_name ||
+    t.get('architectureView.title');
 
   const layers = useMemo(() => {
     const entities = (model as any)?.entities || {};
@@ -132,13 +130,13 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
         return {
           id: index,
           key,
-          label: DIMENSION_LABELS[key] || key,
+          label: DIMENSION_KEYS[key] ? t.get(DIMENSION_KEYS[key]) : key,
           score,
           pass: score >= 70,
         };
       })
       .sort((a, b) => a.score - b.score);
-  }, [archAnalysis]);
+  }, [archAnalysis, t]);
 
   const layerViolations = useMemo(() => {
     const smells = (model as any)?.smell_analysis?.smells;
@@ -149,15 +147,15 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
         const details = smell.metrics?.details || {};
         return {
           id: index,
-          entity: smell.entity || 'Entidad desconocida',
-          description: smell.description || 'Violación de capas detectada',
+          entity: smell.entity || t.get('architectureView.unknownEntity'),
+          description: smell.description || t.get('architectureView.layerViolationFallback'),
           severity: smell.severity || 'critical',
           fromLayer: details.source_layer || '',
           toLayer: details.target_layer || '',
           expected: details.expected_intermediate || '',
         };
       });
-  }, [model]);
+  }, [model, t]);
 
   const modules = useMemo(() => {
     const entities = (model as any)?.entities || {};
@@ -167,14 +165,14 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
         const items = entities[key] || [];
         return {
           key,
-          name: LAYER_META[key]?.label || key,
+          name: LAYER_META[key] ? t.get(LAYER_META[key].labelKey) : key,
           color: LAYER_META[key]?.color || 'var(--gold)',
           size: items.length,
           items,
         };
       })
       .filter((module) => module.size > 0);
-  }, [model]);
+  }, [model, t]);
 
   const dependencyMatrix = useMemo(() => {
     const entities = (model as any)?.entities || {};
@@ -243,7 +241,7 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
     if (!Array.isArray(list)) return [];
     return list
       .map((hotspot: any) => ({
-        name: hotspot.name || 'Entidad',
+        name: hotspot.name || t.get('architectureView.defaultEntity'),
         type: hotspot.type || 'class',
         inDegree: hotspot.in_degree ?? 0,
         outDegree: hotspot.out_degree ?? 0,
@@ -251,7 +249,7 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
         score: Number(hotspot.score ?? 0),
       }))
       .sort((a, b) => b.score - a.score);
-  }, [graph]);
+  }, [graph, t]);
 
   const handleViolationClick = (entity: string) => {
     const className = entity.split('.')[0]?.split('/').pop() || entity;
@@ -275,13 +273,13 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
     return (
       <div className="space-y-6">
         <PageHeader
-          eyebrow="Arquitectura"
-          title="Arquitectura del sistema"
-          description="La arquitectura aparecerá aquí después del primer análisis del proyecto."
+          eyebrow={t.get('architectureView.eyebrow')}
+          title={t.get('architectureView.title')}
+          description={t.get('architectureView.emptyHeaderDesc')}
         />
         <EmptyState
-          title="Sin datos de arquitectura"
-          description="Ejecuta un análisis para descubrir capas, dependencias y hotspots reales del repositorio."
+          title={t.get('architectureView.emptyTitle')}
+          description={t.get('architectureView.emptyDesc')}
           icon={<Layers size={20} aria-hidden="true" />}
         />
       </div>
@@ -298,10 +296,19 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
             <PremiumCard key={key} className="p-5">
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-full" style={{ background: meta.color }} aria-hidden="true" />
-                <span className="text-sm font-semibold text-[var(--foreground)]">{meta.label}</span>
-                <span className="text-xs text-[var(--faint-foreground)]">{meta.description}</span>
+                <span className="text-sm font-semibold text-[var(--foreground)]">
+                  {t.get(meta.labelKey)}
+                </span>
+                <span className="text-xs text-[var(--faint-foreground)]">
+                  {t.get(meta.descriptionKey)}
+                </span>
                 <span className="ml-auto text-xs tabular-nums text-[var(--muted-foreground)]">
-                  {items.length} {items.length === 1 ? 'entidad' : 'entidades'}
+                  {items.length}{' '}
+                  {t.get(
+                    items.length === 1
+                      ? 'architectureView.entitiesOne'
+                      : 'architectureView.entitiesMany',
+                  )}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -317,7 +324,9 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
                     </button>
                   ))
                 ) : (
-                  <span className="text-xs text-[var(--muted-foreground)]">Sin entidades en esta capa.</span>
+                  <span className="text-xs text-[var(--muted-foreground)]">
+                    {t.get('architectureView.noEntities')}
+                  </span>
                 )}
               </div>
             </PremiumCard>
@@ -327,7 +336,10 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
 
       <div className="col-span-12 space-y-4 lg:col-span-4">
         <PremiumCard className="p-5">
-          <SectionHeader title="Puntuación por dimensión" description="Escala 0–100; por debajo de 70 requiere atención." />
+          <SectionHeader
+            title={t.get('architectureView.dimensionsTitle')}
+            description={t.get('architectureView.dimensionsDesc')}
+          />
           <div className="mt-4 space-y-3">
             {layerRules.length > 0 ? (
               layerRules.map((rule) => (
@@ -348,7 +360,9 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
                 </div>
               ))
             ) : (
-              <p className="text-xs text-[var(--muted-foreground)]">Sin reglas de capas definidas.</p>
+              <p className="text-xs text-[var(--muted-foreground)]">
+                {t.get('architectureView.noDimensions')}
+              </p>
             )}
           </div>
         </PremiumCard>
@@ -361,13 +375,21 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
             aria-expanded={showViolations}
           >
             <div>
-              <h3 className="text-sm font-semibold text-[var(--foreground)]">Violaciones de capas</h3>
+              <h3 className="text-sm font-semibold text-[var(--foreground)]">
+                {t.get('architectureView.violationsTitle')}
+              </h3>
               <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
-                {layerViolations.length} saltos de capa detectados
+                {t.replace(t.get('architectureView.violationsCount'), {
+                  count: layerViolations.length,
+                })}
               </p>
             </div>
             <StatusPill tone={layerViolations.length > 0 ? 'coral' : 'emerald'}>
-              {layerViolations.length > 0 ? 'Revisar' : 'Correcto'}
+              {t.get(
+                layerViolations.length > 0
+                  ? 'architectureView.review'
+                  : 'architectureView.ok',
+              )}
             </StatusPill>
           </button>
           {showViolations && (
@@ -389,14 +411,18 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
                     {(violation.fromLayer || violation.toLayer) && (
                       <p className="mt-1 font-mono text-[10px] text-[var(--faint-foreground)]">
                         {violation.fromLayer || '—'} → {violation.toLayer || '—'}
-                        {violation.expected ? ` · esperado: ${violation.expected}` : ''}
+                        {violation.expected
+                          ? t.replace(t.get('architectureView.expected'), {
+                              layer: violation.expected,
+                            })
+                          : ''}
                       </p>
                     )}
                   </div>
                 ))
               ) : (
                 <p className="py-4 text-center text-xs text-[var(--muted-foreground)]">
-                  No se han detectado violaciones de capas.
+                  {t.get('architectureView.noViolations')}
                 </p>
               )}
             </div>
@@ -408,11 +434,17 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
 
   const renderModules = () =>
     modules.length === 0 ? (
-      <EmptyState title="Sin datos de módulos" description="No hay entidades clasificadas por capa en este snapshot." />
+      <EmptyState
+        title={t.get('architectureView.modulesEmptyTitle')}
+        description={t.get('architectureView.modulesEmptyDesc')}
+      />
     ) : (
       <div className="grid grid-cols-12 gap-4">
         <PremiumCard className="col-span-12 p-5 lg:col-span-8">
-          <SectionHeader title="Composición por capa" description="Tamaño proporcional al número real de entidades." />
+          <SectionHeader
+            title={t.get('architectureView.compositionTitle')}
+            description={t.get('architectureView.compositionDesc')}
+          />
           <div className="mt-3">
             <ResponsiveContainer width="100%" height={380}>
               <Treemap
@@ -433,7 +465,12 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-[var(--foreground)]">{module.name}</p>
                 <p className="text-[10px] text-[var(--muted-foreground)]">
-                  {module.size} {module.size === 1 ? 'entidad' : 'entidades'}
+                  {module.size}{' '}
+                  {t.get(
+                    module.size === 1
+                      ? 'architectureView.entitiesOne'
+                      : 'architectureView.entitiesMany',
+                  )}
                 </p>
               </div>
             </PremiumCard>
@@ -444,21 +481,26 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
 
   const renderDependencies = () =>
     dependencyMatrix.length === 0 ? (
-      <EmptyState title="Sin datos de dependencias" description="No hay relaciones entre capas en este snapshot." />
+      <EmptyState
+        title={t.get('architectureView.depsEmptyTitle')}
+        description={t.get('architectureView.depsEmptyDesc')}
+      />
     ) : (
       <PremiumCard className="p-5">
         <SectionHeader
-          title="Matriz de dependencias"
-          description="Relaciones reales entre capas, derivadas de las dependencias de cada entidad."
+          title={t.get('architectureView.matrixTitle')}
+          description={t.get('architectureView.matrixDesc')}
         />
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-xs" style={{ borderCollapse: 'separate', borderSpacing: '4px' }}>
             <thead>
               <tr>
-                <th className="p-1.5 text-left font-semibold text-[var(--muted-foreground)]">Origen \ Destino</th>
+                <th className="p-1.5 text-left font-semibold text-[var(--muted-foreground)]">
+                  {t.get('architectureView.originDest')}
+                </th>
                 {dependencyMatrix.map((column) => (
                   <th key={column} className="p-1.5 text-center font-semibold text-[var(--muted-foreground)]">
-                    {LAYER_META[column]?.label || column}
+                    {LAYER_META[column] ? t.get(LAYER_META[column].labelKey) : column}
                   </th>
                 ))}
               </tr>
@@ -469,7 +511,7 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
                 return (
                   <tr key={row}>
                     <td className="p-1.5 font-medium text-[var(--foreground)]">
-                      {LAYER_META[row]?.label || row}
+                      {LAYER_META[row] ? t.get(LAYER_META[row].labelKey) : row}
                     </td>
                     {dependencyMatrix.map((column) => {
                       const status = rowDeps[column];
@@ -478,7 +520,12 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
                           <td key={column} className="p-1.5 text-center">
                             <div
                               className="mx-auto h-7 w-7 rounded-md border border-[var(--border)] bg-[var(--surface-muted)]"
-                              title={`${row} no depende de ${column}`}
+                              title={t.replace(t.get('architectureView.noDependency'), {
+                                row: LAYER_META[row] ? t.get(LAYER_META[row].labelKey) : row,
+                                column: LAYER_META[column]
+                                  ? t.get(LAYER_META[column].labelKey)
+                                  : column,
+                              })}
                             />
                           </td>
                         );
@@ -490,7 +537,19 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
                           <div
                             className="mx-auto h-7 w-7 rounded-md"
                             style={{ background: color }}
-                            title={`${row} → ${column}: ${status === 'emerald' ? 'correcto' : status === 'amber' ? 'misma capa' : 'violación'}`}
+                            title={t.replace(t.get('architectureView.dependencyStatus'), {
+                              row: LAYER_META[row] ? t.get(LAYER_META[row].labelKey) : row,
+                              column: LAYER_META[column]
+                                ? t.get(LAYER_META[column].labelKey)
+                                : column,
+                              status: t.get(
+                                status === 'emerald'
+                                  ? 'architectureView.statusOk'
+                                  : status === 'amber'
+                                    ? 'architectureView.statusInternal'
+                                    : 'architectureView.statusViolation',
+                              ),
+                            })}
                           />
                         </td>
                       );
@@ -503,10 +562,10 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
         </div>
         <div className="mt-4 flex flex-wrap gap-3">
           {[
-            { label: 'Dependencia correcta', color: 'var(--emerald)' },
-            { label: 'Dependencia interna', color: 'var(--gold)' },
-            { label: 'Violación de capas', color: 'var(--coral)' },
-            { label: 'Sin dependencia', color: 'var(--surface-muted)' },
+            { label: t.get('architectureView.legendOk'), color: 'var(--emerald)' },
+            { label: t.get('architectureView.legendInternal'), color: 'var(--gold)' },
+            { label: t.get('architectureView.legendViolation'), color: 'var(--coral)' },
+            { label: t.get('architectureView.legendNone'), color: 'var(--surface-muted)' },
           ].map((legend) => (
             <div key={legend.label} className="flex items-center gap-1.5">
               <span className="h-3.5 w-3.5 rounded" style={{ background: legend.color }} aria-hidden="true" />
@@ -521,25 +580,28 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
     <PremiumCard className="overflow-hidden">
       <div className="p-5 pb-3">
         <SectionHeader
-          title="Hotspots del grafo"
-          description="Entidades con mayor centralidad y conectividad real en el grafo de dependencias."
+          title={t.get('architectureView.hotspotsTitle')}
+          description={t.get('architectureView.hotspotsDesc')}
         />
       </div>
       {hotspots.length === 0 ? (
         <div className="px-5 pb-5">
-          <EmptyState title="Sin hotspots" description="El grafo de dependencias no contiene entidades destacadas." />
+          <EmptyState
+            title={t.get('architectureView.hotspotsEmptyTitle')}
+            description={t.get('architectureView.hotspotsEmptyDesc')}
+          />
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-xs">
             <thead>
               <tr className="border-b border-[var(--border)]">
-                {['Entidad', 'Tipo', 'Entrada', 'Salida', 'Centralidad', 'Puntuación'].map((label) => (
+                {['entity', 'type', 'in', 'out', 'centrality', 'score'].map((column) => (
                   <th
-                    key={label}
+                    key={column}
                     className="px-4 py-2.5 text-left text-[11px] font-semibold text-[var(--muted-foreground)]"
                   >
-                    {label}
+                    {t.get(`architectureView.columns.${column}`)}
                   </th>
                 ))}
               </tr>
@@ -557,7 +619,9 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
                     </button>
                   </td>
                   <td className="px-4 py-2.5 text-[var(--muted-foreground)]">
-                    {ENTITY_TYPE_LABELS[hotspot.type] || hotspot.type}
+                    {ENTITY_TYPE_KEYS[hotspot.type]
+                      ? t.get(ENTITY_TYPE_KEYS[hotspot.type])
+                      : hotspot.type}
                   </td>
                   <td className="px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">{hotspot.inDegree}</td>
                   <td className="px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">{hotspot.outDegree}</td>
@@ -579,24 +643,28 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Arquitectura"
-        title="Arquitectura del sistema"
-        description="Capas, dependencias y puntos de concentración detectados de forma determinista en el repositorio."
+        eyebrow={t.get('architectureView.eyebrow')}
+        title={t.get('architectureView.title')}
+        description={t.get('architectureView.description')}
         meta={
           <>
             <span className="text-xs text-[var(--muted-foreground)]">{projectName}</span>
             <span className="text-xs text-[var(--faint-foreground)]">
-              {graph?.num_nodes ?? 0} nodos · {graph?.num_edges ?? 0} aristas · {graph?.num_cycles ?? 0} ciclos
+              {t.replace(t.get('architectureView.meta'), {
+                nodes: graph?.num_nodes ?? 0,
+                edges: graph?.num_edges ?? 0,
+                cycles: graph?.num_cycles ?? 0,
+              })}
             </span>
           </>
         }
-        actions={<StatusPill tone="teal">Análisis determinista</StatusPill>}
+        actions={<StatusPill tone="teal">{t.get('architectureView.deterministic')}</StatusPill>}
       />
 
       <div
         className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-1"
         role="tablist"
-        aria-label="Vistas de arquitectura"
+        aria-label={t.get('architectureView.tabsAria')}
       >
         {TABS.map((tab) => (
           <button
@@ -612,7 +680,7 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
               boxShadow: activeTab === tab.id ? 'var(--shadow-card)' : 'none',
             }}
           >
-            {tab.label}
+            {t.get(tab.labelKey)}
           </button>
         ))}
       </div>
