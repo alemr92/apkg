@@ -14,6 +14,7 @@ import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveCo
 import { useDashboardStore } from '@/state/dashboardStore';
 import { api } from '@/lib/api';
 import { EmptyState, PageHeader, PremiumCard, SectionHeader } from '@/components/premium';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface CompareViewProps {
   versionA?: string;
@@ -23,22 +24,27 @@ interface CompareViewProps {
 
 type CompareMode = 'git' | 'snapshots';
 
-const DIMENSION_LABELS: Record<string, string> = {
-  maintainability: 'Mantenibilidad',
-  modularity: 'Modularidad',
-  cohesion: 'Cohesión',
-  complexity: 'Complejidad',
-  layers: 'Capas',
-  coupling: 'Acoplamiento',
+const DIMENSION_KEYS: Record<string, string> = {
+  maintainability: 'compareView.dimensions.maintainability',
+  modularity: 'compareView.dimensions.modularity',
+  cohesion: 'compareView.dimensions.cohesion',
+  complexity: 'compareView.dimensions.complexity',
+  layers: 'compareView.dimensions.layers',
+  coupling: 'compareView.dimensions.coupling',
 };
 
-function formatSnapshotLabel(snapshot: any): string {
-  const date = snapshot?.analyzed_at ? new Date(snapshot.analyzed_at).toLocaleString() : 'Sin fecha';
+type Translator = ReturnType<typeof useTranslation>['t'];
+
+function formatSnapshotLabel(snapshot: any, t: Translator): string {
+  const date = snapshot?.analyzed_at
+    ? new Date(snapshot.analyzed_at).toLocaleString()
+    : t.get('compareView.noDate');
   const score = typeof snapshot?.score === 'number' ? snapshot.score.toFixed(1) : '—';
   return `${date} · ${score}/100${snapshot?.grade ? ` (${snapshot.grade})` : ''}`;
 }
 
 export function CompareView({ model }: CompareViewProps) {
+  const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
   const setActiveSection = useDashboardStore((state) => state.setActiveSection);
 
@@ -115,7 +121,7 @@ export function CompareView({ model }: CompareViewProps) {
       setGitComparison(res);
     } catch (err: any) {
       console.error(err);
-      setGitError(err?.message || 'No se pudieron comparar las ramas.');
+      setGitError(err?.message || t.get('compareView.errorBranches'));
     } finally {
       setGitLoading(false);
     }
@@ -130,7 +136,7 @@ export function CompareView({ model }: CompareViewProps) {
       setSnapshotComparison(res);
     } catch (err: any) {
       console.error(err);
-      setSnapshotError(err?.message || 'No se pudieron comparar los snapshots.');
+      setSnapshotError(err?.message || t.get('compareView.errorSnapshots'));
     } finally {
       setSnapshotLoading(false);
     }
@@ -140,31 +146,40 @@ export function CompareView({ model }: CompareViewProps) {
     () =>
       gitComparison?.comparison
         ? [
-            { dimension: 'Puntuación', delta: gitComparison.comparison.score?.diff || 0 },
-            { dimension: 'Componentes', delta: gitComparison.comparison.components?.diff || 0 },
-            { dimension: 'Clases', delta: gitComparison.comparison.total_classes?.diff || 0 },
-            { dimension: 'Complejidad', delta: -(gitComparison.comparison.avg_complexity?.diff || 0) },
-            { dimension: 'Hallazgos', delta: -(gitComparison.comparison.smells?.diff || 0) },
-            { dimension: 'Endpoints', delta: gitComparison.comparison.endpoints?.diff || 0 },
+            { dimension: t.get('compareView.dimensions.score'), delta: gitComparison.comparison.score?.diff || 0 },
+            { dimension: t.get('compareView.dimensions.components'), delta: gitComparison.comparison.components?.diff || 0 },
+            { dimension: t.get('compareView.dimensions.classes'), delta: gitComparison.comparison.total_classes?.diff || 0 },
+            {
+              dimension: t.get('compareView.dimensions.complexity'),
+              delta: -(gitComparison.comparison.avg_complexity?.diff || 0),
+            },
+            {
+              dimension: t.get('compareView.dimensions.findings'),
+              delta: -(gitComparison.comparison.smells?.diff || 0),
+            },
+            { dimension: t.get('compareView.dimensions.endpoints'), delta: gitComparison.comparison.endpoints?.diff || 0 },
           ]
         : [],
-    [gitComparison],
+    [gitComparison, t],
   );
 
   const snapshotChartData = useMemo(
     () =>
       snapshotComparison
         ? [
-            { dimension: 'Puntuación', delta: snapshotComparison.score?.delta || 0 },
-            { dimension: 'Clases', delta: snapshotComparison.classes_count?.delta || 0 },
-            { dimension: 'Hallazgos', delta: -(snapshotComparison.smells_count?.delta || 0) },
+            { dimension: t.get('compareView.dimensions.score'), delta: snapshotComparison.score?.delta || 0 },
+            { dimension: t.get('compareView.dimensions.classes'), delta: snapshotComparison.classes_count?.delta || 0 },
+            {
+              dimension: t.get('compareView.dimensions.findings'),
+              delta: -(snapshotComparison.smells_count?.delta || 0),
+            },
             ...Object.entries(snapshotComparison.dimensions || {}).map(([key, value]: [string, any]) => ({
-              dimension: DIMENSION_LABELS[key] || key,
+              dimension: DIMENSION_KEYS[key] ? t.get(DIMENSION_KEYS[key]) : key,
               delta: value?.delta || 0,
             })),
           ]
         : [],
-    [snapshotComparison],
+    [snapshotComparison, t],
   );
 
   const chartData = mode === 'git' ? gitChartData : snapshotChartData;
@@ -176,34 +191,40 @@ export function CompareView({ model }: CompareViewProps) {
     mode === 'git'
       ? [
           {
-            label: 'Delta de puntuación',
-            value: `${gitComparison?.comparison?.score?.diff || 0} pts`,
+            label: t.get('compareView.summaryScoreDelta'),
+            value: t.replace(t.get('compareView.points'), {
+              value: gitComparison?.comparison?.score?.diff || 0,
+            }),
             good: (gitComparison?.comparison?.score?.diff || 0) >= 0,
           },
           {
-            label: 'Delta de hallazgos',
+            label: t.get('compareView.summaryFindingsDelta'),
             value: `${gitComparison?.comparison?.smells?.diff || 0}`,
             good: (gitComparison?.comparison?.smells?.diff || 0) <= 0,
           },
           {
-            label: 'Cambio de complejidad',
-            value: `${gitComparison?.comparison?.avg_complexity?.diff || 0} CC`,
+            label: t.get('compareView.summaryComplexityChange'),
+            value: t.replace(t.get('compareView.complexityUnit'), {
+              value: gitComparison?.comparison?.avg_complexity?.diff || 0,
+            }),
             good: (gitComparison?.comparison?.avg_complexity?.diff || 0) <= 0,
           },
         ]
       : [
           {
-            label: 'Delta de puntuación',
-            value: `${snapshotComparison?.score?.delta || 0} pts`,
+            label: t.get('compareView.summaryScoreDelta'),
+            value: t.replace(t.get('compareView.points'), {
+              value: snapshotComparison?.score?.delta || 0,
+            }),
             good: (snapshotComparison?.score?.delta || 0) >= 0,
           },
           {
-            label: 'Delta de clases',
+            label: t.get('compareView.summaryClassesDelta'),
             value: `${snapshotComparison?.classes_count?.delta || 0}`,
             good: (snapshotComparison?.classes_count?.delta || 0) <= 0,
           },
           {
-            label: 'Delta de hallazgos',
+            label: t.get('compareView.summaryFindingsDelta'),
             value: `${snapshotComparison?.smells_count?.delta || 0}`,
             good: (snapshotComparison?.smells_count?.delta || 0) <= 0,
           },
@@ -217,9 +238,11 @@ export function CompareView({ model }: CompareViewProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Entrega"
-        title="Comparar versiones"
-        description={`Análisis diferencial de ${model?.project_name || 'el proyecto'} entre ramas git o snapshots persistidos. Todas las métricas proceden del backend real.`}
+        eyebrow={t.get('compareView.eyebrow')}
+        title={t.get('compareView.title')}
+        description={t.replace(t.get('compareView.description'), {
+          project: model?.project_name || t.get('overviewView.projectFallback'),
+        })}
         actions={
           <button
             type="button"
@@ -227,19 +250,19 @@ export function CompareView({ model }: CompareViewProps) {
             className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)]"
           >
             <ArrowLeft size={14} aria-hidden="true" />
-            Ir a la línea de tiempo
+            {t.get('compareView.timeline')}
           </button>
         }
       />
 
       <div
         role="tablist"
-        aria-label="Modo de comparación"
+        aria-label={t.get('compareView.modeAria')}
         className="flex w-full max-w-full overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-1 sm:w-fit"
       >
         {[
-          { id: 'git' as CompareMode, label: 'Ramas git', icon: GitBranch },
-          { id: 'snapshots' as CompareMode, label: 'Snapshots', icon: Layers },
+          { id: 'git' as CompareMode, label: t.get('compareView.modeGit'), icon: GitBranch },
+          { id: 'snapshots' as CompareMode, label: t.get('compareView.modeSnapshots'), icon: Layers },
         ].map((tab) => {
           const Icon = tab.icon;
           const selected = mode === tab.id;
@@ -267,7 +290,7 @@ export function CompareView({ model }: CompareViewProps) {
         <PremiumCard className="flex flex-col gap-4 p-5 md:flex-row md:items-end">
           <div className="flex-1 space-y-1.5">
             <label htmlFor="compare-base-branch" className="text-xs font-semibold text-[var(--muted-foreground)]">
-              Rama base
+              {t.get('compareView.baseBranch')}
             </label>
             <select
               id="compare-base-branch"
@@ -275,7 +298,7 @@ export function CompareView({ model }: CompareViewProps) {
               onChange={(event) => setSelectedBranch1(event.target.value)}
               className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] outline-none"
             >
-              <option value="">Selecciona la rama base…</option>
+              <option value="">{t.get('compareView.selectBaseBranch')}</option>
               {branches.map((branch) => (
                 <option key={branch} value={branch}>
                   {branch}
@@ -290,7 +313,7 @@ export function CompareView({ model }: CompareViewProps) {
 
           <div className="flex-1 space-y-1.5">
             <label htmlFor="compare-target-branch" className="text-xs font-semibold text-[var(--muted-foreground)]">
-              Rama a comparar
+              {t.get('compareView.targetBranch')}
             </label>
             <select
               id="compare-target-branch"
@@ -298,7 +321,7 @@ export function CompareView({ model }: CompareViewProps) {
               onChange={(event) => setSelectedBranch2(event.target.value)}
               className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] outline-none"
             >
-              <option value="">Selecciona la rama a comparar…</option>
+              <option value="">{t.get('compareView.selectTargetBranch')}</option>
               {branches.map((branch) => (
                 <option key={branch} value={branch}>
                   {branch}
@@ -318,14 +341,14 @@ export function CompareView({ model }: CompareViewProps) {
             ) : (
               <GitCompare size={13} aria-hidden="true" />
             )}
-            Comparar ramas
+            {t.get('compareView.compareBranches')}
           </button>
         </PremiumCard>
       ) : (
         <PremiumCard className="flex flex-col gap-4 p-5 md:flex-row md:items-end">
           <div className="flex-1 space-y-1.5">
             <label htmlFor="compare-base-snapshot" className="text-xs font-semibold text-[var(--muted-foreground)]">
-              Snapshot base
+              {t.get('compareView.baseSnapshot')}
             </label>
             <select
               id="compare-base-snapshot"
@@ -333,10 +356,10 @@ export function CompareView({ model }: CompareViewProps) {
               onChange={(event) => setSnapshotFrom(event.target.value)}
               className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] outline-none"
             >
-              <option value="">Selecciona el snapshot base…</option>
+              <option value="">{t.get('compareView.selectBaseSnapshot')}</option>
               {snapshots.map((snapshot) => (
                 <option key={snapshot.id} value={snapshot.id}>
-                  {formatSnapshotLabel(snapshot)}
+                  {formatSnapshotLabel(snapshot, t)}
                 </option>
               ))}
             </select>
@@ -348,7 +371,7 @@ export function CompareView({ model }: CompareViewProps) {
 
           <div className="flex-1 space-y-1.5">
             <label htmlFor="compare-target-snapshot" className="text-xs font-semibold text-[var(--muted-foreground)]">
-              Snapshot a comparar
+              {t.get('compareView.targetSnapshot')}
             </label>
             <select
               id="compare-target-snapshot"
@@ -356,10 +379,10 @@ export function CompareView({ model }: CompareViewProps) {
               onChange={(event) => setSnapshotTo(event.target.value)}
               className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] outline-none"
             >
-              <option value="">Selecciona el snapshot a comparar…</option>
+              <option value="">{t.get('compareView.selectTargetSnapshot')}</option>
               {snapshots.map((snapshot) => (
                 <option key={snapshot.id} value={snapshot.id}>
-                  {formatSnapshotLabel(snapshot)}
+                  {formatSnapshotLabel(snapshot, t)}
                 </option>
               ))}
             </select>
@@ -376,15 +399,15 @@ export function CompareView({ model }: CompareViewProps) {
             ) : (
               <GitCompare size={13} aria-hidden="true" />
             )}
-            Comparar snapshots
+            {t.get('compareView.compareSnapshots')}
           </button>
         </PremiumCard>
       )}
 
       {mode === 'snapshots' && snapshots.length < 2 && (
         <div className="rounded-xl border border-[color-mix(in_oklch,var(--gold)_28%,var(--border))] bg-[color-mix(in_oklch,var(--gold)_7%,var(--surface))] p-4 text-xs leading-relaxed text-[var(--muted-foreground)]">
-          <strong className="text-[var(--foreground)]">Se necesitan al menos dos snapshots.</strong> Ejecuta un nuevo
-          análisis para crear un segundo snapshot y poder comparar la evolución real del proyecto.
+          <strong className="text-[var(--foreground)]">{t.get('compareView.needTwoTitle')}</strong>{' '}
+          {t.get('compareView.needTwoBody')}
         </div>
       )}
 
@@ -399,12 +422,12 @@ export function CompareView({ model }: CompareViewProps) {
         <div className="grid grid-cols-12 gap-6">
           <PremiumCard className="col-span-12 p-5 lg:col-span-8">
             <SectionHeader
-              title="Delta de métricas"
-              description={
+              title={t.get('compareView.deltaTitle')}
+              description={t.get(
                 mode === 'git'
-                  ? 'Diferencia entre la rama base y la rama comparada.'
-                  : 'Diferencia entre el snapshot base y el snapshot comparado.'
-              }
+                  ? 'compareView.deltaDescGit'
+                  : 'compareView.deltaDescSnapshots',
+              )}
             />
             <div className="mt-3">
               <ResponsiveContainer width="100%" height={240}>
@@ -439,7 +462,9 @@ export function CompareView({ model }: CompareViewProps) {
 
           <div className="col-span-12 space-y-4 lg:col-span-4">
             <PremiumCard className="space-y-3 p-5">
-              <h4 className="text-xs font-semibold text-[var(--muted-foreground)]">Resumen de la comparación</h4>
+              <h4 className="text-xs font-semibold text-[var(--muted-foreground)]">
+                {t.get('compareView.summaryTitle')}
+              </h4>
               <div className="space-y-2 text-xs leading-relaxed">
                 {summaryRows.map((item) => (
                   <div key={item.label} className="flex justify-between border-b border-[var(--border)] pb-1.5 last:border-0">
@@ -455,12 +480,18 @@ export function CompareView({ model }: CompareViewProps) {
             <PremiumCard className="flex flex-col gap-2 p-5">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--gold)]">
                 <AlertTriangle size={15} aria-hidden="true" />
-                <span>{mode === 'git' ? 'Recomendación de fusión' : 'Lectura del cambio'}</span>
+                <span>
+                  {t.get(
+                    mode === 'git'
+                      ? 'compareView.mergeRecommendation'
+                      : 'compareView.changeReading',
+                  )}
+                </span>
               </div>
               <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
-                {smellsDelta > 0
-                  ? 'Precaución: la comparación introduce nuevos hallazgos arquitectónicos. Conviene refactorizar los hotspots críticos antes de continuar.'
-                  : 'La comparación mantiene o mejora las métricas arquitectónicas de la base.'}
+                {t.get(
+                  smellsDelta > 0 ? 'compareView.caution' : 'compareView.improvement',
+                )}
               </p>
             </PremiumCard>
           </div>
@@ -468,12 +499,16 @@ export function CompareView({ model }: CompareViewProps) {
       ) : (
         !loading && (
           <EmptyState
-            title={mode === 'git' ? 'Selecciona dos ramas' : 'Selecciona dos snapshots'}
-            description={
+            title={t.get(
               mode === 'git'
-                ? 'Elige una rama base y una rama a comparar para ejecutar el análisis diferencial.'
-                : 'Elige un snapshot base y otro snapshot para comparar su evolución real.'
-            }
+                ? 'compareView.emptyGitTitle'
+                : 'compareView.emptySnapshotTitle',
+            )}
+            description={t.get(
+              mode === 'git'
+                ? 'compareView.emptyGitDesc'
+                : 'compareView.emptySnapshotDesc',
+            )}
             icon={mode === 'git' ? <GitBranch size={20} aria-hidden="true" /> : <Layers size={20} aria-hidden="true" />}
           />
         )
