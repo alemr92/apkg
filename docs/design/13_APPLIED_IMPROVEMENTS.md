@@ -406,6 +406,30 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - `OverviewDashboard.test.tsx` cubre el hero y los metadatos en es/en, el aviso condicional de Semgrep y la presencia de los diez bloques del panel, con los hijos pesados simulados.
 - Verificado con `vitest`, `vite build` y `check-bundle`; el panel se comprobó en el navegador real en ambos idiomas.
 
+### 2.41 i18n de clases, riesgos y paginación compartida
+
+- `ClassesView` y `RisksView` dejan de mezclar español fijo con datos reales: encabezados, filtros, columnas, insignias, estados vacíos y errores usan `classesView.*` y `risksView.*` en español e inglés.
+- El componente compartido `Pagination` pasa a resolver `pagination.*`, de modo que todas las tablas paginadas cambian de idioma a la vez y dejan de mostrar «Anterior / Siguiente» fijos.
+- `ClassesView.test.tsx` y `RisksView.test.tsx` cubren los dos idiomas, la tabla con datos reales y el estado vacío honesto.
+
+### 2.42 i18n de la vista de arquitectura
+
+- `ArchitectureView` traduce el hero, la puntuación, las dimensiones, los smells, las dependencias y los estados vacíos con `architectureView.*`.
+- Los valores siguen saliendo del `architecture_analysis` real; la vista no rellena dimensiones ni métricas ausentes.
+- `ArchitectureView.test.tsx` verifica es/en y la presencia de los bloques principales.
+
+### 2.43 i18n de cumplimiento y media solo de dimensiones presentes
+
+- `ComplianceView` usa `complianceView.*` para el encabezado, la preparación, las dimensiones, los controles y los estados vacíos.
+- La preparación se calcula promediando únicamente las dimensiones que existen en `architecture_score.dimensions`; las ausentes ya no cuentan como cero, evitando una puntuación artificialmente baja.
+- `ComplianceView.test.tsx` cubre es/en y comprueba que una dimensión ausente no rebaja la media.
+
+### 2.44 i18n de la comparación de versiones
+
+- `CompareView` traduce por completo el modo de ramas git y el modo de snapshots: encabezado, pestañas, selectores, botones, insignias de mejora/regresión, gráfico de deltas, tabla por dimensión, estados vacíos y banners de error, con `compareView.*` en español e inglés.
+- Las etiquetas de snapshot usan el idioma activo y un formato honesto (`fecha · puntuación/100 (grado)`); cuando no hay dos snapshots se explica que hace falta un análisis nuevo en lugar de inventar una comparación.
+- `CompareView.test.tsx` monta la vista bajo `/project/:projectId` para que `useParams` reciba el proyecto, y cubre el formulario git en español y el estado de snapshots insuficientes en inglés.
+
 ---
 
 ## 3. Validación acumulada
@@ -418,9 +442,9 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 14 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
 | `pytest -q` | 1.128 pruebas correctas, 12 omitidas |
-| `npm test` | 30 archivos / 129 pruebas correctas |
+| `npm test` | 35 archivos / 142 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.338,7 KB total, 156,6 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.342,5 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 8 pruebas E2E correctas (rutas, exportaciones, PDFs y redirección legacy), 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |
