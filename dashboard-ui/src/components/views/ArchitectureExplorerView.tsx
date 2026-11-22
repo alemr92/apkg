@@ -822,9 +822,14 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                           </span>
                           {node.children && node.children.length > 0 && (
                             <span className="text-[9px] text-[var(--muted-foreground)]">
-                              {t.replace(t.get('architectureExplorerView.childrenCount'), {
-                                count: node.children.length,
-                              })}
+                              {t.replace(
+                                t.get(
+                                  node.children.length === 1
+                                    ? 'architectureExplorerView.childrenCountSingular'
+                                    : 'architectureExplorerView.childrenCount',
+                                ),
+                                { count: node.children.length },
+                              )}
                             </span>
                           )}
                         </div>

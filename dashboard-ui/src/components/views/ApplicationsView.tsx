@@ -155,9 +155,14 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
                   )}
                   {module.findings > 0 ? (
                     <StatusPill tone="coral">
-                      {t.replace(t.get('applicationsView.findingsCount'), {
-                        count: module.findings,
-                      })}
+                      {t.replace(
+                        t.get(
+                          module.findings === 1
+                            ? 'applicationsView.findingsCountSingular'
+                            : 'applicationsView.findingsCount',
+                        ),
+                        { count: module.findings },
+                      )}
                     </StatusPill>
                   ) : (
                     <StatusPill tone="emerald">{t.get('applicationsView.noFindings')}</StatusPill>
