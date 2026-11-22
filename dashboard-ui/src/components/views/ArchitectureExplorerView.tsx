@@ -5,6 +5,7 @@ import { MermaidRenderer } from '../ui/MermaidRenderer';
 import type { AnalysisModel } from '@/types';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 import { ChevronLeft, Copy, Download, Map, X } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface ViewInfo {
   type: string;
@@ -44,42 +45,42 @@ interface ArchitectureViewData {
 
 const VIEW_ORDER = ['landscape', 'system', 'container', 'component', 'dependency', 'context', 'flow'];
 
-const VIEW_TITLES: Record<string, string> = {
-  landscape: 'Panorama del sistema',
-  system: 'Sistema',
-  container: 'Contenedores',
-  component: 'Componentes',
-  dependency: 'Dependencias',
-  context: 'Contexto',
-  flow: 'Flujos',
+const VIEW_TITLE_KEYS: Record<string, string> = {
+  landscape: 'architectureExplorerView.viewTitles.landscape',
+  system: 'architectureExplorerView.viewTitles.system',
+  container: 'architectureExplorerView.viewTitles.container',
+  component: 'architectureExplorerView.viewTitles.component',
+  dependency: 'architectureExplorerView.viewTitles.dependency',
+  context: 'architectureExplorerView.viewTitles.context',
+  flow: 'architectureExplorerView.viewTitles.flow',
 };
 
-const TYPE_LABELS: Record<string, string> = {
-  system: 'Sistema',
-  subsystem: 'Subsistema',
-  container: 'Contenedor',
-  layer: 'Capa',
-  bounded_context: 'Contexto delimitado',
-  external: 'Externo',
-  component: 'Componente',
-  controller: 'Controlador',
-  service: 'Servicio',
-  repository: 'Repositorio',
-  dto: 'DTO',
-  api_endpoint: 'Endpoint',
-  database: 'Base de datos',
-  participant: 'Participante',
-  flow: 'Flujo',
-  entity: 'Entidad',
-  method: 'Método',
-  internal_system: 'Sistema interno',
-  default: 'Elemento',
+const TYPE_LABEL_KEYS: Record<string, string> = {
+  system: 'architectureExplorerView.typeLabels.system',
+  subsystem: 'architectureExplorerView.typeLabels.subsystem',
+  container: 'architectureExplorerView.typeLabels.container',
+  layer: 'architectureExplorerView.typeLabels.layer',
+  bounded_context: 'architectureExplorerView.typeLabels.bounded_context',
+  external: 'architectureExplorerView.typeLabels.external',
+  component: 'architectureExplorerView.typeLabels.component',
+  controller: 'architectureExplorerView.typeLabels.controller',
+  service: 'architectureExplorerView.typeLabels.service',
+  repository: 'architectureExplorerView.typeLabels.repository',
+  dto: 'architectureExplorerView.typeLabels.dto',
+  api_endpoint: 'architectureExplorerView.typeLabels.api_endpoint',
+  database: 'architectureExplorerView.typeLabels.database',
+  participant: 'architectureExplorerView.typeLabels.participant',
+  flow: 'architectureExplorerView.typeLabels.flow',
+  entity: 'architectureExplorerView.typeLabels.entity',
+  method: 'architectureExplorerView.typeLabels.method',
+  internal_system: 'architectureExplorerView.typeLabels.internal_system',
+  default: 'architectureExplorerView.typeLabels.default',
 };
 
-const METRIC_LABELS: Record<string, string> = {
-  complexity: 'Complejidad',
-  coupling: 'Acoplamiento',
-  loc: 'LOC',
+const METRIC_LABEL_KEYS: Record<string, string> = {
+  complexity: 'architectureExplorerView.metricLabels.complexity',
+  coupling: 'architectureExplorerView.metricLabels.coupling',
+  loc: 'architectureExplorerView.metricLabels.loc',
 };
 
 const TYPE_COLORS: Record<string, string> = {
@@ -117,28 +118,30 @@ function entityList(model: any, key: string): any[] {
   return Array.isArray(value) ? value : [];
 }
 
-function projectNameOf(model: any): string {
+type Translator = ReturnType<typeof useTranslation>['t'];
+
+function projectNameOf(model: any, fallback: string): string {
   return (
     model?.metadata?.project_name ||
     model?.project_name ||
     model?.summary?.project_name ||
-    'Proyecto'
+    fallback
   );
 }
 
-function buildLocalViewData(viewType: string, model: any): ArchitectureViewData {
+function buildLocalViewData(viewType: string, model: any, t: Translator): ArchitectureViewData {
   const groups: Array<[string, string, string]> = [
-    ['controllers', 'controller', 'Capa de API'],
-    ['services', 'service', 'Lógica de negocio'],
-    ['repositories', 'repository', 'Acceso a datos'],
-    ['dtos', 'dto', 'Transferencia de datos'],
+    ['controllers', 'controller', t.get('architectureExplorerView.technologies.controllers')],
+    ['services', 'service', t.get('architectureExplorerView.technologies.services')],
+    ['repositories', 'repository', t.get('architectureExplorerView.technologies.repositories')],
+    ['dtos', 'dto', t.get('architectureExplorerView.technologies.dtos')],
   ];
   const nodes: ViewNode[] = [
     {
       id: 'project',
-      label: projectNameOf(model),
+      label: projectNameOf(model, t.get('architectureExplorerView.projectFallback')),
       type: 'system',
-      description: 'Sistema raíz del análisis',
+      description: t.get('architectureExplorerView.rootSystem'),
       technology: '',
       tags: [],
       children: [],
@@ -178,7 +181,13 @@ function buildLocalViewData(viewType: string, model: any): ArchitectureViewData 
       for (const dep of Array.isArray(entity.dependencies) ? entity.dependencies : []) {
         const target = byName.get(dep);
         if (target) {
-          edges.push({ source, target, label: 'usa', type: 'dependency', technology: '' });
+          edges.push({
+            source,
+            target,
+            label: t.get('architectureExplorerView.uses'),
+            type: 'dependency',
+            technology: '',
+          });
         }
       }
     }
@@ -186,10 +195,10 @@ function buildLocalViewData(viewType: string, model: any): ArchitectureViewData 
 
   return {
     type: viewType,
-    title: VIEW_TITLES[viewType] || viewType,
+    title: VIEW_TITLE_KEYS[viewType] ? t.get(VIEW_TITLE_KEYS[viewType]!) : viewType,
     description: inStaticMode()
-      ? 'Generado a partir del modelo de análisis embebido.'
-      : 'Generado a partir del modelo de análisis local.',
+      ? t.get('architectureExplorerView.staticAnalysisGenerated')
+      : t.get('architectureExplorerView.localAnalysisGenerated'),
     nodes,
     edges,
     layout: 'hierarchical',
@@ -201,8 +210,13 @@ function safeLabel(value: unknown): string {
   return String(value ?? '').replace(/["\n\r]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-function buildLocalDiagram(viewType: string, model: any, format: 'mermaid' | 'plantuml'): string {
-  const view = buildLocalViewData(viewType, model);
+function buildLocalDiagram(
+  viewType: string,
+  model: any,
+  format: 'mermaid' | 'plantuml',
+  t: Translator,
+): string {
+  const view = buildLocalViewData(viewType, model, t);
   if (format === 'plantuml') {
     const lines = ['@startuml', `title ${safeLabel(view.title)}`];
     view.nodes.forEach((node) => lines.push(`node "${safeLabel(node.label)}" as ${node.id.replace(/[^a-zA-Z0-9_]/g, '_')}`));
@@ -215,7 +229,10 @@ function buildLocalDiagram(viewType: string, model: any, format: 'mermaid' | 'pl
     return lines.join('\n');
   }
 
-  const lines = ['flowchart TD', `  root["${safeLabel(projectNameOf(model))}"]`];
+  const lines = [
+    'flowchart TD',
+    `  root["${safeLabel(projectNameOf(model, t.get('architectureExplorerView.projectFallback')))}"]`,
+  ];
   view.nodes.filter((node) => node.id !== 'project').forEach((node) => {
     lines.push(`  ${node.id.replace(/[^a-zA-Z0-9_]/g, '_')}["${safeLabel(node.label)}"]`);
     lines.push(`  root --> ${node.id.replace(/[^a-zA-Z0-9_]/g, '_')}`);
@@ -228,35 +245,35 @@ function buildLocalDiagram(viewType: string, model: any, format: 'mermaid' | 'pl
   return lines.join('\n');
 }
 
-const DIAGRAM_REPLACEMENTS: Array<[RegExp, string]> = [
-  [/Controllers \(API Layer\)/g, 'Controladores (capa API)'],
-  [/Services \(Business Logic\)/g, 'Servicios (lógica de negocio)'],
-  [/Repositories \(Data Access\)/g, 'Repositorios (acceso a datos)'],
-  [/DTOs \/ Models/g, 'DTOs / Modelos'],
-  [/contains (\d+)/g, 'contiene $1'],
-  [/uses/g, 'usa'],
-];
-
-function localizeDiagram(code: string, projectName: string): string {
+function localizeDiagram(code: string, projectName: string, t: Translator): string {
+  const replacements: Array<[RegExp, string]> = [
+    [/Controllers \(API Layer\)/g, t.get('architectureExplorerView.diagram.controllers')],
+    [/Services \(Business Logic\)/g, t.get('architectureExplorerView.diagram.services')],
+    [/Repositories \(Data Access\)/g, t.get('architectureExplorerView.diagram.repositories')],
+    [/DTOs \/ Models/g, t.get('architectureExplorerView.diagram.dtos')],
+    [/contains (\d+)/g, t.get('architectureExplorerView.diagram.contains')],
+    [/uses/g, t.get('architectureExplorerView.uses')],
+  ];
   let result = code.replace(/(\[\s*"?)Unknown("\s*\])/g, `$1${projectName}$2`);
-  for (const [pattern, replacement] of DIAGRAM_REPLACEMENTS) {
+  for (const [pattern, replacement] of replacements) {
     result = result.replace(pattern, replacement);
   }
   return result;
 }
 
-function resolveNodeLabel(node: ViewNode, model: any): string {
+function resolveNodeLabel(node: ViewNode, model: any, t: Translator): string {
   const label = safeLabel(node.label);
   if (node.id === 'project' || node.type === 'system') {
     const candidate = label.toLowerCase();
     if (!candidate || candidate === 'unknown' || candidate === 'project' || candidate === 'root') {
-      return projectNameOf(model);
+      return projectNameOf(model, t.get('architectureExplorerView.projectFallback'));
     }
   }
   return label;
 }
 
 export function ArchitectureExplorerView({ model: _model }: { model: AnalysisModel }) {
+  const { t } = useTranslation();
   const [views, setViews] = useState<ViewInfo[]>([]);
   const [activeView, setActiveView] = useState<string>('landscape');
   const [viewData, setViewData] = useState<ArchitectureViewData | null>(null);
@@ -354,10 +371,10 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
   useEffect(() => {
     if (inStaticMode()) {
       setViews(
-        VIEW_ORDER.map((t) => ({
-          type: t,
-          title: VIEW_TITLES[t] || t,
-          description: 'Generado a partir del modelo embebido.',
+        VIEW_ORDER.map((viewType) => ({
+          type: viewType,
+          title: VIEW_TITLE_KEYS[viewType] ? t.get(VIEW_TITLE_KEYS[viewType]!) : viewType,
+          description: t.get('architectureExplorerView.staticGenerated'),
         })),
       );
       setActiveView('landscape');
@@ -374,10 +391,14 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
       })
       .catch(() => {
         setViews(
-          VIEW_ORDER.map((t) => ({ type: t, title: VIEW_TITLES[t] || t, description: '' })),
+          VIEW_ORDER.map((viewType) => ({
+            type: viewType,
+            title: VIEW_TITLE_KEYS[viewType] ? t.get(VIEW_TITLE_KEYS[viewType]!) : viewType,
+            description: '',
+          })),
         );
       });
-  }, [projectId]);
+  }, [projectId, t]);
 
   const loadView = useCallback(
     async (viewType: string) => {
@@ -389,7 +410,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
       setDrillStack([]);
       setDiagramCode(null);
       if (inStaticMode()) {
-        setViewData(buildLocalViewData(viewType, _model));
+        setViewData(buildLocalViewData(viewType, _model, t));
         setLoading(false);
         return;
       }
@@ -398,16 +419,16 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
         setViewData(data);
       } catch (err: any) {
         if (_model && _model.entities && viewType === 'landscape') {
-          setViewData(buildLocalViewData('landscape', _model));
+          setViewData(buildLocalViewData('landscape', _model, t));
         } else {
-          setError(err.message || 'No se pudo cargar la vista de arquitectura.');
+          setError(err.message || t.get('architectureExplorerView.errorLoad'));
           setViewData(null);
         }
       } finally {
         setLoading(false);
       }
     },
-    [projectId, _model],
+    [projectId, _model, t],
   );
 
   useEffect(() => {
@@ -423,7 +444,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
       setZoomScale(1);
       setPan({ x: 0, y: 0 });
       if (inStaticMode()) {
-        setDiagramCode(buildLocalDiagram(activeView, _model, exportFormat));
+        setDiagramCode(buildLocalDiagram(activeView, _model, exportFormat, t));
         return;
       }
       api
@@ -431,12 +452,12 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
         .then(setDiagramCode)
         .catch(() => setDiagramCode(null));
     }
-  }, [activeView, exportFormat, projectId, _model]);
+  }, [activeView, exportFormat, projectId, _model, t]);
 
   const handleExport = async () => {
     if (!activeView) return;
     if (inStaticMode()) {
-      setExportedCode(buildLocalDiagram(activeView, _model, exportFormat));
+      setExportedCode(buildLocalDiagram(activeView, _model, exportFormat, t));
       setShowExport(true);
       return;
     }
@@ -445,7 +466,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
       setExportedCode(code);
       setShowExport(true);
     } catch (err: any) {
-      setError(err.message || 'No se pudo exportar la vista.');
+      setError(err.message || t.get('architectureExplorerView.errorExport'));
     }
   };
 
@@ -454,9 +475,9 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
       api
         .exportArchitectureView(projectId, activeView, exportFormat)
         .then(setExportedCode)
-        .catch((err) => setError(err.message || 'No se pudo exportar la vista.'));
+        .catch((err) => setError(err.message || t.get('architectureExplorerView.errorExport')));
     }
-  }, [exportFormat, showExport, activeView, projectId]);
+  }, [exportFormat, showExport, activeView, projectId, t]);
 
   const copyToClipboard = () => {
     if (exportedCode) navigator.clipboard.writeText(exportedCode);
@@ -500,34 +521,51 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
   }, [viewData, drillStack]);
 
   const getNodeColor = (type: string) => TYPE_COLORS[type] || TYPE_COLORS.default;
-  const activeTitle = VIEW_TITLES[activeView] || viewData?.title || activeView;
+  const activeTitle = VIEW_TITLE_KEYS[activeView]
+    ? t.get(VIEW_TITLE_KEYS[activeView]!)
+    : viewData?.title || activeView;
   const localizedDiagram = useMemo(
-    () => (diagramCode ? localizeDiagram(diagramCode, projectNameOf(_model)) : null),
-    [diagramCode, _model],
+    () =>
+      diagramCode
+        ? localizeDiagram(
+            diagramCode,
+            projectNameOf(_model, t.get('architectureExplorerView.projectFallback')),
+            t,
+          )
+        : null,
+    [diagramCode, _model, t],
   );
   const localizedExport = useMemo(
-    () => (exportedCode ? localizeDiagram(exportedCode, projectNameOf(_model)) : null),
-    [exportedCode, _model],
+    () =>
+      exportedCode
+        ? localizeDiagram(
+            exportedCode,
+            projectNameOf(_model, t.get('architectureExplorerView.projectFallback')),
+            t,
+          )
+        : null,
+    [exportedCode, _model, t],
   );
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Arquitectura"
-        title="Vistas C4"
-        description="Panoramas de arquitectura derivados del modelo de análisis: sistema, contenedores, componentes, dependencias y flujos."
+        eyebrow={t.get('architectureExplorerView.eyebrow')}
+        title={t.get('architectureExplorerView.title')}
+        description={t.get('architectureExplorerView.description')}
         meta={
           <span className="text-xs text-[var(--muted-foreground)]">
-            {projectNameOf(_model)} · {views.length} vistas disponibles
+            {projectNameOf(_model, t.get('architectureExplorerView.projectFallback'))} ·{' '}
+            {t.replace(t.get('architectureExplorerView.metaViews'), { count: views.length })}
           </span>
         }
-        actions={<StatusPill tone="teal">Modelo determinista</StatusPill>}
+        actions={<StatusPill tone="teal">{t.get('architectureExplorerView.badge')}</StatusPill>}
       />
 
       <div
         className="flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-1"
         role="tablist"
-        aria-label="Vistas de arquitectura"
+        aria-label={t.get('architectureExplorerView.tabsAria')}
       >
         {views.map((view) => (
           <button
@@ -543,7 +581,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
               boxShadow: activeView === view.type ? 'var(--shadow-card)' : 'none',
             }}
           >
-            {VIEW_TITLES[view.type] || view.title}
+            {VIEW_TITLE_KEYS[view.type] ? t.get(VIEW_TITLE_KEYS[view.type]!) : view.title}
           </button>
         ))}
       </div>
@@ -563,14 +601,16 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
 
       {loading && (
         <PremiumCard className="p-12 text-center">
-          <p className="text-sm text-[var(--muted-foreground)]">Cargando vista de arquitectura…</p>
+          <p className="text-sm text-[var(--muted-foreground)]">
+            {t.get('architectureExplorerView.loading')}
+          </p>
         </PremiumCard>
       )}
 
       {!loading && !viewData && !error && (
         <EmptyState
-          title="Sin vista de arquitectura"
-          description="Ejecuta un análisis para generar las vistas C4 del proyecto."
+          title={t.get('architectureExplorerView.emptyTitle')}
+          description={t.get('architectureExplorerView.emptyDescription')}
           icon={<Map size={20} aria-hidden="true" />}
         />
       )}
@@ -582,7 +622,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
               <div className="min-w-0">
                 <h2 className="text-base font-semibold text-[var(--foreground)]">{activeTitle}</h2>
                 <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
-                  {viewData.description || 'Diagrama generado a partir de entidades y dependencias reales.'}
+                  {viewData.description || t.get('architectureExplorerView.fallbackDescription')}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -593,11 +633,11 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                     className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)]"
                   >
                     <ChevronLeft size={13} aria-hidden="true" />
-                    Volver
+                    {t.get('architectureExplorerView.back')}
                   </button>
                 )}
                 <select
-                  aria-label="Formato de exportación"
+                  aria-label={t.get('architectureExplorerView.exportFormatAria')}
                   value={exportFormat}
                   onChange={(e) => setExportFormat(e.target.value as 'mermaid' | 'plantuml')}
                   className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1.5 text-xs text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
@@ -611,7 +651,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--gold)] px-3 py-1.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90"
                 >
                   <Download size={13} aria-hidden="true" />
-                  Exportar
+                  {t.get('architectureExplorerView.export')}
                 </button>
               </div>
             </div>
@@ -619,7 +659,9 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
             {exportFormat === 'mermaid' && diagramCode ? (
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-xs font-semibold text-[var(--foreground)]">Diagrama arquitectónico</h3>
+                  <h3 className="text-xs font-semibold text-[var(--foreground)]">
+                    {t.get('architectureExplorerView.diagramTitle')}
+                  </h3>
                   <div className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
                     <button
                       type="button"
@@ -629,8 +671,8 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                         setZoomScale(newScale);
                       }}
                       className="rounded px-2 py-0.5 text-[10px] font-bold text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
-                      title="Reducir"
-                      aria-label="Reducir zoom"
+                      title={t.get('architectureExplorerView.zoomOut')}
+                      aria-label={t.get('architectureExplorerView.zoomOutAria')}
                     >
                       −
                     </button>
@@ -645,8 +687,8 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                         setZoomScale(newScale);
                       }}
                       className="rounded px-2 py-0.5 text-[10px] font-bold text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
-                      title="Ampliar"
-                      aria-label="Ampliar zoom"
+                      title={t.get('architectureExplorerView.zoomIn')}
+                      aria-label={t.get('architectureExplorerView.zoomInAria')}
                     >
                       +
                     </button>
@@ -655,15 +697,15 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                       type="button"
                       onClick={resetView}
                       className="rounded px-2 py-0.5 text-[10px] font-bold text-[var(--foreground)] hover:bg-[var(--surface-muted)]"
-                      title="Ajustar a la vista"
+                      title={t.get('architectureExplorerView.fit')}
                     >
-                      Ajustar
+                      {t.get('architectureExplorerView.fit')}
                     </button>
                     <span
                       className="ml-1 select-none text-[9px] text-[var(--muted-foreground)]"
-                      title="Arrastra para mover / Ctrl+rueda para zoom"
+                      title={t.get('architectureExplorerView.dragHintTitle')}
                     >
-                      Arrastrar · Ctrl+rueda
+                      {t.get('architectureExplorerView.dragHint')}
                     </span>
                   </div>
                 </div>
@@ -702,14 +744,18 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                   </div>
                   {!svgSize && (
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                      <span className="text-xs text-[var(--muted-foreground)]">Renderizando diagrama…</span>
+                      <span className="text-xs text-[var(--muted-foreground)]">
+                        {t.get('architectureExplorerView.rendering')}
+                      </span>
                     </div>
                   )}
                 </div>
               </div>
             ) : exportFormat === 'plantuml' && diagramCode ? (
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
-                <h3 className="mb-3 text-xs font-semibold text-[var(--foreground)]">Código PlantUML</h3>
+                <h3 className="mb-3 text-xs font-semibold text-[var(--foreground)]">
+                  {t.get('architectureExplorerView.plantumlTitle')}
+                </h3>
                 <pre className="max-h-60 overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 font-mono text-xs text-[var(--foreground)]">
                   <code>{localizedDiagram || diagramCode}</code>
                 </pre>
@@ -719,7 +765,9 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
             {drillStack.length > 0 && selectedNode && (
               <div className="mt-4 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3">
                 <p className="text-xs font-semibold text-[var(--gold)]">
-                  Explorando: {resolveNodeLabel(selectedNode, _model)}
+                  {t.replace(t.get('architectureExplorerView.exploring'), {
+                    name: resolveNodeLabel(selectedNode, _model, t),
+                  })}
                 </p>
                 {selectedNode.description && (
                   <p className="mt-1 text-xs text-[var(--muted-foreground)]">
@@ -732,7 +780,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                   <div className="mt-2 flex flex-wrap gap-3">
                     {Object.entries(selectedNode.metrics).map(([key, value]) => (
                       <span key={key} className="text-[10px] text-[var(--muted-foreground)]">
-                        {METRIC_LABELS[key] || key}:{' '}
+                        {METRIC_LABEL_KEYS[key] ? t.get(METRIC_LABEL_KEYS[key]!) : key}:{' '}
                         <strong className="text-[var(--foreground)]">{String(value)}</strong>
                       </span>
                     ))}
@@ -744,11 +792,11 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
             <div className="mt-4 space-y-1.5">
               {visibleNodes.length === 0 ? (
                 <p className="py-4 text-center text-sm text-[var(--muted-foreground)]">
-                  No hay elementos que mostrar en esta vista.
+                  {t.get('architectureExplorerView.noElements')}
                 </p>
               ) : (
                 visibleNodes.map((node) => {
-                  const label = resolveNodeLabel(node, _model);
+                  const label = resolveNodeLabel(node, _model, t);
                   const color = getNodeColor(node.type);
                   return (
                     <button
@@ -770,11 +818,13 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                               color,
                             }}
                           >
-                            {TYPE_LABELS[node.type] || node.type}
+                            {TYPE_LABEL_KEYS[node.type] ? t.get(TYPE_LABEL_KEYS[node.type]!) : node.type}
                           </span>
                           {node.children && node.children.length > 0 && (
                             <span className="text-[9px] text-[var(--muted-foreground)]">
-                              {node.children.length} elementos
+                              {t.replace(t.get('architectureExplorerView.childrenCount'), {
+                                count: node.children.length,
+                              })}
                             </span>
                           )}
                         </div>
@@ -801,7 +851,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                                   {typeof value === 'number' ? Math.round(value as number) : String(value)}
                                 </span>
                                 <span className="block text-[8px] uppercase text-[var(--muted-foreground)]">
-                                  {METRIC_LABELS[key] || key}
+                                  {METRIC_LABEL_KEYS[key] ? t.get(METRIC_LABEL_KEYS[key]!) : key}
                                 </span>
                               </div>
                             ))}
@@ -819,7 +869,9 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
             {viewData.edges.length > 0 && (
               <div className="mt-5">
                 <h3 className="mb-2 text-xs font-semibold text-[var(--foreground)]">
-                  Relaciones ({viewData.edges.length})
+                  {t.replace(t.get('architectureExplorerView.relations'), {
+                    count: viewData.edges.length,
+                  })}
                 </h3>
                 <div className="max-h-40 space-y-1 overflow-y-auto pr-1">
                   {viewData.edges.map((edge, index) => (
@@ -836,7 +888,9 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                         <span className="ml-1 text-[9px] text-[var(--muted-foreground)]">({edge.label})</span>
                       )}
                       {edge.type === 'violation' && (
-                        <span className="ml-auto text-[9px] font-bold text-[var(--coral)]">VIOLACIÓN</span>
+                        <span className="ml-auto text-[9px] font-bold text-[var(--coral)]">
+                          {t.get('architectureExplorerView.violation')}
+                        </span>
                       )}
                     </div>
                   ))}
@@ -863,7 +917,9 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
             <PremiumCard className="overflow-hidden p-0">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2.5">
                 <span className="text-xs font-semibold text-[var(--foreground)]">
-                  Exportación ({exportFormat === 'mermaid' ? 'Mermaid' : 'PlantUML'})
+                  {t.replace(t.get('architectureExplorerView.exportTitle'), {
+                    format: exportFormat === 'mermaid' ? 'Mermaid' : 'PlantUML',
+                  })}
                 </span>
                 <div className="flex items-center gap-2">
                   <button
@@ -872,7 +928,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                     className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-xs text-[var(--foreground)]"
                   >
                     <X size={12} aria-hidden="true" />
-                    Cerrar
+                    {t.get('architectureExplorerView.close')}
                   </button>
                   <button
                     type="button"
@@ -880,7 +936,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
                     className="inline-flex items-center gap-1 rounded-lg bg-[var(--gold)] px-2.5 py-1 text-xs font-semibold text-[#07110f]"
                   >
                     <Copy size={12} aria-hidden="true" />
-                    Copiar
+                    {t.get('architectureExplorerView.copy')}
                   </button>
                 </div>
               </div>

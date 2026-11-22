@@ -1,21 +1,23 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { AppWindow, ChevronDown, ChevronUp, Cpu, Database, Network, ShieldAlert } from 'lucide-react';
 import type { AnalysisModel } from '@/types';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface ApplicationsViewProps {
   model: AnalysisModel;
 }
 
 const MODULE_TYPES = [
-  { id: 'controllers', name: 'Controladores', tech: 'Capa de API', color: 'var(--sky)', icon: AppWindow },
-  { id: 'services', name: 'Servicios', tech: 'Lógica de negocio', color: 'var(--gold)', icon: Cpu },
-  { id: 'repositories', name: 'Repositorios', tech: 'Acceso a datos', color: 'var(--teal)', icon: Database },
-  { id: 'dtos', name: 'DTOs', tech: 'Transferencia de datos', color: 'var(--rose)', icon: Network },
+  { id: 'controllers', color: 'var(--sky)', icon: AppWindow },
+  { id: 'services', color: 'var(--gold)', icon: Cpu },
+  { id: 'repositories', color: 'var(--teal)', icon: Database },
+  { id: 'dtos', color: 'var(--rose)', icon: Network },
 ] as const;
 
 export function ApplicationsView({ model }: ApplicationsViewProps) {
+  const { t } = useTranslation();
   const [expandedModule, setExpandedModule] = useState<string | null>(null);
   const setSelectedComponent = useDashboardStore((s) => s.setSelectedComponent);
 
@@ -70,8 +72,16 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
   if (modules.length === 0) {
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow="Arquitectura" title="Aplicaciones y subsistemas" description="Módulos detectados en el proyecto." />
-        <EmptyState title="Sin capas" description="No se han detectado capas de aplicación en este snapshot." icon={<AppWindow size={20} aria-hidden="true" />} />
+        <PageHeader
+          eyebrow={t.get('applicationsView.eyebrow')}
+          title={t.get('applicationsView.title')}
+          description={t.get('applicationsView.subtitle')}
+        />
+        <EmptyState
+          title={t.get('applicationsView.emptyTitle')}
+          description={t.get('applicationsView.emptyDescription')}
+          icon={<AppWindow size={20} aria-hidden="true" />}
+        />
       </div>
     );
   }
@@ -79,17 +89,21 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Arquitectura"
-        title="Aplicaciones y subsistemas"
-        description="Composición del proyecto por capas: entidades reales, endpoints expuestos y hallazgos asociados."
+        eyebrow={t.get('applicationsView.eyebrow')}
+        title={t.get('applicationsView.title')}
+        description={t.get('applicationsView.subtitle')}
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: 'Capas', value: modules.length, color: 'var(--gold)' },
-          { label: 'Clases', value: totalClasses, color: 'var(--sky)' },
-          { label: 'Endpoints', value: totalEndpoints, color: 'var(--teal)' },
-          { label: 'Hallazgos', value: totalFindings, color: totalFindings > 0 ? 'var(--coral)' : 'var(--emerald)' },
+          { label: t.get('applicationsView.stats.layers'), value: modules.length, color: 'var(--gold)' },
+          { label: t.get('applicationsView.stats.classes'), value: totalClasses, color: 'var(--sky)' },
+          { label: t.get('applicationsView.stats.endpoints'), value: totalEndpoints, color: 'var(--teal)' },
+          {
+            label: t.get('applicationsView.stats.findings'),
+            value: totalFindings,
+            color: totalFindings > 0 ? 'var(--coral)' : 'var(--emerald)',
+          },
         ].map((stat) => (
           <PremiumCard key={stat.label} className="p-4">
             <p className="text-xs text-[var(--muted-foreground)]">{stat.label}</p>
@@ -104,6 +118,8 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
         {modules.map((module) => {
           const isExpanded = expandedModule === module.id;
           const Icon = module.icon;
+          const moduleName = t.get(`applicationsView.modules.${module.id}.name`);
+          const moduleTech = t.get(`applicationsView.modules.${module.id}.tech`);
           return (
             <PremiumCard key={module.id} className="overflow-hidden p-0">
               <button
@@ -120,22 +136,31 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
                     <Icon size={17} aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <h3 className="truncate text-sm font-semibold text-[var(--foreground)]">{module.name}</h3>
+                    <h3 className="truncate text-sm font-semibold text-[var(--foreground)]">{moduleName}</h3>
                     <p className="text-xs text-[var(--muted-foreground)]">
-                      {module.tech} · {module.items.length} {module.items.length === 1 ? 'entidad' : 'entidades'}
+                      {moduleTech} Â· {module.items.length}{' '}
+                      {module.items.length === 1
+                        ? t.get('applicationsView.entitySingular')
+                        : t.get('applicationsView.entityPlural')}
                     </p>
                   </div>
                 </div>
                 <div className="flex flex-shrink-0 items-center gap-3">
                   {module.endpoints.length > 0 && (
                     <span className="hidden text-xs text-[var(--muted-foreground)] sm:inline">
-                      {module.endpoints.length} endpoints
+                      {t.replace(t.get('applicationsView.endpointsCount'), {
+                        count: module.endpoints.length,
+                      })}
                     </span>
                   )}
                   {module.findings > 0 ? (
-                    <StatusPill tone="coral">{module.findings} hallazgos</StatusPill>
+                    <StatusPill tone="coral">
+                      {t.replace(t.get('applicationsView.findingsCount'), {
+                        count: module.findings,
+                      })}
+                    </StatusPill>
                   ) : (
-                    <StatusPill tone="emerald">Sin hallazgos</StatusPill>
+                    <StatusPill tone="emerald">{t.get('applicationsView.noFindings')}</StatusPill>
                   )}
                   {isExpanded ? (
                     <ChevronUp size={16} className="text-[var(--muted-foreground)]" aria-hidden="true" />
@@ -149,7 +174,9 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
                 <div className="space-y-4 border-t border-[var(--border)] bg-[var(--surface-muted)] p-5">
                   <div>
                     <p className="mb-2 text-xs font-semibold text-[var(--muted-foreground)]">
-                      Clases analizadas ({module.classes.length})
+                      {t.replace(t.get('applicationsView.analyzedClasses'), {
+                        count: module.classes.length,
+                      })}
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {module.classes.map((className: string) => (
@@ -167,7 +194,9 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
 
                   {module.id === 'controllers' && module.endpoints.length > 0 && (
                     <div>
-                      <p className="mb-2 text-xs font-semibold text-[var(--muted-foreground)]">Endpoints expuestos</p>
+                      <p className="mb-2 text-xs font-semibold text-[var(--muted-foreground)]">
+                        {t.get('applicationsView.exposedEndpoints')}
+                      </p>
                       <div className="flex flex-wrap gap-1.5">
                         {module.endpoints.map((endpoint: any, index: number) => {
                           const method = (endpoint.method || endpoint.httpMethod || 'GET').toUpperCase();
@@ -176,7 +205,8 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
                               key={`${method}-${endpoint.path || index}`}
                               className="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-1 font-mono text-[10px] text-[var(--muted-foreground)]"
                             >
-                              <strong className="text-[var(--teal)]">{method}</strong> {endpoint.path || endpoint.route || '/'}
+                              <strong className="text-[var(--teal)]">{method}</strong>{' '}
+                              {endpoint.path || endpoint.route || '/'}
                             </span>
                           );
                         })}
@@ -187,7 +217,9 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
                   {module.findings > 0 && (
                     <div className="flex items-center gap-2 text-xs text-[var(--coral)]">
                       <ShieldAlert size={14} aria-hidden="true" />
-                      {module.findings} hallazgos estáticos afectan a entidades de este módulo.
+                      {t.replace(t.get('applicationsView.findingsAffect'), {
+                        count: module.findings,
+                      })}
                     </div>
                   )}
                 </div>

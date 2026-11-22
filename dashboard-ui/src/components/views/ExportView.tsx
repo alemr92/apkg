@@ -3,6 +3,7 @@ import { BarChart3, BookOpen, CheckCircle, Code, FileText, Globe, ShieldCheck, T
 import { api } from '@/lib/api';
 import { buildCSV, buildMarkdown, buildHTML } from '../../lib/reportExporter';
 import { PageHeader, PremiumCard } from '@/components/premium';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface ExportViewProps {
   projectName: string;
@@ -12,6 +13,7 @@ interface ExportViewProps {
 }
 
 export function ExportView({ projectName, projectId, model }: ExportViewProps) {
+  const { t } = useTranslation();
   const [exporting, setExporting] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -19,50 +21,50 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
   const types = [
     {
       id: 'pdf-audit',
-      label: 'Resumen del proyecto',
-      desc: 'Qué es, qué hace, tecnologías, estructura, métricas y estado general.',
+      label: t.get('exportView.auditLabel'),
+      desc: t.get('exportView.auditDesc'),
       icon: ShieldCheck,
       color: 'var(--gold)',
     },
     {
       id: 'pdf-onboarding',
-      label: 'Onboarding',
-      desc: 'Cómo preparar el entorno, ejecutar, comprender y empezar a trabajar en el proyecto.',
+      label: t.get('exportView.onboardingLabel'),
+      desc: t.get('exportView.onboardingDesc'),
       icon: BookOpen,
       color: 'var(--teal)',
     },
     {
       id: 'pdf-technical',
-      label: 'Arquitectura',
-      desc: 'Módulos, componentes, relaciones, diagramas, flujos y decisiones arquitectónicas.',
+      label: t.get('exportView.techLabel'),
+      desc: t.get('exportView.techDesc'),
       icon: BarChart3,
       color: 'var(--sky)',
     },
     {
       id: 'json',
-      label: 'JSON',
-      desc: 'Modelo de análisis completo en formato JSON.',
+      label: t.get('exportView.jsonLabel'),
+      desc: t.get('exportView.jsonDesc'),
       icon: Code,
       color: 'var(--rose)',
     },
     {
       id: 'csv',
-      label: 'CSV',
-      desc: 'Tabla plana de entidades y hallazgos para hojas de cálculo.',
+      label: t.get('exportView.csvLabel'),
+      desc: t.get('exportView.csvDesc'),
       icon: Table,
       color: 'var(--emerald)',
     },
     {
       id: 'markdown',
-      label: 'Markdown',
-      desc: 'Informe portable en formato Markdown.',
+      label: t.get('exportView.mdLabel'),
+      desc: t.get('exportView.mdDesc'),
       icon: FileText,
       color: 'var(--muted-foreground)',
     },
     {
       id: 'html',
-      label: 'HTML',
-      desc: 'Informe visual autocontenido en formato HTML.',
+      label: t.get('exportView.htmlLabel'),
+      desc: t.get('exportView.htmlDesc'),
       icon: Globe,
       color: 'var(--coral)',
     },
@@ -77,7 +79,7 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
         const pdfType = type.replace('pdf-', '') as 'onboarding' | 'audit' | 'technical';
         const blob = await api.exportPDF(projectId, pdfType);
         const suffix =
-          pdfType === 'audit' ? 'resumen' : pdfType === 'technical' ? 'arquitectura' : 'onboarding';
+          pdfType === 'audit' ? 'summary' : pdfType === 'technical' ? 'architecture' : 'onboarding';
         downloadBlob(blob, `${projectName}-${suffix}.pdf`);
       } else if (type === 'json') {
         const jsonData = model
@@ -96,7 +98,7 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
       }
       setDone(type);
     } catch (err: any) {
-      setError(err?.message || 'No se pudo exportar el análisis.');
+      setError(err?.message || t.get('exportView.errorFallback'));
     } finally {
       setExporting(null);
     }
@@ -105,9 +107,9 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Entrega"
-        title="Exportar análisis"
-        description={`Descarga el análisis de ${projectName} en el formato que necesites. Los tres informes PDF conservan el contenido técnico completo.`}
+        eyebrow={t.get('exportView.eyebrow')}
+        title={t.get('exportView.title')}
+        description={t.replace(t.get('exportView.subtitle'), { projectName })}
       />
 
       {error && (
@@ -163,10 +165,9 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
       </div>
 
       <PremiumCard className="p-5">
-        <h3 className="text-sm font-semibold text-[var(--foreground)]">Sobre los informes PDF</h3>
+        <h3 className="text-sm font-semibold text-[var(--foreground)]">{t.get('exportView.pdfAboutTitle')}</h3>
         <p className="mt-1 text-xs leading-relaxed text-[var(--muted-foreground)]">
-          Los PDF se generan a partir del modelo de análisis persistido. Si un informe falla, comprueba que el
-          análisis del proyecto ha terminado y que el backend está disponible.
+          {t.get('exportView.pdfAboutBody')}
         </p>
       </PremiumCard>
     </div>

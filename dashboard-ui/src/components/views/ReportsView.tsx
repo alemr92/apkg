@@ -6,6 +6,7 @@ import { clearReportHistory, loadReportHistory, saveReportHistory } from '@/lib/
 import { buildCSV } from '../../lib/reportExporter';
 import type { AnalysisModel } from '@/types';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface ReportsViewProps {
   model?: AnalysisModel;
@@ -15,10 +16,10 @@ type ReportTemplateId = 'audit' | 'onboarding' | 'technical' | 'csv' | 'json';
 
 interface ReportTemplate {
   id: ReportTemplateId;
-  name: string;
   format: 'PDF' | 'CSV' | 'JSON';
-  description: string;
-  sections: string[];
+  nameKey: string;
+  descriptionKey: string;
+  sectionKeys: string[];
 }
 
 interface GeneratedReport {
@@ -33,42 +34,64 @@ interface GeneratedReport {
 const TEMPLATES: ReportTemplate[] = [
   {
     id: 'audit',
-    name: 'Resumen del proyecto',
     format: 'PDF',
-    description: 'Qué es, qué hace, tecnologías, estructura, métricas y estado general.',
-    sections: ['Identidad del proyecto', 'Tecnologías', 'Estructura', 'Métricas', 'Estado general'],
+    nameKey: 'reportsView.templates.audit.name',
+    descriptionKey: 'reportsView.templates.audit.description',
+    sectionKeys: [
+      'reportsView.templates.audit.sections.0',
+      'reportsView.templates.audit.sections.1',
+      'reportsView.templates.audit.sections.2',
+      'reportsView.templates.audit.sections.3',
+      'reportsView.templates.audit.sections.4',
+    ],
   },
   {
     id: 'onboarding',
-    name: 'Onboarding',
     format: 'PDF',
-    description: 'Preparación del entorno, ejecución, comprensión y primeros pasos.',
-    sections: ['Requisitos', 'Instalación', 'Ejecución', 'Arquitectura básica', 'Primeros cambios'],
+    nameKey: 'reportsView.templates.onboarding.name',
+    descriptionKey: 'reportsView.templates.onboarding.description',
+    sectionKeys: [
+      'reportsView.templates.onboarding.sections.0',
+      'reportsView.templates.onboarding.sections.1',
+      'reportsView.templates.onboarding.sections.2',
+      'reportsView.templates.onboarding.sections.3',
+      'reportsView.templates.onboarding.sections.4',
+    ],
   },
   {
     id: 'technical',
-    name: 'Arquitectura',
     format: 'PDF',
-    description: 'Módulos, componentes, relaciones, diagramas, flujos y decisiones.',
-    sections: ['Capas', 'Componentes', 'Dependencias', 'Diagramas', 'Decisiones'],
+    nameKey: 'reportsView.templates.technical.name',
+    descriptionKey: 'reportsView.templates.technical.description',
+    sectionKeys: [
+      'reportsView.templates.technical.sections.0',
+      'reportsView.templates.technical.sections.1',
+      'reportsView.templates.technical.sections.2',
+      'reportsView.templates.technical.sections.3',
+      'reportsView.templates.technical.sections.4',
+    ],
   },
   {
     id: 'csv',
-    name: 'Entidades y hallazgos',
     format: 'CSV',
-    description: 'Tabla plana para hojas de cálculo con entidades y hallazgos.',
-    sections: ['Entidades', 'Hallazgos'],
+    nameKey: 'reportsView.templates.csv.name',
+    descriptionKey: 'reportsView.templates.csv.description',
+    sectionKeys: [
+      'reportsView.templates.csv.sections.0',
+      'reportsView.templates.csv.sections.1',
+    ],
   },
   {
     id: 'json',
-    name: 'Modelo de análisis',
     format: 'JSON',
-    description: 'Modelo completo del análisis en formato JSON.',
-    sections: ['Modelo completo'],
+    nameKey: 'reportsView.templates.json.name',
+    descriptionKey: 'reportsView.templates.json.description',
+    sectionKeys: ['reportsView.templates.json.sections.0'],
   },
 ];
 
 export function ReportsView({ model }: ReportsViewProps) {
+  const { t } = useTranslation();
   const { projectId } = useParams<{ projectId: string }>();
   const [showNewModal, setShowNewModal] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<ReportTemplate>(TEMPLATES[0]!);
@@ -98,25 +121,30 @@ export function ReportsView({ model }: ReportsViewProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [showNewModal]);
 
-  const activeProjectName = model?.project_name || projectId || 'proyecto';
+  const activeProjectName = model?.project_name || projectId || t.get('reportsView.projectFallback');
+
+  const templateName = (template: ReportTemplate) => t.get(template.nameKey);
+  const templateDescription = (template: ReportTemplate) => t.get(template.descriptionKey);
+  const templateSections = (template: ReportTemplate) =>
+    template.sectionKeys.map((key) => t.get(key));
 
   const downloadTemplate = async (template: ReportTemplate) => {
     if (!projectId) return;
     if (template.id === 'audit' || template.id === 'onboarding' || template.id === 'technical') {
       const blob = await api.exportPDF(projectId, template.id);
       const suffix =
-        template.id === 'audit' ? 'resumen' : template.id === 'technical' ? 'arquitectura' : 'onboarding';
+        template.id === 'audit' ? 'summary' : template.id === 'technical' ? 'architecture' : 'onboarding';
       downloadBlob(blob, `${activeProjectName}-${suffix}.pdf`);
       return { size: blob.size };
     }
     if (template.id === 'csv') {
       const csvContent = buildCSV(model!, activeProjectName);
       const blob = new Blob([csvContent], { type: 'text/csv' });
-      downloadBlob(blob, `${activeProjectName}-entidades.csv`);
+      downloadBlob(blob, `${activeProjectName}-entities.csv`);
       return { size: blob.size };
     }
     const blob = new Blob([JSON.stringify(model || {}, null, 2)], { type: 'application/json' });
-    downloadBlob(blob, `${activeProjectName}-modelo.json`);
+    downloadBlob(blob, `${activeProjectName}-model.json`);
     return { size: blob.size };
   };
 
@@ -128,7 +156,7 @@ export function ReportsView({ model }: ReportsViewProps) {
       const { size } = await downloadTemplate(selectedTemplate);
       const newReport: GeneratedReport = {
         id: `rep-${Date.now()}`,
-        name: `${selectedTemplate.name} · ${new Date().toLocaleDateString()}`,
+        name: `${templateName(selectedTemplate)} · ${new Date().toLocaleDateString()}`,
         format: selectedTemplate.format,
         template: selectedTemplate.id,
         date: new Date().toLocaleDateString(),
@@ -137,7 +165,7 @@ export function ReportsView({ model }: ReportsViewProps) {
       saveReports([newReport, ...reports]);
       setShowNewModal(false);
     } catch (err: any) {
-      setError(err?.message || 'No se pudo generar el informe.');
+      setError(err?.message || t.get('reportsView.errorGenerate'));
     } finally {
       setGenerating(false);
     }
@@ -146,24 +174,36 @@ export function ReportsView({ model }: ReportsViewProps) {
   const handleRedownload = async (report: GeneratedReport) => {
     const template = TEMPLATES.find((item) => item.id === report.template);
     if (!template) {
-      setError('La plantilla original ya no está disponible.');
+      setError(t.get('reportsView.errorTemplateMissing'));
       return;
     }
     setError('');
     try {
       await downloadTemplate(template);
     } catch (err: any) {
-      setError(err?.message || 'No se pudo descargar el informe.');
+      setError(err?.message || t.get('reportsView.errorDownload'));
     }
   };
+
+  const columns = [
+    { key: 'name', label: t.get('reportsView.columns.name') },
+    { key: 'format', label: t.get('reportsView.columns.format') },
+    { key: 'date', label: t.get('reportsView.columns.date') },
+    { key: 'size', label: t.get('reportsView.columns.size') },
+    { key: 'actions', label: t.get('reportsView.columns.actions') },
+  ];
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Entrega"
-        title="Informes"
-        description="Genera y descarga la documentación del proyecto. El historial se guarda en este navegador y sobrevive a la recarga."
-        meta={<span className="text-xs text-[var(--muted-foreground)]">{reports.length} informes guardados</span>}
+        eyebrow={t.get('reportsView.eyebrow')}
+        title={t.get('reportsView.title')}
+        description={t.get('reportsView.description')}
+        meta={
+          <span className="text-xs text-[var(--muted-foreground)]">
+            {t.replace(t.get('reportsView.savedCount'), { count: reports.length })}
+          </span>
+        }
         actions={
           <div className="flex items-center gap-2">
             {reports.length > 0 && (
@@ -173,7 +213,7 @@ export function ReportsView({ model }: ReportsViewProps) {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-sm font-semibold text-[var(--muted-foreground)] transition-colors hover:border-[var(--coral)] hover:text-[var(--coral)]"
               >
                 <Trash2 size={15} aria-hidden="true" />
-                Vaciar historial
+                {t.get('reportsView.clearHistory')}
               </button>
             )}
             <button
@@ -182,7 +222,7 @@ export function ReportsView({ model }: ReportsViewProps) {
               className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--gold)] px-3 py-2 text-sm font-semibold text-[#07110f] transition-opacity hover:opacity-90"
             >
               <Plus size={15} aria-hidden="true" />
-              Nuevo informe
+              {t.get('reportsView.newReport')}
             </button>
           </div>
         }
@@ -190,7 +230,8 @@ export function ReportsView({ model }: ReportsViewProps) {
 
       {(model as any)?.semgrep_status?.available === false && (
         <div className="rounded-xl border border-[color-mix(in_oklch,var(--gold)_35%,var(--border))] bg-[color-mix(in_oklch,var(--gold)_8%,var(--surface))] px-4 py-3 text-xs text-[var(--foreground)]">
-          <strong>Semgrep no disponible.</strong> Los hallazgos de seguridad de estos informes pueden estar incompletos.
+          <strong>{t.get('reportsView.semgrepWarningStrong')}</strong>{' '}
+          {t.get('reportsView.semgrepWarningBody')}
         </div>
       )}
 
@@ -202,8 +243,8 @@ export function ReportsView({ model }: ReportsViewProps) {
 
       {reports.length === 0 ? (
         <EmptyState
-          title="Sin informes generados"
-          description="Genera el resumen, la guía de onboarding o el informe de arquitectura desde esta pantalla."
+          title={t.get('reportsView.emptyTitle')}
+          description={t.get('reportsView.emptyDescription')}
           icon={<FileText size={20} aria-hidden="true" />}
         />
       ) : (
@@ -212,14 +253,14 @@ export function ReportsView({ model }: ReportsViewProps) {
             <table className="w-full min-w-[640px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[var(--border)] bg-[var(--surface-muted)]">
-                  {['Informe', 'Formato', 'Fecha', 'Tamaño', 'Acciones'].map((label) => (
+                  {columns.map((column) => (
                     <th
-                      key={label}
+                      key={column.key}
                       className={`px-5 py-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] ${
-                        label === 'Acciones' ? 'text-right' : ''
+                        column.key === 'actions' ? 'text-right' : ''
                       }`}
                     >
-                      {label}
+                      {column.label}
                     </th>
                   ))}
                 </tr>
@@ -245,7 +286,7 @@ export function ReportsView({ model }: ReportsViewProps) {
                           className="inline-flex items-center gap-1 font-semibold text-[var(--gold)] hover:underline"
                         >
                           <Download size={12} aria-hidden="true" />
-                          Descargar
+                          {t.get('reportsView.download')}
                         </button>
                         <button
                           type="button"
@@ -253,7 +294,7 @@ export function ReportsView({ model }: ReportsViewProps) {
                           className="inline-flex items-center gap-1 font-semibold text-[var(--coral)] hover:underline"
                         >
                           <Trash2 size={12} aria-hidden="true" />
-                          Eliminar
+                          {t.get('reportsView.delete')}
                         </button>
                       </div>
                     </td>
@@ -276,20 +317,22 @@ export function ReportsView({ model }: ReportsViewProps) {
             <div className="flex-1 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 id="report-modal-title" className="text-base font-semibold text-[var(--foreground)]">
-                  Generar informe
+                  {t.get('reportsView.modalTitle')}
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowNewModal(false)}
                   className="rounded-lg p-1 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
-                  aria-label="Cerrar"
+                  aria-label={t.get('reportsView.close')}
                 >
                   <X size={16} aria-hidden="true" />
                 </button>
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-[var(--muted-foreground)]">Plantilla</p>
+                <p className="text-xs font-semibold text-[var(--muted-foreground)]">
+                  {t.get('reportsView.templateLabel')}
+                </p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {TEMPLATES.map((template) => {
                     const selected = selectedTemplate.id === template.id;
@@ -306,11 +349,13 @@ export function ReportsView({ model }: ReportsViewProps) {
                         aria-pressed={selected}
                       >
                         <span className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-semibold text-[var(--foreground)]">{template.name}</span>
+                          <span className="text-xs font-semibold text-[var(--foreground)]">
+                            {templateName(template)}
+                          </span>
                           <span className="text-[10px] font-bold text-[var(--faint-foreground)]">{template.format}</span>
                         </span>
                         <span className="mt-1 block text-[11px] leading-relaxed text-[var(--muted-foreground)]">
-                          {template.description}
+                          {templateDescription(template)}
                         </span>
                       </button>
                     );
@@ -324,7 +369,7 @@ export function ReportsView({ model }: ReportsViewProps) {
                   onClick={() => setShowNewModal(false)}
                   className="rounded-lg px-3 py-2 text-xs text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)]"
                 >
-                  Cancelar
+                  {t.get('reportsView.cancel')}
                 </button>
                 <button
                   type="button"
@@ -332,7 +377,7 @@ export function ReportsView({ model }: ReportsViewProps) {
                   disabled={generating}
                   className="rounded-lg bg-[var(--gold)] px-4 py-2 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
-                  {generating ? 'Generando…' : 'Generar y descargar'}
+                  {generating ? t.get('reportsView.generating') : t.get('reportsView.generateAndDownload')}
                 </button>
               </div>
             </div>
@@ -340,17 +385,19 @@ export function ReportsView({ model }: ReportsViewProps) {
             <div className="hidden w-full flex-col justify-between border-l border-[var(--border)] pl-5 md:flex md:w-64">
               <div>
                 <span className="mb-3 block text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--muted-foreground)]">
-                  Contenido de la plantilla
+                  {t.get('reportsView.templateContents')}
                 </span>
                 <div className="flex aspect-[3/4] flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4 shadow-inner">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
-                      <span className="text-[10px] font-semibold text-[var(--foreground)]">{selectedTemplate.name}</span>
+                      <span className="text-[10px] font-semibold text-[var(--foreground)]">
+                        {templateName(selectedTemplate)}
+                      </span>
                       <span className="rounded bg-[var(--gold)] px-1.5 py-0.5 text-[9px] font-bold text-[#07110f]">
                         {selectedTemplate.format}
                       </span>
                     </div>
-                    {selectedTemplate.sections.map((section) => (
+                    {templateSections(selectedTemplate).map((section) => (
                       <div key={section} className="flex items-center gap-1.5">
                         <span className="h-1 w-1 rounded-full bg-[var(--gold)]" aria-hidden="true" />
                         <span className="text-[10px] text-[var(--muted-foreground)]">{section}</span>
@@ -363,7 +410,7 @@ export function ReportsView({ model }: ReportsViewProps) {
                 </div>
               </div>
               <p className="pt-4 text-center font-mono text-[10px] text-[var(--muted-foreground)]">
-                Generado a partir del modelo persistido
+                {t.get('reportsView.generatedFromModel')}
               </p>
             </div>
           </div>
