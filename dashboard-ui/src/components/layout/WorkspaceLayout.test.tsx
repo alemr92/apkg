@@ -28,6 +28,7 @@ describe('WorkspaceLayout', () => {
       'page',
     );
     expect(within(nav).getByRole('button', { name: 'Proyectos' })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: 'Cartera' })).toBeInTheDocument();
     expect(within(nav).getByRole('button', { name: 'Integraciones' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'APKG · Inicio' })).toBeInTheDocument();
     expect(screen.getByText('Local-first')).toBeInTheDocument();
@@ -44,6 +45,7 @@ describe('WorkspaceLayout', () => {
       'page',
     );
     expect(within(nav).getByRole('button', { name: 'Projects' })).toBeInTheDocument();
+    expect(within(nav).getByRole('button', { name: 'Portfolio' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'APKG · Home' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument();
     expect(screen.getByText('APKG · Deterministic architecture analysis')).toBeInTheDocument();

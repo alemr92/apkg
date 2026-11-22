@@ -511,6 +511,15 @@ class WorkspaceManager:
             ).fetchall()
             return [WorkspaceSnapshot(**dict(r)) for r in rows]
 
+    def count_snapshots(self, project_id: str) -> int:
+        """Count the snapshots stored for a project."""
+        with get_connection(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT COUNT(*) AS total FROM snapshots WHERE project_id = ?",
+                (project_id,),
+            ).fetchone()
+            return int(row["total"]) if row else 0
+
     def get_snapshot(self, snapshot_id: str) -> WorkspaceSnapshot | None:
         """Get a single snapshot by ID."""
         with get_connection(self.db_path) as conn:

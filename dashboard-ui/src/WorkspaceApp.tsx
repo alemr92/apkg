@@ -6,6 +6,7 @@ import { isStaticMode, getStaticProject } from './lib/staticMode';
 
 const ProjectHub = lazy(() => import('./pages/ProjectHub').then((m) => ({ default: m.ProjectHub })));
 const ProjectsPage = lazy(() => import('./pages/ProjectsPage').then((m) => ({ default: m.ProjectsPage })));
+const PortfolioPage = lazy(() => import('./pages/PortfolioPage').then((m) => ({ default: m.PortfolioPage })));
 const ReportsPage = lazy(() => import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage })));
 const IntegrationsPage = lazy(() => import('./pages/IntegrationsPage').then((m) => ({ default: m.IntegrationsPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
@@ -83,6 +84,7 @@ export function WorkspaceApp() {
         <Routes>
           <Route path="/" element={<ProjectHub />} />
           <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/portfolio" element={<PortfolioPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/integrations" element={<IntegrationsPage />} />
           <Route path="/settings" element={<SettingsPage />} />

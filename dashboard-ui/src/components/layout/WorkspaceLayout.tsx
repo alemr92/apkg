@@ -4,6 +4,7 @@ import {
   Moon,
   LayoutDashboard,
   FolderGit2,
+  Layers,
   FileText,
   Puzzle,
   Settings,
@@ -21,6 +22,7 @@ interface WorkspaceLayoutProps {
 const GLOBAL_TABS = [
   { id: '/', labelKey: 'workspaceLayout.home', icon: LayoutDashboard },
   { id: '/projects', labelKey: 'workspaceLayout.projects', icon: FolderGit2 },
+  { id: '/portfolio', labelKey: 'workspaceLayout.portfolio', icon: Layers },
   { id: '/reports', labelKey: 'workspaceLayout.reports', icon: FileText },
   { id: '/integrations', labelKey: 'workspaceLayout.integrations', icon: Puzzle },
   { id: '/settings', labelKey: 'workspaceLayout.settings', icon: Settings },

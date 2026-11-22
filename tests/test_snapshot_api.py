@@ -128,3 +128,43 @@ def test_compare_snapshots_api(client, fresh_manager):
     assert diff["score"]["delta"] == 30
     assert diff["score"]["trend"] == "up"
     assert diff["dimensions"]["complexity"]["trend"] == "stable"
+
+
+def test_portfolio_empty(client):
+    resp = client.get("/api/portfolio")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["projects"] == []
+    assert body["totals"]["projects"] == 0
+    assert body["totals"]["score_average"] is None
+
+
+def test_portfolio_totals_and_trend(client, fresh_manager, tmp_path):
+    alpha_dir = tmp_path / "alpha"
+    beta_dir = tmp_path / "beta"
+    alpha_dir.mkdir()
+    beta_dir.mkdir()
+    first = client.post("/api/projects", json={"name": "alpha", "path": str(alpha_dir)}).json()["id"]
+    second = client.post("/api/projects", json={"name": "beta", "path": str(beta_dir)}).json()["id"]
+
+    _run_analysis(fresh_manager, first, _make_model(overall_score=65, grade="D"))
+    _run_analysis(fresh_manager, first, _make_model(overall_score=88, grade="B"))
+    _run_analysis(fresh_manager, second, _make_model(overall_score=72, grade="C"))
+
+    body = client.get("/api/portfolio").json()
+    assert body["totals"]["projects"] == 2
+    assert body["totals"]["analyzed_projects"] == 2
+    assert body["totals"]["snapshots"] == 3
+    assert body["totals"]["score_average"] == 80.0
+
+    by_name = {project["name"]: project for project in body["projects"]}
+    alpha = by_name["alpha"]
+    assert alpha["snapshot_count"] == 2
+    assert alpha["score"] == 88
+    assert alpha["trend"]["score_delta"] == 23
+    assert alpha["trend"]["smells_delta"] == 0
+
+    beta = by_name["beta"]
+    assert beta["snapshot_count"] == 1
+    assert beta["trend"] is None
+

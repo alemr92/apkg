@@ -13,6 +13,45 @@ export interface HTTPValidationError {
   detail?: ValidationError[];
 }
 
+export interface PortfolioProject {
+  id: string;
+  name: string;
+  path: string;
+  score?: number | null;
+  grade?: string | null;
+  classes_count?: number;
+  endpoints_count?: number;
+  smells_count?: number;
+  last_analysis_at?: string | null;
+  snapshot_count?: number;
+  has_model?: boolean;
+  trend?: PortfolioTrend | null;
+}
+
+export interface PortfolioResponse {
+  projects: PortfolioProject[];
+  totals: PortfolioTotals;
+}
+
+export interface PortfolioTotals {
+  projects?: number;
+  analyzed_projects?: number;
+  snapshots?: number;
+  score_average?: number | null;
+  classes?: number;
+  endpoints?: number;
+  smells?: number;
+}
+
+export interface PortfolioTrend {
+  from_analyzed_at: string;
+  to_analyzed_at: string;
+  score_delta?: number | null;
+  smells_delta?: number | null;
+  classes_delta?: number | null;
+  endpoints_delta?: number | null;
+}
+
 export interface ProjectCreate {
   name: string;
   path: string;
@@ -118,6 +157,10 @@ export interface ApiOperations {
   "get /api/health": {
     request: never;
     response: unknown;
+  };
+  "get /api/portfolio": {
+    request: never;
+    response: PortfolioResponse;
   };
   "get /api/portfolio/summary": {
     request: never;

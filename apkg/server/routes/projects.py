@@ -37,6 +37,49 @@ class ProjectResponse(BaseModel):
     has_model: bool = False
 
 
+class PortfolioTrend(BaseModel):
+    """Delta between the two most recent snapshots of a project."""
+    from_analyzed_at: str
+    to_analyzed_at: str
+    score_delta: float | None = None
+    smells_delta: int | None = None
+    classes_delta: int | None = None
+    endpoints_delta: int | None = None
+
+
+class PortfolioProject(BaseModel):
+    """Latest real metrics for a project plus its snapshot trend."""
+    id: str
+    name: str
+    path: str
+    score: float | None = None
+    grade: str | None = None
+    classes_count: int = 0
+    endpoints_count: int = 0
+    smells_count: int = 0
+    last_analysis_at: str | None = None
+    snapshot_count: int = 0
+    has_model: bool = False
+    trend: PortfolioTrend | None = None
+
+
+class PortfolioTotals(BaseModel):
+    """Aggregated real metrics across the registered projects."""
+    projects: int = 0
+    analyzed_projects: int = 0
+    snapshots: int = 0
+    score_average: float | None = None
+    classes: int = 0
+    endpoints: int = 0
+    smells: int = 0
+
+
+class PortfolioResponse(BaseModel):
+    """Portfolio overview used by the cross-project comparison page."""
+    projects: list[PortfolioProject]
+    totals: PortfolioTotals
+
+
 @router.get("/projects", response_model=list[ProjectResponse])
 def list_projects():
     """List all registered projects."""
@@ -49,6 +92,72 @@ def list_projects():
             has_model=has_model,
         ))
     return result
+
+
+@router.get("/portfolio", response_model=PortfolioResponse)
+def get_portfolio():
+    """Cross-project overview built from the latest real snapshots."""
+    projects = _manager.list_projects()
+    entries: list[PortfolioProject] = []
+    totals = PortfolioTotals(projects=len(projects))
+
+    scores: list[float] = []
+    for p in projects:
+        snapshot_count = _manager.count_snapshots(p.id)
+        recent = _manager.get_snapshots(p.id, limit=2)
+        trend: PortfolioTrend | None = None
+        if len(recent) >= 2:
+            latest, previous = recent[0], recent[1]
+            trend = PortfolioTrend(
+                from_analyzed_at=previous.analyzed_at,
+                to_analyzed_at=latest.analyzed_at,
+                score_delta=(
+                    round((latest.score or 0) - (previous.score or 0), 2)
+                    if latest.score is not None and previous.score is not None
+                    else None
+                ),
+                smells_delta=latest.smells_count - previous.smells_count,
+                classes_delta=latest.classes_count - previous.classes_count,
+                endpoints_delta=latest.endpoints_count - previous.endpoints_count,
+            )
+
+        has_model = _manager.get_model_path(p.id).exists()
+        latest = recent[0] if recent else None
+        score = latest.score if latest else p.score
+        grade = latest.grade if latest else p.grade
+        classes_count = latest.classes_count if latest else p.classes_count
+        endpoints_count = latest.endpoints_count if latest else p.endpoints_count
+        smells_count = latest.smells_count if latest else p.smells_count
+        last_analysis_at = latest.analyzed_at if latest else p.last_analysis_at
+
+        entries.append(PortfolioProject(
+            id=p.id,
+            name=p.name,
+            path=p.path,
+            score=score,
+            grade=grade,
+            classes_count=classes_count,
+            endpoints_count=endpoints_count,
+            smells_count=smells_count,
+            last_analysis_at=last_analysis_at,
+            snapshot_count=snapshot_count,
+            has_model=has_model,
+            trend=trend,
+        ))
+
+        totals.snapshots += snapshot_count
+        if snapshot_count:
+            totals.analyzed_projects += 1
+        totals.classes += classes_count
+        totals.endpoints += endpoints_count
+        totals.smells += smells_count
+        if score is not None:
+            scores.append(float(score))
+
+    if scores:
+        totals.score_average = round(sum(scores) / len(scores), 1)
+
+    return PortfolioResponse(projects=entries, totals=totals)
 
 
 @router.post("/projects", response_model=ProjectResponse, status_code=201)

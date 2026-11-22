@@ -3,7 +3,7 @@
  */
 
 import type { AnalysisModel, TimelineEntry, SnapshotSummary, SnapshotCompare } from '@/types';
-import type { ProjectCreate, ProjectResponse } from '@/types/api.generated';
+import type { ProjectCreate, ProjectResponse, PortfolioResponse } from '@/types/api.generated';
 import { normalizeAnalysisStatus } from './analysisStatus';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -231,6 +231,8 @@ export const api = {
       total_smells: number;
       critical_projects: any[];
     }>('/portfolio/summary'),
+
+  getPortfolio: () => apiFetch<PortfolioResponse>('/portfolio'),
 
   getGitHotspots: (projectId: string) =>
     apiFetch<{ hotspots: any[] }>(`/projects/${projectId}/git/hotspots`),
