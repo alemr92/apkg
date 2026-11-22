@@ -116,6 +116,10 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `e9a24789` | `feat(i18n): localize the architecture view` | Puntuación, dimensiones, smells y dependencias en es/en |
 | `a107822a` | `feat(i18n): localize the compliance view and measure only present dimensions` | Cumplimiento en es/en; dimensiones ausentes fuera de la media |
 | `08f826ea` | `feat(i18n): localize the version comparison view` | Ramas y snapshots en es/en; estado honesto sin dos snapshots |
+| `50430d21` | `docs: record the localized dashboard views and the comparison view` | Bitácora, roadmap y validación al día |
+| `7d228fc5` | `chore: remove the retired classic dashboard leftovers` | 4 secciones JSX, 2 modales y `uiCopy` sin referencias |
+| `32894541` | `feat(i18n): localize the remaining dashboard views` | Aplicaciones, infraestructura, exportación, informes y explorador C4 |
+| `b62ec001` | `test(i18n): cover the remaining dashboard views in both languages` | 5 archivos de prueba nuevos; singular de hallazgos e hijos |
 
 ### Validación acumulada de las mejoras
 
@@ -124,9 +128,9 @@ pytest (selección PDF + calidad documental + exportadores) → 51 passed
 pytest (reintentos + worker + observabilidad + análisis/WebSocket) → 54 passed
 pytest (tipos OpenAPI) → 2 passed
 pytest -q → 1128 passed, 12 skipped
-npm test → 35 files / 142 tests passed
+npm test → 40 files / 155 tests passed
 vite build → OK
-npm run check:bundle → 1342.5 KB / 1450 KB; máx. 156.6 KB / 200 KB
+npm run check:bundle → 1343.8 KB / 1450 KB; máx. 156.6 KB / 200 KB
 npm run smoke:api → health, capabilities, projects y model OK
 APKG_E2E_URL=… pytest tests/e2e -q → 8 passed
 Navegador real → Vistas, exportaciones, teclado y redirección legacy sin errores de consola

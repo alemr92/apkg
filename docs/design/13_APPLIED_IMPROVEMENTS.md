@@ -430,6 +430,17 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Las etiquetas de snapshot usan el idioma activo y un formato honesto (`fecha · puntuación/100 (grado)`); cuando no hay dos snapshots se explica que hace falta un análisis nuevo en lugar de inventar una comparación.
 - `CompareView.test.tsx` monta la vista bajo `/project/:projectId` para que `useParams` reciba el proyecto, y cubre el formulario git en español y el estado de snapshots insuficientes en inglés.
 
+### 2.45 i18n de las vistas internas restantes
+
+- `ApplicationsView`, `InfrastructureView`, `ExportView`, `ReportsView` y `ArchitectureExplorerView` dejan de tener texto fijo en español y usan `applicationsView.*`, `infrastructureView.*`, `exportView.*`, `reportsView.*` y `architectureExplorerView.*` en ambos idiomas.
+- `ApplicationsView` resuelve nombres y tecnologías de capa desde el diccionario, singulariza entidades y hallazgos y conserva los datos reales del modelo.
+- `InfrastructureView` reutiliza las claves existentes del stack, mantiene el aviso de ausencia de telemetría y no inventa métricas de ejecución.
+- `ExportView` traduce los siete formatos reales, el aviso de los PDF y el error de exportación; los nombres de archivo siguen siendo estables y en inglés técnico.
+- `ReportsView` traduce el historial local, la tabla, el modal de plantillas y su vista previa; el contenido de cada plantilla sale del diccionario y el historial sigue persistiendo en `localStorage`.
+- `ArchitectureExplorerView` traduce las pestañas C4, tipos de nodo, métricas, controles de zoom, relaciones, exportación y los diagramas locales; las etiquetas de tipo y los reemplazos de Mermaid/PlantUML se resuelven con el idioma activo.
+- Se eliminó un bloque `reportsView` duplicado que sombreaba las claves nuevas y se añadieron variantes singulares para hallazgos y elementos hijos.
+- Nuevas pruebas: `ApplicationsView.test.tsx`, `InfrastructureView.test.tsx`, `ExportView.test.tsx`, `ReportsView.test.tsx` y `ArchitectureExplorerView.test.tsx` cubren es/en, datos reales y estados vacíos.
+
 ---
 
 ## 3. Validación acumulada
@@ -442,9 +453,9 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 14 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
 | `pytest -q` | 1.128 pruebas correctas, 12 omitidas |
-| `npm test` | 35 archivos / 142 pruebas correctas |
+| `npm test` | 40 archivos / 155 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.342,5 KB total, 156,6 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.343,8 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 8 pruebas E2E correctas (rutas, exportaciones, PDFs y redirección legacy), 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |
