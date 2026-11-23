@@ -452,6 +452,17 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Pruebas: `PortfolioPage.test.tsx` cubre es/en, totales, tendencias, estado vacío y error; `test_snapshot_api.py` cubre cartera vacía, totales y tendencia real. `WorkspaceLayout.test.tsx` verifica la nueva pestaña en ambos idiomas.
 - Verificado en el navegador con los dos proyectos reales del workspace (`spring-basic-audit` y `spring-rest-full`) en español e inglés.
 
+### 2.47 retención de snapshots y baseline
+
+- Migración de esquema v3: `snapshots.is_baseline` y `projects.keep_snapshots`. La migración SQLite comprueba las columnas existentes para poder aplicarse sobre bases parcialmente migradas sin duplicarlas.
+- `keep_snapshots=0` conserva todo el historial; un valor mayor poda automáticamente los snapshots antiguos después de cada análisis. El snapshot marcado como baseline y los más recientes nunca se eliminan.
+- `WorkspaceManager` incorpora `update_project_retention`, `set_baseline`, `clear_baseline`, `prune_snapshots` y `enforce_retention`.
+- Nuevos endpoints: `PUT /api/projects/{id}/retention`, `POST /api/projects/{id}/snapshots/prune`, `POST`/`DELETE /api/projects/{id}/snapshots/{snapshot_id}/baseline`, todos con validación y respuesta tipada.
+- `SettingsPage` añade la sección «Retención de snapshots» con el valor por proyecto, guardado de la política y aplicación inmediata; los estados de guardado y error están localizados y son accesibles.
+- `CompareView` muestra el baseline en las etiquetas de snapshot y permite marcarlo o quitarlo desde el modo snapshots.
+- Pruebas: poda manual con baseline protegido, poda automática tras análisis, rechazo de poda sin política, guardado de retención en la interfaz y marcado de baseline en la comparación.
+- Verificado con `pytest`, `vitest`, `vite build` y `check-bundle`; los endpoints se probaron contra la API local real sin borrar snapshots del usuario.
+
 ---
 
 ## 3. Validación acumulada
@@ -461,12 +472,12 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_pdf_document_quality.py tests/test_pdf_modern_selection.py tests/test_exporters.py` | 51 pruebas correctas |
 | `pytest tests/test_worker_retries.py tests/test_worker_observability.py tests/test_worker.py tests/test_analysis_trigger.py tests/test_analysis_websocket.py` | 54 pruebas correctas |
 | `pytest tests/test_openapi_types.py` | 2 pruebas correctas |
-| `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 16 pruebas correctas |
+| `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 19 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
 | `pytest -q` | 1.128 pruebas correctas, 12 omitidas |
-| `npm test` | 41 archivos / 159 pruebas correctas |
+| `npm test` | 41 archivos / 162 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.346,8 KB total, 156,6 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.348,4 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 8 pruebas E2E correctas (rutas, exportaciones, PDFs y redirección legacy), 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |

@@ -122,6 +122,8 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `b62ec001` | `test(i18n): cover the remaining dashboard views in both languages` | 5 archivos de prueba nuevos; singular de hallazgos e hijos |
 | `1bd66852` | `docs: close the central i18n milestone` | Bitácora, roadmap y validación al día |
 | `3d9a4526` | `feat(portfolio): add a cross-project comparison page` | `GET /api/portfolio`, página Cartera, navegación y pruebas |
+| `eba90660` | `docs: record the comparative portfolio` | Bitácora, roadmap y validación al día |
+| `f242370a` | `feat(snapshots): add retention policies and baselines` | Esquema v3, poda automática, baseline y ajustes |
 
 ### Validación acumulada de las mejoras
 
@@ -130,9 +132,9 @@ pytest (selección PDF + calidad documental + exportadores) → 51 passed
 pytest (reintentos + worker + observabilidad + análisis/WebSocket) → 54 passed
 pytest (tipos OpenAPI) → 2 passed
 pytest -q → 1128 passed, 12 skipped
-npm test → 41 files / 159 tests passed
+npm test → 41 files / 162 tests passed
 vite build → OK
-npm run check:bundle → 1346.8 KB / 1450 KB; máx. 156.6 KB / 200 KB
+npm run check:bundle → 1348.4 KB / 1450 KB; máx. 156.6 KB / 200 KB
 npm run smoke:api → health, capabilities, projects y model OK
 APKG_E2E_URL=… pytest tests/e2e -q → 8 passed
 Navegador real → Vistas, exportaciones, teclado y redirección legacy sin errores de consola

@@ -134,7 +134,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | ID | Entregable | Resultado esperado |
 | --- | --- | --- |
 | F3-1 | Cartera comparativa entre proyectos | Priorizar inversión técnica — ✅ `/portfolio` con métricas reales, snapshots y tendencia por proyecto |
-| F3-2 | Política de retención y baseline de snapshots | Historial sostenible |
+| F3-2 | Política de retención y baseline de snapshots | Historial sostenible — ✅ retención por proyecto, poda automática y baseline protegido |
 | F3-3 | Informes programados y entrega | Informes en el momento adecuado |
 | F3-4 | Retirada del dashboard clásico y `styles-legacy.css` | Menos deuda y bundle — ✅ `/legacy/*` redirige y la hoja legacy se eliminó |
 | F3-5 | Endurecimiento de seguridad (CORS, tokens, traversal) | Despliegue seguro — ✅ token opcional, CORS restringido, cabeceras y pruebas de traversal |
