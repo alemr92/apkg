@@ -168,3 +168,59 @@ def test_portfolio_totals_and_trend(client, fresh_manager, tmp_path):
     assert beta["snapshot_count"] == 1
     assert beta["trend"] is None
 
+
+def test_retention_prunes_old_snapshots_and_keeps_baseline(client, fresh_manager):
+    pid = client.post("/api/projects", json={"name": "retained", "path": "."}).json()["id"]
+    for score in (60, 70, 80, 90):
+        _run_analysis(fresh_manager, pid, _make_model(overall_score=score))
+
+    snapshots = client.get(f"/api/projects/{pid}/snapshots").json()
+    baseline_id = snapshots[-1]["id"]
+
+    baseline_resp = client.post(f"/api/projects/{pid}/snapshots/{baseline_id}/baseline")
+    assert baseline_resp.status_code == 200
+    assert baseline_resp.json()["is_baseline"] == 1
+
+    retention = client.put(
+        f"/api/projects/{pid}/retention", json={"keep_snapshots": 2}
+    )
+    assert retention.status_code == 200
+    assert retention.json()["keep_snapshots"] == 2
+
+    pruned = client.post(f"/api/projects/{pid}/snapshots/prune", json={})
+    assert pruned.status_code == 200
+    assert pruned.json()["keep"] == 2
+    assert pruned.json()["remaining"] == 3
+
+    remaining = client.get(f"/api/projects/{pid}/snapshots").json()
+    ids = {snapshot["id"] for snapshot in remaining}
+    assert baseline_id in ids
+    assert len(remaining) == 3
+    baseline = next(snapshot for snapshot in remaining if snapshot["id"] == baseline_id)
+    assert baseline["is_baseline"] == 1
+
+    cleared = client.delete(f"/api/projects/{pid}/snapshots/{baseline_id}/baseline")
+    assert cleared.status_code == 200
+    assert cleared.json()["is_baseline"] == 0
+
+
+def test_retention_auto_prunes_after_analysis(client, fresh_manager):
+    pid = client.post("/api/projects", json={"name": "auto", "path": "."}).json()["id"]
+    client.put(f"/api/projects/{pid}/retention", json={"keep_snapshots": 2})
+
+    for score in (60, 70, 80, 90):
+        _run_analysis(fresh_manager, pid, _make_model(overall_score=score))
+
+    remaining = client.get(f"/api/projects/{pid}/snapshots").json()
+    assert len(remaining) == 2
+    assert {80, 90} == {int(snapshot["score"]) for snapshot in remaining}
+
+
+def test_retention_rejects_zero_manual_prune(client, fresh_manager):
+    pid = client.post("/api/projects", json={"name": "none", "path": "."}).json()["id"]
+    _run_analysis(fresh_manager, pid, _make_model())
+
+    response = client.post(f"/api/projects/{pid}/snapshots/prune", json={})
+    assert response.status_code == 400
+
+

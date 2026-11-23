@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDashboardStore } from '@/state/dashboardStore';
@@ -10,6 +10,8 @@ const apiMock = vi.hoisted(() => ({
   getSnapshots: vi.fn(),
   compareBranches: vi.fn(),
   compareSnapshots: vi.fn(),
+  setBaseline: vi.fn(),
+  clearBaseline: vi.fn(),
 }));
 
 vi.mock('@/lib/api', () => ({ api: apiMock }));
@@ -36,6 +38,8 @@ describe('CompareView', () => {
     apiMock.getSnapshots.mockReset().mockResolvedValue([
       { id: 's1', analyzed_at: '2026-01-01T10:00:00Z', score: 80 },
     ]);
+    apiMock.setBaseline.mockReset().mockResolvedValue({ id: 's1', is_baseline: 1 });
+    apiMock.clearBaseline.mockReset().mockResolvedValue({ id: 's1', is_baseline: 0 });
     useDashboardStore.setState({ locale: 'es' });
   });
 
@@ -80,5 +84,16 @@ describe('CompareView', () => {
     expect(screen.getByText('Select two snapshots')).toBeInTheDocument();
     const snapshotOptions = await screen.findAllByRole('option', { name: /80\.0\/100/ });
     expect(snapshotOptions.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('marks the selected snapshot as the baseline', async () => {
+    renderView();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Snapshots' }));
+
+    const button = await screen.findByRole('button', { name: /Marcar baseline/ });
+    fireEvent.click(button);
+
+    await waitFor(() => expect(apiMock.setBaseline).toHaveBeenCalledWith('p1', 's1'));
   });
 });

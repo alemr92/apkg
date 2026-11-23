@@ -138,6 +138,28 @@ export const api = {
   getSnapshots: (id: string, limit = 50, offset = 0) =>
     apiFetch<SnapshotSummary[]>(`/projects/${id}/snapshots?limit=${limit}&offset=${offset}`),
 
+  updateRetention: (id: string, keepSnapshots: number) =>
+    apiFetch<Project>(`/projects/${id}/retention`, {
+      method: 'PUT',
+      body: JSON.stringify({ keep_snapshots: keepSnapshots }),
+    }),
+
+  pruneSnapshots: (id: string, keep?: number) =>
+    apiFetch<{ deleted: number; remaining: number; keep: number }>(`/projects/${id}/snapshots/prune`, {
+      method: 'POST',
+      body: JSON.stringify(keep === undefined ? {} : { keep }),
+    }),
+
+  setBaseline: (id: string, snapshotId: string) =>
+    apiFetch<SnapshotSummary>(`/projects/${id}/snapshots/${snapshotId}/baseline`, {
+      method: 'POST',
+    }),
+
+  clearBaseline: (id: string, snapshotId: string) =>
+    apiFetch<SnapshotSummary>(`/projects/${id}/snapshots/${snapshotId}/baseline`, {
+      method: 'DELETE',
+    }),
+
   compareSnapshots: (id: string, fromId: string, toId: string) =>
     apiFetch<SnapshotCompare>(`/projects/${id}/snapshots/compare?from_id=${fromId}&to_id=${toId}`),
 

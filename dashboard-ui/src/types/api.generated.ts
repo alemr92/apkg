@@ -70,6 +70,11 @@ export interface ProjectResponse {
   created_at: string;
   updated_at: string;
   has_model?: boolean;
+  keep_snapshots?: number;
+}
+
+export interface PruneRequest {
+  keep?: number | null;
 }
 
 export interface RefactorRequest {
@@ -79,6 +84,10 @@ export interface RefactorRequest {
   affected_entities?: string[];
   dry_run?: boolean;
   confirm?: boolean;
+}
+
+export interface RetentionUpdate {
+  keep_snapshots: number;
 }
 
 export interface SaveIntegrationRequest {
@@ -115,6 +124,10 @@ export interface VulnScanRequest {
 
 export interface ApiOperations {
   "delete /api/projects/{project_id}": {
+    request: never;
+    response: unknown;
+  };
+  "delete /api/projects/{project_id}/snapshots/{snapshot_id}/baseline": {
     request: never;
     response: unknown;
   };
@@ -282,6 +295,14 @@ export interface ApiOperations {
     request: RefactorRequest;
     response: Record<string, unknown>;
   };
+  "post /api/projects/{project_id}/snapshots/prune": {
+    request: PruneRequest | null;
+    response: unknown;
+  };
+  "post /api/projects/{project_id}/snapshots/{snapshot_id}/baseline": {
+    request: never;
+    response: unknown;
+  };
   "post /api/projects/{project_id}/telemetry/traces": {
     request: TracePayload[];
     response: Record<string, unknown>;
@@ -305,5 +326,9 @@ export interface ApiOperations {
   "post /api/worker/jobs/{job_id}/cancel": {
     request: never;
     response: unknown;
+  };
+  "put /api/projects/{project_id}/retention": {
+    request: RetentionUpdate;
+    response: ProjectResponse;
   };
 }

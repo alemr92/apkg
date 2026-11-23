@@ -58,6 +58,7 @@ class WorkspaceSnapshot:
     fingerprint: str | None = None
     analyzed_at: str = ""
     summary_json: str | None = None
+    is_baseline: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
@@ -84,6 +85,7 @@ class Project:
     last_analysis_at: str | None = None
     created_at: str = ""
     updated_at: str = ""
+    keep_snapshots: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -495,6 +497,7 @@ class WorkspaceManager:
                  snapshot.analyzed_at, snapshot.summary_json),
             )
 
+        self.enforce_retention(project_id)
         return snapshot
 
     def get_snapshots(
@@ -535,6 +538,97 @@ class WorkspaceManager:
                 "DELETE FROM snapshots WHERE project_id = ?", (project_id,)
             )
             return cursor.rowcount
+
+    def update_project_retention(self, project_id: str, keep_snapshots: int) -> bool:
+        """Persist the snapshot retention policy for a project.
+
+        ``keep_snapshots=0`` means unlimited history.
+        """
+        now = datetime.now(timezone.utc).isoformat()
+        with get_connection(self.db_path) as conn:
+            cursor = conn.execute(
+                "UPDATE projects SET keep_snapshots = ?, updated_at = ? WHERE id = ?",
+                (max(0, int(keep_snapshots)), now, project_id),
+            )
+            return cursor.rowcount > 0
+
+    def set_baseline(self, project_id: str, snapshot_id: str) -> WorkspaceSnapshot | None:
+        """Mark one snapshot as the project baseline, clearing any previous one."""
+        with get_connection(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT id FROM snapshots WHERE id = ? AND project_id = ?",
+                (snapshot_id, project_id),
+            ).fetchone()
+            if not row:
+                return None
+            conn.execute(
+                "UPDATE snapshots SET is_baseline = 0 WHERE project_id = ?",
+                (project_id,),
+            )
+            conn.execute(
+                "UPDATE snapshots SET is_baseline = 1 WHERE id = ? AND project_id = ?",
+                (snapshot_id, project_id),
+            )
+        return self.get_snapshot(snapshot_id)
+
+    def clear_baseline(self, project_id: str, snapshot_id: str) -> WorkspaceSnapshot | None:
+        """Remove the baseline flag from a snapshot."""
+        with get_connection(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT id FROM snapshots WHERE id = ? AND project_id = ?",
+                (snapshot_id, project_id),
+            ).fetchone()
+            if not row:
+                return None
+            conn.execute(
+                "UPDATE snapshots SET is_baseline = 0 WHERE id = ? AND project_id = ?",
+                (snapshot_id, project_id),
+            )
+        return self.get_snapshot(snapshot_id)
+
+    def prune_snapshots(
+        self, project_id: str, keep: int, keep_baseline: bool = True,
+    ) -> int:
+        """Delete old snapshots while keeping the newest ``keep`` and baselines.
+
+        Returns the number of deleted rows. ``keep=0`` keeps only baselines.
+        """
+        keep = max(0, int(keep))
+        with get_connection(self.db_path) as conn:
+            rows = conn.execute(
+                """SELECT id, is_baseline FROM snapshots
+                   WHERE project_id = ?
+                   ORDER BY analyzed_at DESC""",
+                (project_id,),
+            ).fetchall()
+            if not rows:
+                return 0
+
+            protected = {
+                row["id"] for row in rows
+                if keep_baseline and row["is_baseline"]
+            }
+            keep_ids = set(protected)
+            for row in rows[:keep]:
+                keep_ids.add(row["id"])
+
+            delete_ids = [row["id"] for row in rows if row["id"] not in keep_ids]
+            if not delete_ids:
+                return 0
+
+            placeholders = ", ".join("?" for _ in delete_ids)
+            cursor = conn.execute(
+                f"DELETE FROM snapshots WHERE id IN ({placeholders})",
+                tuple(delete_ids),
+            )
+            return cursor.rowcount
+
+    def enforce_retention(self, project_id: str) -> int:
+        """Apply the project's stored retention policy, if any."""
+        project = self.get_project(project_id)
+        if not project or project.keep_snapshots <= 0:
+            return 0
+        return self.prune_snapshots(project_id, project.keep_snapshots)
 
     def get_snapshot_timeline(
         self, project_id: str, dimensions: bool = False,

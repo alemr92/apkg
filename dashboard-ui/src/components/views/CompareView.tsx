@@ -9,6 +9,7 @@ import {
   GitCompare,
   Layers,
   RefreshCw,
+  Star,
 } from 'lucide-react';
 import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useDashboardStore } from '@/state/dashboardStore';
@@ -40,7 +41,8 @@ function formatSnapshotLabel(snapshot: any, t: Translator): string {
     ? new Date(snapshot.analyzed_at).toLocaleString()
     : t.get('compareView.noDate');
   const score = typeof snapshot?.score === 'number' ? snapshot.score.toFixed(1) : '—';
-  return `${date} · ${score}/100${snapshot?.grade ? ` (${snapshot.grade})` : ''}`;
+  const baseline = snapshot?.is_baseline ? ` · ${t.get('compareView.baseline')}` : '';
+  return `${date} · ${score}/100${snapshot?.grade ? ` (${snapshot.grade})` : ''}${baseline}`;
 }
 
 export function CompareView({ model }: CompareViewProps) {
@@ -139,6 +141,25 @@ export function CompareView({ model }: CompareViewProps) {
       setSnapshotError(err?.message || t.get('compareView.errorSnapshots'));
     } finally {
       setSnapshotLoading(false);
+    }
+  };
+
+  const selectedTargetSnapshot = snapshots.find((snapshot) => snapshot.id === snapshotTo);
+
+  const handleBaseline = async () => {
+    if (!projectId || !snapshotTo) return;
+    setSnapshotError(null);
+    try {
+      if (selectedTargetSnapshot?.is_baseline) {
+        await api.clearBaseline(projectId, snapshotTo);
+      } else {
+        await api.setBaseline(projectId, snapshotTo);
+      }
+      const list = await api.getSnapshots(projectId, 50, 0);
+      setSnapshots(list);
+    } catch (err: any) {
+      console.error(err);
+      setSnapshotError(err?.message || t.get('compareView.baselineError'));
     }
   };
 
@@ -400,6 +421,22 @@ export function CompareView({ model }: CompareViewProps) {
               <GitCompare size={13} aria-hidden="true" />
             )}
             {t.get('compareView.compareSnapshots')}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleBaseline}
+            disabled={!snapshotTo}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-50"
+          >
+            <Star
+              size={13}
+              aria-hidden="true"
+              fill={selectedTargetSnapshot?.is_baseline ? 'currentColor' : 'none'}
+            />
+            {selectedTargetSnapshot?.is_baseline
+              ? t.get('compareView.clearBaseline')
+              : t.get('compareView.markBaseline')}
           </button>
         </PremiumCard>
       )}

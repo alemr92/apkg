@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from typing import Any, Generator
 
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 SHARED_SQL = """
 CREATE TABLE IF NOT EXISTS snapshots (
@@ -180,11 +180,32 @@ def _get_schema_version(conn: sqlite3.Connection) -> int:
         return 0
 
 
+def _sqlite_migration_v3(conn: sqlite3.Connection) -> None:
+    """Add snapshot baseline and project retention columns idempotently."""
+    def ensure_column(table: str, column: str, ddl: str) -> None:
+        existing = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        if column not in existing:
+            conn.execute(ddl)
+
+    ensure_column(
+        "snapshots",
+        "is_baseline",
+        "ALTER TABLE snapshots ADD COLUMN is_baseline INTEGER DEFAULT 0",
+    )
+    ensure_column(
+        "projects",
+        "keep_snapshots",
+        "ALTER TABLE projects ADD COLUMN keep_snapshots INTEGER DEFAULT 0",
+    )
+
+
 def _run_migrations(conn: sqlite3.Connection, target: int) -> None:
     current = _get_schema_version(conn)
     for v in range(current + 1, target + 1):
         sql = MIGRATIONS.get(v)
-        if sql:
+        if v == 3:
+            _sqlite_migration_v3(conn)
+        elif sql:
             conn.executescript(sql)
         conn.execute(
             "INSERT OR REPLACE INTO schema_info (key, value) VALUES (?, ?)",
@@ -217,6 +238,10 @@ MIGRATIONS: dict[int, str] = {
         );
         CREATE INDEX IF NOT EXISTS idx_snapshots_project_time
             ON snapshots(project_id, analyzed_at DESC);
+    """,
+    3: """
+        ALTER TABLE snapshots ADD COLUMN IF NOT EXISTS is_baseline INTEGER DEFAULT 0;
+        ALTER TABLE projects ADD COLUMN IF NOT EXISTS keep_snapshots INTEGER DEFAULT 0;
     """,
 }
 

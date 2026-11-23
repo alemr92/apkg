@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from apkg.workspace import WorkspaceManager
 from apkg.workspace.audit import record_event
@@ -35,6 +35,7 @@ class ProjectResponse(BaseModel):
     created_at: str
     updated_at: str
     has_model: bool = False
+    keep_snapshots: int = 0
 
 
 class PortfolioTrend(BaseModel):
@@ -78,6 +79,16 @@ class PortfolioResponse(BaseModel):
     """Portfolio overview used by the cross-project comparison page."""
     projects: list[PortfolioProject]
     totals: PortfolioTotals
+
+
+class RetentionUpdate(BaseModel):
+    """Snapshot retention policy: 0 keeps unlimited history."""
+    keep_snapshots: int = Field(ge=0, le=100000)
+
+
+class PruneRequest(BaseModel):
+    """Optional override for a manual prune."""
+    keep: int | None = Field(default=None, ge=0, le=100000)
 
 
 @router.get("/projects", response_model=list[ProjectResponse])
@@ -288,3 +299,65 @@ def get_project_snapshot(project_id: str, snapshot_id: str):
         raise HTTPException(status_code=404, detail="Snapshot not found for this project")
 
     return snapshot.to_dict()
+
+
+@router.put("/projects/{project_id}/retention", response_model=ProjectResponse)
+def update_project_retention(project_id: str, body: RetentionUpdate):
+    """Set how many snapshots the project keeps (0 = unlimited)."""
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    _manager.update_project_retention(project_id, body.keep_snapshots)
+    updated = _manager.get_project(project_id)
+    has_model = _manager.get_model_path(project_id).exists()
+    return ProjectResponse(**updated.to_dict(), has_model=has_model)
+
+
+@router.post("/projects/{project_id}/snapshots/prune")
+def prune_project_snapshots(project_id: str, body: PruneRequest | None = None):
+    """Delete old snapshots while preserving baselines and the newest ones."""
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    keep = body.keep if body and body.keep is not None else project.keep_snapshots
+    if keep <= 0:
+        raise HTTPException(
+            status_code=400,
+            detail="No retention policy configured. Set keep_snapshots or pass keep.",
+        )
+
+    deleted = _manager.prune_snapshots(project_id, keep)
+    return {
+        "deleted": deleted,
+        "remaining": _manager.count_snapshots(project_id),
+        "keep": keep,
+    }
+
+
+@router.post("/projects/{project_id}/snapshots/{snapshot_id}/baseline")
+def set_snapshot_baseline(project_id: str, snapshot_id: str):
+    """Mark a snapshot as the project baseline."""
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    snapshot = _manager.set_baseline(project_id, snapshot_id)
+    if not snapshot:
+        raise HTTPException(status_code=404, detail="Snapshot not found for this project")
+    return snapshot.to_dict()
+
+
+@router.delete("/projects/{project_id}/snapshots/{snapshot_id}/baseline")
+def clear_snapshot_baseline(project_id: str, snapshot_id: str):
+    """Remove the baseline flag from a snapshot."""
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    snapshot = _manager.clear_baseline(project_id, snapshot_id)
+    if not snapshot:
+        raise HTTPException(status_code=404, detail="Snapshot not found for this project")
+    return snapshot.to_dict()
+

@@ -322,6 +322,7 @@ export interface SnapshotSummary {
   cycles_count: number;
   hotspots_count: number;
   analyzed_at: string;
+  is_baseline?: number;
 }
 
 export interface SnapshotCompare {
