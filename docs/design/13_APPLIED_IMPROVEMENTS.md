@@ -441,6 +441,17 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Se eliminó un bloque `reportsView` duplicado que sombreaba las claves nuevas y se añadieron variantes singulares para hallazgos y elementos hijos.
 - Nuevas pruebas: `ApplicationsView.test.tsx`, `InfrastructureView.test.tsx`, `ExportView.test.tsx`, `ReportsView.test.tsx` y `ArchitectureExplorerView.test.tsx` cubren es/en, datos reales y estados vacíos.
 
+### 2.46 cartera comparativa entre proyectos
+
+- Nuevo `GET /api/portfolio` con `response_model`: devuelve por proyecto las métricas del snapshot más reciente (puntuación, grado, clases, endpoints y hallazgos), el número de snapshots, si existe modelo y la tendencia frente al snapshot anterior (`score_delta`, `smells_delta`, `classes_delta`, `endpoints_delta`).
+- Los totales de la cartera suman proyectos, proyectos analizados, snapshots, clases, endpoints y hallazgos, y calculan la puntuación media solo con proyectos que tienen puntuación real.
+- `WorkspaceManager.count_snapshots` cuenta los snapshots por proyecto sin cargar sus filas.
+- Nueva página `PortfolioPage` en `/portfolio` y pestaña «Cartera» en la navegación global. Usa `portfolioPage.*` en es/en, muestra estados de carga, error y vacío honestos, formatea fechas según el idioma y abre cada proyecto en su panel.
+- En modo estático la página usa los proyectos embebidos y avisa de que la cartera completa requiere la API local; no inventa histórico ni tendencias.
+- El cliente tipado `api.getPortfolio()` consume el tipo generado desde OpenAPI (`PortfolioResponse`).
+- Pruebas: `PortfolioPage.test.tsx` cubre es/en, totales, tendencias, estado vacío y error; `test_snapshot_api.py` cubre cartera vacía, totales y tendencia real. `WorkspaceLayout.test.tsx` verifica la nueva pestaña en ambos idiomas.
+- Verificado en el navegador con los dos proyectos reales del workspace (`spring-basic-audit` y `spring-rest-full`) en español e inglés.
+
 ---
 
 ## 3. Validación acumulada
@@ -450,12 +461,12 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_pdf_document_quality.py tests/test_pdf_modern_selection.py tests/test_exporters.py` | 51 pruebas correctas |
 | `pytest tests/test_worker_retries.py tests/test_worker_observability.py tests/test_worker.py tests/test_analysis_trigger.py tests/test_analysis_websocket.py` | 54 pruebas correctas |
 | `pytest tests/test_openapi_types.py` | 2 pruebas correctas |
-| `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 14 pruebas correctas |
+| `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 16 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
 | `pytest -q` | 1.128 pruebas correctas, 12 omitidas |
-| `npm test` | 40 archivos / 155 pruebas correctas |
+| `npm test` | 41 archivos / 159 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.343,8 KB total, 156,6 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.346,8 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 8 pruebas E2E correctas (rutas, exportaciones, PDFs y redirección legacy), 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |

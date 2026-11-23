@@ -133,7 +133,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 
 | ID | Entregable | Resultado esperado |
 | --- | --- | --- |
-| F3-1 | Cartera comparativa entre proyectos | Priorizar inversión técnica |
+| F3-1 | Cartera comparativa entre proyectos | Priorizar inversión técnica — ✅ `/portfolio` con métricas reales, snapshots y tendencia por proyecto |
 | F3-2 | Política de retención y baseline de snapshots | Historial sostenible |
 | F3-3 | Informes programados y entrega | Informes en el momento adecuado |
 | F3-4 | Retirada del dashboard clásico y `styles-legacy.css` | Menos deuda y bundle — ✅ `/legacy/*` redirige y la hoja legacy se eliminó |
@@ -185,7 +185,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | M-15 | Comparación de snapshots | F2 | P2 | M | M | M-14 | ✅ |
 | M-16 | Observabilidad y cancelación de jobs | F2 | P2 | M | M | — | ✅ Métricas, cancelación y reintentos |
 | M-17 | Regresión visual | F1 | P2 | M | M | M-03 | ⏳ |
-| M-18 | Cartera comparativa | F3 | P3 | B | A | M-15 | ⏳ |
+| M-18 | Cartera comparativa | F3 | P3 | B | A | M-15 | ✅ `/api/portfolio`, página Cartera y totales reales |
 | M-19 | Export SVG/PNG unificado | F2 | P3 | B | B | M-06 | ✅ Mermaid SVG/PNG, React Flow PNG y estados honestos |
 | M-20 | Retirar dashboard clásico | F3 | P3 | M | A | M-06 | ✅ 7 componentes y `styles-legacy.css` retirados |
 
