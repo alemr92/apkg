@@ -181,7 +181,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | M-11 | Virtualizar tablas | F1 | P1 | M | B | — | ✅ Servicios con ventana de filas |
 | M-12 | Teclado en grafos | F1 | P1 | M | M | M-06 | ✅ Enter/Espacio y Escape en Topología y Servicios |
 | M-13 | Matriz de capacidades de analizadores | F2 | P2 | M | M | — | ✅ |
-| M-14 | Persistir historial de informes | F2 | P2 | M | M | — | 🟡 |
+| M-14 | Persistir historial de informes | F2 | P2 | M | M | — | ✅ Esquema v4, `GET/DELETE /api/reports`, descarga sin duplicar y sección en Informes |
 | M-15 | Comparación de snapshots | F2 | P2 | M | M | M-14 | ✅ |
 | M-16 | Observabilidad y cancelación de jobs | F2 | P2 | M | M | — | ✅ Métricas, cancelación y reintentos |
 | M-17 | Regresión visual | F1 | P2 | M | M | M-03 | ⏳ |

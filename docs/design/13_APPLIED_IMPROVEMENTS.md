@@ -463,6 +463,17 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Pruebas: poda manual con baseline protegido, poda automática tras análisis, rechazo de poda sin política, guardado de retención en la interfaz y marcado de baseline en la comparación.
 - Verificado con `pytest`, `vitest`, `vite build` y `check-bundle`; los endpoints se probaron contra la API local real sin borrar snapshots del usuario.
 
+### 2.48 historial de informes persistido en el servidor
+
+- Migración de esquema v4 con la tabla `report_history` (proyecto, tipo, nombre de archivo, tamaño y fecha) e índice por proyecto y fecha.
+- Cada exportación de PDF registra su metadato sin cambiar el contrato existente de `POST /api/projects/{id}/export`.
+- Nuevos endpoints: `GET /api/reports` (con filtro opcional por proyecto), `DELETE /api/reports/{id}` y `GET /api/projects/{id}/export/{type}`, que descarga el último PDF generado sin duplicar el historial.
+- `WorkspaceManager` incorpora `add_report_record`, `list_reports` y `delete_report`.
+- `ReportsPage` muestra la sección «Informes generados» con nombre de proyecto, tipo, fecha, tamaño y acciones de descarga y borrado del registro; los estados vacío, carga, éxito y error están localizados en es/en y son accesibles.
+- El borrado elimina solo el registro de historial; el archivo PDF permanece en el workspace para no destruir evidencia del usuario.
+- Pruebas: orden del historial, borrado de registros, registro automático al exportar, descarga sin duplicar historial, 404 honesto sin PDF, listado y acciones de la interfaz en ambos idiomas.
+- Verificado con `pytest -q` (1.137 correctas, 13 omitidas), `vitest` (166 correctas), `vite build` y `check-bundle`.
+
 ---
 
 ## 3. Validación acumulada
@@ -473,11 +484,12 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_worker_retries.py tests/test_worker_observability.py tests/test_worker.py tests/test_analysis_trigger.py tests/test_analysis_websocket.py` | 54 pruebas correctas |
 | `pytest tests/test_openapi_types.py` | 2 pruebas correctas |
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 19 pruebas correctas |
+| `pytest tests/test_report_history.py tests/test_openapi_types.py` | 6 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
-| `pytest -q` | 1.128 pruebas correctas, 12 omitidas |
-| `npm test` | 41 archivos / 162 pruebas correctas |
+| `pytest -q` | 1.137 pruebas correctas, 13 omitidas |
+| `npm test` | 41 archivos / 166 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.348,4 KB total, 156,6 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.349,6 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 8 pruebas E2E correctas (rutas, exportaciones, PDFs y redirección legacy), 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |
