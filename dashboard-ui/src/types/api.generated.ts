@@ -86,6 +86,16 @@ export interface RefactorRequest {
   confirm?: boolean;
 }
 
+export interface ReportRecord {
+  id: string;
+  project_id: string;
+  project_name?: string | null;
+  report_type: string;
+  filename: string;
+  size_bytes?: number;
+  created_at: string;
+}
+
 export interface RetentionUpdate {
   keep_snapshots: number;
 }
@@ -132,6 +142,10 @@ export interface ApiOperations {
     response: unknown;
   };
   "delete /api/projects/{project_id}/watch": {
+    request: never;
+    response: unknown;
+  };
+  "delete /api/reports/{report_id}": {
     request: never;
     response: unknown;
   };
@@ -199,6 +213,10 @@ export interface ApiOperations {
     request: never;
     response: unknown;
   };
+  "get /api/projects/{project_id}/export/{report_type}": {
+    request: never;
+    response: unknown;
+  };
   "get /api/projects/{project_id}/git/hotspots": {
     request: never;
     response: Record<string, unknown>;
@@ -242,6 +260,10 @@ export interface ApiOperations {
   "get /api/projects/{project_id}/views/{view_type}/export/{format}": {
     request: never;
     response: unknown;
+  };
+  "get /api/reports": {
+    request: never;
+    response: ReportRecord[];
   };
   "get /api/settings/integrations": {
     request: never;

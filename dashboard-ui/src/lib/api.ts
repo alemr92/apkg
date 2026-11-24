@@ -3,7 +3,7 @@
  */
 
 import type { AnalysisModel, TimelineEntry, SnapshotSummary, SnapshotCompare } from '@/types';
-import type { ProjectCreate, ProjectResponse, PortfolioResponse } from '@/types/api.generated';
+import type { ProjectCreate, ProjectResponse, PortfolioResponse, ReportRecord } from '@/types/api.generated';
 import { normalizeAnalysisStatus } from './analysisStatus';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -194,6 +194,23 @@ export const api = {
     return response.blob();
   },
 
+  downloadReport: async (id: string, type: 'onboarding' | 'audit' | 'technical'): Promise<Blob> => {
+    const url = `${API_BASE}/projects/${id}/export/${type}`;
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: { ...authHeaders() },
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new APIError(
+        errorData.detail || `Download failed: ${response.statusText}`,
+        response.status,
+        errorData,
+      );
+    }
+    return response.blob();
+  },
+
   // Integrations
   getIntegrations: () => apiFetch<{ integrations: any[] }>('/settings/integrations'),
   
@@ -255,6 +272,14 @@ export const api = {
     }>('/portfolio/summary'),
 
   getPortfolio: () => apiFetch<PortfolioResponse>('/portfolio'),
+
+  getReports: (projectId?: string, limit = 100) =>
+    apiFetch<ReportRecord[]>(
+      `/reports?limit=${limit}${projectId ? `&project_id=${encodeURIComponent(projectId)}` : ''}`,
+    ),
+
+  deleteReport: (reportId: string) =>
+    apiFetch<{ status: string }>(`/reports/${reportId}`, { method: 'DELETE' }),
 
   getGitHotspots: (projectId: string) =>
     apiFetch<{ hotspots: any[] }>(`/projects/${projectId}/git/hotspots`),

@@ -27,6 +27,17 @@ class ExportRequest(BaseModel):
     type: Literal["audit", "onboarding", "technical"] = "onboarding"
 
 
+class ReportRecord(BaseModel):
+    """Persisted metadata for a generated PDF report."""
+    id: str
+    project_id: str
+    project_name: str | None = None
+    report_type: str
+    filename: str
+    size_bytes: int = 0
+    created_at: str
+
+
 @router.post("/projects/{project_id}/export")
 def export_pdf(project_id: str, body: ExportRequest):
     """Generate a PDF report for a project."""
@@ -51,11 +62,51 @@ def export_pdf(project_id: str, body: ExportRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"PDF generation failed: {str(e)}")
 
+    _manager.add_report_record(project_id, body.type, filename, len(pdf_bytes))
+
     return FileResponse(
         path=str(output_path),
         filename=filename,
         media_type="application/pdf",
     )
+
+
+@router.get("/reports", response_model=list[ReportRecord])
+def list_reports(project_id: str | None = None, limit: int = 100):
+    """List persisted PDF report metadata, newest first."""
+    return _manager.list_reports(project_id=project_id, limit=limit)
+
+
+@router.get("/projects/{project_id}/export/{report_type}")
+def download_report(
+    project_id: str,
+    report_type: Literal["audit", "onboarding", "technical"],
+):
+    """Download the last generated PDF without creating a new history entry."""
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    filename = f"{report_type}_report.pdf"
+    output_path = _manager.get_workspace_path(project_id) / "exports" / filename
+    if not output_path.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="Report has not been generated yet.",
+        )
+    return FileResponse(
+        path=str(output_path),
+        filename=filename,
+        media_type="application/pdf",
+    )
+
+
+@router.delete("/reports/{report_id}")
+def delete_report(report_id: str):
+    """Delete a report history record (the PDF file is left untouched)."""
+    if not _manager.delete_report(report_id):
+        raise HTTPException(status_code=404, detail="Report not found")
+    return {"status": "deleted"}
 
 
 def _generate_pdf(model: dict, report_type: str) -> bytes:

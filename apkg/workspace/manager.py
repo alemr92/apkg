@@ -341,6 +341,63 @@ class WorkspaceManager:
             ).fetchall()
             return [dict(row) for row in rows]
 
+    # ─── Report history ──────────────────────────────────────────────
+
+    def add_report_record(
+        self, project_id: str, report_type: str, filename: str, size_bytes: int,
+    ) -> dict[str, Any]:
+        """Persist metadata for a generated PDF report."""
+        record_id = str(uuid.uuid4())
+        now = datetime.now(timezone.utc).isoformat()
+        with get_connection(self.db_path) as conn:
+            conn.execute(
+                """INSERT INTO report_history
+                   (id, project_id, report_type, filename, size_bytes, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (record_id, project_id, report_type, filename, size_bytes, now),
+            )
+        return {
+            "id": record_id,
+            "project_id": project_id,
+            "report_type": report_type,
+            "filename": filename,
+            "size_bytes": size_bytes,
+            "created_at": now,
+        }
+
+    def list_reports(
+        self, project_id: str | None = None, limit: int = 100,
+    ) -> list[dict[str, Any]]:
+        """List generated report metadata, newest first."""
+        limit = max(1, min(int(limit), 500))
+        with get_connection(self.db_path) as conn:
+            if project_id:
+                rows = conn.execute(
+                    """SELECT r.*, p.name AS project_name
+                       FROM report_history r
+                       JOIN projects p ON p.id = r.project_id
+                       WHERE r.project_id = ?
+                       ORDER BY r.created_at DESC LIMIT ?""",
+                    (project_id, limit),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """SELECT r.*, p.name AS project_name
+                       FROM report_history r
+                       JOIN projects p ON p.id = r.project_id
+                       ORDER BY r.created_at DESC LIMIT ?""",
+                    (limit,),
+                ).fetchall()
+            return [dict(row) for row in rows]
+
+    def delete_report(self, report_id: str) -> bool:
+        """Delete a report history record. Returns True when it existed."""
+        with get_connection(self.db_path) as conn:
+            cursor = conn.execute(
+                "DELETE FROM report_history WHERE id = ?", (report_id,)
+            )
+            return cursor.rowcount > 0
+
     # ─── Snapshot CRUD ───────────────────────────────────────────────
 
     def save_snapshot_to_db(
