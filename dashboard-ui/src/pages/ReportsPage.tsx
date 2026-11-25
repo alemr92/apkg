@@ -14,7 +14,7 @@ import {
 import { WorkspaceLayout } from '@/components/layout/WorkspaceLayout';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/hooks/useTranslation';
-import type { ReportRecord } from '@/types/api.generated';
+import type { ReportRecord, ReportScheduleResponse } from '@/types/api.generated';
 
 const REPORT_TYPES = ['onboarding', 'audit', 'technical'] as const;
 type ReportType = (typeof REPORT_TYPES)[number];
@@ -32,6 +32,12 @@ export function ReportsPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [scheduleProject, setScheduleProject] = useState('');
+  const [scheduleType, setScheduleType] = useState<ReportType>('onboarding');
+  const [scheduleHours, setScheduleHours] = useState('24');
+  const [scheduleBusy, setScheduleBusy] = useState<string | null>(null);
+  const [scheduleMessage, setScheduleMessage] = useState<string | null>(null);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
 
   const { data: summary } = useQuery({
     queryKey: ['portfolio-summary'],
@@ -51,6 +57,15 @@ export function ReportsPage() {
   } = useQuery<ReportRecord[]>({
     queryKey: ['reports'],
     queryFn: () => api.getReports(),
+    staleTime: 30_000,
+  });
+
+  const {
+    data: schedules,
+    isError: schedulesError,
+  } = useQuery<ReportScheduleResponse[]>({
+    queryKey: ['report-schedules'],
+    queryFn: () => api.getReportSchedules(),
     staleTime: 30_000,
   });
 
@@ -97,6 +112,91 @@ export function ReportsPage() {
       setActionError(t.get('reportsPage.historyDeleteError'));
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const formatInterval = (hours: number) => {
+    if (hours % 24 === 0) {
+      const days = hours / 24;
+      return days === 1
+        ? t.get('reportsPage.scheduleEveryDay')
+        : t.replace(t.get('reportsPage.scheduleEveryDays'), { count: days });
+    }
+    return t.replace(t.get('reportsPage.scheduleEveryHours'), { count: hours });
+  };
+
+  const createSchedule = async () => {
+    const projectId = scheduleProject || projects?.[0]?.id || '';
+    const interval = Math.max(1, Number(scheduleHours) || 24);
+    if (!projectId) {
+      setScheduleError(t.get('reportsPage.scheduleNoProject'));
+      return;
+    }
+    setScheduleBusy('create');
+    setScheduleMessage(null);
+    setScheduleError(null);
+    try {
+      await api.createReportSchedule({
+        project_id: projectId,
+        report_type: scheduleType,
+        interval_hours: interval,
+      });
+      await queryClient.invalidateQueries({ queryKey: ['report-schedules'] });
+      setScheduleMessage(t.get('reportsPage.scheduleCreated'));
+    } catch {
+      setScheduleError(t.get('reportsPage.scheduleCreateError'));
+    } finally {
+      setScheduleBusy(null);
+    }
+  };
+
+  const toggleSchedule = async (schedule: ReportScheduleResponse) => {
+    setScheduleBusy(schedule.id);
+    setScheduleMessage(null);
+    setScheduleError(null);
+    try {
+      await api.updateReportSchedule(schedule.id, { enabled: !schedule.enabled });
+      await queryClient.invalidateQueries({ queryKey: ['report-schedules'] });
+      setScheduleMessage(t.get('reportsPage.scheduleUpdated'));
+    } catch {
+      setScheduleError(t.get('reportsPage.scheduleUpdateError'));
+    } finally {
+      setScheduleBusy(null);
+    }
+  };
+
+  const runScheduleNow = async (schedule: ReportScheduleResponse) => {
+    setScheduleBusy(schedule.id);
+    setScheduleMessage(null);
+    setScheduleError(null);
+    try {
+      const result = await api.runReportSchedule(schedule.id);
+      await queryClient.invalidateQueries({ queryKey: ['report-schedules'] });
+      await queryClient.invalidateQueries({ queryKey: ['reports'] });
+      if (result.status === 'ok') {
+        setScheduleMessage(t.get('reportsPage.scheduleRan'));
+      } else {
+        setScheduleError(result.error || t.get('reportsPage.scheduleRunError'));
+      }
+    } catch {
+      setScheduleError(t.get('reportsPage.scheduleRunError'));
+    } finally {
+      setScheduleBusy(null);
+    }
+  };
+
+  const deleteSchedule = async (schedule: ReportScheduleResponse) => {
+    setScheduleBusy(schedule.id);
+    setScheduleMessage(null);
+    setScheduleError(null);
+    try {
+      await api.deleteReportSchedule(schedule.id);
+      await queryClient.invalidateQueries({ queryKey: ['report-schedules'] });
+      setScheduleMessage(t.get('reportsPage.scheduleDeleted'));
+    } catch {
+      setScheduleError(t.get('reportsPage.scheduleDeleteError'));
+    } finally {
+      setScheduleBusy(null);
     }
   };
 
@@ -262,6 +362,178 @@ export function ReportsPage() {
                   >
                     <Trash2 size={13} aria-hidden="true" />
                     {t.get('reportsPage.historyDelete')}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-2xl border border-border/60 overflow-hidden" style={{ background: 'var(--surface)' }}>
+        <div className="px-5 py-4 border-b border-border/60 flex items-center justify-between">
+          <h2 className="text-sm font-bold text-[var(--foreground)]">{t.get('reportsPage.schedulesTitle')}</h2>
+          {schedules && schedules.length > 0 && (
+            <span className="text-[11px] text-[var(--muted-foreground)] font-medium">
+              {schedules.length === 1
+                ? t.get('reportsPage.scheduleCountOne')
+                : t.replace(t.get('reportsPage.scheduleCount'), { count: schedules.length })}
+            </span>
+          )}
+        </div>
+        <p className="px-5 pt-4 text-xs text-[var(--muted-foreground)]">
+          {t.get('reportsPage.schedulesDescription')}
+        </p>
+
+        {scheduleMessage && (
+          <p className="px-5 pt-3 text-[11px]" style={{ color: 'var(--emerald)' }} role="status">
+            {scheduleMessage}
+          </p>
+        )}
+        {scheduleError && (
+          <p className="px-5 pt-3 text-[11px]" style={{ color: 'var(--coral)' }} role="alert">
+            {scheduleError}
+          </p>
+        )}
+
+        <div className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-end">
+          <label className="flex-1 min-w-0">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-1">
+              {t.get('reportsPage.scheduleProject')}
+            </span>
+            <select
+              value={scheduleProject || projects?.[0]?.id || ''}
+              onChange={(event) => setScheduleProject(event.target.value)}
+              className="input-field w-full px-3 py-2 text-sm"
+            >
+              {(projects ?? []).map((project) => (
+                <option key={project.id} value={project.id}>{project.name}</option>
+              ))}
+            </select>
+          </label>
+          <label className="sm:w-40">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-1">
+              {t.get('reportsPage.scheduleType')}
+            </span>
+            <select
+              value={scheduleType}
+              onChange={(event) => setScheduleType(event.target.value as ReportType)}
+              className="input-field w-full px-3 py-2 text-sm"
+            >
+              {REPORT_TYPES.map((type) => (
+                <option key={type} value={type}>{reportTypeLabel(type)}</option>
+              ))}
+            </select>
+          </label>
+          <label className="sm:w-32">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-1">
+              {t.get('reportsPage.scheduleInterval')}
+            </span>
+            <input
+              type="number"
+              min={1}
+              max={8760}
+              step={1}
+              value={scheduleHours}
+              onChange={(event) => setScheduleHours(event.target.value)}
+              className="input-field w-full px-3 py-2 text-sm"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={createSchedule}
+            disabled={scheduleBusy === 'create' || !projects || projects.length === 0}
+            className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 text-xs font-bold text-[var(--foreground)] disabled:opacity-50"
+          >
+            {t.get('reportsPage.scheduleCreate')}
+          </button>
+        </div>
+
+        {!schedules ? (
+          <div className="px-5 py-8 text-center text-xs text-[var(--muted-foreground)]">
+            {schedulesError ? t.get('reportsPage.scheduleError') : t.get('reportsPage.loading')}
+          </div>
+        ) : schedules.length === 0 ? (
+          <div className="px-5 py-8 text-center text-xs text-[var(--muted-foreground)]">
+            {t.get('reportsPage.scheduleEmpty')}
+          </div>
+        ) : (
+          <div className="divide-y divide-border/60 border-t border-border/60">
+            {schedules.map((schedule) => (
+              <div
+                key={schedule.id}
+                className="flex flex-col gap-3 px-5 py-4 hover:bg-[var(--surface-muted)] transition-colors lg:flex-row lg:items-center lg:justify-between"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[var(--foreground)] truncate">
+                    {schedule.project_name || schedule.project_id}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5">
+                    <span className="text-[11px] font-medium text-[var(--foreground)]">
+                      {reportTypeLabel(schedule.report_type)}
+                    </span>
+                    <span className="text-[11px] text-[var(--muted-foreground)]">
+                      {formatInterval(schedule.interval_hours)}
+                    </span>
+                    <span className="text-[11px] text-[var(--muted-foreground)]">
+                      {t.get('reportsPage.scheduleNext')}: {new Date(schedule.next_run_at).toLocaleString()}
+                    </span>
+                    {schedule.last_run_at && (
+                      <span
+                        className="text-[11px]"
+                        style={{
+                          color:
+                            schedule.last_status === 'error'
+                              ? 'var(--coral)'
+                              : 'var(--emerald)',
+                        }}
+                        title={schedule.last_error || undefined}
+                      >
+                        {t.get('reportsPage.scheduleLast')}: {new Date(schedule.last_run_at).toLocaleString()}
+                        {' · '}
+                        {schedule.last_status === 'error'
+                          ? t.get('reportsPage.scheduleStatusError')
+                          : t.get('reportsPage.scheduleStatusOk')}
+                      </span>
+                    )}
+                    {!schedule.enabled && (
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+                        {t.get('reportsPage.schedulePaused')}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => runScheduleNow(schedule)}
+                    disabled={scheduleBusy === schedule.id}
+                    aria-label={`${t.get('reportsPage.scheduleRunNow')} ${schedule.project_name || schedule.project_id}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] disabled:opacity-50"
+                  >
+                    <FileCheck size={13} aria-hidden="true" />
+                    {t.get('reportsPage.scheduleRunNow')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleSchedule(schedule)}
+                    disabled={scheduleBusy === schedule.id}
+                    aria-label={`${schedule.enabled ? t.get('reportsPage.schedulePause') : t.get('reportsPage.scheduleResume')} ${schedule.project_name || schedule.project_id}`}
+                    className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--muted-foreground)] disabled:opacity-50"
+                  >
+                    {schedule.enabled
+                      ? t.get('reportsPage.schedulePause')
+                      : t.get('reportsPage.scheduleResume')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteSchedule(schedule)}
+                    disabled={scheduleBusy === schedule.id}
+                    aria-label={`${t.get('reportsPage.scheduleDelete')} ${schedule.project_name || schedule.project_id}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--muted-foreground)] disabled:opacity-50"
+                  >
+                    <Trash2 size={13} aria-hidden="true" />
+                    {t.get('reportsPage.scheduleDelete')}
                   </button>
                 </div>
               </div>

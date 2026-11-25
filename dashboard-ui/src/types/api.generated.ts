@@ -96,8 +96,42 @@ export interface ReportRecord {
   created_at: string;
 }
 
+export interface ReportScheduleCreate {
+  project_id: string;
+  report_type?: "audit" | "onboarding" | "technical";
+  interval_hours: number;
+}
+
+export interface ReportScheduleResponse {
+  id: string;
+  project_id: string;
+  project_name?: string | null;
+  report_type: string;
+  interval_hours: number;
+  enabled?: number;
+  last_run_at?: string | null;
+  last_status?: string | null;
+  last_error?: string | null;
+  next_run_at: string;
+  created_at: string;
+}
+
+export interface ReportScheduleUpdate {
+  enabled?: boolean | null;
+  interval_hours?: number | null;
+}
+
 export interface RetentionUpdate {
   keep_snapshots: number;
+}
+
+export interface RunScheduleResponse {
+  schedule_id: string;
+  status: string;
+  filename?: string | null;
+  size_bytes?: number | null;
+  path?: string | null;
+  error?: string | null;
 }
 
 export interface SaveIntegrationRequest {
@@ -142,6 +176,10 @@ export interface ApiOperations {
     response: unknown;
   };
   "delete /api/projects/{project_id}/watch": {
+    request: never;
+    response: unknown;
+  };
+  "delete /api/report-schedules/{schedule_id}": {
     request: never;
     response: unknown;
   };
@@ -261,6 +299,10 @@ export interface ApiOperations {
     request: never;
     response: unknown;
   };
+  "get /api/report-schedules": {
+    request: never;
+    response: ReportScheduleResponse[];
+  };
   "get /api/reports": {
     request: never;
     response: ReportRecord[];
@@ -276,6 +318,10 @@ export interface ApiOperations {
   "get /api/worker/status": {
     request: never;
     response: unknown;
+  };
+  "patch /api/report-schedules/{schedule_id}": {
+    request: ReportScheduleUpdate;
+    response: ReportScheduleResponse;
   };
   "post /api/git/compare/async": {
     request: never;
@@ -340,6 +386,14 @@ export interface ApiOperations {
   "post /api/projects/{project_id}/ws-ticket": {
     request: never;
     response: Record<string, unknown>;
+  };
+  "post /api/report-schedules": {
+    request: ReportScheduleCreate;
+    response: ReportScheduleResponse;
+  };
+  "post /api/report-schedules/{schedule_id}/run": {
+    request: never;
+    response: RunScheduleResponse;
   };
   "post /api/settings/integrations": {
     request: SaveIntegrationRequest;

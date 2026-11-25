@@ -5,13 +5,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { ReportsPage } from './ReportsPage';
 
-const { getPortfolioSummary, getProjects, getReports, deleteReport, downloadReport } = vi.hoisted(
+const { getPortfolioSummary, getProjects, getReports, deleteReport, downloadReport, getReportSchedules, createReportSchedule, updateReportSchedule, deleteReportSchedule, runReportSchedule } = vi.hoisted(
   () => ({
     getPortfolioSummary: vi.fn(),
     getProjects: vi.fn(),
     getReports: vi.fn(),
     deleteReport: vi.fn(),
     downloadReport: vi.fn(),
+    getReportSchedules: vi.fn(),
+    createReportSchedule: vi.fn(),
+    updateReportSchedule: vi.fn(),
+    deleteReportSchedule: vi.fn(),
+    runReportSchedule: vi.fn(),
   }),
 );
 
@@ -22,6 +27,11 @@ vi.mock('@/lib/api', () => ({
     getReports: (...args: unknown[]) => getReports(...args),
     deleteReport: (...args: unknown[]) => deleteReport(...args),
     downloadReport: (...args: unknown[]) => downloadReport(...args),
+    getReportSchedules: (...args: unknown[]) => getReportSchedules(...args),
+    createReportSchedule: (...args: unknown[]) => createReportSchedule(...args),
+    updateReportSchedule: (...args: unknown[]) => updateReportSchedule(...args),
+    deleteReportSchedule: (...args: unknown[]) => deleteReportSchedule(...args),
+    runReportSchedule: (...args: unknown[]) => runReportSchedule(...args),
   },
 }));
 
@@ -49,6 +59,11 @@ describe('ReportsPage', () => {
     getReports.mockReset();
     deleteReport.mockReset();
     downloadReport.mockReset();
+    getReportSchedules.mockReset();
+    createReportSchedule.mockReset();
+    updateReportSchedule.mockReset();
+    deleteReportSchedule.mockReset();
+    runReportSchedule.mockReset();
     getPortfolioSummary.mockResolvedValue({
       total_projects: 2,
       average_score: 61.4,
@@ -71,6 +86,25 @@ describe('ReportsPage', () => {
     ]);
     deleteReport.mockResolvedValue({ status: 'deleted' });
     downloadReport.mockResolvedValue(new Blob(['pdf'], { type: 'application/pdf' }));
+    getReportSchedules.mockResolvedValue([
+      {
+        id: 'schedule-1',
+        project_id: 'project-1',
+        project_name: 'spring-rest-full',
+        report_type: 'onboarding',
+        interval_hours: 24,
+        enabled: 1,
+        last_run_at: null,
+        last_status: null,
+        last_error: null,
+        next_run_at: '2026-11-26T09:30:00Z',
+        created_at: '2026-11-25T09:30:00Z',
+      },
+    ]);
+    createReportSchedule.mockResolvedValue({ id: 'schedule-2' });
+    updateReportSchedule.mockResolvedValue({ id: 'schedule-1', enabled: 0 });
+    deleteReportSchedule.mockResolvedValue({ status: 'deleted' });
+    runReportSchedule.mockResolvedValue({ schedule_id: 'schedule-1', status: 'ok' });
     URL.createObjectURL = vi.fn(() => 'blob:report');
     URL.revokeObjectURL = vi.fn();
     useDashboardStore.setState({ locale: 'es' });
@@ -158,5 +192,64 @@ describe('ReportsPage', () => {
     expect(await screen.findByText('Audit')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Download audit_report.pdf' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Delete audit_report.pdf' })).toBeInTheDocument();
+  });
+
+  it('lists scheduled reports with real metadata', async () => {
+    renderPage();
+
+    expect(await screen.findByText('Informes programados')).toBeInTheDocument();
+    expect(await screen.findByText('Cada día')).toBeInTheDocument();
+    expect(screen.getByText('1 programación')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ejecutar ahora spring-rest-full' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pausar spring-rest-full' })).toBeInTheDocument();
+  });
+
+  it('creates a scheduled report from the form', async () => {
+    renderPage();
+
+    await screen.findByRole('option', { name: 'spring-rest-full' });
+    fireEvent.click(screen.getByRole('button', { name: 'Programar' }));
+
+    await waitFor(() =>
+      expect(createReportSchedule).toHaveBeenCalledWith({
+        project_id: 'project-1',
+        report_type: 'onboarding',
+        interval_hours: 24,
+      }),
+    );
+    expect(await screen.findByText('Informe programado.')).toBeInTheDocument();
+  });
+
+  it('runs a schedule now and refreshes the history', async () => {
+    renderPage();
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Ejecutar ahora spring-rest-full' }),
+    );
+
+    await waitFor(() => expect(runReportSchedule).toHaveBeenCalledWith('schedule-1'));
+    expect(await screen.findByText('Informe generado.')).toBeInTheDocument();
+  });
+
+  it('pauses and deletes schedules', async () => {
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Pausar spring-rest-full' }));
+    await waitFor(() =>
+      expect(updateReportSchedule).toHaveBeenCalledWith('schedule-1', { enabled: false }),
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Eliminar spring-rest-full' }));
+    await waitFor(() => expect(deleteReportSchedule).toHaveBeenCalledWith('schedule-1'));
+  });
+
+  it('localizes the scheduled reports section in English', async () => {
+    useDashboardStore.setState({ locale: 'en' });
+    renderPage();
+
+    expect(await screen.findByText('Scheduled reports')).toBeInTheDocument();
+    expect(await screen.findByText('Every day')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Run now spring-rest-full' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pause spring-rest-full' })).toBeInTheDocument();
   });
 });

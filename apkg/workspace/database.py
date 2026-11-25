@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from typing import Any, Generator
 
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 SHARED_SQL = """
 CREATE TABLE IF NOT EXISTS snapshots (
@@ -254,6 +254,22 @@ MIGRATIONS: dict[int, str] = {
         );
         CREATE INDEX IF NOT EXISTS idx_report_history_project_time
             ON report_history(project_id, created_at DESC);
+    """,
+    5: """
+        CREATE TABLE IF NOT EXISTS report_schedules (
+            id TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            report_type TEXT NOT NULL,
+            interval_hours INTEGER NOT NULL,
+            enabled INTEGER DEFAULT 1,
+            last_run_at TEXT,
+            last_status TEXT,
+            last_error TEXT,
+            next_run_at TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_report_schedules_due
+            ON report_schedules(enabled, next_run_at);
     """,
 }
 

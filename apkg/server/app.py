@@ -12,10 +12,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .routes import projects, analysis, exports, git_routes, integrations, ai, audit
+from .routes import report_schedules
 from .routes.analysis_ext import router as analysis_ext_router
 from .routes.vulnerabilities import router as vulnerabilities_router
 from .routes.architecture_views import router as architecture_views_router
 from .routes.capabilities import router as capabilities_router
+from apkg.server.report_scheduler import ReportScheduler
 from apkg.worker import RetryPolicy, WorkerManager
 from apkg import __version__ as APKG_VERSION
 
@@ -47,7 +49,23 @@ async def lifespan(app: FastAPI):
     )
 
     await worker_manager.start()
+
+    scheduler: ReportScheduler | None = None
+    scheduler_disabled = os.environ.get(
+        "APKG_REPORT_SCHEDULER", ""
+    ).strip().lower() in {"off", "0", "false", "no"}
+    if not scheduler_disabled and not os.environ.get("PYTEST_CURRENT_TEST"):
+        try:
+            poll_seconds = int(os.environ.get("APKG_REPORT_SCHEDULER_POLL", "30"))
+        except ValueError:
+            poll_seconds = 30
+        scheduler = ReportScheduler(poll_seconds=poll_seconds)
+        scheduler.start()
+
     yield
+
+    if scheduler:
+        scheduler.stop()
     await worker_manager.stop()
 
 
@@ -132,6 +150,7 @@ def create_app() -> FastAPI:
     app.include_router(vulnerabilities_router, prefix="/api")
     app.include_router(architecture_views_router, prefix="/api")
     app.include_router(capabilities_router, prefix="/api")
+    app.include_router(report_schedules.router, prefix="/api")
 
     @app.get("/api/health")
     def health():

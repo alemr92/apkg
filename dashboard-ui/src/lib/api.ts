@@ -3,7 +3,7 @@
  */
 
 import type { AnalysisModel, TimelineEntry, SnapshotSummary, SnapshotCompare } from '@/types';
-import type { ProjectCreate, ProjectResponse, PortfolioResponse, ReportRecord } from '@/types/api.generated';
+import type { ProjectCreate, ProjectResponse, PortfolioResponse, ReportRecord, ReportScheduleCreate, ReportScheduleResponse, ReportScheduleUpdate, RunScheduleResponse } from '@/types/api.generated';
 import { normalizeAnalysisStatus } from './analysisStatus';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -280,6 +280,29 @@ export const api = {
 
   deleteReport: (reportId: string) =>
     apiFetch<{ status: string }>(`/reports/${reportId}`, { method: 'DELETE' }),
+
+  getReportSchedules: (projectId?: string) =>
+    apiFetch<ReportScheduleResponse[]>(
+      '/report-schedules' + (projectId ? `?project_id=${encodeURIComponent(projectId)}` : ''),
+    ),
+
+  createReportSchedule: (body: ReportScheduleCreate) =>
+    apiFetch<ReportScheduleResponse>('/report-schedules', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
+
+  updateReportSchedule: (scheduleId: string, body: ReportScheduleUpdate) =>
+    apiFetch<ReportScheduleResponse>(`/report-schedules/${scheduleId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(body),
+    }),
+
+  deleteReportSchedule: (scheduleId: string) =>
+    apiFetch<{ status: string }>(`/report-schedules/${scheduleId}`, { method: 'DELETE' }),
+
+  runReportSchedule: (scheduleId: string) =>
+    apiFetch<RunScheduleResponse>(`/report-schedules/${scheduleId}/run`, { method: 'POST' }),
 
   getGitHotspots: (projectId: string) =>
     apiFetch<{ hotspots: any[] }>(`/projects/${projectId}/git/hotspots`),
