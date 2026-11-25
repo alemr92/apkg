@@ -79,7 +79,7 @@ export function DimensionTrends({ timeline = [] }: DimensionTrendsProps) {
         ) : (
           <div className="mt-3">
             <ResponsiveContainer width="100%" height={230}>
-              <LineChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: -18 }}>
+              <LineChart data={chartData} margin={{ top: 4, right: 8, bottom: 0, left: -18 }} accessibilityLayer>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                 <XAxis
                   dataKey="date"

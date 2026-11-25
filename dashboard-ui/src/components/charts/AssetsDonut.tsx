@@ -54,7 +54,7 @@ export function AssetsDonut({ model }: AssetsDonutProps) {
       <div className="mt-4 flex flex-1 items-center justify-between gap-4">
         <div className="relative h-32 w-32 flex-shrink-0">
           <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
+            <PieChart accessibilityLayer>
               <Pie
                 data={data}
                 innerRadius={38}

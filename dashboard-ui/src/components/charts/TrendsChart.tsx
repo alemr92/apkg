@@ -84,7 +84,7 @@ export function TrendsChart({ model, timeline }: TrendsChartProps) {
       <p className="eyebrow">{t.get('trendsChart.eyebrow')}</p>
       <div className="mt-3 flex-1" style={{ minHeight: 0 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={series} margin={{ top: 4, right: 4, bottom: 0, left: -20 }}>
+          <LineChart data={series} margin={{ top: 4, right: 4, bottom: 0, left: -20 }} accessibilityLayer>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
             <XAxis
               dataKey="date"

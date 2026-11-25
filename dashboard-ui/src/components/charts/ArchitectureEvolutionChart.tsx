@@ -84,7 +84,7 @@ export function ArchitectureEvolutionChart({ timeline, summary }: ArchitectureEv
 
       <div className="glass-card p-5">
         <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={chartData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }}>
+          <LineChart data={chartData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }} accessibilityLayer>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-border)" vertical={false} />
             <XAxis dataKey="date" stroke="var(--theme-text-tertiary)" style={{ fontSize: '12px' }} tickLine={false} />
             <YAxis domain={[40, 100]} stroke="var(--theme-text-tertiary)" style={{ fontSize: '12px' }} tickLine={false} axisLine={false} />

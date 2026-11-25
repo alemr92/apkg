@@ -45,7 +45,7 @@ export function ComplianceBars({ model }: ComplianceBarsProps) {
 
       <div className="mt-4 flex-1" style={{ minHeight: 0 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 18, right: 4, bottom: 4, left: 0 }}>
+          <BarChart data={data} margin={{ top: 18, right: 4, bottom: 4, left: 0 }} accessibilityLayer>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
             <XAxis
               dataKey="name"

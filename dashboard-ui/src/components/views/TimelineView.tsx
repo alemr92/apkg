@@ -395,7 +395,7 @@ export function TimelineView({ model }: TimelineViewProps) {
                 <SectionHeader title={t.get('timelineView.scoreEvolutionTitle')} description={t.get('timelineView.scoreEvolutionDesc')} />
                 <div className="mt-3">
                   <ResponsiveContainer width="100%" height={200}>
-                    <BarChart data={scoreHistory} margin={{ top: 4, right: 4, bottom: 0, left: -16 }}>
+                    <BarChart data={scoreHistory} margin={{ top: 4, right: 4, bottom: 0, left: -16 }} accessibilityLayer>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                       <XAxis
                         dataKey="version"
@@ -526,7 +526,7 @@ export function TimelineView({ model }: TimelineViewProps) {
                 <SectionHeader title={t.get('timelineView.deltaTitle')} description={t.get('timelineView.deltaDesc')} />
                 <div className="mt-3">
                   <ResponsiveContainer width="100%" height={220}>
-                    <BarChart data={gitChartData} margin={{ top: 10, right: 10, left: -20, bottom: 5 }}>
+                    <BarChart data={gitChartData} margin={{ top: 10, right: 10, left: -20, bottom: 5 }} accessibilityLayer>
                       <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                       <XAxis
                         dataKey="dimension"

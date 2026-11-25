@@ -173,7 +173,7 @@ export function RisksView({ model }: RisksViewProps) {
             <>
               <div className="mx-auto mt-2 max-w-[220px]">
                 <ResponsiveContainer width="100%" height={170}>
-                  <PieChart>
+                  <PieChart accessibilityLayer>
                     <Pie
                       data={donutData}
                       innerRadius={44}
