@@ -58,7 +58,12 @@ export function MainLayout({
         </main>
       </div>
 
-      <Drawer2026 open={panelOpen} onClose={onPanelClose} title={t.get('layout.entityDetail')}>
+      <Drawer2026
+        open={panelOpen}
+        onClose={onPanelClose}
+        title={t.get('layout.entityDetail')}
+        closeLabel={t.get('common.close')}
+      >
         {panel}
       </Drawer2026>
 
