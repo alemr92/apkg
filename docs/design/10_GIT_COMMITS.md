@@ -2,7 +2,7 @@
 
 **Rama:** `master`
 **Política:** un commit por feature, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 8 commits de producto, 20 mejoras aplicadas y varios commits de documentación y pruebas.
+**Estado:** 49 mejoras aplicadas en commits independientes de producto, UI/UX, pruebas y documentación.
 
 ## 1. Secuencia
 
@@ -126,6 +126,12 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `f242370a` | `feat(snapshots): add retention policies and baselines` | Esquema v3, poda automática, baseline y ajustes |
 | `2b4fd005` | `docs: record snapshot retention and baselines` | Bitácora, roadmap y validación al día |
 | `955bc02c` | `feat(reports): persist generated report history on the server` | Esquema v4, API de informes, descarga y sección en Informes |
+| `6b9a0d91` | `feat(reports): schedule recurring PDF reports locally` | Esquema v5, scheduler in-process, CRUD y programaciones en Informes |
+| `6a91e768` | `feat(search): use cmdk for the global command palette` | Combobox accesible, grupos localizados y stubs de jsdom |
+| `36cf730b` | `feat(ui): add lightweight accessible toast notifications` | Store, viewport, regiones vivas e integración en Informes |
+| `fce97f85` | `feat(ui): harden drawer dialog accessibility` | Foco, Escape, `aria-modal` y restauración del foco |
+| `3cfe2d70` | `feat(charts): enable Recharts accessibility layer` | 9 gráficos con navegación y anuncio por teclado |
+| `8b25d8bc` | `docs(design): analyze UI/UX and eleven reference repositories` | Documento 16 y decisiones adoptar/adaptar/rechazar |
 
 ### Validación acumulada de las mejoras
 
@@ -133,14 +139,14 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 pytest (selección PDF + calidad documental + exportadores) → 51 passed
 pytest (reintentos + worker + observabilidad + análisis/WebSocket) → 54 passed
 pytest (tipos OpenAPI) → 2 passed
-pytest -q → 1137 passed, 13 skipped
-npm test → 41 files / 166 tests passed
+pytest -q → 1145 passed, 13 skipped
+npm test → 44 files / 186 tests passed
 vite build → OK
-npm run check:bundle → 1349.6 KB / 1450 KB; máx. 156.6 KB / 200 KB
+npm run check:bundle → 1371.0 KB / 1450 KB; máx. 156.6 KB / 200 KB
 npm run smoke:api → health, capabilities, projects y model OK
 APKG_E2E_URL=… pytest tests/e2e -q → 8 passed
 Navegador real → Vistas, exportaciones, teclado y redirección legacy sin errores de consola
 git diff --check → sin errores
 ```
 
-La evidencia detallada está en `13_APPLIED_IMPROVEMENTS.md`.
+La evidencia detallada está en `13_APPLIED_IMPR                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         

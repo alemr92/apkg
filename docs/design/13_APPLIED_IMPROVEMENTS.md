@@ -3,7 +3,7 @@
 **Fecha:** 12 de noviembre de 2026
 **Alcance:** mejoras de producto, framework, librerías, rendimiento, PDF y documentación aplicadas sobre el análisis de `11_FULL_APP_ANALYSIS.md`.
 **Política:** un commit independiente por mejora, Conventional Commits, sin push y sin cambios de remoto.
-**Estado:** 30 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
+**Estado:** 49 mejoras aplicadas y validadas; el resto del roadmap sigue pendiente y se marca en `12_EVOLUTION_ROADMAP.md`.
 
 ---
 
@@ -50,6 +50,16 @@
 | 37 | i18n de la vista de integraciones | `f4f3eb0c` | Capacidades, credenciales, estados y pie traducidos; datos reales del servidor intactos |
 | 38 | i18n del detalle de servicio y retirada de métricas inventadas | `303b0ac5` | Etiquetas, modales y avisos traducidos; complejidad/LOC reales o «—» |
 | 39 | i18n del shell del snapshot | `ee68f834` | Carga y fallbacks del proyecto traducidos en es/en |
+| 40 | i18n del panel de panorama y de sus widgets | `7df32ff7` | Hero, KPIs, topología, alertas, tendencias, historial y entrega en es/en |
+| 41 | i18n de clases, riesgos y paginación compartida | `b9372042` | Tablas, filtros, insignias y `Pagination` en es/en |
+| 42 | i18n de la vista de arquitectura | `e9a24789` | Puntuación, dimensiones, smells y dependencias en es/en |
+| 43 | i18n de cumplimiento y media solo de dimensiones presentes | `a107822a` | Dimensiones ausentes fuera de la media; textos en es/en |
+| 44 | i18n de la comparación de versiones | `08f826ea` | Ramas y snapshots en es/en; estado honesto sin dos snapshots |
+| 45 | i18n de las vistas internas restantes | `32894541` | Aplicaciones, infraestructura, exportación, informes y explorador C4 |
+| 46 | Cartera comparativa entre proyectos | `3d9a4526` | `GET /api/portfolio`, página Cartera, navegación y pruebas |
+| 47 | Retención de snapshots y baseline protegido | `f242370a` | Esquema v3, poda automática, baseline y ajustes |
+| 48 | Historial de informes persistido en el servidor | `955bc02c` | Esquema v4, API de informes, descarga y sección en Informes |
+| 49 | Informes programados con ejecución local | `6b9a0d91` | Esquema v5, scheduler in-process, CRUD y sección de programaciones |
 
 ---
 
@@ -474,6 +484,17 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Pruebas: orden del historial, borrado de registros, registro automático al exportar, descarga sin duplicar historial, 404 honesto sin PDF, listado y acciones de la interfaz en ambos idiomas.
 - Verificado con `pytest -q` (1.137 correctas, 13 omitidas), `vitest` (166 correctas), `vite build` y `check-bundle`.
 
+### 2.49 informes programados con ejecución local
+
+- Migración de esquema v5 con la tabla `report_schedules` (proyecto, tipo, intervalo, estado, última ejecución, último resultado y próxima ejecución).
+- `WorkspaceManager` incorpora CRUD de programaciones, cálculo de vencimientos y marcado de ejecución con éxito o error.
+- `apkg/server/report_scheduler.py` genera el PDF real, lo registra en `report_history` y actualiza la programación; un hilo daemon arranca con la aplicación y se puede desactivar con `APKG_REPORT_SCHEDULER=off` o bajo pruebas.
+- Nuevos endpoints `GET`/`POST /api/report-schedules`, `PATCH`/`DELETE /api/report-schedules/{id}` y `POST /api/report-schedules/{id}/run` con validación y respuesta tipada.
+- `ReportsPage` añade el formulario de programación (proyecto, tipo e intervalo) y la lista con próxima ejecución, último estado, pausa/reanudación, ejecución inmediata y borrado; todos los textos están en es/en.
+- La entrega es local-first: el informe queda en el workspace y en el historial; no se configura SMTP ni ningún servicio externo.
+- Pruebas: 8 casos de programaciones (creación, listado, pausa, ejecución, error, borrado y vencimiento) más las pruebas de historial, contrato OpenAPI y API.
+- Verificado con `pytest -q` (1.145 correctas, 13 omitidas), `vitest` (44 archivos / 186 correctas), `vite build` y `check-bundle`.
+
 ---
 
 ## 3. Validación acumulada
@@ -485,11 +506,12 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_openapi_types.py` | 2 pruebas correctas |
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 19 pruebas correctas |
 | `pytest tests/test_report_history.py tests/test_openapi_types.py` | 6 pruebas correctas |
+| `pytest tests/test_report_schedules.py` | 8 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
-| `pytest -q` | 1.137 pruebas correctas, 13 omitidas |
-| `npm test` | 41 archivos / 166 pruebas correctas |
+| `pytest -q` | 1.145 pruebas correctas, 13 omitidas |
+| `npm test` | 44 archivos / 186 pruebas correctas |
 | `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.349,6 KB total, 156,6 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.371,0 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 8 pruebas E2E correctas (rutas, exportaciones, PDFs y redirección legacy), 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |
@@ -505,7 +527,6 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | Consolidación total de grafos | vis-network se retiró con el dashboard clásico; Cytoscape se mantiene acotado a grafos grandes |
 | Migración completa a TypeScript estricto | Trabajo incremental de varias iteraciones |
 | Tipos completos de respuesta | Muchos endpoints devuelven `dict` sin `response_model`; el generador los marca como `unknown` |
-| Historial de informes en servidor | Requiere modelo de datos y retención; se mantiene local al navegador |
 | Presupuesto de páginas/tamaño de PDF en CI | Requiere instalar Chromium y fijar umbrales por informe |
 | Persistencia de reintentos entre reinicios | La cola y sus políticas viven en memoria; un reinicio descarta los jobs pendientes |
 | i18n de componentes legacy | Resuelto: el dashboard clásico se retiró en F3-4 |
@@ -516,4 +537,4 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 ## 5. Relación con el roadmap
 
-Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-06, M-09, M-10, M-11, M-13, M-14, M-15, M-16, M-19 y M-20 del backlog, además de F0-4 (smoke E2E de rutas, exportaciones y PDFs), F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, Topología, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre ocho pruebas en local (rutas críticas, exportaciones de cliente, los tres informes PDF y la redirección legacy); su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. Se añadieron seis ADR (F3-6) que fijan las decisiones de PDF, persistencia, tipos, i18n, grafos y reintentos, y cabeceras de seguridad conservadoras con pruebas (F3-5). F2-8/M-19 queda cerrado con un helper común de exportación: Mermaid conserva SVG y PNG, los grafos de React Flow exportan PNG con los límites reales de sus nodos y cada superficie declara con honestidad el formato que no puede producir. F1-9/M-12 añade activación por teclado en Topología y Servicios, con Escape para cerrar el detalle. F3-4/M-20 retira el dashboard clásico, la hoja `styles-legacy.css` y siete componentes que solo existían para esa ruta, con redirección de los marcadores antiguos y un presupuesto de bundle más estricto. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.
+Las mejoras aplicadas cubren total o parcialmente los identificadores M-01, M-02, M-03, M-05, M-06, M-09, M-10, M-11, M-13, M-14, M-15, M-16, M-19 y M-20 del backlog, además de F0-4 (smoke E2E de rutas, exportaciones y PDFs), F0-8 (índice, marcadores y metadatos de los PDF), F1-7 (i18n centralizado, aplicado en Ajustes, Recomendaciones, Servicios, Línea de tiempo, Topología, shell y página de Ajustes del workspace), F2-4 (recomendaciones con esfuerzo, impacto y evidencia reales), F2-5 (tendencias por dimensión y por capa), F2-6 (alertas de umbral configurables), F2-7 (reintentos con backoff, además de métricas y cancelación) y F1-5 (tipos generados y prueba de deriva). La comparación de snapshots y las tendencias se validaron con varios snapshots reales de `spring-basic-audit`; el proyecto con un único snapshot conserva estados vacíos honestos. La suite E2E cubre ocho pruebas en local (rutas críticas, exportaciones de cliente, los tres informes PDF y la redirección legacy); su workflow no se ha podido ejecutar en GitHub Actions desde este entorno. Se añadieron seis ADR (F3-6) que fijan las decisiones de PDF, persistencia, tipos, i18n, grafos y reintentos, y cabeceras de seguridad conservadoras con pruebas (F3-5). F2-8/M-19 queda cerrado con un helper común de exportación: Mermaid conserva SVG y PNG, los grafos de React Flow exportan PNG con los límites reales de sus nodos y cada superficie declara con honestidad el formato que no puede producir. F1-9/M-12 añade activación por teclado en Topología y Servicios, con Escape para cerrar el detalle. F3-4/M-20 retira el dashboard clásico, la hoja `styles-legacy.css` y siete componentes que solo existían para esa ruta, con redirección de los marcadores antiguos y un presupuesto de bundle más estricto. F3-3 cierra los informes programados con un scheduler local, CRUD real y registro en el historial, sin entrega externa. El resto del backlog se mantiene en `12_EVOLUTION_ROADMAP.md` con su estado actualizado.

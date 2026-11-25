@@ -135,7 +135,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | --- | --- | --- |
 | F3-1 | Cartera comparativa entre proyectos | Priorizar inversión técnica — ✅ `/portfolio` con métricas reales, snapshots y tendencia por proyecto |
 | F3-2 | Política de retención y baseline de snapshots | Historial sostenible — ✅ retención por proyecto, poda automática y baseline protegido |
-| F3-3 | Informes programados y entrega | Informes en el momento adecuado |
+| F3-3 | Informes programados y entrega | Informes en el momento adecuado — ✅ scheduler local, CRUD y registro en el historial |
 | F3-4 | Retirada del dashboard clásico y `styles-legacy.css` | Menos deuda y bundle — ✅ `/legacy/*` redirige y la hoja legacy se eliminó |
 | F3-5 | Endurecimiento de seguridad (CORS, tokens, traversal) | Despliegue seguro — ✅ token opcional, CORS restringido, cabeceras y pruebas de traversal |
 | F3-6 | Documentación de arquitectura y ADRs | Mantenibilidad a largo plazo — ✅ 6 ADR en `docs/design/adr/` |
@@ -284,3 +284,4 @@ Se baja prioridad si: no tiene usuario claro, duplica una capacidad existente o 
 | F3 | Escalar | 24 semanas | Cartera, seguridad y retirada de legacy |
 
 El orden es deliberado: primero se protege la confianza en lo que ya existe, después se reduce el coste de cambio, luego se añade valor diferencial y solo al final se escala. Saltar fases multiplica el riesgo de repetir la deuda actual con más superficie. A 12 de noviembre de 2026, F0 y F2 están parcialmente adelantadas por las mejoras aplicadas; el E2E de rutas críticas ya existe, mientras que TypeScript estricto, consolidación de grafos, regresión visual y observabilidad siguen siendo las dependencias críticas.
+                                                                                                                                       
