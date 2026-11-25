@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDashboardStore } from '@/state/dashboardStore';
+import { useToastStore } from '@/state/toastStore';
+import { Toaster } from '@/components/ui/Toaster';
 import { ReportsPage } from './ReportsPage';
 
 const { getPortfolioSummary, getProjects, getReports, deleteReport, downloadReport, getReportSchedules, createReportSchedule, updateReportSchedule, deleteReportSchedule, runReportSchedule } = vi.hoisted(
@@ -47,6 +49,7 @@ function renderPage() {
     <QueryClientProvider client={client}>
       <MemoryRouter>
         <ReportsPage />
+        <Toaster />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -107,6 +110,7 @@ describe('ReportsPage', () => {
     runReportSchedule.mockResolvedValue({ schedule_id: 'schedule-1', status: 'ok' });
     URL.createObjectURL = vi.fn(() => 'blob:report');
     URL.revokeObjectURL = vi.fn();
+    useToastStore.getState().clear();
     useDashboardStore.setState({ locale: 'es' });
   });
 

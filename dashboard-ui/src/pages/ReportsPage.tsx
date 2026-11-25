@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { toast } from '@/state/toastStore';
 import {
   FileText,
   Download,
@@ -30,13 +31,11 @@ export function ReportsPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [actionMessage, setActionMessage] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [scheduleProject, setScheduleProject] = useState('');
   const [scheduleType, setScheduleType] = useState<ReportType>('onboarding');
   const [scheduleHours, setScheduleHours] = useState('24');
   const [scheduleBusy, setScheduleBusy] = useState<string | null>(null);
-  const [scheduleMessage, setScheduleMessage] = useState<string | null>(null);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
 
   const { data: summary } = useQuery({
@@ -77,7 +76,6 @@ export function ReportsPage() {
 
   const handleDownload = async (record: ReportRecord) => {
     setBusyId(record.id);
-    setActionMessage(null);
     setActionError(null);
     try {
       const type = REPORT_TYPES.includes(record.report_type as ReportType)
@@ -92,7 +90,7 @@ export function ReportsPage() {
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
-      setActionMessage(t.get('reportsPage.historyDownloaded'));
+      toast.success(t.get('reportsPage.historyDownloaded'));
     } catch {
       setActionError(t.get('reportsPage.historyDownloadError'));
     } finally {
@@ -102,12 +100,11 @@ export function ReportsPage() {
 
   const handleDelete = async (record: ReportRecord) => {
     setBusyId(record.id);
-    setActionMessage(null);
     setActionError(null);
     try {
       await api.deleteReport(record.id);
       await queryClient.invalidateQueries({ queryKey: ['reports'] });
-      setActionMessage(t.get('reportsPage.historyDeleted'));
+      toast.success(t.get('reportsPage.historyDeleted'));
     } catch {
       setActionError(t.get('reportsPage.historyDeleteError'));
     } finally {
@@ -133,7 +130,6 @@ export function ReportsPage() {
       return;
     }
     setScheduleBusy('create');
-    setScheduleMessage(null);
     setScheduleError(null);
     try {
       await api.createReportSchedule({
@@ -142,7 +138,7 @@ export function ReportsPage() {
         interval_hours: interval,
       });
       await queryClient.invalidateQueries({ queryKey: ['report-schedules'] });
-      setScheduleMessage(t.get('reportsPage.scheduleCreated'));
+      toast.success(t.get('reportsPage.scheduleCreated'));
     } catch {
       setScheduleError(t.get('reportsPage.scheduleCreateError'));
     } finally {
@@ -152,12 +148,11 @@ export function ReportsPage() {
 
   const toggleSchedule = async (schedule: ReportScheduleResponse) => {
     setScheduleBusy(schedule.id);
-    setScheduleMessage(null);
     setScheduleError(null);
     try {
       await api.updateReportSchedule(schedule.id, { enabled: !schedule.enabled });
       await queryClient.invalidateQueries({ queryKey: ['report-schedules'] });
-      setScheduleMessage(t.get('reportsPage.scheduleUpdated'));
+      toast.success(t.get('reportsPage.scheduleUpdated'));
     } catch {
       setScheduleError(t.get('reportsPage.scheduleUpdateError'));
     } finally {
@@ -167,14 +162,13 @@ export function ReportsPage() {
 
   const runScheduleNow = async (schedule: ReportScheduleResponse) => {
     setScheduleBusy(schedule.id);
-    setScheduleMessage(null);
     setScheduleError(null);
     try {
       const result = await api.runReportSchedule(schedule.id);
       await queryClient.invalidateQueries({ queryKey: ['report-schedules'] });
       await queryClient.invalidateQueries({ queryKey: ['reports'] });
       if (result.status === 'ok') {
-        setScheduleMessage(t.get('reportsPage.scheduleRan'));
+        toast.success(t.get('reportsPage.scheduleRan'));
       } else {
         setScheduleError(result.error || t.get('reportsPage.scheduleRunError'));
       }
@@ -187,12 +181,11 @@ export function ReportsPage() {
 
   const deleteSchedule = async (schedule: ReportScheduleResponse) => {
     setScheduleBusy(schedule.id);
-    setScheduleMessage(null);
     setScheduleError(null);
     try {
       await api.deleteReportSchedule(schedule.id);
       await queryClient.invalidateQueries({ queryKey: ['report-schedules'] });
-      setScheduleMessage(t.get('reportsPage.scheduleDeleted'));
+      toast.success(t.get('reportsPage.scheduleDeleted'));
     } catch {
       setScheduleError(t.get('reportsPage.scheduleDeleteError'));
     } finally {
@@ -295,11 +288,6 @@ export function ReportsPage() {
           )}
         </div>
 
-        {actionMessage && (
-          <p className="px-5 pt-4 text-[11px]" style={{ color: 'var(--emerald)' }} role="status">
-            {actionMessage}
-          </p>
-        )}
         {actionError && (
           <p className="px-5 pt-4 text-[11px]" style={{ color: 'var(--coral)' }} role="alert">
             {actionError}
@@ -385,11 +373,6 @@ export function ReportsPage() {
           {t.get('reportsPage.schedulesDescription')}
         </p>
 
-        {scheduleMessage && (
-          <p className="px-5 pt-3 text-[11px]" style={{ color: 'var(--emerald)' }} role="status">
-            {scheduleMessage}
-          </p>
-        )}
         {scheduleError && (
           <p className="px-5 pt-3 text-[11px]" style={{ color: 'var(--coral)' }} role="alert">
             {scheduleError}
