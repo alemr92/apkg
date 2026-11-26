@@ -47,9 +47,9 @@ Escala de madurez usada en las tablas: **1 = ausente**, **3 = funcional con deud
 | Tablas y listas | 4 | Paginación y virtualización reales; encabezados y recuentos correctos | Mantener |
 | Estados vacíos | 5 | Honestos, localizados y sin datos inventados | Mantener |
 | i18n | 4 | Diccionario central con paridad es/en probada | Ampliar por vista |
-| Movimiento | 3 | Animaciones suaves y respeto a `prefers-reduced-motion`; falta auditoría caso a caso | Revisar en F1-10 |
+| Movimiento | 3 | Animaciones suaves y respeto a `prefers-reduced-motion`; falta auditoría caso a caso | Revisar en F1-11 |
 | Densidad móvil | 3 | Shell responsive; algunas tablas y acciones aún dependen de scroll horizontal | Mejorar en F3-9 |
-| Accesibilidad de formularios | 3 | Etiquetas presentes; faltan descripciones de ayuda en campos complejos | Mejorar en F3-9 |
+| Accesibilidad de formularios | 3 | Etiquetas presentes; faltan descripciones de ayuda en campos complejos | Mejorar en F1-7b |
 
 ### 3.1 Hallazgos priorizados
 
@@ -186,6 +186,15 @@ Escala de madurez usada en las tablas: **1 = ausente**, **3 = funcional con deud
 - `src/test/setup.ts` añade stubs no-op de `ResizeObserver` y `scrollIntoView`, necesarios para Radix Dialog, cmdk y Recharts en jsdom.
 - Esto elimina duplicación de stubs por archivo y mantiene los tests deterministas.
 
+### 5.6 Galería visual determinista
+
+- `dashboard-ui/visual-gallery.html` es una entrada solo de desarrollo: Vite la sirve en `/visual-gallery.html` y no forma parte del input de producción.
+- `src/dev/VisualGallery.tsx` renderiza primitivas reales (acciones, KPI, severidades, tabla, paginación, formulario, notificaciones y metadatos) con datos estáticos, tema oscuro fijo y locale `es`.
+- `tests/e2e/test_visual_regression.py` captura cada sección y la compara con baselines por plataforma en `tests/e2e/visual_baseline/{windows,macos,linux}/`.
+- La tolerancia es configurable (`APKG_VISUAL_THRESHOLD`, 1,2 % por defecto) y `APKG_VISUAL_UPDATE=1` regenera las capturas. Si falta el baseline de una plataforma, la prueba se omite con la orden exacta para generarlo.
+- `ToastCard` se exporta para poder capturar las notificaciones como contenido estático, sin el viewport fijo que se solaparía con otras secciones.
+- Pruebas: 8 capturas (`buttons`, `kpis`, `badges`, `table`, `pagination`, `form`, `context`, `toasts`).
+
 ---
 
 ## 6. Decisiones y límites
@@ -196,7 +205,7 @@ Escala de madurez usada en las tablas: **1 = ausente**, **3 = funcional con deud
 | Iconografía | Solo `lucide-react` | No se incorpora Tabler |
 | Drawer | Componente propio endurecido | No se adopta Vaul (sin mantenimiento) |
 | Toasts | Store propio | No se instala Sonner |
-| Storybook | Diferido | Sin CLI verificable; se usará galería + Playwright |
+| Storybook | Diferido | Sin CLI verificable; se usa galería determinista + Playwright |
 | Tremor/shadcn | Patrones adaptados | Sin instalación ni tema ajeno |
 | Skills | Documentación y checklist | Sin runtime de skills |
 
@@ -206,7 +215,7 @@ Escala de madurez usada en las tablas: **1 = ausente**, **3 = funcional con deud
 
 | ID | Mejora | Prioridad | Estado |
 | --- | --- | --- | --- |
-| F1-10 | Galería visual determinista + baseline de capturas Playwright | Alta | Pendiente |
+| F1-10 | Galería visual determinista + baseline de capturas Playwright | Alta | ✅ Galería dev y 8 baselines por plataforma |
 | F3-9 | Densidad móvil de tablas, acciones y formularios | Alta | Pendiente |
 | F1-7b | Descripciones de ayuda y errores por campo en formularios densos | Media | Pendiente |
 | F3-8 | Evaluación de analizadores adicionales | Media | Pendiente |
@@ -220,11 +229,12 @@ Escala de madurez usada en las tablas: **1 = ausente**, **3 = funcional con deud
 
 | Comprobación | Resultado |
 | --- | --- |
-| `vitest run` | 44 archivos / 186 pruebas correctas |
-| Pruebas nuevas | 16 (7 command palette, 4 toasts, 5 drawer) |
-| `vite build` | Correcto |
-| `check-bundle` | 1.371,0 KB / 1.450 KB; máximo 156,6 KB / 200 KB |
-| `pytest -q` | Correcto (suite completa) |
+| `vitest run` | 44 archivos / 187 pruebas correctas |
+| Pruebas nuevas | 16 frontend (7 command palette, 4 toasts, 5 drawer) + 8 capturas visuales |
+| `APKG_VISUAL_URL=http://127.0.0.1:5174 pytest tests/e2e/test_visual_regression.py -q` | 8 capturas correctas |
+| `vite build` | Correcto; `visual-gallery.html` no entra en `dist` |
+| `check-bundle` | 1.371,4 KB / 1.450 KB; máximo 156,6 KB / 200 KB |
+| `pytest -q` | 1.145 correctas, 21 omitidas (incluye 8 visuales omitidas sin URL) |
 | API local | `GET /api/report-schedules` responde lista vacía válida |
 | Navegador | Shell, búsqueda y toasts verificados en `http://127.0.0.1:5174` |
 

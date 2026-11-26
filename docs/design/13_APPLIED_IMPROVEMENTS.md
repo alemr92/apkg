@@ -495,6 +495,16 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - Pruebas: 8 casos de programaciones (creación, listado, pausa, ejecución, error, borrado y vencimiento) más las pruebas de historial, contrato OpenAPI y API.
 - Verificado con `pytest -q` (1.145 correctas, 13 omitidas), `vitest` (44 archivos / 186 correctas), `vite build` y `check-bundle`.
 
+### 2.50 galería visual determinista y baselines de capturas
+
+- `dashboard-ui/visual-gallery.html` es una entrada de Vite solo para desarrollo; no se incluye en el build de producción.
+- `src/dev/VisualGallery.tsx` reúne primitivas reales con datos estáticos: acciones, KPI, severidades, tabla, paginación, formulario, notificaciones y metadatos del proyecto.
+- Tema oscuro fijo, locale `es`, `prefers-reduced-motion` y CSS de animaciones congeladas para que la captura sea reproducible.
+- `tests/e2e/test_visual_regression.py` captura 8 secciones y las compara con `tests/e2e/visual_baseline/{windows,macos,linux}/`; la tolerancia se ajusta con `APKG_VISUAL_THRESHOLD` y las baselines se regeneran con `APKG_VISUAL_UPDATE=1`.
+- Si falta la baseline de una plataforma, la prueba se omite con la orden exacta para generarla; así CI no falla por diferencias de rasterización de fuentes.
+- `ToastCard` se exporta para capturar las notificaciones como contenido estático, sin el viewport fijo que se solaparía con otras secciones.
+- Verificado con 8 capturas correctas, `vitest` (44 archivos / 187 correctas), `vite build` (sin `visual-gallery.html` en `dist`), `check-bundle` y `pytest -q` (1.145 correctas, 21 omitidas).
+
 ---
 
 ## 3. Validación acumulada
@@ -508,10 +518,11 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_report_history.py tests/test_openapi_types.py` | 6 pruebas correctas |
 | `pytest tests/test_report_schedules.py` | 8 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
-| `pytest -q` | 1.145 pruebas correctas, 13 omitidas |
-| `npm test` | 44 archivos / 186 pruebas correctas |
-| `vite build` | Correcto |
-| `npm run check:bundle` | Dentro del presupuesto: 1.371,0 KB total, 156,6 KB máximo |
+| `APKG_VISUAL_URL=http://127.0.0.1:5174 pytest tests/e2e/test_visual_regression.py -q` | 8 capturas visuales correctas |
+| `pytest -q` | 1.145 pruebas correctas, 21 omitidas |
+| `npm test` | 44 archivos / 187 pruebas correctas |
+| `vite build` | Correcto; la galería no entra en `dist` |
+| `npm run check:bundle` | Dentro del presupuesto: 1.371,4 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 8 pruebas E2E correctas (rutas, exportaciones, PDFs y redirección legacy), 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |
@@ -523,7 +534,6 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 
 | Elemento | Motivo |
 | --- | --- |
-| Regresión visual automatizada | La suite E2E cubre rutas y estados, no comparación de píxeles; requiere baseline y almacenamiento de capturas |
 | Consolidación total de grafos | vis-network se retiró con el dashboard clásico; Cytoscape se mantiene acotado a grafos grandes |
 | Migración completa a TypeScript estricto | Trabajo incremental de varias iteraciones |
 | Tipos completos de respuesta | Muchos endpoints devuelven `dict` sin `response_model`; el generador los marca como `unknown` |

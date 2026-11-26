@@ -98,7 +98,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F1-7 | i18n con diccionario central | Textos consistentes y traducibles - ✅ aplicado en todas las vistas del panel, shell, páginas globales, exportación, informes y explorador C4 |
 | F1-8 | Virtualización de tablas grandes | Rendimiento con proyectos grandes — ✅ tabla de Servicios con ventana de filas |
 | F1-9 | Navegación por teclado en grafos | Accesibilidad real — ✅ Enter/Espacio activan nodos y Escape cierra el detalle |
-| F1-10 | Regresión visual automatizada | Detecta cambios no intencionados |
+| F1-10 | Regresión visual automatizada | Detecta cambios no intencionados — ✅ galería determinista y 8 capturas Playwright por plataforma |
 
 **Criterio de salida:** un solo stack de grafos interactivos, `strict` activo en el perímetro migrado, tipos de API generados, i18n sin ternarios inline en vistas nuevas.
 
@@ -184,7 +184,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | M-14 | Persistir historial de informes | F2 | P2 | M | M | — | ✅ Esquema v4, `GET/DELETE /api/reports`, descarga sin duplicar y sección en Informes |
 | M-15 | Comparación de snapshots | F2 | P2 | M | M | M-14 | ✅ |
 | M-16 | Observabilidad y cancelación de jobs | F2 | P2 | M | M | — | ✅ Métricas, cancelación y reintentos |
-| M-17 | Regresión visual | F1 | P2 | M | M | M-03 | ⏳ |
+| M-17 | Regresión visual | F1 | P2 | M | M | M-03 | ✅ Galería dev y baselines por plataforma |
 | M-18 | Cartera comparativa | F3 | P3 | B | A | M-15 | ✅ `/api/portfolio`, página Cartera y totales reales |
 | M-19 | Export SVG/PNG unificado | F2 | P3 | B | B | M-06 | ✅ Mermaid SVG/PNG, React Flow PNG y estados honestos |
 | M-20 | Retirar dashboard clásico | F3 | P3 | M | A | M-06 | ✅ 7 componentes y `styles-legacy.css` retirados |
