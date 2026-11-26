@@ -37,7 +37,8 @@ const NAV_ICONS: Record<string, typeof LayoutDashboard> = {
 };
 
 interface GlobalSearchDialogProps {
-  model: any;
+  /** Optional override; by default the dialog reads the open project model. */
+  model?: any;
 }
 
 /**
@@ -51,19 +52,21 @@ export function GlobalSearchDialog({ model }: GlobalSearchDialogProps) {
   const closeSearch = useSearchStore((s) => s.closeSearch);
   const query = useSearchStore((s) => s.query);
   const setQuery = useSearchStore((s) => s.setQuery);
+  const storeModel = useSearchStore((s) => s.model);
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
   const setSelectedComponent = useDashboardStore((s) => s.setSelectedComponent);
   const { t } = useTranslation();
+  const activeModel = model ?? storeModel;
 
   const allEntities = useMemo(() => {
-    if (!model?.entities) return [];
+    if (!activeModel?.entities) return [];
     return [
-      ...(model.entities.controllers || []).map((e: any) => ({ ...e, stereotype: 'controller' })),
-      ...(model.entities.services || []).map((e: any) => ({ ...e, stereotype: 'service' })),
-      ...(model.entities.repositories || []).map((e: any) => ({ ...e, stereotype: 'repository' })),
-      ...(model.entities.dtos || []).map((e: any) => ({ ...e, stereotype: 'dto' })),
+      ...(activeModel.entities.controllers || []).map((e: any) => ({ ...e, stereotype: 'controller' })),
+      ...(activeModel.entities.services || []).map((e: any) => ({ ...e, stereotype: 'service' })),
+      ...(activeModel.entities.repositories || []).map((e: any) => ({ ...e, stereotype: 'repository' })),
+      ...(activeModel.entities.dtos || []).map((e: any) => ({ ...e, stereotype: 'dto' })),
     ] as (Entity & { stereotype: string })[];
-  }, [model]);
+  }, [activeModel]);
 
   const filteredEntities = useMemo(() => {
     if (!query.trim()) return allEntities.slice(0, 5);
@@ -143,7 +146,10 @@ export function GlobalSearchDialog({ model }: GlobalSearchDialogProps) {
         </button>
       </div>
 
-      <Command.List className="max-h-[380px] overflow-y-auto p-3">
+      <Command.List
+        label={t.get('globalSearch.results')}
+        className="max-h-[380px] overflow-y-auto p-3"
+      >
         {!hasResults && (
           <div className="py-6 text-center text-sm text-[var(--muted-foreground)]">
             {t.get('globalSearch.empty')}

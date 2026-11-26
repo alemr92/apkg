@@ -155,9 +155,11 @@ Escala de madurez usada en las tablas: **1 = ausente**, **3 = funcional con deud
 
 - `GlobalSearchDialog` ahora usa `Command.Dialog`, `Command.Input`, `Command.List`, `Command.Group` y `Command.Item`.
 - Filtrado propio por nombre y paquete; sin doble filtrado (`shouldFilter={false}`).
-- Textos nuevos en `globalSearch.*` (es/en): título, placeholder, navegación, entidades, vacío, cierre y pista de teclado.
+- El diálogo se monta una sola vez en `WorkspaceApp`, por lo que `Ctrl/Cmd+K` funciona en todas las rutas del workspace.
+- `ProjectDashboard` registra el modelo abierto en `searchStore`; así la búsqueda global incluye entidades reales sin duplicar instancias del diálogo.
+- Textos nuevos en `globalSearch.*` (es/en): título, placeholder, navegación, entidades, vacío, resultados, cierre y pista de teclado.
 - Se eliminó el listener manual de Escape: Radix lo gestiona y llama a `onOpenChange`.
-- Pruebas: 6 casos (render accesible, filtrado, navegación, selección de entidad, vacío y locale inglés).
+- Pruebas: 7 casos (render accesible, filtrado, navegación, selección de entidad, vacío, locale inglés y modelo registrado en el store).
 
 ### 5.2 Toasts ligeros inspirados en Sonner
 
@@ -219,7 +221,7 @@ Escala de madurez usada en las tablas: **1 = ausente**, **3 = funcional con deud
 | Comprobación | Resultado |
 | --- | --- |
 | `vitest run` | 44 archivos / 186 pruebas correctas |
-| Pruebas nuevas | 15 (6 command palette, 4 toasts, 5 drawer) |
+| Pruebas nuevas | 16 (7 command palette, 4 toasts, 5 drawer) |
 | `vite build` | Correcto |
 | `check-bundle` | 1.371,0 KB / 1.450 KB; máximo 156,6 KB / 200 KB |
 | `pytest -q` | Correcto (suite completa) |

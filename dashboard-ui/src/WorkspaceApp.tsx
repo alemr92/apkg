@@ -2,6 +2,7 @@ import { useEffect, useState, lazy, Suspense, type ReactNode } from 'react';
 import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { useGlobalSearch } from '@/hooks/useGlobalSearch';
 import { useTranslation } from '@/hooks/useTranslation';
+import { GlobalSearchDialog } from '@/components/panels/GlobalSearchDialog';
 import { isStaticMode, getStaticProject } from './lib/staticMode';
 
 const ProjectHub = lazy(() => import('./pages/ProjectHub').then((m) => ({ default: m.ProjectHub })));
@@ -96,6 +97,7 @@ export function WorkspaceApp() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
+      <GlobalSearchDialog />
     </StaticModeHandler>
   );
 }

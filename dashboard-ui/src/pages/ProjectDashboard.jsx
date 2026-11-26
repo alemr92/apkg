@@ -18,10 +18,10 @@ import { SettingsView } from '../components/views/SettingsView.tsx';
 import { CompareView } from '../components/views/CompareView.tsx';
 import { useAnalysisModel } from '../hooks';
 import { useDashboardStore } from '../state/dashboardStore';
+import { useSearchStore } from '../state/searchStore';
 import { useTranslation } from '../hooks/useTranslation';
 import { PageTransition } from '../components/ui/PageTransition.tsx';
 import { DashboardSkeleton } from '../components/ui/LoadingSkeleton.tsx';
-import { GlobalSearchDialog } from '../components/shared/GlobalSearchDialog.tsx';
 import { ApplicationsView } from '../components/views/ApplicationsView.tsx';
 import { InfrastructureView } from '../components/views/InfrastructureView.tsx';
 import { TopologyView } from '../components/views/TopologyView.tsx';
@@ -38,8 +38,16 @@ export default function ProjectDashboard() {
   const section = params['*'] || 'overview';
   
   const { model, isLoading, runAnalysis, analysisStatus } = useAnalysisModel(projectId);
+  const setSearchModel = useSearchStore((s) => s.setModel);
   const [activeTab, setActiveTab] = useState(section);
   const [selectedEntity, setSelectedEntity] = useState(null);
+
+  // Register the open project model so the globally mounted command palette
+  // can search its entities from any workspace route.
+  useEffect(() => {
+    setSearchModel(model ?? null);
+    return () => setSearchModel(null);
+  }, [model, setSearchModel]);
   
   const storeActiveSection = useDashboardStore((s) => s.activeSection);
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
@@ -127,7 +135,6 @@ export default function ProjectDashboard() {
           panelOpen={false}
           onPanelClose={() => {}}
         />
-        <GlobalSearchDialog model={null} />
       </>
     );
   }
@@ -361,7 +368,6 @@ export default function ProjectDashboard() {
         panelOpen={!!selectedEntity}
         onPanelClose={() => setSelectedEntity(null)}
       />
-      <GlobalSearchDialog model={model} />
       {showImportModal && (
         <NewProjectModal 
           onClose={() => setShowImportModal(false)}

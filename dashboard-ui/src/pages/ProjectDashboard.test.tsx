@@ -19,7 +19,6 @@ vi.mock('../components/layout/MainLayout.jsx', () => ({
 
 vi.mock('../components/layout/NewSidebar.tsx', () => ({ NewSidebar: () => null }));
 vi.mock('../components/layout/NewTopbar.tsx', () => ({ NewTopbar: () => null }));
-vi.mock('../components/shared/GlobalSearchDialog.tsx', () => ({ GlobalSearchDialog: () => null }));
 
 function renderDashboard() {
   return render(

@@ -27,7 +27,7 @@ describe('GlobalSearchDialog', () => {
       activeSection: 'home',
       selectedComponent: null,
     });
-    useSearchStore.setState({ isOpen: false, query: '', selectedIndex: 0 });
+    useSearchStore.setState({ isOpen: false, query: '', selectedIndex: 0, model: null });
   });
 
   it('renders an accessible command palette with localized copy', () => {
@@ -42,6 +42,7 @@ describe('GlobalSearchDialog', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Navegación')).toBeInTheDocument();
     expect(screen.getByText('Clases y servicios')).toBeInTheDocument();
+    expect(screen.getByRole('listbox', { name: 'Resultados' })).toBeInTheDocument();
   });
 
   it('filters entities as the user types', async () => {
@@ -100,5 +101,13 @@ describe('GlobalSearchDialog', () => {
     expect(screen.getByRole('dialog', { name: 'Search the project' })).toBeInTheDocument();
     expect(screen.getByText('Navigation')).toBeInTheDocument();
     expect(screen.getByText('Classes and services')).toBeInTheDocument();
+  });
+
+  it('searches the project model registered in the store', () => {
+    useSearchStore.setState({ model });
+    openSearch();
+    render(<GlobalSearchDialog />);
+
+    expect(screen.getByRole('option', { name: /UserService/ })).toBeInTheDocument();
   });
 });
