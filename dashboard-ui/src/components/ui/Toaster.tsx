@@ -24,7 +24,7 @@ const TONE_STYLES: Record<
   },
 };
 
-function ToastCard({ item }: { item: ToastItem }) {
+export function ToastCard({ item }: { item: ToastItem }) {
   const dismiss = useToastStore((state) => state.dismiss);
   const { t } = useTranslation();
   const tone = TONE_STYLES[item.tone] ?? TONE_STYLES.info;
