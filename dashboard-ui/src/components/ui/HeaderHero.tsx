@@ -106,7 +106,7 @@ export function HeaderHero({ model, summary, projectName, onProjectClick }: Head
         </motion.div>
 
         {/* Metrics row */}
-        <motion.div variants={itemVariants} className="grid grid-cols-4 gap-6">
+        <motion.div variants={itemVariants} className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
           {[
             { label: t.get('metrics.classes', 'Classes'), value: metrics.totalClasses, sub: t.get('metrics.classesAnalyzed', 'components analyzed') },
             { label: t.get('metrics.endpoints', 'Endpoints'), value: metrics.totalEndpoints, sub: t.get('metrics.httpExposed', 'HTTP exposed') },

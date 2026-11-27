@@ -89,7 +89,7 @@ function SonarSection({ projectId }: { projectId: string }) {
             <div className="text-xs text-[var(--coral)] p-3 rounded-xl bg-[var(--coral)]/10">{mutation.data.error}</div>
           ) : (
             <>
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
                   { label: 'Bugs', value: mutation.data.summary?.bugs, color: 'var(--coral)' },
                   { label: 'Vulnerabilities', value: mutation.data.summary?.vulnerabilities, color: 'var(--coral)' },
@@ -136,7 +136,7 @@ function LizardSection({ projectId }: { projectId: string }) {
             <div className="text-xs text-[var(--coral)] p-3 rounded-xl bg-[var(--coral)]/10">{mutation.data.error}</div>
           ) : (
             <>
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
                   { label: 'Functions', value: mutation.data.totals?.function, color: 'var(--violet)' },
                   { label: 'Avg CCN', value: mutation.data.totals?.average_complexity ?? '—', color: 'var(--sky)' },
@@ -253,7 +253,7 @@ function HotspotsSection({ projectId }: { projectId: string }) {
             <div className="text-xs text-[var(--coral)] p-3 rounded-xl bg-[var(--coral)]/10">{mutation.data.error}</div>
           ) : (
             <>
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
                   { label: 'Commits', value: mutation.data.total_commits_analyzed, color: 'var(--violet)' },
                   { label: 'Authors', value: mutation.data.total_authors, color: 'var(--sky)' },

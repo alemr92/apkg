@@ -159,6 +159,11 @@ export function PortfolioPage() {
     });
   };
 
+  const openProject = (projectId: string) => {
+    sessionStorage.setItem('lastProject', projectId);
+    navigate(`/project/${projectId}`);
+  };
+
   const stats = [
     { label: t.get('portfolioPage.totalProjects'), value: String(totals.projects), icon: FolderGit2, color: 'var(--violet)' },
     { label: t.get('portfolioPage.analyzedProjects'), value: String(totals.analyzed_projects), icon: Boxes, color: 'var(--sky)' },
@@ -225,7 +230,60 @@ export function PortfolioPage() {
             <p className="mt-1 text-xs text-[var(--muted-foreground)]">{t.get('portfolioPage.emptyHint')}</p>
           </div>
         ) : (
-          <div className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+          <>
+            <ul className="space-y-3 md:hidden" aria-label={t.get('portfolioPage.title')}>
+              {projects.map((project) => (
+                <li
+                  key={project.id}
+                  className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="flex items-center gap-2 font-bold text-[var(--foreground)]">
+                        <FolderGit2 size={14} className="shrink-0 text-[var(--muted-foreground)]" aria-hidden="true" />
+                        <span className="truncate">{project.name}</span>
+                      </p>
+                      {project.path && (
+                        <p className="mt-0.5 truncate text-[10px] text-[var(--muted-foreground)]">{project.path}</p>
+                      )}
+                    </div>
+                    <span
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-sm font-extrabold"
+                      style={{
+                        color: scoreColor(project.score),
+                        background: `color-mix(in oklch, ${scoreColor(project.score)} 12%, transparent)`,
+                      }}
+                    >
+                      {project.score != null ? Math.round(project.score) : '—'}
+                      {project.grade && <span className="text-[10px] font-semibold opacity-80">{project.grade}</span>}
+                    </span>
+                  </div>
+                  <dl className="mt-3 grid grid-cols-3 gap-2 text-[10px]">
+                    <div>
+                      <dt className="text-[var(--muted-foreground)]">{t.get('portfolioPage.snapshots')}</dt>
+                      <dd className="mt-0.5 font-bold text-[var(--foreground)]">{project.snapshot_count ?? 0}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[var(--muted-foreground)]">{t.get('portfolioPage.smells')}</dt>
+                      <dd className="mt-0.5 font-bold text-[var(--coral)]">{project.smells_count ?? 0}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[var(--muted-foreground)]">{t.get('portfolioPage.trend')}</dt>
+                      <dd className="mt-0.5"><TrendCell project={project} /></dd>
+                    </div>
+                  </dl>
+                  <button
+                    type="button"
+                    onClick={() => openProject(project.id)}
+                    className="mt-3 inline-flex w-full items-center justify-center gap-1 rounded-full bg-[var(--surface-muted)] px-3 py-2 text-[11px] font-bold text-[var(--foreground)] hover:bg-white/10"
+                  >
+                    {t.get('portfolioPage.open')}
+                    <ArrowUpRight size={12} strokeWidth={2.5} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] md:block">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <caption className="sr-only">{t.get('portfolioPage.title')}</caption>
@@ -269,10 +327,7 @@ export function PortfolioPage() {
                       <td className="px-2 py-2.5 text-right sm:px-4 sm:py-3">
                         <button
                           type="button"
-                          onClick={() => {
-                            sessionStorage.setItem('lastProject', project.id);
-                            navigate(`/project/${project.id}`);
-                          }}
+                          onClick={() => openProject(project.id)}
                           className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold bg-[var(--surface-muted)] text-[var(--foreground)] hover:bg-white/10 sm:px-3"
                         >
                           {t.get('portfolioPage.open')}
@@ -284,7 +339,8 @@ export function PortfolioPage() {
                 </tbody>
               </table>
             </div>
-          </div>
+            </div>
+          </>
         )}
       </div>
     </WorkspaceLayout>

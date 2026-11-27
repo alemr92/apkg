@@ -82,11 +82,16 @@ def _open_first_project(page) -> str:
     return match.group("project")
 
 
-def test_portfolio_table_fits_the_mobile_viewport(mobile_page) -> None:
+def test_portfolio_cards_fit_the_mobile_viewport(mobile_page) -> None:
     page, _errors = mobile_page
     page.goto(f"{BASE_URL}/#/portfolio", wait_until="networkidle")
     page.get_by_role("heading", name="Cartera").wait_for()
-    page.get_by_role("table").wait_for()
+
+    cards = page.get_by_role("list", name="Cartera")
+    cards.wait_for()
+    assert cards.get_by_role("listitem").count() >= 1
+    # The wide table is replaced, not just scrolled, on phones.
+    assert not page.get_by_role("table").is_visible()
 
     _assert_no_horizontal_overflow(page)
 

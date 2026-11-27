@@ -84,14 +84,20 @@ describe('PortfolioPage', () => {
     renderPage();
 
     expect(screen.getByRole('heading', { name: 'Cartera' })).toBeInTheDocument();
-    expect(await screen.findByText('spring-rest-full')).toBeInTheDocument();
+    expect((await screen.findAllByText('spring-rest-full')).length).toBeGreaterThan(0);
     expect(screen.getByText('73%')).toBeInTheDocument();
-    expect(screen.getByText('+4.5')).toBeInTheDocument();
-    expect(screen.getByText('Sin histórico')).toBeInTheDocument();
+    // The compact mobile list and the desktop table both render the trend.
+    expect(screen.getAllByText('+4.5').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Sin histórico').length).toBeGreaterThan(0);
 
     const table = screen.getByRole('table');
     expect(within(table).getByText('spring-basic-audit')).toBeInTheDocument();
     expect(within(table).getByText('Sin histórico')).toBeInTheDocument();
+
+    const mobileList = screen.getByRole('list', { name: 'Cartera' });
+    expect(within(mobileList).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(mobileList).getByText('spring-basic-audit')).toBeInTheDocument();
+    expect(within(mobileList).getAllByRole('button', { name: /Abrir/ })).toHaveLength(2);
   });
 
   it('switches the portfolio chrome to English', async () => {
@@ -99,9 +105,9 @@ describe('PortfolioPage', () => {
     renderPage();
 
     expect(screen.getByRole('heading', { name: 'Portfolio' })).toBeInTheDocument();
-    expect(await screen.findByText('spring-rest-full')).toBeInTheDocument();
+    expect((await screen.findAllByText('spring-rest-full')).length).toBeGreaterThan(0);
     expect(screen.getByText('Average score')).toBeInTheDocument();
-    expect(screen.getByText('No history')).toBeInTheDocument();
+    expect(screen.getAllByText('No history').length).toBeGreaterThan(0);
     expect(screen.getByText('Last analysis')).toBeInTheDocument();
   });
 
