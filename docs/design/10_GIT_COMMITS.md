@@ -133,6 +133,9 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `3cfe2d70` | `feat(charts): enable Recharts accessibility layer` | 9 gráficos con navegación y anuncio por teclado |
 | `8b25d8bc` | `docs(design): analyze UI/UX and eleven reference repositories` | Documento 16 y decisiones adoptar/adaptar/rechazar |
 | `ce121b35` | `test(visual): add a deterministic gallery and screenshot baselines` | Galería dev, 8 capturas Playwright y baselines por plataforma |
+| `44ff16d7` | `docs: record the visual regression gallery` | Bitácora, roadmap y validación al día |
+| `68979ea1` | `feat(ui): tighten mobile density for tables and forms` | Columnas priorizadas, acciones con icono y formularios apilados |
+| `3b17b22b` | `fix(ui): let responsive grids win and use portfolio cards on phones` | Guardas bajo `sm`, tarjetas de cartera y pruebas móviles |
 
 ### Validación acumulada de las mejoras
 
@@ -143,10 +146,11 @@ pytest (tipos OpenAPI) → 2 passed
 pytest -q → 1145 passed, 21 skipped
 npm test → 44 files / 187 tests passed
 vite build → OK
-npm run check:bundle → 1371.4 KB / 1450 KB; máx. 156.6 KB / 200 KB
+npm run check:bundle → 1372.0 KB / 1450 KB; máx. 156.6 KB / 200 KB
 npm run smoke:api → health, capabilities, projects y model OK
 APKG_E2E_URL=… pytest tests/e2e -q → 8 passed
 APKG_VISUAL_URL=… pytest tests/e2e/test_visual_regression.py -q → 8 passed
+APKG_E2E_URL=… pytest tests/e2e/test_mobile_density.py -q → 3 passed
 Navegador real → Vistas, exportaciones, teclado y redirección legacy sin errores de consola
 git diff --check → sin errores
 ```

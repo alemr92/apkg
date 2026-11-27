@@ -48,7 +48,7 @@ Escala de madurez usada en las tablas: **1 = ausente**, **3 = funcional con deud
 | Estados vacíos | 5 | Honestos, localizados y sin datos inventados | Mantener |
 | i18n | 4 | Diccionario central con paridad es/en probada | Ampliar por vista |
 | Movimiento | 3 | Animaciones suaves y respeto a `prefers-reduced-motion`; falta auditoría caso a caso | Revisar en F1-11 |
-| Densidad móvil | 3 | Shell responsive; algunas tablas y acciones aún dependen de scroll horizontal | Mejorar en F3-9 |
+| Densidad móvil | 3 → 4 | Shell responsive; la cartera usa tarjetas y las tablas priorizan columnas en pantallas estrechas | ✅ F3-9 aplicado |
 | Accesibilidad de formularios | 3 | Etiquetas presentes; faltan descripciones de ayuda en campos complejos | Mejorar en F1-7b |
 
 ### 3.1 Hallazgos priorizados
@@ -69,7 +69,7 @@ Escala de madurez usada en las tablas: **1 = ausente**, **3 = funcional con deud
 
 - Falta una galería visual determinista para regresión de píxeles.
 - Faltan descripciones contextuales en formularios densos (retención, programación, umbrales).
-- La densidad móvil de tablas y acciones puede mejorar sin cambiar el modelo de datos.
+- ~~La densidad móvil de tablas y acciones puede mejorar sin cambiar el modelo de datos.~~ Resuelto en F3-9 sin tocar el modelo de datos.
 
 ---
 
@@ -216,7 +216,7 @@ Escala de madurez usada en las tablas: **1 = ausente**, **3 = funcional con deud
 | ID | Mejora | Prioridad | Estado |
 | --- | --- | --- | --- |
 | F1-10 | Galería visual determinista + baseline de capturas Playwright | Alta | ✅ Galería dev y 8 baselines por plataforma |
-| F3-9 | Densidad móvil de tablas, acciones y formularios | Alta | Pendiente |
+| F3-9 | Densidad móvil de tablas, acciones y formularios | Alta | ✅ Cartera con tarjetas, columnas priorizadas y formularios apilados |
 | F1-7b | Descripciones de ayuda y errores por campo en formularios densos | Media | Pendiente |
 | F3-8 | Evaluación de analizadores adicionales | Media | Pendiente |
 | M-07 | Migración incremental a TypeScript estricto | Media | Bloqueada por ausencia de `tsc` |
@@ -232,6 +232,7 @@ Escala de madurez usada en las tablas: **1 = ausente**, **3 = funcional con deud
 | `vitest run` | 44 archivos / 187 pruebas correctas |
 | Pruebas nuevas | 16 frontend (7 command palette, 4 toasts, 5 drawer) + 8 capturas visuales |
 | `APKG_VISUAL_URL=http://127.0.0.1:5174 pytest tests/e2e/test_visual_regression.py -q` | 8 capturas correctas |
+| `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e/test_mobile_density.py -q` | 3 pruebas móviles correctas (320 px) |
 | `vite build` | Correcto; `visual-gallery.html` no entra en `dist` |
 | `check-bundle` | 1.371,4 KB / 1.450 KB; máximo 156,6 KB / 200 KB |
 | `pytest -q` | 1.145 correctas, 21 omitidas (incluye 8 visuales omitidas sin URL) |

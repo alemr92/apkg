@@ -505,6 +505,16 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - `ToastCard` se exporta para capturar las notificaciones como contenido estático, sin el viewport fijo que se solaparía con otras secciones.
 - Verificado con 8 capturas correctas, `vitest` (44 archivos / 187 correctas), `vite build` (sin `visual-gallery.html` en `dist`), `check-bundle` y `pytest -q` (1.145 correctas, 21 omitidas).
 
+### 2.51 densidad móvil de tablas, acciones y formularios
+
+- La cartera renderiza tarjetas compactas por proyecto por debajo de `md` (puntuación, tendencia, snapshots, hallazgos y acción de apertura) y conserva la tabla real en `md+`; ya no hay scroll horizontal a 320 px.
+- Servicios prioriza `Nombre` y `Riesgo estático`, y oculta `Tipo`, `Métodos`, `Dependencias` y `LOC` hasta que hay ancho suficiente.
+- Informes mantiene nombre y formato, oculta fecha y tamaño según el breakpoint y deja las acciones como iconos con nombre accesible.
+- Las tarjetas de métricas y el resumen de proyecto apilan su contenido y reducen padding en pantallas estrechas.
+- Las guardas responsive de `styles.css` dejan de usar `!important` por encima de 640 px, de modo que `sm:`/`md:`/`lg:` recuperan el control; solo se colapsan rejillas de 12 columnas y de cuatro columnas en teléfonos.
+- `tests/e2e/test_mobile_density.py` verifica a 320 px que no hay desbordamiento horizontal, que la cartera usa tarjetas, que servicios conserva identidad y riesgo y que el formulario de programación cabe en el viewport.
+- Verificado con `vitest` (44 archivos / 187 correctas), `vite build`, `check-bundle` y `pytest tests/e2e/test_mobile_density.py` (3 correctas con la URL local).
+
 ---
 
 ## 3. Validación acumulada
@@ -519,10 +529,11 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_report_schedules.py` | 8 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
 | `APKG_VISUAL_URL=http://127.0.0.1:5174 pytest tests/e2e/test_visual_regression.py -q` | 8 capturas visuales correctas |
+| `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e/test_mobile_density.py -q` | 3 pruebas móviles correctas (320 px) |
 | `pytest -q` | 1.145 pruebas correctas, 21 omitidas |
 | `npm test` | 44 archivos / 187 pruebas correctas |
 | `vite build` | Correcto; la galería no entra en `dist` |
-| `npm run check:bundle` | Dentro del presupuesto: 1.371,4 KB total, 156,6 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.372,0 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 8 pruebas E2E correctas (rutas, exportaciones, PDFs y redirección legacy), 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |
