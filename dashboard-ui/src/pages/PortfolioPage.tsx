@@ -189,20 +189,20 @@ export function PortfolioPage() {
           </p>
         )}
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
           {stats.map((stat) => {
             const Icon = stat.icon;
             return (
               <div
                 key={stat.label}
-                className="rounded-2xl border border-border/60 p-5 flex items-center gap-4"
+                className="rounded-2xl border border-border/60 p-3 sm:p-5 flex items-center gap-3 sm:gap-4"
                 style={{ background: 'var(--surface)' }}
               >
-                <div className="p-2.5 rounded-xl" style={{ background: `color-mix(in oklch, ${stat.color} 12%, transparent)` }}>
+                <div className="p-2 sm:p-2.5 rounded-xl" style={{ background: `color-mix(in oklch, ${stat.color} 12%, transparent)` }}>
                   <Icon size={18} style={{ color: stat.color }} aria-hidden="true" />
                 </div>
-                <div>
-                  <p className="text-xl font-extrabold text-[var(--foreground)]">{stat.value}</p>
+                <div className="min-w-0">
+                  <p className="text-lg sm:text-xl font-extrabold text-[var(--foreground)]">{stat.value}</p>
                   <p className="text-[11px] font-medium text-[var(--muted-foreground)]">{stat.label}</p>
                 </div>
               </div>
@@ -231,49 +231,49 @@ export function PortfolioPage() {
                 <caption className="sr-only">{t.get('portfolioPage.title')}</caption>
                 <thead>
                   <tr className="border-b border-[var(--border)] text-[10px] uppercase tracking-widest text-[var(--muted-foreground)]">
-                    <th scope="col" className="px-4 py-3 font-semibold">{t.get('portfolioPage.project')}</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">{t.get('portfolioPage.score')}</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">{t.get('portfolioPage.trend')}</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">{t.get('portfolioPage.snapshots')}</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">{t.get('portfolioPage.classes')}</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">{t.get('portfolioPage.endpoints')}</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">{t.get('portfolioPage.smells')}</th>
-                    <th scope="col" className="px-4 py-3 font-semibold">{t.get('portfolioPage.lastAnalysis')}</th>
-                    <th scope="col" className="px-4 py-3 font-semibold"><span className="sr-only">{t.get('portfolioPage.open')}</span></th>
+                    <th scope="col" className="px-3 py-2.5 font-semibold sm:px-4 sm:py-3">{t.get('portfolioPage.project')}</th>
+                    <th scope="col" className="px-3 py-2.5 font-semibold sm:px-4 sm:py-3">{t.get('portfolioPage.score')}</th>
+                    <th scope="col" className="px-3 py-2.5 font-semibold sm:px-4 sm:py-3">{t.get('portfolioPage.trend')}</th>
+                    <th scope="col" className="hidden px-3 py-2.5 font-semibold sm:table-cell sm:px-4 sm:py-3">{t.get('portfolioPage.snapshots')}</th>
+                    <th scope="col" className="hidden px-3 py-2.5 font-semibold lg:table-cell sm:px-4 sm:py-3">{t.get('portfolioPage.classes')}</th>
+                    <th scope="col" className="hidden px-3 py-2.5 font-semibold lg:table-cell sm:px-4 sm:py-3">{t.get('portfolioPage.endpoints')}</th>
+                    <th scope="col" className="hidden px-3 py-2.5 font-semibold sm:table-cell sm:px-4 sm:py-3">{t.get('portfolioPage.smells')}</th>
+                    <th scope="col" className="hidden px-3 py-2.5 font-semibold xl:table-cell sm:px-4 sm:py-3">{t.get('portfolioPage.lastAnalysis')}</th>
+                    <th scope="col" className="px-2 py-2.5 text-right font-semibold sm:px-4 sm:py-3"><span className="sr-only">{t.get('portfolioPage.open')}</span></th>
                   </tr>
                 </thead>
                 <tbody>
                   {projects.map((project) => (
                     <tr key={project.id} className="border-b border-[var(--border)]/60 last:border-0 hover:bg-[var(--surface-muted)]/50">
-                      <td className="px-4 py-3">
+                      <td className="px-3 py-2.5 sm:px-4 sm:py-3">
                         <div className="flex items-center gap-2 min-w-0">
                           <FolderGit2 size={14} className="text-[var(--muted-foreground)] flex-shrink-0" aria-hidden="true" />
                           <div className="min-w-0">
                             <p className="font-bold text-[var(--foreground)] truncate">{project.name}</p>
-                            <p className="text-[10px] text-[var(--muted-foreground)] truncate">{project.path || '—'}</p>
+                            <p className="hidden text-[10px] text-[var(--muted-foreground)] truncate sm:block">{project.path || '—'}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="whitespace-nowrap px-3 py-2.5 sm:px-4 sm:py-3">
                         <span className="inline-flex items-center gap-1.5 font-bold" style={{ color: scoreColor(project.score) }}>
                           {project.score != null ? Math.round(project.score) : '—'}
                           {project.grade && <span className="text-[10px] font-semibold opacity-80">{project.grade}</span>}
                         </span>
                       </td>
-                      <td className="px-4 py-3"><TrendCell project={project} /></td>
-                      <td className="px-4 py-3 text-[var(--foreground)]">{project.snapshot_count ?? 0}</td>
-                      <td className="px-4 py-3 text-[var(--foreground)]">{project.classes_count ?? 0}</td>
-                      <td className="px-4 py-3 text-[var(--foreground)]">{project.endpoints_count ?? 0}</td>
-                      <td className="px-4 py-3 text-[var(--coral)]">{project.smells_count ?? 0}</td>
-                      <td className="px-4 py-3 text-[var(--muted-foreground)]">{formatDate(project.last_analysis_at)}</td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-3 py-2.5 sm:px-4 sm:py-3"><TrendCell project={project} /></td>
+                      <td className="hidden px-3 py-2.5 text-[var(--foreground)] sm:table-cell sm:px-4 sm:py-3">{project.snapshot_count ?? 0}</td>
+                      <td className="hidden px-3 py-2.5 text-[var(--foreground)] lg:table-cell sm:px-4 sm:py-3">{project.classes_count ?? 0}</td>
+                      <td className="hidden px-3 py-2.5 text-[var(--foreground)] lg:table-cell sm:px-4 sm:py-3">{project.endpoints_count ?? 0}</td>
+                      <td className="hidden px-3 py-2.5 text-[var(--coral)] sm:table-cell sm:px-4 sm:py-3">{project.smells_count ?? 0}</td>
+                      <td className="hidden px-3 py-2.5 text-[var(--muted-foreground)] xl:table-cell sm:px-4 sm:py-3">{formatDate(project.last_analysis_at)}</td>
+                      <td className="px-2 py-2.5 text-right sm:px-4 sm:py-3">
                         <button
                           type="button"
                           onClick={() => {
                             sessionStorage.setItem('lastProject', project.id);
                             navigate(`/project/${project.id}`);
                           }}
-                          className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold bg-[var(--surface-muted)] text-[var(--foreground)] hover:bg-white/10"
+                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-bold bg-[var(--surface-muted)] text-[var(--foreground)] hover:bg-white/10 sm:px-3"
                         >
                           {t.get('portfolioPage.open')}
                           <ArrowUpRight size={12} strokeWidth={2.5} aria-hidden="true" />

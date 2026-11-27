@@ -186,11 +186,11 @@ export function ReportsView({ model }: ReportsViewProps) {
   };
 
   const columns = [
-    { key: 'name', label: t.get('reportsView.columns.name') },
-    { key: 'format', label: t.get('reportsView.columns.format') },
-    { key: 'date', label: t.get('reportsView.columns.date') },
-    { key: 'size', label: t.get('reportsView.columns.size') },
-    { key: 'actions', label: t.get('reportsView.columns.actions') },
+    { key: 'name', label: t.get('reportsView.columns.name'), className: '' },
+    { key: 'format', label: t.get('reportsView.columns.format'), className: '' },
+    { key: 'date', label: t.get('reportsView.columns.date'), className: 'hidden md:table-cell' },
+    { key: 'size', label: t.get('reportsView.columns.size'), className: 'hidden sm:table-cell' },
+    { key: 'actions', label: t.get('reportsView.columns.actions'), className: 'text-right' },
   ];
 
   return (
@@ -250,15 +250,13 @@ export function ReportsView({ model }: ReportsViewProps) {
       ) : (
         <PremiumCard className="overflow-hidden p-0">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-left text-xs">
+            <table className="w-full border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[var(--border)] bg-[var(--surface-muted)]">
                   {columns.map((column) => (
                     <th
                       key={column.key}
-                      className={`px-5 py-3 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] ${
-                        column.key === 'actions' ? 'text-right' : ''
-                      }`}
+                      className={`px-3 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] sm:px-5 sm:py-3 ${column.className}`}
                     >
                       {column.label}
                     </th>
@@ -268,33 +266,35 @@ export function ReportsView({ model }: ReportsViewProps) {
               <tbody>
                 {reports.map((report) => (
                   <tr key={report.id} className="border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-muted)]">
-                    <td className="px-5 py-3.5 font-medium text-[var(--foreground)]">{report.name}</td>
-                    <td className="px-5 py-3.5">
+                    <td className="max-w-[10rem] truncate px-3 py-3 font-medium text-[var(--foreground)] sm:max-w-none sm:px-5 sm:py-3.5">{report.name}</td>
+                    <td className="px-3 py-3 sm:px-5 sm:py-3.5">
                       <StatusPill
                         tone={report.format === 'PDF' ? 'coral' : report.format === 'CSV' ? 'emerald' : 'gold'}
                       >
                         {report.format}
                       </StatusPill>
                     </td>
-                    <td className="px-5 py-3.5 text-[var(--muted-foreground)]">{report.date}</td>
-                    <td className="px-5 py-3.5 text-[var(--muted-foreground)]">{report.size}</td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center justify-end gap-3">
+                    <td className="hidden px-3 py-3 text-[var(--muted-foreground)] md:table-cell sm:px-5 sm:py-3.5">{report.date}</td>
+                    <td className="hidden px-3 py-3 text-[var(--muted-foreground)] sm:table-cell sm:px-5 sm:py-3.5">{report.size}</td>
+                    <td className="px-2 py-3 sm:px-5 sm:py-3.5">
+                      <div className="flex items-center justify-end gap-2 sm:gap-3">
                         <button
                           type="button"
                           onClick={() => handleRedownload(report)}
+                          aria-label={`${t.get('reportsView.download')} ${report.name}`}
                           className="inline-flex items-center gap-1 font-semibold text-[var(--gold)] hover:underline"
                         >
                           <Download size={12} aria-hidden="true" />
-                          {t.get('reportsView.download')}
+                          <span className="hidden sm:inline">{t.get('reportsView.download')}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => saveReports(reports.filter((item) => item.id !== report.id))}
+                          aria-label={`${t.get('reportsView.delete')} ${report.name}`}
                           className="inline-flex items-center gap-1 font-semibold text-[var(--coral)] hover:underline"
                         >
                           <Trash2 size={12} aria-hidden="true" />
-                          {t.get('reportsView.delete')}
+                          <span className="hidden sm:inline">{t.get('reportsView.delete')}</span>
                         </button>
                       </div>
                     </td>

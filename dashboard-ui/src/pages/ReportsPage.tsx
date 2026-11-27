@@ -220,17 +220,17 @@ export function ReportsPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <div key={stat.label} className="rounded-2xl border border-border/60 p-5 flex items-center gap-4"
+            <div key={stat.label} className="rounded-2xl border border-border/60 p-3 sm:p-5 flex items-center gap-3 sm:gap-4"
               style={{ background: 'var(--surface)' }}>
-              <div className="p-2.5 rounded-xl" style={{ background: `color-mix(in oklch, ${stat.color} 12%, transparent)` }}>
+              <div className="p-2 sm:p-2.5 rounded-xl" style={{ background: `color-mix(in oklch, ${stat.color} 12%, transparent)` }}>
                 <Icon size={18} style={{ color: stat.color }} />
               </div>
-              <div>
-                <p className="text-2xl font-extrabold text-[var(--foreground)]">{stat.value}</p>
+              <div className="min-w-0">
+                <p className="text-xl sm:text-2xl font-extrabold text-[var(--foreground)]">{stat.value}</p>
                 <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mt-0.5">{stat.label}</p>
               </div>
             </div>
@@ -250,8 +250,8 @@ export function ReportsPage() {
         ) : (
           <div className="divide-y divide-border/60">
             {projects.map((project) => (
-              <div key={project.id} className="flex items-center justify-between px-5 py-4 hover:bg-[var(--surface-muted)] transition-colors">
-                <div className="flex items-center gap-4 min-w-0">
+              <div key={project.id} className="flex flex-col gap-3 px-4 py-3 hover:bg-[var(--surface-muted)] transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
+                <div className="flex items-center gap-3 min-w-0 sm:gap-4">
                   <div className="p-2 rounded-xl" style={{ background: `color-mix(in oklch, var(--violet) 10%, transparent)` }}>
                     <FolderGit2 size={16} style={{ color: 'var(--violet)' }} />
                   </div>
@@ -266,7 +266,7 @@ export function ReportsPage() {
                   </div>
                 </div>
                 <button onClick={() => navigate(`/project/${project.id}`)}
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] font-bold border border-border/60 text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)] transition-colors">
+                  className="flex items-center gap-1.5 self-start px-3 py-1.5 rounded-full text-[11px] font-bold border border-border/60 text-[var(--muted-foreground)] hover:bg-[var(--surface-muted)] transition-colors sm:self-auto sm:px-4">
                   <span>{t.get('reportsPage.open')}</span>
                   <ArrowUpRight size={12} />
                 </button>

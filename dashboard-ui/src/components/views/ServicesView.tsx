@@ -28,6 +28,19 @@ const DRAWER_TABS = ['summary', 'endpoints', 'dependencies', 'detail'] as const;
 
 const TABLE_HEADERS = ['name', 'type', 'methods', 'dependencies', 'loc', 'risk'] as const;
 
+/**
+ * Keep the table readable at 320 px by dropping metadata columns before the
+ * name and risk, which are the identifying and actionable fields.
+ */
+const TABLE_HEADER_CLASS: Record<(typeof TABLE_HEADERS)[number], string> = {
+  name: '',
+  type: 'hidden sm:table-cell',
+  methods: 'hidden sm:table-cell',
+  dependencies: 'hidden md:table-cell',
+  loc: 'hidden lg:table-cell',
+  risk: '',
+};
+
 function displayType(entity: any, get: Translate): string {
   const category = entity?._category
     ? get(`servicesView.categories.${entity._category}`, entity._category)
@@ -267,7 +280,10 @@ export function ServicesView({ model }: ServicesViewProps) {
           <thead className="sticky top-0 z-10" style={{ background: 'var(--surface)' }}>
             <tr className="border-b border-[var(--border)]">
               {TABLE_HEADERS.map((key) => (
-                <th key={key} className="px-4 py-2.5 text-left text-[11px] font-semibold text-[var(--muted-foreground)]">
+                <th
+                  key={key}
+                  className={`px-2.5 py-2.5 text-left text-[11px] font-semibold text-[var(--muted-foreground)] sm:px-4 ${TABLE_HEADER_CLASS[key]}`}
+                >
                   {t.get(`servicesView.tableHeaders.${key}`)}
                 </th>
               ))}
@@ -290,16 +306,16 @@ export function ServicesView({ model }: ServicesViewProps) {
                   style={{ height: TABLE_ROW_HEIGHT }}
                   className="cursor-pointer border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-muted)]"
                 >
-                  <td className="whitespace-nowrap px-4 py-2.5 font-medium text-[var(--foreground)]">{service.name}</td>
-                  <td className="whitespace-nowrap px-4 py-2.5 text-[var(--muted-foreground)]">
+                  <td className="whitespace-nowrap px-2.5 py-2.5 font-medium text-[var(--foreground)] sm:px-4">{service.name}</td>
+                  <td className="hidden whitespace-nowrap px-2.5 py-2.5 text-[var(--muted-foreground)] sm:table-cell sm:px-4">
                     {displayType(service, t.get)}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">{service.methods?.length || 0}</td>
-                  <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">
+                  <td className="hidden whitespace-nowrap px-2.5 py-2.5 tabular-nums text-[var(--muted-foreground)] sm:table-cell sm:px-4">{service.methods?.length || 0}</td>
+                  <td className="hidden whitespace-nowrap px-2.5 py-2.5 tabular-nums text-[var(--muted-foreground)] md:table-cell sm:px-4">
                     {service.dependencies?.length || 0}
                   </td>
-                  <td className="whitespace-nowrap px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">{entityLoc(service)}</td>
-                  <td className="whitespace-nowrap px-4 py-2.5 font-semibold" style={{ color: riskColor(risk) }}>
+                  <td className="hidden whitespace-nowrap px-2.5 py-2.5 tabular-nums text-[var(--muted-foreground)] lg:table-cell sm:px-4">{entityLoc(service)}</td>
+                  <td className="whitespace-nowrap px-2.5 py-2.5 font-semibold sm:px-4" style={{ color: riskColor(risk) }}>
                     {riskLabel(risk, t.get)}
                   </td>
                 </tr>
