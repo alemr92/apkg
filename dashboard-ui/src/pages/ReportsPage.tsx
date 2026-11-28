@@ -124,7 +124,11 @@ export function ReportsPage() {
 
   const createSchedule = async () => {
     const projectId = scheduleProject || projects?.[0]?.id || '';
-    const interval = Math.max(1, Number(scheduleHours) || 24);
+    const interval = Number(scheduleHours);
+    if (!Number.isInteger(interval) || interval < 1 || interval > 8760) {
+      setScheduleError(t.get('reportsPage.scheduleIntervalError'));
+      return;
+    }
     if (!projectId) {
       setScheduleError(t.get('reportsPage.scheduleNoProject'));
       return;
@@ -207,6 +211,11 @@ export function ReportsPage() {
       : projects.length === 1
         ? t.get('reportsPage.projectCountOne')
         : t.replace(t.get('reportsPage.projectCount'), { count: projects.length });
+
+  const intervalHours = Number(scheduleHours);
+  const intervalValid =
+    Number.isInteger(intervalHours) && intervalHours >= 1 && intervalHours <= 8760;
+  const hasProjects = Boolean(projects && projects.length > 0);
 
   return (
     <WorkspaceLayout>
@@ -387,12 +396,22 @@ export function ReportsPage() {
             <select
               value={scheduleProject || projects?.[0]?.id || ''}
               onChange={(event) => setScheduleProject(event.target.value)}
+              aria-invalid={!hasProjects}
+              aria-describedby={!hasProjects ? 'schedule-project-help' : undefined}
               className="input-field w-full px-3 py-2 text-sm"
             >
               {(projects ?? []).map((project) => (
                 <option key={project.id} value={project.id}>{project.name}</option>
               ))}
             </select>
+            {!hasProjects && (
+              <span
+                id="schedule-project-help"
+                className="mt-1 block text-[10px] font-normal normal-case tracking-normal text-[var(--muted-foreground)]"
+              >
+                {t.get('reportsPage.scheduleNoProjectsHelp')}
+              </span>
+            )}
           </label>
           <label className="sm:w-40">
             <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--muted-foreground)] mb-1">
@@ -413,19 +432,44 @@ export function ReportsPage() {
               {t.get('reportsPage.scheduleInterval')}
             </span>
             <input
+              id="schedule-interval"
               type="number"
               min={1}
               max={8760}
               step={1}
               value={scheduleHours}
               onChange={(event) => setScheduleHours(event.target.value)}
-              className="input-field w-full px-3 py-2 text-sm"
+              aria-label={t.get('reportsPage.scheduleInterval')}
+              aria-invalid={!intervalValid}
+              aria-describedby={
+                intervalValid
+                  ? 'schedule-interval-help'
+                  : 'schedule-interval-help schedule-interval-error'
+              }
+              className={`input-field w-full px-3 py-2 text-sm ${
+                intervalValid ? '' : 'border-[var(--coral)]'
+              }`}
             />
+            <span
+              id="schedule-interval-help"
+              className="mt-1 block text-[10px] font-normal normal-case tracking-normal text-[var(--muted-foreground)]"
+            >
+              {t.get('reportsPage.scheduleIntervalHelp')}
+            </span>
+            {!intervalValid && (
+              <span
+                id="schedule-interval-error"
+                role="alert"
+                className="mt-1 block text-[10px] font-normal normal-case tracking-normal text-[var(--coral)]"
+              >
+                {t.get('reportsPage.scheduleIntervalError')}
+              </span>
+            )}
           </label>
           <button
             type="button"
             onClick={createSchedule}
-            disabled={scheduleBusy === 'create' || !projects || projects.length === 0}
+            disabled={scheduleBusy === 'create' || !hasProjects || !intervalValid}
             className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2 text-xs font-bold text-[var(--foreground)] disabled:opacity-50"
           >
             {t.get('reportsPage.scheduleCreate')}

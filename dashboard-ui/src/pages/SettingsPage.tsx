@@ -211,7 +211,9 @@ export function SettingsPage() {
             <div key={row.key} className="flex items-center justify-between gap-4 px-5 py-3.5">
               <div className="min-w-0">
                 <p className="text-sm text-[var(--foreground)]">{row.label}</p>
-                <p className="text-xs text-[var(--muted-foreground)] mt-0.5">{row.hint}</p>
+                <p id={`alert-hint-${row.key}`} className="text-xs text-[var(--muted-foreground)] mt-0.5">
+                  {row.hint}
+                </p>
               </div>
               <input
                 type="number"
@@ -221,6 +223,7 @@ export function SettingsPage() {
                 step={1}
                 value={thresholds[row.key]}
                 aria-label={row.label}
+                aria-describedby={`alert-hint-${row.key}`}
                 onChange={(event) => updateThreshold(row.key, event.target.value)}
                 className="input-field w-20 shrink-0 px-2.5 py-1.5 text-right text-sm"
               />
@@ -251,7 +254,10 @@ export function SettingsPage() {
                 <div key={project.id} className="flex flex-col gap-3 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <p className="text-sm text-[var(--foreground)] truncate">{project.name}</p>
-                    <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
+                    <p
+                      id={`retention-help-${project.id}`}
+                      className="text-xs text-[var(--muted-foreground)] mt-0.5"
+                    >
                       {value === 0
                         ? t.get('settingsPage.retentionUnlimited')
                         : t.replace(t.get('settingsPage.retentionKeep'), { count: value })}
@@ -276,6 +282,7 @@ export function SettingsPage() {
                       step={1}
                       value={value}
                       aria-label={t.replace(t.get('settingsPage.retentionInputAria'), { project: project.name })}
+                      aria-describedby={`retention-help-${project.id}`}
                       onChange={(event) => {
                         const next = Math.max(0, Number(event.target.value) || 0);
                         setRetention((previous) => ({ ...previous, [project.id]: next }));

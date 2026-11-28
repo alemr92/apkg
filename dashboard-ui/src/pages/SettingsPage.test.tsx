@@ -52,11 +52,19 @@ describe('SettingsPage', () => {
     expect(screen.getByText('Español')).toBeInTheDocument();
     expect(screen.getByText('APKG Architecture Platform v2.6.0')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Alertas de umbral' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Puntuación mínima')).toHaveValue(70);
+    const scoreInput = screen.getByLabelText('Puntuación mínima');
+    expect(scoreInput).toHaveValue(70);
+    expect(scoreInput).toHaveAttribute('aria-describedby', 'alert-hint-scoreMin');
+    expect(document.getElementById('alert-hint-scoreMin')).toHaveTextContent(
+      'Alerta si la puntuación global baja de este valor (0–100).',
+    );
     expect(screen.getByLabelText('Hallazgos críticos máximos')).toHaveValue(10);
     expect(screen.getByLabelText('Ciclos máximos')).toHaveValue(0);
     expect(await screen.findByRole('heading', { name: 'Retención de snapshots' })).toBeInTheDocument();
     expect(await screen.findByText('spring-rest-full')).toBeInTheDocument();
+    const retentionInput = screen.getByLabelText('Snapshots a conservar de spring-rest-full');
+    expect(retentionInput).toHaveAttribute('aria-describedby', 'retention-help-p1');
+    expect(document.getElementById('retention-help-p1')).toHaveTextContent('Historial ilimitado');
   });
 
   it('renders the workspace settings in English', () => {

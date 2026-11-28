@@ -208,6 +208,29 @@ describe('ReportsPage', () => {
     expect(screen.getByRole('button', { name: 'Pausar spring-rest-full' })).toBeInTheDocument();
   });
 
+  it('explains the schedule interval and blocks invalid values', async () => {
+    renderPage();
+
+    const interval = await screen.findByRole('spinbutton', { name: 'Cada (horas)' });
+    expect(
+      screen.getByText('Cada cuántas horas se repite. 24 = diario; 168 = semanal.'),
+    ).toBeInTheDocument();
+
+    fireEvent.change(interval, { target: { value: '0' } });
+    expect(interval).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Introduce un número entero entre 1 y 8760 horas.',
+    );
+    expect(screen.getByRole('button', { name: 'Programar' })).toBeDisabled();
+
+    fireEvent.change(interval, { target: { value: '48' } });
+    expect(interval).toHaveAttribute('aria-invalid', 'false');
+    expect(
+      screen.queryByText('Introduce un número entero entre 1 y 8760 horas.'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Programar' })).toBeEnabled();
+  });
+
   it('creates a scheduled report from the form', async () => {
     renderPage();
 
