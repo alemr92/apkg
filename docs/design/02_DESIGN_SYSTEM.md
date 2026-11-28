@@ -60,14 +60,33 @@ Todas las vistas de proyecto usan estas primitivas. Las páginas globales usan e
 
 ## 6. Movimiento y reduced motion
 
+- Duraciones: 150 ms para hover y foco, 200 ms para entrada de paneles y
+  cambios de estado, 300 ms como máximo para transiciones de layout. Nada
+  decorativo supera 300 ms.
+- Easing: `ease-out` al entrar, `ease-in` al salir y `ease-in-out` solo en
+  bucles de carga. El movimiento nunca es la única señal de un cambio.
+- Framer Motion se envuelve una sola vez con `MotionConfig
+  reducedMotion="user"` en `App.jsx`: con la preferencia activa se desactivan
+  transformaciones y layout, y se conservan los fundidos de opacidad.
+- CSS: el reset global de `styles.css` reduce animaciones y transiciones a
+  0,001 ms, fuerza una sola iteración y desactiva `scroll-behavior` suave.
+  `.skeleton` deja de animarse de forma explícita.
+
 ```css
 @media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
   .skeleton { animation: none; }
-  /* animaciones de entrada y transiciones decorativas desactivadas */
 }
 ```
 
-Las transiciones de estado se mantienen por debajo de 200 ms y no dependen de movimiento para comunicar información.
+- No se mantienen animaciones infinitas decorativas. Los únicos bucles son
+  indicadores de carga (`animate-spin`, shimmer), y el reset los detiene bajo
+  la preferencia.
 
 ## 7. Compatibilidad
 

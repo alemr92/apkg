@@ -47,7 +47,7 @@ Escala de madurez usada en las tablas: **1 = ausente**, **3 = funcional con deud
 | Tablas y listas | 4 | Paginación y virtualización reales; encabezados y recuentos correctos | Mantener |
 | Estados vacíos | 5 | Honestos, localizados y sin datos inventados | Mantener |
 | i18n | 4 | Diccionario central con paridad es/en probada | Ampliar por vista |
-| Movimiento | 3 | Animaciones suaves y respeto a `prefers-reduced-motion`; falta auditoría caso a caso | Revisar en F1-11 |
+| Movimiento | 3 → 4 | `MotionConfig` y reset CSS global respetan `prefers-reduced-motion`; sin animaciones infinitas decorativas | ✅ F1-11 aplicado |
 | Densidad móvil | 3 → 4 | Shell responsive; la cartera usa tarjetas y las tablas priorizan columnas en pantallas estrechas | ✅ F3-9 aplicado |
 | Accesibilidad de formularios | 3 | Etiquetas presentes; faltan descripciones de ayuda en campos complejos | Mejorar en F1-7b |
 
@@ -221,7 +221,7 @@ Escala de madurez usada en las tablas: **1 = ausente**, **3 = funcional con deud
 | F3-8 | Evaluación de analizadores adicionales | Media | Pendiente |
 | M-07 | Migración incremental a TypeScript estricto | Media | Bloqueada por ausencia de `tsc` |
 | M-14b | Entrega externa de informes programados | Baja | Requiere SMTP/webhooks, fuera del alcance local-first |
-| F1-11 | Auditoría de movimiento y `prefers-reduced-motion` por vista | Baja | Pendiente |
+| F1-11 | Auditoría de movimiento y `prefers-reduced-motion` por vista | Baja | ✅ `MotionConfig` y reset CSS globales |
 
 ---
 

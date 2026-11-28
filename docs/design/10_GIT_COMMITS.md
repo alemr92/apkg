@@ -136,6 +136,10 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `44ff16d7` | `docs: record the visual regression gallery` | Bitácora, roadmap y validación al día |
 | `68979ea1` | `feat(ui): tighten mobile density for tables and forms` | Columnas priorizadas, acciones con icono y formularios apilados |
 | `3b17b22b` | `fix(ui): let responsive grids win and use portfolio cards on phones` | Guardas bajo `sm`, tarjetas de cartera y pruebas móviles |
+| `b8a8e7c8` | `docs: close the mobile density milestone` | Mejora 2.51 y validación móvil |
+| `8e470998` | `feat(forms): add field help and validation to dense settings forms` | Ayuda, `aria-describedby` y validación del intervalo |
+| `97145a16` | `docs: add a single reference-repository adoption roadmap` | Documento 17 y cola pendiente única |
+| `0aba5f52` | `feat(a11y): honor reduced motion across framer animations` | `MotionConfig`, reset CSS y limpieza de animaciones muertas |
 
 ### Validación acumulada de las mejoras
 
@@ -144,9 +148,9 @@ pytest (selección PDF + calidad documental + exportadores) → 51 passed
 pytest (reintentos + worker + observabilidad + análisis/WebSocket) → 54 passed
 pytest (tipos OpenAPI) → 2 passed
 pytest -q → 1145 passed, 21 skipped
-npm test → 44 files / 187 tests passed
+npm test → 44 files / 188 tests passed
 vite build → OK
-npm run check:bundle → 1372.0 KB / 1450 KB; máx. 156.6 KB / 200 KB
+npm run check:bundle → 1373.1 KB / 1450 KB; máx. 156.6 KB / 200 KB
 npm run smoke:api → health, capabilities, projects y model OK
 APKG_E2E_URL=… pytest tests/e2e -q → 8 passed
 APKG_VISUAL_URL=… pytest tests/e2e/test_visual_regression.py -q → 8 passed

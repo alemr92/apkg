@@ -42,14 +42,14 @@ superficie real de APKG y su estado.
 | `radix-ui/primitives` | Dialog, focus management, tabs | Usar lo ya instalado | Dialog vía `cmdk`; drawer propio | ✅ |
 | `shadcn-ui/ui` | Primitivas copy-paste y tokens semánticos | Adaptar sin CLI | `src/components/ui`, `styles.css` | ✅ |
 | `shadcn-ui/ui` | Formularios con ayuda y error por campo | Adaptar | Informes, Ajustes (retención y umbrales) | ✅ |
-| `guanmo-ai/ui-moments` | Micro-interacciones y easing | Adoptar principios; auditar caso a caso | `framer-motion`, `prefers-reduced-motion` | ⏳ F1-11 |
-| `guanmo-ai/ui-moments` | Transiciones de estado y entrada de listas | Adaptar solo donde aportan | Vistas con `motion` | ⏳ F1-11 |
+| `guanmo-ai/ui-moments` | Micro-interacciones y easing | Adoptar principios; auditar caso a caso | `framer-motion`, `prefers-reduced-motion` | ✅ F1-11 |
+| `guanmo-ai/ui-moments` | Transiciones de estado y entrada de listas | Adaptar solo donde aportan | Vistas con `motion` | ✅ F1-11 |
 
 ## 3. Cola pendiente única
 
 | ID | Mejora | Criterio de aceptación | Prioridad |
 | --- | --- | --- | --- |
-| F1-11 | Auditoría de movimiento y `prefers-reduced-motion` por vista | Ninguna animación infinita sin control; todas las transiciones respetan la preferencia; duración y easing documentados | Baja |
+| ~~F1-11~~ | ~~Auditoría de movimiento y `prefers-reduced-motion` por vista~~ | ✅ `MotionConfig`, reset CSS global y duraciones documentadas | Cerrada |
 | F3-8 | Evaluación de analizadores adicionales | Documento de evaluación con criterios, capacidades declaradas y un analizador nuevo solo si es viable sin dependencias ausentes | Media |
 | M-07 | Migración incremental a TypeScript estricto | `tsc --noEmit` disponible y al menos un módulo migrado sin `any` nuevos | Media |
 | M-14b | Entrega externa de informes programados | Fuera del alcance local-first: requiere SMTP/webhooks y credenciales | Baja |
@@ -63,6 +63,7 @@ superficie real de APKG y su estado.
 | F1-10 | Galería visual determinista y baselines Playwright | `ce121b35` |
 | F3-9 | Densidad móvil de tablas, acciones y formularios | `68979ea1`, `3b17b22b` |
 | F1-7b | Ayuda y errores por campo en formularios densos | `8e470998` |
+| F1-11 | Movimiento y `prefers-reduced-motion` | `0aba5f52` |
 
 ## 5. Qué no se vuelve a proponer
 
@@ -96,7 +97,7 @@ Antes de abrir una mejora de UI:
 
 | Comprobación | Resultado |
 | --- | --- |
-| `vitest run` | 44 archivos / 187 pruebas correctas |
+| `vitest run` | 44 archivos / 188 pruebas correctas |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e/test_mobile_density.py -q` | 3 pruebas móviles correctas (320 px) |
 | `vite build` + `check:bundle` | Correcto; 1.372,0 KB / 1.450 KB |
 | Navegador real | Cartera, servicios, informes y ajustes revisados en escritorio y 320 px |

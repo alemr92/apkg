@@ -515,6 +515,14 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - `tests/e2e/test_mobile_density.py` verifica a 320 px que no hay desbordamiento horizontal, que la cartera usa tarjetas, que servicios conserva identidad y riesgo y que el formulario de programación cabe en el viewport.
 - Verificado con `vitest` (44 archivos / 187 correctas), `vite build`, `check-bundle` y `pytest tests/e2e/test_mobile_density.py` (3 correctas con la URL local).
 
+### 2.52 auditoría de movimiento y reduced motion
+
+- `App.jsx` envuelve la aplicación en `MotionConfig reducedMotion="user"`: con la preferencia activa, Framer Motion detiene transformaciones y cambios de layout y conserva los fundidos de opacidad.
+- El reset global de `styles.css` ya reducía animaciones y transiciones a 0,001 ms, forzaba una iteración y desactivaba el scroll suave; ahora está documentado junto con las duraciones (150/200/300 ms) y el easing.
+- Se elimina `src/lib/animations.ts`, un módulo sin importadores con pulsos, spinners y skeletons infinitos y colores fuera de tokens.
+- No quedan animaciones infinitas decorativas: solo indicadores de carga, que el reset detiene bajo la preferencia.
+- Verificado con `vitest` (44 archivos / 188 correctas), `vite build`, `check-bundle` y revisión en el navegador.
+
 ---
 
 ## 3. Validación acumulada
@@ -531,9 +539,9 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `APKG_VISUAL_URL=http://127.0.0.1:5174 pytest tests/e2e/test_visual_regression.py -q` | 8 capturas visuales correctas |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e/test_mobile_density.py -q` | 3 pruebas móviles correctas (320 px) |
 | `pytest -q` | 1.145 pruebas correctas, 21 omitidas |
-| `npm test` | 44 archivos / 187 pruebas correctas |
+| `npm test` | 44 archivos / 188 pruebas correctas |
 | `vite build` | Correcto; la galería no entra en `dist` |
-| `npm run check:bundle` | Dentro del presupuesto: 1.372,0 KB total, 156,6 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.373,1 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 8 pruebas E2E correctas (rutas, exportaciones, PDFs y redirección legacy), 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |
