@@ -340,11 +340,20 @@ class Pipeline:
         detection = Detector(repo_path).detect_safe(collector=collector)
         timing["detector"] = time.perf_counter() - t0
 
+        language_name = str((detection.get("language") or {}).get("name") or "java").strip().lower() or "java"
+        # The scanner collects every registered extension, but one analysis uses
+        # one parser. Keep only the dominant language's files so a Java parser
+        # never tries to read TypeScript or Python sources in a mixed repository.
+        allowed_extensions = set(self.parser_registry.extensions_for(language_name))
+        if allowed_extensions:
+            selected_files = [path for path in java_files if path.suffix.lower() in allowed_extensions]
+            if selected_files:
+                java_files = selected_files
+
         # Parser(scanner output) → parser_output
         t0 = time.perf_counter()
         prog("Parsing source files...")
         try:
-            language_name = str((detection.get("language") or {}).get("name") or "java").strip().lower() or "java"
             if not self.parser_registry.supports(language_name):
                 collector.add_error(
                     ErrorCode.PARSE_002,

@@ -41,12 +41,19 @@ export interface CapabilityEntry {
   detail: string;
 }
 
+export interface CapabilityLanguage {
+  id: string;
+  extensions: string[];
+}
+
 export interface Capabilities {
   apkg_version: string;
   python_version: string;
   pdf_renderer: 'modern' | 'legacy';
   analyzers: CapabilityEntry[];
   renderers: CapabilityEntry[];
+  /** Added with the TypeScript/JavaScript parser; older servers omit it. */
+  languages?: CapabilityLanguage[];
 }
 
 // ─── API Error Class ──────────────────────────────────────────────────────────

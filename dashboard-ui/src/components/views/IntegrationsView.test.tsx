@@ -21,6 +21,10 @@ const capabilities = {
     { id: 'semgrep', name: 'Semgrep', available: false, detail: 'Not installed' },
   ],
   renderers: [{ id: 'weasyprint', name: 'WeasyPrint', available: true, detail: 'Modern renderer' }],
+  languages: [
+    { id: 'java', extensions: ['.java'] },
+    { id: 'typescript', extensions: ['.ts', '.tsx'] },
+  ],
 };
 
 function renderView() {
@@ -57,6 +61,8 @@ describe('IntegrationsView', () => {
     expect(screen.getByText('No disponible')).toBeInTheDocument();
     expect(screen.getByText('Eliminar credencial')).toBeInTheDocument();
     expect(screen.getAllByText('No configurado').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Lenguajes analizables')).toBeInTheDocument();
+    expect(screen.getByText('typescript · .ts .tsx')).toBeInTheDocument();
   });
 
   it('switches every string when the locale changes', async () => {

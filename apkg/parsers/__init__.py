@@ -5,6 +5,7 @@ from typing import Any, Callable
 
 from .java_parser import JavaParser
 from .python_parser import PythonParser
+from .typescript_parser import TypeScriptParser
 
 
 def _normalize_language_name(language_name: str | None) -> str:
@@ -27,6 +28,16 @@ class LanguageRegistry:
 			self._entries["java"] = {"factory": JavaParser, "extensions": (".java",)}
 		if "python" not in self._entries:
 			self._entries["python"] = {"factory": PythonParser, "extensions": (".py",)}
+		if "typescript" not in self._entries:
+			self._entries["typescript"] = {
+				"factory": TypeScriptParser,
+				"extensions": (".ts", ".tsx", ".mts", ".cts"),
+			}
+		if "javascript" not in self._entries:
+			self._entries["javascript"] = {
+				"factory": TypeScriptParser,
+				"extensions": (".js", ".jsx", ".mjs", ".cjs"),
+			}
 
 	def register(
 		self,
@@ -49,6 +60,10 @@ class LanguageRegistry:
 
 	def supports(self, language_name: str | None) -> bool:
 		return _normalize_language_name(language_name) in self._entries
+
+	def languages(self) -> tuple[str, ...]:
+		"""Return the registered language identifiers in stable order."""
+		return tuple(sorted(self._entries))
 
 	def get_parser(self, language_name: str | None = None) -> Any:
 		key = _normalize_language_name(language_name)
@@ -81,4 +96,4 @@ class LanguageRegistry:
 		return tuple(extensions) if extensions else (".java", ".py")
 
 
-__all__ = ["JavaParser", "LanguageRegistry", "PythonParser"]
+__all__ = ["JavaParser", "LanguageRegistry", "PythonParser", "TypeScriptParser"]

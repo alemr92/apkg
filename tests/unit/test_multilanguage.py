@@ -13,6 +13,15 @@ def _write(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8")
 
 
+class _RecordingParser:
+    def __init__(self) -> None:
+        self.calls: list[str] = []
+
+    def parse_file_safe(self, path: str | Path, collector=None) -> dict[str, object]:
+        self.calls.append(Path(path).name)
+        return {"classes": [], "methods": [], "annotations": []}
+
+
 class _PythonParser:
     def __init__(self) -> None:
         self.calls: list[str] = []
@@ -92,3 +101,54 @@ def test_language_registry_exposes_supported_extensions() -> None:
     assert registry.extensions_for("python") == (".py",)
     assert ".java" in registry.all_extensions()
     assert ".py" in registry.all_extensions()
+
+
+def test_language_registry_supports_typescript_and_javascript() -> None:
+    registry = LanguageRegistry()
+
+    assert registry.supports("typescript") is True
+    assert registry.supports("javascript") is True
+    assert ".ts" in registry.extensions_for("typescript")
+    assert ".tsx" in registry.extensions_for("typescript")
+    assert ".js" in registry.extensions_for("javascript")
+
+
+def test_pipeline_analyzes_typescript_by_default(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    _write(
+        root / "src" / "cats.controller.ts",
+        """
+import { Controller, Get } from '@nestjs/common';
+
+@Controller('cats')
+export class CatsController {
+  @Get()
+  findAll(): string {
+    return 'ok';
+  }
+}
+""",
+    )
+
+    result = Pipeline().run(root)
+
+    assert result["model"] is not None
+    controllers = result["model"]["entities"]["controllers"]
+    assert [controller["name"] for controller in controllers] == ["CatsController"]
+    assert any(endpoint["route"] == "/cats" for endpoint in result["model"]["endpoints"])
+
+
+def test_pipeline_ignores_files_outside_the_dominant_language(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    _write(root / "src" / "main" / "java" / "A.java", "public class A {}\n")
+    _write(root / "src" / "main" / "java" / "B.java", "public class B {}\n")
+    _write(root / "web" / "app.ts", "export class App {}\n")
+
+    parser = _RecordingParser()
+    registry = LanguageRegistry()
+    registry.register("java", lambda: parser, extensions=(".java",))
+
+    result = Pipeline(parser_registry=registry).run(root)
+
+    assert result["model"] is not None
+    assert parser.calls == ["A.java", "B.java"]

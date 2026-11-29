@@ -14,6 +14,7 @@ from fastapi import APIRouter
 
 from apkg import __version__ as APKG_VERSION
 from apkg.exporters.pdf_modern_selection import modern_pdf_requested
+from apkg.parsers import LanguageRegistry
 
 router = APIRouter(tags=["capabilities"])
 
@@ -119,10 +120,20 @@ def get_capabilities() -> dict[str, Any]:
         ),
     ]
 
+    registry = LanguageRegistry()
+    languages = [
+        {
+            "id": name,
+            "extensions": list(registry.extensions_for(name)),
+        }
+        for name in registry.languages()
+    ]
+
     return {
         "apkg_version": APKG_VERSION,
         "python_version": platform.python_version(),
         "pdf_renderer": "modern" if modern_pdf_requested() else "legacy",
         "analyzers": analyzers,
         "renderers": renderers,
+        "languages": languages,
     }

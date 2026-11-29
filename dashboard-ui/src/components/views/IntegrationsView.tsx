@@ -155,6 +155,22 @@ export function IntegrationsView() {
             {t.get('integrationsView.capabilitiesUnavailable')}
           </p>
         )}
+        {capabilities && capabilities.languages && capabilities.languages.length > 0 && (
+          <div className="space-y-2">
+            <h3 className="text-xs font-semibold text-[var(--foreground)]">
+              {t.get('integrationsView.languages')}
+            </h3>
+            <ul className="flex flex-wrap gap-2">
+              {capabilities.languages.map((language) => (
+                <li key={language.id}>
+                  <StatusPill tone="neutral">
+                    {language.id} · {language.extensions.join(' ')}
+                  </StatusPill>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {capabilities && (
           <p className="flex items-center gap-1.5 text-[10px] text-[var(--faint-foreground)]">
             <FileText size={12} aria-hidden="true" />

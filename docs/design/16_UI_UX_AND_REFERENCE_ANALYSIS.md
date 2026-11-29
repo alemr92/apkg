@@ -218,7 +218,7 @@ Escala de madurez usada en las tablas: **1 = ausente**, **3 = funcional con deud
 | F1-10 | Galería visual determinista + baseline de capturas Playwright | Alta | ✅ Galería dev y 8 baselines por plataforma |
 | F3-9 | Densidad móvil de tablas, acciones y formularios | Alta | ✅ Cartera con tarjetas, columnas priorizadas y formularios apilados |
 | F1-7b | Descripciones de ayuda y errores por campo en formularios densos | Media | Pendiente |
-| F3-8 | Evaluación de analizadores adicionales | Media | Pendiente |
+| F3-8 | Evaluación de analizadores adicionales | Media | ✅ TypeScript/JavaScript registrados y declarados |
 | M-07 | Migración incremental a TypeScript estricto | Media | Bloqueada por ausencia de `tsc` |
 | M-14b | Entrega externa de informes programados | Baja | Requiere SMTP/webhooks, fuera del alcance local-first |
 | F1-11 | Auditoría de movimiento y `prefers-reduced-motion` por vista | Baja | ✅ `MotionConfig` y reset CSS globales |

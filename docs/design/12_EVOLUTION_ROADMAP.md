@@ -140,7 +140,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F3-5 | Endurecimiento de seguridad (CORS, tokens, traversal) | Despliegue seguro — ✅ token opcional, CORS restringido, cabeceras y pruebas de traversal |
 | F3-6 | Documentación de arquitectura y ADRs | Mantenibilidad a largo plazo — ✅ 6 ADR en `docs/design/adr/` |
 | F3-7 | Guía de contribución y plantillas de extensión | Ecosistema y nuevos analizadores — ✅ `CONTRIBUTING.md` con frontend, API, E2E, i18n y bundle |
-| F3-8 | Evaluación de analizadores adicionales | Cobertura más allá de Java/Spring |
+| F3-8 | Evaluación de analizadores adicionales | Cobertura más allá de Java/Spring · ✅ TypeScript/JavaScript registrados, filtro por lenguaje y capacidades declaradas |
 
 **Criterio de salida:** cartera operativa, retención definida, dashboard clásico retirado y documentación de arquitectura publicada.
 

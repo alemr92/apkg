@@ -17,7 +17,13 @@ _LANGUAGE_BY_EXTENSION = {
     ".java": "Java",
     ".py": "Python",
     ".js": "JavaScript",
+    ".jsx": "JavaScript",
+    ".mjs": "JavaScript",
+    ".cjs": "JavaScript",
     ".ts": "TypeScript",
+    ".tsx": "TypeScript",
+    ".mts": "TypeScript",
+    ".cts": "TypeScript",
     ".go": "Go",
     ".rs": "Rust",
 }

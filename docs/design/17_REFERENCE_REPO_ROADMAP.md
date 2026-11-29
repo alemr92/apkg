@@ -50,7 +50,7 @@ superficie real de APKG y su estado.
 | ID | Mejora | Criterio de aceptación | Prioridad |
 | --- | --- | --- | --- |
 | ~~F1-11~~ | ~~Auditoría de movimiento y `prefers-reduced-motion` por vista~~ | ✅ `MotionConfig`, reset CSS global y duraciones documentadas | Cerrada |
-| F3-8 | Evaluación de analizadores adicionales | Documento de evaluación con criterios, capacidades declaradas y un analizador nuevo solo si es viable sin dependencias ausentes | Media |
+| ~~F3-8~~ | ~~Evaluación de analizadores adicionales~~ | ✅ Documento 18, TypeScript/JavaScript registrados y capacidades honestas | Cerrada |
 | M-07 | Migración incremental a TypeScript estricto | `tsc --noEmit` disponible y al menos un módulo migrado sin `any` nuevos | Media |
 | M-14b | Entrega externa de informes programados | Fuera del alcance local-first: requiere SMTP/webhooks y credenciales | Baja |
 | UI-1 | `toast.promise` local | Helper que muestre carga, éxito y error con el mismo store, sin duplicar toasts | Baja |
@@ -64,6 +64,7 @@ superficie real de APKG y su estado.
 | F3-9 | Densidad móvil de tablas, acciones y formularios | `68979ea1`, `3b17b22b` |
 | F1-7b | Ayuda y errores por campo en formularios densos | `8e470998` |
 | F1-11 | Movimiento y `prefers-reduced-motion` | `0aba5f52` |
+| F3-8 | Evaluación de analizadores y soporte TypeScript/JavaScript | pendiente de commit |
 
 ## 5. Qué no se vuelve a proponer
 

@@ -25,6 +25,10 @@ def test_capabilities_reports_expected_sections(monkeypatch) -> None:
         "pdf-reportlab",
         "pdf-weasyprint",
     }
+    languages = {item["id"]: item["extensions"] for item in payload["languages"]}
+    assert {"java", "python", "typescript", "javascript"} <= set(languages)
+    assert ".ts" in languages["typescript"]
+    assert ".py" in languages["python"]
 
 
 def test_capabilities_reports_legacy_renderer(monkeypatch) -> None:

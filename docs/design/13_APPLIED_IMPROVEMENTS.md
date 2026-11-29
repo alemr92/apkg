@@ -523,6 +523,15 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - No quedan animaciones infinitas decorativas: solo indicadores de carga, que el reset detiene bajo la preferencia.
 - Verificado con `vitest` (44 archivos / 188 correctas), `vite build`, `check-bundle` y revisión en el navegador.
 
+### 2.53 analizadores TypeScript/JavaScript y capacidades honestas
+
+- Se registra `TypeScriptParser` para TypeScript (`.ts`, `.tsx`, `.mts`, `.cts`) y JavaScript (`.js`, `.jsx`, `.mjs`, `.cjs`); antes el parser existía pero no estaba expuesto en `LanguageRegistry`.
+- El detector reconoce las mismas extensiones, así que un proyecto solo con `.tsx` se detecta como TypeScript y no cae al valor por defecto `java`.
+- El pipeline filtra los archivos del lenguaje dominante antes de parsear: un parser Java ya no intenta leer `.py` o `.ts` en repositorios mixtos.
+- `GET /api/capabilities` enumera los lenguajes y extensiones reales, y la vista de Integraciones los muestra en “Lenguajes analizables”.
+- La evaluación y los límites quedan en `18_ANALYZER_EVALUATION.md`; no se añaden dependencias obligatorias.
+- Verificado con `pytest` (23 pruebas focalizadas y 1.150 correctas en total), `vitest` (44 archivos / 188 correctas), `vite build` y `check-bundle` (1.373,2 KB / 1.450 KB).
+
 ---
 
 ## 3. Validación acumulada
@@ -538,10 +547,10 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |
 | `APKG_VISUAL_URL=http://127.0.0.1:5174 pytest tests/e2e/test_visual_regression.py -q` | 8 capturas visuales correctas |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e/test_mobile_density.py -q` | 3 pruebas móviles correctas (320 px) |
-| `pytest -q` | 1.145 pruebas correctas, 21 omitidas |
+| `pytest -q` | 1.150 pruebas correctas, 24 omitidas |
 | `npm test` | 44 archivos / 188 pruebas correctas |
 | `vite build` | Correcto; la galería no entra en `dist` |
-| `npm run check:bundle` | Dentro del presupuesto: 1.373,1 KB total, 156,6 KB máximo |
+| `npm run check:bundle` | Dentro del presupuesto: 1.373,2 KB total, 156,6 KB máximo |
 | `npm run smoke:api` | health, capabilities, projects y model correctos |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e -q` | 8 pruebas E2E correctas (rutas, exportaciones, PDFs y redirección legacy), 0 errores de consola |
 | Navegador real | Alertas reales en el panel de notificaciones, umbrales persistidos en Ajustes y vistas en español e inglés sin errores de consola |

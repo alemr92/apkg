@@ -87,3 +87,33 @@ def test_no_detection(tmp_path: Path) -> None:
     assert result["build_tool"] is None
     assert result["frameworks"] == []
 
+
+def test_detect_typescript_from_tsx_and_mts(tmp_path: Path) -> None:
+    from apkg.detector import Detector
+
+    root = tmp_path / "react_app"
+    root.mkdir()
+    _write(root / "src" / "App.tsx", "export function App() { return null; }\n")
+    _write(root / "src" / "main.mts", "export const value = 1;\n")
+
+    result = Detector(root).detect()
+
+    assert result["language"]["name"] == "TypeScript"
+    assert result["languages"][0]["file_count"] == 2
+
+
+def test_detect_picks_the_most_common_language(tmp_path: Path) -> None:
+    from apkg.detector import Detector
+
+    root = tmp_path / "mixed"
+    root.mkdir()
+    _write(root / "src" / "main" / "java" / "App.java", "class App {}\n")
+    for index in range(3):
+        _write(root / "web" / f"module{index}.ts", "export const value = 1;\n")
+
+    result = Detector(root).detect()
+
+    assert result["language"]["name"] == "TypeScript"
+    assert result["languages"][0]["file_count"] == 3
+    assert [entry["name"] for entry in result["languages"]][0] == "TypeScript"
+
