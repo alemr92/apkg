@@ -4,9 +4,10 @@ from __future__ import annotations
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict
 
+from apkg.exporters.sarif_exporter import SARIFExporter
 from apkg.workspace import WorkspaceManager
 
 router = APIRouter(tags=["exports"])
@@ -75,6 +76,25 @@ def export_pdf(project_id: str, body: ExportRequest):
 def list_reports(project_id: str | None = None, limit: int = 100):
     """List persisted PDF report metadata, newest first."""
     return _manager.list_reports(project_id=project_id, limit=limit)
+
+
+@router.get("/projects/{project_id}/export/sarif")
+def export_sarif(project_id: str):
+    """Export detected smells, SOLID violations, and vulnerabilities as SARIF 2.1.0."""
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    model = _manager.load_model(project_id)
+    if not model:
+        raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
+
+    payload = SARIFExporter().export(model)
+    return Response(
+        content=payload,
+        media_type="application/sarif+json",
+        headers={"Content-Disposition": f'attachment; filename="{project_id}.sarif.json"'},
+    )
 
 
 @router.get("/projects/{project_id}/export/{report_type}")

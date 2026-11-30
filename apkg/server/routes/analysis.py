@@ -331,3 +331,23 @@ async def get_doctor_findings(project_id: str):
         arch["doctor_findings"] = findings
 
     return {"findings": findings, "total": len(findings)}
+
+
+@router.get("/projects/{project_id}/quality-gate")
+async def get_quality_gate(project_id: str):
+    """Evaluate the deterministic Quality Gate and technical debt for a project."""
+    model = _manager.load_model(project_id)
+    if not model:
+        raise HTTPException(status_code=404, detail="Model not found")
+
+    from apkg.scoring.quality_gate import evaluate_quality_gate
+    from apkg.smells.detectors import SolidDetector
+
+    solid_smells = [s.to_dict() for s in SolidDetector().detect(model)]
+    enriched_model = dict(model)
+    existing_smells = list((model.get("smell_analysis") or {}).get("smells") or [])
+    enriched_model["smell_analysis"] = {
+        **(model.get("smell_analysis") or {}),
+        "smells": existing_smells + solid_smells,
+    }
+    return evaluate_quality_gate(enriched_model).to_dict()

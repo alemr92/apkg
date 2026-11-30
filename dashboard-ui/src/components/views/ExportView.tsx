@@ -68,6 +68,13 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
       icon: Globe,
       color: 'var(--coral)',
     },
+    {
+      id: 'sarif',
+      label: 'SARIF 2.1.0',
+      desc: 'Formato estándar para GitHub Code Scanning, VS Code e IntelliJ.',
+      icon: ShieldCheck,
+      color: 'var(--teal)',
+    },
   ];
 
   const handleExport = async (type: string) => {
@@ -95,6 +102,9 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
         downloadBlob(new Blob([buildMarkdown(model, projectName)], { type: 'text/markdown' }), `${projectName}-report.md`);
       } else if (type === 'html') {
         downloadBlob(new Blob([buildHTML(model, projectName)], { type: 'text/html' }), `${projectName}-report.html`);
+      } else if (type === 'sarif') {
+        const blob = await api.exportSARIF(projectId);
+        downloadBlob(blob, `${projectName}.sarif.json`);
       }
       setDone(type);
     } catch (err: any) {

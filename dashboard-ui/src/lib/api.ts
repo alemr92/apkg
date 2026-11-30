@@ -391,6 +391,37 @@ export const api = {
   // Architecture Doctor V2
   getDoctorFindings: (id: string) =>
     apiFetch<{ findings: any[]; total: number }>(`/projects/${id}/doctor`),
+
+  exportSARIF: async (id: string): Promise<Blob> => {
+    const url = `${API_BASE}/projects/${id}/export/sarif`;
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: { ...authHeaders() },
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new APIError(
+        errorData.detail || `SARIF export failed: ${response.statusText}`,
+        response.status,
+        errorData,
+      );
+    }
+    return response.blob();
+  },
+
+  getQualityGate: (id: string) =>
+    apiFetch<{
+      status: 'PASS' | 'WARN' | 'FAIL';
+      passed: boolean;
+      technical_debt_minutes: number;
+      checks: Array<{
+        id: string;
+        label: string;
+        actual: number;
+        threshold: number;
+        passed: boolean;
+      }>;
+    }>(`/projects/${id}/quality-gate`),
 };
 
 // ─── WebSocket ────────────────────────────────────────────────────────────────
