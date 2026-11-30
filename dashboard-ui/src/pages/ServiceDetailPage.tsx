@@ -7,7 +7,7 @@ import { useDashboardStore } from '../state/dashboardStore';
 import { useTranslation } from '../hooks/useTranslation';
 import { PageTransition } from '../components/ui/PageTransition';
 // @ts-ignore
-import { MainLayout } from '../components/layout/MainLayout.jsx';
+import { MainLayout } from '../components/layout/MainLayout';
 // @ts-ignore
 import { NewSidebar } from '../components/layout/NewSidebar.tsx';
 // @ts-ignore

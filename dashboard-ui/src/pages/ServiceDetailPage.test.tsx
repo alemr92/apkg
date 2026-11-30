@@ -52,7 +52,7 @@ vi.mock('../components/ui/PageTransition', () => ({
   PageTransition: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-vi.mock('../components/layout/MainLayout.jsx', () => ({
+vi.mock('../components/layout/MainLayout', () => ({
   MainLayout: ({ main }: { main: React.ReactNode }) => <div>{main}</div>,
 }));
 

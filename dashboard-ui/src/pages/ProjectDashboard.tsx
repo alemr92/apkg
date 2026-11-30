@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { MainLayout } from '../components/layout/MainLayout.jsx';
+import type { Entity } from '@/types';
+import { MainLayout } from '../components/layout/MainLayout';
 import { NewSidebar } from '../components/layout/NewSidebar.tsx';
 import { NewTopbar } from '../components/layout/NewTopbar.tsx';
-import { EntityDetailsPanel } from '../components/panels/EntityDetailsPanel.jsx';
+import { EntityDetailsPanel } from '../components/panels/EntityDetailsPanel';
 import { OverviewDashboard } from '../components/views/OverviewDashboard.tsx';
 import { ClassesView } from '../components/views/ClassesView.tsx';
 import { RisksView } from '../components/views/RisksView.tsx';
@@ -21,13 +22,21 @@ import { useDashboardStore } from '../state/dashboardStore';
 import { useSearchStore } from '../state/searchStore';
 import { useTranslation } from '../hooks/useTranslation';
 import { PageTransition } from '../components/ui/PageTransition.tsx';
-import { DashboardSkeleton } from '../components/ui/LoadingSkeleton.tsx';
 import { ApplicationsView } from '../components/views/ApplicationsView.tsx';
 import { InfrastructureView } from '../components/views/InfrastructureView.tsx';
 import { TopologyView } from '../components/views/TopologyView.tsx';
 import { ArchitectureExplorerView } from '../components/views/ArchitectureExplorerView.tsx';
 import { IntegrationsView } from '../components/views/IntegrationsView.tsx';
-import { NewProjectModal } from '../components/shared/NewProjectModal.jsx';
+import { NewProjectModal } from '../components/shared/NewProjectModal';
+
+function readDimensionScore(value: unknown, fallback = 0): number {
+  if (typeof value === 'number') return value;
+  if (value && typeof value === 'object' && 'score' in value) {
+    const score = (value as { score?: unknown }).score;
+    if (typeof score === 'number') return score;
+  }
+  return fallback;
+}
 
 export default function ProjectDashboard() {
   const params = useParams();
@@ -36,19 +45,17 @@ export default function ProjectDashboard() {
   const projectId = params.projectId || 'ecommerce-api';
   const snapshotId = params.snapshotId || 'latest';
   const section = params['*'] || 'overview';
-  
+
   const { model, isLoading, runAnalysis, analysisStatus } = useAnalysisModel(projectId);
   const setSearchModel = useSearchStore((s) => s.setModel);
   const [activeTab, setActiveTab] = useState(section);
-  const [selectedEntity, setSelectedEntity] = useState(null);
+  const [selectedEntity, setSelectedEntity] = useState<Entity | null>(null);
 
-  // Register the open project model so the globally mounted command palette
-  // can search its entities from any workspace route.
   useEffect(() => {
     setSearchModel(model ?? null);
     return () => setSearchModel(null);
   }, [model, setSearchModel]);
-  
+
   const storeActiveSection = useDashboardStore((s) => s.activeSection);
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
   const storeSelectedComponent = useDashboardStore((s) => s.selectedComponent);
@@ -58,7 +65,6 @@ export default function ProjectDashboard() {
 
   const lastSyncedSection = useRef(section);
 
-  // Sync URL section → activeTab & store
   useEffect(() => {
     if (section) {
       setActiveTab(section);
@@ -67,7 +73,6 @@ export default function ProjectDashboard() {
     }
   }, [section, setActiveSection]);
 
-  // Sync storeActiveSection → URL (for programmatic navigations)
   useEffect(() => {
     if (storeActiveSection && storeActiveSection !== lastSyncedSection.current) {
       lastSyncedSection.current = storeActiveSection;
@@ -75,38 +80,37 @@ export default function ProjectDashboard() {
     }
   }, [storeActiveSection, navigate, projectId, snapshotId]);
 
-  // Sync store selectedComponent -> local selectedEntity
   useEffect(() => {
     if (storeSelectedComponent !== selectedEntity) {
       setSelectedEntity(storeSelectedComponent);
     }
-  }, [storeSelectedComponent]);
+  }, [storeSelectedComponent, selectedEntity]);
 
-  // Sync local selectedEntity -> store selectedComponent
   useEffect(() => {
     if (selectedEntity !== storeSelectedComponent) {
       setStoreSelectedComponent(selectedEntity);
     }
-  }, [selectedEntity]);
+  }, [selectedEntity, storeSelectedComponent, setStoreSelectedComponent]);
 
-  // Sidebar content
-  const sidebar = (
-    <NewSidebar model={model} showHeader={false} />
-  );
+  const sidebar = <NewSidebar model={model ?? undefined} showHeader={false} />;
 
-  // Topbar content
+  const gitInfo = (model as { git?: Record<string, unknown> } | null)?.git;
   const topbar = (
-    <NewTopbar 
-      git={model?.git} 
-      model={model} 
-      onRunAnalysis={runAnalysis} 
-      analysisStatus={analysisStatus} 
+    <NewTopbar
+      git={gitInfo}
+      model={model ?? undefined}
+      onRunAnalysis={runAnalysis}
+      analysisStatus={analysisStatus}
     />
   );
 
   if (isLoading || !model) {
     const loadingMain = (
-      <div className="w-full min-w-0 space-y-6 px-3 py-5 sm:px-6 sm:py-8" role="status" aria-live="polite">
+      <div
+        className="w-full min-w-0 space-y-6 px-3 py-5 sm:px-6 sm:py-8"
+        role="status"
+        aria-live="polite"
+      >
         <div className="space-y-2">
           <div className="skeleton h-3 w-32" />
           <div className="skeleton h-9 w-72 max-w-full" />
@@ -114,7 +118,10 @@ export default function ProjectDashboard() {
         </div>
         <div className="grid grid-cols-12 gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="skeleton col-span-12 h-28 md:col-span-6 lg:col-span-4 xl:col-span-2" />
+            <div
+              key={i}
+              className="skeleton col-span-12 h-28 md:col-span-6 lg:col-span-4 xl:col-span-2"
+            />
           ))}
         </div>
         <div className="grid grid-cols-12 gap-4">
@@ -126,233 +133,206 @@ export default function ProjectDashboard() {
     );
 
     return (
-      <>
-        <MainLayout 
-          topbar={topbar}
-          sidebar={sidebar}
-          main={loadingMain}
-          panel={null}
-          panelOpen={false}
-          onPanelClose={() => {}}
-        />
-      </>
+      <MainLayout
+        topbar={topbar}
+        sidebar={sidebar}
+        main={loadingMain}
+        panel={null}
+        panelOpen={false}
+        onPanelClose={() => {}}
+      />
     );
   }
 
-  // Create a project entity object for selection
-  const projectEntity = {
-    name: model.project_name || t.get('projectDashboard.projectFallback'),
-    type: 'project',
-    package: model.project_name,
-    file: t.get('projectDashboard.projectRoot'),
-    methods_count: model.summary?.metrics?.methods_count || 0,
-    properties_count: model.summary?.metrics?.properties_count || 0,
-    dependencies_count: model.summary?.metrics?.dependencies_count || 0,
-    used_by_count: model.summary?.metrics?.used_by_count || 0,
-  };
-
-  // Build summary from model for HeaderHero compatibility
+  const dims = model.architecture_analysis?.score?.dimensions;
+  const legacyDims = model.summary?.archScore?.dimensions;
   const summary = {
     projectName: model.project_name || t.get('projectDashboard.projectFallback'),
     score: {
-      overall: Math.round(model.architecture_analysis?.score?.overall || model.summary?.archScore?.overall || 0),
+      overall: Math.round(
+        model.architecture_analysis?.score?.overall || model.summary?.archScore?.overall || 0,
+      ),
+      grade: (['A', 'B', 'C', 'D', 'F'].includes(model.architecture_analysis?.score?.grade || '')
+        ? model.architecture_analysis?.score?.grade
+        : 'C') as 'A' | 'B' | 'C' | 'D' | 'F',
       dimensions: {
         complexity: Math.round(
-          typeof model.architecture_analysis?.score?.dimensions?.complexity === 'number'
-            ? model.architecture_analysis.score.dimensions.complexity
-            : model.architecture_analysis?.score?.dimensions?.complexity?.score
-              || model.summary?.archScore?.dimensions?.complexity
-              || 0
+          readDimensionScore(dims?.complexity, readDimensionScore(legacyDims?.complexity, 0)),
         ),
         coupling: Math.round(
-          typeof model.architecture_analysis?.score?.dimensions?.coupling === 'number'
-            ? model.architecture_analysis.score.dimensions.coupling
-            : model.architecture_analysis?.score?.dimensions?.coupling?.score
-              || model.summary?.archScore?.dimensions?.coupling
-              || 0
+          readDimensionScore(dims?.coupling, readDimensionScore(legacyDims?.coupling, 0)),
         ),
         maintainability: Math.round(
-          typeof model.architecture_analysis?.score?.dimensions?.maintainability === 'number'
-            ? model.architecture_analysis.score.dimensions.maintainability
-            : model.architecture_analysis?.score?.dimensions?.maintainability?.score
-              || (typeof model.architecture_analysis?.score?.dimensions?.cohesion === 'number'
-                ? model.architecture_analysis.score.dimensions.cohesion
-                : model.architecture_analysis?.score?.dimensions?.cohesion?.score)
-              || model.summary?.archScore?.dimensions?.maintainability
-              || 0
+          readDimensionScore(
+            dims?.maintainability,
+            readDimensionScore(
+              dims?.cohesion,
+              readDimensionScore(legacyDims?.maintainability, 0),
+            ),
+          ),
         ),
         hotspots: Math.round(
-          model.architecture_analysis?.score?.dimensions?.hotspots
-            || model.summary?.archScore?.dimensions?.hotspots
-            || 0
+          readDimensionScore(dims?.hotspots, readDimensionScore(legacyDims?.hotspots, 0)),
         ),
         criticalRisks: Math.round(
-          model.architecture_analysis?.score?.dimensions?.criticalRisks
-            || model.summary?.archScore?.dimensions?.criticalRisks
-            || 0
+          readDimensionScore(
+            dims?.criticalRisks,
+            readDimensionScore(legacyDims?.criticalRisks, 0),
+          ),
         ),
       },
     },
     graph: {
+      nodeTotal: 0,
+      edgeTotal: 0,
+      density: 0,
+      cycleCount: 0,
       nodes: [],
       edges: [],
       hotspots: [],
     },
-    smells: {},
+    smells: {
+      total_smells: 0,
+      by_severity: { critical: 0, high: 0, medium: 0, low: 0, info: 0 },
+      by_type: {
+        god_class: 0,
+        fat_controller: 0,
+        fat_service: 0,
+        long_method: 0,
+        cyclic_dependency: 0,
+        layer_violation: 0,
+        tight_coupling: 0,
+        data_class: 0,
+        feature_envy: 0,
+        lazy_class: 0,
+      },
+      allDetected: [],
+    },
     insights: [],
   };
 
-  // Main content with tabs and scrollable area
   const main = (
     <div className="px-3 sm:px-6 md:px-8 py-4 sm:py-8 space-y-6 sm:space-y-8 w-full max-w-none min-w-0">
-      {/* ════════ OVERVIEW ════════ */}
       {activeTab === 'overview' && (
         <PageTransition key="overview">
-          <OverviewDashboard
-            model={model}
-            summary={summary}
-          />
+          <OverviewDashboard model={model} summary={summary} />
         </PageTransition>
       )}
-
-      {/* ════════ ARCHITECTURE ════════ */}
       {activeTab === 'architecture' && (
         <PageTransition key="architecture">
           <ArchitectureView model={model} />
         </PageTransition>
       )}
-
-      {/* ════════ APPLICATIONS ════════ */}
       {activeTab === 'applications' && (
         <PageTransition key="applications">
           <ApplicationsView model={model} />
         </PageTransition>
       )}
-
-      {/* ════════ INFRASTRUCTURE ════════ */}
       {activeTab === 'infrastructure' && (
         <PageTransition key="infrastructure">
           <InfrastructureView model={model} />
         </PageTransition>
       )}
-
-      {/* ════════ TOPOLOGY ════════ */}
       {activeTab === 'topology' && (
         <PageTransition key="topology">
           <TopologyView model={model} />
         </PageTransition>
       )}
-
-      {/* ════════ ARCHITECTURE EXPLORER (C4 Views) ════════ */}
       {activeTab === 'architecture-explorer' && (
         <PageTransition key="architecture-explorer">
           <ArchitectureExplorerView model={model} />
         </PageTransition>
       )}
-
-      {/* ════════ SERVICES ════════ */}
       {activeTab === 'services' && (
         <PageTransition key="services">
           <ServicesView model={model} />
         </PageTransition>
       )}
-
-      {/* ════════ CLASSES ════════ */}
       {activeTab === 'classes' && (
         <PageTransition key="classes">
           <ClassesView model={model} onSelectEntity={setSelectedEntity} />
         </PageTransition>
       )}
-
-      {/* ════════ RISKS ════════ */}
       {activeTab === 'risks' && (
         <PageTransition key="risks">
           <RisksView model={model} />
         </PageTransition>
       )}
-
-      {/* ════════ COMPLIANCE ════════ */}
       {activeTab === 'compliance' && (
         <PageTransition key="compliance">
           <ComplianceView model={model} />
         </PageTransition>
       )}
-
-      {/* ════════ AI INSIGHTS ════════ */}
       {activeTab === 'ai-insights' && (
         <PageTransition key="ai-insights">
-          <AIInsightsView 
-            model={model} 
-            onRunAnalysis={runAnalysis} 
-            analysisStatus={analysisStatus} 
+          <AIInsightsView
+            model={model}
+            onRunAnalysis={runAnalysis}
+            analysisStatus={analysisStatus}
           />
         </PageTransition>
       )}
-
-      {/* ════════ REPORTS ════════ */}
       {activeTab === 'reports' && (
         <PageTransition key="reports">
           <ReportsView model={model} />
         </PageTransition>
       )}
-
-      {/* ════════ TIMELINE ════════ */}
       {activeTab === 'timeline' && (
         <PageTransition key="timeline">
           <TimelineView model={model} />
         </PageTransition>
       )}
-
-      {/* ════════ COMPARE ════════ */}
-      {activeTab === 'compare' && (() => {
-        const compA = sessionStorage.getItem('compareA') || 'v7';
-        const compB = sessionStorage.getItem('compareB') || 'v6';
-        return (
-          <PageTransition key="compare">
-            <CompareView versionA={compA} versionB={compB} model={model} />
-          </PageTransition>
-        );
-      })()}
-
-      {/* ════════ SETTINGS ════════ */}
+      {activeTab === 'compare' &&
+        (() => {
+          const compA = sessionStorage.getItem('compareA') || 'v7';
+          const compB = sessionStorage.getItem('compareB') || 'v6';
+          return (
+            <PageTransition key="compare">
+              <CompareView versionA={compA} versionB={compB} model={model} />
+            </PageTransition>
+          );
+        })()}
       {activeTab === 'integrations' && (
         <PageTransition key="integrations">
           <IntegrationsView />
         </PageTransition>
       )}
-
       {activeTab === 'settings' && (
         <PageTransition key="settings">
           <SettingsView />
         </PageTransition>
       )}
-
-      {/* ════════ EXPORT ════════ */}
       {activeTab === 'export' && (
         <PageTransition key="export">
-          <ExportView projectName={model.project_name || projectId}
-            projectId={projectId} model={model} summary={summary} />
+          <ExportView
+            projectName={model.project_name || projectId}
+            projectId={projectId}
+            model={model}
+            summary={summary}
+          />
         </PageTransition>
       )}
     </div>
   );
 
-  // Right panel with entity details
-  // Filter risks related to the selected entity
-  const entityRisks = selectedEntity && model?.summary?.risks 
-    ? model.summary.risks.filter((risk) => {
-        // Check if risk component matches entity name or type
-        const matchesName = selectedEntity.name && risk.component && 
-                           risk.component.toLowerCase().includes(selectedEntity.name.toLowerCase());
-        const matchesType = selectedEntity.stereotype && risk.component &&
-                           risk.component.toLowerCase().includes(selectedEntity.stereotype.toLowerCase());
-        return matchesName || matchesType;
-      })
-    : [];
+  const entityRisks =
+    selectedEntity && Array.isArray(model?.summary?.risks)
+      ? model.summary.risks.filter((risk: { component?: string }) => {
+          const matchesName =
+            selectedEntity.name &&
+            risk.component &&
+            risk.component.toLowerCase().includes(selectedEntity.name.toLowerCase());
+          const matchesType =
+            selectedEntity.stereotype &&
+            risk.component &&
+            risk.component.toLowerCase().includes(selectedEntity.stereotype.toLowerCase());
+          return Boolean(matchesName || matchesType);
+        })
+      : [];
 
   const panel = (
-    <EntityDetailsPanel 
-      entity={selectedEntity} 
+    <EntityDetailsPanel
+      entity={selectedEntity}
       onClose={() => setSelectedEntity(null)}
       risks={entityRisks}
     />
@@ -360,16 +340,16 @@ export default function ProjectDashboard() {
 
   return (
     <>
-      <MainLayout 
+      <MainLayout
         topbar={topbar}
         sidebar={sidebar}
         main={main}
         panel={selectedEntity ? panel : null}
-        panelOpen={!!selectedEntity}
+        panelOpen={Boolean(selectedEntity)}
         onPanelClose={() => setSelectedEntity(null)}
       />
       {showImportModal && (
-        <NewProjectModal 
+        <NewProjectModal
           onClose={() => setShowImportModal(false)}
           onSuccess={(project) => {
             setShowImportModal(false);

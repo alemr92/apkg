@@ -13,7 +13,7 @@ vi.mock('../hooks', () => ({
   }),
 }));
 
-vi.mock('../components/layout/MainLayout.jsx', () => ({
+vi.mock('../components/layout/MainLayout', () => ({
   MainLayout: ({ main }: { main: React.ReactNode }) => <div>{main}</div>,
 }));
 

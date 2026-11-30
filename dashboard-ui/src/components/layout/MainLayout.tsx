@@ -1,9 +1,18 @@
-﻿import React, { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Drawer2026 } from '../ui/Drawer2026.tsx';
+
+export interface MainLayoutProps {
+  topbar?: ReactNode;
+  sidebar?: ReactNode;
+  main: ReactNode;
+  panel?: ReactNode;
+  panelOpen: boolean;
+  onPanelClose: () => void;
+}
 
 export function MainLayout({
   topbar,
@@ -12,7 +21,7 @@ export function MainLayout({
   panel,
   panelOpen,
   onPanelClose,
-}) {
+}: MainLayoutProps) {
   const theme = useDashboardStore((state) => state.theme);
   const mobileSidebarOpen = useDashboardStore((state) => state.mobileSidebarOpen);
   const setMobileSidebarOpen = useDashboardStore((state) => state.setMobileSidebarOpen);
