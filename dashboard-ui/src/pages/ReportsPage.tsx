@@ -77,22 +77,31 @@ export function ReportsPage() {
   const handleDownload = async (record: ReportRecord) => {
     setBusyId(record.id);
     setActionError(null);
+    const type = REPORT_TYPES.includes(record.report_type as ReportType)
+      ? (record.report_type as ReportType)
+      : 'onboarding';
     try {
-      const type = REPORT_TYPES.includes(record.report_type as ReportType)
-        ? (record.report_type as ReportType)
-        : 'onboarding';
-      const blob = await api.downloadReport(record.project_id, type);
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = record.filename;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      URL.revokeObjectURL(url);
-      toast.success(t.get('reportsPage.historyDownloaded'));
+      await toast.promise(
+        (async () => {
+          const blob = await api.downloadReport(record.project_id, type);
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement('a');
+          anchor.href = url;
+          anchor.download = record.filename;
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          URL.revokeObjectURL(url);
+          return blob;
+        })(),
+        {
+          loading: t.get('reportsPage.historyDownloading'),
+          success: t.get('reportsPage.historyDownloaded'),
+          error: t.get('reportsPage.historyDownloadError'),
+        },
+      );
     } catch {
-      setActionError(t.get('reportsPage.historyDownloadError'));
+      // `toast.promise` already reported the failure; no duplicate banner.
     } finally {
       setBusyId(null);
     }

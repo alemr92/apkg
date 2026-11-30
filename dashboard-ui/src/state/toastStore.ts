@@ -8,7 +8,7 @@ import { create } from 'zustand';
  * while the `Toaster` component owns rendering, timers and accessibility.
  */
 
-export type ToastTone = 'success' | 'error' | 'info';
+export type ToastTone = 'success' | 'error' | 'info' | 'loading';
 
 export interface ToastItem {
   id: string;
@@ -20,6 +20,16 @@ export interface ToastItem {
 }
 
 export interface ToastOptions {
+  description?: string;
+  duration?: number;
+  id?: string;
+}
+
+/** Messages for `toast.promise`, resolved when the promise settles. */
+export interface ToastPromiseOptions<T> {
+  loading: string;
+  success: string | ((value: T) => string);
+  error: string | ((error: unknown) => string);
   description?: string;
   duration?: number;
   id?: string;
@@ -74,6 +84,34 @@ export const toast = {
   success: (title: string, options?: ToastOptions) => emit('success', title, options),
   error: (title: string, options?: ToastOptions) => emit('error', title, options),
   info: (title: string, options?: ToastOptions) => emit('info', title, options),
+  /**
+   * Track a promise with one toast that starts as loading and is replaced in
+   * place by the success or error state, so a slow action never leaves the
+   * user guessing or stacks a second notification. The returned promise keeps
+   * the original value and rejection.
+   */
+  promise: <T>(promise: Promise<T>, options: ToastPromiseOptions<T>): Promise<T> => {
+    const id = options.id ?? nextId();
+    const base = { id, description: options.description };
+    const duration = options.duration ?? DEFAULT_DURATION;
+
+    emit('loading', options.loading, { ...base, duration: 0 });
+
+    return promise.then(
+      (value) => {
+        const title =
+          typeof options.success === 'function' ? options.success(value) : options.success;
+        emit('success', title, { ...base, duration });
+        return value;
+      },
+      (error: unknown) => {
+        const title =
+          typeof options.error === 'function' ? options.error(error) : options.error;
+        emit('error', title, { ...base, duration });
+        throw error;
+      },
+    );
+  },
   dismiss: (id: string) => useToastStore.getState().dismiss(id),
   clear: () => useToastStore.getState().clear(),
 };

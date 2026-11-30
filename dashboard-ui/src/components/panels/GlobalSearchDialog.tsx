@@ -53,6 +53,9 @@ export function GlobalSearchDialog({ model }: GlobalSearchDialogProps) {
   const query = useSearchStore((s) => s.query);
   const setQuery = useSearchStore((s) => s.setQuery);
   const storeModel = useSearchStore((s) => s.model);
+  const recentQueries = useSearchStore((s) => s.recentQueries);
+  const rememberQuery = useSearchStore((s) => s.rememberQuery);
+  const clearRecentQueries = useSearchStore((s) => s.clearRecentQueries);
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
   const setSelectedComponent = useDashboardStore((s) => s.setSelectedComponent);
   const { t } = useTranslation();
@@ -101,15 +104,19 @@ export function GlobalSearchDialog({ model }: GlobalSearchDialogProps) {
   }, [navigationItems, query]);
 
   const handleSelectNav = (id: string) => {
+    rememberQuery(query);
     setActiveSection(id);
     closeSearch();
   };
 
   const handleSelectEntity = (entity: Entity) => {
+    rememberQuery(query);
     setActiveSection('classes');
     setSelectedComponent(entity);
     closeSearch();
   };
+
+  const showRecent = !query.trim() && recentQueries.length > 0;
 
   const hasResults = filteredNavigation.length > 0 || filteredEntities.length > 0;
 
@@ -154,6 +161,33 @@ export function GlobalSearchDialog({ model }: GlobalSearchDialogProps) {
           <div className="py-6 text-center text-sm text-[var(--muted-foreground)]">
             {t.get('globalSearch.empty')}
           </div>
+        )}
+
+        {showRecent && (
+          <Command.Group
+            heading={t.get('globalSearch.recent')}
+            className="mb-2 px-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[var(--muted-foreground)]"
+          >
+            {recentQueries.map((recent) => (
+              <Command.Item
+                key={recent}
+                value={`recent-${recent}`}
+                onSelect={() => setQuery(recent)}
+                className="flex cursor-pointer items-center gap-3 rounded-xl p-2.5 text-xs font-semibold text-[var(--muted-foreground)] outline-none aria-selected:bg-[var(--surface-muted)] aria-selected:text-[var(--foreground)]"
+              >
+                <Clock className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                <span className="truncate">{recent}</span>
+              </Command.Item>
+            ))}
+            <Command.Item
+              value="recent-clear"
+              onSelect={() => clearRecentQueries()}
+              className="flex cursor-pointer items-center gap-3 rounded-xl p-2.5 text-[11px] font-medium text-[var(--muted-foreground)] outline-none aria-selected:bg-[var(--surface-muted)] aria-selected:text-[var(--foreground)]"
+            >
+              <X className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
+              <span>{t.get('globalSearch.clearRecent')}</span>
+            </Command.Item>
+          </Command.Group>
         )}
 
         {filteredNavigation.length > 0 && (

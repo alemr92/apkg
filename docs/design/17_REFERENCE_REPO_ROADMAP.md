@@ -35,10 +35,10 @@ superficie real de APKG y su estado.
 | `emilkowalski/vaul` | Drawer con gestos y snap points | Rechazar gestos; endurecer el drawer propio | `Drawer2026` con foco, Escape y `aria-modal` | ✅ |
 | `storybookjs/storybook` | Taller de componentes aislado | Sustituir por galería dev determinista | `visual-gallery.html` + `VisualGallery` | ✅ |
 | `emilkowalski/sonner` | Toasts apilados, promesas, rich colors | Adaptar store y viewport propios | `toastStore`, `Toaster`, `ToastCard` | ✅ |
-| `emilkowalski/sonner` | `toast.promise` para operaciones lentas | Adaptar sin instalar | `toastStore` | ⏳ |
+| `emilkowalski/sonner` | `toast.promise` para operaciones lentas | Adaptar sin instalar | `toastStore`, `Toaster`, `ReportsPage` | ✅ |
 | `pbakaus/impeccable` | Crítica de jerarquía, contraste y honestidad | Adoptar como proceso | Checklists de diseño y revisión | ✅ |
 | `dip/cmdk` | Command palette accesible | Adoptar | `GlobalSearchDialog` | ✅ |
-| `dip/cmdk` | Historial de búsquedas recientes | Adaptar si hay uso real | `searchStore` | ⏳ |
+| `dip/cmdk` | Historial de búsquedas recientes | Adaptar con almacenamiento local y borrado explícito | `searchStore`, `GlobalSearchDialog` | ✅ |
 | `radix-ui/primitives` | Dialog, focus management, tabs | Usar lo ya instalado | Dialog vía `cmdk`; drawer propio | ✅ |
 | `shadcn-ui/ui` | Primitivas copy-paste y tokens semánticos | Adaptar sin CLI | `src/components/ui`, `styles.css` | ✅ |
 | `shadcn-ui/ui` | Formularios con ayuda y error por campo | Adaptar | Informes, Ajustes (retención y umbrales) | ✅ |
@@ -53,8 +53,8 @@ superficie real de APKG y su estado.
 | ~~F3-8~~ | ~~Evaluación de analizadores adicionales~~ | ✅ Documento 18, TypeScript/JavaScript registrados y capacidades honestas | Cerrada |
 | M-07 | Migración incremental a TypeScript estricto | `tsc --noEmit` disponible y al menos un módulo migrado sin `any` nuevos | Media |
 | M-14b | Entrega externa de informes programados | Fuera del alcance local-first: requiere SMTP/webhooks y credenciales | Baja |
-| UI-1 | `toast.promise` local | Helper que muestre carga, éxito y error con el mismo store, sin duplicar toasts | Baja |
-| UI-2 | Búsquedas recientes en la paleta | Solo si se demuestra uso; persistencia local y borrado explícito | Baja |
+| ~~UI-1~~ | ~~`toast.promise` local~~ | ✅ Helper en `toastStore`, icono `loading` accesible e integración en `ReportsPage` | Cerrada |
+| ~~UI-2~~ | ~~Búsquedas recientes en la paleta~~ | ✅ `recentQueries` persistido en `localStorage` con borrado explícito en `GlobalSearchDialog` | Cerrada |
 
 ## 4. Cerrado
 
@@ -98,7 +98,20 @@ Antes de abrir una mejora de UI:
 
 | Comprobación | Resultado |
 | --- | --- |
-| `vitest run` | 44 archivos / 188 pruebas correctas |
+| `vitest run` | 44 archivos / 193 pruebas correctas |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e/test_mobile_density.py -q` | 3 pruebas móviles correctas (320 px) |
-| `vite build` + `check:bundle` | Correcto; 1.373,2 KB / 1.450 KB |
+| `vite build` + `check:bundle` | Correcto; 1.373,9 KB / 1.450 KB |
 | Navegador real | Cartera, servicios, informes y ajustes revisados en escritorio y 320 px |
+
+## 8. Otros repositorios y skills evaluados (no reabrir)
+
+| Categoría / Repositorios | Utilidad real para APKG | Decisión |
+| --- | --- | --- |
+| Skills anti-AI-slop y pulido UI (`ThinkUI`, `uizze.com`, `taste-skill`, `ui-ux-pro-max-skill`, `emil-design-eng`, `improve-animations`, `apple-design`, `beautiful-shadows`, `better-ui`, `frontend-design`, `design-review`, `adapt`, `vercel-labs`, `make-interfaces-feel-better`) | Criterios de jerarquía, contraste, sombras y movimiento | **Solo proceso de revisión**; los tokens OKLCH, `MotionConfig`, `Drawer2026`, `Toaster` y `GlobalSearchDialog` ya cubren la app sin añadir dependencias. |
+| `anthropics/skills` (`web-artifacts-builder`) | HTML interactivo autocontenido en un archivo | **Ya cubierto** por `npm run build:static` (`scripts/build-static.mjs` + `inlineDynamicImports`). |
+| `tt-a1i/archify` | Diagramas de arquitectura HTML con temas y exportación SVG/PNG/WebM | **Solo documentación/dev** (`archify` instalado como skill); la app ya exporta SVG/PNG en Mermaid y ReactFlow (`diagramExport.ts`). |
+| `Graphify-Labs/graphify` | Convertir código/docs en grafo de conocimiento consultable | **Ya cubierto** por el propio motor de análisis de APKG (`apkg/graph/`, `ArchitectureExplorerView`, `GlobalSearchDialog`). |
+| `google/langextract` | Extracción estructurada con trazabilidad a fuente | **Principio ya aplicado** en los analizadores y recomendaciones de APKG (todas las evidencias enlazan a ficheros reales). |
+| `ChromeDevTools/chrome-devtools-mcp` | Automatización e inspección de navegador para agentes | **Ya cubierto** por Playwright E2E (`tests/e2e/`) y `webapp-testing` en desarrollo. |
+| Skills de flujo de ingeniería (`ponytail`, `obra/superpowers`, `addyosmani/agent-skills`, `mattpocock/skills`, `awesome-claude-skills`, `libraries.dev`) | Reutilización, TDD, revisión y control de alcance | **Solo proceso de desarrollo**; sin impacto en el runtime de APKG. |
+| Ecosistema agéntico Google (`gemini-cli`, `gemini-api-cli`, `cookbook`, `gemini-skills`, `adk-python`, `adk-recipes`, `agents-cli`, `agent-starter-pack`, `google/skills`, `stitch-skills`, `elephant-goldfish-model`, `ax`, `A2A`, `agentmesh`, `genkit`, `mcp-toolbox`, `mantis`) | Orquestación de agentes, LLMs y servidores MCP externos | **Fuera de alcance** mientras APKG siga siendo análisis estático determinista y local-first sin runtime agéntico embebido. |

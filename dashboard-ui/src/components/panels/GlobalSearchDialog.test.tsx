@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { useSearchStore } from '@/state/searchStore';
@@ -22,12 +22,19 @@ function openSearch() {
 
 describe('GlobalSearchDialog', () => {
   beforeEach(() => {
+    localStorage.clear();
     useDashboardStore.setState({
       locale: 'es',
       activeSection: 'home',
       selectedComponent: null,
     });
-    useSearchStore.setState({ isOpen: false, query: '', selectedIndex: 0, model: null });
+    useSearchStore.setState({
+      isOpen: false,
+      query: '',
+      selectedIndex: 0,
+      model: null,
+      recentQueries: [],
+    });
   });
 
   it('renders an accessible command palette with localized copy', () => {
@@ -109,5 +116,50 @@ describe('GlobalSearchDialog', () => {
     render(<GlobalSearchDialog />);
 
     expect(screen.getByRole('option', { name: /UserService/ })).toBeInTheDocument();
+  });
+
+  it('remembers a query that led to a result and offers it next time', async () => {
+    openSearch();
+    render(<GlobalSearchDialog model={model} />);
+
+    fireEvent.change(
+      screen.getByPlaceholderText('Buscar clases, servicios, endpoints, dependencias...'),
+      { target: { value: 'order' } },
+    );
+    fireEvent.click(await screen.findByRole('option', { name: /OrderController/ }));
+
+    await waitFor(() => expect(useSearchStore.getState().isOpen).toBe(false));
+    expect(useSearchStore.getState().recentQueries).toEqual(['order']);
+    expect(JSON.parse(localStorage.getItem('apkg.recentSearches.v1') || '[]')).toEqual(['order']);
+
+    act(() => {
+      useSearchStore.setState({ isOpen: true, query: '' });
+    });
+
+    expect(await screen.findByText('Recientes')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('option', { name: 'order' }));
+
+    expect(useSearchStore.getState().query).toBe('order');
+    expect(screen.getByRole('option', { name: /OrderController/ })).toBeInTheDocument();
+  });
+
+  it('clears recent searches only when the user asks', async () => {
+    useSearchStore.setState({ recentQueries: ['order', 'user'] });
+    openSearch();
+    render(<GlobalSearchDialog model={model} />);
+
+    fireEvent.click(screen.getByRole('option', { name: 'order' }));
+    expect(useSearchStore.getState().recentQueries).toEqual(['order', 'user']);
+
+    act(() => {
+      useSearchStore.setState({ query: '' });
+    });
+    fireEvent.click(
+      await screen.findByRole('option', { name: 'Borrar búsquedas recientes' }),
+    );
+
+    expect(useSearchStore.getState().recentQueries).toEqual([]);
+    expect(screen.queryByText('Recientes')).not.toBeInTheDocument();
+    expect(localStorage.getItem('apkg.recentSearches.v1')).toBeNull();
   });
 });

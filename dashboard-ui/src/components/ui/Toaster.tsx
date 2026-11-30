@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
-import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info, Loader2, X } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useToastStore, type ToastItem } from '@/state/toastStore';
 
 const TONE_STYLES: Record<
   ToastItem['tone'],
-  { color: string; icon: typeof CheckCircle2; labelKey: string }
+  { color: string; icon: typeof CheckCircle2; labelKey: string; spin?: boolean }
 > = {
   success: {
     color: 'var(--emerald)',
@@ -21,6 +21,12 @@ const TONE_STYLES: Record<
     color: 'var(--sky)',
     icon: Info,
     labelKey: 'toast.infoLabel',
+  },
+  loading: {
+    color: 'var(--muted-foreground)',
+    icon: Loader2,
+    labelKey: 'toast.loadingLabel',
+    spin: true,
   },
 };
 
@@ -47,9 +53,11 @@ export function ToastCard({ item }: { item: ToastItem }) {
         style={{ background: `color-mix(in oklch, ${tone.color} 14%, transparent)`, color: tone.color }}
         aria-hidden="true"
       >
-        <Icon size={15} />
+        <Icon size={15} className={tone.spin ? 'animate-spin' : undefined} />
       </span>
       <div className="min-w-0 flex-1">
+        {/* The icon color is decorative; the tone is announced in text. */}
+        <span className="sr-only">{t.get(tone.labelKey)}: </span>
         <p className="text-xs font-semibold leading-snug">{item.title}</p>
         {item.description && (
           <p className="mt-0.5 text-[11px] leading-snug text-[var(--muted-foreground)]">

@@ -49,4 +49,60 @@ describe('Toaster', () => {
 
     expect(screen.getByRole('button', { name: 'Dismiss notification' })).toBeInTheDocument();
   });
+
+  it('announces the tone in text, not only through color', () => {
+    render(<Toaster />);
+
+    act(() => {
+      toast.error('No se pudo generar el informe.');
+    });
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Error: No se pudo generar el informe.');
+  });
+
+  it('turns a loading toast into its success state without stacking', async () => {
+    let resolve!: (value: string) => void;
+    const pending = new Promise<string>((done) => {
+      resolve = done;
+    });
+    render(<Toaster />);
+
+    act(() => {
+      void toast.promise(pending, {
+        loading: 'Generando el informe…',
+        success: 'Informe listo.',
+        error: 'No se pudo generar.',
+      });
+    });
+
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getByRole('status')).toHaveTextContent('En curso: Generando el informe…');
+
+    await act(async () => {
+      resolve('ok');
+      await pending;
+    });
+
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getByRole('status')).toHaveTextContent('Éxito: Informe listo.');
+  });
+
+  it('turns a loading toast into its error state and keeps the rejection', async () => {
+    const failure = new Error('network');
+    const pending = Promise.reject(failure);
+    render(<Toaster />);
+
+    await act(async () => {
+      await expect(
+        toast.promise(pending, {
+          loading: 'Generando el informe…',
+          success: 'Informe listo.',
+          error: (error) => `Falló: ${(error as Error).message}`,
+        }),
+      ).rejects.toBe(failure);
+    });
+
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(screen.getByRole('alert')).toHaveTextContent('Error: Falló: network');
+  });
 });
