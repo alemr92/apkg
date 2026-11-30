@@ -28,6 +28,7 @@ import { TopologyView } from '../components/views/TopologyView.tsx';
 import { ArchitectureExplorerView } from '../components/views/ArchitectureExplorerView.tsx';
 import { IntegrationsView } from '../components/views/IntegrationsView.tsx';
 import { NewProjectModal } from '../components/shared/NewProjectModal';
+import { KeyboardShortcutsDialog } from '../components/panels/KeyboardShortcutsDialog';
 
 function readDimensionScore(value: unknown, fallback = 0): number {
   if (typeof value === 'number') return value;
@@ -358,6 +359,7 @@ export default function ProjectDashboard() {
           }}
         />
       )}
+      <KeyboardShortcutsDialog />
     </>
   );
 }

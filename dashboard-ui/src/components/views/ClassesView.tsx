@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import type { AnalysisModel } from '@/types';
-import { Boxes, Search } from 'lucide-react';
+import { Boxes, Search, X } from 'lucide-react';
 import { usePagination } from '@/hooks/usePagination';
 import { Pagination } from '@/components/ui/Pagination';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useDashboardStore } from '@/state/dashboardStore';
 
 interface ClassesViewProps {
   model: AnalysisModel;
@@ -52,6 +53,8 @@ function classComplexity(cls: any): number {
 export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
+  const componentType = useDashboardStore((s) => s.filters.componentType);
+  const setFilters = useDashboardStore((s) => s.setFilters);
 
   const classes = useMemo(() => {
     const universal = (model as any)?.universal?.classes;
@@ -82,16 +85,29 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
-    const list = query
-      ? classes.filter(
-          (item: any) =>
-            (item.name || '').toLowerCase().includes(query) ||
-            (item.package || '').toLowerCase().includes(query) ||
-            (item.stereotype || item.kind || '').toLowerCase().includes(query),
-        )
-      : classes;
+    let list = classes;
+    if (componentType) {
+      const target = componentType.toLowerCase();
+      list = list.filter((item: any) => {
+        const rawType = String(item.stereotype || item.kind || item.type || '').toLowerCase();
+        if (target === 'other') {
+          return !['controller', 'restcontroller', 'service', 'repository', 'dto', 'config'].some((k) =>
+            rawType.includes(k),
+          );
+        }
+        return rawType.includes(target);
+      });
+    }
+    if (query) {
+      list = list.filter(
+        (item: any) =>
+          (item.name || '').toLowerCase().includes(query) ||
+          (item.package || '').toLowerCase().includes(query) ||
+          (item.stereotype || item.kind || '').toLowerCase().includes(query),
+      );
+    }
     return [...list].sort((a: any, b: any) => classLoc(b) - classLoc(a));
-  }, [classes, search]);
+  }, [classes, search, componentType]);
 
   const pagination = usePagination(filtered, 25);
 
@@ -107,7 +123,18 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
           </span>
         }
         actions={
-          <div className="relative w-56">
+          <div className="flex items-center gap-2">
+            {componentType && (
+              <button
+                type="button"
+                onClick={() => setFilters({ componentType: null })}
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1.5 text-xs font-medium text-[var(--foreground)] hover:border-[var(--border-strong)]"
+              >
+                <span>{componentType}</span>
+                <X size={12} aria-hidden="true" />
+              </button>
+            )}
+            <div className="relative w-56">
             <Search
               size={14}
               className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"
@@ -120,6 +147,7 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
               aria-label={t.get('classesView.searchAria')}
               className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] py-2 pl-8 pr-3 text-sm text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
             />
+          </div>
           </div>
         }
       />

@@ -4,6 +4,7 @@ import type { AnalysisModel } from '@/types';
 import { EmptyState } from '@/components/premium';
 import { Boxes } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useDashboardStore } from '@/state/dashboardStore';
 
 interface AssetsDonutProps {
   model?: AnalysisModel;
@@ -11,16 +12,25 @@ interface AssetsDonutProps {
 
 export function AssetsDonut({ model }: AssetsDonutProps) {
   const { t } = useTranslation();
+  const setFilters = useDashboardStore((s) => s.setFilters);
+  const setActiveSection = useDashboardStore((s) => s.setActiveSection);
+
+  const handleSelectType = (typeKey: string) => {
+    setFilters({ componentType: typeKey });
+    setActiveSection('classes');
+  };
+
   const data = useMemo(() => {
     if (!model?.entities) return [];
     const e = model.entities as any;
     return [
-      { name: t.get('assetsDonut.controllers'), value: e.controllers?.length || 0, color: 'var(--gold)' },
-      { name: t.get('assetsDonut.services'), value: e.services?.length || 0, color: 'var(--teal)' },
-      { name: t.get('assetsDonut.repositories'), value: e.repositories?.length || 0, color: 'var(--rose)' },
-      { name: t.get('assetsDonut.dtos'), value: e.dtos?.length || 0, color: 'var(--sky)' },
-      { name: t.get('assetsDonut.configs'), value: e.configs?.length || 0, color: 'var(--emerald)' },
+      { key: 'controller', name: t.get('assetsDonut.controllers'), value: e.controllers?.length || 0, color: 'var(--gold)' },
+      { key: 'service', name: t.get('assetsDonut.services'), value: e.services?.length || 0, color: 'var(--teal)' },
+      { key: 'repository', name: t.get('assetsDonut.repositories'), value: e.repositories?.length || 0, color: 'var(--rose)' },
+      { key: 'dto', name: t.get('assetsDonut.dtos'), value: e.dtos?.length || 0, color: 'var(--sky)' },
+      { key: 'config', name: t.get('assetsDonut.configs'), value: e.configs?.length || 0, color: 'var(--emerald)' },
       {
+        key: 'other',
         name: t.get('assetsDonut.other'),
         value: (e.mappers?.length || 0) + (e.entities?.length || 0),
         color: 'var(--coral)',
@@ -79,23 +89,29 @@ export function AssetsDonut({ model }: AssetsDonutProps) {
           </div>
         </div>
 
-        <ul className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <ul className="flex min-w-0 flex-1 flex-col gap-1">
           {data.map((item) => {
             const pct = Math.round((item.value / total) * 100);
             return (
-              <li key={item.name} className="flex items-center justify-between gap-2 text-[11px]">
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <span
-                    className="h-1.5 w-1.5 flex-shrink-0 rounded-full"
-                    style={{ background: item.color }}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate text-[var(--muted-foreground)]">{item.name}</span>
-                </span>
-                <span className="flex-shrink-0 tabular-nums text-[var(--foreground)]">
-                  {item.value}
-                  <span className="ml-1 text-[10px] text-[var(--faint-foreground)]">{pct}%</span>
-                </span>
+              <li key={item.name}>
+                <button
+                  type="button"
+                  onClick={() => handleSelectType(item.key)}
+                  className="flex w-full items-center justify-between gap-2 rounded-md px-1.5 py-0.5 text-[11px] transition-colors hover:bg-[var(--surface-muted)]"
+                >
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span
+                      className="h-1.5 w-1.5 flex-shrink-0 rounded-full"
+                      style={{ background: item.color }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate text-[var(--muted-foreground)]">{item.name}</span>
+                  </span>
+                  <span className="flex-shrink-0 tabular-nums text-[var(--foreground)]">
+                    {item.value}
+                    <span className="ml-1 text-[10px] text-[var(--faint-foreground)]">{pct}%</span>
+                  </span>
+                </button>
               </li>
             );
           })}

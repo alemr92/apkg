@@ -3,6 +3,7 @@ import type { AnalysisModel, Summary } from '@/types';
 import { KpiCard2026 } from '../ui/KpiCard2026.tsx';
 import { SectionHeader } from '../premium';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useDashboardStore } from '@/state/dashboardStore';
 
 interface KPICardsSectionProps {
   model: AnalysisModel;
@@ -29,6 +30,7 @@ function bandFor(score: number, t: { get: (key: string) => string }): { label: s
 
 export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
   const { t } = useTranslation();
+  const setActiveSection = useDashboardStore((s) => s.setActiveSection);
   const kpiData = useMemo(() => {
     const score = summary?.score || {};
     const overall = typeof score.overall === 'number' ? Math.round(score.overall) : 0;
@@ -70,6 +72,7 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
     tone: Tone;
     progress?: number;
     tooltip: string;
+    targetSection: string;
   }> = [
     {
       label: t.get('kpiCards.score'),
@@ -79,6 +82,7 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
       tone: band.tone,
       progress: kpiData.overall,
       tooltip: t.get('kpiCards.scoreTooltip'),
+      targetSection: 'architecture',
     },
     {
       label: t.get('kpiCards.complexity'),
@@ -88,6 +92,7 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
       tone: 'teal',
       progress: kpiData.complexity,
       tooltip: t.get('kpiCards.complexityTooltip'),
+      targetSection: 'architecture',
     },
     {
       label: t.get('kpiCards.coupling'),
@@ -97,6 +102,7 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
       tone: 'sky',
       progress: kpiData.coupling,
       tooltip: t.get('kpiCards.couplingTooltip'),
+      targetSection: 'topology',
     },
     {
       label: t.get('kpiCards.maintainability'),
@@ -106,6 +112,7 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
       tone: 'emerald',
       progress: kpiData.maintainability,
       tooltip: t.get('kpiCards.maintainabilityTooltip'),
+      targetSection: 'architecture',
     },
     {
       label: t.get('kpiCards.findings'),
@@ -113,6 +120,7 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
       hint: t.get('kpiCards.findingsHint'),
       tone: 'rose',
       tooltip: t.get('kpiCards.findingsTooltip'),
+      targetSection: 'risks',
     },
     {
       label: t.get('kpiCards.criticalRisks'),
@@ -120,6 +128,7 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
       hint: kpiData.criticalRisks > 0 ? t.get('kpiCards.criticalYes') : t.get('kpiCards.criticalNo'),
       tone: 'coral',
       tooltip: t.get('kpiCards.criticalTooltip'),
+      targetSection: 'risks',
     },
   ];
 
@@ -140,6 +149,7 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
             tone={card.tone}
             progress={card.progress}
             tooltip={card.tooltip}
+            onClick={() => setActiveSection(card.targetSection)}
           />
         ))}
       </div>
