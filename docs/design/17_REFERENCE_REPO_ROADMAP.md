@@ -64,7 +64,7 @@ superficie real de APKG y su estado.
 | F3-9 | Densidad móvil de tablas, acciones y formularios | `68979ea1`, `3b17b22b` |
 | F1-7b | Ayuda y errores por campo en formularios densos | `8e470998` |
 | F1-11 | Movimiento y `prefers-reduced-motion` | `0aba5f52` |
-| F3-8 | Evaluación de analizadores y soporte TypeScript/JavaScript | pendiente de commit |
+| F3-8 | Evaluación de analizadores y soporte TypeScript/JavaScript | `1ff5a3cb` |
 
 ## 5. Qué no se vuelve a proponer
 
@@ -100,5 +100,5 @@ Antes de abrir una mejora de UI:
 | --- | --- |
 | `vitest run` | 44 archivos / 188 pruebas correctas |
 | `APKG_E2E_URL=http://127.0.0.1:5174 pytest tests/e2e/test_mobile_density.py -q` | 3 pruebas móviles correctas (320 px) |
-| `vite build` + `check:bundle` | Correcto; 1.372,0 KB / 1.450 KB |
+| `vite build` + `check:bundle` | Correcto; 1.373,2 KB / 1.450 KB |
 | Navegador real | Cartera, servicios, informes y ajustes revisados en escritorio y 320 px |

@@ -140,6 +140,8 @@ Ambos se anularon temporalmente para validar contra la API real y se restauraron
 | `8e470998` | `feat(forms): add field help and validation to dense settings forms` | Ayuda, `aria-describedby` y validación del intervalo |
 | `97145a16` | `docs: add a single reference-repository adoption roadmap` | Documento 17 y cola pendiente única |
 | `0aba5f52` | `feat(a11y): honor reduced motion across framer animations` | `MotionConfig`, reset CSS y limpieza de animaciones muertas |
+| `1ff5a3cb` | `feat(analysis): analyze TypeScript and JavaScript projects` | Parser TS/JS, filtro por lenguaje, capacidades y documento 18 |
+| `57160b58` | `feat(projects): persist the detected language` | Esquema v6, relleno desde `model.json` y lenguaje real en las tarjetas |
 
 ### Validación acumulada de las mejoras
 
@@ -159,4 +161,4 @@ Navegador real → Vistas, exportaciones, teclado y redirección legacy sin erro
 git diff --check → sin errores
 ```
 
-La evidencia detallada está en `13_APPLIED_IMPR                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+La evidencia detallada está en `13_APPLIED_IMPROVEMENTS.md`.

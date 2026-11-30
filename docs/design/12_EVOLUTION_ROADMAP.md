@@ -284,4 +284,3 @@ Se baja prioridad si: no tiene usuario claro, duplica una capacidad existente o 
 | F3 | Escalar | 24 semanas | Cartera, seguridad y retirada de legacy |
 
 El orden es deliberado: primero se protege la confianza en lo que ya existe, después se reduce el coste de cambio, luego se añade valor diferencial y solo al final se escala. Saltar fases multiplica el riesgo de repetir la deuda actual con más superficie. A 12 de noviembre de 2026, F0 y F2 están parcialmente adelantadas por las mejoras aplicadas; el E2E de rutas críticas ya existe, mientras que TypeScript estricto, consolidación de grafos, regresión visual y observabilidad siguen siendo las dependencias críticas.
-                                                                                                                                       
