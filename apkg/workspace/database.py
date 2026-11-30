@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from typing import Any, Generator
 
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 SHARED_SQL = """
 CREATE TABLE IF NOT EXISTS snapshots (
@@ -199,12 +199,21 @@ def _sqlite_migration_v3(conn: sqlite3.Connection) -> None:
     )
 
 
+def _sqlite_migration_v6(conn: sqlite3.Connection) -> None:
+    """Add the detected language column without failing on a partial retry."""
+    existing = {row[1] for row in conn.execute("PRAGMA table_info(projects)")}
+    if "language" not in existing:
+        conn.execute("ALTER TABLE projects ADD COLUMN language TEXT")
+
+
 def _run_migrations(conn: sqlite3.Connection, target: int) -> None:
     current = _get_schema_version(conn)
     for v in range(current + 1, target + 1):
         sql = MIGRATIONS.get(v)
         if v == 3:
             _sqlite_migration_v3(conn)
+        elif v == 6:
+            _sqlite_migration_v6(conn)
         elif sql:
             conn.executescript(sql)
         conn.execute(
@@ -270,6 +279,9 @@ MIGRATIONS: dict[int, str] = {
         );
         CREATE INDEX IF NOT EXISTS idx_report_schedules_due
             ON report_schedules(enabled, next_run_at);
+    """,
+    6: """
+        ALTER TABLE projects ADD COLUMN IF NOT EXISTS language TEXT;
     """,
 }
 

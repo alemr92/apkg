@@ -532,6 +532,15 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 - La evaluación y los límites quedan en `18_ANALYZER_EVALUATION.md`; no se añaden dependencias obligatorias.
 - Verificado con `pytest` (23 pruebas focalizadas y 1.150 correctas en total), `vitest` (44 archivos / 188 correctas), `vite build` y `check-bundle` (1.373,2 KB / 1.450 KB).
 
+### 2.54 lenguaje detectado persistido y visible en las tarjetas
+
+- El esquema v6 añade `projects.language`; el análisis guarda el lenguaje dominante que ya devolvía `metadata.detection.language`, sin recalcular nada nuevo.
+- `WorkspaceManager.backfill_project_languages()` rellena una sola vez los proyectos analizados antes del cambio leyendo su `model.json`; no inventa valores si no hay modelo.
+- Las tarjetas de Inicio y Proyectos dejan de mostrar “Lenguaje no detectado” en repositorios analizados y muestran `Java`, `TypeScript`, `Python` o `JavaScript`.
+- La migración SQLite es idempotente (`PRAGMA table_info` antes del `ALTER`) para tolerar reintentos parciales; PostgreSQL usa `ADD COLUMN IF NOT EXISTS`.
+- Los tipos generados de la API incorporan `language`, por lo que la prueba de deriva sigue pasando sin ediciones manuales.
+- Verificado con `pytest tests/test_project_language.py` (6 correctas) y `pytest tests/test_workspace_snapshots.py tests/test_workspace_atomic_writes.py tests/test_openapi_types.py` (19 correctas).
+
 ---
 
 ## 3. Validación acumulada
@@ -542,6 +551,7 @@ Los mayores chunks son `LegacyDashboard` (204,7 KB), `vendor-charts` (163,8 KB),
 | `pytest tests/test_worker_retries.py tests/test_worker_observability.py tests/test_worker.py tests/test_analysis_trigger.py tests/test_analysis_websocket.py` | 54 pruebas correctas |
 | `pytest tests/test_openapi_types.py` | 2 pruebas correctas |
 | `pytest tests/test_workspace_snapshots.py tests/test_snapshot_api.py` | 19 pruebas correctas |
+| `pytest tests/test_project_language.py` | 6 pruebas correctas (migración v6 y relleno del lenguaje) |
 | `pytest tests/test_report_history.py tests/test_openapi_types.py` | 6 pruebas correctas |
 | `pytest tests/test_report_schedules.py` | 8 pruebas correctas |
 | `pytest tests/test_security_headers.py tests/test_api_auth.py` | 8 pruebas correctas |

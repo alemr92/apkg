@@ -36,6 +36,7 @@ class ProjectResponse(BaseModel):
     updated_at: str
     has_model: bool = False
     keep_snapshots: int = 0
+    language: str | None = None
 
 
 class PortfolioTrend(BaseModel):

@@ -254,6 +254,8 @@ def _handle_analysis_job(job: Job) -> dict[str, Any]:
         score = score_data.get("overall_score") or score_data.get("overall")
         grade = score_data.get("overall_grade") or score_data.get("grade")
         smells_count = arch.get("smells", {}).get("summary", {}).get("total_smells", 0)
+        detection = (model.get("metadata") or {}).get("detection") or {}
+        language = (detection.get("language") or {}).get("name") if isinstance(detection, dict) else None
 
         _manager.update_project_stats(
             project_id,
@@ -262,6 +264,7 @@ def _handle_analysis_job(job: Job) -> dict[str, Any]:
             classes_count=classes_count,
             endpoints_count=endpoints_count,
             smells_count=smells_count,
+            language=str(language) if language else None,
         )
 
         _manager.add_history_entry(

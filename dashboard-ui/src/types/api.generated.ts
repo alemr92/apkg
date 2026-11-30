@@ -71,6 +71,7 @@ export interface ProjectResponse {
   updated_at: string;
   has_model?: boolean;
   keep_snapshots?: number;
+  language?: string | null;
 }
 
 export interface PruneRequest {

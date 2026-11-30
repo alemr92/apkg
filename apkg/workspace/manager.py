@@ -86,6 +86,7 @@ class Project:
     created_at: str = ""
     updated_at: str = ""
     keep_snapshots: int = 0
+    language: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -114,11 +115,50 @@ class WorkspaceManager:
 
     def list_projects(self) -> list[Project]:
         """List all registered projects."""
+        self.backfill_project_languages()
         with get_connection(self.db_path) as conn:
             rows = conn.execute(
                 "SELECT * FROM projects ORDER BY updated_at DESC"
             ).fetchall()
             return [Project(**dict(row)) for row in rows]
+
+    def _read_model_language(self, project_id: str) -> str | None:
+        """Read the detected language from a saved model without caching it."""
+        model_path = self.get_model_path(project_id)
+        if not model_path.is_file():
+            return None
+        try:
+            data = json.loads(model_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return None
+        detection = ((data.get("metadata") or {}).get("detection") or {})
+        language = detection.get("language") if isinstance(detection, dict) else None
+        name = language.get("name") if isinstance(language, dict) else None
+        return str(name) if name else None
+
+    def backfill_project_languages(self) -> int:
+        """Fill ``projects.language`` from saved models for older projects.
+
+        The column is new in schema v6; analyses run after the upgrade write it
+        directly. Existing projects are filled once, lazily, so the project
+        cards never show a false "language not detected" for an analyzed repo.
+        """
+        with get_connection(self.db_path) as conn:
+            rows = conn.execute(
+                "SELECT id FROM projects WHERE language IS NULL AND last_analysis_at IS NOT NULL"
+            ).fetchall()
+        updated = 0
+        for row in rows:
+            language = self._read_model_language(row["id"])
+            if not language:
+                continue
+            with get_connection(self.db_path) as conn:
+                conn.execute(
+                    "UPDATE projects SET language = ? WHERE id = ? AND language IS NULL",
+                    (language, row["id"]),
+                )
+            updated += 1
+        return updated
 
     def get_project(self, project_id: str) -> Project | None:
         """Get a project by ID."""
@@ -197,6 +237,7 @@ class WorkspaceManager:
         classes_count: int | None = None,
         endpoints_count: int | None = None,
         smells_count: int | None = None,
+        language: str | None = None,
     ) -> None:
         """Update project statistics after analysis."""
         now = datetime.now(timezone.utc).isoformat()
@@ -219,6 +260,9 @@ class WorkspaceManager:
         if smells_count is not None:
             updates.append("smells_count = ?")
             values.append(smells_count)
+        if language is not None:
+            updates.append("language = ?")
+            values.append(language)
 
         values.append(project_id)
 
