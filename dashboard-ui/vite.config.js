@@ -7,10 +7,10 @@ const inlineDynamicImports = Boolean(process.env.APKG_MODEL_PATH);
 
 function manualChunks(id) {
   if (!id.includes('node_modules')) return undefined;
-  // Mermaid and Cytoscape are loaded through dynamic imports and already split
-  // into their own chunks. Grouping them here would pull every diagram renderer
-  // into a single oversized vendor bundle.
-  if (id.includes('mermaid') || id.includes('cytoscape')) return undefined;
+  // Mermaid is loaded through dynamic imports and already split into its own
+  // chunk. Grouping it here would pull the diagram renderer into a single
+  // oversized vendor bundle.
+  if (id.includes('mermaid')) return undefined;
   if (id.includes('reactflow') || id.includes('@xyflow')) return 'vendor-graphs';
   if (id.includes('recharts') || id.includes('d3-')) return 'vendor-charts';
   if (id.includes('framer-motion')) return 'vendor-motion';

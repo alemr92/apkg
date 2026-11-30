@@ -44,8 +44,11 @@ vi.mock('../hooks', () => ({
   }),
 }));
 
-vi.mock('cytoscape', () => ({
-  default: vi.fn(() => ({ destroy: vi.fn() })),
+vi.mock('reactflow', () => ({
+  default: ({ children }: { children?: React.ReactNode }) => <div data-testid="reactflow-mock">{children}</div>,
+  Background: () => null,
+  MarkerType: { ArrowClosed: 'arrowclosed' },
+  Position: { Left: 'left', Right: 'right' },
 }));
 
 vi.mock('../components/ui/PageTransition', () => ({

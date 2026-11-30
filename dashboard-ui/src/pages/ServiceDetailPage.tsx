@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Activity, ShieldAlert, Sparkles, Code, GitBranch, Cpu, Compass, Layout } from 'lucide-react';
-import cytoscape from 'cytoscape';
+import ReactFlow, { Background, MarkerType, Position, type Edge, type Node } from 'reactflow';
+import 'reactflow/dist/style.css';
 import { useAnalysisModel } from '../hooks';
 import { useDashboardStore } from '../state/dashboardStore';
 import { useTranslation } from '../hooks/useTranslation';
@@ -31,8 +32,6 @@ export function ServiceDetailPage() {
   const { model, isLoading, runAnalysis, analysisStatus } = useAnalysisModel(projectId);
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const cyRef = useRef<any>(null);
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
 
   const [selectedMethod, setSelectedMethod] = useState<any>(null);
@@ -119,176 +118,110 @@ export function ServiceDetailPage() {
   }, [methods, selectedMethod]);
 
   // Calculate local neighbors graph data
-  const { nodes, edges } = useMemo(() => {
-    if (!model || !service) return { nodes: [], edges: [] };
-
-    const nodesList: any[] = [];
-    const edgesList: any[] = [];
-
-    // Central node
-    nodesList.push({
-      data: {
-        id: service.name,
-        label: service.name,
-        layer: service.stereotype || 'service',
-        isCentral: true,
-      }
-    });
+  const { flowNodes, flowEdges } = useMemo(() => {
+    if (!model || !service) {
+      return { flowNodes: [] as Node[], flowEdges: [] as Edge[] };
+    }
 
     const raw = (model.entities as unknown) as Record<string, any[]>;
+    const incoming: Array<{ id: string; layer: string }> = [];
+    const outgoing: Array<{ id: string; layer: string }> = [];
 
-    // Incoming nodes & edges
     for (const key of Object.keys(raw)) {
       const items = Array.isArray(raw[key]) ? raw[key] : [];
-      items.forEach(e => {
-        if (e.name !== service.name && e.dependencies?.includes(service.name)) {
-          if (!nodesList.some(n => n.data.id === e.name)) {
-            nodesList.push({
-              data: {
-                id: e.name,
-                label: e.name,
-                layer: e.stereotype || 'controller',
-                isIncoming: true,
-              }
-            });
-          }
-          edgesList.push({
-            data: {
-              id: `edge-${e.name}-${service.name}`,
-              source: e.name,
-              target: service.name,
-            }
-          });
+      items.forEach((e) => {
+        if (
+          e.name !== service.name &&
+          e.dependencies?.includes(service.name) &&
+          !incoming.some((n) => n.id === e.name)
+        ) {
+          incoming.push({ id: e.name, layer: e.stereotype || 'controller' });
         }
       });
     }
 
-    // Outgoing nodes & edges
-    const deps = service.dependencies || [];
-    deps.forEach((depName: string) => {
-      if (depName !== service.name) {
-        if (!nodesList.some(n => n.data.id === depName)) {
-          let depStereotype = 'repository';
-          for (const key of Object.keys(raw)) {
-            const items = Array.isArray(raw[key]) ? raw[key] : [];
-            const found = items.find(e => e.name === depName);
-            if (found) {
-              depStereotype = found.stereotype || 'service';
-              break;
-            }
+    (service.dependencies || []).forEach((depName: string) => {
+      if (depName !== service.name && !outgoing.some((n) => n.id === depName)) {
+        let depStereotype = 'repository';
+        for (const key of Object.keys(raw)) {
+          const items = Array.isArray(raw[key]) ? raw[key] : [];
+          const found = items.find((e) => e.name === depName);
+          if (found) {
+            depStereotype = found.stereotype || 'service';
+            break;
           }
-
-          nodesList.push({
-            data: {
-              id: depName,
-              label: depName,
-              layer: depStereotype,
-              isOutgoing: true,
-            }
-          });
         }
-        edgesList.push({
-          data: {
-            id: `edge-${service.name}-${depName}`,
-            source: service.name,
-            target: depName,
-          }
-        });
+        outgoing.push({ id: depName, layer: depStereotype });
       }
     });
 
-    return { nodes: nodesList, edges: edgesList };
-  }, [model, service]);
+    const nodeStyleFor = (layer: string, isCentral: boolean) => {
+      const style = LAYER_STYLES[layer as keyof typeof LAYER_STYLES];
+      return {
+        background: style?.bg || '#f1f5f9',
+        color: style?.font || '#0f172a',
+        border: `${isCentral ? 2.5 : 1.5}px solid ${isCentral ? 'var(--violet)' : style?.border || '#64748b'}`,
+        borderRadius: '10px',
+        fontSize: '11px',
+        fontFamily: 'ui-monospace, monospace',
+        fontWeight: 700,
+        padding: '6px 10px',
+        minWidth: '120px',
+        textAlign: 'center' as const,
+      };
+    };
 
-  // Initialize Cytoscape neighbors graph
-  useEffect(() => {
-    if (!containerRef.current || nodes.length === 0) return;
+    const totalRows = Math.max(1, incoming.length, outgoing.length);
+    const centerY = Math.max(90, ((totalRows - 1) * 56) / 2);
 
-    if (cyRef.current) {
-      cyRef.current.destroy();
-      cyRef.current = null;
-    }
-
-    // Calculate layout coordinates for center, left (incoming), right (outgoing)
-    const centralNodes = nodes.filter(n => n.data.isCentral);
-    const incomingNodes = nodes.filter(n => n.data.isIncoming);
-    const outgoingNodes = nodes.filter(n => n.data.isOutgoing);
-
-    const containerHeight = containerRef.current.clientHeight || 300;
-    const centerY = containerHeight / 2;
-
-    const elements = [
-      ...centralNodes.map(n => ({ ...n, position: { x: 300, y: centerY } })),
-      ...incomingNodes.map((n, i) => {
-        const step = incomingNodes.length > 1 ? (containerHeight - 80) / (incomingNodes.length - 1) : 0;
-        const y = incomingNodes.length > 1 ? 40 + i * step : centerY;
-        return { ...n, position: { x: 100, y } };
-      }),
-      ...outgoingNodes.map((n, i) => {
-        const step = outgoingNodes.length > 1 ? (containerHeight - 80) / (outgoingNodes.length - 1) : 0;
-        const y = outgoingNodes.length > 1 ? 40 + i * step : centerY;
-        return { ...n, position: { x: 500, y } };
-      }),
-      ...edges
+    const nodesList: Node[] = [
+      {
+        id: service.name,
+        position: { x: 240, y: centerY },
+        data: { label: service.name },
+        sourcePosition: Position.Right,
+        targetPosition: Position.Left,
+        style: nodeStyleFor(service.stereotype || 'service', true),
+      },
+      ...incoming.map((n, idx) => ({
+        id: n.id,
+        position: { x: 20, y: idx * 56 + 20 },
+        data: { label: n.id },
+        sourcePosition: Position.Right,
+        targetPosition: Position.Left,
+        style: nodeStyleFor(n.layer, false),
+      })),
+      ...outgoing.map((n, idx) => ({
+        id: n.id,
+        position: { x: 460, y: idx * 56 + 20 },
+        data: { label: n.id },
+        sourcePosition: Position.Right,
+        targetPosition: Position.Left,
+        style: nodeStyleFor(n.layer, false),
+      })),
     ];
 
-    cyRef.current = cytoscape({
-      container: containerRef.current,
-      elements: elements,
-      style: [
-        {
-          selector: 'node',
-          style: {
-            'label': 'data(label)',
-            'text-valign': 'center',
-            'text-halign': 'center',
-            'font-size': '10px',
-            'font-family': 'ui-monospace, monospace',
-            'font-weight': 'bold',
-            'width': '100px',
-            'height': '35px',
-            'padding': '6px',
-            'background-color': (ele: any) => {
-              const layer = ele.data('layer') as keyof typeof LAYER_STYLES;
-              return LAYER_STYLES[layer]?.bg || '#f1f5f9';
-            },
-            'border-width': (ele: any) => ele.data('isCentral') ? '3px' : '1.5px',
-            'border-color': (ele: any) => {
-              if (ele.data('isCentral')) return 'var(--violet)';
-              const layer = ele.data('layer') as keyof typeof LAYER_STYLES;
-              return LAYER_STYLES[layer]?.border || '#64748b';
-            },
-            'color': (ele: any) => {
-              const layer = ele.data('layer') as keyof typeof LAYER_STYLES;
-              return LAYER_STYLES[layer]?.font || '#0f172a';
-            },
-            'shape': 'roundrectangle',
-          }
-        },
-        {
-          selector: 'edge',
-          style: {
-            'width': 2,
-            'line-color': '#94a3b8',
-            'target-arrow-shape': 'triangle',
-            'target-arrow-color': '#94a3b8',
-            'curve-style': 'bezier',
-          }
-        }
-      ],
-      layout: { name: 'preset' },
-      userZoomingEnabled: false,
-      userPanningEnabled: false,
-      boxSelectionEnabled: false,
-    });
+    const edgesList: Edge[] = [
+      ...incoming.map((n) => ({
+        id: `edge-${n.id}-${service.name}`,
+        source: n.id,
+        target: service.name,
+        type: 'smoothstep',
+        style: { stroke: '#94a3b8', strokeWidth: 2 },
+        markerEnd: { type: MarkerType.ArrowClosed, color: '#94a3b8' },
+      })),
+      ...outgoing.map((n) => ({
+        id: `edge-${service.name}-${n.id}`,
+        source: service.name,
+        target: n.id,
+        type: 'smoothstep',
+        style: { stroke: '#94a3b8', strokeWidth: 2 },
+        markerEnd: { type: MarkerType.ArrowClosed, color: '#94a3b8' },
+      })),
+    ];
 
-    return () => {
-      if (cyRef.current) {
-        cyRef.current.destroy();
-        cyRef.current = null;
-      }
-    };
-  }, [nodes, edges]);
+    return { flowNodes: nodesList, flowEdges: edgesList };
+  }, [model, service]);
 
   const sidebar = (
     <NewSidebar model={model || undefined} showHeader={false} />
@@ -504,7 +437,23 @@ export function ServiceDetailPage() {
                 </span>
               </div>
             </div>
-            <div ref={containerRef} className="h-64 w-full bg-[var(--surface-muted)] rounded-lg relative overflow-hidden" />
+            <div className="h-64 w-full bg-[var(--surface-muted)] rounded-lg relative overflow-hidden">
+              <ReactFlow
+                nodes={flowNodes}
+                edges={flowEdges}
+                fitView
+                nodesDraggable={false}
+                nodesConnectable={false}
+                proOptions={{ hideAttribution: true }}
+                onNodeClick={(_, node) => {
+                  if (node.id && node.id !== service.name) {
+                    navigate(`/project/${projectId}/service/${encodeURIComponent(node.id)}`);
+                  }
+                }}
+              >
+                <Background gap={16} size={1} />
+              </ReactFlow>
+            </div>
           </div>
         </div>
 
