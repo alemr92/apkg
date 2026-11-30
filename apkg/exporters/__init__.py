@@ -15,6 +15,7 @@ from .pdf_report_exporter import PDFReportExporter
 from .pdf_audit_report_exporter import PDFAuditReportExporter
 from .pdf_onboarding_report_exporter import PDFOnboardingReportExporter
 from .pdf_technical_report_exporter import PDFTechnicalReportExporter
+from .sarif_exporter import SARIFExporter
 from .summary_json_exporter import SummaryJSONExporter
 
 __all__ = [
@@ -33,5 +34,6 @@ __all__ = [
 	"PDFAuditReportExporter",
 	"PDFOnboardingReportExporter",
 	"PDFTechnicalReportExporter",
+	"SARIFExporter",
 	"SummaryJSONExporter",
 ]

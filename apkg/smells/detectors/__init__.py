@@ -5,6 +5,7 @@ from apkg.smells.detectors.fat_controller_detector import FatControllerDetector
 from apkg.smells.detectors.cyclic_dependency_detector import CyclicDependencyDetector
 from apkg.smells.detectors.long_method_detector import LongMethodDetector
 from apkg.smells.detectors.layer_violation_detector import LayerViolationDetector
+from apkg.smells.detectors.solid_detector import SolidDetector
 
 
 __all__ = [
@@ -12,5 +13,6 @@ __all__ = [
     "FatControllerDetector",
     "CyclicDependencyDetector",
     "LongMethodDetector",
-    "LayerViolationDetector"
+    "LayerViolationDetector",
+    "SolidDetector",
 ]
