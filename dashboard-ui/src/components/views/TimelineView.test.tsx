@@ -102,7 +102,13 @@ describe('TimelineView', () => {
 
   it('loads branches when switching to the comparison tab', async () => {
     const { api } = await import('@/lib/api');
-    vi.mocked(api.getProject).mockResolvedValue({ id: 'project-1', name: 'Demo', path: '/tmp/demo' });
+    vi.mocked(api.getProject).mockResolvedValue({
+      id: 'project-1',
+      name: 'Demo',
+      path: '/tmp/demo',
+      created_at: '2026-11-30T00:00:00Z',
+      updated_at: '2026-11-30T00:00:00Z',
+    });
     vi.mocked(api.getBranches).mockResolvedValue({
       branches: ['main', 'feature'],
       current_branch: 'main',

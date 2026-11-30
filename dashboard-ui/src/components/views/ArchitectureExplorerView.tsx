@@ -149,7 +149,7 @@ function buildLocalViewData(viewType: string, model: any, t: Translator): Archit
       metrics: {},
     },
   ];
-  const byName = new Map<string, string>();
+  const byName = new globalThis.Map<string, string>();
 
   for (const [key, type, technology] of groups) {
     for (const entity of entityList(model, key)) {

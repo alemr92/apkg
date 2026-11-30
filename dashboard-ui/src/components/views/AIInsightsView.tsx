@@ -216,7 +216,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
         rec.id,
         rec.category,
         rec.title,
-        rec.affected_entities || [],
+        rec.affectedEntities || [],
         false,
         true,
       );
@@ -561,7 +561,9 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
                                   .map(([key, value]) => (
                                     <li key={key}>
                                       {metricLabel(key)}:{' '}
-                                      {typeof value === 'number' ? formatNumber(value) : value}
+                                      {typeof value === 'number'
+                                        ? formatNumber(value)
+                                        : String(value)}
                                     </li>
                                   ))}
                               </ul>

@@ -72,7 +72,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | F0-2 | PDF de arquitectura reescrito a 30–60 páginas | Informe técnico legible | ✅ 30 páginas con el renderizador moderno |
 | F0-3 | Renderizador moderno preferente con fallback | Mejor calidad por defecto sin romper offline | ✅ Aplicado |
 | F0-4 | Smoke E2E de rutas, exportaciones y PDFs | Red de seguridad mínima | ✅ 7 pruebas: 4 rutas, exportaciones de cliente y los 3 PDF |
-| F0-5 | CI con lint, tipos, unitarias, build y PDF smoke | Gate obligatorio en cada cambio | 🟡 CI de tests/build/bundle y E2E opcional; PDF smoke en local, faltan lint y tipos en CI |
+| F0-5 | CI con lint, tipos, unitarias, build y PDF smoke | Gate obligatorio en cada cambio | ✅ CI con `typecheck`, tests, build, bundle y smoke |
 | F0-6 | Presupuesto de bundle y carga diferida de Mermaid/Cytoscape | Reducción del coste inicial | ✅ Aplicado |
 | F0-7 | Documentar el flujo modelo generado/estático | Eliminar el nullado manual para probar API | ✅ `14_MODEL_AND_API_CONTRACT.md`: modos, generación, restauración y tipos |
 | F0-8 | TOC, bookmarks y metadatos en los tres PDF | Navegación y trazabilidad | ✅ Marcadores, autor y numeración |
@@ -91,7 +91,7 @@ La evidencia detallada, las mediciones y lo deliberadamente aplazado están en `
 | --- | --- | --- |
 | F1-1 | ReactFlow como estándar de grafos interactivos | Un solo modelo mental y menos bundle — ✅ ReactFlow cubre topología, servicios y resumen |
 | F1-2 | Mermaid como estándar de diagramas declarativos | C4 y secuencia consistentes |
-| F1-3 | Retirada de vis-network de componentes activos | Menos duplicidad — ✅ sin referencias; la dependencia se purga con npm |
+| F1-3 | Retirada de vis-network de componentes activos | Menos duplicidad — ✅ sin referencias y dependencia purgada de `package.json` |
 | F1-4 | Migración incremental a TypeScript estricto | Tipado en vistas y hooks |
 | F1-5 | Tipos generados desde OpenAPI + validación | Contrato frontend/backend verificable — ✅ generador y prueba de deriva |
 | F1-6 | Unificación de iconos en lucide-react | Menos dependencias |
@@ -174,7 +174,7 @@ Impacto y esfuerzo: A/M/B (alto/medio/bajo).
 | M-04 | Documentar modelo generado/estático | F0 | P0 | A | B | — | ✅ |
 | M-05 | Presupuesto de bundle y lazy load | F0 | P0 | M | M | — | ✅ 1.450 KB / 200 KB por chunk |
 | M-06 | Consolidar grafos y retirar vis-network | F1 | P1 | M | A | M-05 | ✅ ReactFlow, Mermaid y Cytoscape; vis-network sin referencias |
-| M-07 | TypeScript estricto incremental | F1 | P1 | M | A | — | ⏳ |
+| M-07 | TypeScript estricto incremental | F1 | P1 | M | A | — | ✅ `tsconfig.json` (`strict: true`), `npm run typecheck` en CI y `dashboardStore.ts` |
 | M-08 | Tipos desde OpenAPI y validación | F1 | P1 | M | M | M-07 | ✅ Generado; respuestas sin `response_model` quedan `unknown` |
 | M-09 | Unificar iconos | F1 | P1 | B | B | — | ✅ |
 | M-10 | i18n centralizado | F1 | P1 | M | M | — | ✅ Todas las vistas, shell, páginas globales, informes y explorador C4 en es/en con paridad de claves |

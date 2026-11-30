@@ -203,7 +203,7 @@ export function ServicesView({ model }: ServicesViewProps) {
     filtered.slice(0, 30).forEach((service: any) => {
       const deps = service.dependencies || [];
       deps.slice(0, 8).forEach((dep: string) => {
-        const depName = dep.split('.').pop();
+        const depName = dep.split('.').pop() ?? dep;
         const targetNode = graphNodes.find((node) => node.id === depName);
         if (targetNode) {
           edges.push({

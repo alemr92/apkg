@@ -61,7 +61,7 @@ const ACCENT_COLORS = [
   { name: 'sky', key: 'settingsView.accent.sky' },
   { name: 'emerald', key: 'settingsView.accent.emerald' },
   { name: 'coral', key: 'settingsView.accent.coral' },
-];
+] as const;
 
 const ACCENT_HEX = {
   dark: {

@@ -343,7 +343,7 @@ export function ReportsPage() {
                         {new Date(record.created_at).toLocaleString()}
                       </span>
                       <span className="text-[11px] text-[var(--muted-foreground)]">
-                        {formatBytes(record.size_bytes)}
+                        {formatBytes(record.size_bytes ?? 0)}
                       </span>
                     </div>
                   </div>

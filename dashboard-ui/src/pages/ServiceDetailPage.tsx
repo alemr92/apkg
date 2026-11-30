@@ -92,8 +92,8 @@ export function ServiceDetailPage() {
 
   const maxComplexity = useMemo(() => {
     const known = methods
-      .map((m) => m.complexity)
-      .filter((value): value is number => value !== null);
+      .map((m: { complexity: number | null }) => m.complexity)
+      .filter((value: number | null): value is number => value !== null);
     return known.length > 0 ? Math.max(...known) : null;
   }, [methods]);
 

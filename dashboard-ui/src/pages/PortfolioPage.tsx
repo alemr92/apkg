@@ -68,14 +68,14 @@ function readStaticPortfolio(): PortfolioResponse {
     projects: entries,
     totals: {
       projects: entries.length,
-      analyzed_projects: entries.filter((entry) => entry.snapshot_count > 0 || entry.has_model).length,
+      analyzed_projects: entries.filter((entry) => (entry.snapshot_count ?? 0) > 0 || entry.has_model).length,
       snapshots: 0,
       score_average: scores.length
         ? Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10
         : null,
-      classes: entries.reduce((sum, entry) => sum + entry.classes_count, 0),
-      endpoints: entries.reduce((sum, entry) => sum + entry.endpoints_count, 0),
-      smells: entries.reduce((sum, entry) => sum + entry.smells_count, 0),
+      classes: entries.reduce((sum, entry) => sum + (entry.classes_count ?? 0), 0),
+      endpoints: entries.reduce((sum, entry) => sum + (entry.endpoints_count ?? 0), 0),
+      smells: entries.reduce((sum, entry) => sum + (entry.smells_count ?? 0), 0),
     },
   };
 }

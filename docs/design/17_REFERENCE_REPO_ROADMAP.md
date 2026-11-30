@@ -51,7 +51,7 @@ superficie real de APKG y su estado.
 | --- | --- | --- | --- |
 | ~~F1-11~~ | ~~Auditoría de movimiento y `prefers-reduced-motion` por vista~~ | ✅ `MotionConfig`, reset CSS global y duraciones documentadas | Cerrada |
 | ~~F3-8~~ | ~~Evaluación de analizadores adicionales~~ | ✅ Documento 18, TypeScript/JavaScript registrados y capacidades honestas | Cerrada |
-| M-07 | Migración incremental a TypeScript estricto | `tsc --noEmit` disponible y al menos un módulo migrado sin `any` nuevos | Media |
+| ~~M-07~~ | ~~Migración incremental a TypeScript estricto~~ | ✅ `tsconfig.json` (`strict: true`), `npm run typecheck` en `verify`/CI, 0 errores y `dashboardStore.ts` migrado sin `any` | Cerrada |
 | M-14b | Entrega externa de informes programados | Fuera del alcance local-first: requiere SMTP/webhooks y credenciales | Baja |
 | ~~UI-1~~ | ~~`toast.promise` local~~ | ✅ Helper en `toastStore`, icono `loading` accesible e integración en `ReportsPage` | Cerrada |
 | ~~UI-2~~ | ~~Búsquedas recientes en la paleta~~ | ✅ `recentQueries` persistido en `localStorage` con borrado explícito en `GlobalSearchDialog` | Cerrada |

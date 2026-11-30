@@ -153,14 +153,15 @@ export function ReportsView({ model }: ReportsViewProps) {
     setGenerating(true);
     setError('');
     try {
-      const { size } = await downloadTemplate(selectedTemplate);
+      const result = await downloadTemplate(selectedTemplate);
+      if (!result) return;
       const newReport: GeneratedReport = {
         id: `rep-${Date.now()}`,
         name: `${templateName(selectedTemplate)} · ${new Date().toLocaleDateString()}`,
         format: selectedTemplate.format,
         template: selectedTemplate.id,
         date: new Date().toLocaleDateString(),
-        size: formatBytes(size),
+        size: formatBytes(result.size),
       };
       saveReports([newReport, ...reports]);
       setShowNewModal(false);
