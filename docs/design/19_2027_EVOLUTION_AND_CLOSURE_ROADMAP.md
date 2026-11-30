@@ -52,8 +52,9 @@ Se han evaluado dos opciones reales para introducir Rust en APKG:
 - **F1-B · 100 % TypeScript estricto (`allowJs: false`)**: migrar los archivos restantes (`lib/analysis.js`, `lib/summary.js`, `components/ui/CopyButton.jsx`, etc.) hasta eliminar `.js/.jsx` de `src/` y activar `allowJs: false` en `tsconfig.json`.
 - **F1-C · Consolidación a 2 motores gráficos**: migrar cualquier uso residual de `cytoscape` a `ReactFlow` o `Mermaid` y purgar `cytoscape*` del bundle (reducción estimada ~140 KB gzip).
 - **F1-D · KPIs y Cards 2027**: añadir sparkline de tendencia entre snapshots y delta porcentual en `KpiCard2026`, además de **cross-filtering** en los 8 gráficos Recharts (clic en barra/severidad filtra vistas de Clases y Riesgos).
+- **F1-E · UX Power-User y Deep-Linking**: sincronizar filtros, sección y entidad seleccionada en la URL (`useSearchParams`), añadir enlaces directos al IDE (`vscode://file/...` e `idea://open`) en cada hallazgo con `file:line`, y modal de atajos de teclado (`?`, `G+O`, `G+C`, `J/K`).
 
-**Criterio de salida Fase 1:** `0` archivos `.js/.jsx` en `dashboard-ui/src/`, `allowJs: false`, `cytoscape` eliminado, bundle total `< 1.250 KB` gzip.
+**Criterio de salida Fase 1:** `0` archivos `.js/.jsx` en `dashboard-ui/src/`, `allowJs: false`, `cytoscape` eliminado, bundle total `< 1.250 KB` gzip, deep-linking y enlaces IDE operativos.
 
 ---
 
@@ -67,24 +68,31 @@ Se han evaluado dos opciones reales para introducir Rust en APKG:
   - **I (ISP)**: interfaces con alta proporción de métodos no usados por sus implementadores.
   - **D (DIP)**: servicios/controladores que instancian (`new`) implementaciones concretas en lugar de depender de abstracciones.
 - **F2-B · Reglas de bugs, seguridad y deuda estilo Sonar (`apkg/rules/`)**: complejidad cognitiva por método, recursos sin cerrar, captura genérica de excepciones (`catch (Exception)` vacío), código muerto, duplicación de bloques (CPD/hashing) y cálculo de **deuda técnica en horas/minutos**.
-- **F2-C · Inspector visual de Clase y Refactor (`EntityDetailSheet` / `ServiceDetailPage`)**: vista enriquecida por clase con pestañas *Métricas*, *Violaciones SOLID/Sonar*, *Dependencias (mini-grafo)* y *Sugerencia de refactor paso a paso*.
-- **F2-D · Quality Gates configurables**: perfil de puerta de calidad (ej. `0` críticos, `0` ciclos nuevos, complejidad media `<= umbral`) evaluado en CLI (`apkg check --gate`), API y badge en `OverviewDashboard` y `PortfolioPage`.
+- **F2-C · Inspector visual de Clase, Código y Refactor (`EntityDetailSheet` / `ServiceDetailPage`)**: vista enriquecida por clase con pestañas *Métricas*, *Violaciones SOLID/Sonar*, *Fragmento de código fuente* (rango `start_line..end_line` con el fallo resaltado vía endpoint seguro), *Dependencias (mini-grafo)* y *Sugerencia de refactor paso a paso*.
+- **F2-D · Simulador de Impacto (Blast Radius) y Diff Topológico**: modo interactivo en `TopologyView` / `ServicesView` que resalta dependientes transitivos (1..N saltos) y endpoints afectados al tocar un nodo; y en `CompareView`, diff visual de aristas/ciclos añadidos y resueltos entre snapshots.
+- **F2-E · Inteligencia Evolutiva Git (más allá de Sonar)**: detección de **acoplamiento temporal** (clases que cambian juntas en commits sin dependencia estática) y **Bus Factor / silos de conocimiento** por módulo en `git_hotspots.py`.
+- **F2-F · Quality Gates y Análisis de PR (`apkg check --gate` / `apkg diff`)**: perfil de puerta de calidad (`0` críticos, `0` ciclos nuevos, complejidad media `<= umbral`) evaluado en CLI, comentario automático Markdown para PRs y badge en `OverviewDashboard` y `PortfolioPage`.
 
-**Criterio de salida Fase 2:** ≥ 20 reglas deterministas documentadas (5 SOLID + 15 calidad/bugs/seguridad), Quality Gate operativo en CLI/CI/UI y 100 % de hallazgos con `file:line`.
+**Criterio de salida Fase 2:** ≥ 20 reglas deterministas documentadas (5 SOLID + 15 calidad/bugs/seguridad), Blast Radius, acoplamiento temporal, Quality Gate operativo en CLI/CI/UI y 100 % de hallazgos con `file:line`.
 
 ---
 
 ### Fase 3 · Generador de Documentos 2.0 y Aceleración Rust (jun – ago 2027)
 **Objetivo:** informes ejecutivos/técnicos por aplicación y salto de rendimiento/empaquetado con Rust.
 
-- **F3-A · Dossier por Aplicación / Bounded Context**: selector en `ApplicationsView` y `ReportsPage` para generar informes PDF/HTML/Markdown específicos de una sola aplicación o módulo (contexto, endpoints, dependencias, riesgos SOLID y plan de mejora).
-- **F3-B · Export HTML interactivo autocontenido (`html_report_exporter.py`)**: documento único offline con tema claro/oscuro, tabla filtrable de hallazgos y diagramas Mermaid/SVG exportables (inspirado en `archify` y `build:static`).
-- **F3-C · Presupuesto de PDF en CI**: test automático que verifica generación Playwright + fallback ReportLab, metadatos, TOC y límite de páginas/peso.
-- **F3-D · Aceleración Rust (`apkg-core` opcional con PyO3 + `tree-sitter` + `petgraph`)**:
+- **F3-A · Dossier por Aplicación / Bounded Context y Auto-ADR**: selector en `ApplicationsView` y `ReportsPage` para generar informes PDF/HTML/Markdown específicos de una sola aplicación, más borrador automático de ADR en Markdown cuando un snapshot introduce/rompe ciclos o servicios.
+- **F3-B · Exportación SARIF 2.1.0 y HTML interactivo autocontenido**:
+  - `sarif_exporter.py` para integración directa con **GitHub Code Scanning**, **VS Code SARIF Viewer** e **IntelliJ**.
+  - `html_report_exporter.py` como documento único offline con tema claro/oscuro, tabla filtrable de hallazgos y diagramas Mermaid/SVG exportables.
+- **F3-C · Servidor MCP de APKG (`apkg mcp`) y Modo Watch (`apkg watch`)**:
+  - Exponer el grafo de arquitectura, violaciones SOLID, Blast Radius y Quality Gate vía **Model Context Protocol** para que agentes (Claude Code, Antigravity, Cursor, OpenCode) consulten la arquitectura real sin leer todo el repo.
+  - Modo `watch` con caché incremental por hash de fichero y push en vivo por WebSocket (`/ws`) hacia `dashboard-ui`.
+- **F3-D · Presupuesto de PDF en CI**: test automático que verifica generación Playwright + fallback ReportLab, metadatos, TOC y límite de páginas/peso.
+- **F3-E · Aceleración Rust (`apkg-core` opcional con PyO3 + `tree-sitter` + `petgraph`) y Tauri 2.x**:
   - Parser AST paralelo sin GIL y cálculo rápido de grafos/ciclos con fallback transparente a Python puro si el binario nativo no está compilado.
-  - **Empaquetado Tauri 2.x (opcional)**: instalador de escritorio ligero para ejecutar APKG como aplicación nativa local-first.
+  - Empaquetado opcional con **Tauri 2.x** para distribuir APKG como aplicación de escritorio ligera (~10 MB) local-first.
 
-**Criterio de salida Fase 3:** dossier por aplicación en PDF/HTML/MD, gate de PDF en CI verde, benchmark de parseo Rust ≥ 5× más rápido que Python puro en repo de referencia.
+**Criterio de salida Fase 3:** dossier por aplicación en PDF/HTML/MD, export SARIF 2.1.0, servidor MCP y `watch` operativos, gate de PDF en CI verde, benchmark Rust ≥ 5× más rápido que Python puro.
 
 ---
 
@@ -103,7 +111,8 @@ El proyecto se da por **cerrado e iteración terminada** cuando todas estas casi
 
 - [ ] **Frontend 100 % TS estricto** (`allowJs: false`, `0` archivos `.js/.jsx` heredados, `0` componentes duplicados).
 - [ ] **Stack mínimo único**: React 18 + TS + Tailwind + Recharts + ReactFlow + Mermaid (`cytoscape` retirado).
-- [ ] **Análisis Sonar + SOLID completo**: 5 principios SOLID + reglas de bugs/complejidad/duplicación + Quality Gate en CLI/CI/UI.
-- [ ] **Generador documental por aplicación**: PDF, HTML interactivo y Markdown por proyecto y por aplicación, validados en CI.
+- [ ] **Análisis Sonar + SOLID + Git evolutivo**: 5 principios SOLID + reglas de bugs/complejidad/duplicación + acoplamiento temporal + Blast Radius + Quality Gate en CLI/CI/UI.
+- [ ] **Generador documental y estándares**: PDF, HTML interactivo y Markdown por proyecto y por aplicación, Auto-ADR y exportación **SARIF 2.1.0** validados en CI.
+- [ ] **Plataforma dev e integraciones**: servidor **MCP (`apkg mcp`)**, modo **`watch`** en vivo por WebSocket, deep-linking y enlaces directos al IDE (`vscode://`, `idea://`).
 - [ ] **Núcleo Rust (`apkg-core`) / Tauri**: aceleración de parseo/grafos operativa con fallback Python y build desktop reproducible.
 - [ ] **Calidad verificada**: `tsc --noEmit`, `vitest`, `pytest`, `check:bundle`, E2E de 17 rutas y regresión visual en verde sin bloqueos.
