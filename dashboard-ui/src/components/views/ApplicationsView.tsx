@@ -110,7 +110,7 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
             className="btn-secondary px-3 py-1.5 text-xs"
           >
             <Download size={13} aria-hidden="true" />
-            Dossier MD
+            {t.get('applicationsView.dossierMd')}
           </button>
         }
       />

@@ -70,8 +70,8 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
     },
     {
       id: 'sarif',
-      label: 'SARIF 2.1.0',
-      desc: 'Formato estándar para GitHub Code Scanning, VS Code e IntelliJ.',
+      label: t.get('exportView.sarifLabel'),
+      desc: t.get('exportView.sarifDesc'),
       icon: ShieldCheck,
       color: 'var(--teal)',
     },

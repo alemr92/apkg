@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ExternalLink } from 'lucide-react';
 import type { Entity } from '@/types';
+import { api } from '@/lib/api';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Badge, SeverityBadge } from '../ui/badge.tsx';
 
@@ -20,6 +21,7 @@ export interface EntityRiskItem {
 }
 
 export interface EntityDetailsPanelProps {
+  projectId?: string;
   entity: Entity | null;
   onClose?: () => void;
   risks?: EntityRiskItem[];
@@ -184,41 +186,62 @@ function generateDynamicCodeAndIssues(entity: Entity): {
     issues.push({
       line: methodsStartLine + 1,
       severity: 'high',
-      message:
-        'Input parameters are not validated. Add validation constraints like @Valid or @NotNull to prevent request parameter injection.',
-      rule: 'java:S4424',
+      message: 'Structural preview: verify request validation on controller endpoints.',
+      rule: 'apkg:preview',
     });
   } else if (stereotype === 'service') {
     issues.push({
       line: methodsStartLine + 1,
       severity: 'medium',
-      message:
-        'Simplify this method by reducing nested conditions. Cognitive complexity should not exceed 10.',
-      rule: 'java:S3776',
-    });
-  } else if (stereotype === 'dto') {
-    issues.push({
-      line: classStartLine,
-      severity: 'low',
-      message:
-        'DTO class should be immutable or use Java records instead of mutable getters/setters.',
-      rule: 'java:S6206',
+      message: 'Structural preview: inspect method complexity in Methods tab.',
+      rule: 'apkg:preview',
     });
   }
 
   return { code: codeStr, issues };
 }
 
-export function EntityDetailsPanel({ entity, risks = [] }: EntityDetailsPanelProps) {
+export function EntityDetailsPanel({ projectId, entity, risks = [] }: EntityDetailsPanelProps) {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('overview');
   const [expandedRisks, setExpandedRisks] = useState<number[]>([]);
+  const [realSource, setRealSource] = useState<{
+    startLine: number;
+    lines: string[];
+  } | null>(null);
 
   useEffect(() => {
     if (entity) {
       setActiveTab('code');
+      setRealSource(null);
     }
   }, [entity]);
+
+  const entityRecordForSource = entity as
+    | (Entity & { file?: string; source_span?: { start_line?: number; end_line?: number } })
+    | null;
+  const sourcePath = entityRecordForSource?.file || entity?.file_path;
+
+  useEffect(() => {
+    if (!projectId || !sourcePath || activeTab !== 'code') return;
+    let cancelled = false;
+    const span = entityRecordForSource?.source_span;
+    const startLine = span?.start_line && span.start_line > 0 ? span.start_line : 1;
+    const endLine = span?.end_line && span.end_line >= startLine ? span.end_line : startLine + 119;
+    api
+      .getSourceSnippet(projectId, sourcePath, startLine, endLine)
+      .then((res) => {
+        if (!cancelled && Array.isArray(res.lines) && res.lines.length > 0) {
+          setRealSource({ startLine: res.start_line, lines: res.lines });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setRealSource(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [projectId, sourcePath, activeTab, entityRecordForSource?.source_span]);
 
   if (!entity || typeof entity !== 'object') {
     return (
@@ -417,8 +440,9 @@ export function EntityDetailsPanel({ entity, risks = [] }: EntityDetailsPanelPro
 
         {activeTab === 'code' &&
           (() => {
-            const classData = generateDynamicCodeAndIssues(entity);
-            const lines = classData.code.split('\n');
+            const classData = realSource ? null : generateDynamicCodeAndIssues(entity);
+            const lines = realSource ? realSource.lines : classData!.code.split('\n');
+            const baseLine = realSource ? realSource.startLine : 1;
 
             return (
               <div className="space-y-4">
@@ -439,8 +463,8 @@ export function EntityDetailsPanel({ entity, risks = [] }: EntityDetailsPanelPro
                         VS Code
                       </a>
                     )}
-                    <span className="font-bold text-[10px]" style={{ color: 'var(--violet)' }}>
-                      SonarQube Analysed
+                    <span className="font-bold text-[10px]" style={{ color: realSource ? 'var(--emerald)' : 'var(--violet)' }}>
+                      {realSource ? 'Real Source' : 'Structural Preview'}
                     </span>
                   </div>
                 </div>
@@ -450,8 +474,8 @@ export function EntityDetailsPanel({ entity, risks = [] }: EntityDetailsPanelPro
                   style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
                 >
                   {lines.map((lineText, idx) => {
-                    const lineNum = idx + 1;
-                    const issue = classData.issues.find((iss) => iss.line === lineNum);
+                    const lineNum = baseLine + idx;
+                    const issue = classData?.issues.find((iss) => iss.line === lineNum);
                     const isHighlighted = Boolean(issue);
 
                     const highlightColor =

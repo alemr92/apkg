@@ -362,3 +362,43 @@ def clear_snapshot_baseline(project_id: str, snapshot_id: str):
         raise HTTPException(status_code=404, detail="Snapshot not found for this project")
     return snapshot.to_dict()
 
+
+@router.get("/projects/{project_id}/source")
+def get_project_source_snippet(
+    project_id: str,
+    path: str,
+    start_line: int = 1,
+    end_line: int = 120,
+):
+    """Read a bounded source-code snippet inside the registered project root."""
+    from pathlib import Path
+
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    root = Path(project.path).resolve()
+    raw_path = Path(path)
+    candidate = raw_path.resolve() if raw_path.is_absolute() else (root / raw_path).resolve()
+
+    try:
+        rel = candidate.relative_to(root)
+    except ValueError as exc:
+        raise HTTPException(status_code=403, detail="Path outside project root") from exc
+
+    if not candidate.is_file():
+        raise HTTPException(status_code=404, detail="Source file not found")
+
+    safe_start = max(1, start_line)
+    safe_end = min(safe_start + 199, max(safe_start, end_line))
+    all_lines = candidate.read_text(encoding="utf-8", errors="replace").splitlines()
+    slice_lines = all_lines[safe_start - 1 : safe_end]
+
+    return {
+        "path": rel.as_posix(),
+        "start_line": safe_start,
+        "end_line": safe_start + len(slice_lines) - 1 if slice_lines else safe_start,
+        "total_lines": len(all_lines),
+        "lines": slice_lines,
+    }
+

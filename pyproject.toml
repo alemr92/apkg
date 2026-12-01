@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "apkg"
 version = "2.6.0"
 description = "APKG - AI Project Knowledge Generator - Persistent Workspace Platform"
-authors = [{ name = "Your Name", email = "you@example.com" }]
+authors = [{ name = "Alejandro Milan Rodriguez", email = "alemr92@gmail.com" }]
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10"
 keywords = ["java", "spring boot", "static analysis", "architecture", "documentation", "workspace", "dashboard"]
@@ -37,10 +37,10 @@ classifiers = [
 license = "MIT"
 
 [project.urls]
-Homepage = "https://github.com/yourname/apkg"
-Documentation = "https://github.com/yourname/apkg#readme"
-Repository = "https://github.com/yourname/apkg"
-Issues = "https://github.com/yourname/apkg/issues"
+Homepage = "https://github.com/alemr92/apkg"
+Documentation = "https://github.com/alemr92/apkg#readme"
+Repository = "https://github.com/alemr92/apkg"
+Issues = "https://github.com/alemr92/apkg/issues"
 
 [project.optional-dependencies]
 dev = [
@@ -61,10 +61,6 @@ pdf-modern = [
 ]
 postgres = [
 	"psycopg2-binary>=2.9.0",
-]
-dashboard = [
-	"streamlit>=1.30.0",
-	"plotly>=5.0.0",
 ]
 
 [project.scripts]

@@ -422,6 +422,22 @@ export const api = {
         passed: boolean;
       }>;
     }>(`/projects/${id}/quality-gate`),
+
+  getSourceSnippet: (
+    id: string,
+    path: string,
+    startLine = 1,
+    endLine = 120,
+  ) =>
+    apiFetch<{
+      path: string;
+      start_line: number;
+      end_line: number;
+      total_lines: number;
+      lines: string[];
+    }>(
+      `/projects/${id}/source?path=${encodeURIComponent(path)}&start_line=${startLine}&end_line=${endLine}`,
+    ),
 };
 
 // ─── WebSocket ────────────────────────────────────────────────────────────────

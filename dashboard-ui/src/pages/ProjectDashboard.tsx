@@ -333,6 +333,7 @@ export default function ProjectDashboard() {
 
   const panel = (
     <EntityDetailsPanel
+      projectId={projectId}
       entity={selectedEntity}
       onClose={() => setSelectedEntity(null)}
       risks={entityRisks}
