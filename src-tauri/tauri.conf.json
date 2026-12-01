@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "APKG",
+  "version": "3.0.0",
+  "identifier": "dev.apkg.desktop",
+  "build": {
+    "beforeBuildCommand": "npm --prefix ../dashboard-ui run build",
+    "frontendDist": "../dashboard-ui/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "APKG · Architecture Intelligence",
+        "width": 1360,
+        "height": 860,
+        "minWidth": 960,
+        "minHeight": 640
+      }
+    ]
+  }
+}

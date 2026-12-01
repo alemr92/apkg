@@ -1,0 +1,11 @@
+[package]
+name = "apkg-desktop"
+version = "3.0.0"
+edition = "2021"
+description = "Tauri 2.x desktop shell for APKG Architecture Intelligence."
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

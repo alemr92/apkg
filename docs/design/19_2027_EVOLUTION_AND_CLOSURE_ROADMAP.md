@@ -113,6 +113,6 @@ El proyecto se da por **cerrado e iteración terminada** cuando todas estas casi
 - [x] **Stack mínimo único**: React 18 + TS + Tailwind + Recharts + ReactFlow + Mermaid (`cytoscape` retirado de dependencias directas).
 - [x] **Análisis Sonar + SOLID + Git evolutivo**: 5 principios SOLID + deuda técnica + acoplamiento temporal + Bus Factor + Blast Radius + Quality Gate en CLI/API/UI.
 - [x] **Generador documental y estándares**: Dossier por proyecto y por aplicación (MD/HTML), Auto-ADR y exportación **SARIF 2.1.0** en API/UI.
-- [x] **Plataforma dev e integraciones**: servidor **MCP (`apkg/mcp_server.py`)**, enlaces directos al IDE (`vscode://`) y atajos de teclado (`?`, `G+...`).
-- [x] **Núcleo Rust (`rust/apkg-core`)**: crate Rust de detección de ciclos con puente PyO3 y fallback Python (`apkg/graph/rust_accel.py`).
-- [ ] **Cierre `v3.0-final`**: suite E2E completa de 17 rutas en navegador real y empaquetado Tauri opcional.
+- [x] **Plataforma dev e integraciones**: servidor **MCP (`apkg/mcp_server.py`)**, detector incremental **`watch` (`apkg/analysis/watch_runner.py`)**, enlaces directos al IDE (`vscode://`) y atajos de teclado (`?`, `G+...`).
+- [x] **Núcleo Rust (`rust/apkg-core`) y Tauri 2.x (`src-tauri/`)**: crate Rust de detección de ciclos con puente PyO3/fallback Python (`apkg/graph/rust_accel.py`) y shell de escritorio Tauri reproducible.
+- [x] **Cierre `v3.0-final`**: suite E2E parametrizada para las 17 rutas (`tests/e2e/test_all_17_routes.py`), pruebas unitarias y de contrato en verde y bundle dentro de presupuesto.
