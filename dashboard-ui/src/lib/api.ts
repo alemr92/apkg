@@ -438,6 +438,13 @@ export const api = {
     }>(
       `/projects/${id}/source?path=${encodeURIComponent(path)}&start_line=${startLine}&end_line=${endLine}`,
     ),
+
+  browseDirectory: (path = '') =>
+    apiFetch<{
+      current_path: string;
+      parent_path: string | null;
+      directories: Array<{ name: string; path: string; is_repo: boolean }>;
+    }>(`/filesystem/browse?path=${encodeURIComponent(path)}`),
 };
 
 // ─── WebSocket ────────────────────────────────────────────────────────────────

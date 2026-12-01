@@ -5,6 +5,7 @@ import { DataTable2026 } from '@/components/ui/DataTable2026';
 import { KpiCard2026 } from '@/components/ui/KpiCard2026';
 import { Pagination } from '@/components/ui/Pagination';
 import { ToastCard } from '@/components/ui/Toaster';
+import { QualityGateCard } from '@/components/widgets/QualityGateCard';
 import type { ToastItem } from '@/state/toastStore';
 
 interface GallerySectionProps {
@@ -267,6 +268,32 @@ export function VisualGallery() {
             {TOASTS.map((item) => (
               <ToastCard key={item.id} item={item} />
             ))}
+          </div>
+        </GallerySection>
+
+        <GallerySection
+          id="qualityGate"
+          title="Quality Gate y Tendencia KPI"
+          description="Evaluación determinista de umbrales, deuda técnica y sparkline."
+        >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <QualityGateCard
+              model={
+                {
+                  architecture_analysis: { score: { overall: 84 }, graph: { num_cycles: 0 } },
+                  smell_analysis: { smells: [{ severity: 'medium' }] },
+                } as any
+              }
+            />
+            <KpiCard2026
+              label="Tendencia histórica"
+              value={84}
+              unit="/100"
+              hint="Últimos 5 snapshots"
+              tone="emerald"
+              delta={4}
+              sparkline={[71, 74, 78, 80, 84]}
+            />
           </div>
         </GallerySection>
 

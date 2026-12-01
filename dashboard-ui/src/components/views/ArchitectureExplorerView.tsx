@@ -43,7 +43,37 @@ interface ArchitectureViewData {
   properties: Record<string, any>;
 }
 
-const VIEW_ORDER = ['landscape', 'system', 'container', 'component', 'dependency', 'context', 'flow'];
+const VIEW_ORDER = [
+  'landscape',
+  'system',
+  'container',
+  'component',
+  'dependency',
+  'context',
+  'flow',
+  'uml-class',
+  'uml-sequence',
+  'uml-package',
+];
+
+const UML_VIEW_TITLES: Record<string, { title: string; description: string }> = {
+  'uml-class': {
+    title: 'UML · Clases',
+    description: 'Diagrama de clases UML con estereotipos, métodos y dependencias reales.',
+  },
+  'uml-sequence': {
+    title: 'UML · Secuencia',
+    description: 'Flujo de llamadas Controller → Service → Repository extraído del modelo.',
+  },
+  'uml-package': {
+    title: 'UML · Paquetes',
+    description: 'Agrupación por paquetes y dependencias entre módulos.',
+  },
+};
+
+function isUmlView(viewType: string): boolean {
+  return viewType.startsWith('uml-');
+}
 
 const VIEW_TITLE_KEYS: Record<string, string> = {
   landscape: 'architectureExplorerView.viewTitles.landscape',
@@ -195,10 +225,14 @@ function buildLocalViewData(viewType: string, model: any, t: Translator): Archit
 
   return {
     type: viewType,
-    title: VIEW_TITLE_KEYS[viewType] ? t.get(VIEW_TITLE_KEYS[viewType]!) : viewType,
-    description: inStaticMode()
-      ? t.get('architectureExplorerView.staticAnalysisGenerated')
-      : t.get('architectureExplorerView.localAnalysisGenerated'),
+    title:
+      UML_VIEW_TITLES[viewType]?.title ||
+      (VIEW_TITLE_KEYS[viewType] ? t.get(VIEW_TITLE_KEYS[viewType]!) : viewType),
+    description:
+      UML_VIEW_TITLES[viewType]?.description ||
+      (inStaticMode()
+        ? t.get('architectureExplorerView.staticAnalysisGenerated')
+        : t.get('architectureExplorerView.localAnalysisGenerated')),
     nodes,
     edges,
     layout: 'hierarchical',
@@ -217,9 +251,20 @@ function buildLocalDiagram(
   t: Translator,
 ): string {
   const view = buildLocalViewData(viewType, model, t);
+  const projectLabel = safeLabel(projectNameOf(model, t.get('architectureExplorerView.projectFallback')));
+  const controllers = entityList(model, 'controllers');
+  const services = entityList(model, 'services');
+  const repositories = entityList(model, 'repositories');
+  const dtos = entityList(model, 'dtos');
+  const calls: Array<{ from?: string; to?: string }> = Array.isArray(model?.relations?.calls)
+    ? model.relations.calls
+    : [];
+
   if (format === 'plantuml') {
     const lines = ['@startuml', `title ${safeLabel(view.title)}`];
-    view.nodes.forEach((node) => lines.push(`node "${safeLabel(node.label)}" as ${node.id.replace(/[^a-zA-Z0-9_]/g, '_')}`));
+    view.nodes.forEach((node) =>
+      lines.push(`node "${safeLabel(node.label)}" as ${node.id.replace(/[^a-zA-Z0-9_]/g, '_')}`),
+    );
     view.edges.forEach((edge) => {
       const source = edge.source.replace(/[^a-zA-Z0-9_]/g, '_');
       const target = edge.target.replace(/[^a-zA-Z0-9_]/g, '_');
@@ -229,15 +274,158 @@ function buildLocalDiagram(
     return lines.join('\n');
   }
 
+  // UML Class Diagram
+  if (viewType === 'uml-class') {
+    const lines = ['classDiagram'];
+    const all = [
+      ...controllers.slice(0, 6).map((e) => ({ e, stereo: 'Controller' })),
+      ...services.slice(0, 8).map((e) => ({ e, stereo: 'Service' })),
+      ...repositories.slice(0, 6).map((e) => ({ e, stereo: 'Repository' })),
+      ...dtos.slice(0, 4).map((e) => ({ e, stereo: 'DTO' })),
+    ];
+    const included = new Set(all.map(({ e }) => String(e.name || '').replace(/[^a-zA-Z0-9_]/g, '_')));
+    for (const { e, stereo } of all) {
+      const clsId = String(e.name || 'Class').replace(/[^a-zA-Z0-9_]/g, '_');
+      lines.push(`  class ${clsId} {`);
+      lines.push(`    <<${stereo}>>`);
+      const methods = Array.isArray(e.methods) ? e.methods.slice(0, 5) : [];
+      for (const m of methods) {
+        const mName = typeof m === 'string' ? m : m?.name || 'method';
+        lines.push(`    +${safeLabel(mName)}()`);
+      }
+      lines.push('  }');
+    }
+    for (const { e } of all) {
+      const src = String(e.name || '').replace(/[^a-zA-Z0-9_]/g, '_');
+      const deps: string[] = Array.isArray(e.dependencies) ? e.dependencies : [];
+      for (const dep of deps) {
+        const dst = String(dep).replace(/[^a-zA-Z0-9_]/g, '_');
+        if (included.has(dst) && src !== dst) {
+          lines.push(`  ${src} --> ${dst}`);
+        }
+      }
+    }
+    return lines.join('\n');
+  }
+
+  // UML Sequence Diagram
+  if (viewType === 'uml-sequence') {
+    const lines = ['sequenceDiagram', '  actor Client as Cliente HTTP'];
+    const seqEdges: Array<[string, string]> = [];
+    if (calls.length > 0) {
+      for (const rel of calls.slice(0, 12)) {
+        if (rel.from && rel.to && rel.from !== rel.to) {
+          seqEdges.push([String(rel.from), String(rel.to)]);
+        }
+      }
+    } else {
+      for (const ctrl of controllers.slice(0, 3)) {
+        const cName = String(ctrl.name);
+        for (const dep of (Array.isArray(ctrl.dependencies) ? ctrl.dependencies : []).slice(0, 2)) {
+          seqEdges.push([cName, String(dep)]);
+        }
+      }
+      for (const svc of services.slice(0, 4)) {
+        const sName = String(svc.name);
+        for (const dep of (Array.isArray(svc.dependencies) ? svc.dependencies : []).slice(0, 2)) {
+          seqEdges.push([sName, String(dep)]);
+        }
+      }
+    }
+    if (controllers[0]?.name) {
+      const firstCtrl = String(controllers[0].name).replace(/[^a-zA-Z0-9_]/g, '_');
+      lines.push(`  Client->>+${firstCtrl}: HTTP Request`);
+    }
+    for (const [from, to] of seqEdges) {
+      const fId = from.replace(/[^a-zA-Z0-9_]/g, '_');
+      const tId = to.replace(/[^a-zA-Z0-9_]/g, '_');
+      lines.push(`  ${fId}->>+${tId}: call()`);
+      lines.push(`  ${tId}-->>-${fId}: response`);
+    }
+    if (controllers[0]?.name) {
+      const firstCtrl = String(controllers[0].name).replace(/[^a-zA-Z0-9_]/g, '_');
+      lines.push(`  ${firstCtrl}-->>-Client: HTTP 200`);
+    }
+    return lines.join('\n');
+  }
+
+  // UML Package Diagram
+  if (viewType === 'uml-package') {
+    const lines = ['flowchart LR'];
+    const byPkg = new globalThis.Map<string, any[]>();
+    for (const ent of [...controllers, ...services, ...repositories, ...dtos]) {
+      const pkg = String(ent.package || 'default');
+      if (!byPkg.has(pkg)) byPkg.set(pkg, []);
+      byPkg.get(pkg)!.push(ent);
+    }
+    let idx = 0;
+    const entToNode = new globalThis.Map<string, string>();
+    for (const [pkg, items] of Array.from(byPkg.entries()).slice(0, 6)) {
+      idx += 1;
+      lines.push(`  subgraph pkg_${idx}["${safeLabel(pkg)}"]`);
+      for (const item of items.slice(0, 5)) {
+        const nid = `p_${String(item.name).replace(/[^a-zA-Z0-9_]/g, '_')}`;
+        entToNode.set(String(item.name), nid);
+        lines.push(`    ${nid}["${safeLabel(item.name)}"]`);
+      }
+      lines.push('  end');
+    }
+    for (const ent of [...controllers, ...services, ...repositories]) {
+      const src = entToNode.get(String(ent.name));
+      if (!src) continue;
+      for (const dep of Array.isArray(ent.dependencies) ? ent.dependencies : []) {
+        const dst = entToNode.get(String(dep));
+        if (dst && src !== dst) lines.push(`  ${src} --> ${dst}`);
+      }
+    }
+    return lines.join('\n');
+  }
+
+  // C4 Level 1 — System Context / Landscape
+  if (viewType === 'landscape' || viewType === 'system' || viewType === 'context') {
+    return [
+      'flowchart LR',
+      '  actor_client(["Cliente Web / API"])',
+      `  sys_core["${projectLabel}\\n(${controllers.length} APIs · ${services.length} Servicios)"]`,
+      `  ext_db[("Persistencia / Repositorios\\n(${repositories.length})")]`,
+      '  actor_client -->|"HTTP / REST"| sys_core',
+      '  sys_core -->|"SQL / JPA"| ext_db',
+    ].join('\n');
+  }
+
+  // C4 Level 2 — Containers (Grouped Layers)
+  if (viewType === 'container') {
+    return [
+      'flowchart TD',
+      `  subgraph sys["${projectLabel} · Contenedores"]`,
+      `    c_api["Capa API / Controllers (${controllers.length})"]`,
+      `    c_svc["Capa de Negocio / Services (${services.length})"]`,
+      `    c_repo["Capa de Datos / Repositories (${repositories.length})"]`,
+      `    c_dto["Modelos / DTOs (${dtos.length})"]`,
+      '    c_api --> c_svc',
+      '    c_svc --> c_repo',
+      '    c_api -.-> c_dto',
+      '    c_svc -.-> c_dto',
+      '  end',
+    ].join('\n');
+  }
+
+  // C4 Level 3/4 — Components, Dependencies & Flow
   const lines = [
-    'flowchart TD',
-    `  root["${safeLabel(projectNameOf(model, t.get('architectureExplorerView.projectFallback')))}"]`,
+    viewType === 'flow' ? 'flowchart LR' : 'flowchart TD',
+    `  root["${projectLabel}"]`,
   ];
-  view.nodes.filter((node) => node.id !== 'project').forEach((node) => {
-    lines.push(`  ${node.id.replace(/[^a-zA-Z0-9_]/g, '_')}["${safeLabel(node.label)}"]`);
-    lines.push(`  root --> ${node.id.replace(/[^a-zA-Z0-9_]/g, '_')}`);
-  });
-  view.edges.forEach((edge) => {
+  view.nodes
+    .filter((node) => node.id !== 'project')
+    .slice(0, 24)
+    .forEach((node) => {
+      const nid = node.id.replace(/[^a-zA-Z0-9_]/g, '_');
+      lines.push(`  ${nid}["${safeLabel(node.label)}"]`);
+      if (view.edges.length === 0) {
+        lines.push(`  root --> ${nid}`);
+      }
+    });
+  view.edges.slice(0, 40).forEach((edge) => {
     const source = edge.source.replace(/[^a-zA-Z0-9_]/g, '_');
     const target = edge.target.replace(/[^a-zA-Z0-9_]/g, '_');
     lines.push(`  ${source} --> ${target}`);
@@ -373,8 +561,11 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
       setViews(
         VIEW_ORDER.map((viewType) => ({
           type: viewType,
-          title: VIEW_TITLE_KEYS[viewType] ? t.get(VIEW_TITLE_KEYS[viewType]!) : viewType,
-          description: t.get('architectureExplorerView.staticGenerated'),
+          title:
+            UML_VIEW_TITLES[viewType]?.title ||
+            (VIEW_TITLE_KEYS[viewType] ? t.get(VIEW_TITLE_KEYS[viewType]!) : viewType),
+          description:
+            UML_VIEW_TITLES[viewType]?.description || t.get('architectureExplorerView.staticGenerated'),
         })),
       );
       setActiveView('landscape');
@@ -383,7 +574,16 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
     api
       .listArchitectureViews(projectId)
       .then((res) => {
-        const sorted = [...res.views].sort(
+        const umlViews: ViewInfo[] = Object.entries(UML_VIEW_TITLES).map(([type, meta]) => ({
+          type,
+          title: meta.title,
+          description: meta.description,
+        }));
+        const combined = [
+          ...res.views,
+          ...umlViews.filter((u) => !res.views.some((v) => v.type === u.type)),
+        ];
+        const sorted = combined.sort(
           (a, b) => VIEW_ORDER.indexOf(a.type) - VIEW_ORDER.indexOf(b.type),
         );
         setViews(sorted);
@@ -393,8 +593,10 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
         setViews(
           VIEW_ORDER.map((viewType) => ({
             type: viewType,
-            title: VIEW_TITLE_KEYS[viewType] ? t.get(VIEW_TITLE_KEYS[viewType]!) : viewType,
-            description: '',
+            title:
+              UML_VIEW_TITLES[viewType]?.title ||
+              (VIEW_TITLE_KEYS[viewType] ? t.get(VIEW_TITLE_KEYS[viewType]!) : viewType),
+            description: UML_VIEW_TITLES[viewType]?.description || '',
           })),
         );
       });
@@ -409,7 +611,7 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
       setShowExport(false);
       setDrillStack([]);
       setDiagramCode(null);
-      if (inStaticMode()) {
+      if (inStaticMode() || isUmlView(viewType)) {
         setViewData(buildLocalViewData(viewType, _model, t));
         setLoading(false);
         return;
@@ -418,8 +620,8 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
         const data = await api.getArchitectureView(projectId, viewType);
         setViewData(data);
       } catch (err: any) {
-        if (_model && _model.entities && viewType === 'landscape') {
-          setViewData(buildLocalViewData('landscape', _model, t));
+        if (_model && _model.entities) {
+          setViewData(buildLocalViewData(viewType, _model, t));
         } else {
           setError(err.message || t.get('architectureExplorerView.errorLoad'));
           setViewData(null);
@@ -443,14 +645,14 @@ export function ArchitectureExplorerView({ model: _model }: { model: AnalysisMod
       panRef.current = { x: 0, y: 0 };
       setZoomScale(1);
       setPan({ x: 0, y: 0 });
-      if (inStaticMode()) {
+      if (inStaticMode() || isUmlView(activeView) || activeView === 'landscape' || activeView === 'container') {
         setDiagramCode(buildLocalDiagram(activeView, _model, exportFormat, t));
         return;
       }
       api
         .exportArchitectureView(projectId, activeView, exportFormat)
         .then(setDiagramCode)
-        .catch(() => setDiagramCode(null));
+        .catch(() => setDiagramCode(buildLocalDiagram(activeView, _model, exportFormat, t)));
     }
   }, [activeView, exportFormat, projectId, _model, t]);
 

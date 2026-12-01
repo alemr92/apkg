@@ -402,3 +402,52 @@ def get_project_source_snippet(
         "lines": slice_lines,
     }
 
+
+@router.get("/filesystem/browse")
+def browse_filesystem(path: str = ""):
+    """List subdirectories on the local host to let the browser UI pick a project folder."""
+    import os
+    from pathlib import Path
+
+    if not path.strip():
+        roots: list[dict[str, object]] = []
+        if os.name == "nt":
+            import string
+
+            for letter in string.ascii_uppercase:
+                drive = Path(f"{letter}:\\")
+                if drive.exists():
+                    roots.append({"name": f"{letter}:\\", "path": str(drive), "is_repo": False})
+        else:
+            roots.append({"name": "/", "path": "/", "is_repo": False})
+        home = Path.home()
+        return {
+            "current_path": str(home),
+            "parent_path": str(home.parent) if home.parent != home else None,
+            "directories": roots,
+        }
+
+    target = Path(path).expanduser().resolve()
+    if not target.exists() or not target.is_dir():
+        raise HTTPException(status_code=404, detail="Directory not found")
+
+    repo_markers = {".git", "pom.xml", "build.gradle", "package.json", "pyproject.toml"}
+    dirs: list[dict[str, object]] = []
+    try:
+        for entry in sorted(target.iterdir(), key=lambda p: p.name.lower()):
+            if not entry.is_dir():
+                continue
+            if entry.name.startswith(".") or entry.name in {"node_modules", "__pycache__", "dist", "target", "build"}:
+                continue
+            is_repo = any((entry / marker).exists() for marker in repo_markers)
+            dirs.append({"name": entry.name, "path": str(entry), "is_repo": is_repo})
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail="Permission denied") from exc
+
+    parent = str(target.parent) if target.parent != target else None
+    return {
+        "current_path": str(target),
+        "parent_path": parent,
+        "directories": dirs[:200],
+    }
+

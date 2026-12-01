@@ -54,6 +54,7 @@ SECTIONS = {
     "form": '[data-visual-section="form"]',
     "context": '[data-visual-section="context"]',
     "toasts": '[data-visual-section="toasts"]',
+    "qualityGate": '[data-visual-section="qualityGate"]',
 }
 
 FREEZE_CSS = """
