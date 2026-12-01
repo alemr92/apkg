@@ -1,0 +1,16 @@
+[package]
+name = "apkg-core"
+version = "0.1.0"
+edition = "2021"
+description = "Optional high-speed Rust graph & cycle analysis core for APKG."
+
+[lib]
+name = "apkg_core"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+python = ["dep:pyo3"]
+
+[dependencies]
+pyo3 = { version = "0.22", features = ["extension-module"], optional = true }

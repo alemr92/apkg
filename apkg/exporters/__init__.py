@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .adr_generator import generate_adr_from_diff
 from .application_dossier_exporter import ApplicationDossierExporter
 from .architecture_exporter import ArchitectureExporter
 from .components_exporter import ComponentsExporter

@@ -1,7 +1,8 @@
-﻿import { useMemo, useState } from 'react';
-import { AppWindow, ChevronDown, ChevronUp, Cpu, Database, Network, ShieldAlert } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { AppWindow, ChevronDown, ChevronUp, Cpu, Database, Download, Network, ShieldAlert } from 'lucide-react';
 import type { AnalysisModel } from '@/types';
 import { useDashboardStore } from '@/state/dashboardStore';
+import { buildMarkdown } from '@/lib/reportExporter';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 import { useTranslation } from '@/hooks/useTranslation';
 
@@ -92,6 +93,26 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
         eyebrow={t.get('applicationsView.eyebrow')}
         title={t.get('applicationsView.title')}
         description={t.get('applicationsView.subtitle')}
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              const name = (model as any)?.project_name || 'apkg-application';
+              const md = buildMarkdown(model, name);
+              const blob = new Blob([md], { type: 'text/markdown' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `${name}-dossier.md`;
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="btn-secondary px-3 py-1.5 text-xs"
+          >
+            <Download size={13} aria-hidden="true" />
+            Dossier MD
+          </button>
+        }
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

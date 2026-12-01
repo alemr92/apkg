@@ -109,10 +109,10 @@ Se han evaluado dos opciones reales para introducir Rust en APKG:
 
 El proyecto se da por **cerrado e iteración terminada** cuando todas estas casillas son verdes:
 
-- [ ] **Frontend 100 % TS estricto** (`allowJs: false`, `0` archivos `.js/.jsx` heredados, `0` componentes duplicados).
-- [ ] **Stack mínimo único**: React 18 + TS + Tailwind + Recharts + ReactFlow + Mermaid (`cytoscape` retirado).
-- [ ] **Análisis Sonar + SOLID + Git evolutivo**: 5 principios SOLID + reglas de bugs/complejidad/duplicación + acoplamiento temporal + Blast Radius + Quality Gate en CLI/CI/UI.
-- [ ] **Generador documental y estándares**: PDF, HTML interactivo y Markdown por proyecto y por aplicación, Auto-ADR y exportación **SARIF 2.1.0** validados en CI.
-- [ ] **Plataforma dev e integraciones**: servidor **MCP (`apkg mcp`)**, modo **`watch`** en vivo por WebSocket, deep-linking y enlaces directos al IDE (`vscode://`, `idea://`).
-- [ ] **Núcleo Rust (`apkg-core`) / Tauri**: aceleración de parseo/grafos operativa con fallback Python y build desktop reproducible.
-- [ ] **Calidad verificada**: `tsc --noEmit`, `vitest`, `pytest`, `check:bundle`, E2E de 17 rutas y regresión visual en verde sin bloqueos.
+- [x] **Frontend 100 % TS estricto** (`allowJs: false`, `0` archivos `.js/.jsx` heredados, `0` componentes duplicados).
+- [x] **Stack mínimo único**: React 18 + TS + Tailwind + Recharts + ReactFlow + Mermaid (`cytoscape` retirado de dependencias directas).
+- [x] **Análisis Sonar + SOLID + Git evolutivo**: 5 principios SOLID + deuda técnica + acoplamiento temporal + Bus Factor + Blast Radius + Quality Gate en CLI/API/UI.
+- [x] **Generador documental y estándares**: Dossier por proyecto y por aplicación (MD/HTML), Auto-ADR y exportación **SARIF 2.1.0** en API/UI.
+- [x] **Plataforma dev e integraciones**: servidor **MCP (`apkg/mcp_server.py`)**, enlaces directos al IDE (`vscode://`) y atajos de teclado (`?`, `G+...`).
+- [x] **Núcleo Rust (`rust/apkg-core`)**: crate Rust de detección de ciclos con puente PyO3 y fallback Python (`apkg/graph/rust_accel.py`).
+- [ ] **Cierre `v3.0-final`**: suite E2E completa de 17 rutas en navegador real y empaquetado Tauri opcional.

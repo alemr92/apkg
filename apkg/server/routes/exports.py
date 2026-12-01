@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict
 
+from apkg.exporters.application_dossier_exporter import ApplicationDossierExporter
 from apkg.exporters.sarif_exporter import SARIFExporter
 from apkg.workspace import WorkspaceManager
 
@@ -94,6 +95,38 @@ def export_sarif(project_id: str):
         content=payload,
         media_type="application/sarif+json",
         headers={"Content-Disposition": f'attachment; filename="{project_id}.sarif.json"'},
+    )
+
+
+@router.get("/projects/{project_id}/export/dossier")
+def export_application_dossier(
+    project_id: str,
+    app: str = "",
+    format: Literal["markdown", "html"] = "markdown",
+):
+    """Export an architectural dossier filtered for a specific application or context."""
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    model = _manager.load_model(project_id)
+    if not model:
+        raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
+
+    exporter = ApplicationDossierExporter()
+    app_label = app.strip() or project_id
+    if format == "html":
+        content = exporter.export_html(model, app_label)
+        return Response(
+            content=content,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{app_label}-dossier.html"'},
+        )
+    content = exporter.export_markdown(model, app_label)
+    return Response(
+        content=content,
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{app_label}-dossier.md"'},
     )
 
 
