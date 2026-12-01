@@ -512,6 +512,31 @@ export function CompareView({ model }: CompareViewProps) {
                   </div>
                 ))}
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const lines = [
+                    `# ADR: Comparación arquitectónica (${mode === 'git' ? `${selectedBranch1} → ${selectedBranch2}` : `${snapshotFrom} → ${snapshotTo}`})`,
+                    '',
+                    `- **Fecha:** ${new Date().toISOString().slice(0, 10)}`,
+                    '- **Estado:** Propuesto (APKG)',
+                    '',
+                    '## Cambios detectados',
+                    ...summaryRows.map((r) => `- **${r.label}:** ${r.value}`),
+                    '',
+                  ].join('\n');
+                  const blob = new Blob([lines], { type: 'text/markdown' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `adr-compare-${Date.now()}.md`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+                className="btn-secondary w-full justify-center py-2 text-xs"
+              >
+                ADR (.md)
+              </button>
             </PremiumCard>
 
             <PremiumCard className="flex flex-col gap-2 p-5">

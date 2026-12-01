@@ -8,6 +8,7 @@ from .confluence_exporter import ConfluenceExporter
 from .endpoints_exporter import EndpointsExporter
 from .dataflow_exporter import DataFlowExporter
 from .html_report_exporter import HTMLReportExporter
+from .interactive_html_exporter import InteractiveHTMLExporter
 from .json_exporter import JSONExporter
 from .markdown_exporter import MarkdownExporter
 from .mermaid_exporter import MermaidExporter
@@ -28,6 +29,7 @@ __all__ = [
 	"DataFlowExporter",
 	"EndpointsExporter",
 	"HTMLReportExporter",
+	"InteractiveHTMLExporter",
 	"JSONExporter",
 	"MarkdownExporter",
 	"MermaidExporter",
