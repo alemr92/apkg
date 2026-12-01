@@ -55,17 +55,25 @@ const ACCENT_COLORS: Record<string, string> = {
 
 function TopologyNodeComponent({ data, selected }: NodeProps) {
   const node = data.node as TopologyNode;
+  const blastHop = data.blastHop as number | undefined;
+  const dimmed = Boolean(data.dimmed);
   const { t } = useTranslation();
-  const accentColor = ACCENT_COLORS[node.accent] || 'var(--muted-foreground)';
+  const accentColor =
+    typeof blastHop === 'number' && blastHop > 0
+      ? 'var(--coral)'
+      : ACCENT_COLORS[node.accent] || 'var(--muted-foreground)';
   const Icon = node.icon;
   const techLabel = t.get(`topologyView.types.${node.techKey}`);
 
   return (
-    <div className="relative group cursor-pointer" style={{ minWidth: '180px' }}>
+    <div
+      className="relative group cursor-pointer transition-opacity"
+      style={{ minWidth: '180px', opacity: dimmed ? 0.3 : 1 }}
+    >
       <div className="relative flex items-center gap-3 rounded-2xl border px-4 py-3 transition-all"
         style={{
           background: 'color-mix(in oklch, var(--card) 70%, transparent)',
-          borderColor: selected ? accentColor : 'var(--border)',
+          borderColor: selected || (typeof blastHop === 'number' && blastHop > 0) ? accentColor : 'var(--border)',
           boxShadow: selected ? `0 0 0 1px ${accentColor}, 0 4px 16px rgba(0,0,0,0.06)` : '0 1px 2px rgba(0,0,0,0.04)',
         }}
       >
@@ -74,7 +82,7 @@ function TopologyNodeComponent({ data, selected }: NodeProps) {
           style={{ background: 'var(--secondary)' }}>
           <Icon size={15} style={{ color: accentColor }} />
         </div>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 truncate text-sm font-medium" style={{ color: 'var(--foreground)' }}>
             <span className="h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ background: accentColor }} />
             {node.label}
@@ -83,6 +91,17 @@ function TopologyNodeComponent({ data, selected }: NodeProps) {
             {techLabel} · {t.replace(t.get('topologyView.loc'), { count: node.loc })}
           </div>
         </div>
+        {typeof blastHop === 'number' && blastHop > 0 && (
+          <span
+            className="rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tabular-nums flex-shrink-0"
+            style={{
+              background: 'color-mix(in oklch, var(--coral) 16%, transparent)',
+              color: 'var(--coral)',
+            }}
+          >
+            {blastHop}h
+          </span>
+        )}
         <Handle type="source" position={Position.Right} style={{ opacity: 0 }} />
       </div>
     </div>
@@ -203,6 +222,24 @@ function buildLayerNodes(model: any) {
   return { nodes, positions, edges };
 }
 
+function computeBlastRadius(rootId: string | null, edges: Edge[]): Map<string, number> {
+  const hops = new Map<string, number>();
+  if (!rootId) return hops;
+  hops.set(rootId, 0);
+  const queue: string[] = [rootId];
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const depth = hops.get(current) ?? 0;
+    for (const edge of edges) {
+      if (edge.target === current && !hops.has(edge.source)) {
+        hops.set(edge.source, depth + 1);
+        queue.push(edge.source);
+      }
+    }
+  }
+  return hops;
+}
+
 const nodeTypes = { topologyNode: TopologyNodeComponent };
 
 const TOPOLOGY_TABS = [
@@ -279,15 +316,33 @@ export function TopologyView({ model }: TopologyViewProps) {
     return currentNodes.find((n) => n.id === selectedNodeId) || null;
   }, [selectedNodeId, currentNodes]);
 
+  const [blastRadiusActive, setBlastRadiusActive] = useState(false);
+
+  const blastHops = useMemo(() => {
+    if (!blastRadiusActive || !selectedNodeId) return new Map<string, number>();
+    return computeBlastRadius(selectedNodeId, currentEdges);
+  }, [blastRadiusActive, selectedNodeId, currentEdges]);
+
+  const impactedNodes = useMemo(() => {
+    if (!blastRadiusActive || blastHops.size <= 1) return [];
+    return currentNodes
+      .filter((n) => (blastHops.get(n.id) ?? 0) > 0)
+      .sort((a, b) => (blastHops.get(a.id) ?? 99) - (blastHops.get(b.id) ?? 99));
+  }, [blastRadiusActive, blastHops, currentNodes]);
+
   const rfNodes = useMemo(() => {
     return currentNodes.map((n) => ({
       id: n.id,
       type: 'topologyNode',
       position: currentPositions[n.id] ?? { x: 0, y: 0 },
-      data: { node: n },
+      data: {
+        node: n,
+        blastHop: blastRadiusActive ? blastHops.get(n.id) : undefined,
+        dimmed: blastRadiusActive && Boolean(selectedNodeId) && !blastHops.has(n.id),
+      },
       selected: selectedNodeId === n.id,
     }));
-  }, [selectedNodeId, currentNodes, currentPositions]);
+  }, [selectedNodeId, currentNodes, currentPositions, blastRadiusActive, blastHops]);
 
   const defaultEdgeOptions = {
     style: { stroke: 'color-mix(in oklch, var(--muted-foreground) 40%, transparent)', strokeWidth: 1.5 },
@@ -480,6 +535,50 @@ export function TopologyView({ model }: TopologyViewProps) {
             </div>
 
             <div className="space-y-4 border-t border-[var(--border)] pt-4">
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setBlastRadiusActive((prev) => !prev)}
+                  aria-pressed={blastRadiusActive}
+                  className="flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs font-semibold transition-colors"
+                  style={{
+                    borderColor: blastRadiusActive ? 'var(--coral)' : 'var(--border)',
+                    background: blastRadiusActive
+                      ? 'color-mix(in oklch, var(--coral) 12%, transparent)'
+                      : 'var(--surface-muted)',
+                    color: blastRadiusActive ? 'var(--coral)' : 'var(--foreground)',
+                  }}
+                >
+                  <span>Simular Blast Radius</span>
+                  <span className="font-mono text-[11px] tabular-nums">
+                    {blastRadiusActive ? `${impactedNodes.length} impactados` : 'Off'}
+                  </span>
+                </button>
+                {blastRadiusActive && (
+                  <div className="mt-2 space-y-1">
+                    {impactedNodes.length > 0 ? (
+                      impactedNodes.slice(0, 8).map((imp) => (
+                        <button
+                          key={imp.id}
+                          type="button"
+                          onClick={() => setSelectedNodeId(imp.id)}
+                          className="flex w-full items-center justify-between rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-left text-[11px] text-[var(--foreground)] hover:border-[var(--border-strong)]"
+                        >
+                          <span className="truncate">{imp.label}</span>
+                          <span className="font-mono text-[10px] text-[var(--coral)]">
+                            {blastHops.get(imp.id)} hop
+                          </span>
+                        </button>
+                      ))
+                    ) : (
+                      <p className="text-[11px] text-[var(--muted-foreground)]">
+                        Sin dependientes transitivos entrantes.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
               <div>
                 <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
                   {t.get('topologyView.dependencies')}

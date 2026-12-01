@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .application_dossier_exporter import ApplicationDossierExporter
 from .architecture_exporter import ArchitectureExporter
 from .components_exporter import ComponentsExporter
 from .confluence_exporter import ConfluenceExporter
@@ -19,6 +20,7 @@ from .sarif_exporter import SARIFExporter
 from .summary_json_exporter import SummaryJSONExporter
 
 __all__ = [
+	"ApplicationDossierExporter",
 	"ArchitectureExporter",
 	"ComponentsExporter",
 	"ConfluenceExporter",

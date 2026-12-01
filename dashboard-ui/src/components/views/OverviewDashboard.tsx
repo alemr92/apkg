@@ -9,6 +9,7 @@ import { AssetsDonut } from '../charts/AssetsDonut.tsx';
 import { TrendsChart } from '../charts/TrendsChart.tsx';
 import { ComplianceBars } from '../charts/ComplianceBars.tsx';
 import { HealthGauge } from '../charts/HealthGauge.tsx';
+import { QualityGateCard } from '../widgets/QualityGateCard';
 import { QuickInsights } from '../widgets/QuickInsights.tsx';
 import { AnalysisTimeline } from '../charts/AnalysisTimeline.tsx';
 import { ExportReportPanel } from '../panels/ExportReportPanel.tsx';
@@ -249,6 +250,7 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
               <RiskAlertFeed model={model} />
             </div>
             <HealthGauge model={model} />
+            <QualityGateCard model={model} />
           </div>
         </div>
       </motion.div>
