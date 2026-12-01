@@ -2,7 +2,7 @@
 site_description: Deterministic code analysis for Java/Spring Boot
 docs_dir: docs
 site_dir: site
-repo_url: https://github.com/yourname/apkg
+repo_url: https://github.com/alemr92/apkg
 repo_name: APKG on GitHub
 
 theme:
