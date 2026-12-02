@@ -49,3 +49,20 @@
    - Añadir claves en `translations.ts` para `QualityGateCard`, `Blast Radius`, `Dossier MD` y `SARIF 2.1.0`.
 4. **P4 · Test de humo y presupuesto PDF (`tests/test_pdf_smoke_budget.py`)**:
    - Verificar que el exportador PDF fallback genera un PDF válido (`%PDF-`, tamaño > 0) sin errores en un modelo mínimo real.
+
+---
+
+## 4. Validación final y mediciones reales (2 dic 2026)
+
+- **Benchmark reproducible (`apkg/graph/rust_accel.py` y `apkg/rules/sonar_rules.py`)**:
+  - Detección de ciclos Tarjan en Python puro (`500` nodos, `1000` aristas): **8,29 ms**, pico de memoria **253,1 KB** (`RUST_ACCEL_AVAILABLE=False` al no haber `cargo` en el entorno).
+  - Escaneo de reglas estilo Sonar sobre todo `apkg/`: **649,08 ms**, **5** hallazgos detectados.
+- **Seguridad y dependencias (`npm audit --omit=dev`)**: **0 críticas**, 1 alta, 3 moderadas, 1 baja.
+- **Auditoría visual real en Chromium (`1440x900` y `390x844`)**:
+  - `home`, `overview`, `architecture-explorer`, `topology`, `risks`, `applications` y `export`: **0 errores de consola/página** y **0 desbordamiento horizontal**.
+  - Verificados en vivo: `QualityGateCard`, pestañas `UML · Clases` / `UML · Secuencia` / `UML · Paquetes` (SVG renderizado), filtro `SOLID`, y selector de carpetas del navegador (`FolderPicker`).
+  - Regresión visual (`tests/e2e/test_visual_regression.py`): **9 passed**; densidad móvil (`tests/e2e/test_mobile_density.py`): **3 passed**.
+- **Backend (`pytest tests/ --ignore=tests/golden --ignore=tests/e2e -q`)**: **1170 passed, 5 skipped, 2 failed** en la ejecución completa previa a la regeneración OpenAPI:
+  - `tests/test_openapi_types.py`: regenerado `dashboard-ui/src/types/api.generated.ts` con `scripts/generate_api_types.py`; verificado tras la corrección con **2 passed** (`npm run typecheck` **0 errores**).
+  - `tests/test_pipeline_runtime.py::test_pipeline_attaches_git_metadata`: bloqueado por limitación del entorno Windows (`OSError: [WinError 50]` al duplicar descriptores `stdio` en `subprocess.run(["git", "init"], capture_output=True)`).
+- **Frontend (`npm run verify`)**: `tsc --noEmit` (`0` errores con `allowJs: false`), `vitest run` (**44 archivos / 193 pruebas**), `vite build` y `check:bundle` (**1379,4 KB / 1450 KB** total gzip).

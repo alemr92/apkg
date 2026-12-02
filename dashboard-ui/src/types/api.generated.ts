@@ -200,6 +200,10 @@ export interface ApiOperations {
     request: never;
     response: Record<string, unknown>;
   };
+  "get /api/filesystem/browse": {
+    request: never;
+    response: unknown;
+  };
   "get /api/git/branches": {
     request: never;
     response: unknown;
@@ -252,7 +256,23 @@ export interface ApiOperations {
     request: never;
     response: unknown;
   };
+  "get /api/projects/{project_id}/export/dossier": {
+    request: never;
+    response: unknown;
+  };
+  "get /api/projects/{project_id}/export/html-interactive": {
+    request: never;
+    response: unknown;
+  };
+  "get /api/projects/{project_id}/export/sarif": {
+    request: never;
+    response: unknown;
+  };
   "get /api/projects/{project_id}/export/{report_type}": {
+    request: never;
+    response: unknown;
+  };
+  "get /api/projects/{project_id}/git-evolution": {
     request: never;
     response: unknown;
   };
@@ -268,6 +288,10 @@ export interface ApiOperations {
     request: never;
     response: unknown;
   };
+  "get /api/projects/{project_id}/quality-gate": {
+    request: never;
+    response: unknown;
+  };
   "get /api/projects/{project_id}/snapshots": {
     request: never;
     response: unknown;
@@ -277,6 +301,14 @@ export interface ApiOperations {
     response: unknown;
   };
   "get /api/projects/{project_id}/snapshots/{snapshot_id}": {
+    request: never;
+    response: unknown;
+  };
+  "get /api/projects/{project_id}/sonar-findings": {
+    request: never;
+    response: unknown;
+  };
+  "get /api/projects/{project_id}/source": {
     request: never;
     response: unknown;
   };
