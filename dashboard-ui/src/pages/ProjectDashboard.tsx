@@ -9,6 +9,7 @@ import { OverviewDashboard } from '../components/views/OverviewDashboard.tsx';
 import { ClassesView } from '../components/views/ClassesView.tsx';
 import { RisksView } from '../components/views/RisksView.tsx';
 import { useAnalysisModel } from '../hooks';
+import { useViewState } from '../hooks/useViewState';
 import { useDashboardStore } from '../state/dashboardStore';
 import { useSearchStore } from '../state/searchStore';
 import { useTranslation } from '../hooks/useTranslation';
@@ -62,7 +63,32 @@ export default function ProjectDashboard() {
   }, [isLoading, projectId]);
   const setSearchModel = useSearchStore((s) => s.setModel);
   const [activeTab, setActiveTab] = useState(section);
+  const { state: viewState, setViewState } = useViewState();
   const [selectedEntity, setSelectedEntity] = useState<Entity | null>(null);
+
+  useEffect(() => {
+    if (!model || !viewState.entity) return;
+    if (selectedEntity && selectedEntity.name === viewState.entity) {
+      return;
+    }
+    const universalClasses = (model as { universal?: { classes?: Entity[] } }).universal?.classes || [];
+    const allClasses = [
+      ...universalClasses,
+      ...(model.entities?.controllers || []),
+      ...(model.entities?.services || []),
+      ...(model.entities?.repositories || []),
+      ...(model.entities?.dtos || []),
+    ] as Entity[];
+    const found = allClasses.find((c) => c.name === viewState.entity);
+    if (found) setSelectedEntity(found);
+  }, [model, viewState.entity, selectedEntity]);
+
+  useEffect(() => {
+    const nextEntity = selectedEntity ? selectedEntity.name : '';
+    if (nextEntity !== viewState.entity) {
+      setViewState({ entity: nextEntity });
+    }
+  }, [selectedEntity, viewState.entity, setViewState]);
 
   useEffect(() => {
     setSearchModel(model ?? null);
