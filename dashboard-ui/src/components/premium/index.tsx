@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { AlertTriangle, Inbox, RefreshCw } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Circle, Inbox, Info, RefreshCw, Sparkles, XCircle } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 
 type Tone = 'gold' | 'teal' | 'rose' | 'sky' | 'emerald' | 'coral' | 'neutral';
@@ -106,6 +106,16 @@ export function SectionHeader({
   );
 }
 
+const TONE_ICON: Record<Tone, typeof Info> = {
+  gold: AlertTriangle,
+  teal: Sparkles,
+  rose: Info,
+  sky: Info,
+  emerald: CheckCircle2,
+  coral: XCircle,
+  neutral: Circle,
+};
+
 export function StatusPill({
   children,
   tone = 'neutral',
@@ -118,8 +128,10 @@ export function StatusPill({
   className?: string;
 }) {
   const color = TONE_COLOR[tone];
+  const ToneIcon = TONE_ICON[tone];
   return (
     <span
+      data-tone={tone}
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${className}`}
       style={{
         color,
@@ -127,7 +139,7 @@ export function StatusPill({
         background: `color-mix(in oklch, ${color} 10%, transparent)`,
       }}
     >
-      {dot && <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} aria-hidden="true" />}
+      {dot && <ToneIcon size={12} aria-hidden="true" className="shrink-0" />}
       {children}
     </span>
   );

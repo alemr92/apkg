@@ -251,9 +251,17 @@
     color: var(--foreground);
   }
 
-  :focus-visible {
-    outline: 2px solid var(--primary);
+  :focus-visible,
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [role='button']:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
+    box-shadow: var(--focus-ring);
   }
 
   ::-webkit-scrollbar {
@@ -442,10 +450,13 @@
     border: 1px solid var(--border);
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
   }
-  .input-field:focus {
+  .input-field:focus:not(:focus-visible) {
     outline: none;
     border-color: color-mix(in oklch, var(--primary) 65%, var(--border));
-    box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 18%, transparent);
+    box-shadow: var(--focus-ring);
+  }
+  .input-field:focus-visible {
+    border-color: var(--ring);
   }
   .input-field::placeholder {
     color: var(--faint-foreground);
