@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from apkg.smells.detectors import SolidDetector
+from apkg.smells.smell_engine import SmellEngine
 
 
 def test_solid_detector_identifies_all_five_principles():
@@ -48,3 +49,22 @@ def test_solid_detector_identifies_all_five_principles():
     }
 
     assert principles == {"SRP", "OCP", "LSP", "ISP", "DIP"}
+
+
+def test_smell_engine_includes_solid_detector():
+    model = {
+        "entities": {
+            "services": [
+                {
+                    "name": "CheckoutService",
+                    "methods": [],
+                    "dependencies": ["StripeGatewayImpl"],
+                }
+            ]
+        }
+    }
+    report = SmellEngine().detect_all(model)
+    solid_hits = [
+        s for s in report["smells"] if (s.get("metrics") or {}).get("solid_principle") == "DIP"
+    ]
+    assert len(solid_hits) == 1

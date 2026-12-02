@@ -230,7 +230,7 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
       )}
 
       <motion.div variants={itemVariants}>
-        <KPICardsSection model={model} summary={summary} />
+        <KPICardsSection model={model} summary={summary} timeline={timeline} />
       </motion.div>
 
       {/* ------------------------------------------------------------------ */}

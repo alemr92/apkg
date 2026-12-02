@@ -8,6 +8,7 @@ import { useDashboardStore } from '@/state/dashboardStore';
 interface KPICardsSectionProps {
   model: AnalysisModel;
   summary: Summary;
+  timeline?: Array<{ score?: number | null }>;
 }
 
 type Tone = 'gold' | 'teal' | 'rose' | 'sky' | 'emerald' | 'coral' | 'neutral';
@@ -28,9 +29,25 @@ function bandFor(score: number, t: { get: (key: string) => string }): { label: s
   return { label: t.get('kpiCards.critical'), tone: 'coral' };
 }
 
-export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
+export function KPICardsSection({ model, summary, timeline = [] }: KPICardsSectionProps) {
   const { t } = useTranslation();
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
+
+  const scoreSparkline = useMemo(
+    () =>
+      timeline
+        .map((snap) => snap?.score)
+        .filter((s): s is number => typeof s === 'number' && Number.isFinite(s))
+        .slice(-8),
+    [timeline],
+  );
+
+  const scoreDelta = useMemo(() => {
+    if (scoreSparkline.length < 2) return null;
+    const prev = scoreSparkline[scoreSparkline.length - 2];
+    const curr = scoreSparkline[scoreSparkline.length - 1];
+    return Math.round(curr - prev);
+  }, [scoreSparkline]);
   const kpiData = useMemo(() => {
     const score = summary?.score || {};
     const overall = typeof score.overall === 'number' ? Math.round(score.overall) : 0;
@@ -71,6 +88,8 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
     hint: string;
     tone: Tone;
     progress?: number;
+    sparkline?: number[];
+    delta?: number | null;
     tooltip: string;
     targetSection: string;
   }> = [
@@ -81,6 +100,8 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
       hint: band.label,
       tone: band.tone,
       progress: kpiData.overall,
+      sparkline: scoreSparkline,
+      delta: scoreDelta,
       tooltip: t.get('kpiCards.scoreTooltip'),
       targetSection: 'architecture',
     },
@@ -148,6 +169,8 @@ export function KPICardsSection({ model, summary }: KPICardsSectionProps) {
             hint={card.hint}
             tone={card.tone}
             progress={card.progress}
+            sparkline={card.sparkline}
+            delta={card.delta}
             tooltip={card.tooltip}
             onClick={() => setActiveSection(card.targetSection)}
           />

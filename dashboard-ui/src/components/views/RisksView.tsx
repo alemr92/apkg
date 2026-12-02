@@ -40,6 +40,7 @@ export function RisksView({ model }: RisksViewProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [severityFilter, setSeverityFilter] = useState<string>('all');
+  const [onlySolid, setOnlySolid] = useState(false);
   const [selectedRisk, setSelectedRisk] = useState<any>(null);
   const [reviewedRisks, setReviewedRisks] = useState<string[]>(() => {
     try {
@@ -79,6 +80,7 @@ export function RisksView({ model }: RisksViewProps) {
           .replace(/\b1 problemas\b/g, '1 problema'),
         recommendation: smell.recommendation || '',
         metrics: smell.metrics || null,
+        solidPrinciple: (smell.metrics?.solid_principle as string | undefined) || null,
         filePath: smell.file_path || null,
       };
     });
@@ -95,9 +97,10 @@ export function RisksView({ model }: RisksViewProps) {
         risk.component.toLowerCase().includes(query) ||
         risk.description.toLowerCase().includes(query);
       const matchesSeverity = severityFilter === 'all' || risk.severity === severityFilter;
-      return matchesSearch && matchesSeverity;
+      const matchesSolid = !onlySolid || Boolean(risk.solidPrinciple);
+      return matchesSearch && matchesSeverity && matchesSolid;
     });
-  }, [risks, search, severityFilter]);
+  }, [risks, search, severityFilter, onlySolid]);
 
   const pagination = usePagination(filteredRisks, 20);
 
@@ -234,6 +237,21 @@ export function RisksView({ model }: RisksViewProps) {
                 </option>
               ))}
             </select>
+            <button
+              type="button"
+              onClick={() => setOnlySolid((prev) => !prev)}
+              aria-pressed={onlySolid}
+              className="rounded-lg border px-3 py-2 text-xs font-semibold transition-colors"
+              style={{
+                borderColor: onlySolid ? 'var(--gold)' : 'var(--border)',
+                background: onlySolid
+                  ? 'color-mix(in oklch, var(--gold) 14%, transparent)'
+                  : 'var(--surface-muted)',
+                color: onlySolid ? 'var(--gold)' : 'var(--foreground)',
+              }}
+            >
+              SOLID
+            </button>
             <span className="text-xs text-[var(--muted-foreground)]">
               {t.replace(t.get('risksView.showing'), {
                 filtered: filteredRisks.length,

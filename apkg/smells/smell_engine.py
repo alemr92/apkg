@@ -34,13 +34,15 @@ class SmellEngine:
             from apkg.smells.detectors.cyclic_dependency_detector import CyclicDependencyDetector
             from apkg.smells.detectors.long_method_detector import LongMethodDetector
             from apkg.smells.detectors.layer_violation_detector import LayerViolationDetector
+            from apkg.smells.detectors.solid_detector import SolidDetector
             
             self.detectors = [
                 GodClassDetector(),
                 FatControllerDetector(),
                 CyclicDependencyDetector(),
                 LongMethodDetector(),
-                LayerViolationDetector()
+                LayerViolationDetector(),
+                SolidDetector(),
             ]
         except ImportError:
             # Si fallan las importaciones, continuar sin detectores
