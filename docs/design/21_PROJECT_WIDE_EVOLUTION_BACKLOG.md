@@ -90,16 +90,16 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 
 | ID | Mejora | Evidencia | Aceptación | Esf. | Pri. | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| TR-01 | Declarar `response_model` en las 57 rutas que no lo tienen | 10 de 67 rutas lo declaran | `grep response_model` cubre el 100 %; el generador OpenAPI produce respuestas tipadas | L | P0 | Pendiente |
-| TR-02 | Extender el test de drift de tipos a respuestas y errores | `tests/test_openapi_types.py` solo cubre parte del contrato | El test falla si cambia un esquema de respuesta sin regenerar `api.generated.ts` | M | P0 | Pendiente |
-| TR-03 | Test que impide reglas o código inventados en la vista estructural | `EntityDetailsPanel` genera código de relleno | Test verifica que toda regla mostrada empieza por `apkg:` y que el modo se etiqueta | S | P0 | Pendiente |
+| TR-01 | Declarar `response_model` en las 57 rutas que no lo tienen | 10 de 67 rutas lo declaran | `grep response_model` cubre el 100 %; el generador OpenAPI produce respuestas tipadas | L | P0 | Hecho (f7eef987) |
+| TR-02 | Extender el test de drift de tipos a respuestas y errores | `tests/test_openapi_types.py` solo cubre parte del contrato | El test falla si cambia un esquema de respuesta sin regenerar `api.generated.ts` | M | P0 | Hecho (38a77461) |
+| TR-03 | Test que impide reglas o código inventados en la vista estructural | `EntityDetailsPanel` genera código de relleno | Test verifica que toda regla mostrada empieza por `apkg:` y que el modo se etiqueta | S | P0 | Hecho (c2b393e0) |
 | TR-04 | Mostrar antigüedad y origen del snapshot en cada vista | `last_analysis_at` existe pero no se muestra de forma global | Cabecera con “analizado hace X” y enlace al snapshot; sin fecha ⇒ estado desconocido | S | P1 | Pendiente |
-| TR-05 | Política única de estados vacío, error y desconocido | `ComplianceView`, `ExportView`, `IntegrationsView` y varias páginas no usan `EmptyState`/`ErrorState` | Todas las rutas tienen los tres estados y test de render | M | P1 | Pendiente |
+| TR-05 | Política única de estados vacío, error y desconocido | `ComplianceView`, `ExportView`, `IntegrationsView` y varias páginas no usan `EmptyState`/`ErrorState` | Todas las rutas tienen los tres estados y test de render | M | P1 | Hecho (96b29809) |
 | TR-06 | Divulgar capacidades ausentes dentro de la vista que las usa | `capabilities` existe, pero la UI no siempre explica qué falta | Cada analizador opcional muestra “no disponible” y qué se pierde | S | P1 | Pendiente |
-| TR-07 | Etiquetar el modo estático/sample sin ambigüedad | `staticMode.ts` y `sample_java_repo` | Banner persistente cuando no hay API real; nunca se mezcla con datos reales | S | P0 | Pendiente |
+| TR-07 | Etiquetar el modo estático/sample sin ambigüedad | `staticMode.ts` y `sample_java_repo` | Banner persistente cuando no hay API real; nunca se mezcla con datos reales | S | P0 | Hecho (8ba6e6be) |
 | TR-08 | Panel de procedencia por hallazgo | Hay `file`, `source_span` y regla en algunos modelos | Todo hallazgo expande analizador, versión, archivo y líneas | M | P1 | Pendiente |
 | TR-09 | Formato numérico único | Scores, porcentajes y horas se formatean en varios sitios | Utilidad compartida con tests de locale y nulos | S | P2 | Pendiente |
-| TR-10 | Script de verificación de afirmaciones de docs | Documento 19 marca como hechos varios parciales | `scripts/check_docs_claims.py` detecta IDs y archivos citados que no existen | M | P2 | Pendiente |
+| TR-10 | Script de verificación de afirmaciones de docs | Documento 19 marca como hechos varios parciales | `scripts/check_docs_claims.py` detecta IDs y archivos citados que no existen | M | P2 | Hecho (6661116c) |
 | TR-11 | Estados “sin datos” en gráficos y tablas | Recharts y tablas muestran ejes vacíos | Placeholder con causa y acción siguiente | S | P2 | Pendiente |
 | TR-12 | Enlace “ver fuente” en todos los listados | Solo el inspector lo tiene | Clases, riesgos, servicios y cumplimiento enlazan a fuente segura | M | P2 | Pendiente |
 
@@ -120,7 +120,7 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | UX-11 | Ajustes por proyecto en un solo lugar | Retención, idioma y baseline están dispersos | Página de ajustes del proyecto con todos los valores reales | M | P2 | Pendiente |
 | UX-12 | Atajos completos y descubribles | Diálogo existe; no hay `g+o`, `g+c`, `j/k` globales | Atajos documentados, probados y anunciados | M | P2 | Pendiente |
 | UX-13 | Paridad móvil de navegación y acciones | Hay guardas por debajo de `sm`, pero la navegación profunda es densa | Menú, filtros y acciones principales utilizables a 320 px | M | P1 | Pendiente |
-| UX-14 | Estado de carga y reintento por ruta | No hay `ErrorBoundary`; las cargas son locales | Esqueleto, error con reintento y timeout en cada ruta | M | P1 | Pendiente |
+| UX-14 | Estado de carga y reintento por ruta | No hay `ErrorBoundary`; las cargas son locales | Esqueleto, error con reintento y timeout en cada ruta | M | P1 | Hecho (96b29809) |
 | UX-15 | Drill-down gráfico → lista filtrada → entidad | Los gráficos no filtran otras vistas | Clic en barra/severidad aplica filtro visible y reversible | L | P1 | Pendiente |
 | UX-16 | Actividad reciente en Inicio | Inicio muestra proyectos, no actividad | Últimos análisis, informes y cambios con enlaces reales | M | P2 | Pendiente |
 | UX-17 | Ayuda contextual y enlaces a documentación | Hay textos sueltos | Tooltips y enlaces a docs 14/18/21 desde las vistas técnicas | S | P3 | Pendiente |
@@ -156,7 +156,7 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | FE-01 | Dividir `ArchitectureExplorerView` (1.165 líneas) | Un archivo concentra C4, UML y explorer | Subvistas y hooks separados; ningún archivo > 400 líneas | L | P1 | Pendiente |
 | FE-02 | Dividir `EntityDetailsPanel` (819 líneas) | Generación, pestañas y fuente en un archivo | Generador estructural aislado y testeado | M | P1 | Pendiente |
 | FE-03 | Dividir `AIInsightsView`, `ServiceDetailPage`, `ProjectHub` y `ArchitectureView` | 785, 738, 737 y 695 líneas | Componentes por responsabilidad; tests intactos | L | P2 | Pendiente |
-| FE-04 | `ErrorBoundary` por ruta | 0 en `src` | Error de render aislado con reintento y enlace a Inicio | M | P1 | Pendiente |
+| FE-04 | `ErrorBoundary` por ruta | 0 en `src` | Error de render aislado con reintento y enlace a Inicio | M | P1 | Hecho (96b29809) |
 | FE-05 | Rutas con `lazy` y `Suspense` | Todo el bundle se carga de entrada | Chunks por ruta y esqueleto de transición | M | P1 | Pendiente |
 | FE-06 | Fábrica de query keys e invalidación | Claves literales dispersas | Un módulo define claves y mapas de invalidación | M | P2 | Pendiente |
 | FE-07 | Hook de estado en URL | 0 usos | `useViewState` con filtros, sección y entidad | M | P1 | Pendiente |
@@ -200,8 +200,8 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 
 | ID | Mejora | Evidencia | Aceptación | Esf. | Pri. | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| BE-01 | Modelos de respuesta en todas las rutas | 57 sin `response_model` | 100 % cubierto y tipos generados | L | P0 | Pendiente |
-| BE-02 | Sobre de error único | Errores con formas distintas | `{code, message, details, request_id}` y test | M | P0 | Pendiente |
+| BE-01 | Modelos de respuesta en todas las rutas | 57 sin `response_model` | 100 % cubierto y tipos generados | L | P0 | Hecho (f7eef987) |
+| BE-02 | Sobre de error único | Errores con formas distintas | `{code, message, details, request_id}` y test | M | P0 | Hecho (38a77461) |
 | BE-03 | Paginación, filtro y orden estándar | Listas devuelven todo | Contrato común con `limit`, `offset`, `sort`, `q` | L | P1 | Pendiente |
 | BE-04 | Validación de entradas y límites | Paths, tamaños y cadenas | Límites declarados y test de rechazo | M | P1 | Pendiente |
 | BE-05 | Revisión de autenticación | Bearer, ticket WS y CORS | Matriz de acceso probada por rol y origen | M | P1 | Pendiente |
@@ -294,7 +294,7 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | ID | Mejora | Evidencia | Aceptación | Esf. | Pri. | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
 | QA-01 | Umbral de cobertura por módulo crítico | Sin umbral | `scoring`, `parsers`, `workspace` y `exporters` con mínimo | M | P1 | Pendiente |
-| QA-02 | Contrato de todas las rutas | 10 con modelo | Cada ruta con test de esquema y error | L | P0 | Pendiente |
+| QA-02 | Contrato de todas las rutas | 10 con modelo | Cada ruta con test de esquema y error | L | P0 | Hecho (38a77461) |
 | QA-03 | E2E de las 17 rutas en escritorio y móvil | Existe base | Matriz completa con datos reales | L | P1 | Pendiente |
 | QA-04 | Regresión visual ampliada | 9 pruebas | 17 rutas × 2 tamaños × 2 temas | L | P2 | Pendiente |
 | QA-05 | Accesibilidad automatizada | No hay | Axe en E2E con umbral | M | P1 | Pendiente |
@@ -329,7 +329,7 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 
 | ID | Mejora | Evidencia | Aceptación | Esf. | Pri. | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| DOC-01 | Índice único de documentación | Docs dispersos y enlaces rotos | `docs/design/README.md` con estado y dueño | S | P1 | Pendiente |
+| DOC-01 | Índice único de documentación | Docs dispersos y enlaces rotos | `docs/design/README.md` con estado y dueño | S | P1 | Hecho (6661116c) |
 | DOC-02 | Índice de ADR con estado | 6 ADR sin índice de vigencia | Tabla aceptada/reemplazada | S | P2 | Pendiente |
 | DOC-03 | Referencia de API generada | OpenAPI parcial | Publicada desde el esquema real | M | P2 | Pendiente |
 | DOC-04 | Diagramas de arquitectura actualizados | Pueden estar desfasados | Diagrama C4 y flujo de análisis verificados | M | P2 | Pendiente |
@@ -341,7 +341,7 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | DOC-10 | Checklist de release | Manual | Documento y script enlazados | S | P2 | Pendiente |
 | DOC-11 | Comprobador de enlaces | README cita archivos inexistentes | CI falla ante enlace roto | S | P2 | Pendiente |
 | DOC-12 | Capturas y evidencias actualizadas | Evidencias antiguas | Capturas por release con fecha y ruta | M | P3 | Pendiente |
-| DOC-13 | Documentar límites honestos | Dispersos | Página única: qué no hace APKG y por qué | S | P1 | Pendiente |
+| DOC-13 | Documentar límites honestos | Dispersos | Página única: qué no hace APKG y por qué | S | P1 | Hecho (6661116c) |
 
 ### WS-13 · Empaquetado y distribución
 
