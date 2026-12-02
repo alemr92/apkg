@@ -192,6 +192,14 @@ export const api = {
       await apiFetch<AnalysisStatus>(`/projects/${id}/analysis/status`),
     ),
 
+  getWorkerStatus: () =>
+    apiFetch<{ jobs: Array<Record<string, any>>; watchers: Record<string, any>; metrics: Record<string, any> }>('/worker/status'),
+
+  cancelWorkerJob: (jobId: string) =>
+    apiFetch<{ status: string; job: Record<string, any> }>(`/worker/jobs/${jobId}/cancel`, {
+      method: 'POST',
+    }),
+
   // Exports
   exportPDF: async (id: string, type: 'onboarding' | 'audit' | 'technical' = 'onboarding'): Promise<Blob> => {
     const url = `${API_BASE}/projects/${id}/export`;

@@ -6,6 +6,7 @@ import { useSearchStore } from '@/state/searchStore';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
+import { WorkerJobsTray } from '@/components/panels/WorkerJobsTray';
 import {
   ALERT_THRESHOLDS_EVENT,
   type ThresholdAlert,
@@ -397,6 +398,8 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
         >
           {locale === 'es' ? 'EN' : 'ES'}
         </button>
+
+        <WorkerJobsTray />
 
         <div className="relative">
           <button
