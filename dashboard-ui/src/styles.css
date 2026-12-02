@@ -170,7 +170,7 @@
     --surface-muted: #f0ece3;
     --surface-glass: rgb(255 253 248 / 0.78);
 
-    --primary: #9a6f13;
+    --primary: #855d08;
     --primary-foreground: #fffdf8;
     --secondary: #e9e4d8;
     --secondary-foreground: #14201d;
@@ -184,28 +184,28 @@
     --border: rgb(20 32 29 / 0.12);
     --border-strong: rgb(20 32 29 / 0.24);
     --input: rgb(20 32 29 / 0.06);
-    --ring: #9a6f13;
+    --ring: #855d08;
 
-    --gold: #9a6f13;
+    --gold: #855d08;
     --teal: #0f766e;
     --rose: #b03a72;
     --sky: #1d4ed8;
     --coral: #b42318;
-    --amber: #9a6f13;
+    --amber: #855d08;
     --emerald: #047857;
     --ok: #047857;
-    --warn: #9a6f13;
+    --warn: #855d08;
     --risk: #b42318;
 
-    --chart-1: #9a6f13;
+    --chart-1: #855d08;
     --chart-2: #0f766e;
     --chart-3: #b03a72;
     --chart-4: #1d4ed8;
     --chart-5: #047857;
 
     --violet: var(--primary);
-    --violet-solid: #9a6f13;
-    --primary-solid: #9a6f13;
+    --violet-solid: #855d08;
+    --primary-solid: #855d08;
 
     --shadow-card: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 8px 24px rgb(20 32 29 / 0.08);
     --shadow-card-hover: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 16px 40px rgb(20 32 29 / 0.12);
