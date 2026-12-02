@@ -133,15 +133,15 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | DS-01 | Auditoría de tokens OKLCH y contraste | Tokens en `index.css`; no hay test de contraste | Todo par texto/fondo cumple AA; test automatizado | M | P1 | Pendiente |
 | DS-02 | Escala tipográfica fluida | Tamaños arbitrarios en varias vistas | Escala documentada y usada; sin `text-[10px]` fuera de metadatos | M | P2 | Pendiente |
 | DS-03 | Tokens de espaciado, radio y sombra | Valores mezclados en componentes | Catálogo en `02_DESIGN_SYSTEM.md` y galería | S | P2 | Pendiente |
-| DS-04 | Anillo de foco único | Hay variantes por componente | `:focus-visible` consistente en todos los interactivos | S | P1 | Pendiente |
+| DS-04 | Anillo de foco único | Hay variantes por componente | `:focus-visible` consistente en todos los interactivos | S | P1 | Hecho (e0fbac9b) |
 | DS-05 | Botones con carga, deshabilitado y destructivo | Variantes dispersas | Componente único con estados y test | M | P2 | Pendiente |
-| DS-06 | Campo de formulario accesible | Formularios repiten label/help/error | Componente con `aria-describedby`, `aria-invalid` y test | M | P1 | Pendiente |
-| DS-07 | `DataTable2026` completa | Tabla base sin orden, columnas ni acciones | Orden, columnas, densidad, acciones, teclado y vacío | L | P1 | Pendiente |
+| DS-06 | Campo de formulario accesible | Formularios repiten label/help/error | Componente con `aria-describedby`, `aria-invalid` y test | M | P1 | Hecho (e0fbac9b) |
+| DS-07 | `DataTable2026` completa | Tabla base sin orden, columnas ni acciones | Orden, columnas, densidad, acciones, teclado y vacío | L | P1 | Hecho (817fbbee) |
 | DS-08 | Wrapper de gráfico único | 9 gráficos con leyendas y tooltips propios | Leyenda, tooltip, vacío, carga y resumen accesible compartidos | L | P2 | Pendiente |
-| DS-09 | Diálogo, drawer y sheet con foco robusto | `Drawer2026` y Radix Dialog conviven | Foco atrapado, retorno, scroll lock y `aria-modal` en todos | M | P1 | Pendiente |
+| DS-09 | Diálogo, drawer y sheet con foco robusto | `Drawer2026` y Radix Dialog conviven | Foco atrapado, retorno, scroll lock y `aria-modal` en todos | M | P1 | Hecho (644fe4b8) |
 | DS-10 | Toasts con cola, pausa y acción | `Toaster` ya tiene tonos y `promise` | Cola máxima, pausa al hover, acción y deduplicación | M | P2 | Pendiente |
 | DS-11 | Esqueletos sin salto de layout | Skeletons locales | Medidas reservadas y test visual | S | P2 | Pendiente |
-| DS-12 | Semántica de `StatusPill` y badges | Tonos por color | Icono o texto además del color; contraste AA | S | P1 | Pendiente |
+| DS-12 | Semántica de `StatusPill` y badges | Tonos por color | Icono o texto además del color; contraste AA | S | P1 | Hecho (e0fbac9b) |
 | DS-13 | Auditoría de iconografía | lucide en toda la app | Tamaños, `aria-hidden` y nombre accesible donde toca | S | P2 | Pendiente |
 | DS-14 | Sistema de movimiento | `MotionConfig` y duraciones | Duraciones/easings documentados; sin animación con reduced motion | S | P2 | Pendiente |
 | DS-15 | Galería con todos los estados | `visual-gallery.html` existe | Cubre primitives, formularios, tablas, gráficos y estados | M | P2 | Pendiente |
@@ -260,18 +260,18 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 
 | ID | Mejora | Evidencia | Aceptación | Esf. | Pri. | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| A11Y-01 | Auditoría WCAG 2.2 AA con axe | Sin auditoría automatizada | 0 violaciones críticas en las 17 rutas | L | P1 | Pendiente |
-| A11Y-02 | Auditoría de teclado por ruta | Solo hay atajos parciales | Todo flujo completable sin ratón | L | P1 | Pendiente |
-| A11Y-03 | Foco en diálogos y drawers | Implementación desigual | Foco inicial, trampa, retorno y Escape | M | P1 | Pendiente |
-| A11Y-04 | Nombres y resúmenes de gráficos y tablas | Recharts tiene `accessibilityLayer` | Cada gráfico y tabla tiene nombre y resumen textual | M | P1 | Pendiente |
-| A11Y-05 | Contraste de tokens | Sin test | AA en claro y oscuro | M | P1 | Pendiente |
+| A11Y-01 | Auditoría WCAG 2.2 AA con axe | Sin auditoría automatizada | 0 violaciones críticas en las 17 rutas | L | P1 | Hecho (9444a1db) |
+| A11Y-02 | Auditoría de teclado por ruta | Solo hay atajos parciales | Todo flujo completable sin ratón | L | P1 | Hecho (9444a1db) |
+| A11Y-03 | Foco en diálogos y drawers | Implementación desigual | Foco inicial, trampa, retorno y Escape | M | P1 | Hecho (644fe4b8) |
+| A11Y-04 | Nombres y resúmenes de gráficos y tablas | Recharts tiene `accessibilityLayer` | Cada gráfico y tabla tiene nombre y resumen textual | M | P1 | Hecho (e252a195) |
+| A11Y-05 | Contraste de tokens | Sin test | AA en claro y oscuro | M | P1 | Hecho (889e6b92) |
 | A11Y-06 | Reflow a 200 % y 400 % | Sin verificación | Sin scroll horizontal a 320 px y zoom | M | P2 | Pendiente |
 | A11Y-07 | Movimiento reducido | `MotionConfig` global | Ninguna animación esencial con reduced motion | S | P1 | Pendiente |
 | A11Y-08 | Errores de formulario anunciados | Hay `aria-invalid` parcial | `role=alert` y foco al primer error | S | P1 | Pendiente |
 | A11Y-09 | Landmarks y enlace de salto | No hay | Skip link y regiones nombradas | S | P2 | Pendiente |
 | A11Y-10 | Navegación por teclado en grafos | Navegación por contenedor | Nodos alcanzables y accionables con teclado | L | P2 | Pendiente |
 | A11Y-11 | PDF accesible | Ver RP-06 | Etiquetado y alt text | L | P2 | Pendiente |
-| A11Y-12 | Axe en CI | No hay | Job de accesibilidad con umbral | M | P1 | Pendiente |
+| A11Y-12 | Axe en CI | No hay | Job de accesibilidad con umbral | M | P1 | Hecho (9444a1db) |
 | A11Y-13 | Pruebas con lector de pantalla | No hay | Guion manual documentado y corregido | M | P3 | Pendiente |
 
 ### WS-09 · Internacionalización
@@ -300,14 +300,14 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | QA-05 | Accesibilidad automatizada | No hay | Axe en E2E con umbral | M | P1 | Pendiente |
 | QA-06 | Presupuestos de rendimiento | Solo bundle | LCP, INP y p95 de API medidos | M | P2 | Pendiente |
 | QA-07 | Cuarentena de tests inestables | No hay | Reporte y reintento acotado | S | P2 | Pendiente |
-| QA-08 | Fixtures deterministas | Dependencias de red | 0 llamadas externas en tests | M | P1 | Pendiente |
+| QA-08 | Fixtures deterministas | Dependencias de red | 0 llamadas externas en tests | M | P1 | Hecho (304bf391) |
 | QA-09 | Property-based tests | No hay | Parsers y grafos con generadores | L | P3 | Pendiente |
 | QA-10 | Mutation testing acotado | No hay | Módulos críticos con puntuación mínima | L | P3 | Pendiente |
 | QA-11 | Constructor de modelos de prueba | Fixtures manuales | Builder tipado reutilizable | M | P2 | Pendiente |
 | QA-12 | Utilidades de render con providers | Repetido por test | `renderWithProviders` único | S | P2 | Pendiente |
 | QA-13 | Tests de integración con base real | Uso parcial de SQLite | Migración, retención y reportes con DB temporal | M | P2 | Pendiente |
 | QA-14 | Checklist de release automatizada | Manual | Script que ejecuta typecheck, tests, build y E2E | M | P2 | Pendiente |
-| QA-15 | Cobertura de las 3 vistas sin test | `AnalysisExtensionsView`, `AnalysisTimeline`, `IntegrationsPage` | Cada una con test de render y estados | M | P1 | Pendiente |
+| QA-15 | Cobertura de las 3 vistas sin test | `AnalysisExtensionsView`, `AnalysisTimeline`, `IntegrationsPage` | Cada una con test de render y estados | M | P1 | Hecho (f678073b) |
 
 ### WS-11 · Seguridad y privacidad
 
