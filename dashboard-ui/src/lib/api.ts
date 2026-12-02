@@ -134,6 +134,12 @@ export const api = {
       body: JSON.stringify(data),
     }),
   
+  updateProject: (id: string, data: { name: string }) =>
+    apiFetch<Project>(`/projects/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+
   deleteProject: (id: string) => 
     apiFetch<{ success: boolean }>(`/projects/${id}`, { method: 'DELETE' }),
   

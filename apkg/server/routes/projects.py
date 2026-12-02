@@ -21,6 +21,11 @@ class ProjectCreate(BaseModel):
     path: str
 
 
+class ProjectUpdate(BaseModel):
+    """Request body for updating a project's metadata."""
+    name: str = Field(min_length=1, max_length=120)
+
+
 class ProjectResponse(BaseModel):
     """Response for a single project."""
     id: str
@@ -310,6 +315,22 @@ def get_project(project_id: str):
 
     has_model = _manager.get_model_path(project.id).exists()
     return ProjectResponse(**project.to_dict(), has_model=has_model)
+
+
+@router.patch("/projects/{project_id}", response_model=ProjectResponse)
+def update_project(project_id: str, body: ProjectUpdate):
+    """Rename a registered project."""
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    if not _manager.rename_project(project_id, body.name):
+        raise HTTPException(status_code=400, detail="Project name cannot be empty")
+
+    updated = _manager.get_project(project_id)
+    has_model = _manager.get_model_path(project_id).exists()
+    record_event("project.renamed", project_id=project_id, home=_manager.home)
+    return ProjectResponse(**updated.to_dict(), has_model=has_model)
 
 
 @router.delete("/projects/{project_id}", response_model=DeleteStatusResponse)

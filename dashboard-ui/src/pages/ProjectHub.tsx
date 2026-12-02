@@ -7,6 +7,8 @@ import {
   ArrowUpRight,
   Boxes,
   FolderGit2,
+  Pencil,
+  Play,
   Plus,
   Search,
   ShieldAlert,
@@ -156,6 +158,29 @@ export function ProjectHub() {
     mutationFn: api.deleteProject,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['projects'] }),
   });
+
+  const renameMutation = useMutation({
+    mutationFn: ({ id, name }: { id: string; name: string }) => api.updateProject(id, { name }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['projects'] }),
+  });
+
+  const reanalyzeMutation = useMutation({
+    mutationFn: (id: string) => api.startAnalysis(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['projects'] }),
+  });
+
+  const handleRename = (project: Project, event: React.MouseEvent) => {
+    event.stopPropagation();
+    const next = window.prompt(t.get('projectHub.renamePrompt', 'Nuevo nombre del proyecto:'), project.name);
+    if (next && next.trim() && next.trim() !== project.name) {
+      renameMutation.mutate({ id: project.id, name: next.trim() });
+    }
+  };
+
+  const handleReanalyze = (id: string, event: React.MouseEvent) => {
+    event.stopPropagation();
+    reanalyzeMutation.mutate(id);
+  };
 
   useEffect(() => {
     if (!showNewModal) return;
@@ -536,15 +561,35 @@ export function ProjectHub() {
                           </div>
                         </div>
                         {!isStatic && (
-                          <button
-                            type="button"
-                            onClick={(e) => handleDelete(project.id, e)}
-                            className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--coral)]"
-                            aria-label={t.replace(t.get('projectHub.deleteAria'), { name: project.name })}
-                            title={t.get('projectHub.deleteTitle')}
-                          >
-                            <X size={14} aria-hidden="true" />
-                          </button>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={(e) => handleReanalyze(project.id, e)}
+                              className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--primary)]"
+                              aria-label={t.get('topbar.analyze')}
+                              title={t.get('topbar.runAnalysisTitle')}
+                            >
+                              <Play size={13} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => handleRename(project, e)}
+                              className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--foreground)]"
+                              aria-label={t.get('projectHub.renameAria', `Rename ${project.name}`)}
+                              title={t.get('projectHub.renameTitle', 'Rename')}
+                            >
+                              <Pencil size={13} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => handleDelete(project.id, e)}
+                              className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--coral)]"
+                              aria-label={t.replace(t.get('projectHub.deleteAria'), { name: project.name })}
+                              title={t.get('projectHub.deleteTitle')}
+                            >
+                              <X size={14} aria-hidden="true" />
+                            </button>
+                          </div>
                         )}
                       </div>
 

@@ -804,6 +804,24 @@ class WorkspaceManager:
             )
             return cursor.rowcount > 0
 
+    def rename_project(self, project_id: str, name: str) -> bool:
+        """Rename a registered project and update its workspace metadata."""
+        clean_name = name.strip()
+        if not clean_name:
+            return False
+        now = datetime.now(timezone.utc).isoformat()
+        with get_connection(self.db_path) as conn:
+            cursor = conn.execute(
+                "UPDATE projects SET name = ?, updated_at = ? WHERE id = ?",
+                (clean_name, now, project_id),
+            )
+            updated = cursor.rowcount > 0
+        if updated:
+            project = self.get_project(project_id)
+            if project:
+                self._write_metadata(project)
+        return updated
+
     def set_baseline(self, project_id: str, snapshot_id: str) -> WorkspaceSnapshot | None:
         """Mark one snapshot as the project baseline, clearing any previous one."""
         with get_connection(self.db_path) as conn:

@@ -83,3 +83,22 @@ def test_error_envelope_on_404_422_and_401(monkeypatch) -> None:
     assert body_401["code"] == "unauthorized"
     assert body_401["message"] == "Authentication required"
     assert body_401["request_id"] == resp_401.headers.get("X-Request-ID")
+
+
+def test_rename_project_endpoint_updates_project_name(tmp_path) -> None:
+    from fastapi.testclient import TestClient
+
+    repo_dir = tmp_path / "demo_repo"
+    repo_dir.mkdir()
+    client = TestClient(create_app())
+
+    created = client.post("/api/projects", json={"name": "BeforeName", "path": str(repo_dir)})
+    assert created.status_code == 201
+    project_id = created.json()["id"]
+
+    try:
+        renamed = client.patch(f"/api/projects/{project_id}", json={"name": "AfterName"})
+        assert renamed.status_code == 200
+        assert renamed.json()["name"] == "AfterName"
+    finally:
+        client.delete(f"/api/projects/{project_id}")

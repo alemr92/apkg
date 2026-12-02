@@ -168,6 +168,10 @@ export interface ProjectResponse {
   language?: string | null;
 }
 
+export interface ProjectUpdate {
+  name: string;
+}
+
 export interface PruneRequest {
   keep?: number | null;
 }
@@ -551,6 +555,10 @@ export interface ApiOperations {
   "get /api/worker/status": {
     request: never;
     response: WorkerStatusResponse;
+  };
+  "patch /api/projects/{project_id}": {
+    request: ProjectUpdate;
+    response: ProjectResponse;
   };
   "patch /api/report-schedules/{schedule_id}": {
     request: ReportScheduleUpdate;
