@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { queryKeys } from '@/lib/queryKeys';
 import { Bell, CheckCircle2, Cpu, FileText, GitBranch, GitFork, Loader2, Webhook, XCircle } from 'lucide-react';
 import { PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -72,14 +73,14 @@ export function IntegrationsView() {
   const isStatic = sessionStorage.getItem('isStaticMode') === 'true';
 
   const { data: integrationsData, isLoading } = useQuery({
-    queryKey: ['integrations'],
+    queryKey: queryKeys.integrations(),
     queryFn: () => api.getIntegrations(),
     staleTime: 15_000,
     enabled: !isStatic,
   });
 
   const { data: capabilities, isLoading: capabilitiesLoading } = useQuery({
-    queryKey: ['capabilities'],
+    queryKey: queryKeys.capabilities(),
     queryFn: () => api.getCapabilities(),
     staleTime: 60_000,
     enabled: !isStatic,
@@ -98,7 +99,7 @@ export function IntegrationsView() {
   // "connected" without any working integration.
   const mutation = useMutation({
     mutationFn: async (id: string) => api.deleteIntegration(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['integrations'] }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.integrations() }),
   });
 
   return (

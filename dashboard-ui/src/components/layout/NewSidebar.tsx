@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
+import { queryKeys } from '@/lib/queryKeys';
 import {
   AppWindow,
   Boxes,
@@ -103,7 +104,7 @@ export function NewSidebar({ onClose }: NewSidebarProps) {
   const isStatic = sessionStorage.getItem('isStaticMode') === 'true';
 
   const { data: healthData, isError } = useQuery({
-    queryKey: ['health'],
+    queryKey: queryKeys.health(),
     queryFn: () => api.health(),
     refetchInterval: 10000,
     retry: false,

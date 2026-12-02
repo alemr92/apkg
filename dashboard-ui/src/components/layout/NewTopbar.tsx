@@ -5,6 +5,7 @@ import { Bell, ChevronDown, GitBranch, Menu, Moon, Play, Search, Sun } from 'luc
 import { useSearchStore } from '@/state/searchStore';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { queryKeys } from '@/lib/queryKeys';
 import {
   ALERT_THRESHOLDS_EVENT,
   type ThresholdAlert,
@@ -104,7 +105,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
   }, []);
 
   const { data: projects = [] } = useQuery({
-    queryKey: ['projects'],
+    queryKey: queryKeys.projects(),
     queryFn: () => api.getProjects(),
     enabled: !isStatic,
   });
