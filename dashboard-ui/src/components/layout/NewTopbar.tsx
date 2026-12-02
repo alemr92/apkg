@@ -126,11 +126,28 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
   };
 
   const currentProject = allProjects.find((p: any) => p.id === projectId);
-  const analysisDate = git?.latest_commit?.date
-    ? new Date(git.latest_commit.date).toLocaleDateString()
-    : currentProject?.last_analysis_at
-      ? new Date(currentProject.last_analysis_at).toLocaleDateString()
-      : null;
+  const rawTimestamp =
+    currentProject?.last_analysis_at ||
+    model?.metadata?.timestamp ||
+    git?.latest_commit?.date ||
+    null;
+  const analysisDate = rawTimestamp ? new Date(rawTimestamp).toLocaleDateString() : null;
+
+  const snapshotAgeLabel = useMemo(() => {
+    if (!rawTimestamp) return t.get('topbar.snapshotUnknown');
+    const ms = Date.now() - new Date(rawTimestamp).getTime();
+    if (!Number.isFinite(ms) || ms < 0) return t.get('topbar.snapshotUnknown');
+    const mins = Math.floor(ms / 60000);
+    const age =
+      mins < 1
+        ? '<1m'
+        : mins < 60
+          ? `${mins}m`
+          : mins < 1440
+            ? `${Math.floor(mins / 60)}h`
+            : `${Math.floor(mins / 1440)}d`;
+    return t.replace(t.get('topbar.analyzedAgo'), { age });
+  }, [rawTimestamp, t]);
 
   const projectName =
     currentProject?.name || model?.metadata?.project_name || model?.project_name || t.get('topbar.projectFallback');
@@ -289,6 +306,17 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
             <span className="max-w-[100px] truncate">
               {t.replace(t.get('topbar.snapshotLabel'), { version })}
             </span>
+            {projectId && (
+              <button
+                type="button"
+                data-testid="snapshot-age-link"
+                onClick={() => navigate(`/project/${projectId}/snapshot/latest/timeline`)}
+                className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[10px] font-medium text-[var(--muted-foreground)] hover:border-[var(--border-strong)] hover:text-[var(--foreground)]"
+                title={analysisDate || undefined}
+              >
+                {snapshotAgeLabel}
+              </button>
+            )}
           </div>
         </div>
 
