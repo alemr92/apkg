@@ -378,3 +378,33 @@ def _handle_git_evolution_job(job: Job) -> dict[str, Any]:
     result = comparer.analyze_evolution(max_commits, language)
 
     return result
+
+
+@router.get("/projects/{project_id}/git-evolution")
+def get_project_git_evolution(project_id: str, max_commits: int = 100):
+    """Return temporal coupling pairs and module Bus Factor from Git history."""
+    from apkg.git.git_evolution import (
+        CommitRecord,
+        analyze_bus_factor,
+        analyze_temporal_coupling,
+    )
+    from apkg.workspace import WorkspaceManager
+
+    project = WorkspaceManager().get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    try:
+        repo = git.Repo(project.path, search_parent_directories=True)
+    except Exception:
+        return {"temporal_coupling": [], "bus_factor": []}
+
+    records: list[CommitRecord] = []
+    for commit in repo.iter_commits(max_count=max(1, min(max_commits, 500))):
+        files = tuple(str(f) for f in (commit.stats.files or {}).keys())
+        author = str(getattr(commit.author, "name", "") or "unknown")
+        records.append(CommitRecord(sha=commit.hexsha[:8], author=author, files=files))
+
+    coupling = [c.to_dict() for c in analyze_temporal_coupling(records)[:30]]
+    bus_factor = [b.to_dict() for b in analyze_bus_factor(records)]
+    return {"temporal_coupling": coupling, "bus_factor": bus_factor}

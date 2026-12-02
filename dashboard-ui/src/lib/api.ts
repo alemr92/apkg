@@ -409,6 +409,18 @@ export const api = {
     return response.blob();
   },
 
+  exportInteractiveHtml: async (id: string): Promise<Blob> => {
+    const url = `${API_BASE}/projects/${id}/export/html-interactive`;
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: { ...authHeaders() },
+    });
+    if (!response.ok) {
+      throw new APIError(`Interactive HTML export failed: ${response.statusText}`, response.status);
+    }
+    return response.blob();
+  },
+
   getQualityGate: (id: string) =>
     apiFetch<{
       status: 'PASS' | 'WARN' | 'FAIL';

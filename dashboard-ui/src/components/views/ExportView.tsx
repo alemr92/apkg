@@ -101,7 +101,12 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
       } else if (type === 'markdown') {
         downloadBlob(new Blob([buildMarkdown(model, projectName)], { type: 'text/markdown' }), `${projectName}-report.md`);
       } else if (type === 'html') {
-        downloadBlob(new Blob([buildHTML(model, projectName)], { type: 'text/html' }), `${projectName}-report.html`);
+        try {
+          const blob = await api.exportInteractiveHtml(projectId);
+          downloadBlob(blob, `${projectName}-interactive.html`);
+        } catch {
+          downloadBlob(new Blob([buildHTML(model, projectName)], { type: 'text/html' }), `${projectName}-report.html`);
+        }
       } else if (type === 'sarif') {
         const blob = await api.exportSARIF(projectId);
         downloadBlob(blob, `${projectName}.sarif.json`);

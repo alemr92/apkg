@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict
 
 from apkg.exporters.application_dossier_exporter import ApplicationDossierExporter
+from apkg.exporters.interactive_html_exporter import InteractiveHTMLExporter
 from apkg.exporters.sarif_exporter import SARIFExporter
 from apkg.workspace import WorkspaceManager
 
@@ -127,6 +128,25 @@ def export_application_dossier(
         content=content,
         media_type="text/markdown; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{app_label}-dossier.md"'},
+    )
+
+
+@router.get("/projects/{project_id}/export/html-interactive")
+def export_interactive_html(project_id: str):
+    """Export a standalone interactive HTML report with dark/light toggle and live filter."""
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    model = _manager.load_model(project_id)
+    if not model:
+        raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
+
+    html = InteractiveHTMLExporter().export(model)
+    return Response(
+        content=html,
+        media_type="text/html; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{project_id}-interactive.html"'},
     )
 
 

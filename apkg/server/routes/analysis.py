@@ -351,3 +351,22 @@ async def get_quality_gate(project_id: str):
         "smells": existing_smells + solid_smells,
     }
     return evaluate_quality_gate(enriched_model).to_dict()
+
+
+@router.get("/projects/{project_id}/sonar-findings")
+async def get_sonar_findings(project_id: str, limit: int = 200):
+    """Scan project source files with deterministic Sonar-style rules."""
+    from pathlib import Path
+    from apkg.rules.sonar_rules import scan_project_sources
+
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    root = Path(project.path)
+    if not root.is_dir():
+        return {"findings": [], "total": 0}
+
+    findings = scan_project_sources(root)
+    capped = [f.to_dict() for f in findings[: max(1, min(limit, 1000))]]
+    return {"findings": capped, "total": len(findings)}
