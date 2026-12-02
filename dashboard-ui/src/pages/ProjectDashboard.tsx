@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import type { Entity } from '@/types';
 import { MainLayout } from '../components/layout/MainLayout';
@@ -8,28 +8,29 @@ import { EntityDetailsPanel } from '../components/panels/EntityDetailsPanel';
 import { OverviewDashboard } from '../components/views/OverviewDashboard.tsx';
 import { ClassesView } from '../components/views/ClassesView.tsx';
 import { RisksView } from '../components/views/RisksView.tsx';
-import { ArchitectureView } from '../components/views/ArchitectureView.tsx';
-import { ReportsView } from '../components/views/ReportsView.tsx';
-import { TimelineView } from '../components/views/TimelineView.tsx';
-import { ExportView } from '../components/views/ExportView.tsx';
-import { ServicesView } from '../components/views/ServicesView.tsx';
-import { ComplianceView } from '../components/views/ComplianceView.tsx';
-import { AIInsightsView } from '../components/views/AIInsightsView.tsx';
-import { SettingsView } from '../components/views/SettingsView.tsx';
-import { CompareView } from '../components/views/CompareView.tsx';
 import { useAnalysisModel } from '../hooks';
 import { useDashboardStore } from '../state/dashboardStore';
 import { useSearchStore } from '../state/searchStore';
 import { useTranslation } from '../hooks/useTranslation';
 import { PageTransition } from '../components/ui/PageTransition.tsx';
-import { ApplicationsView } from '../components/views/ApplicationsView.tsx';
-import { InfrastructureView } from '../components/views/InfrastructureView.tsx';
-import { TopologyView } from '../components/views/TopologyView.tsx';
-import { ArchitectureExplorerView } from '../components/views/ArchitectureExplorerView.tsx';
-import { IntegrationsView } from '../components/views/IntegrationsView.tsx';
 import { NewProjectModal } from '../components/shared/NewProjectModal';
 import { KeyboardShortcutsDialog } from '../components/panels/KeyboardShortcutsDialog';
-import { EmptyState, ErrorState, RouteErrorBoundary } from '../components/shared/RouteState';
+import { EmptyState, ErrorState, LoadingState, RouteErrorBoundary } from '../components/shared/RouteState';
+
+const ArchitectureView = lazy(() => import('../components/views/ArchitectureView.tsx').then((m) => ({ default: m.ArchitectureView })));
+const ReportsView = lazy(() => import('../components/views/ReportsView.tsx').then((m) => ({ default: m.ReportsView })));
+const TimelineView = lazy(() => import('../components/views/TimelineView.tsx').then((m) => ({ default: m.TimelineView })));
+const ExportView = lazy(() => import('../components/views/ExportView.tsx').then((m) => ({ default: m.ExportView })));
+const ServicesView = lazy(() => import('../components/views/ServicesView.tsx').then((m) => ({ default: m.ServicesView })));
+const ComplianceView = lazy(() => import('../components/views/ComplianceView.tsx').then((m) => ({ default: m.ComplianceView })));
+const AIInsightsView = lazy(() => import('../components/views/AIInsightsView.tsx').then((m) => ({ default: m.AIInsightsView })));
+const SettingsView = lazy(() => import('../components/views/SettingsView.tsx').then((m) => ({ default: m.SettingsView })));
+const CompareView = lazy(() => import('../components/views/CompareView.tsx').then((m) => ({ default: m.CompareView })));
+const ApplicationsView = lazy(() => import('../components/views/ApplicationsView.tsx').then((m) => ({ default: m.ApplicationsView })));
+const InfrastructureView = lazy(() => import('../components/views/InfrastructureView.tsx').then((m) => ({ default: m.InfrastructureView })));
+const TopologyView = lazy(() => import('../components/views/TopologyView.tsx').then((m) => ({ default: m.TopologyView })));
+const ArchitectureExplorerView = lazy(() => import('../components/views/ArchitectureExplorerView.tsx').then((m) => ({ default: m.ArchitectureExplorerView })));
+const IntegrationsView = lazy(() => import('../components/views/IntegrationsView.tsx').then((m) => ({ default: m.IntegrationsView })));
 
 function readDimensionScore(value: unknown, fallback = 0): number {
   if (typeof value === 'number') return value;
@@ -411,7 +412,9 @@ export default function ProjectDashboard() {
         sidebar={sidebar}
         main={
           <RouteErrorBoundary resetKey={activeTab} onRetry={reload}>
-            {main}
+            <Suspense fallback={<LoadingState label={t.get('workspace.loading')} />}>
+              {main}
+            </Suspense>
           </RouteErrorBoundary>
         }
         panel={selectedEntity ? panel : null}
