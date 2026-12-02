@@ -1,3 +1,4 @@
+import { OnboardingGuide } from '@/components/shared/OnboardingGuide';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -443,6 +444,13 @@ export function ProjectHub() {
               <span className="sr-only">{t.get('projectHub.loadingProjects')}</span>
             </div>
           ) : filteredProjects.length === 0 ? (
+            !isStatic && !searchQuery ? (
+              <OnboardingGuide
+                hasProject={false}
+                hasSnapshot={false}
+                onAddProject={() => setShowNewModal(true)}
+              />
+            ) : (
             <EmptyState
               title={
                 searchQuery
@@ -465,6 +473,7 @@ export function ProjectHub() {
                 ) : undefined
               }
             />
+            )
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {!isStatic && (
