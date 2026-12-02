@@ -3,9 +3,10 @@
 Este documento es la fuente única para decidir qué aporta cada repositorio de
 referencia y qué queda por hacer. Antes de proponer una dependencia, un
 componente o una animación nueva, se consulta esta tabla y la sección
-[Anti-repetición](#6-anti-repetición). El análisis original está en
-`16_UI_UX_AND_REFERENCE_ANALYSIS.md`; aquí solo se registra la decisión, la
-superficie real de APKG y su estado.
+[Anti-repetición](#6-anti-repetición). Aquí solo se registra la decisión, la
+superficie real de APKG y su estado. La cola viva de ejecución, con criterios de
+aceptación y mediciones, está en
+[`21_PROJECT_WIDE_EVOLUTION_BACKLOG.md`](./21_PROJECT_WIDE_EVOLUTION_BACKLOG.md).
 
 ## 1. Regla de decisión
 
