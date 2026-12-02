@@ -30,6 +30,10 @@ export interface AnalysisHistoryEntry {
 
 export interface APIErrorData {
   detail?: string;
+  code?: string;
+  message?: string;
+  details?: unknown;
+  request_id?: string;
   [key: string]: any;
 }
 

@@ -18,6 +18,7 @@ from .routes.analysis_ext import router as analysis_ext_router
 from .routes.vulnerabilities import router as vulnerabilities_router
 from .routes.architecture_views import router as architecture_views_router
 from .routes.capabilities import router as capabilities_router
+from .errors import ErrorEnvelope, build_error_payload, get_request_id, register_error_handlers
 from apkg.server.report_scheduler import ReportScheduler
 from apkg.worker import RetryPolicy, WorkerManager
 from apkg import __version__ as APKG_VERSION
@@ -77,7 +78,14 @@ def create_app() -> FastAPI:
         description="Architecture analysis platform — API only",
         version=APKG_VERSION,
         lifespan=lifespan,
+        responses={
+            400: {"model": ErrorEnvelope, "description": "Bad request"},
+            404: {"model": ErrorEnvelope, "description": "Resource not found"},
+            422: {"model": ErrorEnvelope, "description": "Validation error"},
+            500: {"model": ErrorEnvelope, "description": "Internal server error"},
+        },
     )
+    register_error_handlers(app)
 
     # Optional local bearer token. It is disabled by default for backwards
     # compatibility with the single-user workflow; set APKG_API_TOKEN to
@@ -93,10 +101,16 @@ def create_app() -> FastAPI:
 
             supplied = request.headers.get("authorization", "")
             if not secrets.compare_digest(supplied, f"Bearer {api_token}"):
+                rid = get_request_id(request)
                 return JSONResponse(
                     status_code=401,
-                    content={"detail": "Authentication required"},
-                    headers={"WWW-Authenticate": "Bearer"},
+                    content=build_error_payload(
+                        status_code=401,
+                        message="Authentication required",
+                        request_id=rid,
+                        code="unauthorized",
+                    ),
+                    headers={"WWW-Authenticate": "Bearer", "X-Request-ID": rid},
                 )
             return await call_next(request)
 

@@ -45,3 +45,41 @@ def test_frontend_api_paths_are_exposed_by_fastapi() -> None:
 
     assert expected, "No frontend API paths were discovered"
     assert not missing, f"Frontend calls API paths that FastAPI does not expose: {missing}"
+
+
+def test_error_envelope_on_404_422_and_401(monkeypatch) -> None:
+    from fastapi.testclient import TestClient
+
+    app = create_app()
+    client = TestClient(app)
+
+    # 404 from route handler
+    resp_404 = client.get("/api/projects/__nonexistent_project_id__", headers={"X-Request-ID": "req-404"})
+    assert resp_404.status_code == 404
+    assert resp_404.headers.get("X-Request-ID") == "req-404"
+    body_404 = resp_404.json()
+    assert body_404["code"] == "not_found"
+    assert isinstance(body_404["message"], str) and body_404["message"]
+    assert body_404["request_id"] == "req-404"
+    assert "details" in body_404
+
+    # 422 from FastAPI request validation
+    resp_422 = client.post("/api/projects", json={"name": "only-name"})
+    assert resp_422.status_code == 422
+    assert resp_422.headers.get("X-Request-ID")
+    body_422 = resp_422.json()
+    assert body_422["code"] == "validation_error"
+    assert body_422["message"] == "Request validation failed"
+    assert isinstance(body_422["details"], list) and body_422["details"]
+    assert body_422["request_id"] == resp_422.headers["X-Request-ID"]
+
+    # 401 from bearer middleware
+    monkeypatch.setenv("APKG_API_TOKEN", "secret-test-token")
+    authed_app = create_app()
+    authed_client = TestClient(authed_app)
+    resp_401 = authed_client.get("/api/projects")
+    assert resp_401.status_code == 401
+    body_401 = resp_401.json()
+    assert body_401["code"] == "unauthorized"
+    assert body_401["message"] == "Authentication required"
+    assert body_401["request_id"] == resp_401.headers.get("X-Request-ID")

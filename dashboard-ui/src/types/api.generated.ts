@@ -52,6 +52,14 @@ export interface DoctorFindingsResponse {
   total: number;
 }
 
+export interface ErrorEnvelope {
+  code: string;
+  message: string;
+  details?: unknown;
+  request_id: string;
+  detail?: unknown;
+}
+
 export interface ExportRequest {
   type?: "audit" | "onboarding" | "technical";
 }
@@ -79,10 +87,6 @@ export interface GitJobStatusResponse {
 }
 
 export type GitPrAnalysisResponse = Record<string, unknown>;
-
-export interface HTTPValidationError {
-  detail?: ValidationError[];
-}
 
 export interface HealthResponse {
   status: string;
@@ -323,14 +327,6 @@ export interface TracePayload {
   controller: string;
   duration_ms: number;
   timestamp?: string | null;
-}
-
-export interface ValidationError {
-  loc: (string | number)[];
-  msg: string;
-  type: string;
-  input?: unknown;
-  ctx?: Record<string, unknown>;
 }
 
 export interface VulnScanRequest {
