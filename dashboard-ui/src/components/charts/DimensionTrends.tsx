@@ -68,10 +68,14 @@ export function DimensionTrends({ timeline = [] }: DimensionTrendsProps) {
   return (
     <div className="grid grid-cols-12 gap-4">
       <PremiumCard className="col-span-12 p-5 lg:col-span-7">
+        <div role="region" aria-label={t.get('trends.dimensionsTitle')}>
         <SectionHeader
           title={t.get('trends.dimensionsTitle')}
           description={t.get('trends.dimensionsDescription')}
         />
+        <p className="sr-only">
+          {`${t.get('trends.dimensionsTitle')}: ${chartData.length}`}
+        </p>
         {chartData.length < 2 ? (
           <p className="mt-4 rounded-lg border border-dashed border-[var(--border)] p-4 text-xs leading-relaxed text-[var(--muted-foreground)]">
             {t.get('trends.dimensionEmpty')}
@@ -120,6 +124,7 @@ export function DimensionTrends({ timeline = [] }: DimensionTrendsProps) {
             </ResponsiveContainer>
           </div>
         )}
+        </div>
       </PremiumCard>
 
       <PremiumCard className="col-span-12 p-5 lg:col-span-5">

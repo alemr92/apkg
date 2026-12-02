@@ -80,8 +80,15 @@ export function TrendsChart({ model, timeline }: TrendsChartProps) {
   }
 
   return (
-    <div className="premium-card flex h-full flex-col">
+    <div
+      className="premium-card flex h-full flex-col"
+      role="region"
+      aria-label={t.get('trendsChart.eyebrow')}
+    >
       <p className="eyebrow">{t.get('trendsChart.eyebrow')}</p>
+      <p className="sr-only">
+        {series.map((p: any) => `${p.date}: ${p.complexity}/${p.coupling}/${p.findings}`).join('; ')}
+      </p>
       <div className="mt-3 flex-1" style={{ minHeight: 0 }}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={series} margin={{ top: 4, right: 4, bottom: 0, left: -20 }} accessibilityLayer>

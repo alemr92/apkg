@@ -37,11 +37,18 @@ export function ComplianceBars({ model }: ComplianceBarsProps) {
   }
 
   return (
-    <div className="premium-card flex h-full flex-col">
+    <div
+      className="premium-card flex h-full flex-col"
+      role="region"
+      aria-label={t.get('complianceBars.eyebrow')}
+    >
       <div className="flex items-baseline justify-between gap-2">
         <p className="eyebrow">{t.get('complianceBars.eyebrow')}</p>
         <span className="text-[10px] text-[var(--faint-foreground)]">0–100</span>
       </div>
+      <p className="sr-only">
+        {data.map((d) => `${d.name}: ${d.score}`).join(', ')}
+      </p>
 
       <div className="mt-4 flex-1" style={{ minHeight: 0 }}>
         <ResponsiveContainer width="100%" height="100%">

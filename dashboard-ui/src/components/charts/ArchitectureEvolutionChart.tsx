@@ -82,7 +82,7 @@ export function ArchitectureEvolutionChart({ timeline, summary }: ArchitectureEv
         </div>
       </div>
 
-      <div className="glass-card p-5">
+      <div className="glass-card p-5" role="region" aria-label="Architecture evolution chart">
         <ResponsiveContainer width="100%" height={300}>
           <LineChart data={chartData} margin={{ top: 5, right: 20, left: 0, bottom: 5 }} accessibilityLayer>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-border)" vertical={false} />

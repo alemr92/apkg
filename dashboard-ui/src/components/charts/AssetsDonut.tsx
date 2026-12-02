@@ -53,7 +53,11 @@ export function AssetsDonut({ model }: AssetsDonutProps) {
   }
 
   return (
-    <div className="premium-card flex h-full flex-col">
+    <div
+      className="premium-card flex h-full flex-col"
+      role="region"
+      aria-label={t.get('assetsDonut.eyebrow')}
+    >
       <div className="flex items-baseline justify-between gap-2">
         <p className="eyebrow">{t.get('assetsDonut.eyebrow')}</p>
         <span className="text-xs font-semibold tabular-nums text-[var(--foreground)]">

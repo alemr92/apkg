@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+
+declare const require: (id: string) => any;
+declare const __dirname: string;
+const fs = require('node:fs');
+const path = require('node:path');
+const css: string = fs.readFileSync(path.resolve(__dirname, '../styles.css'), 'utf-8');
 
 function parseHex(hex: string): [number, number, number] {
   const clean = hex.trim().replace('#', '');
@@ -38,9 +42,8 @@ function extractVars(block: string): Record<string, string> {
 }
 
 describe('Design system WCAG 2.2 AA token contrast (A11Y-05)', () => {
-  const css = readFileSync(resolve(__dirname, '../styles.css'), 'utf-8');
-  const darkMatch = css.match(/:root,\s*html\.dark\s*\{([\s\S]*?)\n\s*\}/);
-  const lightMatch = css.match(/html\.light\s*\{([\s\S]*?)\n\s*\}/);
+  const darkMatch = css.match(/:root,\s*html\.dark\s*\{([\s\S]*?)\r?\n\s*\}/);
+  const lightMatch = css.match(/html\.light\s*\{([\s\S]*?)\r?\n\s*\}/);
 
   const darkVars = extractVars(darkMatch?.[1] ?? '');
   const lightVars = extractVars(lightMatch?.[1] ?? '');
