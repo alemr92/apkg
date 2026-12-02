@@ -1,9 +1,10 @@
 import { useEffect, useState, lazy, Suspense, type ReactNode } from 'react';
-import { Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { useGlobalSearch } from '@/hooks/useGlobalSearch';
 import { useTranslation } from '@/hooks/useTranslation';
 import { GlobalSearchDialog } from '@/components/panels/GlobalSearchDialog';
 import { StaticModeBanner } from '@/components/layout/StaticModeBanner';
+import { LoadingState, RouteErrorBoundary } from '@/components/shared/RouteState';
 import { isStaticMode, getStaticProject } from './lib/staticMode';
 
 const ProjectHub = lazy(() => import('./pages/ProjectHub').then((m) => ({ default: m.ProjectHub })));
@@ -76,37 +77,28 @@ function ProjectRedirect() {
 export function WorkspaceApp() {
   useGlobalSearch();
   const { t } = useTranslation();
+  const location = useLocation();
 
   return (
     <StaticModeHandler>
-      <Suspense
-        fallback={
-          <div className="app-shell flex min-h-screen items-center justify-center">
-            <div className="text-center" role="status" aria-live="polite">
-              <div
-                className="mx-auto h-12 w-12 animate-spin rounded-full border-2 border-t-transparent"
-                style={{ borderColor: 'var(--primary)', borderTopColor: 'transparent' }}
-              />
-              <p className="mt-4 text-sm font-medium text-[var(--muted-foreground)]">{t.get('workspace.loading')}</p>
-            </div>
-          </div>
-        }
-      >
-        <Routes>
-          <Route path="/" element={<ProjectHub />} />
-          <Route path="/projects" element={<ProjectsPage />} />
-          <Route path="/portfolio" element={<PortfolioPage />} />
-          <Route path="/reports" element={<ReportsPage />} />
-          <Route path="/integrations" element={<IntegrationsPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
+      <RouteErrorBoundary resetKey={location.pathname}>
+        <Suspense fallback={<LoadingState label={t.get('workspace.loading')} />}>
+          <Routes>
+            <Route path="/" element={<ProjectHub />} />
+            <Route path="/projects" element={<ProjectsPage />} />
+            <Route path="/portfolio" element={<PortfolioPage />} />
+            <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/integrations" element={<IntegrationsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
 
-          <Route path="/project/:projectId" element={<ProjectRedirect />} />
-          <Route path="/project/:projectId/snapshot/:snapshotId/*" element={<ProjectDashboard />} />
-          <Route path="/project/:projectId/snapshot/:snapshotId/services/:serviceId" element={<ServiceDetailPage />} />
+            <Route path="/project/:projectId" element={<ProjectRedirect />} />
+            <Route path="/project/:projectId/snapshot/:snapshotId/*" element={<ProjectDashboard />} />
+            <Route path="/project/:projectId/snapshot/:snapshotId/services/:serviceId" element={<ServiceDetailPage />} />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </RouteErrorBoundary>
       <GlobalSearchDialog />
     </StaticModeHandler>
   );

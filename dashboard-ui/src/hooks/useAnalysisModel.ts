@@ -13,6 +13,7 @@ interface UseAnalysisModelReturn {
   error: Error | null;
   analysisStatus: 'idle' | 'running' | 'completed' | 'failed' | 'pending';
   runAnalysis: () => Promise<void>;
+  reload: () => void;
 }
 
 /** Try loading a static JSON file for a project ID (dev/demo mode). */
@@ -454,5 +455,9 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
     }
   }, [projectId]);
 
-  return { model, isLoading, error, analysisStatus, runAnalysis };
+  const reload = useCallback(() => {
+    loadModel(projectId, true);
+  }, [projectId, loadModel]);
+
+  return { model, isLoading, error, analysisStatus, runAnalysis, reload };
 }

@@ -4,6 +4,7 @@ import { CheckCircle2, Download, Info, ShieldAlert, ShieldCheck } from 'lucide-r
 import type { AnalysisModel } from '@/types';
 import { api } from '@/lib/api';
 import { PageHeader, PremiumCard, SectionHeader, StatusPill } from '@/components/premium';
+import { EmptyState } from '@/components/shared/RouteState';
 import { useTranslation } from '@/hooks/useTranslation';
 
 interface ComplianceViewProps {
@@ -174,7 +175,14 @@ export function ComplianceView({ model }: ComplianceViewProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {dimensions.map((dimension) => (
+        {dimensions.length === 0 ? (
+          <div className="col-span-full">
+            <EmptyState
+              unknownLabel={t.get('routeState.unknownValue')}
+            />
+          </div>
+        ) : (
+        dimensions.map((dimension) => (
           <PremiumCard key={dimension.key} className="p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -204,8 +212,9 @@ export function ComplianceView({ model }: ComplianceViewProps) {
                 {t.get(STATUS_KEYS[dimension.status])}
               </StatusPill>
             </div>
-          </PremiumCard>
-        ))}
+            </PremiumCard>
+        ))
+        )}
       </div>
 
       <div className="grid grid-cols-12 gap-4">

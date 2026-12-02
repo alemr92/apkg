@@ -3,6 +3,7 @@ import { BarChart3, BookOpen, CheckCircle, Code, FileText, Globe, ShieldCheck, T
 import { api } from '@/lib/api';
 import { buildCSV, buildMarkdown, buildHTML } from '../../lib/reportExporter';
 import { PageHeader, PremiumCard } from '@/components/premium';
+import { EmptyState, ErrorState } from '@/components/shared/RouteState';
 import { useTranslation } from '@/hooks/useTranslation';
 
 interface ExportViewProps {
@@ -128,16 +129,14 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
       />
 
       {error && (
-        <div
-          className="rounded-xl border p-4 text-sm"
-          style={{
-            background: 'color-mix(in oklch, var(--coral) 10%, transparent)',
-            borderColor: 'var(--coral)',
-            color: 'var(--coral)',
-          }}
-        >
-          {error}
-        </div>
+        <ErrorState
+          message={error}
+          onRetry={() => setError(null)}
+        />
+      )}
+
+      {!model && (
+        <EmptyState unknownLabel={t.get('routeState.unknownValue')} />
       )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

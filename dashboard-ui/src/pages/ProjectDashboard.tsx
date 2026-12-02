@@ -29,6 +29,7 @@ import { ArchitectureExplorerView } from '../components/views/ArchitectureExplor
 import { IntegrationsView } from '../components/views/IntegrationsView.tsx';
 import { NewProjectModal } from '../components/shared/NewProjectModal';
 import { KeyboardShortcutsDialog } from '../components/panels/KeyboardShortcutsDialog';
+import { EmptyState, ErrorState, RouteErrorBoundary } from '../components/shared/RouteState';
 
 function readDimensionScore(value: unknown, fallback = 0): number {
   if (typeof value === 'number') return value;
@@ -47,7 +48,17 @@ export default function ProjectDashboard() {
   const snapshotId = params.snapshotId || 'latest';
   const section = params['*'] || 'overview';
 
-  const { model, isLoading, runAnalysis, analysisStatus } = useAnalysisModel(projectId);
+  const { model, isLoading, error, runAnalysis, analysisStatus, reload } = useAnalysisModel(projectId);
+  const [loadTimedOut, setLoadTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading) {
+      setLoadTimedOut(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setLoadTimedOut(true), 15000);
+    return () => window.clearTimeout(timer);
+  }, [isLoading, projectId]);
   const setSearchModel = useSearchStore((s) => s.setModel);
   const [activeTab, setActiveTab] = useState(section);
   const [selectedEntity, setSelectedEntity] = useState<Entity | null>(null);
@@ -104,6 +115,59 @@ export default function ProjectDashboard() {
       analysisStatus={analysisStatus}
     />
   );
+
+  if (error || loadTimedOut) {
+    return (
+      <MainLayout
+        topbar={topbar}
+        sidebar={sidebar}
+        main={
+          <div className="mx-auto max-w-2xl px-4 py-12">
+            <ErrorState
+              title={loadTimedOut ? t.get('routeState.timeoutTitle') : t.get('routeState.errorTitle')}
+              message={loadTimedOut ? t.get('routeState.timeoutDescription') : (error?.message || t.get('routeState.errorDescription'))}
+              onRetry={() => {
+                setLoadTimedOut(false);
+                reload();
+              }}
+            />
+          </div>
+        }
+        panel={null}
+        panelOpen={false}
+        onPanelClose={() => {}}
+      />
+    );
+  }
+
+  if (!isLoading && !model) {
+    return (
+      <MainLayout
+        topbar={topbar}
+        sidebar={sidebar}
+        main={
+          <div className="mx-auto max-w-2xl px-4 py-12">
+            <EmptyState
+              unknownLabel={t.get('routeState.unknownValue')}
+              action={
+                <button
+                  type="button"
+                  onClick={runAnalysis}
+                  className="rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
+                  style={{ background: 'var(--primary)' }}
+                >
+                  {t.get('routeState.retry')}
+                </button>
+              }
+            />
+          </div>
+        }
+        panel={null}
+        panelOpen={false}
+        onPanelClose={() => {}}
+      />
+    );
+  }
 
   if (isLoading || !model) {
     const loadingMain = (
@@ -345,7 +409,11 @@ export default function ProjectDashboard() {
       <MainLayout
         topbar={topbar}
         sidebar={sidebar}
-        main={main}
+        main={
+          <RouteErrorBoundary resetKey={activeTab} onRetry={reload}>
+            {main}
+          </RouteErrorBoundary>
+        }
         panel={selectedEntity ? panel : null}
         panelOpen={Boolean(selectedEntity)}
         onPanelClose={() => setSelectedEntity(null)}
