@@ -14,7 +14,6 @@ import { useDashboardStore } from '../state/dashboardStore';
 import { useSearchStore } from '../state/searchStore';
 import { useTranslation } from '../hooks/useTranslation';
 import { PageTransition } from '../components/ui/PageTransition.tsx';
-import { NewProjectModal } from '../components/shared/NewProjectModal';
 import { KeyboardShortcutsDialog } from '../components/panels/KeyboardShortcutsDialog';
 import { EmptyState, ErrorState, LoadingState, RouteErrorBoundary } from '../components/shared/RouteState';
 
@@ -447,16 +446,6 @@ export default function ProjectDashboard() {
         panelOpen={Boolean(selectedEntity)}
         onPanelClose={() => setSelectedEntity(null)}
       />
-      {showImportModal && (
-        <NewProjectModal
-          onClose={() => setShowImportModal(false)}
-          onSuccess={(project) => {
-            setShowImportModal(false);
-            window.location.hash = `/project/${project.id}`;
-            window.location.reload();
-          }}
-        />
-      )}
       <KeyboardShortcutsDialog />
     </>
   );

@@ -283,8 +283,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
                     type="button"
                     role="menuitem"
                     onClick={() => {
-                      sessionStorage.setItem('openNewProjectModal', 'true');
-                      navigate('/');
+                      useDashboardStore.getState().setShowImportModal(true);
                       setDropdownOpen(false);
                     }}
                     className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-semibold text-[var(--primary)] transition-colors hover:bg-[var(--surface-muted)]"

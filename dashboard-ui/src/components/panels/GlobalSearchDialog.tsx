@@ -18,7 +18,13 @@ import {
   LayoutDashboard,
   Search,
   X,
+  Plus,
+  Download,
+  SunMoon,
+  Link2,
 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from '@/state/toastStore';
 import type { Entity } from '@/types';
 
 const NAV_ICONS: Record<string, typeof LayoutDashboard> = {
@@ -58,6 +64,10 @@ export function GlobalSearchDialog({ model }: GlobalSearchDialogProps) {
   const clearRecentQueries = useSearchStore((s) => s.clearRecentQueries);
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
   const setSelectedComponent = useDashboardStore((s) => s.setSelectedComponent);
+  const setShowImportModal = useDashboardStore((s) => s.setShowImportModal);
+  const theme = useDashboardStore((s) => s.theme);
+  const setTheme = useDashboardStore((s) => s.setTheme);
+  const navigate = useNavigate();
   const { t } = useTranslation();
   const activeModel = model ?? storeModel;
 
@@ -116,9 +126,71 @@ export function GlobalSearchDialog({ model }: GlobalSearchDialogProps) {
     closeSearch();
   };
 
+  const actionItems = useMemo(
+    () => [
+      {
+        id: 'add-project',
+        label: t.get('globalSearch.actionAddProject'),
+        icon: Plus,
+        onSelect: () => {
+          setShowImportModal(true);
+          closeSearch();
+        },
+      },
+      {
+        id: 'export-reports',
+        label: t.get('globalSearch.actionExport'),
+        icon: Download,
+        onSelect: () => {
+          setActiveSection('export');
+          closeSearch();
+        },
+      },
+      {
+        id: 'toggle-theme',
+        label: t.get('globalSearch.actionToggleTheme'),
+        icon: SunMoon,
+        onSelect: () => {
+          const next = theme === 'light' ? 'dark' : 'light';
+          setTheme(next);
+          document.documentElement.classList.toggle('dark', next === 'dark');
+          document.documentElement.classList.toggle('light', next === 'light');
+          closeSearch();
+        },
+      },
+      {
+        id: 'copy-link',
+        label: t.get('globalSearch.actionCopyLink'),
+        icon: Link2,
+        onSelect: () => {
+          navigator.clipboard?.writeText(window.location.href).catch(() => {});
+          toast.success(t.get('globalSearch.linkCopied'));
+          closeSearch();
+        },
+      },
+      {
+        id: 'open-settings',
+        label: t.get('globalSearch.actionSettings'),
+        icon: Settings,
+        onSelect: () => {
+          navigate('/settings');
+          closeSearch();
+        },
+      },
+    ],
+    [t, theme, setTheme, setShowImportModal, setActiveSection, navigate, closeSearch],
+  );
+
+  const filteredActions = useMemo(() => {
+    if (!query.trim()) return actionItems;
+    const q = query.toLowerCase();
+    return actionItems.filter((item) => item.label.toLowerCase().includes(q));
+  }, [actionItems, query]);
+
   const showRecent = !query.trim() && recentQueries.length > 0;
 
-  const hasResults = filteredNavigation.length > 0 || filteredEntities.length > 0;
+  const hasResults =
+    filteredActions.length > 0 || filteredNavigation.length > 0 || filteredEntities.length > 0;
 
   return (
     <Command.Dialog
@@ -187,6 +259,28 @@ export function GlobalSearchDialog({ model }: GlobalSearchDialogProps) {
               <X className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
               <span>{t.get('globalSearch.clearRecent')}</span>
             </Command.Item>
+          </Command.Group>
+        )}
+
+        {filteredActions.length > 0 && (
+          <Command.Group
+            heading={t.get('globalSearch.actionsHeading')}
+            className="mb-2 px-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[var(--muted-foreground)]"
+          >
+            {filteredActions.map((action) => {
+              const Icon = action.icon;
+              return (
+                <Command.Item
+                  key={action.id}
+                  value={`action-${action.id}`}
+                  onSelect={action.onSelect}
+                  className="flex cursor-pointer items-center gap-3 rounded-xl p-2.5 text-xs font-semibold text-[var(--foreground)] outline-none aria-selected:bg-[var(--surface-muted)]"
+                >
+                  <Icon className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" />
+                  <span>{action.label}</span>
+                </Command.Item>
+              );
+            })}
           </Command.Group>
         )}
 

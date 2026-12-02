@@ -3,8 +3,10 @@ import { Routes, Route, Navigate, useLocation, useParams } from 'react-router-do
 import { useGlobalSearch } from '@/hooks/useGlobalSearch';
 import { useTranslation } from '@/hooks/useTranslation';
 import { GlobalSearchDialog } from '@/components/panels/GlobalSearchDialog';
+import { NewProjectModal } from '@/components/shared/NewProjectModal';
 import { StaticModeBanner } from '@/components/layout/StaticModeBanner';
 import { LoadingState, RouteErrorBoundary } from '@/components/shared/RouteState';
+import { useDashboardStore } from '@/state/dashboardStore';
 import { isStaticMode, getStaticProject } from './lib/staticMode';
 
 const ProjectHub = lazy(() => import('./pages/ProjectHub').then((m) => ({ default: m.ProjectHub })));
@@ -78,6 +80,8 @@ export function WorkspaceApp() {
   useGlobalSearch();
   const { t } = useTranslation();
   const location = useLocation();
+  const showImportModal = useDashboardStore((s) => s.showImportModal);
+  const setShowImportModal = useDashboardStore((s) => s.setShowImportModal);
 
   return (
     <StaticModeHandler>
@@ -100,6 +104,16 @@ export function WorkspaceApp() {
         </Suspense>
       </RouteErrorBoundary>
       <GlobalSearchDialog />
+      {showImportModal && (
+        <NewProjectModal
+          onClose={() => setShowImportModal(false)}
+          onSuccess={(project) => {
+            setShowImportModal(false);
+            window.location.hash = `/project/${project.id}`;
+            window.location.reload();
+          }}
+        />
+      )}
     </StaticModeHandler>
   );
 }
