@@ -6,6 +6,7 @@ import { usePagination } from '@/hooks/usePagination';
 import { Pagination } from '@/components/ui/Pagination';
 import type { AnalysisModel } from '@/types';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
+import { FindingProvenance } from '@/components/shared/FindingProvenance';
 import { useTranslation } from '@/hooks/useTranslation';
 
 interface RisksViewProps {
@@ -376,6 +377,17 @@ export function RisksView({ model }: RisksViewProps) {
                 <p className="break-all font-mono text-xs text-[var(--foreground)]">{selectedRisk.filePath}</p>
               </DrawerSection>
             )}
+
+            <DrawerSection label={t.get('topbar.provenanceTitle')}>
+              <FindingProvenance
+                analyzer={selectedRisk.analyzer || selectedRisk.metrics?.analyzer || 'apkg.smells'}
+                version={selectedRisk.metrics?.version || null}
+                rule={selectedRisk.rule || selectedRisk.type || null}
+                file={selectedRisk.filePath}
+                startLine={selectedRisk.source_span?.start_line ?? selectedRisk.line ?? null}
+                endLine={selectedRisk.source_span?.end_line ?? null}
+              />
+            </DrawerSection>
 
             <DrawerSection label={t.get('risksView.drawer.description')}>
               <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
