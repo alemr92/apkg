@@ -93,11 +93,11 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | TR-01 | Declarar `response_model` en las 57 rutas que no lo tienen | 10 de 67 rutas lo declaran | `grep response_model` cubre el 100 %; el generador OpenAPI produce respuestas tipadas | L | P0 | Hecho (f7eef987) |
 | TR-02 | Extender el test de drift de tipos a respuestas y errores | `tests/test_openapi_types.py` solo cubre parte del contrato | El test falla si cambia un esquema de respuesta sin regenerar `api.generated.ts` | M | P0 | Hecho (38a77461) |
 | TR-03 | Test que impide reglas o código inventados en la vista estructural | `EntityDetailsPanel` genera código de relleno | Test verifica que toda regla mostrada empieza por `apkg:` y que el modo se etiqueta | S | P0 | Hecho (c2b393e0) |
-| TR-04 | Mostrar antigüedad y origen del snapshot en cada vista | `last_analysis_at` existe pero no se muestra de forma global | Cabecera con “analizado hace X” y enlace al snapshot; sin fecha ⇒ estado desconocido | S | P1 | Pendiente |
+| TR-04 | Mostrar antigüedad y origen del snapshot en cada vista | `last_analysis_at` existe pero no se muestra de forma global | Cabecera con “analizado hace X” y enlace al snapshot; sin fecha ⇒ estado desconocido | S | P1 | Hecho (11ffb46d) |
 | TR-05 | Política única de estados vacío, error y desconocido | `ComplianceView`, `ExportView`, `IntegrationsView` y varias páginas no usan `EmptyState`/`ErrorState` | Todas las rutas tienen los tres estados y test de render | M | P1 | Hecho (96b29809) |
 | TR-06 | Divulgar capacidades ausentes dentro de la vista que las usa | `capabilities` existe, pero la UI no siempre explica qué falta | Cada analizador opcional muestra “no disponible” y qué se pierde | S | P1 | Pendiente |
 | TR-07 | Etiquetar el modo estático/sample sin ambigüedad | `staticMode.ts` y `sample_java_repo` | Banner persistente cuando no hay API real; nunca se mezcla con datos reales | S | P0 | Hecho (8ba6e6be) |
-| TR-08 | Panel de procedencia por hallazgo | Hay `file`, `source_span` y regla en algunos modelos | Todo hallazgo expande analizador, versión, archivo y líneas | M | P1 | Pendiente |
+| TR-08 | Panel de procedencia por hallazgo | Hay `file`, `source_span` y regla en algunos modelos | Todo hallazgo expande analizador, versión, archivo y líneas | M | P1 | Hecho (64cb0e72) |
 | TR-09 | Formato numérico único | Scores, porcentajes y horas se formatean en varios sitios | Utilidad compartida con tests de locale y nulos | S | P2 | Pendiente |
 | TR-10 | Script de verificación de afirmaciones de docs | Documento 19 marca como hechos varios parciales | `scripts/check_docs_claims.py` detecta IDs y archivos citados que no existen | M | P2 | Hecho (6661116c) |
 | TR-11 | Estados “sin datos” en gráficos y tablas | Recharts y tablas muestran ejes vacíos | Placeholder con causa y acción siguiente | S | P2 | Pendiente |
@@ -107,19 +107,19 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 
 | ID | Mejora | Evidencia | Aceptación | Esf. | Pri. | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| UX-01 | Onboarding de primera ejecución | No hay guía tras abrir la app sin proyectos | Flujo añadir proyecto → analizar → abrir snapshot, con progreso real | M | P1 | Pendiente |
-| UX-02 | Acción “Añadir proyecto” global | Solo aparece en Inicio/Proyectos | Disponible desde el shell y la paleta | S | P1 | Pendiente |
-| UX-03 | Ciclo de vida del proyecto | Crear y borrar existen; renombrar y reanalizar no son evidentes | Renombrar, reanalizar, archivar y borrar con confirmación y undo | M | P1 | Pendiente |
-| UX-04 | Estado en URL para sección, filtros y entidad | 0 usos de `useSearchParams` | Recargar y compartir enlace reproduce la vista exacta | L | P1 | Pendiente |
+| UX-01 | Onboarding de primera ejecución | No hay guía tras abrir la app sin proyectos | Flujo añadir proyecto → analizar → abrir snapshot, con progreso real | M | P1 | Hecho (f050f648) |
+| UX-02 | Acción “Añadir proyecto” global | Solo aparece en Inicio/Proyectos | Disponible desde el shell y la paleta | S | P1 | Hecho (7f53fe9b) |
+| UX-03 | Ciclo de vida del proyecto | Crear y borrar existen; renombrar y reanalizar no son evidentes | Renombrar, reanalizar, archivar y borrar con confirmación y undo | M | P1 | Hecho (40174d29) |
+| UX-04 | Estado en URL para sección, filtros y entidad | 0 usos de `useSearchParams` | Recargar y compartir enlace reproduce la vista exacta | L | P1 | Hecho (aae41978) |
 | UX-05 | Vistas guardadas por proyecto | No existe | Guardar filtros/orden con nombre en `localStorage`, con borrado | M | P2 | Pendiente |
-| UX-06 | Paleta con acciones, no solo navegación | `GlobalSearchDialog` navega y busca entidades | Acciones: analizar, exportar, cambiar tema, copiar enlace, abrir ajustes | M | P1 | Pendiente |
-| UX-07 | Centro de trabajos asíncronos | El worker tiene estado, pero la UI no lo centraliza | Bandeja con análisis, exportaciones y programaciones, con reintento y cancelación | L | P1 | Pendiente |
+| UX-06 | Paleta con acciones, no solo navegación | `GlobalSearchDialog` navega y busca entidades | Acciones: analizar, exportar, cambiar tema, copiar enlace, abrir ajustes | M | P1 | Hecho (7f53fe9b) |
+| UX-07 | Centro de trabajos asíncronos | El worker tiene estado, pero la UI no lo centraliza | Bandeja con análisis, exportaciones y programaciones, con reintento y cancelación | L | P1 | Hecho (d7a3f4ac) |
 | UX-08 | Cartera con orden, filtro y agrupación | `PortfolioPage` muestra tabla y tarjetas | Orden por score/actividad, filtro por lenguaje y grado, agrupación por estado | M | P1 | Pendiente |
 | UX-09 | Previsualización antes de exportar | `ReportsPage` descarga directamente | Vista previa de plantilla, alcance y formato antes de generar | M | P2 | Pendiente |
 | UX-10 | Comparación guiada de snapshots y ramas | `CompareView` existe, pero la selección es manual | Selector con búsqueda, resumen de cambios y diff de aristas/ciclos | L | P2 | Pendiente |
 | UX-11 | Ajustes por proyecto en un solo lugar | Retención, idioma y baseline están dispersos | Página de ajustes del proyecto con todos los valores reales | M | P2 | Pendiente |
 | UX-12 | Atajos completos y descubribles | Diálogo existe; no hay `g+o`, `g+c`, `j/k` globales | Atajos documentados, probados y anunciados | M | P2 | Pendiente |
-| UX-13 | Paridad móvil de navegación y acciones | Hay guardas por debajo de `sm`, pero la navegación profunda es densa | Menú, filtros y acciones principales utilizables a 320 px | M | P1 | Pendiente |
+| UX-13 | Paridad móvil de navegación y acciones | Hay guardas por debajo de `sm`, pero la navegación profunda es densa | Menú, filtros y acciones principales utilizables a 320 px | M | P1 | Hecho (d7a3f4ac) |
 | UX-14 | Estado de carga y reintento por ruta | No hay `ErrorBoundary`; las cargas son locales | Esqueleto, error con reintento y timeout en cada ruta | M | P1 | Hecho (96b29809) |
 | UX-15 | Drill-down gráfico → lista filtrada → entidad | Los gráficos no filtran otras vistas | Clic en barra/severidad aplica filtro visible y reversible | L | P1 | Pendiente |
 | UX-16 | Actividad reciente en Inicio | Inicio muestra proyectos, no actividad | Últimos análisis, informes y cambios con enlaces reales | M | P2 | Pendiente |
@@ -157,9 +157,9 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | FE-02 | Dividir `EntityDetailsPanel` (819 líneas) | Generación, pestañas y fuente en un archivo | Generador estructural aislado y testeado | M | P1 | Pendiente |
 | FE-03 | Dividir `AIInsightsView`, `ServiceDetailPage`, `ProjectHub` y `ArchitectureView` | 785, 738, 737 y 695 líneas | Componentes por responsabilidad; tests intactos | L | P2 | Pendiente |
 | FE-04 | `ErrorBoundary` por ruta | 0 en `src` | Error de render aislado con reintento y enlace a Inicio | M | P1 | Hecho (96b29809) |
-| FE-05 | Rutas con `lazy` y `Suspense` | Todo el bundle se carga de entrada | Chunks por ruta y esqueleto de transición | M | P1 | Pendiente |
-| FE-06 | Fábrica de query keys e invalidación | Claves literales dispersas | Un módulo define claves y mapas de invalidación | M | P2 | Pendiente |
-| FE-07 | Hook de estado en URL | 0 usos | `useViewState` con filtros, sección y entidad | M | P1 | Pendiente |
+| FE-05 | Rutas con `lazy` y `Suspense` | Todo el bundle se carga de entrada | Chunks por ruta y esqueleto de transición | M | P1 | Hecho (f467cf41) |
+| FE-06 | Fábrica de query keys e invalidación | Claves literales dispersas | Un módulo define claves y mapas de invalidación | M | P2 | Hecho (80cc4770) |
+| FE-07 | Hook de estado en URL | 0 usos | `useViewState` con filtros, sección y entidad | M | P1 | Hecho (aae41978) |
 | FE-08 | Virtualizar tablas largas | Solo `ServicesView` usa ventana | Clases, riesgos e informes virtualizados si superan 200 filas | M | P2 | Pendiente |
 | FE-09 | Memoizar derivaciones de grafos | Cálculos en render en Topology/Services | `useMemo`/selectores medidos con profiler | M | P2 | Pendiente |
 | FE-10 | Presupuesto por ruta | Solo hay presupuesto total | `check:bundle` informa por chunk y falla si una ruta crece | M | P2 | Pendiente |
