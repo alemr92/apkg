@@ -1,0 +1,47 @@
+name: Accessibility (A11Y-12)
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  axe-and-contrast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: dashboard-ui/package-lock.json
+
+      - name: Install Python dependencies
+        run: |
+          pip install -e .
+          pip install pytest playwright
+          python -m playwright install chromium
+
+      - name: Install Frontend dependencies
+        working-directory: dashboard-ui
+        run: npm ci
+
+      - name: Token contrast & UI a11y unit checks
+        working-directory: dashboard-ui
+        run: |
+          npm run typecheck
+          node ./node_modules/vitest/vitest.mjs run src/styles/contrast.test.ts src/components/charts/chartsA11y.test.tsx src/components/ui/ModalPortal.test.tsx src/components/ui/Drawer2026.test.tsx src/components/ui/DataTable2026.test.tsx
+
+      - name: Run Playwright axe-core audit (0 critical violations)
+        env:
+          APKG_E2E_URL: http://127.0.0.1:5174
+        run: |
+          python -m uvicorn apkg.server.app:create_app --factory --host 127.0.0.1 --port 4200 &
+          (cd dashboard-ui && VITE_APKG_FORCE_API=true node ./node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5174 &)
+          sleep 5
+          python -m pytest tests/e2e/test_accessibility_axe.py -q
