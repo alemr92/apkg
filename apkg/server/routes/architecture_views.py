@@ -5,6 +5,7 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import PlainTextResponse
+from pydantic import BaseModel, ConfigDict
 
 from apkg.workspace import WorkspaceManager
 from apkg.architecture_views import (
@@ -20,6 +21,16 @@ _engine = ViewExportEngine()
 
 # Ensure generators are discovered
 discover_generators()
+
+
+class ArchitectureViewListResponse(BaseModel):
+    """Available architecture view types."""
+    views: list[str]
+
+
+class ArchitectureViewResponse(BaseModel):
+    """Generated architecture view payload."""
+    model_config = ConfigDict(extra="allow")
 
 
 def _get_model(project_id: str) -> dict[str, Any]:
@@ -43,14 +54,14 @@ def _get_model(project_id: str) -> dict[str, Any]:
     raise HTTPException(status_code=404, detail="Model not found for project")
 
 
-@router.get("/")
+@router.get("/", response_model=ArchitectureViewListResponse)
 async def list_views(project_id: str):
     """List available architecture views for a project."""
     registry = get_registry()
     return {"views": registry.list_types()}
 
 
-@router.get("/{view_type}")
+@router.get("/{view_type}", response_model=ArchitectureViewResponse)
 async def get_view(project_id: str, view_type: str):
     """Generate a specific architecture view."""
     try:
@@ -68,7 +79,16 @@ async def get_view(project_id: str, view_type: str):
     return view.to_dict()
 
 
-@router.get("/{view_type}/export/{format}")
+@router.get(
+    "/{view_type}/export/{format}",
+    response_class=PlainTextResponse,
+    responses={
+        200: {
+            "description": "Exported diagram source (Mermaid or PlantUML)",
+            "content": {"text/plain": {"schema": {"type": "string"}}},
+        }
+    },
+)
 async def export_view(project_id: str, view_type: str, format: str):
     """Export a view to a diagram format."""
     try:

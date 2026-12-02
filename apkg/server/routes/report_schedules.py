@@ -89,7 +89,12 @@ def update_report_schedule(schedule_id: str, body: ReportScheduleUpdate):
     return updated
 
 
-@router.delete("/report-schedules/{schedule_id}")
+class ScheduleDeleteResponse(BaseModel):
+    """Result of deleting a report schedule."""
+    status: str = "deleted"
+
+
+@router.delete("/report-schedules/{schedule_id}", response_model=ScheduleDeleteResponse)
 def delete_report_schedule(schedule_id: str):
     """Delete a schedule without touching previously generated reports."""
     if not _manager.delete_report_schedule(schedule_id):

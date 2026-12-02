@@ -1,6 +1,7 @@
 """Git integration API routes."""
 
 from fastapi import APIRouter, HTTPException, Query
+from pydantic import BaseModel, ConfigDict
 from pathlib import Path
 from typing import Any, Optional
 import git
@@ -13,7 +14,49 @@ from ..path_policy import ensure_path_allowed
 router = APIRouter(tags=["git"])
 
 
-@router.get("/git/pr-analysis")
+class GitPrAnalysisResponse(BaseModel):
+    """Pull request architectural impact analysis response."""
+    model_config = ConfigDict(extra="allow")
+
+
+class GitCompareResponse(BaseModel):
+    """Branch comparison architectural diff response."""
+    model_config = ConfigDict(extra="allow")
+
+
+class GitEvolutionPointResponse(BaseModel):
+    """Single commit entry in Git architecture evolution."""
+    model_config = ConfigDict(extra="allow")
+
+
+class GitBranchesResponse(BaseModel):
+    """Git repository branch listing."""
+    branches: list[str]
+    current_branch: str | None = None
+    total: int
+
+
+class GitAsyncJobResponse(BaseModel):
+    """Async Git job submission response."""
+    status: str
+    job_id: str
+
+
+class GitJobStatusResponse(BaseModel):
+    """Background Git job status."""
+    model_config = ConfigDict(extra="allow")
+
+    id: str | None = None
+    status: str | None = None
+
+
+class ProjectGitEvolutionResponse(BaseModel):
+    """Temporal coupling and Bus Factor metrics from Git history."""
+    temporal_coupling: list[dict[str, Any]]
+    bus_factor: list[dict[str, Any]]
+
+
+@router.get("/git/pr-analysis", response_model=GitPrAnalysisResponse)
 async def analyze_pr(
     path: str = Query(..., description="Path to the project repository"),
     source_branch: str = Query(..., description="PR source branch (feature branch)"),
@@ -65,7 +108,7 @@ async def analyze_pr(
         raise HTTPException(status_code=500, detail=f"PR analysis failed: {str(e)}")
 
 
-@router.get("/git/compare")
+@router.get("/git/compare", response_model=GitCompareResponse)
 async def compare_branches(
     path: str = Query(..., description="Path to the project repository"),
     branch1: str = Query(..., description="First branch to compare"),
@@ -149,7 +192,7 @@ async def compare_branches(
         )
 
 
-@router.get("/git/evolution")
+@router.get("/git/evolution", response_model=list[GitEvolutionPointResponse])
 async def analyze_evolution(
     path: str = Query(..., description="Path to the project repository"),
     max_commits: int = Query(10, ge=1, le=50, description="Maximum number of commits to analyze"),
@@ -226,7 +269,7 @@ async def analyze_evolution(
         )
 
 
-@router.get("/git/branches")
+@router.get("/git/branches", response_model=GitBranchesResponse)
 async def list_branches(
     path: str = Query(..., description="Path to the project repository")
 ):
@@ -293,7 +336,7 @@ async def list_branches(
 # ============================================================
 
 
-@router.post("/git/compare/async")
+@router.post("/git/compare/async", response_model=GitAsyncJobResponse)
 async def compare_branches_async(
     path: str = Query(..., description="Path to the project repository"),
     branch1: str = Query(..., description="First branch to compare"),
@@ -313,7 +356,7 @@ async def compare_branches_async(
     return {"status": "submitted", "job_id": job_id}
 
 
-@router.post("/git/evolution/async")
+@router.post("/git/evolution/async", response_model=GitAsyncJobResponse)
 async def evolution_async(
     path: str = Query(..., description="Path to the project repository"),
     max_commits: int = Query(10, ge=1, le=50),
@@ -332,7 +375,7 @@ async def evolution_async(
     return {"status": "submitted", "job_id": job_id}
 
 
-@router.get("/git/jobs/{job_id}")
+@router.get("/git/jobs/{job_id}", response_model=GitJobStatusResponse)
 async def get_git_job_status(job_id: str):
     """Get status of a background git job."""
     from apkg.server.app import worker_manager
@@ -380,7 +423,7 @@ def _handle_git_evolution_job(job: Job) -> dict[str, Any]:
     return result
 
 
-@router.get("/projects/{project_id}/git-evolution")
+@router.get("/projects/{project_id}/git-evolution", response_model=ProjectGitEvolutionResponse)
 def get_project_git_evolution(project_id: str, max_commits: int = 100):
     """Return temporal coupling pairs and module Bus Factor from Git history."""
     from apkg.git.git_evolution import (

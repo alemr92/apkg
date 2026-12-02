@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 
 from .routes import projects, analysis, exports, git_routes, integrations, ai, audit
 from .routes import report_schedules
@@ -152,7 +153,11 @@ def create_app() -> FastAPI:
     app.include_router(capabilities_router, prefix="/api")
     app.include_router(report_schedules.router, prefix="/api")
 
-    @app.get("/api/health")
+    class HealthResponse(BaseModel):
+        status: str
+        version: str
+
+    @app.get("/api/health", response_model=HealthResponse)
     def health():
         return {"status": "ok", "version": APKG_VERSION}
 

@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Response
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from apkg.workspace import WorkspaceManager
 from apkg.workspace.audit import record_event
@@ -90,6 +90,119 @@ class RetentionUpdate(BaseModel):
 class PruneRequest(BaseModel):
     """Optional override for a manual prune."""
     keep: int | None = Field(default=None, ge=0, le=100000)
+
+
+class DeleteStatusResponse(BaseModel):
+    """Generic deletion status response."""
+    status: str = "deleted"
+
+
+class HistoryEntryResponse(BaseModel):
+    """Single analysis history entry."""
+    model_config = ConfigDict(extra="allow")
+
+    timestamp: str | None = None
+    score: float | None = None
+    grade: str | None = None
+    classes_count: int = 0
+    endpoints_count: int = 0
+    duration_seconds: float | None = None
+
+
+class TimelineEntryResponse(BaseModel):
+    """Snapshot timeline entry."""
+    model_config = ConfigDict(extra="allow")
+
+    analyzed_at: str
+    score: float | None = None
+    grade: str | None = None
+    classes_count: int = 0
+    endpoints_count: int = 0
+    smells_count: int = 0
+    complexity_score: float | None = None
+    coupling_score: float | None = None
+    maintainability_score: float | None = None
+    cohesion_score: float | None = None
+    layers: dict[str, Any] | None = None
+
+
+class SnapshotResponse(BaseModel):
+    """Persisted workspace snapshot."""
+    model_config = ConfigDict(extra="allow")
+
+    id: str
+    project_id: str
+    analyzed_at: str
+    score: float | None = None
+    grade: str | None = None
+    classes_count: int = 0
+    endpoints_count: int = 0
+    smells_count: int = 0
+    entities_count: int = 0
+    relations_count: int = 0
+    cycles_count: int = 0
+    hotspots_count: int = 0
+    is_baseline: bool = False
+
+
+class SnapshotDelta(BaseModel):
+    """Numeric delta between two snapshots."""
+    model_config = ConfigDict(extra="allow")
+
+    delta: float
+    trend: str
+    pct_change: float | None = None
+
+
+class SnapshotRef(BaseModel):
+    """Snapshot reference in a comparison response."""
+    id: str
+    analyzed_at: str
+
+
+class SnapshotCompareResponse(BaseModel):
+    """Comparison diff between two snapshots."""
+    model_config = ConfigDict(extra="allow")
+
+    score: SnapshotDelta
+    classes_count: SnapshotDelta
+    endpoints_count: SnapshotDelta
+    smells_count: SnapshotDelta
+    entities_count: SnapshotDelta
+    relations_count: SnapshotDelta
+    cycles_count: SnapshotDelta
+    hotspots_count: SnapshotDelta
+    dimensions: dict[str, SnapshotDelta]
+
+
+class PruneResponse(BaseModel):
+    """Result of pruning old snapshots."""
+    deleted: int
+    remaining: int
+    keep: int
+
+
+class SourceSnippetResponse(BaseModel):
+    """Bounded source code snippet."""
+    path: str
+    start_line: int
+    end_line: int
+    total_lines: int
+    lines: list[str]
+
+
+class DirectoryEntry(BaseModel):
+    """Directory entry returned by filesystem browser."""
+    name: str
+    path: str
+    is_repo: bool = False
+
+
+class BrowseFilesystemResponse(BaseModel):
+    """Filesystem directory listing."""
+    current_path: str
+    parent_path: str | None = None
+    directories: list[DirectoryEntry]
 
 
 @router.get("/projects", response_model=list[ProjectResponse])
@@ -199,7 +312,7 @@ def get_project(project_id: str):
     return ProjectResponse(**project.to_dict(), has_model=has_model)
 
 
-@router.delete("/projects/{project_id}")
+@router.delete("/projects/{project_id}", response_model=DeleteStatusResponse)
 def delete_project(project_id: str):
     """Delete a project and its workspace."""
     success = _manager.delete_project(project_id)
@@ -209,7 +322,16 @@ def delete_project(project_id: str):
     return {"status": "deleted"}
 
 
-@router.get("/projects/{project_id}/model")
+@router.get(
+    "/projects/{project_id}/model",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "Full analysis model JSON",
+            "content": {"application/json": {"schema": {"type": "object"}}},
+        }
+    },
+)
 def get_project_model(project_id: str):
     """Get the full analysis model for a project."""
     project = _manager.get_project(project_id)
@@ -230,7 +352,7 @@ def get_project_model(project_id: str):
     return Response(content=path.read_text(encoding="utf-8"), media_type="application/json")
 
 
-@router.get("/projects/{project_id}/history")
+@router.get("/projects/{project_id}/history", response_model=list[HistoryEntryResponse])
 def get_project_history(project_id: str):
     """Get analysis history for a project."""
     project = _manager.get_project(project_id)
@@ -243,7 +365,7 @@ def get_project_history(project_id: str):
 # ─── Snapshot / Timeline endpoints ────────────────────────────────────
 
 
-@router.get("/projects/{project_id}/timeline")
+@router.get("/projects/{project_id}/timeline", response_model=list[TimelineEntryResponse])
 def get_project_timeline(project_id: str, dimensions: bool = False):
     """Get snapshot timeline for dashboard consumption."""
     project = _manager.get_project(project_id)
@@ -253,7 +375,7 @@ def get_project_timeline(project_id: str, dimensions: bool = False):
     return _manager.get_snapshot_timeline(project_id, dimensions=dimensions)
 
 
-@router.get("/projects/{project_id}/snapshots")
+@router.get("/projects/{project_id}/snapshots", response_model=list[SnapshotResponse])
 def list_project_snapshots(
     project_id: str, limit: int = 50, offset: int = 0,
 ):
@@ -266,7 +388,7 @@ def list_project_snapshots(
     return [s.to_dict() for s in snapshots]
 
 
-@router.get("/projects/{project_id}/snapshots/compare")
+@router.get("/projects/{project_id}/snapshots/compare", response_model=SnapshotCompareResponse)
 def compare_project_snapshots(
     project_id: str, from_id: str, to_id: str,
 ):
@@ -285,7 +407,7 @@ def compare_project_snapshots(
     return _manager.compare_snapshots(a, b)
 
 
-@router.get("/projects/{project_id}/snapshots/{snapshot_id}")
+@router.get("/projects/{project_id}/snapshots/{snapshot_id}", response_model=SnapshotResponse)
 def get_project_snapshot(project_id: str, snapshot_id: str):
     """Get a single snapshot."""
     project = _manager.get_project(project_id)
@@ -315,7 +437,7 @@ def update_project_retention(project_id: str, body: RetentionUpdate):
     return ProjectResponse(**updated.to_dict(), has_model=has_model)
 
 
-@router.post("/projects/{project_id}/snapshots/prune")
+@router.post("/projects/{project_id}/snapshots/prune", response_model=PruneResponse)
 def prune_project_snapshots(project_id: str, body: PruneRequest | None = None):
     """Delete old snapshots while preserving baselines and the newest ones."""
     project = _manager.get_project(project_id)
@@ -337,7 +459,7 @@ def prune_project_snapshots(project_id: str, body: PruneRequest | None = None):
     }
 
 
-@router.post("/projects/{project_id}/snapshots/{snapshot_id}/baseline")
+@router.post("/projects/{project_id}/snapshots/{snapshot_id}/baseline", response_model=SnapshotResponse)
 def set_snapshot_baseline(project_id: str, snapshot_id: str):
     """Mark a snapshot as the project baseline."""
     project = _manager.get_project(project_id)
@@ -350,7 +472,7 @@ def set_snapshot_baseline(project_id: str, snapshot_id: str):
     return snapshot.to_dict()
 
 
-@router.delete("/projects/{project_id}/snapshots/{snapshot_id}/baseline")
+@router.delete("/projects/{project_id}/snapshots/{snapshot_id}/baseline", response_model=SnapshotResponse)
 def clear_snapshot_baseline(project_id: str, snapshot_id: str):
     """Remove the baseline flag from a snapshot."""
     project = _manager.get_project(project_id)
@@ -363,7 +485,7 @@ def clear_snapshot_baseline(project_id: str, snapshot_id: str):
     return snapshot.to_dict()
 
 
-@router.get("/projects/{project_id}/source")
+@router.get("/projects/{project_id}/source", response_model=SourceSnippetResponse)
 def get_project_source_snippet(
     project_id: str,
     path: str,
@@ -403,7 +525,7 @@ def get_project_source_snippet(
     }
 
 
-@router.get("/filesystem/browse")
+@router.get("/filesystem/browse", response_model=BrowseFilesystemResponse)
 def browse_filesystem(path: str = ""):
     """List subdirectories on the local host to let the browser UI pick a project folder."""
     import os

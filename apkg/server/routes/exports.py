@@ -41,7 +41,21 @@ class ReportRecord(BaseModel):
     created_at: str
 
 
-@router.post("/projects/{project_id}/export")
+class ReportDeleteResponse(BaseModel):
+    """Result of deleting a report history record."""
+    status: str = "deleted"
+
+
+@router.post(
+    "/projects/{project_id}/export",
+    response_class=FileResponse,
+    responses={
+        200: {
+            "description": "Generated PDF report",
+            "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}},
+        }
+    },
+)
 def export_pdf(project_id: str, body: ExportRequest):
     """Generate a PDF report for a project."""
     project = _manager.get_project(project_id)
@@ -80,7 +94,16 @@ def list_reports(project_id: str | None = None, limit: int = 100):
     return _manager.list_reports(project_id=project_id, limit=limit)
 
 
-@router.get("/projects/{project_id}/export/sarif")
+@router.get(
+    "/projects/{project_id}/export/sarif",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "SARIF 2.1.0 report",
+            "content": {"application/sarif+json": {"schema": {"type": "object"}}},
+        }
+    },
+)
 def export_sarif(project_id: str):
     """Export detected smells, SOLID violations, and vulnerabilities as SARIF 2.1.0."""
     project = _manager.get_project(project_id)
@@ -99,7 +122,19 @@ def export_sarif(project_id: str):
     )
 
 
-@router.get("/projects/{project_id}/export/dossier")
+@router.get(
+    "/projects/{project_id}/export/dossier",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "Application architectural dossier",
+            "content": {
+                "text/markdown": {"schema": {"type": "string"}},
+                "text/html": {"schema": {"type": "string"}},
+            },
+        }
+    },
+)
 def export_application_dossier(
     project_id: str,
     app: str = "",
@@ -131,7 +166,16 @@ def export_application_dossier(
     )
 
 
-@router.get("/projects/{project_id}/export/html-interactive")
+@router.get(
+    "/projects/{project_id}/export/html-interactive",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "Standalone interactive HTML report",
+            "content": {"text/html": {"schema": {"type": "string"}}},
+        }
+    },
+)
 def export_interactive_html(project_id: str):
     """Export a standalone interactive HTML report with dark/light toggle and live filter."""
     project = _manager.get_project(project_id)
@@ -150,7 +194,16 @@ def export_interactive_html(project_id: str):
     )
 
 
-@router.get("/projects/{project_id}/export/{report_type}")
+@router.get(
+    "/projects/{project_id}/export/{report_type}",
+    response_class=FileResponse,
+    responses={
+        200: {
+            "description": "Generated PDF report",
+            "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}},
+        }
+    },
+)
 def download_report(
     project_id: str,
     report_type: Literal["audit", "onboarding", "technical"],
@@ -174,7 +227,7 @@ def download_report(
     )
 
 
-@router.delete("/reports/{report_id}")
+@router.delete("/reports/{report_id}", response_model=ReportDeleteResponse)
 def delete_report(report_id: str):
     """Delete a report history record (the PDF file is left untouched)."""
     if not _manager.delete_report(report_id):

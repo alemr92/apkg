@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from apkg.workspace import WorkspaceManager
 from apkg.analysis.vuln_scanner import VulnScanner
@@ -18,7 +18,12 @@ class VulnScanRequest(BaseModel):
     scanner: str = "auto"  # "trivy", "osv", or "auto"
 
 
-@router.post("/projects/{project_id}/vulnerabilities/scan")
+class VulnScanResponse(BaseModel):
+    """Vulnerability scan result."""
+    model_config = ConfigDict(extra="allow")
+
+
+@router.post("/projects/{project_id}/vulnerabilities/scan", response_model=VulnScanResponse)
 def scan_vulnerabilities(project_id: str, body: VulnScanRequest):
     """Scan project for known vulnerabilities."""
     project = _manager.get_project(project_id)

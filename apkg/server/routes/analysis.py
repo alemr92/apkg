@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
+from pydantic import BaseModel, ConfigDict
 
 from apkg.workspace import WorkspaceManager
 from apkg.pipeline import Pipeline
@@ -26,6 +27,92 @@ _manager = WorkspaceManager()
 _active_jobs: dict[str, dict[str, Any]] = {}
 
 
+class AnalysisTriggerResponse(BaseModel):
+    """Response returned when triggering an analysis job."""
+    status: str
+    project_id: str
+    job_id: str
+
+
+class AnalysisStatusResponse(BaseModel):
+    """Current analysis job status for a project."""
+    model_config = ConfigDict(extra="allow")
+
+    status: str
+    progress: str | None = None
+    started_at: float | None = None
+    job_id: str | None = None
+    error: str | None = None
+    retrying: bool | None = None
+    score: float | None = None
+    grade: str | None = None
+    classes_count: int | None = None
+    endpoints_count: int | None = None
+    duration_seconds: float | None = None
+
+
+class WsTicketResponse(BaseModel):
+    """Short-lived WebSocket authentication ticket."""
+    ticket: str
+    expires_in: int
+
+
+class WatchStartResponse(BaseModel):
+    """Response when starting a file watcher."""
+    status: str
+    project_id: str
+    path: str
+
+
+class WatchStopResponse(BaseModel):
+    """Response when stopping a file watcher."""
+    status: str
+    project_id: str
+
+
+class WorkerStatusResponse(BaseModel):
+    """Worker queue, watchers and metrics summary."""
+    model_config = ConfigDict(extra="allow")
+
+    jobs: Any
+    watchers: Any
+    metrics: dict[str, Any]
+
+
+class WorkerJobResponse(BaseModel):
+    """Single background worker job status."""
+    model_config = ConfigDict(extra="allow")
+
+    id: str | None = None
+    status: str | None = None
+
+
+class WorkerJobCancelResponse(BaseModel):
+    """Result of cancelling a pending worker job."""
+    status: str
+    job: dict[str, Any]
+
+
+class DoctorFindingsResponse(BaseModel):
+    """Architecture Doctor V2 findings response."""
+    findings: list[dict[str, Any]]
+    total: int
+
+
+class QualityGateResponse(BaseModel):
+    """Deterministic Quality Gate evaluation result."""
+    model_config = ConfigDict(extra="allow")
+
+    passed: bool
+    status: str | None = None
+
+
+class SonarFindingsResponse(BaseModel):
+    """Sonar-style source rule findings response."""
+    findings: list[dict[str, Any]]
+    total: int
+
+
 def _set_active_job(project_id: str, **fields: Any) -> dict[str, Any]:
     """Merge fields into the project's analysis status.
 
@@ -37,7 +124,7 @@ def _set_active_job(project_id: str, **fields: Any) -> dict[str, Any]:
     return current
 
 
-@router.post("/projects/{project_id}/analyze")
+@router.post("/projects/{project_id}/analyze", response_model=AnalysisTriggerResponse)
 async def trigger_analysis(project_id: str):
     """Trigger analysis for a project via background worker."""
     project = _manager.get_project(project_id)
@@ -80,7 +167,7 @@ async def trigger_analysis(project_id: str):
     return {"status": "started", "project_id": project_id, "job_id": job_id}
 
 
-@router.get("/projects/{project_id}/analysis/status")
+@router.get("/projects/{project_id}/analysis/status", response_model=AnalysisStatusResponse)
 def get_analysis_status(project_id: str):
     """Get current analysis status for a project."""
     job = _active_jobs.get(project_id)
@@ -89,8 +176,8 @@ def get_analysis_status(project_id: str):
     return job
 
 
-@router.post("/projects/{project_id}/ws-ticket")
-def create_ws_ticket(project_id: str) -> dict[str, Any]:
+@router.post("/projects/{project_id}/ws-ticket", response_model=WsTicketResponse)
+def create_ws_ticket(project_id: str):
     """Exchange the bearer token for a short-lived WebSocket ticket."""
     project = _manager.get_project(project_id)
     if not project:
@@ -126,7 +213,7 @@ async def analysis_websocket(websocket: WebSocket, project_id: str):
         pass
 
 
-@router.post("/projects/{project_id}/watch")
+@router.post("/projects/{project_id}/watch", response_model=WatchStartResponse)
 async def start_watching(project_id: str):
     """Start file watcher for automatic re-analysis on changes."""
     project = _manager.get_project(project_id)
@@ -140,7 +227,7 @@ async def start_watching(project_id: str):
     return {"status": "watching", "project_id": project_id, "path": str(project_path)}
 
 
-@router.delete("/projects/{project_id}/watch")
+@router.delete("/projects/{project_id}/watch", response_model=WatchStopResponse)
 async def stop_watching(project_id: str):
     """Stop file watcher for a project."""
     from apkg.server.app import worker_manager
@@ -148,7 +235,7 @@ async def stop_watching(project_id: str):
     return {"status": "stopped", "project_id": project_id}
 
 
-@router.get("/worker/status")
+@router.get("/worker/status", response_model=WorkerStatusResponse)
 async def worker_status():
     """Get worker, queue and watcher status."""
     from apkg.server.app import worker_manager
@@ -159,7 +246,7 @@ async def worker_status():
     }
 
 
-@router.get("/worker/jobs/{job_id}")
+@router.get("/worker/jobs/{job_id}", response_model=WorkerJobResponse)
 async def get_worker_job(job_id: str):
     """Get a single background job by ID."""
     from apkg.server.app import worker_manager
@@ -169,7 +256,7 @@ async def get_worker_job(job_id: str):
     return status
 
 
-@router.post("/worker/jobs/{job_id}/cancel")
+@router.post("/worker/jobs/{job_id}/cancel", response_model=WorkerJobCancelResponse)
 async def cancel_worker_job(job_id: str):
     """Cancel a pending job.
 
@@ -314,7 +401,7 @@ def _handle_analysis_job(job: Job) -> dict[str, Any]:
         raise
 
 
-@router.get("/projects/{project_id}/doctor")
+@router.get("/projects/{project_id}/doctor", response_model=DoctorFindingsResponse)
 async def get_doctor_findings(project_id: str):
     """Get Architecture Doctor V2 findings."""
     model = _manager.load_model(project_id)
@@ -333,7 +420,7 @@ async def get_doctor_findings(project_id: str):
     return {"findings": findings, "total": len(findings)}
 
 
-@router.get("/projects/{project_id}/quality-gate")
+@router.get("/projects/{project_id}/quality-gate", response_model=QualityGateResponse)
 async def get_quality_gate(project_id: str):
     """Evaluate the deterministic Quality Gate and technical debt for a project."""
     model = _manager.load_model(project_id)
@@ -353,7 +440,7 @@ async def get_quality_gate(project_id: str):
     return evaluate_quality_gate(enriched_model).to_dict()
 
 
-@router.get("/projects/{project_id}/sonar-findings")
+@router.get("/projects/{project_id}/sonar-findings", response_model=SonarFindingsResponse)
 async def get_sonar_findings(project_id: str, limit: int = 200):
     """Scan project source files with deterministic Sonar-style rules."""
     from pathlib import Path

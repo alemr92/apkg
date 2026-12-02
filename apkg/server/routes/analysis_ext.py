@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from apkg.workspace import WorkspaceManager
 from apkg.analysis.sonar import SonarScanner
@@ -23,7 +23,12 @@ class SonarConfig(BaseModel):
     project_key: str = ""
 
 
-@router.post("/projects/{project_id}/analysis/sonar")
+class ExtendedAnalysisResponse(BaseModel):
+    """Response from optional extended analyzers (Sonar, Lizard, Communities, Hotspots)."""
+    model_config = ConfigDict(extra="allow")
+
+
+@router.post("/projects/{project_id}/analysis/sonar", response_model=ExtendedAnalysisResponse)
 def run_sonar_analysis(project_id: str, config: SonarConfig):
     """Fetch code quality metrics from SonarQube."""
     scanner = SonarScanner(host=config.host, token=config.token, project_key=config.project_key or project_id)
@@ -31,7 +36,7 @@ def run_sonar_analysis(project_id: str, config: SonarConfig):
     return result
 
 
-@router.post("/projects/{project_id}/analysis/lizard")
+@router.post("/projects/{project_id}/analysis/lizard", response_model=ExtendedAnalysisResponse)
 def run_lizard_analysis(project_id: str):
     """Run Lizard complexity analysis on the project source."""
     project = _manager.get_project(project_id)
@@ -43,7 +48,7 @@ def run_lizard_analysis(project_id: str):
     return result
 
 
-@router.get("/projects/{project_id}/analysis/communities")
+@router.get("/projects/{project_id}/analysis/communities", response_model=ExtendedAnalysisResponse)
 def get_bounded_contexts(project_id: str):
     """Detect bounded contexts using Louvain community detection."""
     model = _manager.load_model(project_id)
@@ -53,7 +58,7 @@ def get_bounded_contexts(project_id: str):
     return result
 
 
-@router.post("/projects/{project_id}/analysis/hotspots")
+@router.post("/projects/{project_id}/analysis/hotspots", response_model=ExtendedAnalysisResponse)
 def run_git_hotspots(project_id: str):
     """Analyze git history for hotspot files using PyDriller."""
     project = _manager.get_project(project_id)
