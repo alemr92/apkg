@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { useGlobalSearch } from '@/hooks/useGlobalSearch';
 import { useTranslation } from '@/hooks/useTranslation';
 import { GlobalSearchDialog } from '@/components/panels/GlobalSearchDialog';
+import { StaticModeBanner } from '@/components/layout/StaticModeBanner';
 import { isStaticMode, getStaticProject } from './lib/staticMode';
 
 const ProjectHub = lazy(() => import('./pages/ProjectHub').then((m) => ({ default: m.ProjectHub })));
@@ -17,6 +18,7 @@ const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage').then((m
 function StaticModeHandler({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const [checking, setChecking] = useState(true);
+  const [staticActive, setStaticActive] = useState(false);
 
   useEffect(() => {
     async function checkMode() {
@@ -26,14 +28,17 @@ function StaticModeHandler({ children }: { children: ReactNode }) {
           const project = await getStaticProject();
           sessionStorage.setItem('staticProject', JSON.stringify(project));
           sessionStorage.setItem('isStaticMode', 'true');
+          setStaticActive(true);
         } catch (error) {
           console.error('Failed to load static project:', error);
+          setStaticActive(true);
         }
       } else {
         // A live API must clear a stale static flag left by an artifact or a
         // previous server outage in this tab.
         sessionStorage.removeItem('isStaticMode');
         sessionStorage.removeItem('staticProject');
+        setStaticActive(false);
       }
       setChecking(false);
     }
@@ -55,7 +60,12 @@ function StaticModeHandler({ children }: { children: ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      <StaticModeBanner active={staticActive} />
+      {children}
+    </>
+  );
 }
 
 function ProjectRedirect() {

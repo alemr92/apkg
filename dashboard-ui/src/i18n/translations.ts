@@ -1238,6 +1238,8 @@ export const translations = {
     workspace: {
       preparing: 'Preparando el espacio de trabajo…',
       loading: 'Cargando vista…',
+      staticBannerBadge: 'Modo estático / muestra',
+      staticBanner: 'Sin servidor API local: mostrando únicamente datos embebidos de solo lectura. No se mezclan con proyectos reales.',
     },
     workspaceLayout: {
       home: 'Inicio',
@@ -3134,6 +3136,8 @@ export const translations = {
     workspace: {
       preparing: 'Preparing the workspace…',
       loading: 'Loading view…',
+      staticBannerBadge: 'Static / Sample Mode',
+      staticBanner: 'No local API server detected: showing embedded read-only data only. Never mixed with live workspace projects.',
     },
     workspaceLayout: {
       home: 'Home',
