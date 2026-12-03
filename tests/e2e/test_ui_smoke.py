@@ -159,16 +159,17 @@ def test_export_page_offers_every_real_format(page_and_errors) -> None:
 
     body = page.inner_text("body")
     for label in (
-        "Resumen del proyecto",
-        "Onboarding",
-        "Arquitectura",
+        "Auditoría PDF",
+        "Guía de Inicio PDF",
+        "Arquitectura PDF",
         "JSON",
         "CSV",
         "Markdown",
         "HTML",
+        "SARIF",
     ):
         assert label in body, f"Missing export format: {label}"
-    assert "Los tres informes PDF" in body
+    assert "Sobre los informes PDF" in body
     assert errors == []
 
 
@@ -204,7 +205,7 @@ def test_client_side_exports_download_real_content(page_and_errors) -> None:
     assert markdown_text.startswith("# Architecture Analysis Report:")
 
     html_text = payloads["HTML"].decode("utf-8")
-    assert html_text.startswith("<!DOCTYPE html>")
+    assert html_text.lower().startswith("<!doctype html>")
     assert "APKG Report" in html_text
 
     assert errors == []
@@ -243,7 +244,7 @@ def test_pdf_export_from_the_ui_downloads_a_pdf(page_and_errors) -> None:
     page.get_by_text("Exportar análisis").first.wait_for()
 
     with page.expect_download(timeout=180_000) as download_info:
-        _export_button(page, "Onboarding").click()
+        _export_button(page, "Guía de Inicio PDF").click()
     download = download_info.value
     assert download.suggested_filename.endswith(".pdf"), download.suggested_filename
     payload = Path(download.path()).read_bytes()

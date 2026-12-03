@@ -147,8 +147,11 @@ The token is authentication only; it does not add users, roles, or project-level
 
 ## Documentation
 
-- [Implementation roadmap](docs/implementation_roadmap.md) — Phased execution plan for the next iterations
-- [Exporters](docs/exporters.md) — PDF renderer selection and offline fallback behavior
+- [Design & Architecture Index](docs/design/README.md) — Active design docs, contracts, ADRs, and evolution backlog
+- [API Reference](docs/API_REFERENCE.md) — Generated HTTP API reference from OpenAPI
+- [MCP Tools](docs/MCP_TOOLS.md) — Model Context Protocol stdio tools
+- [Release Checklist](docs/RELEASE_CHECKLIST.md) — Pre-release automated verification gates
+- [Local Secret Storage](docs/SECURITY_SECRETS.md) — Credential encryption at rest (`enc:v1:`)
 
 ## Development
 
