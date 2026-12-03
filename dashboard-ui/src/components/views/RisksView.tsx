@@ -368,6 +368,29 @@ export function RisksView({ model }: RisksViewProps) {
               </StatusPill>
             </DrawerSection>
 
+            {selectedRisk.metrics?.confidence && (
+              <DrawerSection label="Confidence / Confianza">
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusPill
+                    tone={
+                      selectedRisk.metrics.confidence === 'high'
+                        ? 'emerald'
+                        : selectedRisk.metrics.confidence === 'medium'
+                          ? 'gold'
+                          : 'neutral'
+                    }
+                  >
+                    {String(selectedRisk.metrics.confidence).toUpperCase()}
+                  </StatusPill>
+                  {selectedRisk.metrics.confidence_reason && (
+                    <span className="text-xs text-[var(--muted-foreground)]">
+                      {String(selectedRisk.metrics.confidence_reason)}
+                    </span>
+                  )}
+                </div>
+              </DrawerSection>
+            )}
+
             <DrawerSection label={t.get('risksView.drawer.entity')}>
               <p className="break-all font-mono text-sm text-[var(--gold)]">{selectedRisk.component}</p>
             </DrawerSection>

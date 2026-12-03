@@ -46,7 +46,20 @@ class SolidDetector(SmellDetector):
             lines = [span["start_line"]] if isinstance(span, dict) and isinstance(span.get("start_line"), int) else None
 
             # S — Single Responsibility Principle (SRP)
-            if len(methods) >= self.SRP_MIN_METHODS and len(deps) >= self.SRP_MIN_DEPENDENCIES:
+            stereotype = str(entity.get("stereotype") or entity.get("kind") or "").lower()
+            lcom4 = entity.get("lcom4")
+            if (
+                stereotype != "dto"
+                and lcom4 != 1
+                and len(methods) >= self.SRP_MIN_METHODS
+                and len(deps) >= self.SRP_MIN_DEPENDENCIES
+            ):
+                srp_conf = "high" if isinstance(lcom4, int) and lcom4 >= 2 else "medium"
+                srp_reason = (
+                    f"Baja cohesión medida (LCOM4={lcom4}) con {len(methods)} métodos y {len(deps)} dependencias"
+                    if srp_conf == "high"
+                    else f"Heurística por tamaño ({len(methods)} métodos, {len(deps)} dependencias) sin LCOM4"
+                )
                 smells.append(
                     Smell(
                         type=SmellType.LOW_COHESION,
@@ -66,6 +79,8 @@ class SolidDetector(SmellDetector):
                             "rule_id": "solid:srp",
                             "methods": len(methods),
                             "dependencies": len(deps),
+                            "confidence": srp_conf,
+                            "confidence_reason": srp_reason,
                         },
                     )
                 )
@@ -99,6 +114,8 @@ class SolidDetector(SmellDetector):
                                 "solid_principle": "OCP",
                                 "rule_id": "solid:ocp",
                                 "cyclomatic_complexity": cc_val,
+                                "confidence": "medium",
+                                "confidence_reason": f"Complejidad ciclomática {cc_val} supera umbral {self.OCP_COMPLEXITY_THRESHOLD}",
                             },
                         )
                     )
@@ -130,6 +147,8 @@ class SolidDetector(SmellDetector):
                                 "solid_principle": "LSP",
                                 "rule_id": "solid:lsp",
                                 "overridden_unsupported": lsp_hits,
+                                "confidence": "high",
+                                "confidence_reason": "Método heredado marcado con throws_unsupported / not_implemented",
                             },
                         )
                     )
@@ -158,6 +177,8 @@ class SolidDetector(SmellDetector):
                             "solid_principle": "ISP",
                             "rule_id": "solid:isp",
                             "methods": len(methods),
+                            "confidence": "medium",
+                            "confidence_reason": f"Interfaz con {len(methods)} métodos (> {self.ISP_MAX_INTERFACE_METHODS})",
                         },
                     )
                 )
@@ -185,6 +206,8 @@ class SolidDetector(SmellDetector):
                             "solid_principle": "DIP",
                             "rule_id": "solid:dip",
                             "concrete_dependencies": concrete_deps,
+                            "confidence": "high",
+                            "confidence_reason": "Dependencia directa sobre implementación concreta *Impl",
                         },
                     )
                 )
