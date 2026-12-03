@@ -19,6 +19,7 @@ from .routes.vulnerabilities import router as vulnerabilities_router
 from .routes.architecture_views import router as architecture_views_router
 from .routes.capabilities import router as capabilities_router
 from .errors import ErrorEnvelope, build_error_payload, get_request_id, register_error_handlers
+from .hardening import SlidingWindowRateLimiter, validate_runtime_config
 from apkg.server.report_scheduler import ReportScheduler
 from apkg.worker import RetryPolicy, WorkerManager
 from apkg import __version__ as APKG_VERSION
@@ -73,6 +74,7 @@ async def lifespan(app: FastAPI):
 
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application."""
+    cfg = validate_runtime_config()
     app = FastAPI(
         title="APKG Studio API",
         description="Architecture analysis platform — API only",
@@ -174,6 +176,48 @@ def create_app() -> FastAPI:
     @app.get("/api/health", response_model=HealthResponse)
     def health():
         return {"status": "ok", "version": APKG_VERSION}
+
+    class ReadyResponse(BaseModel):
+        status: str
+        database: str
+        workspace: str
+        worker: str
+
+    @app.get("/api/ready", response_model=ReadyResponse)
+    def ready():
+        from apkg.workspace import WorkspaceManager
+
+        mgr = WorkspaceManager()
+        db_ok = "ok" if mgr.db_path.exists() else "missing"
+        ws_ok = "ok" if mgr.home.exists() else "missing"
+        return {
+            "status": "ready" if db_ok == "ok" and ws_ok == "ok" else "degraded",
+            "database": db_ok,
+            "workspace": ws_ok,
+            "worker": "running" if getattr(worker_manager, "_started", False) else "idle",
+        }
+
+    rate_limit = cfg.get("rate_limit_per_min", 0)
+    if rate_limit > 0:
+        limiter = SlidingWindowRateLimiter(max_requests=rate_limit, window_seconds=60.0)
+
+        @app.middleware("http")
+        async def _rate_limit_expensive_endpoints(request: Request, call_next):
+            if request.method == "POST" and (
+                request.url.path.endswith("/analyze") or request.url.path.endswith("/export")
+            ):
+                client_ip = request.client.host if request.client else "local"
+                if not limiter.allow(f"{client_ip}:{request.url.path}"):
+                    return JSONResponse(
+                        status_code=429,
+                        content=build_error_payload(
+                            status_code=429,
+                            code="rate_limited",
+                            message="Rate limit exceeded for expensive operation",
+                            request_id=get_request_id(request),
+                        ),
+                    )
+            return await call_next(request)
 
     return app
 

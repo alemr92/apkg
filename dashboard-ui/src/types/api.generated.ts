@@ -195,6 +195,13 @@ export interface QualityGateResponse {
   status?: string | null;
 }
 
+export interface ReadyResponse {
+  status: string;
+  database: string;
+  workspace: string;
+  worker: string;
+}
+
 export interface RefactorRequest {
   recommendation_id: string;
   category?: string;
@@ -547,6 +554,10 @@ export interface ApiOperations {
   "get /api/projects/{project_id}/views/{view_type}/export/{format}": {
     request: never;
     response: unknown;
+  };
+  "get /api/ready": {
+    request: never;
+    response: ReadyResponse;
   };
   "get /api/report-schedules": {
     request: never;
