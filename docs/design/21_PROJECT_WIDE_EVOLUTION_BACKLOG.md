@@ -301,12 +301,12 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | QA-06 | Presupuestos de rendimiento | Solo bundle | LCP, INP y p95 de API medidos | M | P2 | Hecho (9aa3051a) |
 | QA-07 | Cuarentena de tests inestables | No hay | Reporte y reintento acotado | S | P2 | Pendiente |
 | QA-08 | Fixtures deterministas | Dependencias de red | 0 llamadas externas en tests | M | P1 | Hecho (304bf391) |
-| QA-09 | Property-based tests | No hay | Parsers y grafos con generadores | L | P3 | Pendiente |
+| QA-09 | Property-based tests | No hay | Parsers y grafos con generadores | L | P3 | Hecho (13a2c742) |
 | QA-10 | Mutation testing acotado | No hay | Módulos críticos con puntuación mínima | L | P3 | Pendiente |
 | QA-11 | Constructor de modelos de prueba | Fixtures manuales | Builder tipado reutilizable | M | P2 | Pendiente |
 | QA-12 | Utilidades de render con providers | Repetido por test | `renderWithProviders` único | S | P2 | Pendiente |
 | QA-13 | Tests de integración con base real | Uso parcial de SQLite | Migración, retención y reportes con DB temporal | M | P2 | Pendiente |
-| QA-14 | Checklist de release automatizada | Manual | Script que ejecuta typecheck, tests, build y E2E | M | P2 | Pendiente |
+| QA-14 | Checklist de release automatizada | Manual | Script que ejecuta typecheck, tests, build y E2E | M | P2 | Hecho (8eae95f7) |
 | QA-15 | Cobertura de las 3 vistas sin test | `AnalysisExtensionsView`, `AnalysisTimeline`, `IntegrationsPage` | Cada una con test de render y estados | M | P1 | Hecho (f678073b) |
 
 ### WS-11 · Seguridad y privacidad
@@ -314,15 +314,15 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | ID | Mejora | Evidencia | Aceptación | Esf. | Pri. | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
 | SEC-01 | Modelo de amenazas | No hay | Documento con activos, límites y supuestos | M | P1 | Pendiente |
-| SEC-02 | Path traversal en todos los endpoints de archivos | Hay protección en fuente | Tests con rutas absolutas, `..` y symlinks | M | P1 | Pendiente |
-| SEC-03 | Guardas SSRF en integraciones | Validación de host parcial | Lista de hosts y bloqueo de IP privadas | M | P1 | Pendiente |
-| SEC-04 | Secretos cifrados en reposo | Credenciales en workspace | Cifrado o keyring documentado | M | P1 | Pendiente |
+| SEC-02 | Path traversal en todos los endpoints de archivos | Hay protección en fuente | Tests con rutas absolutas, `..` y symlinks | M | P1 | Hecho (13a2c742) |
+| SEC-03 | Guardas SSRF en integraciones | Validación de host parcial | Lista de hosts y bloqueo de IP privadas | M | P1 | Hecho (13a2c742) |
+| SEC-04 | Secretos cifrados en reposo | Credenciales en workspace | Cifrado o keyring documentado | M | P1 | Hecho (124a1cba) |
 | SEC-05 | CSP de report-only a enforce | Cabeceras aplicadas | Sin `unsafe-inline` innecesario; reporte de violaciones | M | P2 | Pendiente |
 | SEC-06 | Auditoría de dependencias en CI | `npm audit` manual | Job con umbral y revisión de avisos | S | P2 | Pendiente |
-| SEC-07 | Tests de autenticación | Cobertura parcial | Bearer, ticket WS, CORS y expiración | M | P1 | Pendiente |
-| SEC-08 | Redacción de logs | Puede incluir rutas o tokens | Test de redacción | S | P2 | Pendiente |
+| SEC-07 | Tests de autenticación | Cobertura parcial | Bearer, ticket WS, CORS y expiración | M | P1 | Hecho (13a2c742) |
+| SEC-08 | Redacción de logs | Puede incluir rutas o tokens | Test de redacción | S | P2 | Hecho (13a2c742) |
 | SEC-09 | Borrado y retención de datos locales | Existe borrado de proyecto | Documento y comando de limpieza total | S | P2 | Pendiente |
-| SEC-10 | Sandbox de renderizado de informes | HTML generado localmente | Sin scripts externos ni recursos remotos | M | P2 | Pendiente |
+| SEC-10 | Sandbox de renderizado de informes | HTML generado localmente | Sin scripts externos ni recursos remotos | M | P2 | Hecho (13a2c742) |
 | SEC-11 | Firma y verificación de artefactos | No hay | Checksums y guía de verificación | M | P3 | Pendiente |
 
 ### WS-12 · Documentación y experiencia de desarrollo

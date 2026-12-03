@@ -270,3 +270,11 @@ All pull requests should meet:
 - [FAQ](docs/faq.md)
 - [ADRs](docs/design/adr/README.md)
 - [Model and API contract](docs/design/14_MODEL_AND_API_CONTRACT.md)
+
+## MCP Server (`apkg mcp` / `python -m apkg.mcp_server`)
+
+Available tools in `MCP_TOOLS`: `apkg_quality_gate`, `apkg_solid_violations`, `apkg_blast_radius`, `apkg_export_sarif`.
+
+## Local Secret Storage (`apkg/workspace/secrets.py`)
+
+Integration credentials saved via `WorkspaceManager.set_credential()` are encrypted at rest with `enc:v1:` (SHA-256 CTR + HMAC-SHA256) using a 32-byte key at `<apkg_home>/.apkg.key` (`0600`). Sensitive tokens are masked by `redact_sensitive()` in server logs.
