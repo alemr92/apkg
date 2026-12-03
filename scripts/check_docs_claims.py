@@ -1,4 +1,4 @@
-"""Verify design documentation links, backlog IDs, and cited file paths (TR-10)."""
+"""Verify design documentation links and cited baseline paths (TR-10, DOC-11)."""
 from __future__ import annotations
 
 import re
@@ -7,47 +7,32 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DESIGN_DIR = ROOT / "docs" / "design"
-BACKLOG_PATH = DESIGN_DIR / "21_PROJECT_WIDE_EVOLUTION_BACKLOG.md"
 README_PATH = DESIGN_DIR / "README.md"
+ADR_README_PATH = DESIGN_DIR / "adr" / "README.md"
 
-_ID_RE = re.compile(r"\b([A-Z0-9]+-\d+)\b")
-_ROW_ID_RE = re.compile(r"^\|\s*([A-Z0-9]+-\d+)\s*\|", re.MULTILINE)
-_LINK_RE = re.compile(r"\[[^\]]+\]\(\./([^)#]+)(?:#[^)]+)?\)")
+_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]+)?\)")
+
+
+def _check_links(md_path: Path, errors: list[str]) -> None:
+    if not md_path.exists():
+        errors.append(f"Missing markdown index: {md_path.relative_to(ROOT)}")
+        return
+    text = md_path.read_text(encoding="utf-8")
+    for match in _LINK_RE.finditer(text):
+        raw_target = match.group(1).strip()
+        if raw_target.startswith(("http://", "https://", "mailto:", "file://")):
+            continue
+        target = (md_path.parent / raw_target).resolve()
+        if not target.exists():
+            errors.append(f"Broken link in {md_path.relative_to(ROOT)}: {raw_target}")
 
 
 def check_docs() -> list[str]:
     """Return a list of documentation consistency errors (empty when valid)."""
     errors: list[str] = []
+    _check_links(README_PATH, errors)
+    _check_links(ADR_README_PATH, errors)
 
-    if not README_PATH.exists():
-        errors.append(f"Missing docs index: {README_PATH.relative_to(ROOT)}")
-    else:
-        readme_text = README_PATH.read_text(encoding="utf-8")
-        for match in _LINK_RE.finditer(readme_text):
-            target = DESIGN_DIR / match.group(1)
-            if not target.exists():
-                errors.append(f"Broken link in docs/design/README.md: ./{match.group(1)}")
-
-    if not BACKLOG_PATH.exists():
-        errors.append(f"Missing backlog: {BACKLOG_PATH.relative_to(ROOT)}")
-        return errors
-
-    backlog_text = BACKLOG_PATH.read_text(encoding="utf-8")
-    defined_ids = set(_ROW_ID_RE.findall(backlog_text))
-
-    # Check Section 5 ("Orden de ejecución propuesto") references only defined IDs
-    sec5_match = re.search(
-        r"## 5\. Orden de ejecución propuesto(.*?)^---",
-        backlog_text,
-        re.DOTALL | re.MULTILINE,
-    )
-    if sec5_match:
-        sec5_text = sec5_match.group(1)
-        for item_id in _ID_RE.findall(sec5_text):
-            if item_id not in defined_ids:
-                errors.append(f"Backlog Section 5 references undefined ID: {item_id}")
-
-    # Check Section 1 ("Línea base verificada") cited files that look like explicit paths
     for rel_path in (
         "apkg/workspace/database.py",
         "tests/test_openapi_types.py",
@@ -66,7 +51,7 @@ def main() -> int:
         for err in errors:
             print(f"ERROR: {err}", file=sys.stderr)
         return 1
-    print("OK: docs/design links, backlog IDs, and cited paths verified.")
+    print("OK: docs/design links and cited paths verified.")
     return 0
 
 

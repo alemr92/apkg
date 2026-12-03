@@ -24,3 +24,9 @@
 - Contrato completo de API: `python -m pytest tests/test_openapi_types.py tests/test_api_contract.py -q`
 - Veracidad de vista estructural: `node ./node_modules/vitest/vitest.mjs run src/components/panels/EntityDetailsPanel.test.tsx`
 - Consistencia documental: `python scripts/check_docs_claims.py`
+
+## Modelo operativo, amenazas y retención local (`BE-18`, `SEC-01`, `SEC-09`)
+
+- **Local-first mono-usuario:** APKG está diseñado para ejecutarse en la estación del desarrollador (`127.0.0.1`). Exponer la API fuera de loopback requiere `APKG_API_TOKEN` y opcionalmente `APKG_ALLOWED_ROOTS`.
+- **Activos protegidos:** repositorio analizado (solo lectura), base SQLite (`~/.apkg/projects.db`), clave local (`~/.apkg/.apkg.key`, `0600`) y secretos de integraciones cifrados en reposo (`enc:v1:`).
+- **Limpieza y backup:** `apkg.server.hardening.export_workspace_backup()` genera copias con `SHA256SUMS`, y `cleanup_workspace_data(home, keep_db=False)` elimina datos locales bajo demanda.
