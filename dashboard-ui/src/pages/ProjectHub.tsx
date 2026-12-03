@@ -469,14 +469,15 @@ export function ProjectHub() {
               <span className="sr-only">{t.get('projectHub.loadingProjects')}</span>
             </div>
           ) : filteredProjects.length === 0 ? (
-            !isStatic && !searchQuery ? (
-              <OnboardingGuide
-                hasProject={false}
-                hasSnapshot={false}
-                onAddProject={() => setShowNewModal(true)}
-              />
-            ) : (
-            <EmptyState
+            <div className="space-y-6">
+              {!isStatic && !searchQuery ? (
+                <OnboardingGuide
+                  hasProject={false}
+                  hasSnapshot={false}
+                  onAddProject={() => setShowNewModal(true)}
+                />
+              ) : null}
+              <EmptyState
               title={
                 searchQuery
                   ? t.get('projectHub.noMatchesTitle')
@@ -498,7 +499,7 @@ export function ProjectHub() {
                 ) : undefined
               }
             />
-            )
+            </div>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {!isStatic && (
