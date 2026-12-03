@@ -121,7 +121,7 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | UX-12 | Atajos completos y descubribles | Diálogo existe; no hay `g+o`, `g+c`, `j/k` globales | Atajos documentados, probados y anunciados | M | P2 | Pendiente |
 | UX-13 | Paridad móvil de navegación y acciones | Hay guardas por debajo de `sm`, pero la navegación profunda es densa | Menú, filtros y acciones principales utilizables a 320 px | M | P1 | Hecho (d7a3f4ac) |
 | UX-14 | Estado de carga y reintento por ruta | No hay `ErrorBoundary`; las cargas son locales | Esqueleto, error con reintento y timeout en cada ruta | M | P1 | Hecho (96b29809) |
-| UX-15 | Drill-down gráfico → lista filtrada → entidad | Los gráficos no filtran otras vistas | Clic en barra/severidad aplica filtro visible y reversible | L | P1 | Pendiente |
+| UX-15 | Drill-down gráfico → lista filtrada → entidad | Los gráficos no filtran otras vistas | Clic en barra/severidad aplica filtro visible y reversible | L | P1 | Hecho (b3a2a041) |
 | UX-16 | Actividad reciente en Inicio | Inicio muestra proyectos, no actividad | Últimos análisis, informes y cambios con enlaces reales | M | P2 | Pendiente |
 | UX-17 | Ayuda contextual y enlaces a documentación | Hay textos sueltos | Tooltips y enlaces a docs 14/18/21 desde las vistas técnicas | S | P3 | Pendiente |
 | UX-18 | Confirmaciones destructivas homogéneas | Borrar proyecto, snapshot e informe usan patrones distintos | Un solo patrón con nombre del recurso y consecuencia | S | P2 | Pendiente |
@@ -137,7 +137,7 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | DS-05 | Botones con carga, deshabilitado y destructivo | Variantes dispersas | Componente único con estados y test | M | P2 | Pendiente |
 | DS-06 | Campo de formulario accesible | Formularios repiten label/help/error | Componente con `aria-describedby`, `aria-invalid` y test | M | P1 | Hecho (e0fbac9b) |
 | DS-07 | `DataTable2026` completa | Tabla base sin orden, columnas ni acciones | Orden, columnas, densidad, acciones, teclado y vacío | L | P1 | Hecho (817fbbee) |
-| DS-08 | Wrapper de gráfico único | 9 gráficos con leyendas y tooltips propios | Leyenda, tooltip, vacío, carga y resumen accesible compartidos | L | P2 | Pendiente |
+| DS-08 | Wrapper de gráfico único | 9 gráficos con leyendas y tooltips propios | Leyenda, tooltip, vacío, carga y resumen accesible compartidos | L | P2 | Hecho (d52e01fa) |
 | DS-09 | Diálogo, drawer y sheet con foco robusto | `Drawer2026` y Radix Dialog conviven | Foco atrapado, retorno, scroll lock y `aria-modal` en todos | M | P1 | Hecho (644fe4b8) |
 | DS-10 | Toasts con cola, pausa y acción | `Toaster` ya tiene tonos y `promise` | Cola máxima, pausa al hover, acción y deduplicación | M | P2 | Pendiente |
 | DS-11 | Esqueletos sin salto de layout | Skeletons locales | Medidas reservadas y test visual | S | P2 | Pendiente |
@@ -153,15 +153,15 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 
 | ID | Mejora | Evidencia | Aceptación | Esf. | Pri. | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| FE-01 | Dividir `ArchitectureExplorerView` (1.165 líneas) | Un archivo concentra C4, UML y explorer | Subvistas y hooks separados; ningún archivo > 400 líneas | L | P1 | Pendiente |
-| FE-02 | Dividir `EntityDetailsPanel` (819 líneas) | Generación, pestañas y fuente en un archivo | Generador estructural aislado y testeado | M | P1 | Pendiente |
+| FE-01 | Dividir `ArchitectureExplorerView` (1.165 líneas) | Un archivo concentra C4, UML y explorer | Subvistas y hooks separados; ningún archivo > 400 líneas | L | P1 | Hecho (824e5476) |
+| FE-02 | Dividir `EntityDetailsPanel` (819 líneas) | Generación, pestañas y fuente en un archivo | Generador estructural aislado y testeado | M | P1 | Hecho (e94f9b48) |
 | FE-03 | Dividir `AIInsightsView`, `ServiceDetailPage`, `ProjectHub` y `ArchitectureView` | 785, 738, 737 y 695 líneas | Componentes por responsabilidad; tests intactos | L | P2 | Pendiente |
 | FE-04 | `ErrorBoundary` por ruta | 0 en `src` | Error de render aislado con reintento y enlace a Inicio | M | P1 | Hecho (96b29809) |
 | FE-05 | Rutas con `lazy` y `Suspense` | Todo el bundle se carga de entrada | Chunks por ruta y esqueleto de transición | M | P1 | Hecho (f467cf41) |
 | FE-06 | Fábrica de query keys e invalidación | Claves literales dispersas | Un módulo define claves y mapas de invalidación | M | P2 | Hecho (80cc4770) |
 | FE-07 | Hook de estado en URL | 0 usos | `useViewState` con filtros, sección y entidad | M | P1 | Hecho (aae41978) |
-| FE-08 | Virtualizar tablas largas | Solo `ServicesView` usa ventana | Clases, riesgos e informes virtualizados si superan 200 filas | M | P2 | Pendiente |
-| FE-09 | Memoizar derivaciones de grafos | Cálculos en render en Topology/Services | `useMemo`/selectores medidos con profiler | M | P2 | Pendiente |
+| FE-08 | Virtualizar tablas largas | Solo `ServicesView` usa ventana | Clases, riesgos e informes virtualizados si superan 200 filas | M | P2 | Hecho (d455cfee) |
+| FE-09 | Memoizar derivaciones de grafos | Cálculos en render en Topology/Services | `useMemo`/selectores medidos con profiler | M | P2 | Hecho (d455cfee) |
 | FE-10 | Presupuesto por ruta | Solo hay presupuesto total | `check:bundle` informa por chunk y falla si una ruta crece | M | P2 | Pendiente |
 | FE-11 | Revisar dependencias infrautilizadas | `fastdom`, `html-to-image`, `class-variance-authority` | Cada dependencia tiene uso demostrado o se retira | S | P2 | Pendiente |
 | FE-12 | Worker para cálculo pesado en cliente | Layouts y búsqueda corren en el hilo principal | Cálculo pesado fuera del hilo con cancelación | L | P3 | Pendiente |
@@ -179,22 +179,22 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | AN-02 | Tree-sitter como parser preferente con fallback | tree-sitter disponible | Mismo modelo con y sin tree-sitter; fallback probado | L | P2 | Pendiente |
 | AN-03 | Parseo incremental por hash | `cache` existe, pero el análisis completo se repite | Solo se reparsean archivos cambiados; test de invalidación | L | P1 | Pendiente |
 | AN-04 | Benchmark de repositorios grandes | Sin fixture > 5k archivos | Benchmark reproducible con tiempo y memoria; umbral documentado | L | P2 | Pendiente |
-| AN-05 | Validar reglas SOLID con falsos positivos | Heurísticas gruesas | Cada regla tiene fixture positivo y negativo | L | P1 | Pendiente |
-| AN-06 | SRP con atributos realmente usados | `cohesion_analyzer.py` tiene TODO | LCOM4 usa accesos reales; test con clase de ejemplo | M | P2 | Pendiente |
+| AN-05 | Validar reglas SOLID con falsos positivos | Heurísticas gruesas | Cada regla tiene fixture positivo y negativo | L | P1 | Hecho (841e71e9) |
+| AN-06 | SRP con atributos realmente usados | `cohesion_analyzer.py` tiene TODO | LCOM4 usa accesos reales; test con clase de ejemplo | M | P2 | Hecho (2f86dd72) |
 | AN-07 | Complejidad cognitiva unificada | Varias métricas de complejidad | Una sola métrica documentada y usada en gate y UI | M | P2 | Pendiente |
 | AN-08 | Detección de duplicación (CPD) | No existe | Bloques duplicados con archivo, líneas y porcentaje | L | P2 | Pendiente |
 | AN-09 | Detección de código muerto | No existe | Símbolos no referenciados con evidencia y confianza | L | P2 | Pendiente |
 | AN-10 | Fugas de recursos y capturas vacías | `sonar_rules.py` no las cubre | Reglas con fuente y test | M | P2 | Pendiente |
 | AN-11 | Seguridad honesta sin Semgrep | Semgrep no está instalado | La UI declara cobertura parcial; reglas propias documentadas | M | P2 | Pendiente |
 | AN-12 | Dataflow y efectos secundarios | `side_effects_detector.py` tiene TODO | Detección de setters y mutaciones con evidencia | L | P3 | Pendiente |
-| AN-13 | Confianza por hallazgo | `apkg/confidence` existe, pero no se muestra siempre | Cada hallazgo muestra alta/media/baja y su motivo | M | P1 | Pendiente |
+| AN-13 | Confianza por hallazgo | `apkg/confidence` existe, pero no se muestra siempre | Cada hallazgo muestra alta/media/baja y su motivo | M | P1 | Hecho (841e71e9) |
 | AN-14 | Perfiles de Quality Gate | Un solo perfil | `default`, `strict`, `legacy` con umbrales y tests | M | P2 | Pendiente |
 | AN-15 | Deuda técnica en horas | No hay fórmula | Fórmula documentada, editable y visible en informe | L | P2 | Pendiente |
 | AN-16 | Acoplamiento temporal y Bus Factor | `git_hotspots.py` no los calcula | Métricas con commits reales y UI en Riesgos | L | P2 | Pendiente |
-| AN-17 | API de grafo y blast radius | Blast Radius solo en cliente | Endpoint con dependientes transitivos y tests | M | P2 | Pendiente |
-| AN-18 | Determinismo del análisis | No hay test de igualdad byte a byte | Misma entrada ⇒ mismo modelo y mismos IDs | M | P1 | Pendiente |
+| AN-17 | API de grafo y blast radius | Blast Radius solo en cliente | Endpoint con dependientes transitivos y tests | M | P2 | Hecho (6fb82ffc) |
+| AN-18 | Determinismo del análisis | No hay test de igualdad byte a byte | Misma entrada ⇒ mismo modelo y mismos IDs | M | P1 | Hecho (9078ad49) |
 | AN-19 | Fixture de repositorio grande | Solo ejemplos pequeños | Fixture sintético versionado o generador reproducible | M | P2 | Pendiente |
-| AN-20 | Errores de parser visibles | Fallos silenciosos posibles | Archivo, lenguaje y causa; el análisis continúa | S | P1 | Pendiente |
+| AN-20 | Errores de parser visibles | Fallos silenciosos posibles | Archivo, lenguaje y causa; el análisis continúa | S | P1 | Hecho (9078ad49) |
 
 ### WS-05 · Backend, API y datos
 
