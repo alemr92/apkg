@@ -70,6 +70,12 @@ CREATE TABLE IF NOT EXISTS credentials (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+
+CREATE INDEX IF NOT EXISTS idx_analysis_history_project_time
+    ON analysis_history(project_id, analyzed_at DESC);
+
+CREATE INDEX IF NOT EXISTS idx_projects_updated_at
+    ON projects(updated_at DESC);
 """
 
 
