@@ -83,6 +83,12 @@ def get_integrations() -> dict[str, Any]:
             "token": masked_token,
             "url": _manager.get_credential(f"{key_prefix}_url"),
             "email": _manager.get_credential(f"{key_prefix}_email"),
+            "sync_supported": name == "GitHub",
+            "status_note": (
+                "Token stored locally for PR diff workflows."
+                if name == "GitHub"
+                else "Credentials stored locally; external sync is not enabled."
+            ),
         })
         
     return {"integrations": status_list}

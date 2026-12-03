@@ -976,18 +976,23 @@ class WorkspaceManager:
     # ─── Credentials / Integrations ─────────────────────────────────
 
     def get_credential(self, key: str) -> str | None:
-        """Get a saved integration credential."""
+        """Get a saved integration credential, decrypting if stored as ``enc:v1:``."""
+        from .secrets import decrypt_secret
+
         with get_connection(self.db_path) as conn:
             row = conn.execute(
                 "SELECT value FROM credentials WHERE key = ?", (key,)
             ).fetchone()
-            return row["value"] if row else None
+            return decrypt_secret(row["value"], self.home) if row else None
 
     def set_credential(self, key: str, value: str) -> None:
-        """Save an integration credential."""
+        """Save an integration credential encrypted at rest."""
+        from .secrets import encrypt_secret
+
+        encrypted = encrypt_secret(value, self.home)
         with get_connection(self.db_path) as conn:
             conn.execute(
                 "INSERT OR REPLACE INTO credentials (key, value) VALUES (?, ?)",
-                (key, value),
+                (key, encrypted),
             )
 

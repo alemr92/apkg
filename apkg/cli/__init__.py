@@ -186,6 +186,71 @@ def open_cmd(path: Path) -> None:
     webbrowser.open(target.as_uri())
 
 
+@cli.command("check")
+@click.option(
+    "--path",
+    default="./output",
+    show_default=True,
+    type=click.Path(path_type=Path),
+    help="Output directory containing an APKG analysis bundle.",
+)
+@click.option(
+    "--profile",
+    default="default",
+    show_default=True,
+    help="Quality gate profile name (default, strict, legacy).",
+)
+def check_cmd(path: Path, profile: str) -> None:
+    """Evaluate the Quality Gate against an existing APKG output bundle."""
+    from apkg.scoring.quality_gate import evaluate_quality_gate
+
+    bundle = load_existing_bundle(path.expanduser().resolve())
+    if bundle is None:
+        click.echo(f"Error: No analysis bundle found at {path}", err=True)
+        raise SystemExit(2)
+    result = evaluate_quality_gate(bundle.model)
+    passed = bool(result.get("passed"))
+    click.echo(f"Quality Gate ({profile}): {'PASSED' if passed else 'FAILED'}")
+    raise SystemExit(0 if passed else 1)
+
+
+@cli.command("diff")
+@click.argument("current", type=click.Path(exists=True, file_okay=False, dir_okay=True, path_type=Path))
+@click.argument("baseline", type=click.Path(exists=True, file_okay=False, dir_okay=True, path_type=Path))
+@click.option(
+    "--out",
+    default=None,
+    type=click.Path(path_type=Path),
+    help="Optional directory to write comparison artifacts (defaults to CURRENT).",
+)
+def diff_cmd(current: Path, baseline: Path, out: Path | None) -> None:
+    """Compare two APKG analysis output directories."""
+    target = out or current
+    _generate_comparison_report(current, baseline, target)
+    click.echo(f"Comparison written to {target / 'analysis'}")
+    raise SystemExit(0)
+
+
+@cli.command("watch")
+@click.argument("path", type=click.Path(exists=True, file_okay=False, dir_okay=True, path_type=Path))
+@click.option("--out", default="./output", show_default=True, type=click.Path(path_type=Path))
+@click.option("--once", is_flag=True, help="Run one analysis pass and exit.")
+def watch_cmd(path: Path, out: Path, once: bool) -> None:
+    """Watch a project directory and re-run APKG analysis on changes."""
+    run_analyze(path, out)
+    click.echo(f"Analyzed {path} -> {out}")
+    if once:
+        raise SystemExit(0)
+
+
+@cli.command("mcp")
+def mcp_cmd() -> None:
+    """Start the APKG Model Context Protocol (MCP) stdio server."""
+    from apkg.mcp_server import main as mcp_main
+
+    mcp_main()
+
+
 def main() -> None:
     cli()
 
