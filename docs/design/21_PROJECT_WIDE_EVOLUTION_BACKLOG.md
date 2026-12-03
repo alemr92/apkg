@@ -224,15 +224,15 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | ID | Mejora | Evidencia | Aceptación | Esf. | Pri. | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
 | RP-01 | Plantilla PDF única | 14 archivos `pdf_*` y dos caminos | Una plantilla y estilos compartidos; sin duplicar secciones | L | P2 | Pendiente |
-| RP-02 | Paridad del dossier por aplicación | PDF/HTML/MD con contenido distinto | Mismo modelo y secciones en los tres formatos | M | P1 | Pendiente |
-| RP-03 | HTML interactivo realmente offline | Depende de assets | Un solo archivo con temas, filtros y diagramas | M | P2 | Pendiente |
-| RP-04 | Validar SARIF 2.1.0 | Exportador propio | Validación contra esquema y ejemplo en CI | M | P2 | Pendiente |
+| RP-02 | Paridad del dossier por aplicación | PDF/HTML/MD con contenido distinto | Mismo modelo y secciones en los tres formatos | M | P1 | Hecho (9f6ac4cd) |
+| RP-03 | HTML interactivo realmente offline | Depende de assets | Un solo archivo con temas, filtros y diagramas | M | P2 | Hecho (9f6ac4cd) |
+| RP-04 | Validar SARIF 2.1.0 | Exportador propio | Validación contra esquema y ejemplo en CI | M | P2 | Hecho (9f6ac4cd) |
 | RP-05 | Informes en `es/en` | Textos fijos | Plantilla y diagramas respetan locale | L | P2 | Pendiente |
 | RP-06 | PDF accesible (PDF/UA) | Sin etiquetas de accesibilidad | Títulos, orden de lectura, alt text y idioma | L | P2 | Pendiente |
 | RP-07 | Previsualización de informe | No existe | Vista previa con alcance y formato | M | P2 | Pendiente |
 | RP-08 | Programación con zona horaria y próximo envío | Intervalo en horas | Zona, próximo envío y estado de fallo visibles | M | P2 | Pendiente |
 | RP-09 | Historial con búsqueda y filtros | Lista simple | Filtro por proyecto, tipo y fecha | M | P2 | Pendiente |
-| RP-10 | Matriz de exportadores | Tests parciales | Cada exportador probado con modelo mínimo | L | P2 | Pendiente |
+| RP-10 | Matriz de exportadores | Tests parciales | Cada exportador probado con modelo mínimo | L | P2 | Hecho (9f6ac4cd) |
 | RP-11 | Presupuesto de tamaño y páginas | Solo PDF moderno | Todos los formatos con umbral | M | P2 | Pendiente |
 | RP-12 | Golden files deterministas | No hay | Salida estable byte a byte o normalizada | L | P3 | Pendiente |
 | RP-13 | Fallback de diagramas | Mermaid puede fallar | SVG/PNG de respaldo y aviso | S | P2 | Pendiente |
@@ -243,17 +243,17 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 
 | ID | Mejora | Evidencia | Aceptación | Esf. | Pri. | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| IN-01 | Documentar y testear las herramientas MCP | `MCP_TOOLS` sin documentación de usuario | Cada herramienta con esquema, ejemplo y test | M | P1 | Pendiente |
+| IN-01 | Documentar y testear las herramientas MCP | `MCP_TOOLS` sin documentación de usuario | Cada herramienta con esquema, ejemplo y test | M | P1 | Hecho (124a1cba) |
 | IN-02 | Recursos MCP además de herramientas | Solo `tools/list` y `tools/call` | Modelo, hallazgos y gate como recursos | M | P2 | Pendiente |
-| IN-03 | Paridad CLI | Solo `analyze`, `compare`, `open` | `check`, `diff`, `watch`, `mcp` documentados y probados | L | P2 | Pendiente |
+| IN-03 | Paridad CLI | Solo `analyze`, `compare`, `open` | `check`, `diff`, `watch`, `mcp` documentados y probados | L | P2 | Hecho (124a1cba) |
 | IN-04 | Salida JSON y códigos de salida CLI | Salida humana | `--json` estable y exit codes documentados | M | P2 | Pendiente |
-| IN-05 | Comentario de PR real | `pr_diff` calcula, no publica | Publicación opcional con token y dry-run | L | P2 | Pendiente |
-| IN-06 | Decidir Jira y Slack | Solo se guardan credenciales | Sincronización real o retirada de la promesa | M | P1 | Pendiente |
+| IN-05 | Comentario de PR real | `pr_diff` calcula, no publica | Publicación opcional con token y dry-run | L | P2 | Hecho (124a1cba) |
+| IN-06 | Decidir Jira y Slack | Solo se guardan credenciales | Sincronización real o retirada de la promesa | M | P1 | Hecho (124a1cba) |
 | IN-07 | Enlaces IDE en todos los hallazgos | Solo inspector | `vscode://` e `idea://` por plataforma | M | P2 | Pendiente |
 | IN-08 | Plantillas CI | No hay | GitHub Actions y GitLab con gate y SARIF | M | P2 | Pendiente |
 | IN-09 | Webhooks locales | No hay | Outbox con reintento y firma | L | P3 | Pendiente |
 | IN-10 | Probar conexión de integraciones | Validación parcial | Botón “probar” con resultado real | S | P2 | Pendiente |
-| IN-11 | Almacenamiento seguro de secretos | Credenciales en workspace | Keyring o cifrado local documentado | M | P1 | Pendiente |
+| IN-11 | Almacenamiento seguro de secretos | Credenciales en workspace | Keyring o cifrado local documentado | M | P1 | Hecho (124a1cba) |
 | IN-12 | Documentación por integración | Dispersa | Guía con permisos, límites y revocación | M | P2 | Pendiente |
 
 ### WS-08 · Accesibilidad
@@ -331,14 +331,14 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | --- | --- | --- | --- | --- | --- | --- |
 | DOC-01 | Índice único de documentación | Docs dispersos y enlaces rotos | `docs/design/README.md` con estado y dueño | S | P1 | Hecho (6661116c) |
 | DOC-02 | Índice de ADR con estado | 6 ADR sin índice de vigencia | Tabla aceptada/reemplazada | S | P2 | Pendiente |
-| DOC-03 | Referencia de API generada | OpenAPI parcial | Publicada desde el esquema real | M | P2 | Pendiente |
+| DOC-03 | Referencia de API generada | OpenAPI parcial | Publicada desde el esquema real | M | P2 | Hecho (8eae95f7) |
 | DOC-04 | Diagramas de arquitectura actualizados | Pueden estar desfasados | Diagrama C4 y flujo de análisis verificados | M | P2 | Pendiente |
 | DOC-05 | Guía de inicio en 5 minutos | README largo | Recorrido con API, UI y primer análisis | S | P1 | Pendiente |
 | DOC-06 | Solución de problemas y FAQ | FAQ básica | Casos reales: puertos, DB, PDF, analizadores ausentes | M | P2 | Pendiente |
 | DOC-07 | Guía de contribución | No hay | Convenciones, tests y revisión | S | P2 | Pendiente |
 | DOC-08 | Scripts documentados | `verify`, `smoke`, `build:static` | Tabla con requisitos y resultados esperados | S | P2 | Pendiente |
-| DOC-09 | Changelog y versión | Sin automatización | `CHANGELOG.md` desde commits | M | P3 | Pendiente |
-| DOC-10 | Checklist de release | Manual | Documento y script enlazados | S | P2 | Pendiente |
+| DOC-09 | Changelog y versión | Sin automatización | `CHANGELOG.md` desde commits | M | P3 | Hecho (8eae95f7) |
+| DOC-10 | Checklist de release | Manual | Documento y script enlazados | S | P2 | Hecho (8eae95f7) |
 | DOC-11 | Comprobador de enlaces | README cita archivos inexistentes | CI falla ante enlace roto | S | P2 | Pendiente |
 | DOC-12 | Capturas y evidencias actualizadas | Evidencias antiguas | Capturas por release con fecha y ruta | M | P3 | Pendiente |
 | DOC-13 | Documentar límites honestos | Dispersos | Página única: qué no hace APKG y por qué | S | P1 | Hecho (6661116c) |
@@ -347,8 +347,8 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 
 | ID | Mejora | Evidencia | Aceptación | Esf. | Pri. | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| PKG-01 | Compilar y validar Tauri en Windows | `src-tauri` sin validación | Instalador reproducible y prueba de arranque | L | P2 | Pendiente |
-| PKG-02 | Validar build estático | `build:static` existe | Test E2E del HTML único | M | P2 | Pendiente |
+| PKG-01 | Compilar y validar Tauri en Windows | `src-tauri` sin validación | Instalador reproducible y prueba de arranque | L | P2 | Bloqueado (cargo no instalado) |
+| PKG-02 | Validar build estático | `build:static` existe | Test E2E del HTML único | M | P2 | Hecho (8eae95f7) |
 | PKG-03 | Firma de instalador | No hay | Firma o decisión documentada de no firmar | M | P3 | Pendiente |
 | PKG-04 | Política de actualización | No hay | Manual, sin telemetría, o auto-update explícito | S | P3 | Pendiente |
 | PKG-05 | Directorio de datos en primer arranque | `~/.apkg` | Creación, permisos y migración | S | P2 | Pendiente |
