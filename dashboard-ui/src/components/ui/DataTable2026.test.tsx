@@ -80,4 +80,23 @@ describe('DataTable2026 (DS-07, A11Y-04)', () => {
     expect(screen.getByTestId('empty-state')).toBeInTheDocument();
     expect(screen.getByText('No rows')).toBeInTheDocument();
   });
+
+  it('virtualizes rows when dataset exceeds 200 items (FE-08)', () => {
+    const manyRows: Row[] = Array.from({ length: 300 }, (_, i) => ({
+      id: `row-${i}`,
+      name: `Item ${i}`,
+      score: i % 100,
+    }));
+    const { container } = render(
+      <DataTable2026
+        columns={[
+          { key: 'name', label: 'Name' },
+          { key: 'score', label: 'Score' },
+        ]}
+        data={manyRows}
+      />
+    );
+    const renderedBodyRows = container.querySelectorAll('tbody tr');
+    expect(renderedBodyRows.length).toBeLessThan(40);
+  });
 });

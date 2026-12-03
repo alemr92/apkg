@@ -26,6 +26,7 @@ interface DataTableProps<T> {
   defaultDensity?: DataTableDensity;
   emptyTitle?: string;
   emptyDescription?: string;
+  virtualizeThreshold?: number;
   className?: string;
 }
 
@@ -41,6 +42,7 @@ export function DataTable2026<T extends Record<string, any>>({
   defaultDensity = 'comfortable',
   emptyTitle,
   emptyDescription,
+  virtualizeThreshold = 200,
   className = '',
 }: DataTableProps<T>) {
   const { t } = useTranslation();
@@ -49,6 +51,7 @@ export function DataTable2026<T extends Record<string, any>>({
   const [density, setDensity] = useState<DataTableDensity>(defaultDensity);
   const [hiddenKeys, setHiddenKeys] = useState<string[]>([]);
   const [columnsOpen, setColumnsOpen] = useState(false);
+  const [scrollTop, setScrollTop] = useState(0);
 
   const visibleColumns = useMemo(
     () => columns.filter((col) => !hiddenKeys.includes(col.key)),
@@ -83,10 +86,23 @@ export function DataTable2026<T extends Record<string, any>>({
   };
 
   const cellPad = density === 'compact' ? 'px-3 py-1.5 text-xs' : 'px-4 py-3 text-sm';
+  const rowHeight = density === 'compact' ? 36 : 48;
+  const isVirtualized = sorted.length > virtualizeThreshold;
+  const visibleWindowCount = 24;
+  const startIndex = isVirtualized
+    ? Math.max(0, Math.floor(scrollTop / rowHeight) - 4)
+    : 0;
+  const endIndex = isVirtualized
+    ? Math.min(sorted.length, startIndex + visibleWindowCount)
+    : sorted.length;
+  const renderedRows = isVirtualized ? sorted.slice(startIndex, endIndex) : sorted;
+  const topSpacer = isVirtualized ? startIndex * rowHeight : 0;
+  const bottomSpacer = isVirtualized ? Math.max(0, (sorted.length - endIndex) * rowHeight) : 0;
 
   return (
     <div
-      className={`overflow-x-auto rounded-xl border ${className}`}
+      className={`overflow-x-auto rounded-xl border ${isVirtualized ? 'max-h-[520px] overflow-y-auto' : ''} ${className}`}
+      onScroll={isVirtualized ? (e) => setScrollTop(e.currentTarget.scrollTop) : undefined}
       style={{
         borderColor: 'var(--border)',
         background: 'var(--surface)',
@@ -212,7 +228,13 @@ export function DataTable2026<T extends Record<string, any>>({
               </td>
             </tr>
           ) : (
-            sorted.map((row, i) => (
+            <>
+              {topSpacer > 0 && (
+                <tr aria-hidden="true">
+                  <td colSpan={visibleColumns.length + (actions ? 1 : 0)} style={{ height: topSpacer, padding: 0 }} />
+                </tr>
+              )}
+              {renderedRows.map((row, i) => (
               <tr
                 key={(row as any).id ?? i}
                 onClick={() => onRowClick?.(row)}
@@ -251,7 +273,13 @@ export function DataTable2026<T extends Record<string, any>>({
                   </td>
                 )}
               </tr>
-            ))
+            ))}
+              {bottomSpacer > 0 && (
+                <tr aria-hidden="true">
+                  <td colSpan={visibleColumns.length + (actions ? 1 : 0)} style={{ height: bottomSpacer, padding: 0 }} />
+                </tr>
+              )}
+            </>
           )}
         </tbody>
       </table>
