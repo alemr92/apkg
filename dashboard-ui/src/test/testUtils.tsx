@@ -3,7 +3,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, type RenderOptions } from '@testing-library/react';
 import { MotionConfig } from 'framer-motion';
 import { MemoryRouter } from 'react-router-dom';
-import type { AnalysisModel } from '@/types/analysis';
+export interface AnalysisModel {
+  metadata?: Record<string, unknown>;
+  architecture_analysis?: Record<string, unknown>;
+  smell_analysis?: Record<string, unknown>;
+  entities?: Record<string, unknown>;
+  relations?: Record<string, unknown>;
+  [key: string]: unknown;
+}
 
 export function renderWithProviders(
   ui: React.ReactElement,

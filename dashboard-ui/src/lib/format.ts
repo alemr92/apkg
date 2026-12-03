@@ -2,7 +2,7 @@
  * Shared locale-aware number, percentage, date, pluralization, and IDE link helpers
  * (TR-09, I18N-03, I18N-04, IN-07).
  */
-import type { Locale } from '@/i18n/translations';
+export type Locale = 'es' | 'en';
 
 const LOCALE_TAG: Record<Locale, string> = {
   es: 'es-ES',
