@@ -200,17 +200,25 @@ def open_cmd(path: Path) -> None:
     show_default=True,
     help="Quality gate profile name (default, strict, legacy).",
 )
-def check_cmd(path: Path, profile: str) -> None:
+@click.option("--json", "as_json", is_flag=True, help="Emit structured JSON output.")
+def check_cmd(path: Path, profile: str, as_json: bool) -> None:
     """Evaluate the Quality Gate against an existing APKG output bundle."""
+    import json as _json
     from apkg.scoring.quality_gate import evaluate_quality_gate
 
     bundle = load_existing_bundle(path.expanduser().resolve())
     if bundle is None:
-        click.echo(f"Error: No analysis bundle found at {path}", err=True)
+        if as_json:
+            click.echo(_json.dumps({"error": f"No analysis bundle found at {path}", "exit_code": 2}))
+        else:
+            click.echo(f"Error: No analysis bundle found at {path}", err=True)
         raise SystemExit(2)
-    result = evaluate_quality_gate(bundle.model)
+    result = evaluate_quality_gate(bundle.model, profile=profile).to_dict()
     passed = bool(result.get("passed"))
-    click.echo(f"Quality Gate ({profile}): {'PASSED' if passed else 'FAILED'}")
+    if as_json:
+        click.echo(_json.dumps({"profile": profile, **result}, ensure_ascii=False))
+    else:
+        click.echo(f"Quality Gate ({profile}): {'PASSED' if passed else 'FAILED'}")
     raise SystemExit(0 if passed else 1)
 
 

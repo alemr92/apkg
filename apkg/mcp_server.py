@@ -96,7 +96,66 @@ def handle_mcp_request(
             "result": {
                 "protocolVersion": "2024-11-05",
                 "serverInfo": {"name": "apkg-mcp", "version": "1.0.0"},
-                "capabilities": {"tools": {}},
+                "capabilities": {"tools": {}, "resources": {}},
+            },
+        }
+
+    if method == "resources/list":
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "resources": [
+                    {
+                        "uri": "apkg://projects/{project_id}/model",
+                        "name": "APKG Project Model",
+                        "mimeType": "application/json",
+                    },
+                    {
+                        "uri": "apkg://projects/{project_id}/findings",
+                        "name": "APKG Project Findings",
+                        "mimeType": "application/json",
+                    },
+                    {
+                        "uri": "apkg://projects/{project_id}/quality-gate",
+                        "name": "APKG Quality Gate",
+                        "mimeType": "application/json",
+                    },
+                ]
+            },
+        }
+
+    if method == "resources/read":
+        uri = str(params.get("uri") or "")
+        parts = uri.removeprefix("apkg://projects/").split("/")
+        project_id = parts[0] if len(parts) == 2 else ""
+        kind = parts[1] if len(parts) == 2 else ""
+        model = mgr.load_model(project_id) if project_id else None
+        if not model:
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32602, "message": f"Model not found for URI '{uri}'"},
+            }
+        if kind == "model":
+            res_payload: Any = model
+        elif kind == "findings":
+            res_payload = (model.get("smell_analysis") or {}).get("smells") or []
+        elif kind == "quality-gate":
+            res_payload = evaluate_quality_gate(model).to_dict()
+        else:
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32602, "message": f"Unknown resource '{uri}'"},
+            }
+        return {
+            "jsonrpc": "2.0",
+            "id": req_id,
+            "result": {
+                "contents": [
+                    {"uri": uri, "mimeType": "application/json", "text": json.dumps(res_payload, ensure_ascii=False)}
+                ]
             },
         }
 

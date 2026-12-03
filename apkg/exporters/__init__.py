@@ -5,6 +5,7 @@ from .application_dossier_exporter import ApplicationDossierExporter
 from .architecture_exporter import ArchitectureExporter
 from .components_exporter import ComponentsExporter
 from .confluence_exporter import ConfluenceExporter
+from .csv_exporter import FindingsCSVExporter
 from .endpoints_exporter import EndpointsExporter
 from .dataflow_exporter import DataFlowExporter
 from .html_report_exporter import HTMLReportExporter
@@ -28,6 +29,7 @@ __all__ = [
 	"ConfluenceExporter",
 	"DataFlowExporter",
 	"EndpointsExporter",
+	"FindingsCSVExporter",
 	"HTMLReportExporter",
 	"InteractiveHTMLExporter",
 	"JSONExporter",

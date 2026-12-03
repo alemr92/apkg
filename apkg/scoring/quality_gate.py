@@ -45,6 +45,7 @@ class QualityGateResult:
             "status": self.status,
             "passed": self.passed,
             "technical_debt_minutes": self.technical_debt_minutes,
+            "technical_debt_hours": round(self.technical_debt_minutes / 60.0, 2),
             "checks": [
                 {
                     "id": c.id,
@@ -58,11 +59,37 @@ class QualityGateResult:
         }
 
 
+QUALITY_GATE_PROFILES: dict[str, QualityGateConfig] = {
+    "default": QualityGateConfig(),
+    "strict": QualityGateConfig(
+        min_score=75.0,
+        max_critical_smells=0,
+        max_cycles=0,
+        max_solid_violations=3,
+        max_critical_vulnerabilities=0,
+    ),
+    "legacy": QualityGateConfig(
+        min_score=40.0,
+        max_critical_smells=5,
+        max_cycles=5,
+        max_solid_violations=30,
+        max_critical_vulnerabilities=2,
+    ),
+}
+
+
 def evaluate_quality_gate(
     model: dict[str, Any],
     config: QualityGateConfig | None = None,
+    *,
+    profile: str | None = None,
 ) -> QualityGateResult:
-    cfg = config or QualityGateConfig()
+    if config is not None:
+        cfg = config
+    elif profile and profile in QUALITY_GATE_PROFILES:
+        cfg = QUALITY_GATE_PROFILES[profile]
+    else:
+        cfg = QualityGateConfig()
     arch = model.get("architecture_analysis") or {}
     score_obj = arch.get("score") or (model.get("summary") or {}).get("archScore") or {}
     overall_score = float(score_obj.get("overall") or 0.0)
