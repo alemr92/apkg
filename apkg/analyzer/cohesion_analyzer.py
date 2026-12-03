@@ -15,6 +15,7 @@ y debería dividirse (violación del SRP - Single Responsibility Principle).
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -349,20 +350,36 @@ def analyze_cohesion_from_parser_output(
         if not methods:
             continue
         
-        # Construir mapa de métodos y atributos usados
-        # Por simplicidad, asumimos que cada método usa todos los atributos
-        # (en un análisis real, esto requeriría análisis AST profundo)
+        # Construir mapa de métodos y atributos realmente usados (AN-06)
         attribute_names = {attr.get("name", f"attr{i}") for i, attr in enumerate(attributes)}
-        
+
         methods_using_attrs: dict[str, set[str]] = {}
+        method_calls: dict[str, set[str]] = {}
         for method in methods:
             method_name = method.get("name", "unknown")
-            # TODO: Extraer atributos realmente usados del AST
-            # Por ahora, asumimos uso básico
-            methods_using_attrs[method_name] = set(attribute_names)
-        
+            explicit = method.get("attributes_used") or method.get("fields_used")
+            if isinstance(explicit, (list, set, tuple)):
+                used = {str(a) for a in explicit}
+                if attribute_names:
+                    used &= attribute_names
+            else:
+                body = str(method.get("body") or method.get("source") or "")
+                if body and attribute_names:
+                    tokens = set(re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\b", body))
+                    used = tokens & attribute_names
+                else:
+                    used = set()
+            methods_using_attrs[method_name] = used
+            calls = method.get("calls") or []
+            if isinstance(calls, (list, set, tuple)):
+                method_calls[method_name] = {str(c) for c in calls}
+
         if methods_using_attrs:
-            metrics = analyzer.analyze_class(class_name, methods_using_attrs)
+            metrics = analyzer.analyze_class(
+                class_name,
+                methods_using_attrs,
+                method_calls=method_calls or None,
+            )
             all_metrics.append(metrics)
     
     # Identificar clases con baja cohesión
