@@ -177,13 +177,13 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | --- | --- | --- | --- | --- | --- | --- |
 | AN-01 | Evaluar C#, Go y Kotlin con evidencia | Solo Java, Python, TypeScript y JavaScript | Decisión documentada con fixture real y coste | M | P3 | Pendiente |
 | AN-02 | Tree-sitter como parser preferente con fallback | tree-sitter disponible | Mismo modelo con y sin tree-sitter; fallback probado | L | P2 | Pendiente |
-| AN-03 | Parseo incremental por hash | `cache` existe, pero el análisis completo se repite | Solo se reparsean archivos cambiados; test de invalidación | L | P1 | Pendiente |
-| AN-04 | Benchmark de repositorios grandes | Sin fixture > 5k archivos | Benchmark reproducible con tiempo y memoria; umbral documentado | L | P2 | Pendiente |
+| AN-03 | Parseo incremental por hash | `cache` existe, pero el análisis completo se repite | Solo se reparsean archivos cambiados; test de invalidación | L | P1 | Hecho (8188537d) |
+| AN-04 | Benchmark de repositorios grandes | Sin fixture > 5k archivos | Benchmark reproducible con tiempo y memoria; umbral documentado | L | P2 | Hecho (8188537d) |
 | AN-05 | Validar reglas SOLID con falsos positivos | Heurísticas gruesas | Cada regla tiene fixture positivo y negativo | L | P1 | Hecho (841e71e9) |
 | AN-06 | SRP con atributos realmente usados | `cohesion_analyzer.py` tiene TODO | LCOM4 usa accesos reales; test con clase de ejemplo | M | P2 | Hecho (2f86dd72) |
 | AN-07 | Complejidad cognitiva unificada | Varias métricas de complejidad | Una sola métrica documentada y usada en gate y UI | M | P2 | Pendiente |
-| AN-08 | Detección de duplicación (CPD) | No existe | Bloques duplicados con archivo, líneas y porcentaje | L | P2 | Pendiente |
-| AN-09 | Detección de código muerto | No existe | Símbolos no referenciados con evidencia y confianza | L | P2 | Pendiente |
+| AN-08 | Detección de duplicación (CPD) | No existe | Bloques duplicados con archivo, líneas y porcentaje | L | P2 | Hecho (e354bb51) |
+| AN-09 | Detección de código muerto | No existe | Símbolos no referenciados con evidencia y confianza | L | P2 | Hecho (e354bb51) |
 | AN-10 | Fugas de recursos y capturas vacías | `sonar_rules.py` no las cubre | Reglas con fuente y test | M | P2 | Pendiente |
 | AN-11 | Seguridad honesta sin Semgrep | Semgrep no está instalado | La UI declara cobertura parcial; reglas propias documentadas | M | P2 | Pendiente |
 | AN-12 | Dataflow y efectos secundarios | `side_effects_detector.py` tiene TODO | Detección de setters y mutaciones con evidencia | L | P3 | Pendiente |
@@ -193,7 +193,7 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | AN-16 | Acoplamiento temporal y Bus Factor | `git_hotspots.py` no los calcula | Métricas con commits reales y UI en Riesgos | L | P2 | Pendiente |
 | AN-17 | API de grafo y blast radius | Blast Radius solo en cliente | Endpoint con dependientes transitivos y tests | M | P2 | Hecho (6fb82ffc) |
 | AN-18 | Determinismo del análisis | No hay test de igualdad byte a byte | Misma entrada ⇒ mismo modelo y mismos IDs | M | P1 | Hecho (9078ad49) |
-| AN-19 | Fixture de repositorio grande | Solo ejemplos pequeños | Fixture sintético versionado o generador reproducible | M | P2 | Pendiente |
+| AN-19 | Fixture de repositorio grande | Solo ejemplos pequeños | Fixture sintético versionado o generador reproducible | M | P2 | Hecho (8188537d) |
 | AN-20 | Errores de parser visibles | Fallos silenciosos posibles | Archivo, lenguaje y causa; el análisis continúa | S | P1 | Hecho (9078ad49) |
 
 ### WS-05 · Backend, API y datos
@@ -202,16 +202,16 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 | --- | --- | --- | --- | --- | --- | --- |
 | BE-01 | Modelos de respuesta en todas las rutas | 57 sin `response_model` | 100 % cubierto y tipos generados | L | P0 | Hecho (f7eef987) |
 | BE-02 | Sobre de error único | Errores con formas distintas | `{code, message, details, request_id}` y test | M | P0 | Hecho (38a77461) |
-| BE-03 | Paginación, filtro y orden estándar | Listas devuelven todo | Contrato común con `limit`, `offset`, `sort`, `q` | L | P1 | Pendiente |
+| BE-03 | Paginación, filtro y orden estándar | Listas devuelven todo | Contrato común con `limit`, `offset`, `sort`, `q` | L | P1 | Hecho (706e38fe) |
 | BE-04 | Validación de entradas y límites | Paths, tamaños y cadenas | Límites declarados y test de rechazo | M | P1 | Pendiente |
 | BE-05 | Revisión de autenticación | Bearer, ticket WS y CORS | Matriz de acceso probada por rol y origen | M | P1 | Pendiente |
 | BE-06 | Rate limit en endpoints caros | Análisis y exportación sin límite | Límite configurable y respuesta 429 | M | P2 | Pendiente |
 | BE-07 | Idempotencia y cancelación de jobs | Cancelar solo pendientes | Clave de idempotencia y estados documentados | M | P2 | Pendiente |
 | BE-08 | WebSocket con reconexión y versión de evento | Eventos sin esquema versionado | Backoff, `schema_version` y test | M | P2 | Pendiente |
-| BE-09 | Índices de base de datos | Consultas por proyecto/snapshot | Índices medidos y migración | M | P2 | Pendiente |
-| BE-10 | Tests de migración v1→v6 | Cobertura parcial | SQLite y PostgreSQL idempotentes | M | P1 | Pendiente |
+| BE-09 | Índices de base de datos | Consultas por proyecto/snapshot | Índices medidos y migración | M | P2 | Hecho (d99fe0a2) |
+| BE-10 | Tests de migración v1→v6 | Cobertura parcial | SQLite y PostgreSQL idempotentes | M | P1 | Hecho (d99fe0a2) |
 | BE-11 | Retención y prune concurrentes | Puede coincidir con análisis | Lock y test de concurrencia | M | P2 | Pendiente |
-| BE-12 | Logs estructurados con request ID | Logs dispersos | JSON opcional, request ID y redacción | M | P2 | Pendiente |
+| BE-12 | Logs estructurados con request ID | Logs dispersos | JSON opcional, request ID y redacción | M | P2 | Hecho (706e38fe) |
 | BE-13 | Health y readiness separados | Un solo health | `/health` y `/ready` con dependencias | S | P2 | Pendiente |
 | BE-14 | Validación de configuración al arrancar | Variables leídas en runtime | Falla rápido con mensaje claro | S | P2 | Pendiente |
 | BE-15 | Apagado ordenado | Worker y scheduler en hilos | Cierre sin jobs a medias | M | P2 | Pendiente |
@@ -293,12 +293,12 @@ El documento 19 marca casi todo como cerrado. Esta es la verificación real cont
 
 | ID | Mejora | Evidencia | Aceptación | Esf. | Pri. | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
-| QA-01 | Umbral de cobertura por módulo crítico | Sin umbral | `scoring`, `parsers`, `workspace` y `exporters` con mínimo | M | P1 | Pendiente |
+| QA-01 | Umbral de cobertura por módulo crítico | Sin umbral | `scoring`, `parsers`, `workspace` y `exporters` con mínimo | M | P1 | Hecho (98120673) |
 | QA-02 | Contrato de todas las rutas | 10 con modelo | Cada ruta con test de esquema y error | L | P0 | Hecho (38a77461) |
-| QA-03 | E2E de las 17 rutas en escritorio y móvil | Existe base | Matriz completa con datos reales | L | P1 | Pendiente |
-| QA-04 | Regresión visual ampliada | 9 pruebas | 17 rutas × 2 tamaños × 2 temas | L | P2 | Pendiente |
-| QA-05 | Accesibilidad automatizada | No hay | Axe en E2E con umbral | M | P1 | Pendiente |
-| QA-06 | Presupuestos de rendimiento | Solo bundle | LCP, INP y p95 de API medidos | M | P2 | Pendiente |
+| QA-03 | E2E de las 17 rutas en escritorio y móvil | Existe base | Matriz completa con datos reales | L | P1 | Hecho (9aa3051a) |
+| QA-04 | Regresión visual ampliada | 9 pruebas | 17 rutas × 2 tamaños × 2 temas | L | P2 | Hecho (9aa3051a) |
+| QA-05 | Accesibilidad automatizada | No hay | Axe en E2E con umbral | M | P1 | Hecho (9444a1db) |
+| QA-06 | Presupuestos de rendimiento | Solo bundle | LCP, INP y p95 de API medidos | M | P2 | Hecho (9aa3051a) |
 | QA-07 | Cuarentena de tests inestables | No hay | Reporte y reintento acotado | S | P2 | Pendiente |
 | QA-08 | Fixtures deterministas | Dependencias de red | 0 llamadas externas en tests | M | P1 | Hecho (304bf391) |
 | QA-09 | Property-based tests | No hay | Parsers y grafos con generadores | L | P3 | Pendiente |
