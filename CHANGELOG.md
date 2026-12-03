@@ -1,170 +1,126 @@
-﻿# Changelog
+# Changelog
 
-All notable changes to this project will be documented in this file.
+Generated from repository commit history (`scripts/generate_changelog.py`).
 
-## [2.6.0] - 2026-10-22
+## Recent Changes
 
-### Added
-- **Restored v2.6 workspace shell**: hash router, Project Hub, project/snapshot routes, 14 analysis sections, global Projects/Reports/Integrations/Settings pages, entity drawer, focus mode, and global `Ctrl+K` search.
-- **AI Insights actions**: chat, refactor recommendations, non-blocking toasts, and safe handling of incomplete insight payloads.
-- **Timeline workspace**: snapshot history, comparison targets, deterministic `buildTimelineVersions` helper, and `useTimeline` integration.
-- **Modern PDF exporters**: audit, technical, and onboarding reports with opt-in `APKG_PDF_RENDERER=modern|playwright|html` rendering and ReportLab fallback.
-- **Backend parity**: enriched `SUMMARY.json`, method serialization, hierarchy/visibility/dependency preservation, stack detection, layer-skip and inverted-dependency insights, entity-based scoring, Flask/FastAPI endpoints, DRF ViewSet CRUD, cache tracking, Git metadata, and Semgrep findings.
-- **Verification**: Vitest + Testing Library timeline/UI tests and `tests/test_api_contract.py`, which verifies every frontend `apiFetch` path exists in the FastAPI OpenAPI schema.
-
-### Changed
-- The v2.6 workspace remains at `/`; the classic dashboard remains available at `#/legacy`.
-- Solid accent surfaces use `--violet-solid` so white text meets WCAG contrast while icons and links keep the brighter `--violet`.
-- Aligned the Python package, frontend package, and UI version at `2.6.0`.
-- Static-mode dashboard still embeds the model and avoids backend requests; the self-contained artifact keeps `inlineDynamicImports`.
-
-### Fixed
-- Responsive overflow in the topbar, Settings, Topology, Reports, and legacy tables at mobile and intermediate widths.
-- Missing accessible names and label associations in buttons, selects, icon-only controls, dialogs, and form fields.
-- Heading hierarchy, decorative SVG exposure, focusable scroll regions, and dark-theme color contrast across workspace and legacy views.
-- Legacy KPI contrast, pie-sector labels, clickable risk cards, and settings navigation semantics.
-
-### Validation
-- Backend: `1015 passed, 4 skipped`.
-- Frontend: `9 passed` (Vitest) and a successful production build (5,424 modules; CSS 138.40 kB; JS 6,450.94 kB).
-- Lighthouse accessibility: `1.0` on hub, projects, overview, architecture, services, applications, infrastructure, topology, architecture explorer, risks, compliance, AI Insights, reports, integrations, timeline, settings, project settings, extensions, and legacy routes.
-
-## [1.0.0] - 2026-05-20
-
-### Added
-- **Scanner**: Recursive .java file discovery with filtering
-- **Detector**: Language, build tool, and framework detection
-- **Parser**: tree-sitter integration for Java AST parsing
-- **Analyzer**: Entity and relationship extraction from parsed code
-- **ModelBuilder**: Knowledge Model v1.0 JSON schema generation
-- **ConfidenceScorer**: MIN strategy confidence assignment (0.0-1.0)
-- **FingerprintCalculator**: Deterministic SHA-256 fingerprinting
-- **Exporters**: Markdown, JSON, and Mermaid diagram export
-- **CLI**: apkg analyze command with full pipeline orchestration
-- **Error Handling**: Comprehensive error codes and graceful degradation
-- **Golden Tests**: Integration tests with real Spring Boot examples
-- **Documentation**: Complete specification, architecture, examples, FAQ
-
-### Features
-✅ Deterministic analysis (same input = same output always)
-✅ Full source traceability (file, line, detection rule)
-✅ Reproducible fingerprints (SHA-256)
-✅ Transparent confidence scoring (0.0-1.0 with breakdown)
-✅ Multiple export formats (Markdown, JSON, Mermaid)
-✅ Fast analysis (<120s for 5K files)
-✅ Graceful error handling with suggestions
-✅ No LLM required (pure static analysis, privacy-first)
-
-### Limitations (V1)
-- Java only (multi-language in V2)
-- Spring Boot only (more frameworks in V2)
-- Max 5K files, 200MB, 120s timeout
-- Synchronous processing (async in V2)
-- No LLM integration (optional in V3)
-
-### Performance
-- Small repos (<100 files): <30s
-- Medium repos (100-1K files): <60s
-- Large repos (1K-5K files): <120s
-
-### Dependencies
-- Python 3.10+
-- click 8.1.0+
-- pydantic 2.0.0+
-- tree-sitter
-- rich
-
----
-
-## [Unreleased]
-
-## [1.1.0] - 2026-05-26
-
-### Added
-- **Dashboard UX overhaul**: Focus Mode, richer architecture panels, drill-down exploration from entities, and a graph-first navigation flow.
-- **Interactive dependency graph**: new clickable dependency graph component integrated into dashboard charts.
-- **Entity Detail modal**: full contextual modal with findings, methods, dependencies, and in-modal navigation between related entities.
-- **Architecture intelligence in UI**: score, smells, hotspots, layer narrative, and entity findings surfaced from `SUMMARY.json`.
-- **PDF report enhancements**: richer score presentation, explicit smells section, and entity-level findings integrated into the onboarding narrative.
-- **Semantic and insight engine (v1)**: intent/responsibility inference and prioritized architecture recommendations included in summary payloads.
-- **Examples expansion**: new medium/full/security Spring examples to improve real-world onboarding and validation scenarios.
-
-### Changed
-- **Packaging metadata**: project version updated to `1.1.0` and Python package version aligned.
-- **Dependencies**: added missing runtime deps for analysis/reporting (`reportlab`, `tree-sitter`, `Pygments`) and PDF extras (`weasyprint`, `Pillow`).
-- **Dashboard data pipeline**: dashboard build now consumes both model and summary artifacts for architecture-level visualization.
-- **Focus-aware visualization**: architecture graph and dashboard sections now honor module focus context.
-
-### Fixed
-- **Version consistency**: unit tests and version assertions updated to avoid `1.0.0` hardcoded mismatches.
-- **Entity navigation coherence**: dependency chips now support contextual navigation when the referenced entity exists in the model.
-- **PDF robustness**: improved fallbacks in enriched report sections to keep generation resilient when optional visual artifacts are unavailable.
-
-### Phase 8 kickoff
-- Roadmap updated to start V2 planning after the completed architectural-analysis phase.
-- Next focus areas: multi-language support, async processing, incremental caching, a remote service layer, and multi-repository analysis.
-
-### Phase 16 roadmap reset
-- The roadmap now continues with a V2 architecture intelligence track: semantic model, graph engine, smells, insights, dashboard redesign, audit reports, multi-language expansion, API automation, historical comparison, and optional LLM/plugins.
-
-### Added
-- **V2 groundwork**: the pipeline now routes parsing through a language registry, which keeps Java as the default while opening a clean extension point for additional languages.
-- **Async groundwork**: the pipeline can now parse source files with optional parallel workers while preserving deterministic result assembly.
-- **Incremental cache**: parse results are cached per file signature under the analysis output directory and reused on later runs when files are unchanged.
-- **Analysis service**: a reusable service facade now supports single-project analysis and multi-project batch analysis.
-- **Service contracts**: the analysis service now exposes serializable request and response contracts for external integration.
-- **Cache invalidation**: parse cache entries now carry parser identity and schema version to support explicit invalidation.
-- **Multi-language groundwork**: scanning is now extension-aware, detection reports multiple languages, and the pipeline only analyzes languages with a registered parser.
-- **Python parser**: APKG now includes a real AST-based Python parser and registers Python support by default.
-- **Language-aware cache**: parse cache entries now reuse the same language-prefixed key across runs, preserving deterministic parser reuse.
-- **Event detection**: APKG now detects static event-like classes and surfaces them in the canonical model and summaries.
-- **Cache hardening**: parse cache invalidation now uses a content hash so same-size file changes are detected reliably.
-- **Async service batch**: the reusable analysis service now offers a parallel batch entrypoint with deterministic result ordering.
-
-### Added
-- **Comparison reports**: `analysis/comparison_report.json` is now generated when a baseline output is provided.
-- **Comparison summaries**: `analysis/comparison_summary.md` now accompanies the JSON comparison report as a human-readable summary.
-- **Dashboard**: Baseline comparison now shows deltas for counts, timing, architecture metrics, fingerprints, and cycle detection.
-- **CLI**: `apkg analyze --baseline <output_dir>` and the dedicated `apkg compare <current_output> <baseline_output>` command generate comparison reports without rerunning the pipeline.
-- **Semantic/Insight Engine v2** (Fase 22c): Inferencia semántica mejorada con score de confianza, reglas narrativas de antipatrones críticos (layer violations, fat controllers/services, god class, unstable entities), recomendaciones priorizadas por impacto estimado y esfuerzo, critical paths calculados con BFS entre controllers y repositories.
-- **PDF robustness** (Fase 22c): Estrategia de render Mermaid con prioridad `mmdc` local → `mermaid.ink` remoto → fallback textual, sin romper exportación. Añadidos 3 tests unitarios para validar los tres escenarios.
-- **Antipattern rules** (Fase 22c): Reglas explícitas en `insight_engine` con severidad, instancia detectada, por qué importa, cómo corregir y esfuerzo estimado. Renderizadas en PDF con tablas narrativas antes de las recomendaciones.
-- **Critical paths** (Fase 22c): Función `_find_shortest_path` con BFS para calcular caminos más cortos entre nodos del grafo, incluidos en `architecture.graph.critical_paths` del SUMMARY.json.
-- **Examples**: `spring-rest-full` (30 clases Java, e-commerce completo con cart/catalog/orders/payment) y `spring-security` (JWT + OAuth2 + roles) añadidos como validación de casos complejos.
-
-### Changed
-- **Roadmap** (Fase 22c): Tareas 270-280 marcadas como completadas con evidencia en tests (30/30 pasando) y documentación actualizada.
-- **Insight engine**: Recommendations ahora incluyen `impact`, `estimated_effort` y `order` para priorización automática. Añadido campo `antipattern_rules` con lista de patrones críticos detectados.
-- **PDF insights section**: Renderiza ahora reglas de antipatrón con tabla de 7 campos (patrón, severidad, regla, instancia, por qué importa, cómo corregir, esfuerzo) antes de las recomendaciones.
-- **Dependency graph in SUMMARY**: Añadido campo `critical_paths` con lista de caminos más cortos calculados con BFS.
-
-### Fixed
-- **`_find_shortest_path`** (Fase 22c): Validación robusta de nodos antes de construir adjacencias para evitar KeyError cuando edges referencian nodos no presentes en la lista.
-- **PDF unused variable**: Eliminada variable `severity_color` no usada en `_insights_story`.
-
-### Validation (Fase 22c)
-- ✅ Tests unitarios: 30/30 en `test_exporters.py`, 149/149 global
-- ✅ Dashboard: 3073 módulos compilados sin errores, vis-network integrado
-- ✅ Ejemplos: `spring-rest-full` y `spring-security` generan correctamente `model.json`, `SUMMARY.json`, `REPORT.html` y `REPORT.pdf`
-- ✅ Documentación: `docs/developer_guide.md` actualizado con instalación de `mmdc`, roadmap Fase 22c marcada como completada
-
-### Planned for V2.0
-- Multi-language support (Python, Node.js, Go, Rust)
-- Async processing pipeline
-- Event detection and analysis
-- FastAPI service layer
-- Advanced caching strategies
-- Database support
-
-### Planned for V3.0
-- Domain intelligence
-- Multi-repository analysis
-- Optional LLM integration
-- Governance and compliance rules
-- Advanced visualization UI
-
----
-
-## How to Contribute
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines.
+- 124a1cba 2026-12-03 feat(integrations): encrypt secrets at rest, add CLI parity, PR dry-run, MCP docs, and honest sync status (IN-01, IN-03, IN-05, IN-06, IN-11)
+- 9f6ac4cd 2026-12-03 test(exporters): add exporter matrix, dossier parity, offline HTML, and SARIF 2.1.0 tests (RP-02, RP-03, RP-04, RP-10)
+- 7a934ffa 2026-12-03 docs(backlog): mark Ola 4 items complete
+- 98120673 2026-12-03 test(qa): add core module coverage threshold script (QA-01)
+- 9aa3051a 2026-12-03 test(e2e): add UI render and API p95 latency performance budget tests (QA-06)
+- 706e38fe 2026-12-03 feat(server): add list pagination/filtering and structured JSON logging (BE-03, BE-12)
+- d99fe0a2 2026-12-03 perf(db): add composite indexes and idempotent migration tests (BE-09, BE-10)
+- e354bb51 2026-12-03 feat(analysis): add CPD duplication detector and dead code detector
+- 8188537d 2026-12-03 perf(analysis): verify incremental parse cache and add 5k-file benchmark
+- 9f374fe1 2026-12-03 docs(backlog): mark Ola 3 items as done with commit hashes
+- b3a2a041 2026-12-03 feat(ui): add chart-to-list severity drill-down cross-filtering in RisksView
+- d52e01fa 2026-12-03 feat(ds): add shared accessible ChartCard wrapper
+- 6fb82ffc 2026-12-03 feat(api): add transitive graph blast-radius calculation and endpoint
+- 9078ad49 2026-12-03 feat(pipeline): surface parser_errors in model metadata and verify byte-level determinism
+- 841e71e9 2026-12-03 feat(solid): add false-positive guards, finding confidence, and positive/negative SOLID fixtures
+- 2f86dd72 2026-12-03 feat(analysis): compute LCOM4 using real attribute accesses instead of assuming all attributes
+- d455cfee 2026-12-03 perf(ui): virtualize DataTable2026 rows above 200 items
+- 824e5476 2026-12-02 refactor(ui): split ArchitectureExplorerView into modular explorer subviews
+- e94f9b48 2026-12-02 refactor(ui): isolate structuralPreview and EntityInsightsTab from EntityDetailsPanel
+- 139ad4c9 2026-12-02 docs(backlog): mark Ola 2 items as done with commit hashes
+- d7a3f4ac 2026-12-02 feat(ui): add WorkerJobsTray for async background jobs with cancel and retry
+- 40174d29 2026-12-02 feat(projects): add project rename endpoint and lifecycle actions in ProjectHub
+- f050f648 2026-12-02 feat(ui): add first-run OnboardingGuide in ProjectHub
+- 7f53fe9b 2026-12-02 feat(ui): add global Add Project modal and Command Palette actions
+- 64cb0e72 2026-12-02 feat(ui): add FindingProvenance panel to risk findings drawer
+- 11ffb46d 2026-12-02 feat(ui): display relative snapshot age and timeline link in topbar
+- aae41978 2026-12-02 feat(ui): add useViewState URL synchronization for filters and selected entity
+- 80cc4770 2026-12-02 refactor(ui): centralize React Query keys and invalidation helpers
+- f467cf41 2026-12-02 perf(ui): lazy-load heavy ProjectDashboard views with Suspense
+- f40db119 2026-12-02 docs(backlog): mark Ola 1 items as done with commit hashes
+- 9444a1db 2026-12-02 test(a11y): add Playwright axe-core WCAG 2.2 AA audit across 17 routes and CI workflow
+- 304bf391 2026-12-02 test(qa): enforce zero external network calls in backend and frontend tests
+- f678073b 2026-12-02 test(ui): add render and state tests for the 3 remaining untested views
+- e252a195 2026-12-02 feat(a11y): add accessible region labels and summaries to all charts
+- 889e6b92 2026-12-02 fix(a11y): enforce WCAG 2.2 AA token contrast in light and dark themes
+- 817fbbee 2026-12-02 feat(ds): complete DataTable2026 with aria-sort, column toggle, density, actions, and keyboard rows
+- 644fe4b8 2026-12-02 feat(a11y): add focus trap, Escape, and focus restoration to ModalPortal
+- e0fbac9b 2026-12-02 feat(ds): unify focus-visible ring, add accessible FormField and semantic StatusPill icons
+- 5aa0a908 2026-12-02 docs(backlog): mark Ola 0 items as done with commit hashes
+- 6661116c 2026-12-02 docs: add design index, honest limits page, and claims checker
+- 96b29809 2026-12-02 feat(ui): add RouteErrorBoundary and unified loading/empty/error states
+- 8ba6e6be 2026-12-02 feat(ui): add persistent static/sample mode banner across workspace
+- c2b393e0 2026-12-02 test(ui): enforce structural preview labeling and apkg: rule prefix
+- 38a77461 2026-12-02 feat(api): add unified error envelope and full route contract tests
+- f7eef987 2026-12-02 feat(api): declare response models for all 68 HTTP routes
+- 7cc15ebe 2026-12-02 docs: add project-wide evolution backlog
+- 70f1224a 2026-12-02 chore: regenerate OpenAPI TS types and record final audit metrics
+- 7106ef60 2026-12-02 feat(api,ui): wire interactive HTML, Sonar source findings, and Git evolution routes
+- 5bc66c78 2026-12-02 feat(solid,ui): register SolidDetector in SmellEngine, wire KPI sparklines, and add SOLID filter
+- 0656718d 2026-12-01 docs(cleanup): remove 20 redundant design drafts, stubs, and old roadmaps
+- 47a2d9d9 2026-12-01 feat(ux,diagrams): add browser folder picker, distinct C4 levels, UML diagrams, and visual baseline
+- 119e4e53 2026-12-01 docs: update repo_url in mkdocs.yml
+- 25726f46 2026-12-01 feat(sonar,exporters): add Sonar source rules, interactive HTML report, and CompareView ADR export
+- b9942587 2026-12-01 docs(cleanup): remove 73 obsolete session notes, legacy roadmaps, and stale logs
+- 973a165b 2026-12-01 fix(audit): add real source snippet endpoint/UI, PDF smoke test, i18n parity, and pyproject cleanup
+- 5f029ed6 2026-12-01 feat(closure): add watch incremental scanner, 17-route E2E suite, and Tauri 2.x shell
+- 3fe5aa03 2026-12-01 feat(platform): add App Dossier route/UI, Auto-ADR, PR diff CLI, MCP server, and Rust apkg-core
+- 07c5018b 2026-12-01 feat(analysis,ui): add QualityGateCard, Blast Radius simulator, git evolution, and app dossier exporter
+- b1fc753b 2026-11-30 feat(api,ui): wire SARIF 2.1.0 export and Quality Gate endpoints
+- 63c61318 2026-11-30 feat(analysis): add SARIF 2.1.0 exporter, SOLID detector, and quality gate
+- 0f6846d2 2026-11-30 feat(ui): add KPI sparklines, chart cross-filtering, and keyboard shortcuts
+- aad692b0 2026-11-30 refactor(graphs): replace cytoscape in ServiceDetailPage with ReactFlow
+- ed74ba3f 2026-11-30 feat(ts): migrate remaining active JS/JSX modules and enable allowJs: false
+- 5cdd8292 2026-11-30 chore(ui): remove 26 unused legacy JS/JSX components
+- 8488be9a 2026-11-30 docs(roadmap): expand 2027 roadmap with SARIF, MCP, blast radius, and git intelligence
+- da7a0b63 2026-11-30 docs(roadmap): add 2027 integral analysis, Rust evaluation, and closure roadmap
+- f2d1bfad 2026-11-30 feat(ts): enable strict TypeScript checking, migrate dashboardStore, and purge vis-network
+- 94092017 2026-11-30 feat(ui): add toast.promise, recent searches, and extended reference roadmap
+- a87fd90e 2026-11-30 chore: remove a stale CLI output capture
+- 4e050bd6 2026-11-30 docs: repair truncated docs and record recent commits
+- 57160b58 2026-11-30 feat(projects): persist the detected language
+- 1ff5a3cb 2026-11-29 feat(analysis): analyze TypeScript and JavaScript projects
+- 8d9264e3 2026-11-28 docs: record the motion audit and reduced-motion contract
+- 0aba5f52 2026-11-28 feat(a11y): honor reduced motion across framer animations
+- 97145a16 2026-11-28 docs: add a single reference-repository adoption roadmap
+- 8e470998 2026-11-28 feat(forms): add field help and validation to dense settings forms
+- b8a8e7c8 2026-11-27 docs: close the mobile density milestone
+- 3b17b22b 2026-11-27 fix(ui): let responsive grids win and use portfolio cards on phones
+- 68979ea1 2026-11-27 feat(ui): tighten mobile density for tables and forms
+- 44ff16d7 2026-11-26 docs: record the visual regression gallery
+- ce121b35 2026-11-26 test(visual): add a deterministic gallery and screenshot baselines
+- 2143c3bf 2026-11-26 feat(search): mount the command palette across the workspace
+- b61272b4 2026-11-25 docs: record scheduled reports and the latest validation counts
+- 8b25d8bc 2026-11-25 docs(design): analyze UI/UX and eleven reference repositories
+- 3cfe2d70 2026-11-25 feat(charts): enable Recharts accessibility layer
+- fce97f85 2026-11-25 feat(ui): harden drawer dialog accessibility
+- 36cf730b 2026-11-25 feat(ui): add lightweight accessible toast notifications
+- 6a91e768 2026-11-25 feat(search): use cmdk for the global command palette
+- 6b9a0d91 2026-11-25 feat(reports): schedule recurring PDF reports locally
+- 9007d516 2026-11-24 docs: record the server-side report history
+- 955bc02c 2026-11-24 feat(reports): persist generated report history on the server
+- 2b4fd005 2026-11-23 docs: record snapshot retention and baselines
+- f242370a 2026-11-23 feat(snapshots): add retention policies and baselines
+- eba90660 2026-11-23 docs: record the comparative portfolio
+- 3d9a4526 2026-11-22 feat(portfolio): add a cross-project comparison page
+- 1bd66852 2026-11-22 docs: close the central i18n milestone
+- b62ec001 2026-11-22 test(i18n): cover the remaining dashboard views in both languages
+- 32894541 2026-11-22 feat(i18n): localize the remaining dashboard views
+- 7d228fc5 2026-11-21 chore: remove the retired classic dashboard leftovers
+- 50430d21 2026-11-21 docs: record the localized dashboard views and the comparison view
+- 08f826ea 2026-11-21 feat(i18n): localize the version comparison view
+- a107822a 2026-11-20 feat(i18n): localize the compliance view and measure only present dimensions
+- e9a24789 2026-11-20 feat(i18n): localize the architecture view
+- b9372042 2026-11-20 feat(i18n): localize the classes and risks views
+- 378c437e 2026-11-20 docs(design): record the overview dashboard localization
+- 7df32ff7 2026-11-20 feat(i18n): localize the overview dashboard and its widgets
+- f222b1f2 2026-11-19 docs(design): record the service detail and snapshot shell localization
+- ee68f834 2026-11-19 feat(i18n): localize the snapshot dashboard shell
+- 303b0ac5 2026-11-19 feat(i18n): localize the service detail page and drop invented metrics
+- d027a01b 2026-11-19 docs(design): record the integrations view localization
+- f4f3eb0c 2026-11-19 feat(i18n): localize the integrations view
+- b9f93ef2 2026-11-19 docs(design): record the project hub localization
+- 1505229a 2026-11-19 feat(i18n): localize the project hub and shared error state
+- 159f31b0 2026-11-19 feat(i18n): localize the global workspace shell and its pages
+- 8fc086b9 2026-11-18 feat: add info and new dashboards
+- 93e19626 2026-11-18 docs(design): record the legacy dashboard retirement
+- 91dd9f52 2026-11-18 refactor(ui): retire the classic dashboard and its stylesheet
+- 10fa287a 2026-11-18 feat(a11y): activate graph nodes with the keyboard
+- 0bd3ad73 2026-11-18 docs(design): log the unified diagram export improvement
+- 42620211 2026-11-18 feat(ui): unify diagram export across mermaid and react flow
