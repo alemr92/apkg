@@ -95,6 +95,7 @@ class ApplicationDossierExporter:
         )
         smell_items = "\n".join(
             f"<li><strong>[{escape(str(s.get('severity', 'medium')).upper())}]</strong> "
+            f"<code>{escape(str(s.get('type', 'finding')))}</code> en "
             f"<code>{escape(str(s.get('entity', '')))}</code>: {escape(str(s.get('description', '')))}</li>"
             for s in smells
         ) or "<li>Sin hallazgos registrados.</li>"
