@@ -117,6 +117,7 @@ export function RisksView({ model }: RisksViewProps) {
   );
 
   const donutData = SEVERITY_KEYS.filter((key) => counts[key] > 0).map((key) => ({
+    key,
     name: t.get(`risksView.severities.${key}`),
     value: counts[key] || 0,
     color: SEVERITY_COLORS[key],
@@ -186,23 +187,46 @@ export function RisksView({ model }: RisksViewProps) {
                       dataKey="value"
                       stroke="none"
                       isAnimationActive={false}
+                      onClick={(entry: any) => {
+                        if (entry?.key) {
+                          setSeverityFilter((prev) => (prev === entry.key ? 'all' : entry.key));
+                        }
+                      }}
                     >
                       {donutData.map((entry) => (
-                        <Cell key={entry.name} fill={entry.color} />
+                        <Cell key={entry.name} fill={entry.color} className="cursor-pointer" />
                       ))}
                     </Pie>
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              <div className="mt-2 flex flex-wrap justify-center gap-x-3 gap-y-1.5">
-                {donutData.map((entry) => (
-                  <div key={entry.name} className="flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full" style={{ background: entry.color }} aria-hidden="true" />
-                    <span className="text-[11px] text-[var(--muted-foreground)]">
-                      {entry.name} <strong className="text-[var(--foreground)]">{entry.value}</strong>
-                    </span>
-                  </div>
-                ))}
+              <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                {donutData.map((entry) => {
+                  const active = severityFilter === entry.key;
+                  return (
+                    <button
+                      key={entry.key}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() =>
+                        setSeverityFilter((prev) => (prev === entry.key ? 'all' : entry.key))
+                      }
+                      className="flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] transition-colors"
+                      style={{
+                        borderColor: active ? entry.color : 'var(--border)',
+                        background: active
+                          ? `color-mix(in oklch, ${entry.color} 16%, transparent)`
+                          : 'var(--surface-muted)',
+                        color: 'var(--foreground)',
+                      }}
+                    >
+                      <span className="h-2 w-2 rounded-full" style={{ background: entry.color }} aria-hidden="true" />
+                      <span className="text-[var(--muted-foreground)]">
+                        {entry.name} <strong className="text-[var(--foreground)]">{entry.value}</strong>
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </>
           )}
