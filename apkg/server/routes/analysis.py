@@ -113,6 +113,15 @@ class SonarFindingsResponse(BaseModel):
     total: int
 
 
+class BlastRadiusResponse(BaseModel):
+    """Transitive reverse-dependency blast radius for a graph node."""
+    target: str
+    max_hops: int
+    total_impacted: int
+    impacted_nodes: list[str]
+    hops: dict[str, list[str]]
+
+
 def _set_active_job(project_id: str, **fields: Any) -> dict[str, Any]:
     """Merge fields into the project's analysis status.
 
@@ -457,3 +466,18 @@ async def get_sonar_findings(project_id: str, limit: int = 200):
     findings = scan_project_sources(root)
     capped = [f.to_dict() for f in findings[: max(1, min(limit, 1000))]]
     return {"findings": capped, "total": len(findings)}
+
+
+@router.get("/projects/{project_id}/graph/blast-radius", response_model=BlastRadiusResponse)
+async def get_graph_blast_radius(project_id: str, target: str, max_hops: int = 4):
+    """Compute transitive reverse dependents (blast radius) for a target component."""
+    from apkg.graph.graph_analyzer import compute_blast_radius
+
+    model = _manager.load_model(project_id)
+    if not model:
+        raise HTTPException(status_code=404, detail="Model not found")
+
+    if not target.strip():
+        raise HTTPException(status_code=400, detail="Target node is required")
+
+    return compute_blast_radius(model, target.strip(), max_hops=max_hops)

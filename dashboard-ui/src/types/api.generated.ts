@@ -27,6 +27,14 @@ export interface ArchitectureViewListResponse {
 
 export type ArchitectureViewResponse = Record<string, unknown>;
 
+export interface BlastRadiusResponse {
+  target: string;
+  max_hops: number;
+  total_impacted: number;
+  impacted_nodes: string[];
+  hops: Record<string, string[]>;
+}
+
 export interface BrowseFilesystemResponse {
   current_path: string;
   parent_path?: string | null;
@@ -483,6 +491,10 @@ export interface ApiOperations {
   "get /api/projects/{project_id}/git/hotspots": {
     request: never;
     response: Record<string, unknown>;
+  };
+  "get /api/projects/{project_id}/graph/blast-radius": {
+    request: never;
+    response: BlastRadiusResponse;
   };
   "get /api/projects/{project_id}/history": {
     request: never;

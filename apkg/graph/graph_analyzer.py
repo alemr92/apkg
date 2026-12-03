@@ -362,3 +362,50 @@ def analyze_graph(graph: Any) -> dict[str, Any]:
     
     analyzer = GraphAnalyzer(graph)
     return analyzer.analyze()
+
+
+def compute_blast_radius(
+    model: dict[str, Any],
+    target: str,
+    max_hops: int = 4,
+) -> dict[str, Any]:
+    """Compute reverse transitive dependents (blast radius) for a node in the dependency graph."""
+    from collections import deque
+
+    graph_data = ((model.get("architecture_analysis") or {}).get("graph") or {})
+    raw_edges = graph_data.get("edges") or []
+    reverse_adj: dict[str, set[str]] = {}
+    for edge in raw_edges:
+        if not isinstance(edge, dict):
+            continue
+        src = str(edge.get("source") or edge.get("from") or "")
+        dst = str(edge.get("target") or edge.get("to") or "")
+        if src and dst and src != dst:
+            reverse_adj.setdefault(dst, set()).add(src)
+
+    safe_max = max(1, min(int(max_hops), 10))
+    visited: set[str] = {target}
+    hops: dict[str, list[str]] = {}
+    impacted: list[str] = []
+    queue: deque[tuple[str, int]] = deque([(target, 0)])
+
+    while queue:
+        current, depth = queue.popleft()
+        if depth >= safe_max:
+            continue
+        for dependent in sorted(reverse_adj.get(current, ())):
+            if dependent in visited:
+                continue
+            visited.add(dependent)
+            next_depth = depth + 1
+            hops.setdefault(str(next_depth), []).append(dependent)
+            impacted.append(dependent)
+            queue.append((dependent, next_depth))
+
+    return {
+        "target": target,
+        "max_hops": safe_max,
+        "total_impacted": len(impacted),
+        "impacted_nodes": impacted,
+        "hops": hops,
+    }

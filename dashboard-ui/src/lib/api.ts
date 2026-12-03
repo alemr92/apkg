@@ -200,6 +200,11 @@ export const api = {
       method: 'POST',
     }),
 
+  getBlastRadius: (projectId: string, target: string, maxHops = 4) =>
+    apiFetch<{ target: string; max_hops: number; total_impacted: number; impacted_nodes: string[]; hops: Record<string, string[]> }>(
+      `/projects/${projectId}/graph/blast-radius?target=${encodeURIComponent(target)}&max_hops=${maxHops}`,
+    ),
+
   // Exports
   exportPDF: async (id: string, type: 'onboarding' | 'audit' | 'technical' = 'onboarding'): Promise<Blob> => {
     const url = `${API_BASE}/projects/${id}/export`;
