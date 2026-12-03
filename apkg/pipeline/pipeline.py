@@ -228,10 +228,10 @@ def _parse_source_files(  # NOSONAR
                 ErrorCode(error_dict["code"]),
                 error_dict["message"],
                 entity=error_dict.get("entity"),
-                file=error_dict.get("file"),
+                file=error_dict.get("file") or rel_file,
                 line=error_dict.get("line"),
                 suggestion=error_dict.get("suggestion"),
-                step=error_dict.get("step"),
+                step=error_dict.get("step") or "parse",
             )
         if isinstance(file_universal, dict):
             _extend_unique(universal["classes"], [item for item in file_universal.get("classes", []) if isinstance(item, dict)])
@@ -489,7 +489,27 @@ class Pipeline:
         timing["total"] = time.perf_counter() - t_total
         prog("Done.")
 
-        result = {"model": model, "errors": _legacy_errors(collector), "timing": timing}
+        legacy_errors = _legacy_errors(collector)
+        if model is not None:
+            meta = model.setdefault("metadata", {})
+            if isinstance(meta, dict):
+                lang_name = (
+                    ((meta.get("detection") or {}).get("language") or {}).get("name")
+                    if isinstance(meta.get("detection"), dict)
+                    else None
+                )
+                meta["parser_errors"] = [
+                    {
+                        "file": err.get("file"),
+                        "language": err.get("language") or lang_name or "unknown",
+                        "cause": err.get("message"),
+                        "line": err.get("line"),
+                    }
+                    for err in legacy_errors
+                    if err.get("step") == "parse" or str(err.get("code", "")).startswith("PARSE")
+                ]
+
+        result = {"model": model, "errors": legacy_errors, "timing": timing}
         if cache_manager is not None:
             result["cache_stats"] = cache_manager.get_stats().to_dict()
             result["cache_changes"] = cache_changes
