@@ -4,11 +4,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from apkg.workspace import WorkspaceManager
 from apkg.workspace.audit import record_event
+from ..pagination import apply_list_query
 from ..path_policy import ensure_path_allowed
 
 router = APIRouter(tags=["projects"])
@@ -211,8 +212,13 @@ class BrowseFilesystemResponse(BaseModel):
 
 
 @router.get("/projects", response_model=list[ProjectResponse])
-def list_projects():
-    """List all registered projects."""
+def list_projects(
+    limit: int = Query(100, ge=1, le=1000),
+    offset: int = Query(0, ge=0),
+    sort: str | None = Query(None),
+    q: str | None = Query(None),
+):
+    """List all registered projects with optional pagination, sorting, and search."""
     projects = _manager.list_projects()
     result = []
     for p in projects:
@@ -221,7 +227,14 @@ def list_projects():
             **p.to_dict(),
             has_model=has_model,
         ))
-    return result
+    return apply_list_query(
+        result,
+        limit=limit,
+        offset=offset,
+        sort=sort,
+        q=q,
+        search_fields=("name", "path", "id", "language"),
+    )
 
 
 @router.get("/portfolio", response_model=PortfolioResponse)

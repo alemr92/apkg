@@ -1,6 +1,7 @@
 """Unified API error envelope and exception handlers (BE-02)."""
 from __future__ import annotations
 
+import time
 import uuid
 from typing import Any
 
@@ -9,6 +10,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from .logging_config import configure_logging, request_id_var
+
+_server_logger = configure_logging()
 
 
 _STATUS_CODES: dict[int, str] = {
@@ -77,7 +82,26 @@ def register_error_handlers(app: FastAPI) -> None:
     async def attach_request_id(request: Request, call_next):
         rid = request.headers.get("x-request-id", "").strip() or uuid.uuid4().hex[:12]
         request.state.request_id = rid
-        response = await call_next(request)
+        token = request_id_var.set(rid)
+        t0 = time.perf_counter()
+        try:
+            response = await call_next(request)
+        finally:
+            request_id_var.reset(token)
+        duration_ms = round((time.perf_counter() - t0) * 1000, 2)
+        _server_logger.info(
+            "%s %s -> %s",
+            request.method,
+            request.url.path,
+            response.status_code,
+            extra={
+                "request_id": rid,
+                "method": request.method,
+                "path": request.url.path,
+                "status_code": response.status_code,
+                "duration_ms": duration_ms,
+            },
+        )
         response.headers.setdefault("X-Request-ID", rid)
         return response
 
