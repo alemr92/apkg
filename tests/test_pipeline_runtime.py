@@ -70,11 +70,11 @@ def test_pipeline_attaches_git_metadata(tmp_path: Path) -> None:
 
     root = tmp_path / "repo"
     _java_repo(root)
-    subprocess.run(["git", "init"], cwd=root, check=True, capture_output=True)
-    subprocess.run(["git", "config", "user.email", "apkg@example.test"], cwd=root, check=True)
-    subprocess.run(["git", "config", "user.name", "APKG Test"], cwd=root, check=True)
-    subprocess.run(["git", "add", "."], cwd=root, check=True)
-    subprocess.run(["git", "commit", "-m", "initial import"], cwd=root, check=True, capture_output=True)
+    subprocess.run(["git", "init"], cwd=root, check=True, stdin=subprocess.DEVNULL, capture_output=True)
+    subprocess.run(["git", "config", "user.email", "apkg@example.test"], cwd=root, check=True, stdin=subprocess.DEVNULL, capture_output=True)
+    subprocess.run(["git", "config", "user.name", "APKG Test"], cwd=root, check=True, stdin=subprocess.DEVNULL, capture_output=True)
+    subprocess.run(["git", "add", "."], cwd=root, check=True, stdin=subprocess.DEVNULL, capture_output=True)
+    subprocess.run(["git", "commit", "-m", "initial import"], cwd=root, check=True, stdin=subprocess.DEVNULL, capture_output=True)
 
     result = Pipeline(enable_semgrep=False).run(root)
 
