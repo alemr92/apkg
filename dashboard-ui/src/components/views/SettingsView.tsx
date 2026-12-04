@@ -17,6 +17,7 @@ import { useDashboardStore } from '@/state/dashboardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { api } from '@/lib/api';
 import { PageHeader, PremiumCard, StatusPill } from '@/components/premium';
+import { FormField } from '@/components/shared/FormField';
 
 type SettingsTab =
   | 'profile'
@@ -352,32 +353,28 @@ export function SettingsView() {
                 <h3 className="mb-3 text-sm font-semibold text-[var(--foreground)]">
                   {t.get('settingsView.typographyTitle')}
                 </h3>
-                <div>
-                  <label
-                    htmlFor="settings-font-family"
-                    className="mb-1 block text-xs font-semibold text-[var(--muted-foreground)]"
-                  >
-                    {t.get('settingsView.fontFamily')}
-                  </label>
-                  <select
-                    id="settings-font-family"
-                    value={font}
-                    onChange={(event) => {
-                      setFont(event.target.value);
-                      document.body.style.fontFamily =
-                        event.target.value === 'IBM Plex Sans'
-                          ? '"IBM Plex Sans", sans-serif'
-                          : event.target.value === 'Geist'
-                            ? 'Geist, sans-serif'
-                            : 'Inter, sans-serif';
-                    }}
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
-                  >
-                    <option value="Inter">Inter</option>
-                    <option value="Geist">Geist</option>
-                    <option value="IBM Plex Sans">IBM Plex Sans</option>
-                  </select>
-                </div>
+                <FormField id="settings-font-family" label={t.get('settingsView.fontFamily')}>
+                  {(fieldProps) => (
+                    <select
+                      {...fieldProps}
+                      value={font}
+                      onChange={(event) => {
+                        setFont(event.target.value);
+                        document.body.style.fontFamily =
+                          event.target.value === 'IBM Plex Sans'
+                            ? '"IBM Plex Sans", sans-serif'
+                            : event.target.value === 'Geist'
+                              ? 'Geist, sans-serif'
+                              : 'Inter, sans-serif';
+                      }}
+                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
+                    >
+                      <option value="Inter">Inter</option>
+                      <option value="Geist">Geist</option>
+                      <option value="IBM Plex Sans">IBM Plex Sans</option>
+                    </select>
+                  )}
+                </FormField>
               </PremiumCard>
             </>
           )}

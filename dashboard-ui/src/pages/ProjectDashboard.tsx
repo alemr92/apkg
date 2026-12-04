@@ -341,7 +341,7 @@ export default function ProjectDashboard() {
       )}
       {activeTab === 'classes' && (
         <PageTransition key="classes">
-          <ClassesView model={model} onSelectEntity={setSelectedEntity} />
+          <ClassesView model={model} projectId={projectId} onSelectEntity={setSelectedEntity} />
         </PageTransition>
       )}
       {activeTab === 'risks' && (

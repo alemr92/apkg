@@ -3,13 +3,30 @@ import type { AnalysisModel } from '@/types';
 import { Boxes, Search, X } from 'lucide-react';
 import { usePagination } from '@/hooks/usePagination';
 import { Pagination } from '@/components/ui/Pagination';
+import { DataTable2026, type DataTableColumn } from '@/components/ui/DataTable2026';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
+import { useSavedViews } from '@/hooks/useSavedViews';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDashboardStore } from '@/state/dashboardStore';
 
 interface ClassesViewProps {
   model: AnalysisModel;
+  projectId?: string;
   onSelectEntity?: (entity: any) => void;
+}
+
+interface ClassRow {
+  id: string;
+  name: string;
+  type: string;
+  typeLabel: string;
+  package: string;
+  methods: number;
+  loc: number | string;
+  complexity: number | string;
+  coupling: number;
+  risk: string | null;
+  raw: any;
 }
 
 const TYPE_KEYS: Record<string, string> = {
@@ -50,9 +67,12 @@ function classComplexity(cls: any): number {
   return cls?.complexity || 0;
 }
 
-export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
+export function ClassesView({ model, projectId, onSelectEntity }: ClassesViewProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
+  const [viewName, setViewName] = useState('');
+  const [activePreset, setActivePreset] = useState('');
+  const { presets, saveView, deleteView } = useSavedViews(projectId, 'classes');
   const componentType = useDashboardStore((s) => s.filters.componentType);
   const setFilters = useDashboardStore((s) => s.setFilters);
 
@@ -111,6 +131,110 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
 
   const pagination = usePagination(filtered, 25);
 
+  const applyPreset = (id: string) => {
+    setActivePreset(id);
+    const preset = presets.find((item) => item.id === id);
+    if (!preset) return;
+    setSearch(preset.query);
+    setFilters({ componentType: preset.filters.componentType || null });
+  };
+
+  const handleSaveView = () => {
+    const saved = saveView(viewName, {
+      query: search,
+      filters: { componentType: componentType || '' },
+    });
+    if (saved) {
+      setActivePreset(saved.id);
+      setViewName('');
+    }
+  };
+
+  const handleDeleteView = () => {
+    if (!activePreset) return;
+    deleteView(activePreset);
+    setActivePreset('');
+  };
+
+  const rows: ClassRow[] = pagination.pageItems.map((cls: any, index: number) => {
+    const type = cls.stereotype || cls.kind || 'class';
+    const loc = classLoc(cls);
+    const complexity = classComplexity(cls);
+    return {
+      id: `${cls.package || ''}-${cls.name}-${index}`,
+      name: cls.name,
+      type,
+      typeLabel: t.get(TYPE_KEYS[type.toLowerCase()] ?? 'classesView.types.class'),
+      package: cls.package || '—',
+      methods: cls.methods?.length || 0,
+      loc: loc || '—',
+      complexity: cls.methods?.length ? complexity : '—',
+      coupling: (cls.coupling_metrics?.fan_in || 0) + (cls.coupling_metrics?.fan_out || 0),
+      risk: smellsByEntity.get(cls.name) || null,
+      raw: cls,
+    };
+  });
+
+  const columns: DataTableColumn<ClassRow>[] = [
+    {
+      key: 'name',
+      label: t.get('classesView.columns.name'),
+      render: (row) => <span className="font-medium text-[var(--foreground)]">{row.name}</span>,
+    },
+    {
+      key: 'typeLabel',
+      label: t.get('classesView.columns.type'),
+      render: (row) => (
+        <span className="font-semibold" style={{ color: typeColor(row.type.toLowerCase()) }}>
+          {row.typeLabel}
+        </span>
+      ),
+    },
+    {
+      key: 'package',
+      label: t.get('classesView.columns.package'),
+      render: (row) => (
+        <span className="block max-w-[220px] truncate font-mono text-[10px] text-[var(--faint-foreground)]">
+          {row.package}
+        </span>
+      ),
+    },
+    {
+      key: 'methods',
+      label: t.get('classesView.columns.methods'),
+      render: (row) => <span className="tabular-nums text-[var(--muted-foreground)]">{row.methods}</span>,
+    },
+    {
+      key: 'loc',
+      label: t.get('classesView.columns.loc'),
+      render: (row) => <span className="tabular-nums text-[var(--muted-foreground)]">{row.loc}</span>,
+    },
+    {
+      key: 'complexity',
+      label: t.get('classesView.columns.complexity'),
+      render: (row) => <span className="tabular-nums text-[var(--muted-foreground)]">{row.complexity}</span>,
+    },
+    {
+      key: 'coupling',
+      label: t.get('classesView.columns.coupling'),
+      render: (row) => <span className="tabular-nums text-[var(--muted-foreground)]">{row.coupling}</span>,
+    },
+    {
+      key: 'risk',
+      label: t.get('classesView.columns.risk'),
+      render: (row) =>
+        row.risk ? (
+          <StatusPill
+            tone={row.risk === 'critical' || row.risk === 'high' ? 'coral' : row.risk === 'medium' ? 'gold' : 'teal'}
+          >
+            {t.get(`severity.${row.risk}`)}
+          </StatusPill>
+        ) : (
+          <span className="text-[var(--faint-foreground)]">—</span>
+        ),
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -152,6 +276,46 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
         }
       />
 
+      <div className="flex flex-wrap items-center gap-2" data-testid="saved-views">
+        <select
+          aria-label={t.get('classesView.savedViews.label')}
+          value={activePreset}
+          onChange={(event) => applyPreset(event.target.value)}
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-sm text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
+        >
+          <option value="">{t.get('classesView.savedViews.placeholder')}</option>
+          {presets.map((preset) => (
+            <option key={preset.id} value={preset.id}>
+              {preset.name}
+            </option>
+          ))}
+        </select>
+        <input
+          value={viewName}
+          onChange={(event) => setViewName(event.target.value)}
+          placeholder={t.get('classesView.savedViews.namePlaceholder')}
+          aria-label={t.get('classesView.savedViews.namePlaceholder')}
+          className="w-44 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-sm text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
+        />
+        <button
+          type="button"
+          onClick={handleSaveView}
+          disabled={!viewName.trim()}
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-40"
+        >
+          {t.get('classesView.savedViews.save')}
+        </button>
+        {activePreset && (
+          <button
+            type="button"
+            onClick={handleDeleteView}
+            className="rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
+          >
+            {t.get('classesView.savedViews.delete')}
+          </button>
+        )}
+      </div>
+
       {filtered.length === 0 ? (
         <EmptyState
           title={t.get('classesView.emptyTitle')}
@@ -161,77 +325,15 @@ export function ClassesView({ model, onSelectEntity }: ClassesViewProps) {
           icon={<Boxes size={20} aria-hidden="true" />}
         />
       ) : (
-        <PremiumCard className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-[var(--border)]">
-                  {[
-                    'name',
-                    'type',
-                    'package',
-                    'methods',
-                    'loc',
-                    'complexity',
-                    'coupling',
-                    'risk',
-                  ].map((column) => (
-                    <th
-                      key={column}
-                      className="px-4 py-2.5 text-left text-[11px] font-semibold text-[var(--muted-foreground)]"
-                    >
-                      {t.get(`classesView.columns.${column}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {pagination.pageItems.map((cls: any, index: number) => {
-                  const type = cls.stereotype || cls.kind || 'class';
-                  const coupling = (cls.coupling_metrics?.fan_in || 0) + (cls.coupling_metrics?.fan_out || 0);
-                  const risk = smellsByEntity.get(cls.name);
-                  const loc = classLoc(cls);
-                  const complexity = classComplexity(cls);
-                  return (
-                    <tr
-                      key={`${cls.package || ''}-${cls.name}-${index}`}
-                      onClick={() => onSelectEntity?.(cls)}
-                      className="cursor-pointer border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-muted)]"
-                    >
-                      <td className="px-4 py-2.5 font-medium text-[var(--foreground)]">{cls.name}</td>
-                      <td className="px-4 py-2.5">
-                        <span className="font-semibold" style={{ color: typeColor(type.toLowerCase()) }}>
-                          {t.get(TYPE_KEYS[type.toLowerCase()] ?? 'classesView.types.class')}
-                        </span>
-                      </td>
-                      <td className="max-w-[220px] truncate px-4 py-2.5 font-mono text-[10px] text-[var(--faint-foreground)]">
-                        {cls.package || '—'}
-                      </td>
-                      <td className="px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">
-                        {cls.methods?.length || 0}
-                      </td>
-                      <td className="px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">
-                        {loc || '—'}
-                      </td>
-                      <td className="px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">
-                        {cls.methods?.length ? complexity : '—'}
-                      </td>
-                      <td className="px-4 py-2.5 tabular-nums text-[var(--muted-foreground)]">{coupling}</td>
-                      <td className="px-4 py-2.5">
-                        {risk ? (
-                          <StatusPill tone={risk === 'critical' || risk === 'high' ? 'coral' : risk === 'medium' ? 'gold' : 'teal'}>
-                            {t.get(`severity.${risk}`)}
-                          </StatusPill>
-                        ) : (
-                          <span className="text-[var(--faint-foreground)]">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+        <PremiumCard className="overflow-hidden p-0">
+          <DataTable2026
+            columns={columns}
+            data={rows}
+            showToolbar
+            defaultDensity="compact"
+            onRowClick={(row) => onSelectEntity?.(row.raw)}
+            caption={t.get('classesView.title')}
+          />
           <Pagination
             page={pagination.page}
             pageCount={pagination.pageCount}
