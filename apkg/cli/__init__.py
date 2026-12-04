@@ -259,6 +259,127 @@ def mcp_cmd() -> None:
     mcp_main()
 
 
+def _resolve_home(home: Path | None) -> Path:
+    from apkg.workspace.database import get_apkg_home
+
+    return home.expanduser().resolve() if home is not None else get_apkg_home()
+
+
+@cli.command("backup")
+@click.option(
+    "--home",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="APKG home directory (defaults to APKG_HOME or ~/.apkg).",
+)
+@click.option(
+    "--out",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="Destination zip archive (defaults to ./apkg-backup.zip).",
+)
+def backup_cmd(home: Path | None, out: Path | None) -> None:
+    """Back up the local workspace database and encryption key."""
+    from apkg.server.hardening import export_workspace_backup
+
+    resolved_home = _resolve_home(home)
+    destination = (out or Path.cwd() / "apkg-backup.zip").expanduser()
+    try:
+        result = export_workspace_backup(resolved_home, destination)
+    except FileNotFoundError as exc:
+        click.echo(f"Error: {exc}", err=True)
+        raise SystemExit(1) from exc
+    click.echo(f"Backup written to {result['archive']}")
+    click.echo(f"Files: {result['files']} · SHA-256: {result['archive_sha256']}")
+    raise SystemExit(0)
+
+
+@cli.command("restore")
+@click.argument(
+    "archive",
+    type=click.Path(exists=True, file_okay=True, dir_okay=False, path_type=Path),
+)
+@click.option(
+    "--home",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="Target APKG home directory (defaults to APKG_HOME or ~/.apkg).",
+)
+@click.option("--yes", is_flag=True, help="Skip the overwrite confirmation.")
+def restore_cmd(archive: Path, home: Path | None, yes: bool) -> None:
+    """Restore the workspace database from a verified backup archive."""
+    from apkg.server.hardening import restore_workspace_backup
+
+    resolved_home = _resolve_home(home)
+    if not yes:
+        click.confirm(
+            f"This overwrites projects.db and .apkg.key in {resolved_home}. Continue?",
+            abort=True,
+        )
+    try:
+        result = restore_workspace_backup(archive.expanduser().resolve(), resolved_home)
+    except (ValueError, OSError) as exc:
+        click.echo(f"Error: {exc}", err=True)
+        raise SystemExit(1) from exc
+    click.echo(f"Restored {', '.join(result['restored'])} into {result['target']}")
+    raise SystemExit(0)
+
+
+@cli.command("diagnostics")
+@click.option(
+    "--home",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="APKG home directory (defaults to APKG_HOME or ~/.apkg).",
+)
+@click.option(
+    "--out",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="Destination zip archive (defaults to ./apkg-diagnostics.zip).",
+)
+@click.option(
+    "--logs",
+    type=click.Path(exists=True, file_okay=True, dir_okay=False, path_type=Path),
+    default=None,
+    help="Optional log file to redact and include.",
+)
+def diagnostics_cmd(home: Path | None, out: Path | None, logs: Path | None) -> None:
+    """Export a redacted diagnostic bundle without secret values."""
+    from apkg.server.hardening import export_diagnostic_bundle
+
+    resolved_home = _resolve_home(home)
+    destination = (out or Path.cwd() / "apkg-diagnostics.zip").expanduser()
+    extra_logs = logs.read_text(encoding="utf-8", errors="replace") if logs is not None else ""
+    path = export_diagnostic_bundle(resolved_home, destination, extra_logs)
+    click.echo(f"Diagnostic bundle written to {path}")
+    raise SystemExit(0)
+
+
+@cli.command("cleanup")
+@click.option(
+    "--home",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="APKG home directory (defaults to APKG_HOME or ~/.apkg).",
+)
+@click.option("--keep-db", is_flag=True, help="Keep projects.db and the encryption key.")
+@click.option("--yes", is_flag=True, help="Skip the deletion confirmation.")
+def cleanup_cmd(home: Path | None, keep_db: bool, yes: bool) -> None:
+    """Remove local caches, workspaces and optionally the database."""
+    from apkg.server.hardening import cleanup_workspace_data
+
+    resolved_home = _resolve_home(home)
+    if not yes:
+        click.confirm(
+            f"This deletes local APKG data under {resolved_home}. Continue?",
+            abort=True,
+        )
+    result = cleanup_workspace_data(resolved_home, keep_db=keep_db)
+    click.echo(f"Removed {result['removed_entries']} entries from {resolved_home}")
+    raise SystemExit(0)
+
+
 def main() -> None:
     cli()
 
