@@ -1,0 +1,55 @@
+"""Attach deterministic quality signals to a completed APKG model.
+
+The duplication (AN-08) and dead-code (AN-09) detectors existed as standalone
+modules but were never executed by the analysis pipeline, so their findings
+never reached the API, the UI or the exported reports. This module is the single
+integration point: it runs both detectors against the analyzed source tree and
+records their result (or an explicit failure) on the model.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from .cpd_detector import detect_duplication
+from .dead_code_detector import detect_dead_code
+
+
+def attach_quality_signals(
+    model: dict[str, Any],
+    repo_path: str | Path,
+    *,
+    min_lines: int = 6,
+) -> dict[str, Any]:
+    """Run quality detectors and attach their findings to ``model``.
+
+    Returns a status mapping so callers can distinguish "no findings" from
+    "analysis could not run" without inventing data.
+    """
+    status: dict[str, Any] = {}
+
+    try:
+        duplication = detect_duplication(Path(repo_path), min_lines=min_lines)
+        model["duplication_analysis"] = duplication
+        status["duplication"] = {
+            "available": True,
+            "blocks": len(duplication.get("blocks") or []),
+            "duplication_pct": duplication.get("duplication_pct", 0.0),
+        }
+    except Exception as exc:  # pragma: no cover - defensive, exercised with a bad path
+        model["duplication_analysis"] = None
+        status["duplication"] = {"available": False, "error": str(exc)}
+
+    try:
+        findings = detect_dead_code(model)
+        model["dead_code_analysis"] = {
+            "findings": findings,
+            "count": len(findings),
+        }
+        status["dead_code"] = {"available": True, "count": len(findings)}
+    except Exception as exc:  # pragma: no cover - defensive
+        model["dead_code_analysis"] = None
+        status["dead_code"] = {"available": False, "error": str(exc)}
+
+    model["quality_signals_status"] = status
+    return status

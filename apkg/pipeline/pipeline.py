@@ -20,6 +20,7 @@ from apkg.parsers import LanguageRegistry
 from apkg.scanner import Scanner
 from apkg.semgrep.scanner import SemgrepScanner
 from apkg.enrichment.enricher import enrich_model
+from apkg.analysis.quality_signals import attach_quality_signals
 
 
 class PipelineError(Exception):
@@ -455,6 +456,21 @@ class Pipeline:
             except Exception as e:
                 collector.add_error(ErrorCode.MODEL_001, f"Enrichment failed: {str(e)}", step="enrichment")
             timing["enrichment"] = time.perf_counter() - t0
+
+            # Duplication (AN-08) and dead-code (AN-09) findings are derived
+            # from the real source tree and the enriched model. They must be
+            # computed here so the API, UI and exports all share one source.
+            t0 = time.perf_counter()
+            prog("Detecting duplication and dead code...")
+            try:
+                attach_quality_signals(model, repo_path)
+            except Exception as e:
+                collector.add_error(
+                    ErrorCode.MODEL_001,
+                    f"Quality signal detection failed: {str(e)}",
+                    step="quality_signals",
+                )
+            timing["quality_signals"] = time.perf_counter() - t0
 
             if self.enable_git:
                 t0 = time.perf_counter()
