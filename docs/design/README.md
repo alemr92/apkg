@@ -1,7 +1,7 @@
 # Índice de documentación de diseño y arquitectura (`docs/design`)
 
-**Estado:** Activo  
-**Última revisión:** 2 de diciembre de 2026
+**Estado:** Activo
+**Última revisión:** 4 de diciembre de 2026
 
 | Documento | Propósito | Estado | Propietario |
 | --- | --- | --- | --- |
@@ -10,3 +10,10 @@
 | [`17_REFERENCE_REPO_ROADMAP.md`](./17_REFERENCE_REPO_ROADMAP.md) | Decisiones de arquitectura y lista anti-repetición | Activo | Arquitectura |
 | [`18_ANALYZER_EVALUATION.md`](./18_ANALYZER_EVALUATION.md) | Evaluación técnica de parsers y analizadores opcionales | Activo | Motor de análisis |
 | [`22_HONEST_LIMITS.md`](./22_HONEST_LIMITS.md) | Qué no hace APKG, modelo de amenazas y límites locales | Activo | Producto / Veracidad |
+| [`23_BACKLOG_INTEGRATION_STATUS.md`](./23_BACKLOG_INTEGRATION_STATUS.md) | Auditoría de integración del backlog 21 y trabajo pendiente real | Activo | Producto / Ingeniería |
+
+## Notas de mantenimiento
+
+- El contenido histórico del backlog `21_PROJECT_WIDE_EVOLUTION_BACKLOG.md` se conserva en git (`git show 7cc15ebe:docs/design/21_PROJECT_WIDE_EVOLUTION_BACKLOG.md`); su estado verificable vive en el documento 23.
+- Los documentos 19 y 20 se retiraron por estar superados por el 23 y por la implementación real.
+- `scripts/check_docs_claims.py` verifica que los enlaces de este índice y las rutas citadas existan.
