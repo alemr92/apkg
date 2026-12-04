@@ -4,6 +4,8 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
+from .findings import collect_model_findings
+
 SARIF_SCHEMA = "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json"
 
 _SEVERITY_TO_LEVEL: dict[str, str] = {
@@ -32,33 +34,8 @@ def _extract_line(item: dict[str, Any]) -> int:
 
 
 def _collect_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
-    findings: list[dict[str, Any]] = []
-
-    smells = (model.get("smell_analysis") or {}).get("smells")
-    if not isinstance(smells, list):
-        smells = ((model.get("architecture_analysis") or {}).get("smells_new") or {}).get("detected")
-    if isinstance(smells, list):
-        for item in smells:
-            if isinstance(item, dict):
-                findings.append(item)
-
-    vulns = model.get("vulnerabilities")
-    if isinstance(vulns, list):
-        for vuln in vulns:
-            if isinstance(vuln, dict):
-                findings.append(
-                    {
-                        "type": vuln.get("rule_id") or vuln.get("id") or "vulnerability",
-                        "severity": vuln.get("severity", "high"),
-                        "entity": vuln.get("component") or vuln.get("entity") or "",
-                        "file_path": vuln.get("file_path") or vuln.get("file") or "",
-                        "line": vuln.get("line"),
-                        "description": vuln.get("description") or vuln.get("message") or "Security vulnerability",
-                        "recommendation": vuln.get("recommendation") or "",
-                    }
-                )
-
-    return findings
+    """Backward-compatible alias for the shared findings collector."""
+    return collect_model_findings(model)
 
 
 @dataclass(frozen=True, slots=True)

@@ -432,8 +432,24 @@ export const api = {
     return response.blob();
   },
 
-  exportInteractiveHtml: async (id: string): Promise<Blob> => {
-    const url = `${API_BASE}/projects/${id}/export/html-interactive`;
+  exportFindingsCSV: async (id: string): Promise<Blob> => {
+    const url = `${API_BASE}/projects/${id}/export/findings.csv`;
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: { ...authHeaders() },
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new APIError(
+        errorData.detail || `CSV export failed: ${response.statusText}`,
+        response.status,
+        errorData,
+      );
+    }
+    return response.blob();
+  },
+
+  exportInteractiveHtml: async (id: string): Promise<Blob> => {    const url = `${API_BASE}/projects/${id}/export/html-interactive`;
     const response = await fetch(url, {
       method: 'GET',
       headers: { ...authHeaders() },

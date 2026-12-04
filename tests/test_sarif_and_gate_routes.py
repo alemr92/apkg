@@ -72,3 +72,11 @@ def test_sarif_and_quality_gate_routes(tmp_path: Path, monkeypatch):
     gate = gate_res.json()
     assert gate["status"] == "PASS"
     assert gate["technical_debt_minutes"] == 30
+
+    csv_res = client.get(f"/api/projects/{project_id}/export/findings.csv")
+    assert csv_res.status_code == 200
+    assert "text/csv" in csv_res.headers["content-type"]
+    assert csv_res.text.splitlines()[0] == (
+        "severity,type,entity,file_path,line,confidence,description"
+    )
+    assert "long_method" in csv_res.text

@@ -7,6 +7,7 @@ from .components_exporter import ComponentsExporter
 from .confluence_exporter import ConfluenceExporter
 from .csv_exporter import FindingsCSVExporter
 from .endpoints_exporter import EndpointsExporter
+from .findings import collect_model_findings
 from .dataflow_exporter import DataFlowExporter
 from .html_report_exporter import HTMLReportExporter
 from .interactive_html_exporter import InteractiveHTMLExporter
@@ -43,4 +44,5 @@ __all__ = [
 	"PDFTechnicalReportExporter",
 	"SARIFExporter",
 	"SummaryJSONExporter",
+	"collect_model_findings",
 ]

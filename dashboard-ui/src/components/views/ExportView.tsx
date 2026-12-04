@@ -98,7 +98,12 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
           `${projectName}-analysis.json`,
         );
       } else if (type === 'csv') {
-        downloadBlob(new Blob([buildCSV(model, projectName)], { type: 'text/csv' }), `${projectName}-analysis.csv`);
+        try {
+          const blob = await api.exportFindingsCSV(projectId);
+          downloadBlob(blob, `${projectName}-findings.csv`);
+        } catch {
+          downloadBlob(new Blob([buildCSV(model, projectName)], { type: 'text/csv' }), `${projectName}-analysis.csv`);
+        }
       } else if (type === 'markdown') {
         downloadBlob(new Blob([buildMarkdown(model, projectName)], { type: 'text/markdown' }), `${projectName}-report.md`);
       } else if (type === 'html') {

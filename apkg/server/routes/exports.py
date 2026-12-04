@@ -8,6 +8,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict
 
 from apkg.exporters.application_dossier_exporter import ApplicationDossierExporter
+from apkg.exporters.csv_exporter import FindingsCSVExporter
 from apkg.exporters.interactive_html_exporter import InteractiveHTMLExporter
 from apkg.exporters.sarif_exporter import SARIFExporter
 from apkg.workspace import WorkspaceManager
@@ -191,6 +192,34 @@ def export_interactive_html(project_id: str):
         content=html,
         media_type="text/html; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{project_id}-interactive.html"'},
+    )
+
+
+@router.get(
+    "/projects/{project_id}/export/findings.csv",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "Findings exported as deterministic CSV",
+            "content": {"text/csv": {"schema": {"type": "string"}}},
+        }
+    },
+)
+def export_findings_csv(project_id: str):
+    """Export smells, vulnerabilities, dead code and duplication as CSV (RP-15)."""
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    model = _manager.load_model(project_id)
+    if not model:
+        raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
+
+    payload = FindingsCSVExporter().export(model)
+    return Response(
+        content=payload,
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{project_id}-findings.csv"'},
     )
 
 
