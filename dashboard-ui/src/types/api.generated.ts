@@ -479,6 +479,10 @@ export interface ApiOperations {
     request: never;
     response: unknown;
   };
+  "get /api/projects/{project_id}/export/findings.csv": {
+    request: never;
+    response: unknown;
+  };
   "get /api/projects/{project_id}/export/html-interactive": {
     request: never;
     response: unknown;
