@@ -52,12 +52,12 @@ describe('DataTable2026 (DS-07, A11Y-04)', () => {
     expect(onRowClick).toHaveBeenCalledWith(ROWS[0]);
 
     // Density toggle
-    const densityBtn = screen.getByRole('button', { name: 'Comfortable' });
+    const densityBtn = screen.getByRole('button', { name: /^(Cómoda|Comfortable)$/ });
     fireEvent.click(densityBtn);
-    expect(screen.getByRole('button', { name: 'Compact' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^(Compacta|Compact)$/ })).toHaveAttribute('aria-pressed', 'true');
 
     // Column toggle
-    fireEvent.click(screen.getByRole('button', { name: 'Columns' }));
+    fireEvent.click(screen.getByRole('button', { name: /^(Columnas|Columns)$/ }));
     const scoreCheckbox = screen.getByRole('checkbox', { name: 'Score' });
     fireEvent.click(scoreCheckbox);
     expect(screen.queryByRole('columnheader', { name: /Score/i })).not.toBeInTheDocument();

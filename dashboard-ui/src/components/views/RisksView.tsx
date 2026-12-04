@@ -116,6 +116,21 @@ export function RisksView({ model }: RisksViewProps) {
     [risks],
   );
 
+  const duplicationAnalysis = (model as any)?.duplication_analysis as
+    | { duplication_pct?: number; total_lines?: number; blocks?: any[] }
+    | null
+    | undefined;
+  const deadCodeAnalysis = (model as any)?.dead_code_analysis as
+    | { findings?: any[]; count?: number }
+    | null
+    | undefined;
+  const duplicationBlocks = Array.isArray(duplicationAnalysis?.blocks)
+    ? duplicationAnalysis?.blocks ?? []
+    : [];
+  const deadCodeFindings = Array.isArray(deadCodeAnalysis?.findings)
+    ? deadCodeAnalysis?.findings ?? []
+    : [];
+
   const donutData = SEVERITY_KEYS.filter((key) => counts[key] > 0).map((key) => ({
     key,
     name: t.get(`risksView.severities.${key}`),
@@ -163,6 +178,105 @@ export function RisksView({ model }: RisksViewProps) {
             </p>
           </PremiumCard>
         ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2" data-testid="quality-signals">
+        <PremiumCard className="p-5">
+          <h3 className="text-sm font-semibold text-[var(--foreground)]">
+            {t.get('risksView.quality.duplicationTitle')}
+          </h3>
+          <p className="mt-1 text-xs text-[var(--muted-foreground)]">
+            {t.get('risksView.quality.duplicationDesc')}
+          </p>
+          {duplicationAnalysis === null || duplicationAnalysis === undefined ? (
+            <p className="mt-3 text-xs text-[var(--muted-foreground)]">
+              {t.get('risksView.quality.duplicationUnavailable')}
+            </p>
+          ) : (
+            <>
+              <div className="mt-3 flex flex-wrap items-baseline gap-3">
+                <span className="text-2xl font-semibold tabular-nums text-[var(--foreground)]">
+                  {Number(duplicationAnalysis.duplication_pct || 0).toFixed(2)}%
+                </span>
+                <span className="text-xs text-[var(--muted-foreground)]">
+                  {t.get('risksView.quality.duplicationPct')}
+                </span>
+                <span className="text-xs text-[var(--muted-foreground)]">
+                  {t.replace(t.get('risksView.quality.duplicationBlocks'), {
+                    count: duplicationBlocks.length,
+                  })}
+                </span>
+              </div>
+              {duplicationBlocks.length === 0 ? (
+                <p className="mt-3 text-xs text-[var(--muted-foreground)]">
+                  {t.get('risksView.quality.duplicationEmpty')}
+                </p>
+              ) : (
+                <ul className="mt-3 space-y-1.5">
+                  {duplicationBlocks.slice(0, 3).map((block, index) => (
+                    <li
+                      key={`${block.file_a}-${block.start_line_a}-${index}`}
+                      className="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 font-mono text-[10px] text-[var(--foreground)]"
+                    >
+                      {t.replace(t.get('risksView.quality.blockLocation'), {
+                        a: block.file_a || t.get('risksView.quality.noFile'),
+                        la: block.start_line_a ?? '?',
+                        b: block.file_b || t.get('risksView.quality.noFile'),
+                        lb: block.start_line_b ?? '?',
+                      })}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </PremiumCard>
+
+        <PremiumCard className="p-5">
+          <h3 className="text-sm font-semibold text-[var(--foreground)]">
+            {t.get('risksView.quality.deadCodeTitle')}
+          </h3>
+          <p className="mt-1 text-xs text-[var(--muted-foreground)]">
+            {t.get('risksView.quality.deadCodeDesc')}
+          </p>
+          {deadCodeAnalysis === null || deadCodeAnalysis === undefined ? (
+            <p className="mt-3 text-xs text-[var(--muted-foreground)]">
+              {t.get('risksView.quality.deadCodeUnavailable')}
+            </p>
+          ) : (
+            <>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="text-2xl font-semibold tabular-nums text-[var(--foreground)]">
+                  {deadCodeFindings.length}
+                </span>
+                <span className="text-xs text-[var(--muted-foreground)]">
+                  {t.get('risksView.quality.deadCodeCount')}
+                </span>
+              </div>
+              {deadCodeFindings.length === 0 ? (
+                <p className="mt-3 text-xs text-[var(--muted-foreground)]">
+                  {t.get('risksView.quality.deadCodeEmpty')}
+                </p>
+              ) : (
+                <ul className="mt-3 space-y-1.5">
+                  {deadCodeFindings.slice(0, 5).map((finding, index) => (
+                    <li
+                      key={`${finding.symbol}-${index}`}
+                      className="flex items-center justify-between gap-2 rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1"
+                    >
+                      <span className="truncate font-mono text-[11px] text-[var(--foreground)]">
+                        {finding.symbol}
+                      </span>
+                      <span className="shrink-0 font-mono text-[10px] text-[var(--muted-foreground)]">
+                        {finding.file ? `${finding.file}${finding.line ? `:${finding.line}` : ''}` : '—'}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </PremiumCard>
       </div>
 
       <div className="grid grid-cols-12 gap-4">

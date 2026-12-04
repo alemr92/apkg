@@ -252,6 +252,41 @@ export interface AnalysisModel {
   entities: EntityMap;
   endpoints?: Endpoint[];
   architecture_analysis?: ArchitectureAnalysis;
+  universal?: {
+    classes?: Entity[];
+    endpoints?: Endpoint[];
+    [key: string]: unknown;
+  };
+  smell_analysis?: {
+    smells?: Array<Record<string, unknown>>;
+    [key: string]: unknown;
+  };
+  duplication_analysis?: {
+    duplication_pct?: number;
+    total_files?: number;
+    total_lines?: number;
+    duplicated_lines?: number;
+    blocks?: Array<{
+      file_a?: string;
+      start_line_a?: number;
+      file_b?: string;
+      start_line_b?: number;
+      line_count?: number;
+      fingerprint?: string;
+    }>;
+  } | null;
+  dead_code_analysis?: {
+    count?: number;
+    findings?: Array<{
+      symbol?: string;
+      kind?: string;
+      file?: string;
+      line?: number;
+      confidence?: string;
+      reason?: string;
+    }>;
+  } | null;
+  quality_signals_status?: Record<string, unknown>;
   stack?: {
     language: string;
     framework: string;

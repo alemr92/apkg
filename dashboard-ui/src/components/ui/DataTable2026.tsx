@@ -36,7 +36,7 @@ export function DataTable2026<T extends Record<string, any>>({
   defaultSort,
   onRowClick,
   actions,
-  actionsLabel = 'Actions',
+  actionsLabel,
   caption,
   showToolbar = false,
   defaultDensity = 'comfortable',
@@ -114,7 +114,7 @@ export function DataTable2026<T extends Record<string, any>>({
           style={{ borderColor: 'var(--border)' }}
         >
           <span className="text-xs text-[var(--muted-foreground)]">
-            {sorted.length}
+            {t.replace(t.get('dataTable.rows'), { count: sorted.length })}
           </span>
           <div className="relative flex items-center gap-2">
             <button
@@ -125,7 +125,9 @@ export function DataTable2026<T extends Record<string, any>>({
               aria-pressed={density === 'compact'}
             >
               <SlidersHorizontal size={12} aria-hidden="true" />
-              {density === 'compact' ? 'Compact' : 'Comfortable'}
+              {density === 'compact'
+                ? t.get('dataTable.densityCompact')
+                : t.get('dataTable.densityComfortable')}
             </button>
             <button
               type="button"
@@ -135,7 +137,7 @@ export function DataTable2026<T extends Record<string, any>>({
               aria-expanded={columnsOpen}
             >
               <Columns3 size={12} aria-hidden="true" />
-              Columns
+              {t.get('dataTable.columns')}
             </button>
             {columnsOpen && (
               <div
@@ -212,7 +214,7 @@ export function DataTable2026<T extends Record<string, any>>({
                 className="text-right px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.1em]"
                 style={{ color: 'var(--muted-foreground)' }}
               >
-                {actionsLabel}
+                {actionsLabel || t.get('dataTable.actions')}
               </th>
             )}
           </tr>
