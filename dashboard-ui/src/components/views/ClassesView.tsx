@@ -7,6 +7,7 @@ import { DataTable2026, type DataTableColumn } from '@/components/ui/DataTable20
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 import { useSavedViews } from '@/hooks/useSavedViews';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useViewFilters } from '@/hooks/useViewFilters';
 import { useDashboardStore } from '@/state/dashboardStore';
 
 interface ClassesViewProps {
@@ -69,7 +70,9 @@ function classComplexity(cls: any): number {
 
 export function ClassesView({ model, projectId, onSelectEntity }: ClassesViewProps) {
   const { t } = useTranslation();
-  const [search, setSearch] = useState('');
+  const { state: viewState, setState: setViewFilters } = useViewFilters();
+  const search = viewState.q;
+  const setSearch = (value: string) => setViewFilters({ q: value });
   const [viewName, setViewName] = useState('');
   const [activePreset, setActivePreset] = useState('');
   const { presets, saveView, deleteView } = useSavedViews(projectId, 'classes');

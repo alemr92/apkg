@@ -10,6 +10,7 @@ import { ClassesView } from '../components/views/ClassesView.tsx';
 import { RisksView } from '../components/views/RisksView.tsx';
 import { useAnalysisModel } from '../hooks';
 import { useViewState } from '../hooks/useViewState';
+import { ViewFiltersProvider } from '../hooks/useViewFilters';
 import { useDashboardStore } from '../state/dashboardStore';
 import { useSearchStore } from '../state/searchStore';
 import { useTranslation } from '../hooks/useTranslation';
@@ -303,6 +304,7 @@ export default function ProjectDashboard() {
   };
 
   const main = (
+    <ViewFiltersProvider>
     <div className="px-3 sm:px-6 md:px-8 py-4 sm:py-8 space-y-6 sm:space-y-8 w-full max-w-none min-w-0">
       {activeTab === 'overview' && (
         <PageTransition key="overview">
@@ -404,6 +406,7 @@ export default function ProjectDashboard() {
         </PageTransition>
       )}
     </div>
+    </ViewFiltersProvider>
   );
 
   const entityRisks =

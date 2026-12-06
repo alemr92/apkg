@@ -8,6 +8,7 @@ import type { AnalysisModel } from '@/types';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 import { FindingProvenance } from '@/components/shared/FindingProvenance';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useViewFilters } from '@/hooks/useViewFilters';
 
 interface RisksViewProps {
   model: AnalysisModel;
@@ -39,8 +40,14 @@ const SEVERITY_KEYS = ['critical', 'high', 'medium', 'low', 'info'];
 
 export function RisksView({ model }: RisksViewProps) {
   const { t } = useTranslation();
-  const [search, setSearch] = useState('');
-  const [severityFilter, setSeverityFilter] = useState<string>('all');
+  const { state: viewState, setState: setViewFilters } = useViewFilters();
+  const search = viewState.q;
+  const severityFilter = viewState.severity || 'all';
+  const setSearch = (value: string) => setViewFilters({ q: value });
+  const setSeverityFilter = (value: string | ((previous: string) => string)) => {
+    const next = typeof value === 'function' ? value(severityFilter) : value;
+    setViewFilters({ severity: next === 'all' ? '' : next });
+  };
   const [onlySolid, setOnlySolid] = useState(false);
   const [selectedRisk, setSelectedRisk] = useState<any>(null);
   const [reviewedRisks, setReviewedRisks] = useState<string[]>(() => {

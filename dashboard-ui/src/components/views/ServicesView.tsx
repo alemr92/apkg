@@ -9,6 +9,7 @@ import { Drawer2026, DrawerSection } from '../ui/Drawer2026.tsx';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 import { computeVirtualWindow } from '@/lib/virtualRows';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useViewFilters } from '@/hooks/useViewFilters';
 import { DiagramExportControls } from '@/components/ui/DiagramExportControls';
 import { downloadFlowAsPng } from '@/lib/diagramExport';
 
@@ -98,8 +99,12 @@ const nodeTypes = { serviceNode: ServiceGraphNode };
 
 export function ServicesView({ model }: ServicesViewProps) {
   const { t } = useTranslation();
-  const [viewMode, setViewMode] = useState<ViewMode>('grid');
-  const [search, setSearch] = useState('');
+  const { state: viewState, setState: setViewFilters } = useViewFilters();
+  const viewMode: ViewMode =
+    viewState.view === 'table' || viewState.view === 'graph' ? viewState.view : 'grid';
+  const setViewMode = (mode: ViewMode) => setViewFilters({ view: mode === 'grid' ? '' : mode });
+  const search = viewState.q;
+  const setSearch = (value: string) => setViewFilters({ q: value });
   const [drawerService, setDrawerService] = useState<any>(null);
   const [drawerTab, setDrawerTab] = useState(0);
   const navigate = useNavigate();
