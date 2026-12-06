@@ -84,13 +84,14 @@ class TestJobQueue:
         assert job.status == JobStatus.CANCELLED
 
     @pytest.mark.asyncio
-    async def test_cancel_running_job_fails(self, queue):
+    async def test_cancel_running_job_sets_token(self, queue):
         job = Job(priority=JobPriority.NORMAL, created_at=time.time(), type="test")
         job.status = JobStatus.RUNNING
         await queue.put(job)
-        
+
         result = await queue.cancel(job.id)
-        assert result is False
+        assert result is True
+        assert job.cancel_event.is_set()
 
     @pytest.mark.asyncio
     async def test_has_pending_for(self, queue):

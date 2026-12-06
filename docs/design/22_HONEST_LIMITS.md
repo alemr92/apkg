@@ -14,7 +14,7 @@
 | **Analizadores opcionales** | Semgrep, PyDriller, Lizard, WeasyPrint, PostgreSQL y Cargo/Rust pueden no estar instalados | `GET /api/capabilities` informa exactamente qué está disponible; la UI muestra «no disponible» en lugar de simular resultados. |
 | **Integraciones externas** | Jira y Slack solo almacenan credenciales locales si se configuran | No hay sincronización bidireccional ni entrega automática por SMTP/webhooks externos en el modo local-first. |
 | **Modelo de despliegue** | Local-first mono-usuario | No hay multi-tenancy en la nube ni telemetría remota por defecto. |
-| **Cancelación de jobs** | Solo pueden cancelarse jobs en estado `pending` (`409` si ya están `running`) | Los análisis en ejecución corren en un pool de hilos y no se interrumpen a la fuerza ni se finge su cancelación. |
+| **Cancelación de jobs** | `pending` se cancela al instante; `running` responde `202` y se detiene en el siguiente checkpoint cooperativo | Los análisis comprueban un token entre etapas y por archivo; no se mata el hilo a la fuerza, así que una cancelación durante una etapa larga puede tardar hasta que esa etapa termina. |
 
 ---
 

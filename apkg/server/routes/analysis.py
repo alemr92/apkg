@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, ConfigDict
 
 from apkg.workspace import WorkspaceManager
-from apkg.pipeline import Pipeline
+from apkg.pipeline import AnalysisCancelled, Pipeline
 from apkg.worker.job_queue import Job, JobPriority, JobStatus
 from apkg.server.path_policy import ensure_path_allowed
 from apkg.server.ws_tickets import DEFAULT_TTL_SECONDS, consume_ticket, issue_ticket
@@ -267,10 +267,12 @@ async def get_worker_job(job_id: str):
 
 @router.post("/worker/jobs/{job_id}/cancel", response_model=WorkerJobCancelResponse)
 async def cancel_worker_job(job_id: str):
-    """Cancel a pending job.
+    """Request cancellation of a pending or running job.
 
-    Running jobs cannot be interrupted because handlers execute in a thread
-    pool; the endpoint returns 409 for them instead of pretending to stop them.
+    Pending jobs are cancelled immediately. Running jobs stop at the next
+    cooperative checkpoint; the response is ``202`` with status
+    ``cancelling`` and the worker reports ``cancelled`` once the handler
+    returns.
     """
     from apkg.server.app import worker_manager
 
@@ -278,12 +280,13 @@ async def cancel_worker_job(job_id: str):
     if job is None:
         raise HTTPException(status_code=404, detail="Job not found")
 
-    if job.status != JobStatus.PENDING:
+    if job.status not in (JobStatus.PENDING, JobStatus.RUNNING):
         raise HTTPException(
             status_code=409,
             detail=f"Job is {job.status} and cannot be cancelled",
         )
 
+    was_running = job.status == JobStatus.RUNNING
     cancelled = await worker_manager.cancel_job(job_id)
     if not cancelled:
         raise HTTPException(status_code=409, detail="Job could not be cancelled")
@@ -292,8 +295,10 @@ async def cancel_worker_job(job_id: str):
     if job.type == "analysis" and project_id:
         _set_active_job(
             project_id,
-            status="cancelled",
-            progress="Cancelado por el usuario",
+            status="cancelling" if was_running else "cancelled",
+            progress=(
+                "Cancelando..." if was_running else "Cancelado por el usuario"
+            ),
             cancelled_at=time.time(),
         )
         record_event(
@@ -302,7 +307,10 @@ async def cancel_worker_job(job_id: str):
             home=_manager.home,
         )
 
-    return {"status": "cancelled", "job": job.to_dict()}
+    return {
+        "status": "cancelling" if was_running else "cancelled",
+        "job": job.to_dict(),
+    }
 
 
 def _handle_analysis_job(job: Job) -> dict[str, Any]:
@@ -322,7 +330,7 @@ def _handle_analysis_job(job: Job) -> dict[str, Any]:
         workspace = _manager.get_workspace_path(project_id)
 
         # Run the pipeline
-        pipeline = Pipeline(progress=progress)
+        pipeline = Pipeline(progress=progress, cancel_event=job.cancel_event)
         result = pipeline.run(Path(project_path), output_dir=workspace)
 
         model = result.get("model")
@@ -386,6 +394,15 @@ def _handle_analysis_job(job: Job) -> dict[str, Any]:
 
         return {"score": score, "grade": grade, "classes": classes_count}
 
+    except AnalysisCancelled:
+        _set_active_job(
+            project_id,
+            status="cancelled",
+            progress="Cancelado por el usuario",
+            retrying=False,
+            cancelled_at=time.time(),
+        )
+        raise
     except Exception as e:
         if job.attempts <= job.max_retries:
             # A retry is still available: keep the project "running" so the

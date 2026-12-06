@@ -276,6 +276,11 @@ class WorkerManager:
                 # Execute in thread pool
                 job.attempts += 1
                 job.next_attempt_at = None
+                if job.cancel_event.is_set():
+                    job.status = JobStatus.CANCELLED
+                    job.completed_at = time.time()
+                    self._notify_subscribers(job)
+                    continue
                 job.status = JobStatus.RUNNING
                 job.started_at = time.time()
                 job.completed_at = None
@@ -287,33 +292,45 @@ class WorkerManager:
                     result = await loop.run_in_executor(
                         self._executor, self._execute_job, handler, job
                     )
-                    job.status = JobStatus.COMPLETED
-                    job.result = result
-                    job.error = None
-                    job.completed_at = time.time()
-                    logger.info(f"Job completed: {job.id} in {job.elapsed:.1f}s")
+                    if job.cancel_event.is_set():
+                        job.status = JobStatus.CANCELLED
+                        job.error = "Cancelled by the user"
+                        job.result = None
+                        job.completed_at = time.time()
+                        logger.info("Job cancelled while running: %s", job.id)
+                    else:
+                        job.status = JobStatus.COMPLETED
+                        job.result = result
+                        job.error = None
+                        job.completed_at = time.time()
+                        logger.info(f"Job completed: {job.id} in {job.elapsed:.1f}s")
                 except Exception as e:
                     job.error = str(e)
-                    policy = self._retry_policies.get(job.type, RetryPolicy())
-                    if job.attempts <= policy.max_retries:
-                        retry_scheduled = True
-                        retry_delay = policy.delay_for(job.attempts)
-                        job.status = JobStatus.PENDING
-                        job.started_at = None
-                        job.completed_at = None
-                        job.next_attempt_at = time.time() + retry_delay
-                        logger.warning(
-                            "Job failed, retrying in %.2fs: %s attempt %d/%d - %s",
-                            retry_delay,
-                            job.id,
-                            job.attempts,
-                            policy.max_retries,
-                            e,
-                        )
-                    else:
-                        job.status = JobStatus.FAILED
+                    if job.cancel_event.is_set():
+                        job.status = JobStatus.CANCELLED
                         job.completed_at = time.time()
-                        logger.error(f"Job failed: {job.id} - {e}")
+                        logger.info("Job cancelled: %s", job.id)
+                    else:
+                        policy = self._retry_policies.get(job.type, RetryPolicy())
+                        if job.attempts <= policy.max_retries:
+                            retry_scheduled = True
+                            retry_delay = policy.delay_for(job.attempts)
+                            job.status = JobStatus.PENDING
+                            job.started_at = None
+                            job.completed_at = None
+                            job.next_attempt_at = time.time() + retry_delay
+                            logger.warning(
+                                "Job failed, retrying in %.2fs: %s attempt %d/%d - %s",
+                                retry_delay,
+                                job.id,
+                                job.attempts,
+                                policy.max_retries,
+                                e,
+                            )
+                        else:
+                            job.status = JobStatus.FAILED
+                            job.completed_at = time.time()
+                            logger.error(f"Job failed: {job.id} - {e}")
 
                 self._notify_subscribers(job)
 

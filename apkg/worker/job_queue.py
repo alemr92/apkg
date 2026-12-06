@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import threading
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -66,6 +67,9 @@ class Job:
     attempts: int = field(default=0, compare=False)
     max_retries: int = field(default=0, compare=False)
     next_attempt_at: Optional[float] = field(default=None, compare=False)
+    cancel_event: threading.Event = field(
+        default_factory=threading.Event, compare=False, repr=False
+    )
 
     @property
     def retrying(self) -> bool:
@@ -153,18 +157,24 @@ class JobQueue:
         return [j for j in self._jobs.values() if j.status == JobStatus.PENDING]
 
     async def cancel(self, job_id: str) -> bool:
-        """Cancel a pending job.
+        """Request cancellation of a pending or running job.
 
-        Running jobs execute in a thread pool and cannot be interrupted
-        safely, so they are not cancellable. Cancelled jobs stay in the
-        priority queue until the consumer discards them, but they are never
-        executed and no longer count as pending work.
+        Pending jobs are removed from the work set immediately. Running jobs
+        execute in a thread pool, so they cannot be killed; the queue sets a
+        cooperative token that handlers check between stages. The job keeps the
+        ``running`` status until the handler returns and the worker marks it
+        ``cancelled``.
         """
         job = self._jobs.get(job_id)
-        if job and job.status == JobStatus.PENDING:
+        if job is None:
+            return False
+        if job.status == JobStatus.PENDING:
             job.status = JobStatus.CANCELLED
             job.completed_at = time.time()
             job.next_attempt_at = None
+            return True
+        if job.status == JobStatus.RUNNING:
+            job.cancel_event.set()
             return True
         return False
 

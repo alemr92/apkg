@@ -27,7 +27,7 @@ from apkg.exporters import (
 )
 from apkg.fingerprint import FingerprintCalculator
 
-from .pipeline import Pipeline, PipelineError, ProgressCallback
+from .pipeline import AnalysisCancelled, Pipeline, PipelineError, ProgressCallback
 
 
 ANALYSIS_DIRNAME = "analysis"
@@ -375,4 +375,4 @@ def run_analyze(
     return model
 
 
-__all__ = ["Pipeline", "PipelineError", "run_analyze"]
+__all__ = ["AnalysisCancelled", "Pipeline", "PipelineError", "run_analyze"]

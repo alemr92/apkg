@@ -27,6 +27,10 @@ class PipelineError(Exception):
     """Raised when the pipeline cannot produce a model."""
 
 
+class AnalysisCancelled(PipelineError):
+    """Raised when a cooperative cancellation token is set mid-analysis."""
+
+
 ProgressCallback = Callable[[str], None] | None
 
 
@@ -147,32 +151,24 @@ def _parse_source_batch(
     language_name: str,
     parallelism: int,
     cache_entries: dict[str, dict[str, Any]],
+    cancel_event: Any = None,
 ) -> list[tuple[str, str, list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], dict[str, Any], list[dict[str, Any]], dict[str, Any]]]:
-    if parallelism > 1 and len(source_files) > 1:
-        with ThreadPoolExecutor(max_workers=parallelism) as executor:
-            return list(
-                executor.map(
-                    lambda source_file: _parse_source_file(
-                        source_file,
-                        project_path=project_path,
-                        parser=parser,
-                        language_name=language_name,
-                        cache_entries=cache_entries,
-                    ),
-                    source_files,
-                )
-            )
-
-    return [
-        _parse_source_file(
+    def parse_one(source_file: Path):
+        if cancel_event is not None and cancel_event.is_set():
+            raise AnalysisCancelled("Analysis cancelled by the user")
+        return _parse_source_file(
             source_file,
             project_path=project_path,
             parser=parser,
             language_name=language_name,
             cache_entries=cache_entries,
         )
-        for source_file in source_files
-    ]
+
+    if parallelism > 1 and len(source_files) > 1:
+        with ThreadPoolExecutor(max_workers=parallelism) as executor:
+            return list(executor.map(parse_one, source_files))
+
+    return [parse_one(source_file) for source_file in source_files]
 
 
 def _parse_source_files(  # NOSONAR
@@ -184,6 +180,7 @@ def _parse_source_files(  # NOSONAR
     language_name: str,
     parallelism: int = 1,
     parse_cache_entries: dict[str, dict[str, Any]] | None = None,
+    cancel_event: Any = None,
 ) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     cache_entries: dict[str, dict[str, Any]] = dict(parse_cache_entries or {})
 
@@ -194,6 +191,7 @@ def _parse_source_files(  # NOSONAR
         language_name=language_name,
         parallelism=parallelism,
         cache_entries=cache_entries,
+        cancel_event=cancel_event,
     )
 
     classes: list[dict[str, Any]] = []
@@ -265,6 +263,9 @@ class Pipeline:
     incremental: bool = False
     enable_semgrep: bool = True
     enable_git: bool = True
+    # Cooperative cancellation: callers may pass a threading.Event and set it
+    # from another thread. The pipeline stops between stages and while parsing.
+    cancel_event: Any = field(default=None, repr=False)
 
     def run(self, repo_path: str | Path, output_dir: str | Path | None = None) -> dict[str, Any]:
         """
@@ -284,6 +285,12 @@ class Pipeline:
         collector = ErrorCollector()
         timing: dict[str, float] = {}
         t_total = time.perf_counter()
+
+        def checkpoint() -> None:
+            if self.cancel_event is not None and self.cancel_event.is_set():
+                raise AnalysisCancelled("Analysis cancelled by the user")
+
+        checkpoint()
 
         model: dict[str, Any] | None = None
         java_files: list[Path] = []
@@ -305,6 +312,7 @@ class Pipeline:
         prog("Scanning project...")
         java_files = Scanner(repo_path, extensions=self.parser_registry.all_extensions()).scan_safe(collector=collector)
         timing["scanner"] = time.perf_counter() - t0
+        checkpoint()
 
         if not java_files and any(r.code == ErrorCode.SCAN_001 for r in collector.reports):
             timing["total"] = time.perf_counter() - t_total
@@ -338,6 +346,7 @@ class Pipeline:
         # Detector(path) → detection dict
         t0 = time.perf_counter()
         prog("Detecting stack...")
+        checkpoint()
         detection = Detector(repo_path).detect_safe(collector=collector)
         timing["detector"] = time.perf_counter() - t0
 
@@ -375,11 +384,14 @@ class Pipeline:
                 language_name=language_name,
                 parallelism=max(1, int(self.parse_workers)),
                 parse_cache_entries=parse_cache,
+                cancel_event=self.cancel_event,
             )
             if self.enable_cache:
                 _save_parse_cache(output_dir, parse_cache)
             if cache_manager is not None:
                 optimize_memory()
+        except AnalysisCancelled:
+            raise
         except Exception as e:
             collector.add_error(ErrorCode.PARSE_002, str(e), step="parser")
             timing["parser"] = time.perf_counter() - t0
@@ -392,6 +404,7 @@ class Pipeline:
         # Analyzer(parser output) → entities
         t0 = time.perf_counter()
         prog("Analyzing entities...")
+        checkpoint()
         entities = Analyzer(parser_output).analyze_safe(collector=collector)
         timing["analyzer"] = time.perf_counter() - t0
 
@@ -404,6 +417,7 @@ class Pipeline:
         # ModelBuilder(analyzer output) → model
         t0 = time.perf_counter()
         prog("Building knowledge model...")
+        checkpoint()
         try:
             metadata: dict[str, Any] = {
                 "detection": detection,
@@ -428,6 +442,7 @@ class Pipeline:
         # Architecture Enrichment → add graph analysis, smells, scores, insights
         if model is not None:
             if self.enable_semgrep:
+                checkpoint()
                 t0 = time.perf_counter()
                 prog("Running Semgrep rules check...")
                 try:
@@ -451,6 +466,7 @@ class Pipeline:
 
             t0 = time.perf_counter()
             prog("Enriching with architecture analysis...")
+            checkpoint()
             try:
                 model = enrich_model(model)
             except Exception as e:
@@ -462,6 +478,7 @@ class Pipeline:
             # computed here so the API, UI and exports all share one source.
             t0 = time.perf_counter()
             prog("Detecting duplication and dead code...")
+            checkpoint()
             try:
                 attach_quality_signals(model, repo_path)
             except Exception as e:
@@ -473,6 +490,7 @@ class Pipeline:
             timing["quality_signals"] = time.perf_counter() - t0
 
             if self.enable_git:
+                checkpoint()
                 t0 = time.perf_counter()
                 try:
                     if GitDetector.is_git_repo(str(repo_path)):
@@ -492,6 +510,7 @@ class Pipeline:
                 timing["git"] = time.perf_counter() - t0
 
         if cache_manager is not None and model is not None:
+            checkpoint()
             t0 = time.perf_counter()
             prog("Updating cache...")
             try:

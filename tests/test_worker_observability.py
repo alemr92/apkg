@@ -1,6 +1,7 @@
 """Tests for worker observability and job cancellation (M-16)."""
 from __future__ import annotations
 
+import threading
 import time
 from types import SimpleNamespace
 
@@ -125,6 +126,19 @@ class TestJobCancellation:
         assert queue.metrics()["queue_depth"] == 1
 
     @pytest.mark.asyncio
+    async def test_cancel_running_job_sets_cooperative_token(self):
+        queue = JobQueue(max_size=10)
+        job = _job(status=JobStatus.RUNNING)
+        await queue.put(job)
+
+        assert await queue.cancel(job.id) is True
+
+        assert job.cancel_event.is_set()
+        # The job stays running until its handler observes the token.
+        assert job.status == JobStatus.RUNNING
+        assert queue.metrics()["by_status"]["running"] == 1
+
+    @pytest.mark.asyncio
     async def test_cancelled_jobs_no_longer_block_deduplication(self):
         queue = JobQueue(max_size=10)
         job = _job(job_type="analysis")
@@ -196,15 +210,28 @@ class TestWorkerApi:
 
         assert response.status_code == 404
 
-    def test_cancel_running_job_returns_409(self, monkeypatch):
-        running = SimpleNamespace(status=JobStatus.RUNNING, params={}, type="analysis")
+    def test_cancel_running_job_requests_cooperative_cancellation(self, monkeypatch):
+        running = SimpleNamespace(
+            status=JobStatus.RUNNING,
+            params={},
+            type="analysis",
+            cancel_event=threading.Event(),
+            to_dict=lambda: {"status": JobStatus.RUNNING},
+        )
         monkeypatch.setattr(app_module.worker_manager, "get_job", lambda job_id: running)
+
+        async def cancel(job_id: str) -> bool:
+            running.cancel_event.set()
+            return True
+
+        monkeypatch.setattr(app_module.worker_manager, "cancel_job", cancel)
         client = TestClient(create_app())
 
         response = client.post("/api/worker/jobs/running/cancel")
 
-        assert response.status_code == 409
-        assert "running" in response.json()["detail"]
+        assert response.status_code == 200
+        assert response.json()["status"] == "cancelling"
+        assert running.cancel_event.is_set()
 
     def test_cancel_pending_analysis_marks_project_cancelled(self, monkeypatch):
         job = _job(job_type="analysis")
