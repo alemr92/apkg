@@ -6,7 +6,7 @@ componente o una animación nueva, se consulta esta tabla y la sección
 [Anti-repetición](#6-anti-repetición). Aquí solo se registra la decisión, la
 superficie real de APKG y su estado. La cola viva de ejecución, con criterios de
 aceptación y mediciones, está en
-[`21_PROJECT_WIDE_EVOLUTION_BACKLOG.md`](./21_PROJECT_WIDE_EVOLUTION_BACKLOG.md).
+[`24_NEXT_MOVES_ROADMAP.md`](./24_NEXT_MOVES_ROADMAP.md).
 
 ## 1. Regla de decisión
 

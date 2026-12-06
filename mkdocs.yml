@@ -34,14 +34,17 @@ theme:
 
 nav:
   - Home: index.md
-  - Documentation:
-    - Specification: specification.md
-    - Architecture: architecture.md
-    - Developer Guide: developer_guide.md
-    - CLI Reference: cli_reference.md
-  - Learn:
-    - Examples: examples.md
-    - FAQ: faq.md
+  - API Reference: API_REFERENCE.md
+  - Diseño:
+    - Índice: design/README.md
+    - Sistema de diseño: design/02_DESIGN_SYSTEM.md
+    - Modelo y contrato API: design/14_MODEL_AND_API_CONTRACT.md
+    - Roadmap de referencia: design/17_REFERENCE_REPO_ROADMAP.md
+    - Evaluación de analizadores: design/18_ANALYZER_EVALUATION.md
+    - Límites honestos: design/22_HONEST_LIMITS.md
+    - Estado del backlog 21: design/23_BACKLOG_INTEGRATION_STATUS.md
+    - Próximos movimientos: design/24_NEXT_MOVES_ROADMAP.md
+  - Release: RELEASE_CHECKLIST.md
 
 plugins:
   - search:
