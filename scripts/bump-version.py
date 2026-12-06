@@ -1,190 +1,145 @@
 #!/usr/bin/env python3
-"""
-Bump version in pyproject.toml and package.json.
+"""Bump the APKG version in every distribution artifact.
 
 Usage:
     python scripts/bump-version.py 2.2.0
-    python scripts/bump-version.py --major  # 2.1.0 -> 3.0.0
-    python scripts/bump-version.py --minor  # 2.1.0 -> 2.2.0
-    python scripts/bump-version.py --patch  # 2.1.0 -> 2.1.1
+    python scripts/bump-version.py --major
+    python scripts/bump-version.py --minor
+    python scripts/bump-version.py --patch
+
+The version must stay identical in the Python package, the dashboard, the
+desktop shell and the Tauri config; ``tests/test_version_consistency.py``
+enforces it in CI.
 """
+from __future__ import annotations
 
-import sys
-import re
 import json
+import re
+import sys
 from pathlib import Path
-from typing import Tuple
+
+ROOT = Path(__file__).resolve().parents[1]
+PYPROJECT = ROOT / "pyproject.toml"
+APKG_INIT = ROOT / "apkg" / "__init__.py"
+PACKAGE_JSON = ROOT / "dashboard-ui" / "package.json"
+TAURI_CONF = ROOT / "src-tauri" / "tauri.conf.json"
+TAURI_CARGO = ROOT / "src-tauri" / "Cargo.toml"
 
 
-def parse_version(version_str: str) -> Tuple[int, int, int]:
-    """Parse version string into (major, minor, patch) tuple."""
-    match = re.match(r'v?(\d+)\.(\d+)\.(\d+)', version_str)
+def parse_version(version: str) -> tuple[int, int, int]:
+    match = re.match(r"v?(\d+)\.(\d+)\.(\d+)", version)
     if not match:
-        raise ValueError(f"Invalid version format: {version_str}")
-    return tuple(map(int, match.groups()))
+        raise ValueError(f"Invalid version format: {version}")
+    return tuple(int(part) for part in match.groups())  # type: ignore[return-value]
 
 
-def bump_version(current: str, bump_type: str) -> str:
-    """
-    Bump version based on type.
-    
-    Args:
-        current: Current version (e.g., "2.1.0")
-        bump_type: "major", "minor", or "patch"
-        
-    Returns:
-        New version string
-    """
+def bump_version(current: str, kind: str) -> str:
     major, minor, patch = parse_version(current)
-    
-    if bump_type == 'major':
+    if kind == "major":
         return f"{major + 1}.0.0"
-    elif bump_type == 'minor':
+    if kind == "minor":
         return f"{major}.{minor + 1}.0"
-    elif bump_type == 'patch':
+    if kind == "patch":
         return f"{major}.{minor}.{patch + 1}"
-    else:
-        raise ValueError(f"Invalid bump type: {bump_type}")
-
-
-def update_pyproject_toml(new_version: str) -> bool:
-    """Update version in pyproject.toml."""
-    pyproject_path = Path(__file__).parent.parent / 'pyproject.toml'
-    
-    if not pyproject_path.exists():
-        print(f"⚠️  {pyproject_path} not found")
-        return False
-    
-    content = pyproject_path.read_text(encoding='utf-8')
-    
-    # Pattern: version = "2.1.0"
-    new_content = re.sub(
-        r'version\s*=\s*"[^"]+"',
-        f'version = "{new_version}"',
-        content
-    )
-    
-    if content == new_content:
-        print(f"⚠️  No version found in {pyproject_path}")
-        return False
-    
-    pyproject_path.write_text(new_content, encoding='utf-8')
-    print(f"✅ Updated {pyproject_path}")
-    return True
-
-
-def update_package_json(new_version: str) -> bool:
-    """Update version in package.json."""
-    package_path = Path(__file__).parent.parent / 'frontend' / 'package.json'
-    
-    if not package_path.exists():
-        print(f"⚠️  {package_path} not found")
-        return False
-    
-    try:
-        package_data = json.loads(package_path.read_text(encoding='utf-8'))
-        package_data['version'] = new_version
-        
-        # Write with pretty formatting
-        package_path.write_text(
-            json.dumps(package_data, indent=2, ensure_ascii=False) + '\n',
-            encoding='utf-8'
-        )
-        
-        print(f"✅ Updated {package_path}")
-        return True
-    except json.JSONDecodeError as e:
-        print(f"⚠️  Error parsing {package_path}: {e}")
-        return False
-
-
-def update_apkg_init(new_version: str) -> bool:
-    """Update __version__ in apkg/__init__.py."""
-    init_path = Path(__file__).parent.parent / 'apkg' / '__init__.py'
-    
-    if not init_path.exists():
-        print(f"⚠️  {init_path} not found")
-        return False
-    
-    content = init_path.read_text(encoding='utf-8')
-    
-    # Pattern: __version__ = "2.1.0"
-    new_content = re.sub(
-        r'__version__\s*=\s*["\'][^"\']+["\']',
-        f'__version__ = "{new_version}"',
-        content
-    )
-    
-    if content == new_content:
-        print(f"⚠️  No __version__ found in {init_path}")
-        return False
-    
-    init_path.write_text(new_content, encoding='utf-8')
-    print(f"✅ Updated {init_path}")
-    return True
+    raise ValueError(f"Invalid bump type: {kind}")
 
 
 def get_current_version() -> str:
-    """Get current version from pyproject.toml."""
-    pyproject_path = Path(__file__).parent.parent / 'pyproject.toml'
-    
-    if not pyproject_path.exists():
-        return "0.0.0"
-    
-    content = pyproject_path.read_text(encoding='utf-8')
-    match = re.search(r'version\s*=\s*"([^"]+)"', content)
-    
-    if match:
-        return match.group(1)
-    
-    return "0.0.0"
+    content = PYPROJECT.read_text(encoding="utf-8")
+    match = re.search(r'^version\s*=\s*"([^"]+)"', content, re.MULTILINE)
+    if not match:
+        raise RuntimeError(f"No version found in {PYPROJECT}")
+    return match.group(1)
 
 
-if __name__ == '__main__':
-    if len(sys.argv) < 2:
-        print("Usage: python bump-version.py <version|--major|--minor|--patch>")
-        print("\nExamples:")
-        print("  python bump-version.py 2.2.0")
-        print("  python bump-version.py --major")
-        print("  python bump-version.py --minor")
-        print("  python bump-version.py --patch")
-        sys.exit(1)
-    
-    arg = sys.argv[1]
-    
-    # Determine new version
-    if arg.startswith('--'):
-        bump_type = arg.lstrip('-')
-        current_version = get_current_version()
-        print(f"📌 Current version: {current_version}")
-        
+def _replace(path: Path, pattern: str, replacement: str) -> bool:
+    content = path.read_text(encoding="utf-8")
+    updated = re.sub(pattern, replacement, content, count=1, flags=re.MULTILINE)
+    if updated == content:
+        print(f"SKIP {path.relative_to(ROOT)} (no match)")
+        return False
+    path.write_text(updated, encoding="utf-8")
+    print(f"OK   {path.relative_to(ROOT)}")
+    return True
+
+
+def update_pyproject(version: str) -> bool:
+    return _replace(PYPROJECT, r'^version\s*=\s*"[^"]+"', f'version = "{version}"')
+
+
+def update_apkg_init(version: str) -> bool:
+    return _replace(
+        APKG_INIT,
+        r'__version__\s*=\s*["\'][^"\']+["\']',
+        f'__version__ = "{version}"',
+    )
+
+
+def update_package_json(version: str) -> bool:
+    data = json.loads(PACKAGE_JSON.read_text(encoding="utf-8"))
+    if data.get("version") == version:
+        print(f"SKIP {PACKAGE_JSON.relative_to(ROOT)} (already {version})")
+        return False
+    data["version"] = version
+    PACKAGE_JSON.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    print(f"OK   {PACKAGE_JSON.relative_to(ROOT)}")
+    return True
+
+
+def update_tauri_conf(version: str) -> bool:
+    data = json.loads(TAURI_CONF.read_text(encoding="utf-8"))
+    if data.get("version") == version:
+        print(f"SKIP {TAURI_CONF.relative_to(ROOT)} (already {version})")
+        return False
+    data["version"] = version
+    TAURI_CONF.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    print(f"OK   {TAURI_CONF.relative_to(ROOT)}")
+    return True
+
+
+def update_tauri_cargo(version: str) -> bool:
+    return _replace(
+        TAURI_CARGO,
+        r'^version\s*=\s*"[^"]+"',
+        f'version = "{version}"',
+    )
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) != 2:
+        print(__doc__)
+        return 2
+
+    argument = argv[1]
+    current = get_current_version()
+    if argument.startswith("--"):
         try:
-            new_version = bump_version(current_version, bump_type)
-        except ValueError as e:
-            print(f"❌ Error: {e}")
-            sys.exit(1)
+            new_version = bump_version(current, argument.lstrip("-"))
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            return 2
     else:
-        new_version = arg.lstrip('v')
-    
-    print(f"🔄 Bumping version to: {new_version}")
-    print()
-    
-    # Update all version files
-    success = True
-    success &= update_pyproject_toml(new_version)
-    success &= update_package_json(new_version)
-    success &= update_apkg_init(new_version)
-    
-    if success:
-        print()
-        print(f"✅ All version files updated to {new_version}")
-        print()
-        print("Next steps:")
-        print(f"  1. git add -A")
-        print(f"  2. git commit -m 'chore: bump version to {new_version}'")
-        print(f"  3. git tag -a v{new_version} -m 'Release v{new_version}'")
-        print(f"  4. git push origin main --tags")
-    else:
-        print()
-        print("⚠️  Some version files could not be updated")
-        sys.exit(1)
+        new_version = argument.lstrip("v")
+    parse_version(new_version)
+
+    print(f"Version: {current} -> {new_version}")
+    results = [
+        update_pyproject(new_version),
+        update_apkg_init(new_version),
+        update_package_json(new_version),
+        update_tauri_conf(new_version),
+        update_tauri_cargo(new_version),
+    ]
+    if not any(results):
+        print("No file needed an update.")
+        return 1
+    print("\nNext: run `python scripts/check_versions.py` and commit the result.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
