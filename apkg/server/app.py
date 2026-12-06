@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -136,6 +137,10 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # Analysis models are JSON documents that easily reach several megabytes.
+    # Compress them when the client asks for it; small responses are untouched.
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
 
     # Conservative headers for an API that may also serve static artifacts.
     # They are applied outside CORS and authentication so preflight and 401

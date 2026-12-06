@@ -1,10 +1,11 @@
 """Project management API routes."""
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query, Response
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from apkg.workspace import WorkspaceManager
@@ -366,24 +367,42 @@ def delete_project(project_id: str):
         }
     },
 )
-def get_project_model(project_id: str):
-    """Get the full analysis model for a project."""
+def get_project_model(project_id: str, request: Request):
+    """Get the full analysis model for a project.
+
+    The response carries a content-derived ``ETag`` so the dashboard can send
+    ``If-None-Match`` and receive ``304`` instead of re-downloading an
+    unchanged multi-megabyte model on every navigation.
+    """
     project = _manager.get_project(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
-    # If the model is in the in-memory cache, serialize and return it directly.
-    # Otherwise, read the file from disk directly to avoid loads/dumps overhead.
+    # If the model is in the in-memory cache, serialize it directly.
+    # Otherwise, read the file from disk to avoid loads/dumps overhead.
     if project_id in _manager._model_cache:
-        model = _manager._model_cache[project_id]
         import json
-        return Response(content=json.dumps(model, default=str), media_type="application/json")
 
-    path = _manager.get_model_path(project_id)
-    if not path.exists():
-        raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
+        content = json.dumps(_manager._model_cache[project_id], default=str).encode(
+            "utf-8"
+        )
+    else:
+        path = _manager.get_model_path(project_id)
+        if not path.exists():
+            raise HTTPException(
+                status_code=404, detail="No analysis available. Run analysis first."
+            )
+        content = path.read_bytes()
 
-    return Response(content=path.read_text(encoding="utf-8"), media_type="application/json")
+    etag = f'"{hashlib.sha256(content).hexdigest()}"'
+    if request.headers.get("if-none-match") == etag:
+        return Response(status_code=304, headers={"ETag": etag})
+
+    return Response(
+        content=content,
+        media_type="application/json",
+        headers={"ETag": etag, "Cache-Control": "private, no-cache"},
+    )
 
 
 @router.get("/projects/{project_id}/history", response_model=list[HistoryEntryResponse])
