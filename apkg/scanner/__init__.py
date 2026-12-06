@@ -1,10 +1,39 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from fnmatch import fnmatch
+import os
 from pathlib import Path
 from typing import Iterable
 
 from apkg.errors import ErrorCode, ErrorCollector
+
+# Directories that never contain first-party source. Traversing them makes
+# scans slow and produces noise from dependencies or generated code.
+DEFAULT_EXCLUDED_DIRS = (
+    ".git",
+    ".hg",
+    ".svn",
+    "node_modules",
+    "target",
+    "build",
+    "dist",
+    "out",
+    ".gradle",
+    ".idea",
+    ".venv",
+    "venv",
+    "env",
+    "__pycache__",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".tox",
+    "coverage",
+    "htmlcov",
+    "site",
+    ".next",
+    ".nuxt",
+)
 
 
 def _normalize_extensions(extensions: Iterable[str] | None) -> tuple[str, ...]:
@@ -21,6 +50,15 @@ def _normalize_extensions(extensions: Iterable[str] | None) -> tuple[str, ...]:
         seen.add(value)
         normalized.append(value)
     return tuple(normalized) if normalized else (".java",)
+
+
+def _normalize_excludes(patterns: Iterable[str] | None) -> tuple[str, ...]:
+    normalized: list[str] = []
+    for pattern in patterns or ():
+        value = str(pattern or "").strip().replace("\\", "/")
+        if value and value not in normalized:
+            normalized.append(value)
+    return tuple(normalized)
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,15 +98,28 @@ class Scanner:
 
     root: Path
     extensions: tuple[str, ...]
+    exclude: tuple[str, ...]
+    excluded_count: int
 
-    def __init__(self, root: str | Path, extensions: Iterable[str] | None = None) -> None:
+    def __init__(
+        self,
+        root: str | Path,
+        extensions: Iterable[str] | None = None,
+        exclude: Iterable[str] | None = None,
+    ) -> None:
         """Initialize scanner with repository root.
 
         Args:
             root: Directory to scan recursively, or a single ``.java`` file path.
+            extensions: Accepted file extensions.
+            exclude: Glob patterns matched against the path relative to ``root``
+                and against individual path segments. Defaults add the common
+                dependency/generated directories (``node_modules``, ``target``…).
         """
         object.__setattr__(self, "root", Path(root))
         object.__setattr__(self, "extensions", _normalize_extensions(extensions))
+        object.__setattr__(self, "exclude", _normalize_excludes(exclude))
+        object.__setattr__(self, "excluded_count", 0)
 
     def scan(self) -> list[Path]:
         """Scan repository and return all Java files.
@@ -112,7 +163,33 @@ class Scanner:
             if self.root.is_file():
                 return [self.root] if self.root.suffix.lower() in self.extensions else []
 
-            paths = [p for p in self.root.rglob("*") if p.is_file() and p.suffix.lower() in self.extensions]
+            paths: list[Path] = []
+            excluded = 0
+            patterns = (*DEFAULT_EXCLUDED_DIRS, *self.exclude)
+            for current_root, dirnames, filenames in os.walk(self.root):
+                root_path = Path(current_root)
+                kept_dirs = []
+                for name in dirnames:
+                    candidate = root_path / name
+                    relative = candidate.relative_to(self.root).as_posix()
+                    if any(fnmatch(name, pattern) or fnmatch(relative, pattern) for pattern in patterns):
+                        excluded += 1
+                        continue
+                    kept_dirs.append(name)
+                dirnames[:] = sorted(kept_dirs)
+                for filename in filenames:
+                    candidate = root_path / filename
+                    if candidate.suffix.lower() not in self.extensions:
+                        continue
+                    relative = candidate.relative_to(self.root).as_posix()
+                    if any(
+                        fnmatch(filename, pattern) or fnmatch(relative, pattern)
+                        for pattern in patterns
+                    ):
+                        excluded += 1
+                        continue
+                    paths.append(candidate)
+            object.__setattr__(self, "excluded_count", excluded)
             paths.sort()
             return paths
         except OSError as e:

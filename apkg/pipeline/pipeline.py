@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import os
 import time
 from dataclasses import dataclass, field
 from concurrent.futures import ThreadPoolExecutor
@@ -36,6 +37,11 @@ ProgressCallback = Callable[[str], None] | None
 
 def _noop_progress(_: str) -> None:
     return None
+
+
+def _exclude_from_env() -> tuple[str, ...]:
+    raw = os.environ.get("APKG_EXCLUDE", "")
+    return tuple(part.strip() for part in raw.split(",") if part.strip())
 
 
 def _endpoints_from_entities(entities: list[Any]) -> list[dict[str, str]]:
@@ -266,6 +272,9 @@ class Pipeline:
     # Cooperative cancellation: callers may pass a threading.Event and set it
     # from another thread. The pipeline stops between stages and while parsing.
     cancel_event: Any = field(default=None, repr=False)
+    # Glob patterns excluded from the scan in addition to the built-in
+    # dependency/generated directories.
+    exclude: tuple[str, ...] = field(default_factory=_exclude_from_env)
 
     def run(self, repo_path: str | Path, output_dir: str | Path | None = None) -> dict[str, Any]:
         """
@@ -310,8 +319,16 @@ class Pipeline:
         # Scanner(path) → list[Path]
         t0 = time.perf_counter()
         prog("Scanning project...")
-        java_files = Scanner(repo_path, extensions=self.parser_registry.all_extensions()).scan_safe(collector=collector)
+        scanner = Scanner(
+            repo_path,
+            extensions=self.parser_registry.all_extensions(),
+            exclude=self.exclude,
+        )
+        java_files = scanner.scan_safe(collector=collector)
         timing["scanner"] = time.perf_counter() - t0
+        if scanner.excluded_count:
+            prog(f"Scanning project... ({scanner.excluded_count} excluded)")
+        excluded_files = scanner.excluded_count
         checkpoint()
 
         if not java_files and any(r.code == ErrorCode.SCAN_001 for r in collector.reports):
@@ -543,8 +560,15 @@ class Pipeline:
                     for err in legacy_errors
                     if err.get("step") == "parse" or str(err.get("code", "")).startswith("PARSE")
                 ]
+                meta["excluded_entries"] = excluded_files
+                meta["exclude_patterns"] = list(self.exclude)
 
-        result = {"model": model, "errors": legacy_errors, "timing": timing}
+        result = {
+            "model": model,
+            "errors": legacy_errors,
+            "timing": timing,
+            "excluded_entries": excluded_files,
+        }
         if cache_manager is not None:
             result["cache_stats"] = cache_manager.get_stats().to_dict()
             result["cache_changes"] = cache_changes
