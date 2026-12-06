@@ -117,6 +117,26 @@ def create_app() -> FastAPI:
                 )
             return await call_next(request)
 
+    # Optional read-only deployment. Mutating requests are rejected before
+    # they reach a route so a dashboard can be exposed safely over a tunnel.
+    if os.environ.get("APKG_READ_ONLY", "").strip().lower() in {"1", "true", "yes", "on"}:
+
+        @app.middleware("http")
+        async def reject_mutations(request: Request, call_next):
+            if request.method in {"GET", "HEAD", "OPTIONS"}:
+                return await call_next(request)
+            rid = get_request_id(request)
+            return JSONResponse(
+                status_code=403,
+                content=build_error_payload(
+                    status_code=403,
+                    message="APKG is running in read-only mode",
+                    request_id=rid,
+                    code="read_only",
+                ),
+                headers={"X-Request-ID": rid},
+            )
+
     # CORS — allow frontend dev server and production nginx
     origins_raw = os.environ.get(
         "CORS_ORIGINS",
