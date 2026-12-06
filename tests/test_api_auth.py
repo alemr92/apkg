@@ -48,6 +48,26 @@ def test_token_middleware_allows_cors_preflight(monkeypatch):
     assert response.headers.get("access-control-allow-origin") == "http://localhost:5173"
 
 
+def test_default_cors_allows_local_dev_and_preview_ports(monkeypatch):
+    monkeypatch.delenv("CORS_ORIGINS", raising=False)
+    client = TestClient(create_app())
+
+    for origin in (
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174",
+        "http://127.0.0.1:4173",
+    ):
+        response = client.options(
+            "/api/projects",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        assert response.status_code in (200, 204)
+        assert response.headers.get("access-control-allow-origin") == origin
+
+
 def test_wildcard_cors_origin_does_not_enable_credentials(monkeypatch):
     monkeypatch.setenv("CORS_ORIGINS", "*")
     client = TestClient(create_app())
