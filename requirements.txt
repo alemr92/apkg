@@ -7,3 +7,4 @@ streamlit
 plotly
 networkx
 radon
+cryptography

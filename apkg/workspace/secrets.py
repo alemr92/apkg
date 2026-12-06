@@ -1,9 +1,10 @@
 """Local authenticated encryption for workspace integration secrets (IN-11).
 
-Uses Python standard library primitives (SHA-256 CTR-mode stream + HMAC-SHA256)
-with a 32-byte machine-local key stored at ``<apkg_home>/.apkg.key`` (chmod 0600).
-Legacy plaintext values without the ``enc:v1:`` prefix remain readable for
-backward compatibility and are upgraded on the next write.
+Uses AES-256-GCM with a 32-byte machine-local key stored at
+``<apkg_home>/.apkg.key`` (chmod 0600). The legacy ``enc:v1:`` construction
+(SHA-256 CTR stream + HMAC-SHA256) remains readable and is upgraded to
+``enc:v2:`` the next time a secret is written. Plaintext values without the
+``enc:`` prefix remain readable for backward compatibility.
 """
 from __future__ import annotations
 
@@ -14,7 +15,10 @@ import os
 import secrets
 from pathlib import Path
 
-ENC_PREFIX = "enc:v1:"
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+ENC_PREFIX = "enc:v2:"
+LEGACY_ENC_PREFIX = "enc:v1:"
 
 
 def _load_or_create_key(home: Path) -> bytes:
@@ -45,26 +49,19 @@ def _keystream(key: bytes, nonce: bytes, length: int) -> bytes:
 
 
 def encrypt_secret(plaintext: str, home: Path) -> str:
-    """Encrypt ``plaintext`` with an authenticated ``enc:v1:`` envelope."""
+    """Encrypt ``plaintext`` with an authenticated ``enc:v2:`` envelope."""
     if not plaintext:
         return ""
     key = _load_or_create_key(home)
-    nonce = secrets.token_bytes(16)
+    nonce = secrets.token_bytes(12)
     data = plaintext.encode("utf-8")
-    stream = _keystream(key, nonce, len(data))
-    ciphertext = bytes(a ^ b for a, b in zip(data, stream))
-    tag = hmac.new(key, nonce + ciphertext, hashlib.sha256).digest()
-    payload = base64.urlsafe_b64encode(nonce + tag + ciphertext).decode("ascii")
+    ciphertext = AESGCM(key).encrypt(nonce, data, None)
+    payload = base64.urlsafe_b64encode(nonce + ciphertext).decode("ascii")
     return f"{ENC_PREFIX}{payload}"
 
 
-def decrypt_secret(stored: str | None, home: Path) -> str | None:
-    """Decrypt an ``enc:v1:`` secret, or return legacy plaintext as-is."""
-    if stored is None:
-        return None
-    if not stored.startswith(ENC_PREFIX):
-        return stored
-    raw = base64.urlsafe_b64decode(stored[len(ENC_PREFIX) :].encode("ascii"))
+def _decrypt_legacy(stored: str, home: Path) -> str:
+    raw = base64.urlsafe_b64decode(stored[len(LEGACY_ENC_PREFIX) :].encode("ascii"))
     if len(raw) < 48:
         raise ValueError("Corrupted encrypted secret payload")
     nonce, tag, ciphertext = raw[:16], raw[16:48], raw[48:]
@@ -74,4 +71,24 @@ def decrypt_secret(stored: str | None, home: Path) -> str | None:
         raise ValueError("Secret integrity verification failed")
     stream = _keystream(key, nonce, len(ciphertext))
     plaintext = bytes(a ^ b for a, b in zip(ciphertext, stream))
+    return plaintext.decode("utf-8")
+
+
+def decrypt_secret(stored: str | None, home: Path) -> str | None:
+    """Decrypt an ``enc:`` secret, or return legacy plaintext as-is."""
+    if stored is None:
+        return None
+    if stored.startswith(LEGACY_ENC_PREFIX):
+        return _decrypt_legacy(stored, home)
+    if not stored.startswith(ENC_PREFIX):
+        return stored
+    raw = base64.urlsafe_b64decode(stored[len(ENC_PREFIX) :].encode("ascii"))
+    if len(raw) < 12 + 16:
+        raise ValueError("Corrupted encrypted secret payload")
+    nonce, ciphertext = raw[:12], raw[12:]
+    key = _load_or_create_key(home)
+    try:
+        plaintext = AESGCM(key).decrypt(nonce, ciphertext, None)
+    except Exception as exc:  # InvalidTag and malformed payloads
+        raise ValueError("Secret integrity verification failed") from exc
     return plaintext.decode("utf-8")

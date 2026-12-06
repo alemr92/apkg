@@ -976,7 +976,7 @@ class WorkspaceManager:
     # ─── Credentials / Integrations ─────────────────────────────────
 
     def get_credential(self, key: str) -> str | None:
-        """Get a saved integration credential, decrypting if stored as ``enc:v1:``."""
+        """Get a saved integration credential, decrypting it when encrypted."""
         from .secrets import decrypt_secret
 
         with get_connection(self.db_path) as conn:

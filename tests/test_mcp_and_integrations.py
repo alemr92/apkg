@@ -6,6 +6,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+import pytest
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
@@ -128,3 +129,31 @@ def test_secret_encryption_at_rest_and_legacy_fallback(tmp_path: Path, monkeypat
     with sqlite3.connect(str(mgr.db_path)) as conn:
         raw = conn.execute("SELECT value FROM credentials WHERE key = 'github_token'").fetchone()[0]
     assert raw.startswith(ENC_PREFIX)
+
+
+def test_secret_encryption_rejects_tampering(tmp_path: Path) -> None:
+    enc = encrypt_secret("top-secret", tmp_path)
+    payload = enc[len(ENC_PREFIX) :]
+    tampered = ENC_PREFIX + ("A" if payload[0] != "A" else "B") + payload[1:]
+
+    with pytest.raises(ValueError, match="integrity"):
+        decrypt_secret(tampered, tmp_path)
+
+
+def test_legacy_v1_secrets_still_decrypt(tmp_path: Path) -> None:
+    import base64
+    import hashlib
+    import hmac
+    import secrets as py_secrets
+
+    from apkg.workspace.secrets import LEGACY_ENC_PREFIX, _keystream, _load_or_create_key
+
+    key = _load_or_create_key(tmp_path)
+    nonce = py_secrets.token_bytes(16)
+    plaintext = "old-format-token"
+    data = plaintext.encode("utf-8")
+    ciphertext = bytes(a ^ b for a, b in zip(data, _keystream(key, nonce, len(data))))
+    tag = hmac.new(key, nonce + ciphertext, hashlib.sha256).digest()
+    legacy = LEGACY_ENC_PREFIX + base64.urlsafe_b64encode(nonce + tag + ciphertext).decode()
+
+    assert decrypt_secret(legacy, tmp_path) == plaintext
