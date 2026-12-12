@@ -34,6 +34,7 @@ _LAZY: dict[str, str] = {
     "PDFReportExporter": "pdf_report_exporter",
     "PDFTechnicalReportExporter": "pdf_technical_report_exporter",
     "SARIFExporter": "sarif_exporter",
+    "SBOMExporter": "sbom_exporter",
     "SummaryJSONExporter": "summary_json_exporter",
     "collect_model_findings": "findings",
     "generate_adr_from_diff": "adr_generator",

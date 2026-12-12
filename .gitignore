@@ -6,6 +6,7 @@ env/
 venv/
 *.egg-info/
 dist/
+/package-lock.json
 RELEASE_NOTES.md
 build/
 .pytest_cache/

@@ -16,6 +16,7 @@ from apkg.exporters.evidence_bundle import EvidenceBundleExporter
 from apkg.exporters.interactive_html_exporter import InteractiveHTMLExporter
 from apkg.exporters.junit_exporter import JUnitExporter
 from apkg.exporters.sarif_exporter import SARIFExporter
+from apkg.exporters.sbom_exporter import SBOMExporter
 from apkg.workspace import WorkspaceManager
 
 router = APIRouter(tags=["exports"])
@@ -368,6 +369,39 @@ def export_findings_junit(project_id: str):
             content=payload,
             media_type="application/xml; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{project_id}-junit.xml"'},
+        ),
+        payload,
+    )
+
+
+@router.get(
+    "/projects/{project_id}/export/sbom.cyclonedx.json",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "CycloneDX SBOM built from the project's dependency lockfiles (AN-07)",
+            "content": {"application/json": {"schema": {"type": "object"}}},
+        }
+    },
+)
+def export_project_sbom(project_id: str):
+    """Export a CycloneDX 1.5 SBOM from the project's real lockfiles.
+
+    Python pins come from ``requirements.lock``/``requirements.txt`` and
+    npm packages from ``package-lock.json`` under the analyzed path.
+    Licenses/suppliers are omitted — the lockfiles do not carry them and
+    the SBOM never invents metadata. Output is deterministic.
+    """
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    payload = SBOMExporter().export(project.path, project_name=project.name)
+    return _with_checksum(
+        Response(
+            content=payload,
+            media_type="application/json; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}-sbom.cyclonedx.json"'},
         ),
         payload,
     )
