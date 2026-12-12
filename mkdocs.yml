@@ -46,6 +46,7 @@ nav:
     - Próximos movimientos: design/24_NEXT_MOVES_ROADMAP.md
     - Arquitectura del pipeline: design/28_PIPELINE_ARCHITECTURE.md
     - Runbook de incidentes: design/27_INCIDENT_RUNBOOK.md
+    - Modelo de amenazas: design/29_THREAT_MODEL.md
   - CLI: CLI_REFERENCE.md
   - Tutorial: TUTORIAL_FIRST_FINDING.md
   - Release: RELEASE_CHECKLIST.md

@@ -31,6 +31,7 @@ API en `http://127.0.0.1:4200` · Dashboard en `http://127.0.0.1:5173`.
 - [Referencia CLI](./CLI_REFERENCE.md)
 - [Tutorial: primer hallazgo](./TUTORIAL_FIRST_FINDING.md)
 - [Arquitectura del pipeline](./design/28_PIPELINE_ARCHITECTURE.md)
+- [Modelo de amenazas](./design/29_THREAT_MODEL.md)
 - [Checklist de release](./RELEASE_CHECKLIST.md)
 
 ## Estado

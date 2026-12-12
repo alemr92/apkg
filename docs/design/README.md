@@ -17,6 +17,7 @@
 | [`26_JOBS_TO_BE_DONE.md`](./26_JOBS_TO_BE_DONE.md) | Cinco jobs-to-be-done mapeados a rutas reales, con métricas y huecos | Activo | Producto |
 | [`27_INCIDENT_RUNBOOK.md`](./27_INCIDENT_RUNBOOK.md) | Runbook operativo: locks, crashes, migraciones, backup/restore, rotación de clave | Activo | Operación |
 | [`28_PIPELINE_ARCHITECTURE.md`](./28_PIPELINE_ARCHITECTURE.md) | Arquitectura del motor: etapas del pipeline, invariantes y puntos de fallo | Activo | Arquitectura |
+| [`29_THREAT_MODEL.md`](./29_THREAT_MODEL.md) | Modelo de amenazas STRIDE por superficie con controles reales y riesgos residuales | Activo | Seguridad |
 
 ## Notas de mantenimiento
 
