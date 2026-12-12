@@ -298,6 +298,20 @@ export interface ScheduleDeleteResponse {
   status?: string;
 }
 
+export interface SearchHitResponse {
+  project_id: string;
+  kind: string;
+  ref_id: string;
+  title: string;
+  body: string;
+  rank?: number | null;
+}
+
+export interface SearchResponse {
+  query: string;
+  hits: SearchHitResponse[];
+}
+
 export interface SnapshotCompareResponse {
   score: SnapshotDelta;
   classes_count: SnapshotDelta;
@@ -636,6 +650,10 @@ export interface ApiOperations {
   "get /api/reports": {
     request: never;
     response: ReportRecord[];
+  };
+  "get /api/search": {
+    request: never;
+    response: SearchResponse;
   };
   "get /api/settings/integrations": {
     request: never;

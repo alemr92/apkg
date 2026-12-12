@@ -8,7 +8,7 @@ from pathlib import Path
 from contextlib import contextmanager
 from typing import Any, Generator
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 SHARED_SQL = """
 CREATE TABLE IF NOT EXISTS snapshots (
@@ -83,6 +83,14 @@ CREATE TABLE IF NOT EXISTS finding_suppressions (
 
 CREATE INDEX IF NOT EXISTS idx_suppressions_project_finding
     ON finding_suppressions(project_id, finding_id);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS search_index USING fts5(
+    project_id UNINDEXED,
+    kind UNINDEXED,
+    ref_id UNINDEXED,
+    title,
+    body
+);
 
 CREATE INDEX IF NOT EXISTS idx_analysis_history_project_time
     ON analysis_history(project_id, analyzed_at DESC);
@@ -330,6 +338,15 @@ MIGRATIONS: dict[int, str] = {
     """,
     8: """
         ALTER TABLE projects ADD COLUMN IF NOT EXISTS max_snapshot_mb INTEGER DEFAULT 0;
+    """,
+    9: """
+        CREATE VIRTUAL TABLE IF NOT EXISTS search_index USING fts5(
+            project_id UNINDEXED,
+            kind UNINDEXED,
+            ref_id UNINDEXED,
+            title,
+            body
+        );
     """,
 }
 

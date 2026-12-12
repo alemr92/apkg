@@ -320,6 +320,33 @@ def list_projects(
     )
 
 
+class SearchHitResponse(BaseModel):
+    """One full-text search hit (WS-01)."""
+
+    project_id: str
+    kind: str
+    ref_id: str
+    title: str
+    body: str
+    rank: float | None = None
+
+
+class SearchResponse(BaseModel):
+    """Global search results over projects and findings."""
+
+    query: str
+    hits: list[SearchHitResponse]
+
+
+@router.get("/search", response_model=SearchResponse)
+def global_search(
+    q: str = Query(..., min_length=1, description="Search terms (prefix per token)"),
+    limit: int = Query(20, ge=1, le=100),
+):
+    """Full-text search across projects and findings (WS-01, FTS5)."""
+    return {"query": q, "hits": _manager.search(q, limit=limit)}
+
+
 @router.get("/portfolio", response_model=PortfolioResponse)
 def get_portfolio():
     """Cross-project overview built from the latest real snapshots."""

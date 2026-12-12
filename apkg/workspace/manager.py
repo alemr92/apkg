@@ -344,14 +344,117 @@ class WorkspaceManager:
         return self.get_workspace_path(project_id) / "summary.json"
 
     def save_model(self, project_id: str, model: dict[str, Any]) -> Path:
-        """Save model.json to workspace."""
+        """Save model.json to workspace and refresh the search index (WS-01)."""
         self._model_cache[project_id] = model
         path = self.get_model_path(project_id)
         _atomic_write_text(
             path,
             json.dumps(model, indent=2, ensure_ascii=False, default=str),
         )
+        # Index maintenance must never break saving the model itself.
+        try:
+            self.reindex_project(project_id, model)
+        except Exception:
+            pass
         return path
+
+    # ─── Full-text search index (WS-01, FTS5 on SQLite) ─────────────────
+
+    def reindex_project(self, project_id: str, model: dict[str, Any]) -> int:
+        """Rebuild FTS5 rows for one project from its saved model.
+
+        Indexes the project itself plus every normalized finding
+        (entity/rule/file/description). Returns rows indexed. On
+        PostgreSQL FTS5 does not exist, so this is a documented no-op
+        returning 0 and ``search`` falls back to LIKE.
+        """
+        from apkg.exporters.findings import collect_model_findings
+
+        project = self.get_project(project_id)
+        rows: list[tuple[str, str, str, str, str]] = []
+        if project is not None:
+            rows.append(
+                (
+                    project_id,
+                    "project",
+                    project_id,
+                    project.name,
+                    f"{project.name} {project.path}",
+                )
+            )
+        for finding in collect_model_findings(model):
+            title = str(finding.get("entity") or finding.get("rule_id") or "finding")
+            body = " ".join(
+                str(part)
+                for part in (
+                    finding.get("rule_id"),
+                    finding.get("source"),
+                    finding.get("entity"),
+                    finding.get("file_path"),
+                    finding.get("description"),
+                    finding.get("severity"),
+                )
+                if part
+            )
+            rows.append(
+                (
+                    project_id,
+                    "finding",
+                    str(finding.get("finding_id") or ""),
+                    title,
+                    body,
+                )
+            )
+
+        with get_connection(self.db_path) as conn:
+            try:
+                conn.execute("DELETE FROM search_index WHERE project_id = ?", (project_id,))
+            except Exception:
+                return 0  # PostgreSQL / no FTS5: documented fallback
+            for row in rows:
+                conn.execute(
+                    "INSERT INTO search_index (project_id, kind, ref_id, title, body) " "VALUES (?, ?, ?, ?, ?)",
+                    row,
+                )
+        return len(rows)
+
+    def search(self, query: str, *, limit: int = 20) -> list[dict[str, Any]]:
+        """Full-text search over projects and findings (WS-01).
+
+        SQLite: FTS5 ``MATCH`` with per-token prefix terms ranked by BM25.
+        PostgreSQL (no FTS5): case-insensitive LIKE over title/body.
+        Empty queries return no results — never the whole index.
+        """
+        safe_limit = max(1, min(int(limit), 100))
+        needle = " ".join(str(query or "").split())
+        if not needle:
+            return []
+
+        with get_connection(self.db_path) as conn:
+            try:
+                match_expr = " AND ".join(f'"{token}"*' for token in needle.replace('"', " ").split() if token)
+                if not match_expr:
+                    return []
+                rows = conn.execute(
+                    """SELECT project_id, kind, ref_id, title, body,
+                              bm25(search_index) AS rank
+                       FROM search_index
+                       WHERE search_index MATCH ?
+                       ORDER BY rank ASC LIMIT ?""",
+                    (match_expr, safe_limit),
+                ).fetchall()
+                return [dict(row) for row in rows]
+            except Exception:
+                # Fallback (PostgreSQL without FTS5): substring LIKE.
+                pattern = f"%{needle}%"
+                rows = conn.execute(
+                    """SELECT project_id, kind, ref_id, title, body
+                       FROM search_index
+                       WHERE title LIKE ? OR body LIKE ?
+                       LIMIT ?""",
+                    (pattern, pattern, safe_limit),
+                ).fetchall()
+                return [{**dict(row), "rank": None} for row in rows]
 
     def load_model(self, project_id: str) -> dict[str, Any] | None:
         """Load model.json from workspace."""
