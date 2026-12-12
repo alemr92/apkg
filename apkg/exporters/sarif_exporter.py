@@ -45,15 +45,43 @@ class SARIFExporter:
     tool_name: str = "APKG"
     tool_version: str = "2.6.0"
 
-    def build_sarif(self, model: dict[str, Any]) -> dict[str, Any]:
+    def build_sarif(
+        self,
+        model: dict[str, Any],
+        *,
+        baseline_findings: list[dict[str, Any]] | None = None,
+        suppressions: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """Build SARIF, optionally honoring baseline + suppressions (EXP-05).
+
+        * ``baseline_findings``: findings present in the baseline model get
+          ``baselineState: "unchanged"``; the rest are ``"new"`` (SARIF
+          2.1.0 §3.27.9). Without a baseline every result is ``"new"`` is
+          *not* claimed — the field is omitted, per spec examples.
+        * ``suppressions``: actively suppressed findings are emitted with
+          SARIF ``suppressions`` (kind ``external``) instead of being
+          dropped, so CI consumers see *why* a result is muted. Expired
+          suppressions do not apply.
+        """
         findings = _collect_findings(model)
         rules_by_id: dict[str, dict[str, Any]] = {}
         results: list[dict[str, Any]] = []
 
+        baseline_ids: set[str] | None = None
+        if baseline_findings is not None:
+            baseline_ids = {str(f.get("finding_id")) for f in baseline_findings if f.get("finding_id")}
+
+        suppression_by_id: dict[str, dict[str, Any]] = {}
+        if suppressions:
+            from apkg.analysis.suppressions import is_suppression_active
+
+            for record in suppressions:
+                fid = str(record.get("finding_id") or "")
+                if fid and is_suppression_active(record):
+                    suppression_by_id[fid] = record
+
         for finding in findings:
-            rule_id = str(
-                finding.get("rule_id") or finding.get("type") or finding.get("smell_type") or "apkg:finding"
-            )
+            rule_id = str(finding.get("rule_id") or finding.get("type") or finding.get("smell_type") or "apkg:finding")
             severity = str(finding.get("severity") or "medium").lower()
             level = _SEVERITY_TO_LEVEL.get(severity, "warning")
             entity = str(finding.get("entity") or "").strip()
@@ -75,21 +103,32 @@ class SARIFExporter:
             uri = _normalize_uri(finding.get("file_path") or finding.get("file"))
             start_line = _extract_line(finding)
 
-            results.append(
-                {
-                    "ruleId": rule_id,
-                    "level": level,
-                    "message": {"text": full_message},
-                    "locations": [
-                        {
-                            "physicalLocation": {
-                                "artifactLocation": {"uri": uri},
-                                "region": {"startLine": start_line},
-                            }
+            result: dict[str, Any] = {
+                "ruleId": rule_id,
+                "level": level,
+                "message": {"text": full_message},
+                "locations": [
+                    {
+                        "physicalLocation": {
+                            "artifactLocation": {"uri": uri},
+                            "region": {"startLine": start_line},
                         }
-                    ],
-                }
-            )
+                    }
+                ],
+            }
+            finding_id = str(finding.get("finding_id") or "")
+            if baseline_ids is not None and finding_id:
+                result["baselineState"] = "unchanged" if finding_id in baseline_ids else "new"
+            suppression = suppression_by_id.get(finding_id)
+            if suppression is not None:
+                result["suppressions"] = [
+                    {
+                        "kind": "external",
+                        "status": "accepted",
+                        "justification": str(suppression.get("reason") or "Suppressed in APKG")[:1000],
+                    }
+                ]
+            results.append(result)
 
         return {
             "$schema": SARIF_SCHEMA,
@@ -108,5 +147,15 @@ class SARIFExporter:
             ],
         }
 
-    def export(self, model: dict[str, Any]) -> str:
-        return json.dumps(self.build_sarif(model), indent=2, ensure_ascii=False)
+    def export(
+        self,
+        model: dict[str, Any],
+        *,
+        baseline_findings: list[dict[str, Any]] | None = None,
+        suppressions: list[dict[str, Any]] | None = None,
+    ) -> str:
+        return json.dumps(
+            self.build_sarif(model, baseline_findings=baseline_findings, suppressions=suppressions),
+            indent=2,
+            ensure_ascii=False,
+        )

@@ -140,8 +140,15 @@ def list_reports(
         }
     },
 )
-def export_sarif(project_id: str):
-    """Export detected smells, SOLID violations, and vulnerabilities as SARIF 2.1.0."""
+def export_sarif(project_id: str, baseline: bool = False):
+    """Export findings as SARIF 2.1.0, optionally baseline-aware (EXP-05).
+
+    With ``?baseline=true`` results carry ``baselineState`` (new/unchanged)
+    against the project's baseline snapshot, and actively suppressed
+    findings are emitted with SARIF ``suppressions`` instead of disappearing.
+    Without a baseline snapshot the flag degrades to plain export (no
+    ``baselineState``), never to invented states.
+    """
     project = _manager.get_project(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
@@ -150,7 +157,19 @@ def export_sarif(project_id: str):
     if not model:
         raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
 
-    payload = SARIFExporter().export(model)
+    baseline_findings = None
+    suppressions = None
+    if baseline:
+        from apkg.exporters.findings import collect_model_findings
+
+        suppressions = _manager.list_suppressions(project_id)
+        baseline_snapshot = _manager.get_baseline_snapshot(project_id)
+        if baseline_snapshot is not None:
+            baseline_model = _manager.load_snapshot_model(project_id, baseline_snapshot.id)
+            if baseline_model:
+                baseline_findings = collect_model_findings(baseline_model)
+
+    payload = SARIFExporter().export(model, baseline_findings=baseline_findings, suppressions=suppressions)
     return _with_checksum(
         Response(
             content=payload,
