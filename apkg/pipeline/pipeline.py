@@ -198,6 +198,36 @@ def _parse_source_file(
     )
 
 
+def adaptive_parse_workers(
+    requested: int | None,
+    file_count: int,
+    *,
+    cpu_count: int | None = None,
+    min_files_for_parallel: int = 8,
+    max_workers_cap: int = 8,
+) -> int:
+    """Choose parse parallelism from request × CPUs × repo size (PERF-03).
+
+    * ``requested >= 1`` (explicit): honored as-is.
+    * ``requested is None`` or ``0`` (auto, the new default): scale with
+      CPUs but stay sequential for tiny repos where a pool costs more
+      than it saves, capped at ``max_workers_cap``.
+    * Negative values are treated as auto.
+    """
+    if requested is not None and requested >= 1:
+        return int(requested)
+    if file_count < max(1, min_files_for_parallel):
+        return 1
+    import os as _os
+
+    cpus = cpu_count if cpu_count is not None else (_os.cpu_count() or 2)
+    if cpus <= 1:
+        return 1
+    # tree-sitter releases the GIL during parsing, so threads scale;
+    # cap by both CPUs and half the file count to avoid pool overhead.
+    return max(1, min(int(cpus), max_workers_cap, max(1, file_count // 2)))
+
+
 def _parse_source_batch(
     project_path: Path,
     source_files: list[Path],
@@ -351,7 +381,8 @@ def _legacy_errors(collector: ErrorCollector) -> list[dict[str, Any]]:
 class Pipeline:
     progress: ProgressCallback = field(default=None, repr=False)
     parser_registry: LanguageRegistry = field(default_factory=LanguageRegistry, repr=False)
-    parse_workers: int = 1
+    # None/0 = adaptive (PERF-03); >=1 = explicit worker count.
+    parse_workers: int | None = None
     enable_cache: bool = True
     # Kept for compatibility with the benchmark/CLI surface. Per-file parse
     # cache entries already avoid reparsing unchanged files; the model still
@@ -646,7 +677,7 @@ class Pipeline:
                     collector,
                     group_parser,
                     language_name=group_language,
-                    parallelism=max(1, int(self.parse_workers)),
+                    parallelism=adaptive_parse_workers(self.parse_workers, len(group_files)),
                     parse_cache_entries=parse_cache,
                     cancel_event=self.cancel_event,
                 )
