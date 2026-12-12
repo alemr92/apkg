@@ -1,4 +1,5 @@
 """Project management API routes."""
+
 from __future__ import annotations
 
 import hashlib
@@ -19,17 +20,20 @@ _manager = WorkspaceManager()
 
 class ProjectCreate(BaseModel):
     """Request body for creating a project."""
+
     name: str
     path: str
 
 
 class ProjectUpdate(BaseModel):
     """Request body for updating a project's metadata."""
+
     name: str = Field(min_length=1, max_length=120)
 
 
 class ProjectResponse(BaseModel):
     """Response for a single project."""
+
     id: str
     name: str
     path: str
@@ -48,6 +52,7 @@ class ProjectResponse(BaseModel):
 
 class PortfolioTrend(BaseModel):
     """Delta between the two most recent snapshots of a project."""
+
     from_analyzed_at: str
     to_analyzed_at: str
     score_delta: float | None = None
@@ -58,6 +63,7 @@ class PortfolioTrend(BaseModel):
 
 class PortfolioProject(BaseModel):
     """Latest real metrics for a project plus its snapshot trend."""
+
     id: str
     name: str
     path: str
@@ -74,6 +80,7 @@ class PortfolioProject(BaseModel):
 
 class PortfolioTotals(BaseModel):
     """Aggregated real metrics across the registered projects."""
+
     projects: int = 0
     analyzed_projects: int = 0
     snapshots: int = 0
@@ -85,27 +92,32 @@ class PortfolioTotals(BaseModel):
 
 class PortfolioResponse(BaseModel):
     """Portfolio overview used by the cross-project comparison page."""
+
     projects: list[PortfolioProject]
     totals: PortfolioTotals
 
 
 class RetentionUpdate(BaseModel):
     """Snapshot retention policy: 0 keeps unlimited history."""
+
     keep_snapshots: int = Field(ge=0, le=100000)
 
 
 class PruneRequest(BaseModel):
     """Optional override for a manual prune."""
+
     keep: int | None = Field(default=None, ge=0, le=100000)
 
 
 class DeleteStatusResponse(BaseModel):
     """Generic deletion status response."""
+
     status: str = "deleted"
 
 
 class HistoryEntryResponse(BaseModel):
     """Single analysis history entry."""
+
     model_config = ConfigDict(extra="allow")
 
     timestamp: str | None = None
@@ -118,6 +130,7 @@ class HistoryEntryResponse(BaseModel):
 
 class TimelineEntryResponse(BaseModel):
     """Snapshot timeline entry."""
+
     model_config = ConfigDict(extra="allow")
 
     analyzed_at: str
@@ -135,6 +148,7 @@ class TimelineEntryResponse(BaseModel):
 
 class SnapshotResponse(BaseModel):
     """Persisted workspace snapshot."""
+
     model_config = ConfigDict(extra="allow")
 
     id: str
@@ -154,6 +168,7 @@ class SnapshotResponse(BaseModel):
 
 class SnapshotDelta(BaseModel):
     """Numeric delta between two snapshots."""
+
     model_config = ConfigDict(extra="allow")
 
     delta: float
@@ -163,12 +178,14 @@ class SnapshotDelta(BaseModel):
 
 class SnapshotRef(BaseModel):
     """Snapshot reference in a comparison response."""
+
     id: str
     analyzed_at: str
 
 
 class SnapshotCompareResponse(BaseModel):
     """Comparison diff between two snapshots."""
+
     model_config = ConfigDict(extra="allow")
 
     score: SnapshotDelta
@@ -184,6 +201,7 @@ class SnapshotCompareResponse(BaseModel):
 
 class PruneResponse(BaseModel):
     """Result of pruning old snapshots."""
+
     deleted: int
     remaining: int
     keep: int
@@ -191,6 +209,7 @@ class PruneResponse(BaseModel):
 
 class SourceSnippetResponse(BaseModel):
     """Bounded source code snippet."""
+
     path: str
     start_line: int
     end_line: int
@@ -200,6 +219,7 @@ class SourceSnippetResponse(BaseModel):
 
 class DirectoryEntry(BaseModel):
     """Directory entry returned by filesystem browser."""
+
     name: str
     path: str
     is_repo: bool = False
@@ -207,6 +227,7 @@ class DirectoryEntry(BaseModel):
 
 class BrowseFilesystemResponse(BaseModel):
     """Filesystem directory listing."""
+
     current_path: str
     parent_path: str | None = None
     directories: list[DirectoryEntry]
@@ -224,10 +245,12 @@ def list_projects(
     result = []
     for p in projects:
         has_model = _manager.get_model_path(p.id).exists()
-        result.append(ProjectResponse(
-            **p.to_dict(),
-            has_model=has_model,
-        ))
+        result.append(
+            ProjectResponse(
+                **p.to_dict(),
+                has_model=has_model,
+            )
+        )
     return apply_list_query(
         result,
         limit=limit,
@@ -274,20 +297,22 @@ def get_portfolio():
         smells_count = latest.smells_count if latest else p.smells_count
         last_analysis_at = latest.analyzed_at if latest else p.last_analysis_at
 
-        entries.append(PortfolioProject(
-            id=p.id,
-            name=p.name,
-            path=p.path,
-            score=score,
-            grade=grade,
-            classes_count=classes_count,
-            endpoints_count=endpoints_count,
-            smells_count=smells_count,
-            last_analysis_at=last_analysis_at,
-            snapshot_count=snapshot_count,
-            has_model=has_model,
-            trend=trend,
-        ))
+        entries.append(
+            PortfolioProject(
+                id=p.id,
+                name=p.name,
+                path=p.path,
+                score=score,
+                grade=grade,
+                classes_count=classes_count,
+                endpoints_count=endpoints_count,
+                smells_count=smells_count,
+                last_analysis_at=last_analysis_at,
+                snapshot_count=snapshot_count,
+                has_model=has_model,
+                trend=trend,
+            )
+        )
 
         totals.snapshots += snapshot_count
         if snapshot_count:
@@ -383,15 +408,11 @@ def get_project_model(project_id: str, request: Request):
     if project_id in _manager._model_cache:
         import json
 
-        content = json.dumps(_manager._model_cache[project_id], default=str).encode(
-            "utf-8"
-        )
+        content = json.dumps(_manager._model_cache[project_id], default=str).encode("utf-8")
     else:
         path = _manager.get_model_path(project_id)
         if not path.exists():
-            raise HTTPException(
-                status_code=404, detail="No analysis available. Run analysis first."
-            )
+            raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
         content = path.read_bytes()
 
     etag = f'"{hashlib.sha256(content).hexdigest()}"'
@@ -430,7 +451,9 @@ def get_project_timeline(project_id: str, dimensions: bool = False):
 
 @router.get("/projects/{project_id}/snapshots", response_model=list[SnapshotResponse])
 def list_project_snapshots(
-    project_id: str, limit: int = 50, offset: int = 0,
+    project_id: str,
+    limit: int = 50,
+    offset: int = 0,
 ):
     """List snapshots for a project."""
     project = _manager.get_project(project_id)
@@ -443,7 +466,9 @@ def list_project_snapshots(
 
 @router.get("/projects/{project_id}/snapshots/compare", response_model=SnapshotCompareResponse)
 def compare_project_snapshots(
-    project_id: str, from_id: str, to_id: str,
+    project_id: str,
+    from_id: str,
+    to_id: str,
 ):
     """Compare two snapshots of the same project."""
     project = _manager.get_project(project_id)
@@ -580,9 +605,26 @@ def get_project_source_snippet(
 
 @router.get("/filesystem/browse", response_model=BrowseFilesystemResponse)
 def browse_filesystem(path: str = ""):
-    """List subdirectories on the local host to let the browser UI pick a project folder."""
+    """List subdirectories on the local host to let the browser UI pick a project folder.
+
+    API-12: when ``APKG_ALLOWED_ROOTS`` is configured the browsed path must
+    live under an allowed root (same policy as project registration), and a
+    display cap bounds how many entries one call can return regardless.
+    """
     import os
     from pathlib import Path
+
+    from ..path_policy import allowed_roots
+
+    max_entries = 200
+    roots = allowed_roots()
+    if roots and path.strip():
+        target = Path(path).expanduser().resolve()
+        if not any(target == root or root in target.parents for root in roots):
+            raise HTTPException(
+                status_code=403,
+                detail="Path is outside APKG_ALLOWED_ROOTS",
+            )
 
     if not path.strip():
         roots: list[dict[str, object]] = []
@@ -623,6 +665,5 @@ def browse_filesystem(path: str = ""):
     return {
         "current_path": str(target),
         "parent_path": parent,
-        "directories": dirs[:200],
+        "directories": dirs[:max_entries],
     }
-

@@ -1,4 +1,5 @@
 """FastAPI application for APKG Studio."""
+
 from __future__ import annotations
 
 import os
@@ -24,7 +25,6 @@ from .hardening import SlidingWindowRateLimiter, validate_runtime_config
 from apkg.server.report_scheduler import ReportScheduler
 from apkg.worker import RetryPolicy, WorkerManager
 from apkg import __version__ as APKG_VERSION
-
 
 # Singleton worker manager (accessible from routes)
 worker_manager = WorkerManager(max_workers=2, max_queue_size=50)
@@ -55,9 +55,7 @@ async def lifespan(app: FastAPI):
     await worker_manager.start()
 
     scheduler: ReportScheduler | None = None
-    scheduler_disabled = os.environ.get(
-        "APKG_REPORT_SCHEDULER", ""
-    ).strip().lower() in {"off", "0", "false", "no"}
+    scheduler_disabled = os.environ.get("APKG_REPORT_SCHEDULER", "").strip().lower() in {"off", "0", "false", "no"}
     if not scheduler_disabled and not os.environ.get("PYTEST_CURRENT_TEST"):
         try:
             poll_seconds = int(os.environ.get("APKG_REPORT_SCHEDULER_POLL", "30"))
@@ -242,9 +240,7 @@ def create_app() -> FastAPI:
             queue_depth, watchers = 0, 0
 
         try:
-            disk_free_mb = round(
-                shutil.disk_usage(mgr.home).free / (1024 * 1024), 1
-            )
+            disk_free_mb = round(shutil.disk_usage(mgr.home).free / (1024 * 1024), 1)
         except OSError:
             disk_free_mb = None
 
@@ -270,7 +266,9 @@ def create_app() -> FastAPI:
                 request.url.path.endswith("/analyze") or request.url.path.endswith("/export")
             ):
                 client_ip = request.client.host if request.client else "local"
-                if not limiter.allow(f"{client_ip}:{request.url.path}"):
+                key = f"{client_ip}:{request.url.path}"
+                if not limiter.allow(key):
+                    retry_after = limiter.retry_after(key)
                     return JSONResponse(
                         status_code=429,
                         content=build_error_payload(
@@ -279,6 +277,7 @@ def create_app() -> FastAPI:
                             message="Rate limit exceeded for expensive operation",
                             request_id=get_request_id(request),
                         ),
+                        headers={"Retry-After": str(retry_after)},
                     )
             return await call_next(request)
 
@@ -303,8 +302,7 @@ def ensure_safe_bind(host: str) -> None:
         return
     if not os.environ.get("APKG_API_TOKEN", "").strip():
         raise SystemExit(
-            f"Refusing to bind to {host} without APKG_API_TOKEN. "
-            "Set a bearer token or bind to 127.0.0.1."
+            f"Refusing to bind to {host} without APKG_API_TOKEN. " "Set a bearer token or bind to 127.0.0.1."
         )
 
 

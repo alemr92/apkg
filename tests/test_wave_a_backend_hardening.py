@@ -1,4 +1,5 @@
 """Tests for backend hardening: /ready, config validation, rate limiter, backup/restore, diagnostics, cleanup."""
+
 from __future__ import annotations
 
 import zipfile
@@ -57,6 +58,16 @@ def test_sliding_window_rate_limiter_and_429_middleware(monkeypatch) -> None:
     assert r1.status_code != 429
     assert r2.status_code == 429
     assert r2.json()["code"] == "rate_limited"
+    # API-06: clients are told when to retry instead of guessing.
+    assert int(r2.headers["retry-after"]) >= 1
+
+    # retry_after() math: under-limit keys wait 0; saturated keys wait until
+    # the oldest hit leaves the window.
+    assert SlidingWindowRateLimiter(2, 60.0).retry_after("fresh", now=10.0) == 0
+    saturated = SlidingWindowRateLimiter(1, 60.0)
+    assert saturated.allow("k", now=100.0) is True
+    assert saturated.retry_after("k", now=100.0) == 60
+    assert saturated.retry_after("k", now=159.5) == 1
 
 
 def test_backup_restore_diagnostics_and_cleanup(tmp_path: Path, monkeypatch) -> None:

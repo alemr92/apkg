@@ -1,4 +1,5 @@
 """Backend hardening: config validation, rate limiting, backup/restore, diagnostics, and cleanup."""
+
 from __future__ import annotations
 
 import hashlib
@@ -70,6 +71,26 @@ class SlidingWindowRateLimiter:
                 return False
             bucket.append(ts)
             return True
+
+    def retry_after(self, key: str, now: float | None = None) -> int:
+        """Seconds until ``key`` may retry (API-06 ``Retry-After``).
+
+        Returns 0 when the key is currently under its limit. Otherwise it is
+        the wait until the oldest hit in the window expires, rounded up with
+        a 1-second floor so clients never retry immediately into another 429.
+        """
+        ts = time.monotonic() if now is None else now
+        cutoff = ts - self.window_seconds
+        with self._lock:
+            bucket = self._hits.get(key)
+            if not bucket:
+                return 0
+            while bucket and bucket[0] <= cutoff:
+                bucket.popleft()
+            if len(bucket) < self.max_requests or not bucket:
+                return 0
+            wait = bucket[0] + self.window_seconds - ts
+            return max(1, int(wait) + (1 if wait != int(wait) else 0))
 
 
 def sha256_file(path: Path) -> str:
