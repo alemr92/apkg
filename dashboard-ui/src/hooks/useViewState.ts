@@ -7,6 +7,10 @@ export interface ViewState {
   type: string;
   entity: string;
   view: string;
+  /** Deep link to a finding: "EntityName" or "EntityName:line" (PROD-06). */
+  finding: string;
+  /** Detail-panel tab to open: overview|code|methods|dependencies|insights. */
+  tab: string;
 }
 
 /**
@@ -22,6 +26,8 @@ export function useViewState() {
       type: searchParams.get('type') ?? '',
       entity: searchParams.get('entity') ?? '',
       view: searchParams.get('view') ?? '',
+      finding: searchParams.get('finding') ?? '',
+      tab: searchParams.get('tab') ?? '',
     }),
     [searchParams],
   );

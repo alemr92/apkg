@@ -22,6 +22,8 @@ describe('useViewState URL synchronization (FE-07, UX-04)', () => {
       type: '',
       entity: 'UserService',
       view: 'uml_class',
+      finding: '',
+      tab: '',
     });
   });
 
@@ -47,6 +49,23 @@ describe('useViewState URL synchronization (FE-07, UX-04)', () => {
     act(() => {
       result.current.clearViewState();
     });
-    expect(result.current.state).toEqual({ q: '', severity: '', type: '', entity: '', view: '' });
+    expect(result.current.state).toEqual({
+      q: '', severity: '', type: '', entity: '', view: '', finding: '', tab: '',
+    });
+  });
+
+  it('reads finding deep links and panel tabs from the URL (PROD-06)', () => {
+    const { result } = renderHook(() => useViewState(), {
+      wrapper: wrapperWithUrl('/project/p1/snapshot/latest/risks?finding=OrderService:42&tab=code'),
+    });
+
+    expect(result.current.state.finding).toBe('OrderService:42');
+    expect(result.current.state.tab).toBe('code');
+
+    act(() => {
+      result.current.setViewState({ finding: 'BillingService:7', tab: 'methods' });
+    });
+    expect(result.current.state.finding).toBe('BillingService:7');
+    expect(result.current.state.tab).toBe('methods');
   });
 });

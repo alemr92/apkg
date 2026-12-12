@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import type { Entity } from '@/types';
 import { MainLayout } from '../components/layout/MainLayout';
@@ -66,9 +66,26 @@ export default function ProjectDashboard() {
   const { state: viewState, setViewState } = useViewState();
   const [selectedEntity, setSelectedEntity] = useState<Entity | null>(null);
 
+  // PROD-06: deep links — `?finding=Entity` / `?finding=Entity:42` open the
+  // entity (and honour `?tab=` for the detail panel). Entity names cannot
+  // contain ':', so the optional suffix is unambiguous.
+  const findingTarget = useMemo(() => {
+    const raw = viewState.finding || '';
+    if (!raw) return null;
+    const separator = raw.lastIndexOf(':');
+    if (separator > 0) {
+      const line = Number(raw.slice(separator + 1));
+      if (Number.isInteger(line) && line > 0) {
+        return { entityName: raw.slice(0, separator), line };
+      }
+    }
+    return { entityName: raw, line: null as number | null };
+  }, [viewState.finding]);
+
   useEffect(() => {
-    if (!model || !viewState.entity) return;
-    if (selectedEntity && selectedEntity.name === viewState.entity) {
+    const targetName = findingTarget?.entityName || viewState.entity;
+    if (!model || !targetName) return;
+    if (selectedEntity && selectedEntity.name === targetName) {
       return;
     }
     const universalClasses = (model as { universal?: { classes?: Entity[] } }).universal?.classes || [];
@@ -79,9 +96,9 @@ export default function ProjectDashboard() {
       ...(model.entities?.repositories || []),
       ...(model.entities?.dtos || []),
     ] as Entity[];
-    const found = allClasses.find((c) => c.name === viewState.entity);
+    const found = allClasses.find((c) => c.name === targetName);
     if (found) setSelectedEntity(found);
-  }, [model, viewState.entity, selectedEntity]);
+  }, [model, viewState.entity, findingTarget, selectedEntity]);
 
   useEffect(() => {
     const nextEntity = selectedEntity ? selectedEntity.name : '';
@@ -431,6 +448,8 @@ export default function ProjectDashboard() {
       entity={selectedEntity}
       onClose={() => setSelectedEntity(null)}
       risks={entityRisks}
+      initialTab={viewState.tab || undefined}
+      findingLine={findingTarget?.line ?? undefined}
     />
   );
 

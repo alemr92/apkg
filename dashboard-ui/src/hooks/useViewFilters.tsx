@@ -8,7 +8,9 @@ interface ViewFiltersValue {
   setState: (patch: ViewFiltersPatch) => void;
 }
 
-const EMPTY: ViewState = { q: '', severity: '', type: '', entity: '', view: '' };
+const EMPTY: ViewState = {
+  q: '', severity: '', type: '', entity: '', view: '', finding: '', tab: '',
+};
 
 const ViewFiltersContext = createContext<ViewFiltersValue | null>(null);
 

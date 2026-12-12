@@ -18,9 +18,15 @@ export interface EntityDetailsPanelProps {
   entity: Entity | null;
   onClose?: () => void;
   risks?: EntityRiskItem[];
+  /** Deep-link tab override (PROD-06), e.g. `?tab=code`. */
+  initialTab?: string;
+  /** Deep-link line override (PROD-06), e.g. `?finding=Entity:42`. */
+  findingLine?: number;
 }
 
-export function EntityDetailsPanel({ projectId, entity, risks = [] }: EntityDetailsPanelProps) {
+const VALID_TABS = ['overview', 'code', 'methods', 'dependencies', 'insights'] as const;
+
+export function EntityDetailsPanel({ projectId, entity, risks = [], initialTab, findingLine }: EntityDetailsPanelProps) {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('overview');
   const [realSource, setRealSource] = useState<{
@@ -30,10 +36,15 @@ export function EntityDetailsPanel({ projectId, entity, risks = [] }: EntityDeta
 
   useEffect(() => {
     if (entity) {
-      setActiveTab('code');
+      // PROD-06: an explicit deep link wins; otherwise open the code tab.
+      const requested =
+        initialTab && (VALID_TABS as readonly string[]).includes(initialTab)
+          ? initialTab
+          : 'code';
+      setActiveTab(requested);
       setRealSource(null);
     }
-  }, [entity]);
+  }, [entity, initialTab]);
 
   const entityRecordForSource = entity as
     | (Entity & { file?: string; source_span?: { start_line?: number; end_line?: number } })
@@ -44,8 +55,19 @@ export function EntityDetailsPanel({ projectId, entity, risks = [] }: EntityDeta
     if (!projectId || !sourcePath || activeTab !== 'code') return;
     let cancelled = false;
     const span = entityRecordForSource?.source_span;
-    const startLine = span?.start_line && span.start_line > 0 ? span.start_line : 1;
-    const endLine = span?.end_line && span.end_line >= startLine ? span.end_line : startLine + 119;
+    // PROD-06: a deep-linked line opens the snippet around that line.
+    const startLine =
+      findingLine && findingLine > 0
+        ? Math.max(1, findingLine - 20)
+        : span?.start_line && span.start_line > 0
+          ? span.start_line
+          : 1;
+    const endLine =
+      findingLine && findingLine > 0
+        ? findingLine + 40
+        : span?.end_line && span.end_line >= startLine
+          ? span.end_line
+          : startLine + 119;
     api
       .getSourceSnippet(projectId, sourcePath, startLine, endLine)
       .then((res) => {
@@ -59,7 +81,7 @@ export function EntityDetailsPanel({ projectId, entity, risks = [] }: EntityDeta
     return () => {
       cancelled = true;
     };
-  }, [projectId, sourcePath, activeTab, entityRecordForSource?.source_span]);
+  }, [projectId, sourcePath, activeTab, findingLine, entityRecordForSource?.source_span]);
 
   if (!entity || typeof entity !== 'object') {
     return (
