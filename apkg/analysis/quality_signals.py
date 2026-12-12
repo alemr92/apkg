@@ -12,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from .coverage import attach_coverage
 from .cpd_detector import detect_duplication
 from .dead_code_detector import detect_dead_code
 from .entry_points import load_entry_points
@@ -109,6 +110,19 @@ def attach_quality_signals(
     except Exception as exc:  # pragma: no cover - defensive
         model["resource_leak_analysis"] = None
         status["resource_leaks"] = {"available": False, "error": str(exc)}
+
+    # AN-08: measured test coverage, attached only when a report exists.
+    try:
+        coverage = attach_coverage(model, Path(repo_path))
+        status["coverage"] = {
+            "available": bool(coverage.get("available")),
+            "source": coverage.get("source"),
+            "classes_with_coverage": coverage.get("classes_with_coverage", 0),
+            "line_rate": coverage.get("line_rate"),
+        }
+    except Exception as exc:  # pragma: no cover - defensive
+        model["coverage_analysis"] = None
+        status["coverage"] = {"available": False, "error": str(exc)}
 
     model["quality_signals_status"] = status
     return status
