@@ -93,6 +93,22 @@ def test_every_finding_carries_uniform_provenance() -> None:
     assert [f["finding_id"] for f in again] == [f["finding_id"] for f in findings]
 
 
+def test_csv_output_is_deterministic_and_bom_is_opt_in() -> None:
+    """EXP-06/EXP-11: same model → identical bytes; BOM only on request."""
+    import hashlib
+
+    first = FindingsCSVExporter().export(_model())
+    second = FindingsCSVExporter().export(_model())
+
+    assert first == second
+    assert hashlib.sha256(first.encode("utf-8")).hexdigest() == hashlib.sha256(second.encode("utf-8")).hexdigest()
+    assert not first.startswith("\ufeff")
+
+    with_bom = FindingsCSVExporter(bom=True).export(_model())
+    assert with_bom.startswith("\ufeff")
+    assert with_bom.lstrip("\ufeff") == first
+
+
 def test_csv_and_sarif_include_dead_code_and_duplication() -> None:
     rows = list(csv.reader(io.StringIO(FindingsCSVExporter().export(_model()))))
     assert rows[0] == CSV_HEADER

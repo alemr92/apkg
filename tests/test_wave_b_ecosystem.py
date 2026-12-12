@@ -1,4 +1,5 @@
 """Tests for quality gate profiles, debt hours, CSV exporter, MCP resources, and CLI --json."""
+
 from __future__ import annotations
 
 import csv
@@ -60,8 +61,26 @@ def test_quality_gate_profiles_and_debt_hours() -> None:
 def test_findings_csv_exporter() -> None:
     raw = FindingsCSVExporter().export(_sample_model())
     rows = list(csv.reader(io.StringIO(raw)))
-    assert rows[0] == ["severity", "type", "entity", "file_path", "line", "confidence", "description"]
-    assert rows[1] == ["high", "god_class", "OrderService", "src/OrderService.java", "10", "high", "Too large"]
+    # EXP-06: first seven columns are the original contract; provenance
+    # columns (AN-14) are appended, never inserted in the middle.
+    assert rows[0][:7] == [
+        "severity",
+        "type",
+        "entity",
+        "file_path",
+        "line",
+        "confidence",
+        "description",
+    ]
+    assert rows[1][:7] == [
+        "high",
+        "god_class",
+        "OrderService",
+        "src/OrderService.java",
+        "10",
+        "high",
+        "Too large",
+    ]
 
 
 def test_mcp_resources_list_and_read() -> None:

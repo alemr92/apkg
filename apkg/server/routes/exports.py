@@ -236,8 +236,12 @@ def export_interactive_html(project_id: str):
         }
     },
 )
-def export_findings_csv(project_id: str):
-    """Export smells, vulnerabilities, dead code and duplication as CSV (RP-15)."""
+def export_findings_csv(project_id: str, bom: bool = False):
+    """Export smells, vulnerabilities, dead code and duplication as CSV (RP-15).
+
+    Column contract EXP-06 (append-only, see ``exporters.csv_exporter``);
+    ``?bom=true`` prepends a UTF-8 BOM for Excel.
+    """
     project = _manager.get_project(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
@@ -246,7 +250,7 @@ def export_findings_csv(project_id: str):
     if not model:
         raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
 
-    payload = FindingsCSVExporter().export(model)
+    payload = FindingsCSVExporter(bom=bom).export(model)
     return _with_checksum(
         Response(
             content=payload,
