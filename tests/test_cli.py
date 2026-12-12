@@ -134,6 +134,25 @@ def test_analyze_supports_out_option(tmp_path: Path) -> None:
     assert (out_dir / "analysis" / "analysis_report.json").is_file()
 
 
+def test_analyze_no_dashboard_skips_static_build(tmp_path: Path) -> None:
+    project = tmp_path / "demo"
+    project.mkdir()
+    _sample_java_project(project)
+    out_dir = tmp_path / "nodash"
+
+    runner = CliRunner()
+    result = runner.invoke(
+        cli, ["analyze", str(project), "--out", str(out_dir), "--no-dashboard"]
+    )
+
+    assert result.exit_code == 0, result.output
+    assert "skipped (--no-dashboard)" in result.output
+    assert (out_dir / "analysis" / "model.json").is_file()
+    assert (out_dir / "documentation" / "REPORT.pdf").is_file()
+    # The self-contained dashboard page is only produced by the Vite build.
+    assert not (out_dir / "documentation" / "APKG_DASHBOARD.html").exists()
+
+
 def test_cli_help_mentions_commands() -> None:
     runner = CliRunner()
 

@@ -35,14 +35,20 @@ def cli() -> None:
     default=None,
     help="Optional baseline output directory to compare against.",
 )
-def analyze(path: Path, out: Path, baseline: Path | None) -> None:
+@click.option(
+    "--no-dashboard",
+    is_flag=True,
+    default=False,
+    help="Skip the embedded static dashboard build (much faster; for CI/headless use).",
+)
+def analyze(path: Path, out: Path, baseline: Path | None, no_dashboard: bool) -> None:
     """Run the APKG analysis pipeline and export knowledge artifacts."""
 
     def progress(msg: str) -> None:
         click.echo(msg)
 
     try:
-        run_analyze(path, out, progress=progress)
+        run_analyze(path, out, progress=progress, build_dashboard=not no_dashboard)
         if baseline is not None:
             current_bundle = load_existing_bundle(out)
             baseline_bundle = load_existing_bundle(baseline)

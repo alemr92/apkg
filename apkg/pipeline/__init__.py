@@ -335,8 +335,14 @@ def run_analyze(
     output_dir: Path,
     *,
     progress: ProgressCallback = None,
+    build_dashboard: bool = True,
 ) -> dict[str, Any]:
-    """Run pipeline and export CLI artifacts (backward compatible)."""
+    """Run pipeline and export CLI artifacts (backward compatible).
+
+    ``build_dashboard=False`` skips the embedded ``npm run build`` step (tens
+    of seconds) and keeps only the model and document artifacts, which is
+    what headless/CI consumers need.
+    """
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
     result = Pipeline(progress=progress).run(project_path, output_dir=out)
@@ -371,7 +377,10 @@ def run_analyze(
     result["metrics"] = metrics
 
     _export_artifacts(model, output_dir)
-    _build_dashboard_ui(out, progress=progress)
+    if build_dashboard:
+        _build_dashboard_ui(out, progress=progress)
+    elif progress is not None:
+        progress("Static dashboard build skipped (--no-dashboard).")
     return model
 
 

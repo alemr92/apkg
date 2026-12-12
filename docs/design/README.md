@@ -12,6 +12,7 @@
 | [`22_HONEST_LIMITS.md`](./22_HONEST_LIMITS.md) | Qué no hace APKG, modelo de amenazas y límites locales | Activo | Producto / Veracidad |
 | [`23_BACKLOG_INTEGRATION_STATUS.md`](./23_BACKLOG_INTEGRATION_STATUS.md) | Auditoría de integración del backlog 21 y trabajo pendiente real | Activo | Producto / Ingeniería |
 | [`24_NEXT_MOVES_ROADMAP.md`](./24_NEXT_MOVES_ROADMAP.md) | Cola única de próximos movimientos por workstream, ola y criterio de aceptación | Activo | Producto / Ingeniería |
+| [`25_TECH_EVOLUTION_STUDY.md`](./25_TECH_EVOLUTION_STUDY.md) | Estudio de evolución tecnológica (Rust sí/no) con mediciones y decisión | Activo | Arquitectura |
 
 ## Notas de mantenimiento
 
