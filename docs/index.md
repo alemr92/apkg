@@ -28,6 +28,8 @@ API en `http://127.0.0.1:4200` · Dashboard en `http://127.0.0.1:5173`.
 - [Índice de diseño y arquitectura](./design/README.md)
 - [Límites honestos](./design/22_HONEST_LIMITS.md)
 - [Roadmap de próximos movimientos](./design/24_NEXT_MOVES_ROADMAP.md)
+- [Referencia CLI](./CLI_REFERENCE.md)
+- [Arquitectura del pipeline](./design/28_PIPELINE_ARCHITECTURE.md)
 - [Checklist de release](./RELEASE_CHECKLIST.md)
 
 ## Estado

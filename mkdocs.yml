@@ -44,6 +44,9 @@ nav:
     - Límites honestos: design/22_HONEST_LIMITS.md
     - Estado del backlog 21: design/23_BACKLOG_INTEGRATION_STATUS.md
     - Próximos movimientos: design/24_NEXT_MOVES_ROADMAP.md
+    - Arquitectura del pipeline: design/28_PIPELINE_ARCHITECTURE.md
+    - Runbook de incidentes: design/27_INCIDENT_RUNBOOK.md
+  - CLI: CLI_REFERENCE.md
   - Release: RELEASE_CHECKLIST.md
 
 plugins:
