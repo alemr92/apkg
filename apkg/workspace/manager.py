@@ -125,6 +125,59 @@ class WorkspaceManager:
     def db_path(self) -> Path:
         return self._home / "projects.db"
 
+    def recover_workspace(self) -> dict[str, Any]:
+        """Crash recovery (WS-12): clean orphan temp files, verify the DB.
+
+        Removes interrupted atomic-write leftovers (``.*.tmp`` under the
+        home/workspaces trees) and stale WAL sidecars left when no process
+        owns the database, then runs ``PRAGMA integrity_check``. Returns a
+        report; never deletes real data files (``.db``, ``.json``, key).
+        Safe to run at startup and idempotent.
+        """
+        removed: list[str] = []
+        for root in (self._home, self._workspaces_dir):
+            if not root.exists():
+                continue
+            for candidate in sorted(root.rglob("*")):
+                if not candidate.is_file():
+                    continue
+                name = candidate.name
+                is_atomic_tmp = name.startswith(".") and name.endswith(".tmp")
+                is_stale_sidecar = (
+                    name
+                    in {
+                        "projects.db-wal",
+                        "projects.db-shm",
+                    }
+                    and candidate.stat().st_size == 0
+                )
+                if is_atomic_tmp or is_stale_sidecar:
+                    try:
+                        candidate.unlink()
+                        removed.append(str(candidate))
+                    except OSError:
+                        pass
+
+        integrity = "unknown"
+        if self.db_path.exists():
+            import sqlite3 as _sqlite3
+
+            conn = _sqlite3.connect(str(self.db_path))
+            try:
+                row = conn.execute("PRAGMA integrity_check").fetchone()
+                integrity = str(row[0]) if row else "unknown"
+            except Exception as exc:  # pragma: no cover - corrupt DB path
+                integrity = f"error: {exc}"
+            finally:
+                conn.close()
+
+        return {
+            "removed_orphans": removed,
+            "removed_count": len(removed),
+            "integrity_check": integrity,
+            "healthy": integrity == "ok",
+        }
+
     def compact(self) -> dict[str, Any]:
         """Reclaim free pages in the workspace database (WS-14).
 

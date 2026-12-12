@@ -451,9 +451,29 @@ def get_connection(db_path: Path | None = None) -> Generator[Any, None, None]:
     if not path.exists():
         init_database(path)
 
-    conn = sqlite3.connect(str(path))
+    # WS-11: translate raw lock errors into an actionable message.
+    try:
+        with _sqlite_connection(path) as conn:
+            yield conn
+    except sqlite3.OperationalError as exc:
+        if "locked" in str(exc).lower() or "busy" in str(exc).lower():
+            raise RuntimeError(
+                f"Workspace database is locked by another APKG process ({path}). "
+                "Close the other APKG instance (API/CLI) and retry; "
+                "if it crashed, run `apkg compact` after it exits."
+            ) from exc
+        raise
+
+
+@contextmanager
+def _sqlite_connection(path: Path) -> Generator[Any, None, None]:
+
+    conn = sqlite3.connect(str(path), timeout=30.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
+    # WS-11: wait for the writer instead of failing instantly with
+    # "database is locked" when two APKG processes share one workspace.
+    conn.execute("PRAGMA busy_timeout=30000")
     conn.execute("PRAGMA foreign_keys=ON")
     try:
         yield conn

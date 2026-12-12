@@ -529,6 +529,30 @@ def cleanup_cmd(home: Path | None, keep_db: bool, yes: bool) -> None:
     raise SystemExit(0)
 
 
+@cli.command("recover")
+@click.option(
+    "--home",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="APKG home directory (defaults to APKG_HOME or ~/.apkg).",
+)
+def recover_cmd(home: Path | None) -> None:
+    """Clean crash leftovers and verify workspace integrity (WS-12)."""
+    from apkg.workspace.manager import WorkspaceManager
+
+    resolved_home = _resolve_home(home)
+    manager = WorkspaceManager(apkg_home=resolved_home)
+    result = manager.recover_workspace()
+    click.echo(
+        f"Recover: removed {result['removed_count']} orphan file(s); "
+        f"integrity_check={result['integrity_check']} "
+        f"({'healthy' if result['healthy'] else 'NEEDS ATTENTION'})"
+    )
+    if not result["healthy"]:
+        raise SystemExit(1)
+    raise SystemExit(0)
+
+
 @cli.command("compact")
 @click.option(
     "--home",
