@@ -1097,12 +1097,20 @@ class WorkspaceManager:
         """Compare two snapshots and return a diff (incl. API breaking, AN-10)."""
 
         api_diff: dict[str, Any] | None = None
+        findings_diff: dict[str, Any] | None = None
         model_a = self.load_snapshot_model(snapshot_a.project_id, snapshot_a.id)
         model_b = self.load_snapshot_model(snapshot_b.project_id, snapshot_b.id)
         if model_a is not None and model_b is not None:
             from apkg.analysis.api_breaking import diff_endpoints
+            from apkg.analysis.semantic_diff import semantic_diff
+            from apkg.exporters.findings import collect_model_findings
 
             api_diff = diff_endpoints(model_a, model_b)
+            # WS-04: what changed, grouped — new/resolved/carried findings.
+            findings_diff = semantic_diff(
+                collect_model_findings(model_a),
+                collect_model_findings(model_b),
+            )
 
         def _delta(a_v: float | int | None, b_v: float | int | None) -> dict:
             a = float(a_v or 0)
@@ -1135,6 +1143,9 @@ class WorkspaceManager:
             # AN-10: endpoint-level breaking classification. ``None`` only
             # for legacy snapshots stored before full models were embedded.
             "api_changes": api_diff,
+            # WS-04: semantic finding diff (new/resolved/carried, grouped
+            # by severity/rule/source). ``None`` for legacy snapshots.
+            "findings_diff": findings_diff,
         }
 
     # ─── Internal ───────────────────────────────────────────────────

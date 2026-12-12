@@ -254,6 +254,8 @@ class SnapshotCompareResponse(BaseModel):
     dimensions: dict[str, SnapshotDelta]
     # AN-10 endpoint breaking classification; null for legacy snapshots.
     api_changes: dict[str, Any] | None = None
+    # WS-04 semantic finding diff (new/resolved/carried grouped); null legacy.
+    findings_diff: dict[str, Any] | None = None
 
 
 class PruneResponse(BaseModel):

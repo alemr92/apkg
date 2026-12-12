@@ -309,6 +309,7 @@ export interface SnapshotCompareResponse {
   hotspots_count: SnapshotDelta;
   dimensions: Record<string, SnapshotDelta>;
   api_changes?: Record<string, unknown> | null;
+  findings_diff?: Record<string, unknown> | null;
 }
 
 export interface SnapshotDelta {

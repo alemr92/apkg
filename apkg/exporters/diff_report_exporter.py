@@ -90,6 +90,41 @@ class DiffReportExporter:
                 lines.append(f"- MOVED `{item.get('method')} {item.get('from_route')}` → `{item.get('to_route')}`")
         lines.append("")
 
+        findings_diff = comparison.get("findings_diff")
+        if findings_diff is not None:
+            lines.append("## Findings changes")
+            lines.append("")
+            new_b = findings_diff.get("new") or {}
+            resolved_b = findings_diff.get("resolved") or {}
+            carried_b = findings_diff.get("carried") or {}
+            lines.append(
+                f"- **New: {new_b.get('count', 0)}** | "
+                f"Resolved: {resolved_b.get('count', 0)} | "
+                f"Carried: {carried_b.get('count', 0)}"
+            )
+            lines.append("")
+            lines.append("### New findings by severity")
+            lines.append("")
+            lines.append(
+                ", ".join(f"{sev}: {n}" for sev, n in sorted((new_b.get("by_severity") or {}).items())) or "none"
+            )
+            lines.append("")
+            for finding in new_b.get("findings") or []:
+                evidence = finding.get("evidence") or {}
+                where = evidence.get("file_path") or finding.get("file_path") or ""
+                lines.append(
+                    f"- NEW [{finding.get('severity')}] {finding.get('rule_id')} "
+                    f"— {finding.get('entity')} ({where}:{evidence.get('line') or finding.get('line') or ''})"
+                )
+            if new_b.get("findings"):
+                lines.append("")
+            lines.append("### Resolved findings by severity")
+            lines.append("")
+            lines.append(
+                ", ".join(f"{sev}: {n}" for sev, n in sorted((resolved_b.get("by_severity") or {}).items())) or "none"
+            )
+            lines.append("")
+
         if baseline_diff is not None:
             lines.append("## Findings vs baseline")
             lines.append("")
