@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { AnalysisModel } from '../types';
-import { api } from '../lib/api';
+import { api, createAnalysisStream, type AnalysisStatus } from '../lib/api';
 import { useDashboardStore } from '../state/dashboardStore';
 import { toast } from '../state/toastStore';
 import { translations } from '../i18n/translations';
@@ -459,43 +459,86 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
     [model?.project_name, projectId],
   );
 
-  // Poll for analysis completion when status is 'running' or 'pending'
+  // Track analysis progress: SSE stream first (API-04), polling fallback.
+  // Both transports feed the same handler so completion/failure handling
+  // (toasts, model reload) lives in exactly one place.
   useEffect(() => {
     if (analysisStatus !== 'running' && analysisStatus !== 'pending') return;
 
-    const interval = setInterval(async () => {
-      try {
-        const status = await api.getAnalysisStatus(projectId);
-        if (status.status === 'completed') {
-          clearInterval(interval);
-          setAnalysisStatus('idle');
-          notifyFinished('completed');
-          loadModel(projectId, true);
-        } else if (status.status === 'failed') {
-          clearInterval(interval);
-          setAnalysisStatus('failed');
-          notifyFinished('failed');
-          setError(new Error(status.message || 'Analysis failed'));
-        } else if (status.status === 'running') {
-          setAnalysisStatus('running');
-          setProgress({
-            percent: status.percent ?? 0,
-            stage: status.stage,
-            stageIndex: status.stageIndex,
-            stageTotal: status.stageTotal,
-            filesDone: status.filesDone,
-            filesTotal: status.filesTotal,
-            message: status.progress ?? status.message,
-          });
-        }
-      } catch {
-        clearInterval(interval);
-        setAnalysisStatus('idle');
-        loadModel(projectId, true);
-      }
-    }, 2000);
+    let cancelled = false;
+    let streamHandle: { close: () => void; connected: boolean } | null = null;
+    let interval: ReturnType<typeof setInterval> | null = null;
 
-    return () => clearInterval(interval);
+    const applyStatus = (status: AnalysisStatus) => {
+      if (cancelled) return;
+      if (status.status === 'completed') {
+        streamHandle?.close();
+        if (interval) clearInterval(interval);
+        setAnalysisStatus('idle');
+        notifyFinished('completed');
+        loadModel(projectId, true);
+      } else if (status.status === 'failed') {
+        streamHandle?.close();
+        if (interval) clearInterval(interval);
+        setAnalysisStatus('failed');
+        notifyFinished('failed');
+        setError(new Error(status.message || status.error || 'Analysis failed'));
+      } else if (status.status === 'running' || status.status === 'pending') {
+        setAnalysisStatus('running');
+        setProgress({
+          percent: status.percent ?? 0,
+          stage: status.stage,
+          stageIndex: status.stageIndex,
+          stageTotal: status.stageTotal,
+          filesDone: status.filesDone,
+          filesTotal: status.filesTotal,
+          message: status.progress ?? status.message,
+        });
+      }
+    };
+
+    const startPolling = () => {
+      if (interval || cancelled) return;
+      interval = setInterval(async () => {
+        try {
+          const status = await api.getAnalysisStatus(projectId);
+          // Once the SSE stream proved live, drop polling for good.
+          if (streamHandle?.connected) {
+            if (interval) clearInterval(interval);
+            interval = null;
+            return;
+          }
+          applyStatus(status);
+        } catch {
+          if (interval) clearInterval(interval);
+          if (!cancelled && !streamHandle?.connected) {
+            setAnalysisStatus('idle');
+            loadModel(projectId, true);
+          }
+        }
+      }, 2000);
+    };
+
+    createAnalysisStream(projectId, applyStatus)
+      .then((handle) => {
+        if (cancelled) {
+          handle?.close();
+          return;
+        }
+        streamHandle = handle;
+        // Polling runs until the first SSE frame proves the stream live
+        // (covers EventSource-less environments and proxy failures).
+        startPolling();
+      })
+      .catch(() => {
+        if (!cancelled) startPolling();
+      });
+
+    return () => {
+      cancelled = true;
+      streamHandle?.close();
+      if (interval) clearInterval(interval);
+    };
   }, [analysisStatus, projectId, loadModel, notifyFinished]);
 
   const runAnalysis = useCallback(async () => {

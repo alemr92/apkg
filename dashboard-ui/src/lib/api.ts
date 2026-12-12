@@ -553,6 +553,58 @@ export async function createAnalysisWebSocket(
   return ws;
 }
 
+// ─── SSE progress stream (API-04) ─────────────────────────────────────────────
+//
+// EventSource cannot send an Authorization header, so when a token is
+// configured we exchange it for the same short-lived ticket the WS path
+// uses (?ticket=...). Returns null when EventSource is unavailable or the
+// ticket request fails — callers fall back to polling /analysis/status.
+
+export interface AnalysisStreamHandle {
+  close: () => void;
+  /** True once a frame arrived (the stream is really live). */
+  connected: boolean;
+}
+
+export async function createAnalysisStream(
+  projectId: string,
+  onStatus: (status: AnalysisStatus) => void,
+): Promise<AnalysisStreamHandle | null> {
+  if (typeof EventSource === 'undefined') return null;
+  let query = '';
+  if (API_TOKEN) {
+    try {
+      const { ticket } = await apiFetch<{ ticket: string }>(
+        `/projects/${projectId}/ws-ticket`,
+        { method: 'POST' },
+      );
+      query = `?ticket=${encodeURIComponent(ticket)}`;
+    } catch {
+      return null;
+    }
+  }
+  const source = new EventSource(`${API_BASE}/projects/${projectId}/analysis/stream${query}`);
+  const handle: AnalysisStreamHandle = {
+    connected: false,
+    close: () => source.close(),
+  };
+  source.onmessage = (event) => {
+    try {
+      const data = JSON.parse(event.data) as AnalysisStatus;
+      handle.connected = true;
+      onStatus(data);
+    } catch {
+      // Keep-alive comments (: done) never reach onmessage; ignore junk.
+    }
+  };
+  source.onerror = () => {
+    // EventSource auto-reconnects; the poll fallback in the hook decides
+    // when to give up on the stream entirely.
+    source.close();
+  };
+  return handle;
+}
+
 // ─── Utilities ────────────────────────────────────────────────────────────────
 
 /**

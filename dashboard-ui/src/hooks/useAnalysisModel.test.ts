@@ -12,12 +12,17 @@ vi.mock('@/lib/api', () => ({
     getAnalysisStatus: vi.fn(),
     startAnalysis: vi.fn(),
   },
+  // API-04: default stream = unavailable → hook falls back to polling.
+  createAnalysisStream: vi.fn(() => Promise.resolve(null)),
 }));
+
+import { createAnalysisStream } from '@/lib/api';
 
 const getProjectModel = vi.mocked(api.getProjectModel);
 const getProject = vi.mocked(api.getProject);
 const getAnalysisStatus = vi.mocked(api.getAnalysisStatus);
 const startAnalysis = vi.mocked(api.startAnalysis);
+const createStream = vi.mocked(createAnalysisStream);
 
 describe('useAnalysisModel', () => {
   beforeEach(() => {
@@ -26,6 +31,8 @@ describe('useAnalysisModel', () => {
     getProject.mockReset();
     getAnalysisStatus.mockReset();
     startAnalysis.mockReset();
+    createStream.mockReset();
+    createStream.mockResolvedValue(null);
     getProject.mockResolvedValue(undefined as never);
     useToastStore.getState().clear();
     useDashboardStore.setState({ locale: 'en' });
@@ -81,5 +88,40 @@ describe('useAnalysisModel', () => {
     expect(toasts[0]?.tone).toBe('success');
     expect(toasts[0]?.title).toBe('Analysis complete');
     vi.useRealTimers();
+  });
+
+  it('prefers the SSE stream when it delivers frames (API-04)', async () => {
+    getProjectModel.mockResolvedValue({
+      project_name: 'demo',
+      metadata: {},
+      entities: { controllers: [], services: [], repositories: [], dtos: [] },
+    } as never);
+    startAnalysis.mockResolvedValue(undefined as never);
+    // Polling would say "running 10%"; the stream says 85% then completes.
+    // A live stream must win and polling must not override it afterwards.
+    getAnalysisStatus.mockResolvedValue({ status: 'running', percent: 10 } as never);
+
+    let emitStatus: ((s: unknown) => void) | null = null;
+    const close = vi.fn();
+    createStream.mockImplementation(async (_id: string, onStatus: (s: never) => void) => {
+      emitStatus = onStatus as (s: unknown) => void;
+      return { close, connected: true } as never;
+    });
+
+    const { result } = renderHook(() => useAnalysisModel('demo'));
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await result.current.runAnalysis();
+    await waitFor(() => expect(createStream).toHaveBeenCalled());
+    expect(emitStatus).not.toBeNull();
+
+    emitStatus!({ status: 'running', percent: 85, stage: 'parse' });
+    await waitFor(() => expect(result.current.progress?.percent).toBe(85));
+
+    emitStatus!({ status: 'completed' });
+    // Completion flips the hook back to idle and reloads the model; the
+    // reload lands on 'completed' once the fresh model resolves.
+    await waitFor(() => expect(result.current.analysisStatus).not.toBe('running'));
+    expect(close).toHaveBeenCalled();
   });
 });

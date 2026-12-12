@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import time
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, Header, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict
 
 from apkg.workspace import WorkspaceManager
@@ -276,6 +278,59 @@ def create_ws_ticket(project_id: str):
         "ticket": issue_ticket(project_id),
         "expires_in": int(DEFAULT_TTL_SECONDS),
     }
+
+
+def _sse_frame(payload: dict[str, Any]) -> str:
+    """One SSE ``data:`` frame carrying the job snapshot as JSON."""
+    return f"data: {json.dumps(payload, default=str)}\n\n"
+
+
+@router.get("/projects/{project_id}/analysis/stream")
+async def analysis_stream(project_id: str, request: Request):
+    """SSE fallback for analysis progress (API-04).
+
+    Streams the same ``_active_jobs`` snapshot the WebSocket and the
+    polling endpoint expose, so proxies that cannot upgrade to WS still
+    get live progress. Auth mirrors WS: browser ``EventSource`` cannot
+    set headers, so when ``APKG_API_TOKEN`` is set the client passes a
+    short-lived ticket (``?ticket=...``, same endpoint as WS). The
+    stream ends after a terminal status, or stays open with keep-alive
+    comments while the analysis runs.
+    """
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    api_token = os.environ.get("APKG_API_TOKEN", "").strip()
+    if api_token and not consume_ticket(request.query_params.get("ticket", ""), project_id):
+        raise HTTPException(status_code=401, detail="Invalid or expired ticket")
+
+    async def _frames():
+        last_payload: str | None = None
+        while True:
+            if await request.is_disconnected():
+                break
+            job = _active_jobs.get(project_id, {"status": "idle"})
+            payload = dict(job)
+            encoded = json.dumps(payload, default=str)
+            if encoded != last_payload:
+                last_payload = encoded
+                yield _sse_frame(payload)
+            if payload.get("status") in ("completed", "failed", "cancelled", "idle"):
+                break
+            await asyncio.sleep(0.5)
+        # Terminal frame so clients can close deterministically.
+        yield ": done\n\n"
+
+    return StreamingResponse(
+        _frames(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+            "Connection": "keep-alive",
+        },
+    )
 
 
 @ws_router.websocket("/ws/analysis/{project_id}")
