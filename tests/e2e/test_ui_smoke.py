@@ -140,8 +140,13 @@ def test_topology_graph_is_labelled_and_loads(page_and_errors) -> None:
 
 
 def _export_button(page, label: str):
-    """Return the export card button that contains ``label``."""
-    return page.get_by_role("button").filter(has_text=label).first
+    """Return the download button for ``label`` (EXP-03 sibling buttons).
+
+    Before EXP-03 the whole card was one <button> containing the label;
+    now the download action is its own button whose accessible name is
+    exactly the format label.
+    """
+    return page.get_by_role("button", name=label, exact=True)
 
 
 def _api_headers() -> dict[str, str]:
@@ -195,11 +200,17 @@ def test_client_side_exports_download_real_content(page_and_errors) -> None:
 
     json_payload = json.loads(payloads["JSON"].decode("utf-8"))
     assert json_payload.get("_exported_at")
-    assert "project_name" in json_payload
+    # The persisted model shape: project identity lives under metadata,
+    # not a root-level project_name (verified against /model responses).
+    assert "metadata" in json_payload
+    assert "entities" in json_payload
 
     csv_text = payloads["CSV"].decode("utf-8")
-    assert csv_text.startswith("--- METADATA ---")
-    assert "Overall Architecture Score" in csv_text
+    # Real contract (EXP-06): flat findings header, no metadata preamble.
+    assert csv_text.startswith(
+        "severity,type,entity,file_path,line,confidence,description,rule_id,source,evidence,finding_id"
+    )
+    assert "finding:" in csv_text
 
     markdown_text = payloads["Markdown"].decode("utf-8")
     assert markdown_text.startswith("# Architecture Analysis Report:")
