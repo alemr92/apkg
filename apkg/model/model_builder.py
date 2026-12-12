@@ -8,6 +8,16 @@ from typing import Any, Iterable, Mapping
 from apkg.confidence import ConfidenceScorer
 from apkg.complexity.complexity_calculator import analyze_class_complexity
 
+
+class ModelValidationError(ValueError):
+    """Model failed JSON Schema validation; carries the exact JSON path."""
+
+    def __init__(self, message: str, *, path: str, schema_message: str) -> None:
+        super().__init__(message)
+        self.path = path
+        self.schema_message = schema_message
+
+
 try:
     from apkg.analyzer.call_graph_builder import CallGraphBuilder, build_call_graph
     from apkg.analyzer.call_graph_extractor import MethodCall
@@ -27,6 +37,7 @@ try:
     from apkg.semantic.responsibility_inferrer import ResponsibilityInferrer
     from apkg.flows.sequence_analyzer import SequenceAnalyzer
     from apkg.flows.request_tracer import RequestTracer
+
     HAS_CALL_GRAPH = True
     HAS_GRAPH_ANALYSIS = True
     HAS_COUPLING_ANALYSIS = True
@@ -83,13 +94,48 @@ ENTITY_METADATA = {
 }
 
 METHOD_INTENT_RULES: list[tuple[str, tuple[str, ...], str, float]] = [
-    ("Lectura / consulta", ("get", "list", "find", "fetch", "read", "load", "query", "search"), "Suele recuperar o consultar información sin modificar el estado.", 0.95),
-    ("Alta / creación", ("create", "add", "save", "insert", "post", "register"), "Suele crear nuevos datos o materializar un nuevo caso de uso.", 0.93),
-    ("Actualización", ("update", "edit", "set", "put", "patch", "modify"), "Suele cambiar datos existentes o actualizar una representación.", 0.92),
-    ("Eliminación", ("delete", "remove", "clear", "drop"), "Suele eliminar datos o retirar una relación existente.", 0.92),
-    ("Validación / decisión", ("is", "has", "can", "check", "validate", "verify", "allow", "reject"), "Suele decidir si una condición se cumple antes de continuar.", 0.90),
-    ("Integración / orquestación", ("process", "handle", "execute", "orchestrate", "dispatch", "apply", "run"), "Suele coordinar varias acciones o conectar piezas del sistema.", 0.86),
-    ("Transformación de datos", ("map", "convert", "transform", "to", "from", "build", "compose", "merge"), "Suele adaptar datos entre formatos o preparar un payload.", 0.80),
+    (
+        "Lectura / consulta",
+        ("get", "list", "find", "fetch", "read", "load", "query", "search"),
+        "Suele recuperar o consultar información sin modificar el estado.",
+        0.95,
+    ),
+    (
+        "Alta / creación",
+        ("create", "add", "save", "insert", "post", "register"),
+        "Suele crear nuevos datos o materializar un nuevo caso de uso.",
+        0.93,
+    ),
+    (
+        "Actualización",
+        ("update", "edit", "set", "put", "patch", "modify"),
+        "Suele cambiar datos existentes o actualizar una representación.",
+        0.92,
+    ),
+    (
+        "Eliminación",
+        ("delete", "remove", "clear", "drop"),
+        "Suele eliminar datos o retirar una relación existente.",
+        0.92,
+    ),
+    (
+        "Validación / decisión",
+        ("is", "has", "can", "check", "validate", "verify", "allow", "reject"),
+        "Suele decidir si una condición se cumple antes de continuar.",
+        0.90,
+    ),
+    (
+        "Integración / orquestación",
+        ("process", "handle", "execute", "orchestrate", "dispatch", "apply", "run"),
+        "Suele coordinar varias acciones o conectar piezas del sistema.",
+        0.86,
+    ),
+    (
+        "Transformación de datos",
+        ("map", "convert", "transform", "to", "from", "build", "compose", "merge"),
+        "Suele adaptar datos entre formatos o preparar un payload.",
+        0.80,
+    ),
 ]
 
 
@@ -163,7 +209,11 @@ def _method_summary(method_profiles: list[dict[str, Any]]) -> dict[str, Any]:
     for profile in method_profiles:
         intent = str(profile.get("intent", "Desconocido"))
         counts[intent] = counts.get(intent, 0) + 1
-    ranked = sorted(method_profiles, key=lambda profile: (float(profile.get("score", 0.0) or 0.0), profile.get("name", "")), reverse=True)
+    ranked = sorted(
+        method_profiles,
+        key=lambda profile: (float(profile.get("score", 0.0) or 0.0), profile.get("name", "")),
+        reverse=True,
+    )
     top_methods = [profile.get("name", "") for profile in ranked[:3] if profile.get("name")]
     primary_intent = ranked[0].get("intent", "Desconocido") if ranked else "Desconocido"
     return {
@@ -191,7 +241,7 @@ def _entity_to_dict(e) -> dict[str, Any]:
     methods_list = list(e.methods)
     methods = []
     for method in methods_list:
-        if hasattr(method, '__dict__'):
+        if hasattr(method, "__dict__"):
             methods.append(vars(method))
         elif isinstance(method, dict):
             methods.append(method)
@@ -199,11 +249,11 @@ def _entity_to_dict(e) -> dict[str, Any]:
             methods.append({"name": method})
         else:
             continue
-    
-    fields_list = list(getattr(e, 'fields', []) or [])
+
+    fields_list = list(getattr(e, "fields", []) or [])
     fields = []
     for field in fields_list:
-        if hasattr(field, '__dict__'):
+        if hasattr(field, "__dict__"):
             fields.append(vars(field))
         elif isinstance(field, dict):
             fields.append(field)
@@ -211,10 +261,12 @@ def _entity_to_dict(e) -> dict[str, Any]:
             fields.append({"name": field})
         else:
             continue
-    
+
     kind = str(getattr(e, "type", "") or "")
     meta = _entity_metadata(kind)
-    method_profiles = _method_profiles([str(method.get("name", method)) if isinstance(method, dict) else str(method) for method in methods])
+    method_profiles = _method_profiles(
+        [str(method.get("name", method)) if isinstance(method, dict) else str(method) for method in methods]
+    )
     confidence = _confidence_payload(e)
     importance_score = round(min(0.98, 0.45 + (0.08 * len(method_profiles)) + _entity_importance_weight(kind)), 2)
     summary = f"{e.name} es {meta['role'].lower()} que {meta['responsibility'].lower()}"
@@ -251,12 +303,14 @@ def _legacy_entity_kind(entity: Any) -> str:
     return kind if kind in {"controller", "service", "repository", "dto", "event"} else "component"
 
 
-def _legacy_universal_class(entity: Any, all_classes: list[Any] = None, dependencies: list[dict] = None) -> dict[str, Any]:
+def _legacy_universal_class(
+    entity: Any, all_classes: list[Any] = None, dependencies: list[dict] = None
+) -> dict[str, Any]:
     methods = [str(method) for method in getattr(entity, "methods", []) or [] if str(method).strip()]
     file_path = str(getattr(entity, "file", "") or "")
     entity_name = getattr(entity, "name", "")
     annotations = list(getattr(entity, "annotations", []) or [])
-    
+
     # Prepare entity data for metric calculations
     entity_data = {
         "name": entity_name,
@@ -265,7 +319,7 @@ def _legacy_universal_class(entity: Any, all_classes: list[Any] = None, dependen
         "methods": [{"name": method_name} for method_name in methods],
         "fields": list(getattr(entity, "fields", []) or []),
     }
-    
+
     # Calculate cohesion metrics if available
     cohesion_metrics = None
     if HAS_ADVANCED_METRICS:
@@ -273,20 +327,20 @@ def _legacy_universal_class(entity: Any, all_classes: list[Any] = None, dependen
             cohesion_metrics = CohesionCalculator.calculate_all(entity_data)
         except Exception:
             pass
-    
+
     # Calculate coupling metrics if available
     coupling_metrics = None
     if HAS_ADVANCED_METRICS and all_classes and dependencies:
         try:
             coupling_metrics = CouplingCalculator.calculate_all(
-                entity_name, 
+                entity_name,
                 entity_data,
                 [{"name": getattr(c, "name", "")} for c in (all_classes or [])],
-                dependencies or []
+                dependencies or [],
             )
         except Exception:
             pass
-    
+
     # Generate semantic description if available
     auto_description = None
     auto_responsibilities = None
@@ -298,14 +352,17 @@ def _legacy_universal_class(entity: Any, all_classes: list[Any] = None, dependen
             architectural_patterns = ResponsibilityInferrer.detect_architectural_patterns(entity_data)
         except Exception:
             pass
-    
+
     result = {
         "name": entity_name,
         "kind": _legacy_entity_kind(entity),
         "file": file_path,
         "line": int(getattr(entity, "line", 0) or 0),
         "visibility": "public",
-        "fields": [vars(f) if hasattr(f, "__dict__") else ({"name": f} if isinstance(f, str) else f) for f in getattr(entity, "fields", []) or []],
+        "fields": [
+            vars(f) if hasattr(f, "__dict__") else ({"name": f} if isinstance(f, str) else f)
+            for f in getattr(entity, "fields", []) or []
+        ],
         "annotations": annotations,
         "imports": [],
         "dependencies": [],
@@ -318,15 +375,15 @@ def _legacy_universal_class(entity: Any, all_classes: list[Any] = None, dependen
             "end_column": 1,
         },
     }
-    
+
     # Add cohesion metrics if calculated
     if cohesion_metrics:
         result["cohesion_metrics"] = cohesion_metrics.to_dict()
-    
+
     # Add coupling metrics if calculated
     if coupling_metrics:
         result["coupling_metrics"] = coupling_metrics.to_dict()
-    
+
     # Add semantic analysis if generated
     if auto_description:
         result["auto_description"] = auto_description
@@ -334,7 +391,7 @@ def _legacy_universal_class(entity: Any, all_classes: list[Any] = None, dependen
         result["auto_responsibilities"] = auto_responsibilities
     if architectural_patterns:
         result["architectural_patterns"] = architectural_patterns
-    
+
     return result
 
 
@@ -344,6 +401,7 @@ def _ensure_list_of_dicts(value: Any) -> list[dict[str, Any]]:
         if isinstance(item, dict):
             items.append(dict(item))
     return items
+
 
 def _span_value(span: Mapping[str, Any] | None, key: str) -> int:
     if not isinstance(span, Mapping):
@@ -374,7 +432,7 @@ def _estimate_method_complexity(method: Mapping[str, Any]) -> float:
 def _method_contract(method: Mapping[str, Any]) -> dict[str, Any]:
     parameters = _as_list(method.get("parameters", []))
     span = method.get("source_span", {})
-    
+
     # Get real complexity if available, otherwise estimate
     complexity_info = method.get("complexity", {})
     if isinstance(complexity_info, Mapping) and complexity_info:
@@ -388,9 +446,9 @@ def _method_contract(method: Mapping[str, Any]) -> dict[str, Any]:
             "num_branches": 0,
             "num_loops": 0,
             "complexity_level": "low",
-            "risk_score": 0.0
+            "risk_score": 0.0,
         }
-    
+
     contract = {
         "name": _text(method.get("name"), "Desconocido"),
         "file": _text(method.get("file"), ""),
@@ -406,7 +464,7 @@ def _method_contract(method: Mapping[str, Any]) -> dict[str, Any]:
         "complexity": complexity_data,
         "complexity_estimate": _estimate_method_complexity(method),
         "method_calls": list(method.get("method_calls", [])),
-        "num_method_calls": int(method.get("num_method_calls", 0))
+        "num_method_calls": int(method.get("num_method_calls", 0)),
     }
     return contract
 
@@ -419,13 +477,13 @@ def _class_contract(class_item: Mapping[str, Any], all_fields: list[dict[str, An
         fields = [f for f in all_fields if f.get("class") == c_name or (c_file and f.get("file") == c_file)]
     methods = _ensure_list_of_dicts(class_item.get("methods", []))
     span = class_item.get("source_span", {})
-    
+
     # Process methods and calculate class complexity
     method_contracts = [_method_contract(method) for method in methods]
-    
+
     # Calculate aggregate complexity from methods
     complexity = analyze_class_complexity(method_contracts)
-    
+
     contract = {
         "name": _text(class_item.get("name"), "Desconocido"),
         "kind": _text(class_item.get("kind"), "component"),
@@ -443,12 +501,14 @@ def _class_contract(class_item: Mapping[str, Any], all_fields: list[dict[str, An
         "source_span": _source_range(span if isinstance(span, Mapping) else None),
         "fields": fields,
         "methods": method_contracts,
-        "complexity": complexity
+        "complexity": complexity,
     }
-    
+
     # Keep estimate for backwards compatibility
-    contract["complexity_estimate"] = round(min(5.0, 1.0 + (0.4 * contract["field_count"]) + (0.5 * contract["method_count"])), 2)
-    
+    contract["complexity_estimate"] = round(
+        min(5.0, 1.0 + (0.4 * contract["field_count"]) + (0.5 * contract["method_count"])), 2
+    )
+
     return contract
 
 
@@ -466,21 +526,27 @@ def _universal_contracts(universal: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def _normalize_universal_section(parser_output: Mapping[str, Any] | None, entities_in: Iterable[Any]) -> dict[str, Any]:  # NOSONAR
+def _normalize_universal_section(
+    parser_output: Mapping[str, Any] | None, entities_in: Iterable[Any]
+) -> dict[str, Any]:  # NOSONAR
     parser_output = parser_output or {}
     universal_source = parser_output.get("universal", {}) if isinstance(parser_output, Mapping) else {}
-    
+
     # Convert entities_in to list if needed
     entities_list = list(entities_in)
-    
+
     # Prepare all_classes and dependencies for metric calculations
-    all_classes = [e for e in entities_list if getattr(e, "type", None) in {"controller", "service", "repository", "dto", "event"}]
-    dependencies = _ensure_list_of_dicts(universal_source.get("dependencies", [])) if isinstance(universal_source, Mapping) else []
-    
+    all_classes = [
+        e for e in entities_list if getattr(e, "type", None) in {"controller", "service", "repository", "dto", "event"}
+    ]
+    dependencies = (
+        _ensure_list_of_dicts(universal_source.get("dependencies", [])) if isinstance(universal_source, Mapping) else []
+    )
+
     if isinstance(universal_source, Mapping) and universal_source:
         # Get classes from parser output
         raw_classes = _ensure_list_of_dicts(universal_source.get("classes", []))
-        
+
         # Enrich each class with advanced metrics
         enriched_classes = []
         for class_dict in raw_classes:
@@ -494,17 +560,17 @@ def _normalize_universal_section(parser_output: Mapping[str, Any] | None, entiti
                     self.fields = data.get("fields", [])
                     self.file = data.get("file", "")
                     self.line = data.get("line", 0)
-                    
+
                 def __repr__(self):
                     return f"MockEntity({self.name})"
-            
+
             entity = MockEntity(class_dict)
             # Call _legacy_universal_class to add metrics
             enriched_class = _legacy_universal_class(entity, all_classes, dependencies)
             # Merge with original class data (prefer class_dict for fields/methods, enriched for metrics)
             merged_class = {**enriched_class, **class_dict}
             enriched_classes.append(merged_class)
-        
+
         section = {
             "language": universal_source.get("language", ""),
             "package": universal_source.get("package", ""),
@@ -519,7 +585,11 @@ def _normalize_universal_section(parser_output: Mapping[str, Any] | None, entiti
             "dependencies": dependencies,
         }
     else:
-        classes = [_legacy_universal_class(entity, all_classes, dependencies) for entity in entities_list if getattr(entity, "type", None) in {"controller", "service", "repository", "dto", "event"}]
+        classes = [
+            _legacy_universal_class(entity, all_classes, dependencies)
+            for entity in entities_list
+            if getattr(entity, "type", None) in {"controller", "service", "repository", "dto", "event"}
+        ]
         methods: list[dict[str, Any]] = []
         for class_item in classes:
             class_name = str(class_item.get("name", ""))
@@ -544,7 +614,11 @@ def _normalize_universal_section(parser_output: Mapping[str, Any] | None, entiti
         }
 
     if not section["classes"]:
-        section["classes"] = [_legacy_universal_class(entity, all_classes, dependencies) for entity in entities_list if getattr(entity, "type", None) in {"controller", "service", "repository", "dto", "event"}]
+        section["classes"] = [
+            _legacy_universal_class(entity, all_classes, dependencies)
+            for entity in entities_list
+            if getattr(entity, "type", None) in {"controller", "service", "repository", "dto", "event"}
+        ]
     if not section["methods"]:
         collected_methods: list[dict[str, Any]] = []
         for class_item in section["classes"]:
@@ -648,7 +722,11 @@ class ModelBuilder:
         parser_output: Mapping[str, Any] | None = None
         if isinstance(analyzer_output, Mapping):
             entities_in = analyzer_output.get("entities", [])
-            parser_output = analyzer_output.get("parser_output") if isinstance(analyzer_output.get("parser_output"), Mapping) else None
+            parser_output = (
+                analyzer_output.get("parser_output")
+                if isinstance(analyzer_output.get("parser_output"), Mapping)
+                else None
+            )
             if parser_output is None and isinstance(analyzer_output.get("universal"), Mapping):
                 parser_output = {"universal": analyzer_output.get("universal")}
         else:
@@ -688,34 +766,36 @@ class ModelBuilder:
 
         universal = _normalize_universal_section(parser_output, entities_in)
         universal["contracts"] = _universal_contracts(universal)
-        
+
         universal = _normalize_universal_section(parser_output, entities_in)
         universal["contracts"] = _universal_contracts(universal)
-        
+
         # Classify universal classes into controllers/services/repositories based on annotations
         # This is needed when classes come from parser (not from analyzer entities)
         if universal.get("classes"):
             # Get all endpoints from universal
             all_endpoints = universal.get("endpoints", [])
-            
+
             # Clear lists to repopulate from universal (which has more complete data)
             controllers_from_universal = []
             services_from_universal = []
             repositories_from_universal = []
             dtos_from_universal = []
             events_from_universal = []
-            
+
             for cls in universal["classes"]:
                 annotations = cls.get("annotations", [])
                 cls_name = cls.get("name", "")
-                
+
                 # Determine type based on annotations or naming convention
-                is_controller = any(ann in ["RestController", "Controller"] for ann in annotations) or cls_name.endswith("Controller")
+                is_controller = any(
+                    ann in ["RestController", "Controller"] for ann in annotations
+                ) or cls_name.endswith("Controller")
                 is_service = any(ann in ["Service"] for ann in annotations) or cls_name.endswith("Service")
                 is_repository = any(ann in ["Repository"] for ann in annotations) or cls_name.endswith("Repository")
                 is_dto = cls_name.endswith("DTO") or cls_name.endswith("Dto")
                 is_event = cls_name.endswith("Event")
-                
+
                 # For controllers, attach their endpoints
                 if is_controller:
                     # Find endpoints for this controller
@@ -730,9 +810,11 @@ class ModelBuilder:
                     dtos_from_universal.append(cls)
                 elif is_event:
                     events_from_universal.append(cls)
-            
+
             # Merge universal lists with existing entity lists, preserving metadata
-            def _merge_entities(existing_list: list[dict[str, Any]], universal_list: list[dict[str, Any]], kind: str) -> list[dict[str, Any]]:
+            def _merge_entities(
+                existing_list: list[dict[str, Any]], universal_list: list[dict[str, Any]], kind: str
+            ) -> list[dict[str, Any]]:
                 if not existing_list:
                     meta = _entity_metadata(kind)
                     for item in universal_list:
@@ -765,7 +847,6 @@ class ModelBuilder:
             if events_from_universal:
                 events = _merge_entities(events, events_from_universal, "event")
 
-
         # Build call graph analysis if available
         call_graph_analysis = None
         if HAS_CALL_GRAPH and parser_output and "call_graph_data" in parser_output:
@@ -780,23 +861,25 @@ class ModelBuilder:
                             method_calls.append(call_data)
                         elif isinstance(call_data, dict):
                             # Create MethodCall from dict (for compatibility)
-                            method_calls.append(MethodCall(
-                                caller_class=call_data.get("caller_class", ""),
-                                caller_method=call_data.get("caller_method", ""),
-                                callee=call_data.get("callee", ""),
-                                call_type=call_data.get("call_type", "external"),
-                                line=call_data.get("line", 0),
-                                qualifier=call_data.get("qualifier")
-                            ))
-                    
+                            method_calls.append(
+                                MethodCall(
+                                    caller_class=call_data.get("caller_class", ""),
+                                    caller_method=call_data.get("caller_method", ""),
+                                    callee=call_data.get("callee", ""),
+                                    call_type=call_data.get("call_type", "external"),
+                                    line=call_data.get("line", 0),
+                                    qualifier=call_data.get("qualifier"),
+                                )
+                            )
+
                     if method_calls:
                         builder = build_call_graph(method_calls)
                         call_graph_analysis = {
                             "metrics": builder.get_metrics(),
                             "cycles": builder.find_cycles(),
-                            "strongly_connected_components": builder.get_strongly_connected_components()
+                            "strongly_connected_components": builder.get_strongly_connected_components(),
                         }
-                        
+
                         # Advanced graph analysis with NetworkX
                         if HAS_GRAPH_ANALYSIS:
                             try:
@@ -806,16 +889,18 @@ class ModelBuilder:
                                     "global_metrics": graph_analysis.get("metrics", {}),
                                     "hotspots": graph_analysis.get("hotspots", []),
                                     "communities": graph_analysis.get("communities", []),
-                                    "centrality_summary": self._summarize_centrality(graph_analysis.get("centrality", {}))
+                                    "centrality_summary": self._summarize_centrality(
+                                        graph_analysis.get("centrality", {})
+                                    ),
                                 }
-                                
+
                                 # Validate architecture
                                 arch_validation = validate_architecture(builder.graph)
                                 call_graph_analysis["architecture_validation"] = {
                                     "violations": arch_validation.get("violations", []),
-                                    "summary": arch_validation.get("summary", {})
+                                    "summary": arch_validation.get("summary", {}),
                                 }
-                                
+
                                 # Coupling analysis
                                 if HAS_COUPLING_ANALYSIS and call_graph_data:
                                     coupling_analysis = analyze_coupling_from_calls(call_graph_data)
@@ -826,7 +911,7 @@ class ModelBuilder:
             except Exception:
                 # Si falla el análisis del call graph, continuar sin él
                 pass
-        
+
         # Cohesion analysis (independent from call graph)
         cohesion_analysis = None
         if HAS_COUPLING_ANALYSIS and parser_output:
@@ -849,15 +934,15 @@ class ModelBuilder:
             "relations": {"calls": calls, "dependencies": dependencies},
             "universal": universal,
         }
-        
+
         # Add call graph analysis to model if available
         if call_graph_analysis:
             model["call_graph"] = call_graph_analysis
-        
+
         # Add cohesion analysis to model if available
         if cohesion_analysis:
             model["cohesion_analysis"] = cohesion_analysis
-        
+
         # Smell detection (requires model to be built first)
         smell_analysis = None
         if HAS_SMELL_DETECTION:
@@ -866,11 +951,11 @@ class ModelBuilder:
             except Exception:
                 # Si falla la detección de smells, continuar sin ella
                 pass
-        
+
         # Add smell analysis to model if available
         if smell_analysis:
             model["smell_analysis"] = smell_analysis
-        
+
         # Flow analysis (requires call_graph to be available)
         flow_analysis = None
         if HAS_FLOW_ANALYSIS and call_graph_analysis:
@@ -879,7 +964,7 @@ class ModelBuilder:
                 flow_analysis = {
                     "flows": [flow.to_dict() for flow in flows],
                     "summary": flow_summary,
-                    "critical_flows": []
+                    "critical_flows": [],
                 }
                 # Get critical flows (top 10)
                 analyzer = FlowAnalyzer()
@@ -889,11 +974,11 @@ class ModelBuilder:
             except Exception:
                 # Si falla el análisis de flows, continuar sin él
                 pass
-        
+
         # Add flow analysis to model if available
         if flow_analysis:
             model["flow_analysis"] = flow_analysis
-        
+
         # Sequence diagram analysis for endpoints (requires flow_analysis)
         sequence_diagrams = []
         if HAS_SEQUENCE_ANALYSIS and call_graph_analysis:
@@ -913,32 +998,31 @@ class ModelBuilder:
                                 if "route" in endpoint_copy and "path" not in endpoint_copy:
                                     endpoint_copy["path"] = endpoint_copy["route"]
                                 endpoints.append(endpoint_copy)
-                
+
                 # Generate sequence diagram for each endpoint
                 for endpoint in endpoints[:20]:  # Limit to 20 to avoid performance issues
                     try:
-                        sequence_diagram = SequenceAnalyzer.generate_endpoint_sequence(
-                            endpoint, 
-                            call_graph_analysis
+                        sequence_diagram = SequenceAnalyzer.generate_endpoint_sequence(endpoint, call_graph_analysis)
+                        sequence_diagrams.append(
+                            {
+                                "endpoint": endpoint.get("path", "/"),
+                                "http_method": endpoint.get("http_method", "GET"),
+                                "mermaid": sequence_diagram.to_mermaid(),
+                                "participants": sequence_diagram.participants,
+                                "step_count": len(sequence_diagram.steps),
+                            }
                         )
-                        sequence_diagrams.append({
-                            "endpoint": endpoint.get("path", "/"),
-                            "http_method": endpoint.get("http_method", "GET"),
-                            "mermaid": sequence_diagram.to_mermaid(),
-                            "participants": sequence_diagram.participants,
-                            "step_count": len(sequence_diagram.steps)
-                        })
                     except Exception:
                         # Si falla un diagrama individual, continuar con el siguiente
                         pass
             except Exception:
                 # Si falla el análisis de secuencias, continuar sin él
                 pass
-        
+
         # Add sequence diagrams to model if available
         if sequence_diagrams:
             model["sequence_diagrams"] = sequence_diagrams
-        
+
         # Request tracing analysis for endpoints
         request_traces = []
         if HAS_SEQUENCE_ANALYSIS:
@@ -958,7 +1042,7 @@ class ModelBuilder:
                                 if "route" in endpoint_copy and "path" not in endpoint_copy:
                                     endpoint_copy["path"] = endpoint_copy["route"]
                                 endpoints.append(endpoint_copy)
-                
+
                 # Generate trace for each endpoint
                 for endpoint in endpoints[:20]:  # Limit to 20 to avoid performance issues
                     try:
@@ -970,11 +1054,11 @@ class ModelBuilder:
             except Exception:
                 # Si falla el tracing de requests, continuar sin él
                 pass
-        
+
         # Add request traces to model if available
         if request_traces:
             model["request_traces"] = request_traces
-        
+
         # Architecture scoring (requires all analyses to be complete)
         architecture_score = None
         if HAS_SCORING:
@@ -983,11 +1067,11 @@ class ModelBuilder:
             except Exception:
                 # Si falla el scoring, continuar sin él
                 pass
-        
+
         # Add architecture score to model if available
         if architecture_score:
             model["architecture_score"] = architecture_score
-        
+
         # Generate analysis report (requires all analyses to be complete)
         analysis_report = None
         if HAS_REPORT_GENERATION:
@@ -997,11 +1081,11 @@ class ModelBuilder:
             except Exception:
                 # Si falla la generación del reporte, continuar sin él
                 pass
-        
+
         # Add analysis report to model if available
         if analysis_report:
             model["analysis_report"] = analysis_report
-        
+
         # Generate automatic descriptions (requires model to be complete)
         if HAS_DESCRIPTION_GENERATOR:
             try:
@@ -1009,7 +1093,7 @@ class ModelBuilder:
             except Exception:
                 # Si falla la generación de descripciones, continuar sin ellas
                 pass
-        
+
         # Detect technology stack (requires complete model)
         if HAS_STACK_DETECTOR:
             try:
@@ -1026,34 +1110,36 @@ class ModelBuilder:
         """Crea un resumen de las métricas de centralidad."""
         if not centrality_data:
             return {}
-        
+
         # Top 10 por PageRank
-        by_pagerank = sorted(
-            centrality_data.items(),
-            key=lambda x: x[1].get("pagerank", 0.0),
-            reverse=True
-        )[:10]
-        
+        by_pagerank = sorted(centrality_data.items(), key=lambda x: x[1].get("pagerank", 0.0), reverse=True)[:10]
+
         # Top 10 por Betweenness
         by_betweenness = sorted(
-            centrality_data.items(),
-            key=lambda x: x[1].get("betweenness_centrality", 0.0),
-            reverse=True
+            centrality_data.items(), key=lambda x: x[1].get("betweenness_centrality", 0.0), reverse=True
         )[:10]
-        
+
         return {
-            "top_by_pagerank": [
-                {"node": node, "score": metrics.get("pagerank", 0.0)}
-                for node, metrics in by_pagerank
-            ],
+            "top_by_pagerank": [{"node": node, "score": metrics.get("pagerank", 0.0)} for node, metrics in by_pagerank],
             "top_by_betweenness": [
-                {"node": node, "score": metrics.get("betweenness_centrality", 0.0)}
-                for node, metrics in by_betweenness
-            ]
+                {"node": node, "score": metrics.get("betweenness_centrality", 0.0)} for node, metrics in by_betweenness
+            ],
         }
-    
+
     def _validate(self, model: dict[str, Any]) -> None:
-        """Validate the model against the embedded JSON Schema."""
+        """Validate the model against the embedded JSON Schema (MODEL-02).
+
+        Raises ``ModelValidationError`` with the exact JSON path of the first
+        violation so the pipeline can report where the model is malformed
+        instead of surfacing a raw validator message.
+        """
         from jsonschema import Draft202012Validator  # type: ignore
 
-        Draft202012Validator(MODEL_SCHEMA_V1).validate(model)
+        errors = sorted(
+            Draft202012Validator(MODEL_SCHEMA_V1).iter_errors(model),
+            key=lambda e: list(e.absolute_path),
+        )
+        if errors:
+            first = errors[0]
+            path = "$" + "".join(f".{part}" if isinstance(part, str) else f"[{part}]" for part in first.absolute_path)
+            raise ModelValidationError(f"{path}: {first.message}", path=path, schema_message=first.message)

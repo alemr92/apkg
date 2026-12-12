@@ -17,6 +17,7 @@ class ErrorCode(str, Enum):
     PARSE_002 = "PARSE_002"  # parser step failure
     ANALYZE_001 = "ANALYZE_001"  # analyzer failure
     MODEL_001 = "MODEL_001"  # model build failure
+    MODEL_002 = "MODEL_002"  # model schema validation failure
     LIMIT_001 = "LIMIT_001"  # resource limit exceeded
     INVALID_001 = "INVALID_001"  # invalid input / path
 
@@ -29,6 +30,7 @@ _SUGGESTIONS: dict[ErrorCode, str] = {
     ErrorCode.PARSE_002: "Review parser logs and confirm tree-sitter-java is installed.",
     ErrorCode.ANALYZE_001: "Check parser output structure and annotation metadata.",
     ErrorCode.MODEL_001: "Validate analyzer entities and JSON schema requirements.",
+    ErrorCode.MODEL_002: "Open the reported JSON path and fix the model shape against schema v1.0.",
     ErrorCode.LIMIT_001: "Reduce project scope or increase scan limits.",
     ErrorCode.INVALID_001: "Provide a valid project directory path.",
 }

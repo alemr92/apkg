@@ -7,6 +7,7 @@
 | --- | --- | --- | --- |
 | [`02_DESIGN_SYSTEM.md`](./02_DESIGN_SYSTEM.md) | Sistema visual, tokens OKLCH, tipografía y componentes base | Activo | Frontend / UX |
 | [`14_MODEL_AND_API_CONTRACT.md`](./14_MODEL_AND_API_CONTRACT.md) | Contrato de datos del modelo de análisis y API HTTP | Activo | Backend / Contrato |
+| [`model.schema.json`](./model.schema.json) | JSON Schema v1.0 publicado del modelo (generado con `scripts/export_model_schema.py`) | Activo | Backend / Contrato |
 | [`17_REFERENCE_REPO_ROADMAP.md`](./17_REFERENCE_REPO_ROADMAP.md) | Decisiones de arquitectura y lista anti-repetición | Activo | Arquitectura |
 | [`18_ANALYZER_EVALUATION.md`](./18_ANALYZER_EVALUATION.md) | Evaluación técnica de parsers y analizadores opcionales | Activo | Motor de análisis |
 | [`22_HONEST_LIMITS.md`](./22_HONEST_LIMITS.md) | Qué no hace APKG, modelo de amenazas y límites locales | Activo | Producto / Veracidad |

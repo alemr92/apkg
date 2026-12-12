@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from .model_builder import ModelBuilder
+from .model_builder import MODEL_SCHEMA_V1, ModelBuilder, ModelValidationError
 
-__all__ = ["ModelBuilder"]
-
+__all__ = ["MODEL_SCHEMA_V1", "ModelBuilder", "ModelValidationError"]

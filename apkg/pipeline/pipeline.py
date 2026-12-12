@@ -17,6 +17,7 @@ from apkg.errors import ErrorCode, ErrorCollector, write_error_report
 from apkg.git_integration.git_detector import GitDetector
 from apkg.git_integration.git_info import GitInfo
 from apkg.model import ModelBuilder
+from apkg.model.model_builder import ModelValidationError
 from apkg.parsers import LanguageRegistry
 from apkg.scanner import Scanner
 from apkg.semgrep.scanner import SemgrepScanner
@@ -541,6 +542,14 @@ class Pipeline:
                 model["endpoints"] = _endpoints_from_entities(entities)
             else:
                 model["endpoints"] = universal_endpoints or _endpoints_from_entities(entities)
+        except ModelValidationError as e:
+            # MODEL-02: report the exact JSON path instead of a raw message.
+            collector.add_error(
+                ErrorCode.MODEL_002,
+                f"{e.path}: {e.schema_message}",
+                step="model",
+            )
+            model = None
         except Exception as e:
             collector.add_error(ErrorCode.MODEL_001, str(e), step="model")
             model = None

@@ -1,0 +1,173 @@
+{
+  "additionalProperties": true,
+  "properties": {
+    "entities": {
+      "additionalProperties": false,
+      "properties": {
+        "controllers": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "dtos": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "events": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "repositories": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "services": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "controllers",
+        "services",
+        "repositories",
+        "dtos",
+        "events"
+      ],
+      "type": "object"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "properties": {
+        "apkg_version": {
+          "type": "string"
+        },
+        "generated_at": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "generated_at",
+        "apkg_version"
+      ],
+      "type": "object"
+    },
+    "relations": {
+      "additionalProperties": false,
+      "properties": {
+        "calls": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "from",
+              "to"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "dependencies": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "calls",
+        "dependencies"
+      ],
+      "type": "object"
+    },
+    "schema_version": {
+      "const": "1.0",
+      "type": "string"
+    },
+    "universal": {
+      "additionalProperties": true,
+      "properties": {
+        "classes": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "dependencies": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "endpoints": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "fields": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "imports": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "language": {
+          "type": "string"
+        },
+        "methods": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "module": {
+          "type": "string"
+        },
+        "modules": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "package": {
+          "type": "string"
+        },
+        "packages": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "metadata",
+    "entities",
+    "relations"
+  ],
+  "type": "object"
+}
