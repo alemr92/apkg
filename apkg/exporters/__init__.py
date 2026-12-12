@@ -8,6 +8,7 @@ from .confluence_exporter import ConfluenceExporter
 from .csv_exporter import FindingsCSVExporter
 from .diff_report_exporter import DiffReportExporter
 from .endpoints_exporter import EndpointsExporter
+from .evidence_bundle import EvidenceBundleExporter
 from .findings import collect_model_findings
 from .dataflow_exporter import DataFlowExporter
 from .html_report_exporter import HTMLReportExporter
@@ -33,6 +34,7 @@ __all__ = [
     "DataFlowExporter",
     "DiffReportExporter",
     "EndpointsExporter",
+    "EvidenceBundleExporter",
     "FindingsCSVExporter",
     "HTMLReportExporter",
     "InteractiveHTMLExporter",

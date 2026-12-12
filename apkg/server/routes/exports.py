@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict
 from apkg.exporters.application_dossier_exporter import ApplicationDossierExporter
 from apkg.exporters.csv_exporter import FindingsCSVExporter
 from apkg.exporters.diff_report_exporter import DiffReportExporter
+from apkg.exporters.evidence_bundle import EvidenceBundleExporter
 from apkg.exporters.interactive_html_exporter import InteractiveHTMLExporter
 from apkg.exporters.junit_exporter import JUnitExporter
 from apkg.exporters.sarif_exporter import SARIFExporter
@@ -396,6 +397,58 @@ def export_snapshot_diff(
             content=payload,
             media_type="text/markdown; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{project_id}-diff.md"'},
+        ),
+        payload,
+    )
+
+
+@router.get(
+    "/projects/{project_id}/export/evidence.zip",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "Evidence bundle ZIP (model, CSV, SARIF, JUnit, SHA256SUMS)",
+            "content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}},
+        }
+    },
+)
+def export_evidence_bundle(project_id: str, baseline: bool = False):
+    """Download model + findings formats as one verifiable ZIP (EXP-13).
+
+    ``?baseline=true`` produces the same baseline-aware SARIF as
+    ``/export/sarif?baseline=true`` inside the bundle.
+    """
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    model = _manager.load_model(project_id)
+    if not model:
+        raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
+
+    baseline_findings = None
+    suppressions = None
+    if baseline:
+        from apkg.exporters.findings import collect_model_findings
+
+        suppressions = _manager.list_suppressions(project_id)
+        baseline_snapshot = _manager.get_baseline_snapshot(project_id)
+        if baseline_snapshot is not None:
+            baseline_model = _manager.load_snapshot_model(project_id, baseline_snapshot.id)
+            if baseline_model:
+                baseline_findings = collect_model_findings(baseline_model)
+
+    payload = EvidenceBundleExporter().build(
+        model,
+        project_id=project_id,
+        baseline_findings=baseline_findings,
+        suppressions=suppressions,
+    )
+    return _with_checksum(
+        Response(
+            content=payload,
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}-evidence.zip"'},
         ),
         payload,
     )
