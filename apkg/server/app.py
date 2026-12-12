@@ -206,22 +206,58 @@ def create_app() -> FastAPI:
 
     class ReadyResponse(BaseModel):
         status: str
+        version: str
         database: str
         workspace: str
         worker: str
+        schema_version: int
+        queue_depth: int
+        watchers: int
+        disk_free_mb: float | None
 
     @app.get("/api/ready", response_model=ReadyResponse)
     def ready():
+        import shutil
+        import sqlite3
+
         from apkg.workspace import WorkspaceManager
+        from apkg.workspace.database import _get_schema_version
 
         mgr = WorkspaceManager()
         db_ok = "ok" if mgr.db_path.exists() else "missing"
         ws_ok = "ok" if mgr.home.exists() else "missing"
+
+        schema_version = 0
+        if mgr.db_path.exists():
+            try:
+                with sqlite3.connect(str(mgr.db_path)) as conn:
+                    schema_version = _get_schema_version(conn)
+            except sqlite3.Error:
+                schema_version = 0
+
+        try:
+            queue_depth = worker_manager.queue.pending_count
+            watchers = len(worker_manager._watchers)
+        except Exception:  # pragma: no cover - metrics must never break readiness
+            queue_depth, watchers = 0, 0
+
+        try:
+            disk_free_mb = round(
+                shutil.disk_usage(mgr.home).free / (1024 * 1024), 1
+            )
+        except OSError:
+            disk_free_mb = None
+
         return {
             "status": "ready" if db_ok == "ok" and ws_ok == "ok" else "degraded",
+            "version": APKG_VERSION,
             "database": db_ok,
             "workspace": ws_ok,
             "worker": "running" if getattr(worker_manager, "_started", False) else "idle",
+            "schema_version": schema_version,
+            "queue_depth": queue_depth,
+            "watchers": watchers,
+            "disk_free_mb": disk_free_mb,
         }
 
     rate_limit = cfg.get("rate_limit_per_min", 0)

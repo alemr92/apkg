@@ -197,9 +197,14 @@ export interface QualityGateResponse {
 
 export interface ReadyResponse {
   status: string;
+  version: string;
   database: string;
   workspace: string;
   worker: string;
+  schema_version: number;
+  queue_depth: number;
+  watchers: number;
+  disk_free_mb: number | null;
 }
 
 export interface RefactorRequest {

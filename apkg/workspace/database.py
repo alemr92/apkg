@@ -181,7 +181,11 @@ def _get_schema_version(conn: sqlite3.Connection) -> int:
         row = conn.execute(
             "SELECT value FROM schema_info WHERE key = 'version'"
         ).fetchone()
-        return int(row["value"]) if row else 0
+        if not row:
+            return 0
+        # Accept both sqlite3.Row (dict-style) and plain tuple rows so callers
+        # do not need a specific row_factory configured.
+        return int(row["value"]) if isinstance(row, sqlite3.Row) else int(row[0])
     except (sqlite3.OperationalError, ValueError, TypeError):
         return 0
 
