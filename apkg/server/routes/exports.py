@@ -1,6 +1,7 @@
 """Export API routes — generate PDFs on demand."""
 from __future__ import annotations
 
+import hashlib
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
@@ -15,6 +16,14 @@ from apkg.workspace import WorkspaceManager
 
 router = APIRouter(tags=["exports"])
 _manager = WorkspaceManager()
+
+
+def _with_checksum(response: Response, payload: bytes | str) -> Response:
+    """Attach the SHA-256 of the body so downloads can be verified (EXP-16)."""
+    if isinstance(payload, str):
+        payload = payload.encode("utf-8")
+    response.headers["X-Checksum-Sha256"] = hashlib.sha256(payload).hexdigest()
+    return response
 
 
 class ExportRequest(BaseModel):
@@ -82,10 +91,13 @@ def export_pdf(project_id: str, body: ExportRequest):
 
     _manager.add_report_record(project_id, body.type, filename, len(pdf_bytes))
 
-    return FileResponse(
-        path=str(output_path),
-        filename=filename,
-        media_type="application/pdf",
+    return _with_checksum(
+        FileResponse(
+            path=str(output_path),
+            filename=filename,
+            media_type="application/pdf",
+        ),
+        pdf_bytes,
     )
 
 
@@ -116,10 +128,13 @@ def export_sarif(project_id: str):
         raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
 
     payload = SARIFExporter().export(model)
-    return Response(
-        content=payload,
-        media_type="application/sarif+json",
-        headers={"Content-Disposition": f'attachment; filename="{project_id}.sarif.json"'},
+    return _with_checksum(
+        Response(
+            content=payload,
+            media_type="application/sarif+json",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}.sarif.json"'},
+        ),
+        payload,
     )
 
 
@@ -154,16 +169,22 @@ def export_application_dossier(
     app_label = app.strip() or project_id
     if format == "html":
         content = exporter.export_html(model, app_label)
-        return Response(
-            content=content,
-            media_type="text/html; charset=utf-8",
-            headers={"Content-Disposition": f'attachment; filename="{app_label}-dossier.html"'},
+        return _with_checksum(
+            Response(
+                content=content,
+                media_type="text/html; charset=utf-8",
+                headers={"Content-Disposition": f'attachment; filename="{app_label}-dossier.html"'},
+            ),
+            content,
         )
     content = exporter.export_markdown(model, app_label)
-    return Response(
-        content=content,
-        media_type="text/markdown; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{app_label}-dossier.md"'},
+    return _with_checksum(
+        Response(
+            content=content,
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{app_label}-dossier.md"'},
+        ),
+        content,
     )
 
 
@@ -188,10 +209,13 @@ def export_interactive_html(project_id: str):
         raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
 
     html = InteractiveHTMLExporter().export(model)
-    return Response(
-        content=html,
-        media_type="text/html; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{project_id}-interactive.html"'},
+    return _with_checksum(
+        Response(
+            content=html,
+            media_type="text/html; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}-interactive.html"'},
+        ),
+        html,
     )
 
 
@@ -216,10 +240,13 @@ def export_findings_csv(project_id: str):
         raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
 
     payload = FindingsCSVExporter().export(model)
-    return Response(
-        content=payload,
-        media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{project_id}-findings.csv"'},
+    return _with_checksum(
+        Response(
+            content=payload,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}-findings.csv"'},
+        ),
+        payload,
     )
 
 
@@ -249,10 +276,13 @@ def download_report(
             status_code=404,
             detail="Report has not been generated yet.",
         )
-    return FileResponse(
-        path=str(output_path),
-        filename=filename,
-        media_type="application/pdf",
+    return _with_checksum(
+        FileResponse(
+            path=str(output_path),
+            filename=filename,
+            media_type="application/pdf",
+        ),
+        output_path.read_bytes(),
     )
 
 
