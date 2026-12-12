@@ -12,7 +12,7 @@ carries:
 ``finding_id``       deterministic ``finding:<category>:<12-hex>`` (MODEL-03)
 ``rule_id``          stable rule identifier (type when none is supplied)
 ``source``           detector category: smell | vulnerability | dead_code |
-                     duplication
+                     duplication | temporal_coupling | bus_factor
 ``confidence``       detector-reported confidence, or ``""`` when unknown
                      (never invented)
 ``evidence``         ``{"file_path", "line"}`` pointing at the evidence;
@@ -71,7 +71,15 @@ def _normalize(item: dict[str, Any], *, source: str = "") -> dict[str, Any]:
             else (
                 "duplication"
                 if rule_id == "duplication"
-                else "vulnerability" if rule_id in {"vulnerability", "security_vulnerability"} else "smell"
+                else (
+                    "temporal_coupling"
+                    if rule_id == "temporal_coupling"
+                    else (
+                        "bus_factor"
+                        if rule_id == "bus_factor"
+                        else "vulnerability" if rule_id in {"vulnerability", "security_vulnerability"} else "smell"
+                    )
+                )
             )
         )
     file_path = str(normalized.get("file_path") or "")
@@ -166,6 +174,57 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Extract the duplicated block into a shared abstraction.",
                     },
                     source="duplication",
+                )
+            )
+
+    cochange = model.get("git_cochange_analysis") or {}
+    if isinstance(cochange, dict) and cochange.get("available"):
+        for pair in cochange.get("pairs") or []:
+            if not isinstance(pair, dict):
+                continue
+            file_a = pair.get("file_a") or ""
+            file_b = pair.get("file_b") or ""
+            findings.append(
+                _normalize(
+                    {
+                        "type": "temporal_coupling",
+                        "rule_id": "temporal_coupling",
+                        "severity": "medium",
+                        "entity": f"{file_a} ↔ {file_b}",
+                        "file_path": file_a,
+                        "line": "",
+                        "confidence": pair.get("confidence") or "low",
+                        "description": (
+                            f"Changed together in {pair.get('support', 0)} commits "
+                            f"(Jaccard {pair.get('jaccard', 0)}): {file_a} ↔ {file_b}"
+                        ),
+                        "recommendation": "Verify the coupling is intentional; consider an explicit contract or shared abstraction.",
+                    },
+                    source="temporal_coupling",
+                )
+            )
+        for item in cochange.get("bus_factor") or []:
+            if not isinstance(item, dict):
+                continue
+            file_path = item.get("file") or ""
+            authors = item.get("authors") or []
+            findings.append(
+                _normalize(
+                    {
+                        "type": "bus_factor",
+                        "rule_id": "bus_factor",
+                        "severity": "medium",
+                        "entity": file_path,
+                        "file_path": file_path,
+                        "line": "",
+                        "confidence": item.get("confidence") or "low",
+                        "description": (
+                            f"Single author ({', '.join(authors)}) across "
+                            f"{item.get('commits', 0)} commits: {file_path}"
+                        ),
+                        "recommendation": "Document or pair-review this file so knowledge is not single-sourced.",
+                    },
+                    source="bus_factor",
                 )
             )
 

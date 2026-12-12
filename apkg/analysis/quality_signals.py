@@ -15,6 +15,7 @@ from typing import Any
 from .cpd_detector import detect_duplication
 from .dead_code_detector import detect_dead_code
 from .entry_points import load_entry_points
+from .git_cochange import detect_git_cochange
 
 
 def attach_quality_signals(
@@ -23,6 +24,7 @@ def attach_quality_signals(
     *,
     min_lines: int = 6,
     entry_points: tuple[str, ...] | None = None,
+    enable_git_cochange: bool = True,
 ) -> dict[str, Any]:
     """Run quality detectors and attach their findings to ``model``.
 
@@ -60,6 +62,25 @@ def attach_quality_signals(
     except Exception as exc:  # pragma: no cover - defensive
         model["dead_code_analysis"] = None
         status["dead_code"] = {"available": False, "error": str(exc)}
+
+    # AN-02/AN-03: temporal coupling + bus factor from the same git log pass.
+    # Skipped (not failed) when the pipeline already disabled Git, so the
+    # status distinguishes "off" from "ran and found nothing".
+    if enable_git_cochange:
+        try:
+            cochange = detect_git_cochange(Path(repo_path))
+            model["git_cochange_analysis"] = cochange
+            status["git_cochange"] = {
+                "available": bool(cochange.get("available")),
+                "pairs": len(cochange.get("pairs") or []),
+                "bus_factor": len(cochange.get("bus_factor") or []),
+            }
+        except Exception as exc:  # pragma: no cover - defensive
+            model["git_cochange_analysis"] = None
+            status["git_cochange"] = {"available": False, "error": str(exc)}
+    else:
+        model["git_cochange_analysis"] = None
+        status["git_cochange"] = {"available": False, "disabled": True}
 
     model["quality_signals_status"] = status
     return status

@@ -598,7 +598,12 @@ class Pipeline:
             stage("Detecting duplication and dead code...", 9)
             checkpoint()
             try:
-                attach_quality_signals(model, repo_path, entry_points=self.entry_points)
+                attach_quality_signals(
+                    model,
+                    repo_path,
+                    entry_points=self.entry_points,
+                    enable_git_cochange=self.enable_git,
+                )
             except Exception as e:
                 collector.add_error(
                     ErrorCode.MODEL_001,
