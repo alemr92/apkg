@@ -14,6 +14,9 @@ import type { TimelineEntry } from '@/types';
 import { PremiumCard, SectionHeader } from '@/components/premium';
 import { useTranslation } from '@/hooks/useTranslation';
 import { buildDimensionTrends, buildLayerTrends, layerDelta } from '@/lib/trends';
+import { downsampleByValue, downsampleNote } from '@/lib/downsample';
+
+const MAX_CHART_POINTS = 200;
 
 interface DimensionTrendsProps {
   timeline?: TimelineEntry[];
@@ -57,13 +60,16 @@ export function DimensionTrends({ timeline = [] }: DimensionTrendsProps) {
   const layerTrends = useMemo(() => buildLayerTrends(timeline), [timeline]);
   const comparableLayers = layerTrends.filter((trend) => trend.points.length >= 2);
 
-  const chartData = dimensionPoints.map((point) => ({
+  const allChartData = dimensionPoints.map((point) => ({
     date: shortDate(point.analyzedAt, locale),
     complexity: point.complexity,
     coupling: point.coupling,
     maintainability: point.maintainability,
     cohesion: point.cohesion,
   }));
+  // PERF-05: bound rendered points on long histories (real points only).
+  const chartData = downsampleByValue(allChartData, 'complexity', MAX_CHART_POINTS);
+  const downsampledNote = downsampleNote(allChartData.length, chartData.length);
 
   return (
     <div className="grid grid-cols-12 gap-4">
@@ -76,6 +82,11 @@ export function DimensionTrends({ timeline = [] }: DimensionTrendsProps) {
         <p className="sr-only">
           {`${t.get('trends.dimensionsTitle')}: ${chartData.length}`}
         </p>
+        {downsampledNote && (
+          <p className="mt-1 text-[10px] text-[var(--faint-foreground)]">
+            {downsampledNote} points
+          </p>
+        )}
         {chartData.length < 2 ? (
           <p className="mt-4 rounded-lg border border-dashed border-[var(--border)] p-4 text-xs leading-relaxed text-[var(--muted-foreground)]">
             {t.get('trends.dimensionEmpty')}

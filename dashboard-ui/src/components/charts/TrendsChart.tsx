@@ -2,6 +2,9 @@ import { useMemo } from 'react';
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Line, LineChart } from 'recharts';
 import type { AnalysisModel, TimelineEntry } from '@/types';
 import { useTranslation } from '@/hooks/useTranslation';
+import { downsampleByValue, downsampleNote } from '@/lib/downsample';
+
+const MAX_CHART_POINTS = 200;
 
 interface TrendsChartProps {
   model?: AnalysisModel;
@@ -35,6 +38,13 @@ export function TrendsChart({ model, timeline }: TrendsChartProps) {
       findings: entry.smells_count || 0,
     }));
   }, [timeline]);
+
+  // PERF-05: bound rendered points on long histories (real points only).
+  const chartSeries = useMemo(
+    () => downsampleByValue(series, 'complexity', MAX_CHART_POINTS),
+    [series],
+  );
+  const downsampledNote = downsampleNote(series.length, chartSeries.length);
 
   const current = useMemo(() => {
     const dims = (model as any)?.architecture_analysis?.score?.dimensions;
@@ -87,11 +97,16 @@ export function TrendsChart({ model, timeline }: TrendsChartProps) {
     >
       <p className="eyebrow">{t.get('trendsChart.eyebrow')}</p>
       <p className="sr-only">
-        {series.map((p: any) => `${p.date}: ${p.complexity}/${p.coupling}/${p.findings}`).join('; ')}
+        {chartSeries.map((p: any) => `${p.date}: ${p.complexity}/${p.coupling}/${p.findings}`).join('; ')}
       </p>
+      {downsampledNote && (
+        <p className="mt-1 text-[10px] text-[var(--faint-foreground)]">
+          {downsampledNote} points
+        </p>
+      )}
       <div className="mt-3 flex-1" style={{ minHeight: 0 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={series} margin={{ top: 4, right: 4, bottom: 0, left: -20 }} accessibilityLayer>
+          <LineChart data={chartSeries} margin={{ top: 4, right: 4, bottom: 0, left: -20 }} accessibilityLayer>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
             <XAxis
               dataKey="date"

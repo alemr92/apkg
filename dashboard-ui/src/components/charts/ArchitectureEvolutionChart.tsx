@@ -2,6 +2,9 @@ import { useMemo } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import type { TimelineEntry } from '@/types';
 import type { Summary } from '@/types';
+import { downsampleByValue, downsampleNote } from '@/lib/downsample';
+
+const MAX_CHART_POINTS = 200;
 
 interface ArchitectureEvolutionChartProps {
   timeline: TimelineEntry[];
@@ -14,7 +17,7 @@ function formatDate(iso: string) {
 }
 
 export function ArchitectureEvolutionChart({ timeline, summary }: ArchitectureEvolutionChartProps) {
-  const chartData = useMemo(() => {
+  const allPoints = useMemo(() => {
     if (timeline && timeline.length > 0) {
       return timeline.map((entry) => ({
         date: formatDate(entry.analyzed_at),
@@ -27,6 +30,13 @@ export function ArchitectureEvolutionChart({ timeline, summary }: ArchitectureEv
     // plot and the empty state is the honest answer.
     return [];
   }, [timeline]);
+
+  // PERF-05: keep rendering bounded on long histories (points are real).
+  const chartData = useMemo(
+    () => downsampleByValue(allPoints, 'score', MAX_CHART_POINTS),
+    [allPoints],
+  );
+  const downsampledNote = downsampleNote(allPoints.length, chartData.length);
 
   const stats = useMemo(() => {
     if (chartData.length < 2) return { change: 0, trend: 'neutral', direction: '' };
@@ -95,7 +105,8 @@ export function ArchitectureEvolutionChart({ timeline, summary }: ArchitectureEv
       </div>
 
       <p className="text-sm text-[var(--theme-text-tertiary)]">
-        Based on {chartData.length} recent analysis{chartData.length !== 1 ? 'es' : ''}, your architecture score shows a{' '}
+        Based on {allPoints.length} recent analysis{allPoints.length !== 1 ? 'es' : ''}
+        {downsampledNote ? ` (showing ${downsampledNote} points)` : ''}, your architecture score shows a{' '}
         <span className="font-medium" style={{ color: trendColor }}>
           {stats.trend === 'improvement' ? 'positive trend' : stats.trend === 'degradation' ? 'negative trend' : 'stable pattern'}
         </span>.
