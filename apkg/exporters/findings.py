@@ -45,13 +45,77 @@ def _line_of(item: dict[str, Any]) -> Any:
     return item.get("line") or item.get("line_number") or ""
 
 
-def _normalize(item: dict[str, Any], *, source: str = "") -> dict[str, Any]:
+def _class_location_index(model: dict[str, Any]) -> dict[str, tuple[str, Any]]:
+    """Map simple/qualified class name -> (file, line) from model entities.
+
+    Some smell detectors emit only ``entity="Class.method"`` without a file.
+    The model itself knows where each class lives; resolving through it
+    restores traceable evidence (file:line) without inventing locations.
+    """
+    index: dict[str, tuple[str, Any]] = {}
+
+    def _register(item: dict[str, Any]) -> None:
+        name = str(item.get("name") or "")
+        if not name:
+            return
+        file_path = str(item.get("file") or item.get("file_path") or "")
+        if not file_path:
+            return
+        span = item.get("source_span") or {}
+        line = item.get("line")
+        if line is None and isinstance(span, dict):
+            line = span.get("start_line")
+        index.setdefault(name, (file_path, line or ""))
+        package = str(item.get("package") or "")
+        if package:
+            index.setdefault(f"{package}.{name}", (file_path, line or ""))
+
+    buckets = model.get("entities") or {}
+    for items in buckets.values() if isinstance(buckets, dict) else []:
+        if isinstance(items, list):
+            for item in items:
+                if isinstance(item, dict):
+                    _register(item)
+    universal_classes = (model.get("universal") or {}).get("classes") or []
+    for item in universal_classes:
+        if isinstance(item, dict):
+            _register(item)
+    return index
+
+
+def _resolve_location(item: dict[str, Any], index: dict[str, tuple[str, Any]]) -> tuple[str, Any]:
+    """Fill missing file/line from the owning class entity (QA-12)."""
+    file_path = str(item.get("file_path") or item.get("file") or "")
+    line = _line_of(item)
+    if file_path:
+        return file_path, line
+    entity = str(item.get("entity") or item.get("symbol") or "")
+    candidates = [entity]
+    if "." in entity:
+        candidates.append(entity.split(".", 1)[0])
+    for candidate in candidates:
+        hit = index.get(candidate)
+        if hit:
+            return hit[0], line or hit[1]
+    return file_path, line
+
+
+def _normalize(
+    item: dict[str, Any],
+    *,
+    source: str = "",
+    location_index: dict[str, tuple[str, Any]] | None = None,
+) -> dict[str, Any]:
     normalized = dict(item)
     normalized.setdefault("type", "finding")
     normalized.setdefault("severity", "medium")
     normalized.setdefault("entity", "")
-    normalized.setdefault("file_path", item.get("file") or "")
-    normalized.setdefault("line", _line_of(item))
+    # QA-12: resolve file/line from the owning class when the detector
+    # emitted only "Class.method" without a location.
+    resolved_file, resolved_line = _resolve_location(item, location_index or {})
+    normalized["file_path"] = item.get("file_path") or item.get("file") or resolved_file
+    normalized.setdefault("file_path", resolved_file)
+    normalized.setdefault("line", _line_of(item) or resolved_line)
     normalized.setdefault("description", item.get("message") or "")
     normalized.setdefault("recommendation", "")
     if not normalized.get("confidence"):
@@ -119,12 +183,15 @@ def _normalize(item: dict[str, Any], *, source: str = "") -> dict[str, Any]:
 def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
     """Return deterministically ordered findings from a completed model."""
     findings: list[dict[str, Any]] = []
+    location_index = _class_location_index(model)
 
     smells = (model.get("smell_analysis") or {}).get("smells")
     if not isinstance(smells, list):
         smells = ((model.get("architecture_analysis") or {}).get("smells_new") or {}).get("detected")
     if isinstance(smells, list):
-        findings.extend(_normalize(item, source="smell") for item in smells if isinstance(item, dict))
+        findings.extend(
+            _normalize(item, source="smell", location_index=location_index) for item in smells if isinstance(item, dict)
+        )
 
     vulns = model.get("vulnerabilities")
     if isinstance(vulns, list):
@@ -145,6 +212,7 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": vuln.get("recommendation") or "",
                     },
                     source="vulnerability",
+                    location_index=location_index,
                 )
             )
 
@@ -167,6 +235,7 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Remove the symbol or reference it from an entry point.",
                     },
                     source="dead_code",
+                    location_index=location_index,
                 )
             )
 
@@ -195,6 +264,7 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Extract the duplicated block into a shared abstraction.",
                     },
                     source="duplication",
+                    location_index=location_index,
                 )
             )
 
@@ -222,6 +292,7 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Verify the coupling is intentional; consider an explicit contract or shared abstraction.",
                     },
                     source="temporal_coupling",
+                    location_index=location_index,
                 )
             )
         for item in cochange.get("bus_factor") or []:
@@ -246,6 +317,7 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Document or pair-review this file so knowledge is not single-sourced.",
                     },
                     source="bus_factor",
+                    location_index=location_index,
                 )
             )
 
@@ -268,6 +340,7 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Move the credential to an environment variable or secret manager and rotate it.",
                     },
                     source="secret",
+                    location_index=location_index,
                 )
             )
 
@@ -290,6 +363,7 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Use try-with-resources / with / finally so the resource always closes.",
                     },
                     source="resource_leak",
+                    location_index=location_index,
                 )
             )
 
@@ -312,6 +386,7 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Remove the forbidden dependency or update the rule in apkg.toml with justification.",
                     },
                     source="architecture_rule",
+                    location_index=location_index,
                 )
             )
 
@@ -334,6 +409,7 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Harden the setting (restrict origins, disable debug, verify TLS) or document the exception.",
                     },
                     source="insecure_config",
+                    location_index=location_index,
                 )
             )
 
