@@ -13,7 +13,7 @@ carries:
 ``rule_id``          stable rule identifier (type when none is supplied)
 ``source``           detector category: smell | vulnerability | dead_code |
                      duplication | temporal_coupling | bus_factor | secret |
-                     resource_leak | architecture_rule
+                     resource_leak | architecture_rule | insecure_config
 ``confidence``       detector-reported confidence, or ``""`` when unknown
                      (never invented)
 ``evidence``         ``{"file_path", "line"}`` pointing at the evidence;
@@ -88,9 +88,13 @@ def _normalize(item: dict[str, Any], *, source: str = "") -> dict[str, Any]:
                                     "architecture_rule"
                                     if rule_id.startswith("architecture:")
                                     else (
-                                        "vulnerability"
-                                        if rule_id in {"vulnerability", "security_vulnerability"}
-                                        else "smell"
+                                        "insecure_config"
+                                        if rule_id.startswith("insecure_config:")
+                                        else (
+                                            "vulnerability"
+                                            if rule_id in {"vulnerability", "security_vulnerability"}
+                                            else "smell"
+                                        )
                                     )
                                 )
                             )
@@ -308,6 +312,28 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Remove the forbidden dependency or update the rule in apkg.toml with justification.",
                     },
                     source="architecture_rule",
+                )
+            )
+
+    insecure = (model.get("insecure_config_analysis") or {}).get("findings")
+    if isinstance(insecure, list):
+        for item in insecure:
+            if not isinstance(item, dict):
+                continue
+            findings.append(
+                _normalize(
+                    {
+                        "type": f"insecure_config:{item.get('rule_id') or 'config'}",
+                        "rule_id": f"insecure_config:{item.get('rule_id') or 'config'}",
+                        "severity": item.get("severity") or "medium",
+                        "entity": item.get("file") or "",
+                        "file_path": item.get("file") or "",
+                        "line": item.get("line"),
+                        "confidence": item.get("confidence") or "high",
+                        "description": item.get("reason") or "Insecure configuration",
+                        "recommendation": "Harden the setting (restrict origins, disable debug, verify TLS) or document the exception.",
+                    },
+                    source="insecure_config",
                 )
             )
 

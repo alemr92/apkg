@@ -18,6 +18,7 @@ from .cpd_detector import detect_duplication
 from .dead_code_detector import detect_dead_code
 from .entry_points import load_entry_points
 from .git_cochange import detect_git_cochange
+from .insecure_config import detect_insecure_config
 from .resource_leaks import detect_resource_leaks
 from .secret_scanner import detect_secrets
 
@@ -136,6 +137,19 @@ def attach_quality_signals(
     except Exception as exc:  # pragma: no cover - defensive
         model["architecture_rules_analysis"] = None
         status["architecture_rules"] = {"available": False, "error": str(exc)}
+
+    # AN-23: dangerous configuration in properties/YAML/env/code files.
+    try:
+        insecure = detect_insecure_config(Path(repo_path))
+        model["insecure_config_analysis"] = insecure
+        status["insecure_config"] = {
+            "available": bool(insecure.get("available")),
+            "count": len(insecure.get("findings") or []),
+            "files_scanned": insecure.get("files_scanned", 0),
+        }
+    except Exception as exc:  # pragma: no cover - defensive
+        model["insecure_config_analysis"] = None
+        status["insecure_config"] = {"available": False, "error": str(exc)}
 
     model["quality_signals_status"] = status
     return status
