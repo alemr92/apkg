@@ -78,13 +78,11 @@ def test_sarif_and_quality_gate_routes(tmp_path: Path, monkeypatch):
     assert csv_res.status_code == 200
     assert "text/csv" in csv_res.headers["content-type"]
     assert csv_res.text.splitlines()[0] == (
-        "severity,type,entity,file_path,line,confidence,description"
+        "severity,type,entity,file_path,line,confidence,description," "rule_id,source,evidence,finding_id"
     )
     assert "long_method" in csv_res.text
 
     # EXP-16: every download carries the SHA-256 of its body so a consumer can
     # verify integrity without trusting the transport.
     for response in (sarif_res, csv_res):
-        assert response.headers["x-checksum-sha256"] == hashlib.sha256(
-            response.content
-        ).hexdigest()
+        assert response.headers["x-checksum-sha256"] == hashlib.sha256(response.content).hexdigest()

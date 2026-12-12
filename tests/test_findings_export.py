@@ -1,4 +1,5 @@
 """CSV and SARIF must include every finding source, not only smells (RP-15, RP-04)."""
+
 from __future__ import annotations
 
 import csv
@@ -54,10 +55,54 @@ def test_collector_orders_smells_then_dead_code_then_duplication() -> None:
     assert [finding["type"] for finding in findings] == ["god_class", "dead_code", "duplication"]
 
 
+CSV_HEADER = [
+    "severity",
+    "type",
+    "entity",
+    "file_path",
+    "line",
+    "confidence",
+    "description",
+    "rule_id",
+    "source",
+    "evidence",
+    "finding_id",
+]
+
+
+def test_every_finding_carries_uniform_provenance() -> None:
+    findings = collect_model_findings(_model())
+    by_type = {f["type"]: f for f in findings}
+
+    for finding in findings:
+        assert finding["rule_id"]
+        assert finding["source"] in {"smell", "vulnerability", "dead_code", "duplication"}
+        assert "confidence" in finding
+        evidence = finding["evidence"]
+        assert evidence["file_path"]
+        assert evidence["line"] != ""
+        assert finding["finding_id"].startswith(f"finding:{finding['source']}:")
+        assert len(finding["finding_id"].rsplit(":", 1)[-1]) == 12
+
+    assert by_type["god_class"]["source"] == "smell"
+    assert by_type["god_class"]["rule_id"] == "god_class"
+    assert by_type["dead_code"]["source"] == "dead_code"
+    assert by_type["duplication"]["source"] == "duplication"
+    # Deterministic: re-collecting yields identical IDs.
+    again = collect_model_findings(_model())
+    assert [f["finding_id"] for f in again] == [f["finding_id"] for f in findings]
+
+
 def test_csv_and_sarif_include_dead_code_and_duplication() -> None:
     rows = list(csv.reader(io.StringIO(FindingsCSVExporter().export(_model()))))
-    assert rows[0] == ["severity", "type", "entity", "file_path", "line", "confidence", "description"]
+    assert rows[0] == CSV_HEADER
     assert [row[1] for row in rows[1:]] == ["god_class", "dead_code", "duplication"]
+    # Provenance columns: rule_id, source, evidence file:line, finding id.
+    for row in rows[1:]:
+        assert row[7] == row[1]
+        assert row[8] in {"smell", "dead_code", "duplication"}
+        assert ":" in row[9]
+        assert row[10].startswith("finding:")
 
     sarif = json.loads(SARIFExporter().export(_model()))
     rule_ids = {rule["id"] for rule in sarif["runs"][0]["tool"]["driver"]["rules"]}

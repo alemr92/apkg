@@ -4,10 +4,37 @@ Smells, vulnerabilities, dead code and duplication used to reach each exporter
 through different ad-hoc paths, which meant new detectors were invisible in the
 SARIF/CSV reports. This module is the single collector: exporters consume the
 same evidence and the same ordering.
+
+Unified provenance contract (AN-14 / MODEL-04) — every normalized finding
+carries:
+
+===================  =====================================================
+``finding_id``       deterministic ``finding:<category>:<12-hex>`` (MODEL-03)
+``rule_id``          stable rule identifier (type when none is supplied)
+``source``           detector category: smell | vulnerability | dead_code |
+                     duplication
+``confidence``       detector-reported confidence, or ``""`` when unknown
+                     (never invented)
+``evidence``         ``{"file_path", "line"}`` pointing at the evidence;
+                     the finding is not considered traceable without it
+===================  =====================================================
 """
+
 from __future__ import annotations
 
 from typing import Any
+
+from apkg.model.model_builder import finding_id as _canonical_finding_id
+
+CONFIDENCE_LEVELS = ("high", "medium", "low")
+
+
+def _finding_id_for(category: str, entity: str, rule_id: str, file_path: str, line: Any) -> str:
+    try:
+        line_int = int(line) if line not in (None, "") else None
+    except (TypeError, ValueError):
+        line_int = None
+    return _canonical_finding_id(category, entity, rule_id, file_path, line_int)
 
 
 def _line_of(item: dict[str, Any]) -> Any:
@@ -17,7 +44,7 @@ def _line_of(item: dict[str, Any]) -> Any:
     return item.get("line") or item.get("line_number") or ""
 
 
-def _normalize(item: dict[str, Any]) -> dict[str, Any]:
+def _normalize(item: dict[str, Any], *, source: str = "") -> dict[str, Any]:
     normalized = dict(item)
     normalized.setdefault("type", "finding")
     normalized.setdefault("severity", "medium")
@@ -30,6 +57,33 @@ def _normalize(item: dict[str, Any]) -> dict[str, Any]:
         metrics = item.get("metrics")
         if isinstance(metrics, dict):
             normalized["confidence"] = metrics.get("confidence") or ""
+    normalized.setdefault("confidence", "")
+
+    # AN-14 unified provenance: rule_id, source, evidence, finding_id.
+    rule_id = str(normalized.get("rule_id") or normalized.get("type") or normalized.get("smell_type") or "finding")
+    normalized["rule_id"] = rule_id
+    normalized["source"] = source or str(normalized.get("source") or "")
+    if not normalized["source"]:
+        # Infer from the rule when a caller normalized without a category.
+        normalized["source"] = (
+            "dead_code"
+            if rule_id == "dead_code"
+            else (
+                "duplication"
+                if rule_id == "duplication"
+                else "vulnerability" if rule_id in {"vulnerability", "security_vulnerability"} else "smell"
+            )
+        )
+    file_path = str(normalized.get("file_path") or "")
+    line = normalized.get("line")
+    normalized["evidence"] = {"file_path": file_path, "line": line or ""}
+    normalized["finding_id"] = _finding_id_for(
+        normalized["source"],
+        str(normalized.get("entity") or ""),
+        rule_id,
+        file_path,
+        line,
+    )
     return normalized
 
 
@@ -41,7 +95,7 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
     if not isinstance(smells, list):
         smells = ((model.get("architecture_analysis") or {}).get("smells_new") or {}).get("detected")
     if isinstance(smells, list):
-        findings.extend(_normalize(item) for item in smells if isinstance(item, dict))
+        findings.extend(_normalize(item, source="smell") for item in smells if isinstance(item, dict))
 
     vulns = model.get("vulnerabilities")
     if isinstance(vulns, list):
@@ -52,15 +106,16 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                 _normalize(
                     {
                         "type": vuln.get("rule_id") or vuln.get("id") or "vulnerability",
+                        "rule_id": vuln.get("rule_id") or vuln.get("id") or "vulnerability",
                         "severity": vuln.get("severity", "high"),
                         "entity": vuln.get("component") or vuln.get("entity") or "",
                         "file_path": vuln.get("file_path") or vuln.get("file") or "",
                         "line": vuln.get("line"),
-                        "description": vuln.get("description")
-                        or vuln.get("message")
-                        or "Security vulnerability",
+                        "confidence": vuln.get("confidence") or "",
+                        "description": vuln.get("description") or vuln.get("message") or "Security vulnerability",
                         "recommendation": vuln.get("recommendation") or "",
-                    }
+                    },
+                    source="vulnerability",
                 )
             )
 
@@ -73,6 +128,7 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                 _normalize(
                     {
                         "type": "dead_code",
+                        "rule_id": "dead_code",
                         "severity": "low",
                         "entity": item.get("symbol") or "",
                         "file_path": item.get("file") or "",
@@ -80,7 +136,8 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "confidence": item.get("confidence") or "medium",
                         "description": item.get("reason") or "Unreferenced symbol",
                         "recommendation": "Remove the symbol or reference it from an entry point.",
-                    }
+                    },
+                    source="dead_code",
                 )
             )
 
@@ -97,17 +154,18 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                 _normalize(
                     {
                         "type": "duplication",
+                        "rule_id": "duplication",
                         "severity": "low",
                         "entity": f"{file_a} ↔ {file_b}",
                         "file_path": file_b,
                         "line": line_b,
                         "confidence": "high",
                         "description": (
-                            f"{block.get('line_count', 0)} duplicated lines "
-                            f"({file_a}:{line_a} ↔ {file_b}:{line_b})"
+                            f"{block.get('line_count', 0)} duplicated lines " f"({file_a}:{line_a} ↔ {file_b}:{line_b})"
                         ),
                         "recommendation": "Extract the duplicated block into a shared abstraction.",
-                    }
+                    },
+                    source="duplication",
                 )
             )
 
