@@ -109,6 +109,8 @@ Ninguno bloquea el roadmap: son mejoras locales sustituibles detrás de la misma
 3. `schema_version` en el modelo con JSON Schema publicado y validación en pipeline (MODEL-01/02 del roadmap 24): es el requisito para que cualquier componente futuro —Rust incluido— sea intercambiable sin romper la UI.
 4. Unicidad de `Finding` con `evidence/confidence/source/rule_id` homogéneos (MODEL-04): un solo contrato para smells, vulns, duplicación y código muerto.
 
+**EXP-02b (pendiente explícito, no fingido):** el diccionario de informes PDF en inglés. Auditoría dic-2026: ~650 literales en español en `pdf_report_exporter` (298), `pdf_onboarding_report_exporter` (144) y `pdf_technical_report_exporter_modern` (114) sin infraestructura i18n. Mientras tanto, `ExportRequest.lang` declara el idioma real (`/Lang` + `Content-Language`) y rechaza con 422 cualquier idioma sin copy real (`apkg/exporters/report_locale.py`).
+
 ### Horizonte 2 (3–6 meses): escala y producto profundo
 
 1. Multi-lenguaje real por análisis (AN-01 del roadmap 24): hoy el pipeline filtra al lenguaje dominante; es una limitación de diseño, no de lenguaje.

@@ -86,6 +86,7 @@ export interface ErrorEnvelope {
 
 export interface ExportRequest {
   type?: "audit" | "onboarding" | "technical";
+  lang?: string;
 }
 
 export type ExtendedAnalysisResponse = Record<string, unknown>;
@@ -521,6 +522,10 @@ export interface ApiOperations {
     request: never;
     response: DoctorFindingsResponse;
   };
+  "get /api/projects/{project_id}/export/diff": {
+    request: never;
+    response: unknown;
+  };
   "get /api/projects/{project_id}/export/dossier": {
     request: never;
     response: unknown;
@@ -530,6 +535,10 @@ export interface ApiOperations {
     response: unknown;
   };
   "get /api/projects/{project_id}/export/html-interactive": {
+    request: never;
+    response: unknown;
+  };
+  "get /api/projects/{project_id}/export/junit.xml": {
     request: never;
     response: unknown;
   };

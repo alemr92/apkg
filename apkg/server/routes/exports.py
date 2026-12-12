@@ -36,11 +36,17 @@ class ExportRequest(BaseModel):
     a client-supplied model would let a caller inject arbitrary HTML into the
     optional Playwright renderer and would let the PDF diverge from the
     evidence stored for the analyzed project.
+
+    ``lang`` selects the report language (EXP-02): only languages with real
+    translated copy are accepted — currently ``es`` (see
+    ``exporters.report_locale``); anything else is a 422, not a silently
+    mislabeled Spanish document.
     """
 
     model_config = ConfigDict(extra="forbid")
 
     type: Literal["audit", "onboarding", "technical"] = "onboarding"
+    lang: str = "es"
 
 
 class ReportRecord(BaseModel):
@@ -85,11 +91,18 @@ def export_pdf(project_id: str, body: ExportRequest):
     exports_dir = _manager.get_workspace_path(project_id) / "exports"
     exports_dir.mkdir(parents=True, exist_ok=True)
 
+    from apkg.exporters.report_locale import normalize_report_language, pdf_lang_metadata
+
+    try:
+        language = normalize_report_language(body.lang)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
     filename = f"{body.type}_report.pdf"
     output_path = exports_dir / filename
 
     try:
-        pdf_bytes = _generate_pdf(model, body.type)
+        pdf_bytes = pdf_lang_metadata(_generate_pdf(model, body.type), language)
         output_path.write_bytes(pdf_bytes)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"PDF generation failed: {str(e)}")
@@ -101,6 +114,7 @@ def export_pdf(project_id: str, body: ExportRequest):
             path=str(output_path),
             filename=filename,
             media_type="application/pdf",
+            headers={"Content-Language": language},
         ),
         pdf_bytes,
     )
@@ -394,13 +408,18 @@ def download_report(
             status_code=404,
             detail="Report has not been generated yet.",
         )
+    from apkg.exporters.report_locale import declared_pdf_language
+
+    payload = output_path.read_bytes()
+    language = declared_pdf_language(payload) or "es"
     return _with_checksum(
         FileResponse(
             path=str(output_path),
             filename=filename,
             media_type="application/pdf",
+            headers={"Content-Language": language},
         ),
-        output_path.read_bytes(),
+        payload,
     )
 
 
