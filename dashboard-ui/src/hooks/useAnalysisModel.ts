@@ -1,7 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { AnalysisModel } from '../types';
 import { api } from '../lib/api';
 import { useDashboardStore } from '../state/dashboardStore';
+import { toast } from '../state/toastStore';
+import { translations } from '../i18n/translations';
 import { apkgModel } from '../generated/apkg-model';
 
 /** In-memory model cache keyed by projectId */
@@ -426,6 +428,37 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
     loadModel(projectId);
   }, [projectId, loadModel]);
 
+  const notifiedRef = useRef<string | null>(null);
+
+  const notifyFinished = useCallback(
+    (kind: 'completed' | 'failed' | 'cancelled') => {
+      const key = `${projectId}:${kind}`;
+      if (notifiedRef.current === key) return;
+      notifiedRef.current = key;
+      const locale = useDashboardStore.getState().locale;
+      const dict = (translations[locale] ?? translations.es) as Record<string, unknown>;
+      const topbar = (dict.topbar ?? {}) as Record<string, string>;
+      const projectName = model?.project_name || projectId;
+      if (kind === 'completed') {
+        toast.success(topbar.analysisDoneTitle ?? 'Analysis complete', {
+          description: (topbar.analysisDoneDescription ?? '{project} is up to date.').replace(
+            '{project}',
+            projectName,
+          ),
+          duration: 6000,
+        });
+        if (typeof document !== 'undefined') {
+          document.title = document.title.replace(/^\u2713\s*/, '');
+        }
+      } else if (kind === 'failed') {
+        toast.error(topbar.analysisFailedTitle ?? 'Analysis failed', { duration: 8000 });
+      } else {
+        toast.info(topbar.analysisCancelledTitle ?? 'Analysis cancelled');
+      }
+    },
+    [model?.project_name, projectId],
+  );
+
   // Poll for analysis completion when status is 'running' or 'pending'
   useEffect(() => {
     if (analysisStatus !== 'running' && analysisStatus !== 'pending') return;
@@ -436,10 +469,12 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
         if (status.status === 'completed') {
           clearInterval(interval);
           setAnalysisStatus('idle');
+          notifyFinished('completed');
           loadModel(projectId, true);
         } else if (status.status === 'failed') {
           clearInterval(interval);
           setAnalysisStatus('failed');
+          notifyFinished('failed');
           setError(new Error(status.message || 'Analysis failed'));
         } else if (status.status === 'running') {
           setAnalysisStatus('running');
@@ -461,10 +496,11 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [analysisStatus, projectId, loadModel]);
+  }, [analysisStatus, projectId, loadModel, notifyFinished]);
 
   const runAnalysis = useCallback(async () => {
     modelCache.delete(projectId);
+    notifiedRef.current = null;
     setAnalysisStatus('running');
     try {
       await api.startAnalysis(projectId);
