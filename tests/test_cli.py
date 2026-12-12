@@ -182,6 +182,30 @@ def test_analyze_no_pdfs_skips_pdf_reports(tmp_path: Path) -> None:
     assert (docs / "CONFLUENCE.html").is_file()
 
 
+def test_demo_command_analyzes_bundled_example(tmp_path: Path) -> None:
+    """PROD-12: `apkg demo` is reproducible from a clean directory."""
+    out_dir = tmp_path / "demo-out"
+
+    runner = CliRunner()
+    result = runner.invoke(cli, ["demo", "--example", "spring-basic", "--out", str(out_dir)])
+
+    assert result.exit_code == 0, result.output
+    assert "Demo ready" in result.output
+    assert (out_dir / "source").is_dir()
+    assert (out_dir / "analysis" / "model.json").is_file()
+    assert (out_dir / "documentation" / "REPORT.html").is_file()
+    # Demo is fast-path: no embedded Vite build, no PDFs.
+    assert not (out_dir / "documentation" / "REPORT.pdf").exists()
+
+
+def test_demo_command_rejects_unknown_example(tmp_path: Path) -> None:
+    runner = CliRunner()
+    result = runner.invoke(cli, ["demo", "--example", "does-not-exist", "--out", str(tmp_path / "x")])
+
+    assert result.exit_code != 0
+    assert "Bundled example not found" in result.output
+
+
 def test_cli_help_mentions_commands() -> None:
     runner = CliRunner()
 
@@ -189,6 +213,7 @@ def test_cli_help_mentions_commands() -> None:
 
     assert result.exit_code == 0, result.output
     assert "analyze" in result.output
+    assert "demo" in result.output
     assert "open" in result.output
 
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shutil
 import webbrowser
 from pathlib import Path
 
@@ -152,6 +153,82 @@ def _comparison_change_labels(comparison: dict[str, object]) -> tuple[list[str],
         if isinstance(row, dict) and row.get("estado") == "cambió"
     ]
     return metric_labels, fingerprint_labels
+
+
+@cli.command("demo")
+@click.option(
+    "--example",
+    default="spring-rest-full",
+    show_default=True,
+    help="Bundled example to analyze (spring-basic, spring-medium, spring-rest-full, spring-security).",
+)
+@click.option(
+    "--out",
+    default=None,
+    type=click.Path(path_type=Path),
+    help="Output directory (default: <cwd>/apkg-demo-<example>).",
+)
+@click.option(
+    "--open",
+    "open_after",
+    is_flag=True,
+    default=False,
+    help="Open the generated dashboard in the browser afterwards.",
+)
+def demo_cmd(example: str, out: Path | None, open_after: bool) -> None:
+    """Analyze a bundled example end-to-end (PROD-12).
+
+    Copies the example into a scratch workspace under the output directory,
+    analyzes it without the embedded Vite build or PDFs, and prints the
+    artifact locations. Reproducible: no network, no prior workspace state.
+    """
+    repo_root = Path(__file__).resolve().parents[2]
+    source = repo_root / "examples" / example
+    if not source.is_dir():
+        raise click.ClickException(
+            f"Bundled example not found: {source}. "
+            "Pass --example with one of: spring-basic, spring-medium, "
+            "spring-rest-full, spring-security."
+        )
+
+    output_dir = (out or (Path.cwd() / f"apkg-demo-{example}")).expanduser().resolve()
+    scratch = output_dir / "source"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    if scratch.exists():
+        shutil.rmtree(scratch)
+    shutil.copytree(source, scratch)
+
+    click.echo(f"Demo: analyzing bundled example '{example}'")
+    click.echo(f"  source copy:  {scratch}")
+    click.echo(f"  output:       {output_dir}")
+
+    def progress(msg: str) -> None:
+        click.echo(msg)
+
+    try:
+        run_analyze(
+            scratch,
+            output_dir,
+            progress=progress,
+            build_dashboard=False,
+            include_pdfs=False,
+        )
+    except Exception as e:  # pragma: no cover - exercised via CLI tests
+        click.echo(f"Error: {e}", err=True)
+        raise SystemExit(1) from e
+
+    model_path = output_dir / "analysis" / "model.json"
+    report_path = output_dir / "documentation" / "REPORT.html"
+    click.echo("")
+    click.echo("Demo ready:")
+    click.echo(f"  model:  {model_path} ({'ok' if model_path.is_file() else 'missing'})")
+    click.echo(f"  report: {report_path} ({'ok' if report_path.is_file() else 'missing'})")
+    click.echo("Next: apkg open --path " + str(output_dir))
+
+    if open_after:
+        open_cmd.callback(output_dir)  # type: ignore[attr-defined]
+
+    raise SystemExit(0)
 
 
 @cli.command("compare")
