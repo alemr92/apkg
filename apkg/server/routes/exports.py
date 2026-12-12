@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict
 from apkg.exporters.application_dossier_exporter import ApplicationDossierExporter
 from apkg.exporters.csv_exporter import FindingsCSVExporter
 from apkg.exporters.interactive_html_exporter import InteractiveHTMLExporter
+from apkg.exporters.junit_exporter import JUnitExporter
 from apkg.exporters.sarif_exporter import SARIFExporter
 from apkg.workspace import WorkspaceManager
 
@@ -256,6 +257,37 @@ def export_findings_csv(project_id: str, bom: bool = False):
             content=payload,
             media_type="text/csv; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{project_id}-findings.csv"'},
+        ),
+        payload,
+    )
+
+
+@router.get(
+    "/projects/{project_id}/export/junit.xml",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "Findings exported as JUnit XML for CI test reporters",
+            "content": {"application/xml": {"schema": {"type": "string"}}},
+        }
+    },
+)
+def export_findings_junit(project_id: str):
+    """Export findings as JUnit XML; high/critical findings fail the build (EXP-07)."""
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    model = _manager.load_model(project_id)
+    if not model:
+        raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
+
+    payload = JUnitExporter().export(model)
+    return _with_checksum(
+        Response(
+            content=payload,
+            media_type="application/xml; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}-junit.xml"'},
         ),
         payload,
     )

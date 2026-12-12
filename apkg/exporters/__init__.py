@@ -12,6 +12,7 @@ from .dataflow_exporter import DataFlowExporter
 from .html_report_exporter import HTMLReportExporter
 from .interactive_html_exporter import InteractiveHTMLExporter
 from .json_exporter import JSONExporter
+from .junit_exporter import JUnitExporter
 from .markdown_exporter import MarkdownExporter
 from .mermaid_exporter import MermaidExporter
 from .mermaid_standalone_exporter import MermaidStandaloneExporter
@@ -24,25 +25,26 @@ from .sarif_exporter import SARIFExporter
 from .summary_json_exporter import SummaryJSONExporter
 
 __all__ = [
-	"ApplicationDossierExporter",
-	"ArchitectureExporter",
-	"ComponentsExporter",
-	"ConfluenceExporter",
-	"DataFlowExporter",
-	"EndpointsExporter",
-	"FindingsCSVExporter",
-	"HTMLReportExporter",
-	"InteractiveHTMLExporter",
-	"JSONExporter",
-	"MarkdownExporter",
-	"MermaidExporter",
-	"MermaidStandaloneExporter",
-	"OpenAPIExporter",
-	"PDFReportExporter",
-	"PDFAuditReportExporter",
-	"PDFOnboardingReportExporter",
-	"PDFTechnicalReportExporter",
-	"SARIFExporter",
-	"SummaryJSONExporter",
-	"collect_model_findings",
+    "ApplicationDossierExporter",
+    "ArchitectureExporter",
+    "ComponentsExporter",
+    "ConfluenceExporter",
+    "DataFlowExporter",
+    "EndpointsExporter",
+    "FindingsCSVExporter",
+    "HTMLReportExporter",
+    "InteractiveHTMLExporter",
+    "JSONExporter",
+    "JUnitExporter",
+    "MarkdownExporter",
+    "MermaidExporter",
+    "MermaidStandaloneExporter",
+    "OpenAPIExporter",
+    "PDFReportExporter",
+    "PDFAuditReportExporter",
+    "PDFOnboardingReportExporter",
+    "PDFTechnicalReportExporter",
+    "SARIFExporter",
+    "SummaryJSONExporter",
+    "collect_model_findings",
 ]
