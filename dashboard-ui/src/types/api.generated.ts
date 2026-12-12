@@ -190,6 +190,7 @@ export interface ProjectResponse {
   updated_at: string;
   has_model?: boolean;
   keep_snapshots?: number;
+  max_snapshot_mb?: number;
   language?: string | null;
 }
 
@@ -274,6 +275,7 @@ export interface ReportScheduleUpdate {
 
 export interface RetentionUpdate {
   keep_snapshots: number;
+  max_snapshot_mb?: number | null;
 }
 
 export interface RunScheduleResponse {

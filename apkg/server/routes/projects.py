@@ -100,6 +100,7 @@ class ProjectResponse(BaseModel):
     updated_at: str
     has_model: bool = False
     keep_snapshots: int = 0
+    max_snapshot_mb: int = 0
     language: str | None = None
 
 
@@ -151,9 +152,10 @@ class PortfolioResponse(BaseModel):
 
 
 class RetentionUpdate(BaseModel):
-    """Snapshot retention policy: 0 keeps unlimited history."""
+    """Snapshot retention policy: 0 keeps unlimited (count and/or size, WS-05)."""
 
     keep_snapshots: int = Field(ge=0, le=100000)
+    max_snapshot_mb: int | None = Field(default=None, ge=0, le=102400)
 
 
 class PruneRequest(BaseModel):
@@ -564,12 +566,13 @@ def get_project_snapshot(project_id: str, snapshot_id: str):
 
 @router.put("/projects/{project_id}/retention", response_model=ProjectResponse)
 def update_project_retention(project_id: str, body: RetentionUpdate):
-    """Set how many snapshots the project keeps (0 = unlimited)."""
+    """Set how many snapshots (and total MB) the project keeps (0 = unlimited)."""
     project = _manager.get_project(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
-    _manager.update_project_retention(project_id, body.keep_snapshots)
+    _manager.update_project_retention(project_id, body.keep_snapshots, max_snapshot_mb=body.max_snapshot_mb)
+    _manager.enforce_retention(project_id)
     updated = _manager.get_project(project_id)
     has_model = _manager.get_model_path(project_id).exists()
     return ProjectResponse(**updated.to_dict(), has_model=has_model)

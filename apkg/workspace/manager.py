@@ -89,6 +89,7 @@ class Project:
     created_at: str = ""
     updated_at: str = ""
     keep_snapshots: int = 0
+    max_snapshot_mb: int = 0
     language: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
@@ -814,17 +815,34 @@ class WorkspaceManager:
             cursor = conn.execute("DELETE FROM snapshots WHERE project_id = ?", (project_id,))
             return cursor.rowcount
 
-    def update_project_retention(self, project_id: str, keep_snapshots: int) -> bool:
+    def update_project_retention(
+        self,
+        project_id: str,
+        keep_snapshots: int = 0,
+        max_snapshot_mb: int | None = None,
+    ) -> bool:
         """Persist the snapshot retention policy for a project.
 
-        ``keep_snapshots=0`` means unlimited history.
+        ``keep_snapshots=0`` means unlimited count; ``max_snapshot_mb=0``
+        (or ``None`` = leave unchanged) means unlimited total size (WS-05).
         """
         now = datetime.now(timezone.utc).isoformat()
         with get_connection(self.db_path) as conn:
-            cursor = conn.execute(
-                "UPDATE projects SET keep_snapshots = ?, updated_at = ? WHERE id = ?",
-                (max(0, int(keep_snapshots)), now, project_id),
-            )
+            if max_snapshot_mb is None:
+                cursor = conn.execute(
+                    "UPDATE projects SET keep_snapshots = ?, updated_at = ? WHERE id = ?",
+                    (max(0, int(keep_snapshots)), now, project_id),
+                )
+            else:
+                cursor = conn.execute(
+                    "UPDATE projects SET keep_snapshots = ?, max_snapshot_mb = ?, updated_at = ? WHERE id = ?",
+                    (
+                        max(0, int(keep_snapshots)),
+                        max(0, int(max_snapshot_mb)),
+                        now,
+                        project_id,
+                    ),
+                )
             return cursor.rowcount > 0
 
     def rename_project(self, project_id: str, name: str) -> bool:
@@ -997,11 +1015,51 @@ class WorkspaceManager:
             return cursor.rowcount
 
     def enforce_retention(self, project_id: str) -> int:
-        """Apply the project's stored retention policy, if any."""
+        """Apply count + size retention policies (WS-05).
+
+        Count policy (``keep_snapshots``) runs first; then, when
+        ``max_snapshot_mb > 0``, the oldest non-baseline snapshots are
+        deleted until the project fits the budget. Baselines are always
+        protected — a budget never deletes the anchor used for diffing.
+        Returns total deleted rows.
+        """
         project = self.get_project(project_id)
-        if not project or project.keep_snapshots <= 0:
+        if not project:
             return 0
-        return self.prune_snapshots(project_id, project.keep_snapshots)
+
+        deleted = 0
+        if project.keep_snapshots > 0:
+            deleted += self.prune_snapshots(project_id, project.keep_snapshots)
+            # Reload so the size pass sees post-prune state if both apply.
+            project = self.get_project(project_id) or project
+
+        max_bytes = max(0, int(getattr(project, "max_snapshot_mb", 0) or 0)) * 1024 * 1024
+        if max_bytes > 0:
+            with get_connection(self.db_path) as conn:
+                rows = conn.execute(
+                    """SELECT id, is_baseline, COALESCE(snapshot_size_bytes, 0) AS size
+                       FROM snapshots WHERE project_id = ?
+                       ORDER BY analyzed_at DESC""",
+                    (project_id,),
+                ).fetchall()
+                total = sum(int(row["size"] or 0) for row in rows)
+                delete_ids: list[str] = []
+                # Oldest first; baselines are skipped and never deleted.
+                for row in reversed(rows):
+                    if total <= max_bytes:
+                        break
+                    if row["is_baseline"]:
+                        continue
+                    delete_ids.append(row["id"])
+                    total -= int(row["size"] or 0)
+                if delete_ids:
+                    placeholders = ", ".join("?" for _ in delete_ids)
+                    cursor = conn.execute(
+                        f"DELETE FROM snapshots WHERE id IN ({placeholders})",
+                        tuple(delete_ids),
+                    )
+                    deleted += cursor.rowcount
+        return deleted
 
     def get_snapshot_timeline(
         self,

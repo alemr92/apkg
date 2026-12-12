@@ -8,7 +8,7 @@ from pathlib import Path
 from contextlib import contextmanager
 from typing import Any, Generator
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 SHARED_SQL = """
 CREATE TABLE IF NOT EXISTS snapshots (
@@ -229,6 +229,13 @@ def _sqlite_migration_v6(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE projects ADD COLUMN language TEXT")
 
 
+def _sqlite_migration_v8(conn: sqlite3.Connection) -> None:
+    """Add size-based snapshot retention (WS-05) idempotently."""
+    existing = {row[1] for row in conn.execute("PRAGMA table_info(projects)")}
+    if "max_snapshot_mb" not in existing:
+        conn.execute("ALTER TABLE projects ADD COLUMN max_snapshot_mb INTEGER DEFAULT 0")
+
+
 def _run_migrations(conn: sqlite3.Connection, target: int) -> None:
     current = _get_schema_version(conn)
     for v in range(current + 1, target + 1):
@@ -237,6 +244,8 @@ def _run_migrations(conn: sqlite3.Connection, target: int) -> None:
             _sqlite_migration_v3(conn)
         elif v == 6:
             _sqlite_migration_v6(conn)
+        elif v == 8:
+            _sqlite_migration_v8(conn)
         elif sql:
             conn.executescript(sql)
         conn.execute(
@@ -318,6 +327,9 @@ MIGRATIONS: dict[int, str] = {
         );
         CREATE INDEX IF NOT EXISTS idx_suppressions_project_finding
             ON finding_suppressions(project_id, finding_id);
+    """,
+    8: """
+        ALTER TABLE projects ADD COLUMN IF NOT EXISTS max_snapshot_mb INTEGER DEFAULT 0;
     """,
 }
 
