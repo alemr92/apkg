@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
 from contextlib import contextmanager
 from typing import Any, Generator
@@ -403,10 +404,39 @@ def restrict_permissions(path: Path) -> None:
         pass
 
 
+def _backup_before_migration(path: Path, current_version: int) -> Path | None:
+    """Copy the DB file aside before migrating (WS-03 safety net).
+
+    Only when the file exists and is behind the target version. Uses the
+    SQLite backup API so a WAL-mode database is captured consistently.
+    Returns the backup path, or None when no backup was needed/made.
+    """
+    if current_version >= SCHEMA_VERSION or not path.exists():
+        return None
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+    backup_path = path.with_name(f"{path.name}.bak-v{current_version}-{stamp}")
+    try:
+        source = sqlite3.connect(str(path))
+        try:
+            dest = sqlite3.connect(str(backup_path))
+            try:
+                source.backup(dest)
+            finally:
+                dest.close()
+        finally:
+            source.close()
+        restrict_permissions(backup_path)
+        return backup_path
+    except Exception:
+        return None
+
+
 def init_database(db_path: Path | None = None) -> None:
     """Initialize the database with schema and run migrations.
 
     Uses PostgreSQL if DATABASE_URL env var is set, otherwise SQLite.
+    Before migrating an older SQLite file, a timestamped ``.bak`` copy is
+    kept next to it (WS-03) unless ``APKG_NO_MIGRATION_BACKUP=1``.
     """
     dsn = get_database_url()
     if dsn and dsn.startswith("postgresql"):
@@ -415,6 +445,21 @@ def init_database(db_path: Path | None = None) -> None:
 
     path = db_path or get_db_path()
     path.parent.mkdir(parents=True, exist_ok=True)
+
+    if path.exists() and os.environ.get("APKG_NO_MIGRATION_BACKUP", "").strip().lower() not in {
+        "1",
+        "true",
+        "yes",
+    }:
+        probe = sqlite3.connect(str(path))
+        try:
+            current = _get_schema_version(probe)
+        except Exception:
+            current = SCHEMA_VERSION
+        finally:
+            probe.close()
+        _backup_before_migration(path, current)
+
     conn = sqlite3.connect(str(path))
     try:
         conn.executescript(SHARED_SQL)
