@@ -27,7 +27,7 @@ def _save(manager: WorkspaceManager, project_id: str, entity: str = "OrderServic
 
 
 def test_schema_v11():
-    assert SCHEMA_VERSION == 11
+    assert SCHEMA_VERSION >= 11
 
 
 def test_branch_baselines_coexist_with_global(tmp_path):

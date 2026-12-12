@@ -50,6 +50,12 @@ jobs:
       - name: Run backend tests
         run: pytest tests/ -q
 
+      # QA-02: per-package coverage floors pinned to measured baselines.
+      # Runs on one matrix leg only (3.12) to keep the gate fast.
+      - name: Coverage floors (core packages)
+        if: matrix.python-version == '3.12'
+        run: python scripts/check_coverage.py
+
   frontend:
     runs-on: ubuntu-latest
 
