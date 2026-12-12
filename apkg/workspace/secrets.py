@@ -6,6 +6,7 @@ Uses AES-256-GCM with a 32-byte machine-local key stored at
 ``enc:v2:`` the next time a secret is written. Plaintext values without the
 ``enc:`` prefix remain readable for backward compatibility.
 """
+
 from __future__ import annotations
 
 import base64
@@ -72,6 +73,60 @@ def _decrypt_legacy(stored: str, home: Path) -> str:
     stream = _keystream(key, nonce, len(ciphertext))
     plaintext = bytes(a ^ b for a, b in zip(ciphertext, stream))
     return plaintext.decode("utf-8")
+
+
+def rotate_key_file(home: Path) -> bytes:
+    """Replace the machine-local key file with a fresh 32-byte key (SEC-02).
+
+    Returns the *derived* AES key for the new file contents, matching what
+    ``_load_or_create_key`` will compute afterwards. Callers must re-encrypt
+    every stored secret with the new key before discarding the old one;
+    see ``WorkspaceManager.rotate_encryption_key`` for the transactional
+    flow. The previous file is kept as ``.apkg.key.prev`` until the caller
+    confirms success (and can restore it on failure).
+    """
+    home.mkdir(parents=True, exist_ok=True)
+    key_path = home / ".apkg.key"
+    if key_path.exists():
+        prev_path = home / ".apkg.key.prev"
+        # Atomically move the old key aside before writing the new one.
+        os.replace(key_path, prev_path)
+        try:
+            os.chmod(prev_path, 0o600)
+        except OSError:
+            pass
+
+    key = secrets.token_bytes(32)
+    encoded = base64.urlsafe_b64encode(key)
+    key_path.write_bytes(encoded)
+    try:
+        os.chmod(key_path, 0o600)
+    except OSError:
+        pass
+    return hashlib.sha256(encoded).digest()
+
+
+def restore_previous_key(home: Path) -> bool:
+    """Undo a rotation by restoring ``.apkg.key.prev`` (failure path)."""
+    prev_path = home / ".apkg.key.prev"
+    key_path = home / ".apkg.key"
+    if not prev_path.exists():
+        return False
+    os.replace(prev_path, key_path)
+    try:
+        os.chmod(key_path, 0o600)
+    except OSError:
+        pass
+    return True
+
+
+def discard_previous_key(home: Path) -> None:
+    """Delete the previous-key backup after a verified rotation."""
+    prev_path = home / ".apkg.key.prev"
+    try:
+        prev_path.unlink(missing_ok=True)
+    except OSError:
+        pass
 
 
 def decrypt_secret(stored: str | None, home: Path) -> str | None:

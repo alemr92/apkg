@@ -529,6 +529,34 @@ def cleanup_cmd(home: Path | None, keep_db: bool, yes: bool) -> None:
     raise SystemExit(0)
 
 
+@cli.command("rotate-key")
+@click.option(
+    "--home",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="APKG home directory (defaults to APKG_HOME or ~/.apkg).",
+)
+@click.option(
+    "--yes",
+    is_flag=True,
+    help="Skip the confirmation prompt.",
+)
+def rotate_key_cmd(home: Path | None, yes: bool) -> None:
+    """Rotate the local encryption key and re-encrypt saved credentials (SEC-02)."""
+    from apkg.workspace.manager import WorkspaceManager
+
+    resolved_home = _resolve_home(home)
+    if not yes:
+        click.confirm(
+            f"Rotate the encryption key in {resolved_home}? " "All stored credentials will be re-encrypted. Continue?",
+            abort=True,
+        )
+    manager = WorkspaceManager(apkg_home=resolved_home)
+    result = manager.rotate_encryption_key()
+    click.echo(f"Encryption key rotated; re-encrypted {result['rotated']} credential(s).")
+    raise SystemExit(0)
+
+
 @cli.command("recover")
 @click.option(
     "--home",

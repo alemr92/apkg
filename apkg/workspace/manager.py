@@ -1522,6 +1522,57 @@ class WorkspaceManager:
             row = conn.execute("SELECT value FROM credentials WHERE key = ?", (key,)).fetchone()
             return decrypt_secret(row["value"], self.home) if row else None
 
+    def rotate_encryption_key(self) -> dict[str, Any]:
+        """Rotate the machine-local encryption key and re-encrypt secrets (SEC-02).
+
+        Transactional: decrypts every credential with the *old* key, swaps
+        in a fresh key file, re-encrypts, and verifies each value decrypts
+        under the new key before committing. Any failure restores the
+        previous key file and leaves stored values untouched.
+        """
+        from .secrets import (
+            decrypt_secret,
+            discard_previous_key,
+            encrypt_secret,
+            restore_previous_key,
+            rotate_key_file,
+        )
+
+        with get_connection(self.db_path) as conn:
+            rows = conn.execute("SELECT key, value FROM credentials").fetchall()
+            stored = [(str(r["key"]), str(r["value"])) for r in rows]
+
+        # 1) Decrypt everything under the current key first.
+        plaintexts: dict[str, str] = {}
+        for cred_key, stored_value in stored:
+            plaintexts[cred_key] = decrypt_secret(stored_value, self.home) or ""
+
+        # 2) Swap in a fresh key (old one preserved as .prev until verified).
+        rotate_key_file(self.home)
+
+        try:
+            # 3) Re-encrypt + verify under the new key.
+            reencrypted: list[tuple[str, str]] = []
+            for cred_key, plaintext in plaintexts.items():
+                new_value = encrypt_secret(plaintext, self.home)
+                verified = decrypt_secret(new_value, self.home)
+                if verified != plaintext:
+                    raise RuntimeError(f"Verification failed while rotating key '{cred_key}'")
+                reencrypted.append((cred_key, new_value))
+        except Exception:
+            restore_previous_key(self.home)
+            raise
+
+        # 4) Commit the new ciphertexts, then discard the old key backup.
+        with get_connection(self.db_path) as conn:
+            for cred_key, new_value in reencrypted:
+                conn.execute(
+                    "UPDATE credentials SET value = ? WHERE key = ?",
+                    (new_value, cred_key),
+                )
+        discard_previous_key(self.home)
+        return {"rotated": len(reencrypted), "keys": [k for k, _ in reencrypted]}
+
     def set_credential(self, key: str, value: str) -> None:
         """Save an integration credential encrypted at rest."""
         from .secrets import encrypt_secret
