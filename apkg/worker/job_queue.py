@@ -30,6 +30,21 @@ class JobStatus:
     CANCELLED = "cancelled"
 
 
+def _percentile(ordered: list[float], quantile: float) -> float:
+    """Nearest-rank percentile of an ascending list (PIPE-10)."""
+    if not ordered:
+        return 0.0
+    if quantile <= 0:
+        return ordered[0]
+    if quantile >= 1:
+        return ordered[-1]
+    # Nearest-rank: ceil(q * n)-th smallest (p50 of [1..5] is the 3rd value).
+    import math
+
+    rank = max(1, math.ceil(quantile * len(ordered)))
+    return ordered[min(rank, len(ordered)) - 1]
+
+
 @dataclass(frozen=True)
 class RetryPolicy:
     """Retry policy for a job type.
@@ -176,6 +191,7 @@ class JobQueue:
         self._queue: asyncio.PriorityQueue[Job] = asyncio.PriorityQueue(maxsize=max_size)
         self._jobs: dict[str, Job] = {}
         self._lock = asyncio.Lock()
+        self._stage_samples: dict[str, list[float]] = {}
 
     async def put(self, job: Job) -> str:
         """Add a job to the queue. Returns job ID."""
@@ -241,19 +257,50 @@ class JobQueue:
         return counts
 
     def get_duration_stats(self) -> dict[str, Any]:
-        """Execution duration statistics for finished jobs."""
+        """Execution duration statistics for finished jobs (PIPE-10).
+
+        Includes p50/p95/p99 percentiles across all finished jobs and a
+        per-job-type breakdown so slow stages (git, enrichment, PDFs) are
+        visible instead of hidden inside one average.
+        """
         finished = [job for job in self._jobs.values() if job.started_at is not None and job.completed_at is not None]
         durations = [job.elapsed for job in finished if job.elapsed is not None]
         if not durations:
-            return {"samples": 0, "last_seconds": None, "average_seconds": None, "max_seconds": None}
+            return {
+                "samples": 0,
+                "last_seconds": None,
+                "average_seconds": None,
+                "max_seconds": None,
+                "p50_seconds": None,
+                "p95_seconds": None,
+                "p99_seconds": None,
+                "by_type": {},
+            }
 
         finished.sort(key=lambda job: job.completed_at or 0.0)
         last = finished[-1].elapsed
+        ordered = sorted(durations)
+        by_type: dict[str, list[float]] = {}
+        for job in finished:
+            if job.elapsed is not None:
+                by_type.setdefault(job.type, []).append(job.elapsed)
         return {
             "samples": len(durations),
             "last_seconds": round(last, 3) if last is not None else None,
             "average_seconds": round(sum(durations) / len(durations), 3),
             "max_seconds": round(max(durations), 3),
+            "p50_seconds": round(_percentile(ordered, 0.50), 3),
+            "p95_seconds": round(_percentile(ordered, 0.95), 3),
+            "p99_seconds": round(_percentile(ordered, 0.99), 3),
+            "by_type": {
+                job_type: {
+                    "samples": len(values),
+                    "average_seconds": round(sum(values) / len(values), 3),
+                    "p50_seconds": round(_percentile(sorted(values), 0.50), 3),
+                    "p95_seconds": round(_percentile(sorted(values), 0.95), 3),
+                }
+                for job_type, values in sorted(by_type.items())
+            },
         }
 
     def get_retry_stats(self) -> dict[str, Any]:
@@ -275,6 +322,36 @@ class JobQueue:
             "exhausted": len(exhausted),
         }
 
+    # In-memory stage timing samples (PIPE-10): stage -> recent durations.
+    # Populated via record_stage_timing() from analysis handlers; capped so
+    # metrics stay O(1)-ish and never grow unboundedly.
+    _STAGE_SAMPLE_LIMIT = 200
+
+    def record_stage_timing(self, stage: str, seconds: float) -> None:
+        if seconds is None or seconds < 0:
+            return
+        samples = self._stage_samples.setdefault(stage, [])
+        samples.append(float(seconds))
+        if len(samples) > self._STAGE_SAMPLE_LIMIT:
+            del samples[: len(samples) - self._STAGE_SAMPLE_LIMIT]
+
+    def get_stage_timing_stats(self) -> dict[str, Any]:
+        """Per-stage duration percentiles from recorded samples (PIPE-10)."""
+        stats: dict[str, Any] = {}
+        for stage, values in sorted(self._stage_samples.items()):
+            if not values:
+                continue
+            ordered = sorted(values)
+            stats[stage] = {
+                "samples": len(values),
+                "average_seconds": round(sum(values) / len(values), 3),
+                "p50_seconds": round(_percentile(ordered, 0.50), 3),
+                "p95_seconds": round(_percentile(ordered, 0.95), 3),
+                "p99_seconds": round(_percentile(ordered, 0.99), 3),
+                "max_seconds": round(max(values), 3),
+            }
+        return stats
+
     def metrics(self) -> dict[str, Any]:
         """Snapshot of queue depth, job counts and execution durations."""
         pending = [job for job in self._jobs.values() if job.status == JobStatus.PENDING]
@@ -287,6 +364,8 @@ class JobQueue:
             "oldest_pending_seconds": oldest_pending,
             "durations": self.get_duration_stats(),
             "retries": self.get_retry_stats(),
+            # PIPE-10: pipeline-stage percentiles (parser, enrichment, git…)
+            "stage_timing": self.get_stage_timing_stats(),
         }
 
     def cleanup_old(self, max_age_seconds: float = 3600) -> int:

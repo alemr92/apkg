@@ -1,4 +1,5 @@
 """Tests for worker observability and job cancellation (M-16)."""
+
 from __future__ import annotations
 
 import threading
@@ -93,6 +94,10 @@ class TestQueueMetrics:
             "last_seconds": None,
             "average_seconds": None,
             "max_seconds": None,
+            "p50_seconds": None,
+            "p95_seconds": None,
+            "p99_seconds": None,
+            "by_type": {},
         }
 
     @pytest.mark.asyncio

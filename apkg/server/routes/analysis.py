@@ -403,6 +403,17 @@ def _handle_analysis_job(job: Job) -> dict[str, Any]:
         timing = result.get("timing", {})
         duration = timing.get("total", 0)
 
+        # PIPE-10: feed per-stage durations into worker metrics so
+        # /api/worker/status can report stage percentiles.
+        try:
+            from apkg.server.app import worker_manager as _wm
+
+            for stage_name, stage_seconds in (timing or {}).items():
+                if isinstance(stage_seconds, (int, float)):
+                    _wm.queue.record_stage_timing(str(stage_name), float(stage_seconds))
+        except Exception:
+            pass  # metrics must never break an analysis
+
         # Save model to workspace and create DB snapshot
         _manager.save_model(project_id, model)
         _manager.save_snapshot(project_id, model)
