@@ -12,7 +12,6 @@ from apkg.worker.job_queue import Job, JobPriority, JobQueue, JobStatus
 from apkg.worker.worker_manager import WorkerManager
 from apkg.worker.file_watcher import FileWatcher
 
-
 # ============================================================
 # JobQueue tests
 # ============================================================
@@ -30,7 +29,7 @@ class TestJobQueue:
         job = Job(priority=JobPriority.NORMAL, created_at=time.time(), type="test")
         await queue.put(job)
         assert queue.pending_count == 1
-        
+
         got = await queue.get()
         assert got.id == job.id
 
@@ -40,15 +39,15 @@ class TestJobQueue:
         low = Job(priority=JobPriority.LOW, created_at=time.time(), type="low")
         high = Job(priority=JobPriority.HIGH, created_at=time.time(), type="high")
         critical = Job(priority=JobPriority.CRITICAL, created_at=time.time(), type="critical")
-        
+
         await queue.put(low)
         await queue.put(critical)
         await queue.put(high)
-        
+
         first = await queue.get()
         second = await queue.get()
         third = await queue.get()
-        
+
         assert first.type == "critical"
         assert second.type == "high"
         assert third.type == "low"
@@ -58,10 +57,10 @@ class TestJobQueue:
         """Jobs with same priority are FIFO (earlier created_at first)."""
         j1 = Job(priority=JobPriority.NORMAL, created_at=1.0, type="first")
         j2 = Job(priority=JobPriority.NORMAL, created_at=2.0, type="second")
-        
+
         await queue.put(j1)
         await queue.put(j2)
-        
+
         first = await queue.get()
         assert first.type == "first"
 
@@ -69,7 +68,7 @@ class TestJobQueue:
     async def test_get_job_by_id(self, queue):
         job = Job(priority=JobPriority.NORMAL, created_at=time.time(), type="test")
         await queue.put(job)
-        
+
         found = queue.get_job(job.id)
         assert found is not None
         assert found.id == job.id
@@ -78,7 +77,7 @@ class TestJobQueue:
     async def test_cancel_pending_job(self, queue):
         job = Job(priority=JobPriority.NORMAL, created_at=time.time(), type="test")
         await queue.put(job)
-        
+
         result = await queue.cancel(job.id)
         assert result is True
         assert job.status == JobStatus.CANCELLED
@@ -102,7 +101,7 @@ class TestJobQueue:
             params={"project_id": "abc"},
         )
         await queue.put(job)
-        
+
         assert queue.has_pending_for("analysis", project_id="abc") is True
         assert queue.has_pending_for("analysis", project_id="xyz") is False
         assert queue.has_pending_for("git_compare", project_id="abc") is False
@@ -113,7 +112,7 @@ class TestJobQueue:
         job.status = JobStatus.COMPLETED
         job.completed_at = time.time() - 7200  # 2 hours ago
         await queue.put(job)
-        
+
         removed = queue.cleanup_old(max_age_seconds=3600)
         assert removed == 1
         assert queue.total_count == 0
@@ -124,7 +123,7 @@ class TestJobQueue:
         j2 = Job(priority=JobPriority.HIGH, created_at=time.time(), type="b")
         await queue.put(j1)
         await queue.put(j2)
-        
+
         all_jobs = queue.get_all_jobs()
         assert len(all_jobs) == 2
         assert all(isinstance(j, dict) for j in all_jobs)
@@ -196,14 +195,14 @@ class TestWorkerManager:
 
         manager.register_handler("test", handler)
         await manager.start()
-        
+
         try:
             job_id = await manager.submit("test", {"value": 42}, priority=JobPriority.CRITICAL)
             assert job_id is not None
-            
+
             # Wait for execution
             await asyncio.sleep(0.5)
-            
+
             assert results == [42]
             status = manager.get_job_status(job_id)
             assert status["status"] == "completed"
@@ -217,13 +216,14 @@ class TestWorkerManager:
 
         manager.register_handler("analysis", handler)
         await manager.start()
-        
+
         try:
             id1 = await manager.submit("analysis", {"project_id": "abc"})
             id2 = await manager.submit("analysis", {"project_id": "abc"})
-            
+
             assert id1 is not None
-            assert id2 is None  # Deduplicated
+            # PIPE-07: the duplicate resolves to the same job, not None.
+            assert id2 == id1
         finally:
             await manager.stop()
 
@@ -234,11 +234,11 @@ class TestWorkerManager:
 
         manager.register_handler("fail", failing_handler)
         await manager.start()
-        
+
         try:
             job_id = await manager.submit("fail", {})
             await asyncio.sleep(0.5)
-            
+
             status = manager.get_job_status(job_id)
             assert status["status"] == "failed"
             assert "Something broke" in status["error"]
@@ -258,11 +258,11 @@ class TestWorkerManager:
         manager.register_handler("test", handler)
         manager.subscribe("test", subscriber)
         await manager.start()
-        
+
         try:
             await manager.submit("test", {"x": 1})
             await asyncio.sleep(0.5)
-            
+
             assert "running" in notifications
             assert "completed" in notifications
         finally:
@@ -276,12 +276,12 @@ class TestWorkerManager:
         manager.register_handler("a", handler)
         manager.register_handler("b", handler)
         await manager.start()
-        
+
         try:
             await manager.submit("a", {"x": 1})
             await manager.submit("b", {"x": 2})
             await asyncio.sleep(0.5)
-            
+
             jobs = manager.get_all_jobs()
             assert len(jobs) == 2
         finally:
@@ -298,10 +298,10 @@ class TestFileWatcher:
     async def test_start_stop(self, tmp_path):
         callback = MagicMock()
         watcher = FileWatcher(tmp_path, on_change=callback)
-        
+
         await watcher.start()
         assert watcher.is_running is True
-        
+
         await watcher.stop()
         assert watcher.is_running is False
 
@@ -314,7 +314,7 @@ class TestFileWatcher:
 
         # Create initial file
         (tmp_path / "App.java").write_text("class App {}")
-        
+
         watcher = FileWatcher(
             tmp_path,
             on_change=on_change,
@@ -322,17 +322,17 @@ class TestFileWatcher:
             poll_interval=0.2,
         )
         await watcher.start()
-        
+
         try:
             # Wait for initial scan
             await asyncio.sleep(0.3)
-            
+
             # Create a new file
             (tmp_path / "New.java").write_text("class New {}")
-            
+
             # Wait for detection + debounce
             await asyncio.sleep(1.0)
-            
+
             assert len(changes_detected) >= 1
             assert any("New.java" in str(p) for p in changes_detected)
         finally:
@@ -346,7 +346,7 @@ class TestFileWatcher:
             changes_detected.extend(changed)
 
         (tmp_path / "App.java").write_text("class App {}")
-        
+
         watcher = FileWatcher(
             tmp_path,
             on_change=on_change,
@@ -354,15 +354,15 @@ class TestFileWatcher:
             poll_interval=0.2,
         )
         await watcher.start()
-        
+
         try:
             await asyncio.sleep(0.3)
-            
+
             # Modify existing file
             (tmp_path / "App.java").write_text("class App { void run() {} }")
-            
+
             await asyncio.sleep(1.0)
-            
+
             assert len(changes_detected) >= 1
             assert any("App.java" in str(p) for p in changes_detected)
         finally:
@@ -382,16 +382,16 @@ class TestFileWatcher:
             poll_interval=0.2,
         )
         await watcher.start()
-        
+
         try:
             await asyncio.sleep(0.3)
-            
+
             # Create non-watched file types
             (tmp_path / "readme.md").write_text("# readme")
             (tmp_path / "data.csv").write_text("a,b,c")
-            
+
             await asyncio.sleep(1.0)
-            
+
             assert len(changes_detected) == 0
         finally:
             await watcher.stop()
@@ -405,7 +405,7 @@ class TestFileWatcher:
 
         git_dir = tmp_path / ".git" / "objects"
         git_dir.mkdir(parents=True)
-        
+
         watcher = FileWatcher(
             tmp_path,
             on_change=on_change,
@@ -413,15 +413,15 @@ class TestFileWatcher:
             poll_interval=0.2,
         )
         await watcher.start()
-        
+
         try:
             await asyncio.sleep(0.3)
-            
+
             # Create file inside .git
             (git_dir / "pack.java").write_text("ignored")
-            
+
             await asyncio.sleep(1.0)
-            
+
             assert len(changes_detected) == 0
         finally:
             await watcher.stop()
@@ -430,9 +430,9 @@ class TestFileWatcher:
         (tmp_path / "A.java").write_text("class A {}")
         (tmp_path / "B.java").write_text("class B {}")
         (tmp_path / "readme.md").write_text("hi")
-        
+
         watcher = FileWatcher(tmp_path, on_change=lambda x: None)
         files = watcher._scan_files()
-        
+
         assert len(files) == 2
         assert all("java" in str(p) for p in files.keys())

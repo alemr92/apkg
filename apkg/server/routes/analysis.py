@@ -1,4 +1,5 @@
 """Analysis API routes — trigger and monitor analysis."""
+
 from __future__ import annotations
 
 import asyncio
@@ -29,6 +30,7 @@ _active_jobs: dict[str, dict[str, Any]] = {}
 
 class AnalysisTriggerResponse(BaseModel):
     """Response returned when triggering an analysis job."""
+
     status: str
     project_id: str
     job_id: str
@@ -36,6 +38,7 @@ class AnalysisTriggerResponse(BaseModel):
 
 class AnalysisStatusResponse(BaseModel):
     """Current analysis job status for a project."""
+
     model_config = ConfigDict(extra="allow")
 
     status: str
@@ -60,12 +63,14 @@ class AnalysisStatusResponse(BaseModel):
 
 class WsTicketResponse(BaseModel):
     """Short-lived WebSocket authentication ticket."""
+
     ticket: str
     expires_in: int
 
 
 class WatchStartResponse(BaseModel):
     """Response when starting a file watcher."""
+
     status: str
     project_id: str
     path: str
@@ -73,12 +78,14 @@ class WatchStartResponse(BaseModel):
 
 class WatchStopResponse(BaseModel):
     """Response when stopping a file watcher."""
+
     status: str
     project_id: str
 
 
 class WorkerStatusResponse(BaseModel):
     """Worker queue, watchers and metrics summary."""
+
     model_config = ConfigDict(extra="allow")
 
     jobs: Any
@@ -88,6 +95,7 @@ class WorkerStatusResponse(BaseModel):
 
 class WorkerJobResponse(BaseModel):
     """Single background worker job status."""
+
     model_config = ConfigDict(extra="allow")
 
     id: str | None = None
@@ -96,18 +104,21 @@ class WorkerJobResponse(BaseModel):
 
 class WorkerJobCancelResponse(BaseModel):
     """Result of cancelling a pending worker job."""
+
     status: str
     job: dict[str, Any]
 
 
 class DoctorFindingsResponse(BaseModel):
     """Architecture Doctor V2 findings response."""
+
     findings: list[dict[str, Any]]
     total: int
 
 
 class QualityGateResponse(BaseModel):
     """Deterministic Quality Gate evaluation result."""
+
     model_config = ConfigDict(extra="allow")
 
     passed: bool
@@ -116,12 +127,14 @@ class QualityGateResponse(BaseModel):
 
 class SonarFindingsResponse(BaseModel):
     """Sonar-style source rule findings response."""
+
     findings: list[dict[str, Any]]
     total: int
 
 
 class BlastRadiusResponse(BaseModel):
     """Transitive reverse-dependency blast radius for a graph node."""
+
     target: str
     max_hops: int
     total_impacted: int
@@ -158,6 +171,25 @@ async def trigger_analysis(project_id: str):
 
     # Submit to worker queue (high priority for user-triggered)
     from apkg.server.app import worker_manager
+
+    # PIPE-05: one analysis per project. The queue lock is authoritative —
+    # _active_jobs is only a UI mirror and can be stale after a restart or a
+    # watcher-triggered run. A second trigger joins the running job (409 with
+    # its ID) instead of racing to overwrite the model.
+    existing = worker_manager.queue.find_active_for_project("analysis", project_id)
+    if existing is not None:
+        _set_active_job(
+            project_id,
+            status="running",
+            progress=existing.progress or "Starting...",
+            job_id=existing.id,
+            started_at=existing.started_at or existing.created_at,
+        )
+        raise HTTPException(
+            status_code=409,
+            detail=f"Analysis already running (job {existing.id})",
+        )
+
     try:
         job_id = await worker_manager.submit(
             job_type="analysis",
@@ -165,6 +197,8 @@ async def trigger_analysis(project_id: str):
             priority=JobPriority.CRITICAL,
             deduplicate=True,
         )
+        if job_id is None:
+            raise RuntimeError("Analysis job could not be queued")
     except Exception as exc:
         # Do not leave the project stuck in "running" when the queue rejects
         # the job (for example, because the worker is not running).
@@ -239,6 +273,7 @@ async def start_watching(project_id: str):
     project_path = ensure_path_allowed(project.path)
 
     from apkg.server.app import worker_manager
+
     await worker_manager.watch_project(project_id, str(project_path))
     return {"status": "watching", "project_id": project_id, "path": str(project_path)}
 
@@ -247,6 +282,7 @@ async def start_watching(project_id: str):
 async def stop_watching(project_id: str):
     """Stop file watcher for a project."""
     from apkg.server.app import worker_manager
+
     await worker_manager.unwatch_project(project_id)
     return {"status": "stopped", "project_id": project_id}
 
@@ -255,6 +291,7 @@ async def stop_watching(project_id: str):
 async def worker_status():
     """Get worker, queue and watcher status."""
     from apkg.server.app import worker_manager
+
     return {
         "jobs": worker_manager.get_all_jobs(),
         "watchers": worker_manager.get_watcher_status(),
@@ -266,6 +303,7 @@ async def worker_status():
 async def get_worker_job(job_id: str):
     """Get a single background job by ID."""
     from apkg.server.app import worker_manager
+
     status = worker_manager.get_job_status(job_id)
     if not status:
         raise HTTPException(status_code=404, detail="Job not found")
@@ -303,9 +341,7 @@ async def cancel_worker_job(job_id: str):
         _set_active_job(
             project_id,
             status="cancelling" if was_running else "cancelled",
-            progress=(
-                "Cancelando..." if was_running else "Cancelado por el usuario"
-            ),
+            progress=("Cancelando..." if was_running else "Cancelado por el usuario"),
             cancelled_at=time.time(),
         )
         record_event(
@@ -323,13 +359,14 @@ async def cancel_worker_job(job_id: str):
 def _handle_analysis_job(job: Job) -> dict[str, Any]:
     """
     Job handler for analysis tasks (runs in thread pool).
-    
+
     This is registered with the WorkerManager and called for each analysis job.
     """
     project_id = job.params["project_id"]
     project_path = job.params["path"]
 
     try:
+
         def progress(msg: str):
             job.progress = msg
             _set_active_job(project_id, status="running", progress=msg)
@@ -434,10 +471,7 @@ def _handle_analysis_job(job: Job) -> dict[str, Any]:
             _set_active_job(
                 project_id,
                 status="running",
-                progress=(
-                    f"Retrying after error "
-                    f"({job.attempts}/{job.max_retries}): {e}"
-                ),
+                progress=(f"Retrying after error " f"({job.attempts}/{job.max_retries}): {e}"),
                 retrying=True,
             )
         else:
@@ -462,6 +496,7 @@ async def get_doctor_findings(project_id: str):
 
     if findings is None:
         from apkg.rules.architecture_doctor_v2 import ArchitectureDoctorV2
+
         doctor = ArchitectureDoctorV2(model)
         findings = [f.to_dict() for f in doctor.diagnose()]
         arch["doctor_findings"] = findings

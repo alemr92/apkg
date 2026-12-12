@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 class WorkerManager:
     """
     Central manager for background analysis work.
-    
+
     Provides:
     - Async job queue with priorities
     - Concurrent job execution (thread pool)
@@ -29,16 +29,14 @@ class WorkerManager:
     def __init__(self, max_workers: int = 2, max_queue_size: int = 50):
         """
         Initialize worker manager.
-        
+
         Args:
             max_workers: Max concurrent analysis threads
             max_queue_size: Max jobs in queue before rejecting
         """
         self.queue = JobQueue(max_size=max_queue_size)
         self._max_workers = max_workers
-        self._executor = ThreadPoolExecutor(
-            max_workers=max_workers, thread_name_prefix="apkg-worker"
-        )
+        self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="apkg-worker")
         self._watchers: dict[str, FileWatcher] = {}
         self._running = False
         self._consumer_task: Optional[asyncio.Task] = None
@@ -56,7 +54,7 @@ class WorkerManager:
     ) -> None:
         """
         Register a handler function for a job type.
-        
+
         Handler signature: handler(job: Job) -> Any
         The handler runs in a thread pool (can be blocking).
 
@@ -75,7 +73,7 @@ class WorkerManager:
         """Start the worker manager (call after event loop is running)."""
         if self._running:
             return
-        
+
         self._running = True
         self._consumer_task = asyncio.create_task(self._consume_jobs())
         self._cleanup_task = asyncio.create_task(self._periodic_cleanup())
@@ -84,12 +82,12 @@ class WorkerManager:
     async def stop(self) -> None:
         """Stop all workers and watchers gracefully."""
         self._running = False
-        
+
         # Stop all file watchers
         for watcher in self._watchers.values():
             await watcher.stop()
         self._watchers.clear()
-        
+
         # Cancel consumer
         if self._consumer_task:
             self._consumer_task.cancel()
@@ -97,7 +95,7 @@ class WorkerManager:
                 await self._consumer_task
             except asyncio.CancelledError:
                 pass
-        
+
         if self._cleanup_task:
             self._cleanup_task.cancel()
             try:
@@ -129,25 +127,29 @@ class WorkerManager:
     ) -> Optional[str]:
         """
         Submit a job to the queue.
-        
+
         Args:
             job_type: Type of job (must have a registered handler)
             params: Parameters for the handler
             priority: Job priority
             deduplicate: Skip if same job already pending/running
             callback: Optional callback when job completes
-            
+
         Returns:
-            Job ID or None if deduplicated
+            Job ID of the new job, or of the equivalent pending/running job
+            when ``deduplicate`` matches one (PIPE-07).
         """
         if job_type not in self._job_handlers:
             raise ValueError(f"No handler registered for job type: {job_type}")
-        
-        # Deduplication check
-        if deduplicate and self.queue.has_pending_for(job_type, **params):
-            logger.debug(f"Deduplicated job: {job_type} {params}")
-            return None
-        
+
+        # PIPE-07: an equivalent pending/running job is the same job — return
+        # its ID so callers can correlate progress instead of losing the job.
+        if deduplicate:
+            existing = self.queue.find_pending_for(job_type, **params)
+            if existing is not None:
+                logger.debug("Deduplicated job: %s %s -> %s", job_type, params, existing.id)
+                return existing.id
+
         job = Job(
             priority=priority,
             created_at=time.time(),
@@ -157,7 +159,7 @@ class WorkerManager:
         )
         policy = self._retry_policies.get(job_type)
         job.max_retries = policy.max_retries if policy else 0
-        
+
         await self.queue.put(job)
         logger.info(f"Job submitted: {job.id} type={job_type} priority={priority.name}")
         return job.id
@@ -165,7 +167,7 @@ class WorkerManager:
     async def watch_project(self, project_id: str, path: str | Path) -> None:
         """
         Start watching a project directory for changes.
-        
+
         On file changes, submits a re-analysis job with NORMAL priority.
         """
         if project_id in self._watchers:
@@ -259,20 +261,20 @@ class WorkerManager:
     async def _consume_jobs(self) -> None:
         """Main consumer loop: dequeue jobs and execute them."""
         loop = asyncio.get_event_loop()
-        
+
         while self._running:
             try:
                 job = await self.queue.get()
-                
+
                 if job.status == JobStatus.CANCELLED:
                     continue
-                
+
                 handler = self._job_handlers.get(job.type)
                 if not handler:
                     job.status = JobStatus.FAILED
                     job.error = f"No handler for type: {job.type}"
                     continue
-                
+
                 # Execute in thread pool
                 job.attempts += 1
                 job.next_attempt_at = None
@@ -289,9 +291,7 @@ class WorkerManager:
                 retry_scheduled = False
                 retry_delay = 0.0
                 try:
-                    result = await loop.run_in_executor(
-                        self._executor, self._execute_job, handler, job
-                    )
+                    result = await loop.run_in_executor(self._executor, self._execute_job, handler, job)
                     if job.cancel_event.is_set():
                         job.status = JobStatus.CANCELLED
                         job.error = "Cancelled by the user"
@@ -312,7 +312,10 @@ class WorkerManager:
                         logger.info("Job cancelled: %s", job.id)
                     else:
                         policy = self._retry_policies.get(job.type, RetryPolicy())
-                        if job.attempts <= policy.max_retries:
+                        # PIPE-14: deterministic failures (parse/schema/path)
+                        # are not retried — they would fail identically.
+                        retryable = policy.should_retry(e)
+                        if job.attempts <= policy.max_retries and retryable:
                             retry_scheduled = True
                             retry_delay = policy.delay_for(job.attempts)
                             job.status = JobStatus.PENDING
@@ -330,7 +333,10 @@ class WorkerManager:
                         else:
                             job.status = JobStatus.FAILED
                             job.completed_at = time.time()
-                            logger.error(f"Job failed: {job.id} - {e}")
+                            if not retryable:
+                                logger.error("Job failed (non-retryable): %s - %s", job.id, e)
+                            else:
+                                logger.error(f"Job failed: {job.id} - {e}")
 
                 self._notify_subscribers(job)
 
@@ -371,9 +377,7 @@ class WorkerManager:
         if not self._running:
             return
         if job.status != JobStatus.PENDING:
-            logger.info(
-                "Retry skipped for job %s: status=%s", job.id, job.status
-            )
+            logger.info("Retry skipped for job %s: status=%s", job.id, job.status)
             return
 
         job.next_attempt_at = None

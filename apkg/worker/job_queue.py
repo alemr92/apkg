@@ -13,14 +13,16 @@ from typing import Any, Callable, Optional
 
 class JobPriority(IntEnum):
     """Job priority levels (lower = higher priority)."""
-    CRITICAL = 1   # User-triggered analysis
-    HIGH = 2       # PR analysis, branch compare
-    NORMAL = 3     # File watcher triggered re-analysis
-    LOW = 4        # Evolution analysis, background tasks
+
+    CRITICAL = 1  # User-triggered analysis
+    HIGH = 2  # PR analysis, branch compare
+    NORMAL = 3  # File watcher triggered re-analysis
+    LOW = 4  # Evolution analysis, background tasks
 
 
 class JobStatus:
     """Job status constants."""
+
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
@@ -47,6 +49,55 @@ class RetryPolicy:
             return 0.0
         return min(self.base_delay * (2 ** (attempt - 1)), self.max_delay)
 
+    def should_retry(self, error: BaseException) -> bool:
+        """Whether ``error`` is worth another attempt (PIPE-14 matrix).
+
+        Deterministic failures — invalid input, parse/schema errors, missing
+        paths, cancellation — will fail identically on every attempt, so
+        retrying them only burns the budget. Transient failures (timeouts,
+        connection/OS errors, generic runtime errors from external tools)
+        are retried. Matching is by error-code prefix in the message (the
+        pipeline reports ``SCAN_001``/``PARSE_002``/``MODEL_002``… as text)
+        plus exception type when no code is present.
+        """
+        # Cancellation is handled before this is consulted, but keep the
+        # guard so a cancelled job can never be resurrected by a retry.
+        name = type(error).__name__
+        if name in {"AnalysisCancelled", "CancelledError"}:
+            return False
+
+        message = str(error)
+        upper = message.upper()
+        deterministic_codes = (
+            "SCAN_001",
+            "PARSE_001",
+            "PARSE_002",
+            "MODEL_001",
+            "MODEL_002",
+            "LIMIT_001",
+            "INVALID_001",
+            "PIPELINEERROR",
+            "NOT FOUND",
+            "NO SUCH FILE",
+            "PERMISSION DENIED",
+            "INVALID INPUT",
+            "VALIDATION",
+            "UNSUPPORTED LANGUAGE",
+        )
+        if any(code in upper for code in deterministic_codes):
+            return False
+
+        # Configuration/value errors are deterministic too.
+        if isinstance(error, (ValueError, TypeError, KeyError, AttributeError)):
+            # ...unless the message wraps a transient cause.
+            transient_hints = ("TIMEOUT", "TEMPORARILY", "CONNECTION", "RESET BY PEER")
+            return any(hint in upper for hint in transient_hints)
+
+        if isinstance(error, (TimeoutError, ConnectionError, OSError)):
+            return True
+
+        return True
+
 
 @dataclass(order=True)
 class Job:
@@ -67,9 +118,7 @@ class Job:
     attempts: int = field(default=0, compare=False)
     max_retries: int = field(default=0, compare=False)
     next_attempt_at: Optional[float] = field(default=None, compare=False)
-    cancel_event: threading.Event = field(
-        default_factory=threading.Event, compare=False, repr=False
-    )
+    cancel_event: threading.Event = field(default_factory=threading.Event, compare=False, repr=False)
 
     @property
     def retrying(self) -> bool:
@@ -119,7 +168,7 @@ class Job:
 class JobQueue:
     """
     Async priority queue for background jobs.
-    
+
     Thread-safe: can be fed from any thread, consumed from the asyncio loop.
     """
 
@@ -193,11 +242,7 @@ class JobQueue:
 
     def get_duration_stats(self) -> dict[str, Any]:
         """Execution duration statistics for finished jobs."""
-        finished = [
-            job
-            for job in self._jobs.values()
-            if job.started_at is not None and job.completed_at is not None
-        ]
+        finished = [job for job in self._jobs.values() if job.started_at is not None and job.completed_at is not None]
         durations = [job.elapsed for job in finished if job.elapsed is not None]
         if not durations:
             return {"samples": 0, "last_seconds": None, "average_seconds": None, "max_seconds": None}
@@ -222,9 +267,7 @@ class JobQueue:
         exhausted = [
             job
             for job in self._jobs.values()
-            if job.status == JobStatus.FAILED
-            and job.max_retries > 0
-            and job.attempts > job.max_retries
+            if job.status == JobStatus.FAILED and job.max_retries > 0 and job.attempts > job.max_retries
         ]
         return {
             "scheduled": len(scheduled),
@@ -235,11 +278,7 @@ class JobQueue:
     def metrics(self) -> dict[str, Any]:
         """Snapshot of queue depth, job counts and execution durations."""
         pending = [job for job in self._jobs.values() if job.status == JobStatus.PENDING]
-        oldest_pending = (
-            round(time.time() - min(job.created_at for job in pending), 3)
-            if pending
-            else None
-        )
+        oldest_pending = round(time.time() - min(job.created_at for job in pending), 3) if pending else None
         return {
             "queue_depth": self._queue.qsize(),
             "queue_capacity": self._queue.maxsize,
@@ -254,9 +293,11 @@ class JobQueue:
         """Remove completed/failed jobs older than max_age_seconds."""
         cutoff = time.time() - max_age_seconds
         to_remove = [
-            jid for jid, j in self._jobs.items()
+            jid
+            for jid, j in self._jobs.items()
             if j.status in (JobStatus.COMPLETED, JobStatus.FAILED, JobStatus.CANCELLED)
-            and j.completed_at and j.completed_at < cutoff
+            and j.completed_at
+            and j.completed_at < cutoff
         ]
         for jid in to_remove:
             del self._jobs[jid]
@@ -272,11 +313,19 @@ class JobQueue:
 
     def has_pending_for(self, job_type: str, **params) -> bool:
         """Check if there's already a pending/running job of this type with these params."""
+        return self.find_pending_for(job_type, **params) is not None
+
+    def find_pending_for(self, job_type: str, **params) -> Optional[Job]:
+        """Return the pending/running job matching type+params, if any (PIPE-07)."""
         for job in self._jobs.values():
             if (
                 job.type == job_type
                 and job.status in (JobStatus.PENDING, JobStatus.RUNNING)
                 and all(job.params.get(k) == v for k, v in params.items())
             ):
-                return True
-        return False
+                return job
+        return None
+
+    def find_active_for_project(self, job_type: str, project_id: str) -> Optional[Job]:
+        """Return the pending/running job for a project (PIPE-05 lock key)."""
+        return self.find_pending_for(job_type, project_id=project_id)

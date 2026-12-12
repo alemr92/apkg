@@ -1,4 +1,5 @@
 """Tests for worker retry policies and exponential backoff (F2-7)."""
+
 from __future__ import annotations
 
 import asyncio
@@ -20,6 +21,35 @@ async def _wait_until(predicate, timeout: float = 3.0) -> None:
             return
         await asyncio.sleep(0.01)
     raise AssertionError("condition was not met before the timeout")
+
+
+class TestRetryMatrix:
+    """PIPE-14: deterministic errors are not retried; transient ones are."""
+
+    def test_pipeline_error_codes_are_deterministic(self):
+        policy = RetryPolicy(max_retries=3)
+
+        for code in (
+            "SCAN_001: Repository path does not exist",
+            "PARSE_002: Unsupported language: cobol",
+            "MODEL_002: $.entities: 'events' is a required property",
+            "LIMIT_001: file budget exceeded",
+            "INVALID_001: Provide a valid project directory path",
+        ):
+            assert policy.should_retry(RuntimeError(code)) is False, code
+
+    def test_value_errors_are_deterministic_unless_transient(self):
+        policy = RetryPolicy(max_retries=3)
+
+        assert policy.should_retry(ValueError("bad schema shape")) is False
+        assert policy.should_retry(ValueError("connection timeout after 30s")) is True
+
+    def test_transient_errors_are_retried(self):
+        policy = RetryPolicy(max_retries=3)
+
+        assert policy.should_retry(TimeoutError("timed out")) is True
+        assert policy.should_retry(ConnectionError("reset by peer")) is True
+        assert policy.should_retry(RuntimeError("semgrep unavailable")) is True
 
 
 class TestRetryPolicy:
@@ -118,9 +148,7 @@ class TestWorkerRetries:
         try:
             job_id = await manager.submit("flaky", {"value": 1})
             assert job_id is not None
-            await _wait_until(
-                lambda: manager.get_job_status(job_id)["status"] == JobStatus.COMPLETED
-            )
+            await _wait_until(lambda: manager.get_job_status(job_id)["status"] == JobStatus.COMPLETED)
 
             status = manager.get_job_status(job_id)
             assert calls == [1, 2, 3]
@@ -152,9 +180,7 @@ class TestWorkerRetries:
         try:
             job_id = await manager.submit("broken", {})
             assert job_id is not None
-            await _wait_until(
-                lambda: manager.get_job_status(job_id)["status"] == JobStatus.FAILED
-            )
+            await _wait_until(lambda: manager.get_job_status(job_id)["status"] == JobStatus.FAILED)
 
             status = manager.get_job_status(job_id)
             assert calls == [1, 2]
@@ -162,6 +188,35 @@ class TestWorkerRetries:
             assert status["error"] == "failure 2"
             assert status["completed_at"] is not None
             assert manager.queue.metrics()["retries"]["exhausted"] == 1
+        finally:
+            await manager.stop()
+
+    @pytest.mark.asyncio
+    async def test_deterministic_failure_is_not_retried(self):
+        """PIPE-14: a parse failure must fail fast even with retry budget."""
+        manager = WorkerManager(max_workers=1)
+        calls: list[int] = []
+
+        def handler(job: Job):
+            calls.append(job.attempts)
+            raise RuntimeError("PARSE_002: Unsupported language: cobol")
+
+        manager.register_handler(
+            "deterministic",
+            handler,
+            retry_policy=RetryPolicy(max_retries=3, base_delay=0.01, max_delay=0.01),
+        )
+
+        await manager.start()
+        try:
+            job_id = await manager.submit("deterministic", {})
+            assert job_id is not None
+            await _wait_until(lambda: manager.get_job_status(job_id)["status"] == JobStatus.FAILED)
+
+            status = manager.get_job_status(job_id)
+            assert calls == [1]
+            assert status["attempts"] == 1
+            assert "PARSE_002" in status["error"]
         finally:
             await manager.stop()
 
@@ -180,9 +235,7 @@ class TestWorkerRetries:
         try:
             job_id = await manager.submit("once", {})
             assert job_id is not None
-            await _wait_until(
-                lambda: manager.get_job_status(job_id)["status"] == JobStatus.FAILED
-            )
+            await _wait_until(lambda: manager.get_job_status(job_id)["status"] == JobStatus.FAILED)
 
             status = manager.get_job_status(job_id)
             assert calls == [1]
@@ -210,9 +263,7 @@ class TestWorkerRetries:
         try:
             job_id = await manager.submit("slow-retry", {})
             assert job_id is not None
-            await _wait_until(
-                lambda: manager.get_job_status(job_id)["retrying"] is True
-            )
+            await _wait_until(lambda: manager.get_job_status(job_id)["retrying"] is True)
 
             metrics = manager.get_metrics()
             assert metrics["by_status"][JobStatus.PENDING] == 1
@@ -253,9 +304,7 @@ class TestWorkerRetries:
         try:
             job_id = await manager.submit("retry-callback", {}, callback=callback)
             assert job_id is not None
-            await _wait_until(
-                lambda: manager.get_job_status(job_id)["status"] == JobStatus.COMPLETED
-            )
+            await _wait_until(lambda: manager.get_job_status(job_id)["status"] == JobStatus.COMPLETED)
 
             assert calls == [1, 2]
             assert callback_statuses == [JobStatus.COMPLETED]
