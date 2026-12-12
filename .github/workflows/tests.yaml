@@ -72,6 +72,16 @@ jobs:
         if: matrix.python-version == '3.12'
         run: python scripts/check_coverage.py
 
+      # PERF-12: per-PR performance budget gate on one leg. Budgets carry
+      # ~10x headroom over measured baselines (see benchmark_pipeline.py),
+      # so this catches magnitude regressions without flaking on shared
+      # runners. TTI stays manual/e2e-only (needs a browser + live UI).
+      - name: Performance budgets (PERF-01/08/12)
+        if: matrix.python-version == '3.12'
+        run: |
+          python scripts/benchmark_pipeline.py --runs 3
+          python scripts/measure_startup.py
+
   frontend:
     runs-on: ubuntu-latest
 
