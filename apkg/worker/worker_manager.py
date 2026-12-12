@@ -195,7 +195,9 @@ class WorkerManager:
             except RuntimeError as exc:
                 logger.warning("Could not queue watcher analysis for %s: %s", project_id, exc)
 
-        watcher = FileWatcher(path, on_change=on_change)
+        # PIPE-06: debounce bursts (editor saves, git checkout) into one
+        # analysis; FileWatcher defaults already coalesce pending changes.
+        watcher = FileWatcher(path, on_change=on_change, debounce_seconds=2.0, poll_interval=0.5)
         self._watchers[project_id] = watcher
         await watcher.start()
         logger.info(f"Watching project: {project_id} at {path}")

@@ -14,19 +14,28 @@ logger = logging.getLogger(__name__)
 class FileWatcher:
     """
     Watch a project directory for file changes and trigger re-analysis.
-    
+
     Uses polling (cross-platform compatible) with debouncing to avoid
     triggering too many analyses on rapid changes (e.g. git checkout).
     """
 
     # File patterns to watch
     WATCH_PATTERNS = {"*.java", "*.py", "*.ts", "*.js"}
-    
+
     # Directories to ignore
     IGNORE_DIRS = {
-        ".git", "__pycache__", "node_modules", ".idea",
-        "target", "build", "dist", ".gradle", ".mvn",
-        "venv", ".venv", "env",
+        ".git",
+        "__pycache__",
+        "node_modules",
+        ".idea",
+        "target",
+        "build",
+        "dist",
+        ".gradle",
+        ".mvn",
+        "venv",
+        ".venv",
+        "env",
     }
 
     def __init__(
@@ -38,7 +47,7 @@ class FileWatcher:
     ):
         """
         Initialize file watcher.
-        
+
         Args:
             path: Directory to watch
             on_change: Callback when files change (receives set of changed paths)
@@ -49,7 +58,7 @@ class FileWatcher:
         self.on_change = on_change
         self.debounce_seconds = debounce_seconds
         self.poll_interval = poll_interval
-        
+
         self._running = False
         self._task: Optional[asyncio.Task] = None
         self._file_mtimes: dict[Path, float] = {}
@@ -60,14 +69,19 @@ class FileWatcher:
         """Start watching for file changes."""
         if self._running:
             return
-        
+
         self._running = True
         self._file_mtimes = self._scan_files()
         self._task = asyncio.create_task(self._watch_loop())
         logger.info(f"FileWatcher started: {self.path} ({len(self._file_mtimes)} files)")
 
     async def stop(self) -> None:
-        """Stop watching."""
+        """Stop watching and discard any pending debounced callback.
+
+        A pending change set must never fire after stop(): the consumer
+        that queued the on_change closure (WorkerManager) may already be
+        shut down, and a late analysis would resurrect stopped work.
+        """
         self._running = False
         if self._task:
             self._task.cancel()
@@ -76,7 +90,30 @@ class FileWatcher:
             except asyncio.CancelledError:
                 pass
             self._task = None
-        logger.info(f"FileWatcher stopped: {self.path}")
+        discarded = len(self._pending_changes)
+        self._pending_changes.clear()
+        self._last_change_time = 0
+        logger.info(f"FileWatcher stopped: {self.path} (discarded {discarded} pending)")
+
+    @property
+    def pending_change_count(self) -> int:
+        """Number of changed files waiting for the debounce window (PIPE-06)."""
+        return len(self._pending_changes)
+
+    def flush_pending(self) -> bool:
+        """Fire the pending callback immediately; False when nothing pending.
+
+        Cancels the debounce wait so a burst of saves produces exactly one
+        callback with the full changed set (PIPE-06). Safe to call from the
+        event loop thread; used by tests and by ``stop(flush=True)`` paths.
+        """
+        if not self._pending_changes:
+            return False
+        changed = self._pending_changes.copy()
+        self._pending_changes.clear()
+        self._last_change_time = 0
+        self.on_change(changed)
+        return True
 
     @property
     def is_running(self) -> bool:
@@ -92,16 +129,13 @@ class FileWatcher:
             try:
                 await asyncio.sleep(self.poll_interval)
                 changes = self._detect_changes()
-                
+
                 if changes:
                     self._pending_changes.update(changes)
                     self._last_change_time = time.time()
-                
+
                 # Fire callback after debounce period
-                if (
-                    self._pending_changes
-                    and (time.time() - self._last_change_time) >= self.debounce_seconds
-                ):
+                if self._pending_changes and (time.time() - self._last_change_time) >= self.debounce_seconds:
                     changed = self._pending_changes.copy()
                     self._pending_changes.clear()
                     logger.info(f"FileWatcher: {len(changed)} files changed, triggering callback")
@@ -138,7 +172,7 @@ class FileWatcher:
     def _scan_files(self) -> dict[Path, float]:
         """Scan directory for watched files and their modification times."""
         result: dict[Path, float] = {}
-        
+
         if not self.path.exists():
             return result
 
@@ -146,11 +180,11 @@ class FileWatcher:
             for item in self.path.rglob("*"):
                 if not item.is_file():
                     continue
-                
+
                 # Skip ignored directories
                 if any(part in self.IGNORE_DIRS for part in item.parts):
                     continue
-                
+
                 # Check if file matches watch patterns
                 if any(item.match(pat) for pat in self.WATCH_PATTERNS):
                     try:
