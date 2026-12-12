@@ -528,24 +528,38 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
       </div>
     </header>
     {progressPercent !== null && (
-      <div
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={progressPercent}
-        aria-label={
-          analysisProgress?.message ||
-          analysisProgress?.stage ||
-          t.get('topbar.analyzing')
-        }
-        className="h-1 w-full bg-[var(--border)]"
-        data-testid="analysis-progress"
-      >
+      <>
         <div
-          className="h-full transition-[width] duration-300"
-          style={{ width: `${progressPercent}%`, background: 'var(--primary)' }}
-        />
-      </div>
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progressPercent}
+          aria-label={
+            analysisProgress?.message ||
+            analysisProgress?.stage ||
+            t.get('topbar.analyzing')
+          }
+          className="h-1 w-full bg-[var(--border)]"
+          data-testid="analysis-progress"
+        >
+          <div
+            className="h-full transition-[width] duration-300"
+            style={{ width: `${progressPercent}%`, background: 'var(--primary)' }}
+          />
+        </div>
+        {/* A11Y-06: announce stage changes politely without spamming every
+            percent tick (the bar above stays silent until focused). */}
+        <p
+          role="status"
+          aria-live="polite"
+          className="sr-only"
+          data-testid="analysis-progress-live"
+        >
+          {analysisProgress?.stage
+            ? `${analysisProgress.stage} ${progressPercent}%`
+            : `${t.get('topbar.analyzing')} ${progressPercent}%`}
+        </p>
+      </>
     )}
     </>
   );

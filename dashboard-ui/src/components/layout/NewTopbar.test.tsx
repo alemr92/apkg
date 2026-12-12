@@ -101,6 +101,11 @@ describe('NewTopbar', () => {
     expect(bar).toHaveAttribute('aria-valuemin', '0');
     expect(bar).toHaveAttribute('aria-valuemax', '100');
     expect(bar).toHaveAttribute('aria-label', 'Building knowledge model...');
+
+    const live = screen.getByTestId('analysis-progress-live');
+    expect(live).toHaveAttribute('role', 'status');
+    expect(live).toHaveAttribute('aria-live', 'polite');
+    expect(live).toHaveTextContent('Building knowledge model... 45%');
   });
 
   it('does not render a progress bar when idle', () => {
