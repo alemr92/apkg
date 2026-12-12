@@ -47,6 +47,7 @@ nav:
     - Arquitectura del pipeline: design/28_PIPELINE_ARCHITECTURE.md
     - Runbook de incidentes: design/27_INCIDENT_RUNBOOK.md
   - CLI: CLI_REFERENCE.md
+  - Tutorial: TUTORIAL_FIRST_FINDING.md
   - Release: RELEASE_CHECKLIST.md
 
 plugins:

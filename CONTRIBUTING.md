@@ -265,11 +265,12 @@ All pull requests should meet:
 
 ## Questions
 
-- [Architecture](docs/architecture.md)
-- [Specification v1.0](docs/specification.md)
-- [FAQ](docs/faq.md)
+- [Pipeline architecture](docs/design/28_PIPELINE_ARCHITECTURE.md)
+- [CLI reference](docs/CLI_REFERENCE.md)
+- [Incident runbook](docs/design/27_INCIDENT_RUNBOOK.md)
 - [ADRs](docs/design/adr/README.md)
 - [Model and API contract](docs/design/14_MODEL_AND_API_CONTRACT.md)
+- [Honest limits](docs/design/22_HONEST_LIMITS.md)
 
 ## MCP Server (`apkg mcp` / `python -m apkg.mcp_server`)
 
@@ -277,4 +278,24 @@ Available tools in `MCP_TOOLS`: `apkg_quality_gate`, `apkg_solid_violations`, `a
 
 ## Local Secret Storage (`apkg/workspace/secrets.py`)
 
-Integration credentials saved via `WorkspaceManager.set_credential()` are encrypted at rest with `enc:v1:` (SHA-256 CTR + HMAC-SHA256) using a 32-byte key at `<apkg_home>/.apkg.key` (`0600`). Sensitive tokens are masked by `redact_sensitive()` in server logs.
+Integration credentials saved via `WorkspaceManager.set_credential()` are encrypted at rest with `enc:v2:` (AES-256-GCM) using a 32-byte key at `<apkg_home>/.apkg.key` (`0600`); legacy `enc:v1:` values remain readable and upgrade on next write. Rotate with `apkg rotate-key`. Sensitive tokens are masked by `redact_sensitive()` in server logs.
+
+## Reproducible installs & gates
+
+```bash
+# Exact dependency versions (hashes included) — prefer for CI/contributors:
+pip install -r requirements.lock
+python scripts/check_lockfile.py        # fails when pyproject drifts from the lock
+python scripts/check_coverage.py        # per-package coverage floors (scoring/parsers/workspace/exporters)
+python scripts/check_format.py --base <upstream-sha>   # black on changed files only (PR gate)
+python scripts/benchmark_pipeline.py --runs 3          # stage budgets on the bundled fixture
+```
+
+Release prep (local only, publishes nothing):
+
+```bash
+python scripts/release.py   # gates + sdist/wheel + SHA256SUMS + RELEASE_NOTES.md
+```
+
+See `docs/design/27_INCIDENT_RUNBOOK.md` for operations (locks, recovery,
+backup/restore) and `docs/CLI_REFERENCE.md` for every command.
