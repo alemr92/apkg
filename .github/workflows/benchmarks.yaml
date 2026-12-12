@@ -1,0 +1,41 @@
+name: Benchmarks
+
+# PERF-01/02: stage-budget regression watch. Nightly + manual only: median
+# timings on shared runners vary too much to gate every PR, but a 10x
+# regression must not ship unnoticed.
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmarks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline-budgets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Run pipeline stage budgets
+        run: python scripts/benchmark_pipeline.py --runs 3 --json-out benchmark-results.json
+
+      - name: Upload benchmark report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-benchmarks
+          path: benchmark-results.json
+          retention-days: 30
