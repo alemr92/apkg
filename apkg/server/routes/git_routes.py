@@ -16,21 +16,25 @@ router = APIRouter(tags=["git"])
 
 class GitPrAnalysisResponse(BaseModel):
     """Pull request architectural impact analysis response."""
+
     model_config = ConfigDict(extra="allow")
 
 
 class GitCompareResponse(BaseModel):
     """Branch comparison architectural diff response."""
+
     model_config = ConfigDict(extra="allow")
 
 
 class GitEvolutionPointResponse(BaseModel):
     """Single commit entry in Git architecture evolution."""
+
     model_config = ConfigDict(extra="allow")
 
 
 class GitBranchesResponse(BaseModel):
     """Git repository branch listing."""
+
     branches: list[str]
     current_branch: str | None = None
     total: int
@@ -38,12 +42,14 @@ class GitBranchesResponse(BaseModel):
 
 class GitAsyncJobResponse(BaseModel):
     """Async Git job submission response."""
+
     status: str
     job_id: str
 
 
 class GitJobStatusResponse(BaseModel):
     """Background Git job status."""
+
     model_config = ConfigDict(extra="allow")
 
     id: str | None = None
@@ -52,6 +58,7 @@ class GitJobStatusResponse(BaseModel):
 
 class ProjectGitEvolutionResponse(BaseModel):
     """Temporal coupling and Bus Factor metrics from Git history."""
+
     temporal_coupling: list[dict[str, Any]]
     bus_factor: list[dict[str, Any]]
 
@@ -65,10 +72,10 @@ async def analyze_pr(
 ):
     """
     Analyze architectural impact of a Pull Request.
-    
+
     Compares source_branch against target_branch to determine:
     - File-level changes
-    - Architecture metrics diff  
+    - Architecture metrics diff
     - Affected components
     - Impact score and review recommendation
     """
@@ -113,17 +120,17 @@ async def compare_branches(
     path: str = Query(..., description="Path to the project repository"),
     branch1: str = Query(..., description="First branch to compare"),
     branch2: str = Query(..., description="Second branch to compare"),
-    language: str = Query("java", description="Programming language (java or python)")
+    language: str = Query("java", description="Programming language (java or python)"),
 ):
     """
     Compare architecture between two Git branches.
-    
+
     Args:
         path: Absolute path to the Git repository
         branch1: Name of the first branch (base)
         branch2: Name of the second branch (compare)
         language: Programming language for analysis
-        
+
     Returns:
         Comparison results with metrics diff between branches
     """
@@ -131,81 +138,61 @@ async def compare_branches(
         # Validate path
         project_path = ensure_path_allowed(path)
         if not project_path.exists():
-            raise HTTPException(
-                status_code=404,
-                detail=f"Project path not found: {path}"
-            )
-        
+            raise HTTPException(status_code=404, detail=f"Project path not found: {path}")
+
         # Check if it's a Git repository
         if not GitDetector.is_git_repo(str(project_path)):
-            raise HTTPException(
-                status_code=400,
-                detail=f"Not a Git repository: {path}"
-            )
-        
+            raise HTTPException(status_code=400, detail=f"Not a Git repository: {path}")
+
         # Get repository (search parent directories for .git)
         try:
             repo = git.Repo(str(project_path), search_parent_directories=True)
         except git.exc.InvalidGitRepositoryError:
-            raise HTTPException(
-                status_code=400,
-                detail="Invalid Git repository"
-            )
-        
+            raise HTTPException(status_code=400, detail="Invalid Git repository")
+
         # Validate branches exist
         branch_names = [b.name for b in repo.branches]
         if branch1 not in branch_names:
             raise HTTPException(
-                status_code=404,
-                detail=f"Branch '{branch1}' not found. Available branches: {', '.join(branch_names)}"
+                status_code=404, detail=f"Branch '{branch1}' not found. Available branches: {', '.join(branch_names)}"
             )
         if branch2 not in branch_names:
             raise HTTPException(
-                status_code=404,
-                detail=f"Branch '{branch2}' not found. Available branches: {', '.join(branch_names)}"
+                status_code=404, detail=f"Branch '{branch2}' not found. Available branches: {', '.join(branch_names)}"
             )
-        
+
         # Perform comparison
         comparer = GitCompare(repo, str(project_path))
         result = comparer.compare_branches(branch1, branch2, language)
-        
+
         # Check for errors
         if "error" in result:
-            raise HTTPException(
-                status_code=500,
-                detail=result["error"]
-            )
-        
+            raise HTTPException(status_code=500, detail=result["error"])
+
         return result
-        
+
     except git.exc.InvalidGitRepositoryError:
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid Git repository"
-        )
+        raise HTTPException(status_code=400, detail="Invalid Git repository")
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Branch comparison failed: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Branch comparison failed: {str(e)}")
 
 
 @router.get("/git/evolution", response_model=list[GitEvolutionPointResponse])
 async def analyze_evolution(
     path: str = Query(..., description="Path to the project repository"),
     max_commits: int = Query(10, ge=1, le=50, description="Maximum number of commits to analyze"),
-    language: str = Query("java", description="Programming language (java or python)")
+    language: str = Query("java", description="Programming language (java or python)"),
 ):
     """
     Analyze architecture evolution across Git commit history.
-    
+
     Args:
         path: Absolute path to the Git repository
         max_commits: Maximum number of commits to analyze (1-50)
         language: Programming language for analysis
-        
+
     Returns:
         List of analysis results for each commit, ordered from newest to oldest
     """
@@ -213,72 +200,49 @@ async def analyze_evolution(
         # Validate path
         project_path = ensure_path_allowed(path)
         if not project_path.exists():
-            raise HTTPException(
-                status_code=404,
-                detail=f"Project path not found: {path}"
-            )
-        
+            raise HTTPException(status_code=404, detail=f"Project path not found: {path}")
+
         # Check if it's a Git repository
         if not GitDetector.is_git_repo(str(project_path)):
-            raise HTTPException(
-                status_code=400,
-                detail="Not a Git repository"
-            )
-        
+            raise HTTPException(status_code=400, detail="Not a Git repository")
+
         # Get repository (search parent directories for .git)
         try:
             repo = git.Repo(str(project_path), search_parent_directories=True)
         except git.exc.InvalidGitRepositoryError:
-            raise HTTPException(
-                status_code=400,
-                detail="Invalid Git repository"
-            )
-        
+            raise HTTPException(status_code=400, detail="Invalid Git repository")
+
         # Check if repository has commits
         try:
             list(repo.iter_commits(max_count=1))
         except git.exc.GitCommandError:
-            raise HTTPException(
-                status_code=400,
-                detail="Repository has no commits"
-            )
-        
+            raise HTTPException(status_code=400, detail="Repository has no commits")
+
         # Perform evolution analysis
         comparer = GitCompare(repo, str(project_path))
         result = comparer.analyze_evolution(max_commits, language)
-        
+
         if not result:
-            raise HTTPException(
-                status_code=500,
-                detail="Evolution analysis returned no results"
-            )
-        
+            raise HTTPException(status_code=500, detail="Evolution analysis returned no results")
+
         return result
-        
+
     except git.exc.InvalidGitRepositoryError:
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid Git repository"
-        )
+        raise HTTPException(status_code=400, detail="Invalid Git repository")
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Evolution analysis failed: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Evolution analysis failed: {str(e)}")
 
 
 @router.get("/git/branches", response_model=GitBranchesResponse)
-async def list_branches(
-    path: str = Query(..., description="Path to the project repository")
-):
+async def list_branches(path: str = Query(..., description="Path to the project repository")):
     """
     List all branches in a Git repository.
-    
+
     Args:
         path: Absolute path to the Git repository
-        
+
     Returns:
         List of branch names
     """
@@ -286,54 +250,60 @@ async def list_branches(
         # Validate path
         project_path = ensure_path_allowed(path)
         if not project_path.exists():
-            raise HTTPException(
-                status_code=404,
-                detail=f"Project path not found: {path}"
-            )
-        
+            raise HTTPException(status_code=404, detail=f"Project path not found: {path}")
+
         # Check if it's a Git repository
         if not GitDetector.is_git_repo(str(project_path)):
-            raise HTTPException(
-                status_code=400,
-                detail="Not a Git repository"
-            )
-        
+            raise HTTPException(status_code=400, detail="Not a Git repository")
+
         # Get repository (search parent directories for .git)
         try:
             repo = git.Repo(str(project_path), search_parent_directories=True)
         except git.exc.InvalidGitRepositoryError:
-            raise HTTPException(
-                status_code=400,
-                detail="Invalid Git repository"
-            )
-        
+            raise HTTPException(status_code=400, detail="Invalid Git repository")
+
         # Get branch names
         branches = [branch.name for branch in repo.branches]
         current_branch = repo.active_branch.name if not repo.head.is_detached else None
-        
-        return {
-            "branches": branches,
-            "current_branch": current_branch,
-            "total": len(branches)
-        }
-        
+
+        return {"branches": branches, "current_branch": current_branch, "total": len(branches)}
+
     except git.exc.InvalidGitRepositoryError:
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid Git repository"
-        )
+        raise HTTPException(status_code=400, detail="Invalid Git repository")
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Failed to list branches: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Failed to list branches: {str(e)}")
 
 
 # ============================================================
 # Async endpoints (submit to worker, return job_id)
 # ============================================================
+
+
+@router.post("/git/pr-analysis/async", response_model=GitAsyncJobResponse)
+async def analyze_pr_async(
+    path: str = Query(..., description="Path to the project repository"),
+    source_branch: str = Query(..., description="PR source branch (feature branch)"),
+    target_branch: str = Query("main", description="PR target branch (base branch)"),
+    language: str = Query("java", description="Programming language"),
+):
+    """Submit PR analysis as a background job (PIPE-12). Returns job_id for polling."""
+    from apkg.server.app import worker_manager
+    from apkg.worker.job_queue import JobPriority
+
+    ensure_path_allowed(path)
+    job_id = await worker_manager.submit(
+        job_type="pr_analysis",
+        params={
+            "path": path,
+            "source_branch": source_branch,
+            "target_branch": target_branch,
+            "language": language,
+        },
+        priority=JobPriority.HIGH,
+    )
+    return {"status": "submitted", "job_id": job_id}
 
 
 @router.post("/git/compare/async", response_model=GitAsyncJobResponse)
@@ -407,6 +377,72 @@ def _handle_git_compare_job(job: Job) -> dict[str, Any]:
         raise RuntimeError(result["error"])
 
     return result
+
+
+def _handle_pr_analysis_job(job: Job) -> dict[str, Any]:
+    """Handler for pr_analysis jobs (PIPE-12): gate + SARIF + PR comment.
+
+    Reuses the synchronous PR impact analysis, then enriches it into a
+    CI-ready bundle: quality-gate verdict, baseline-aware SARIF findings
+    (new/unchanged via EXP-05 logic) and a formatted Markdown comment
+    (dry-run by default — publishing requires an explicit token, as in
+    ``publish_pr_comment``).
+    """
+    path = job.params["path"]
+    source_branch = job.params["source_branch"]
+    target_branch = job.params.get("target_branch", "main")
+    language = job.params.get("language", "java")
+
+    repo = git.Repo(path, search_parent_directories=True)
+    branch_names = [b.name for b in repo.branches]
+    if source_branch not in branch_names or target_branch not in branch_names:
+        raise RuntimeError(f"Branch not found (available: {', '.join(branch_names)})")
+
+    comparer = GitCompare(repo, path)
+    job.progress = f"Analyzing PR {source_branch} vs {target_branch}..."
+    result = comparer.analyze_pr(source_branch, target_branch, language)
+    if "error" in result:
+        raise RuntimeError(result["error"])
+
+    # Quality gate on the head model when the comparer produced one.
+    gate_result: dict[str, Any] | None = None
+    head_model = result.get("head_model") or result.get("model_b") or result.get("branch2_model")
+    if isinstance(head_model, dict) and head_model:
+        from apkg.scoring.quality_gate import evaluate_quality_gate
+
+        gate_result = evaluate_quality_gate(head_model).to_dict()
+
+    # CI-ready SARIF: new findings only against the base model when known.
+    sarif_payload: dict[str, Any] | None = None
+    if isinstance(head_model, dict) and head_model:
+        from apkg.exporters.findings import collect_model_findings
+        from apkg.exporters.sarif_exporter import SARIFExporter
+
+        base_model = result.get("base_model") or result.get("model_a") or result.get("branch1_model")
+        baseline_findings = collect_model_findings(base_model) if isinstance(base_model, dict) else None
+        sarif_payload = SARIFExporter().build_sarif(head_model, baseline_findings=baseline_findings)
+
+    # Formatted PR comment (dry-run preview; publishing is explicit).
+    from apkg.analysis.pr_diff_publisher import format_pr_comment
+
+    diff_summary: dict[str, Any] = {
+        "new_smells": result.get("new_smells") or result.get("new_findings") or [],
+        "fixed_smells": result.get("fixed_smells") or result.get("resolved_findings") or [],
+    }
+    score_delta = result.get("score_delta")
+    if score_delta is None and gate_result:
+        score_delta = gate_result.get("score_delta")
+    if score_delta is not None:
+        diff_summary["score_delta"] = score_delta
+    comment = format_pr_comment(diff_summary, gate_result)
+
+    return {
+        **result,
+        "gate": gate_result,
+        "sarif": sarif_payload,
+        "pr_comment_markdown": comment,
+        "dry_run": True,
+    }
 
 
 def _handle_git_evolution_job(job: Job) -> dict[str, Any]:

@@ -533,6 +533,10 @@ export interface ApiOperations {
     request: never;
     response: unknown;
   };
+  "get /api/projects/{project_id}/export/evidence.zip": {
+    request: never;
+    response: unknown;
+  };
   "get /api/projects/{project_id}/export/findings.csv": {
     request: never;
     response: unknown;
@@ -658,6 +662,10 @@ export interface ApiOperations {
     response: GitAsyncJobResponse;
   };
   "post /api/git/evolution/async": {
+    request: never;
+    response: GitAsyncJobResponse;
+  };
+  "post /api/git/pr-analysis/async": {
     request: never;
     response: GitAsyncJobResponse;
   };

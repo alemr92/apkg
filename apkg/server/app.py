@@ -34,7 +34,11 @@ worker_manager = WorkerManager(max_workers=2, max_queue_size=50)
 async def lifespan(app: FastAPI):
     """Manage worker lifecycle with the app."""
     from .routes.analysis import _handle_analysis_job
-    from .routes.git_routes import _handle_git_compare_job, _handle_git_evolution_job
+    from .routes.git_routes import (
+        _handle_git_compare_job,
+        _handle_git_evolution_job,
+        _handle_pr_analysis_job,
+    )
 
     worker_manager.register_handler(
         "analysis",
@@ -49,6 +53,11 @@ async def lifespan(app: FastAPI):
     worker_manager.register_handler(
         "git_evolution",
         _handle_git_evolution_job,
+        retry_policy=RetryPolicy(max_retries=1, base_delay=2.0, max_delay=10.0),
+    )
+    worker_manager.register_handler(
+        "pr_analysis",
+        _handle_pr_analysis_job,
         retry_policy=RetryPolicy(max_retries=1, base_delay=2.0, max_delay=10.0),
     )
 
