@@ -1,4 +1,9 @@
 import { OnboardingGuide } from '@/components/shared/OnboardingGuide';
+import {
+  markOnboardingCompleted,
+  onboardingCompletedAt,
+  onboardingStartedAt,
+} from '@/lib/onboardingProgress';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
@@ -181,6 +186,11 @@ export function ProjectHub() {
     event.stopPropagation();
     reanalyzeMutation.mutate(id);
   };
+
+  // PROD-02: first-run funnel is local-only (started → completed stamps).
+  useEffect(() => {
+    onboardingStartedAt();
+  }, []);
 
   useEffect(() => {
     if (!showNewModal) return;
@@ -470,11 +480,12 @@ export function ProjectHub() {
             </div>
           ) : filteredProjects.length === 0 ? (
             <div className="space-y-6">
-              {!isStatic && !searchQuery ? (
+              {!isStatic && !searchQuery && !onboardingCompletedAt() ? (
                 <OnboardingGuide
                   hasProject={false}
                   hasSnapshot={false}
                   onAddProject={() => setShowNewModal(true)}
+                  onCompleted={() => markOnboardingCompleted()}
                 />
               ) : null}
               <EmptyState

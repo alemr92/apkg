@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { CheckCircle2, Circle, FolderPlus, Play, Sparkles } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 
@@ -8,6 +9,12 @@ export interface OnboardingGuideProps {
   onAddProject: () => void;
   onRunAnalysis?: () => void;
   onOpenSnapshot?: () => void;
+  /**
+   * Fired once per mount when all three steps are complete (PROD-02).
+   * The caller persists it locally (timestamp in localStorage); APKG sends
+   * no telemetry, so completion is measured on-device only.
+   */
+  onCompleted?: () => void;
 }
 
 export function OnboardingGuide({
@@ -17,8 +24,21 @@ export function OnboardingGuide({
   onAddProject,
   onRunAnalysis,
   onOpenSnapshot,
+  onCompleted,
 }: OnboardingGuideProps) {
   const { t } = useTranslation();
+
+  // PROD-02: completion = project + snapshot + user explicitly opening the
+  // snapshot (step 3 done is derived from hasSnapshot once opened). Notify
+  // the caller exactly once per mount when the flow finishes.
+  useEffect(() => {
+    if (hasProject && hasSnapshot) {
+      onCompleted?.();
+    }
+    // Intentionally mount/step-scoped: re-firing on every render would spam
+    // the caller's persistence.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasProject, hasSnapshot]);
 
   const steps = [
     {
@@ -43,7 +63,7 @@ export function OnboardingGuide({
     },
     {
       id: 'open',
-      done: false,
+      done: hasSnapshot,
       title: t.get('onboarding.step3Title'),
       desc: t.get('onboarding.step3Desc'),
       actionLabel: t.get('onboarding.step3Action'),

@@ -25,6 +25,37 @@ describe('OnboardingGuide (UX-01)', () => {
     expect(onAdd).toHaveBeenCalledTimes(1);
   });
 
+  it('marks step 3 done and reports completion when project and snapshot exist (PROD-02)', () => {
+    const onCompleted = vi.fn();
+    render(
+      <OnboardingGuide
+        hasProject={true}
+        hasSnapshot={true}
+        onAddProject={vi.fn()}
+        onRunAnalysis={vi.fn()}
+        onOpenSnapshot={vi.fn()}
+        onCompleted={onCompleted}
+      />
+    );
+
+    expect(onCompleted).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByLabelText('done')).toHaveLength(3);
+  });
+
+  it('does not report completion before the flow finishes', () => {
+    const onCompleted = vi.fn();
+    render(
+      <OnboardingGuide
+        hasProject={true}
+        hasSnapshot={false}
+        onAddProject={vi.fn()}
+        onCompleted={onCompleted}
+      />
+    );
+
+    expect(onCompleted).not.toHaveBeenCalled();
+  });
+
   it('enables step 3 once project and snapshot exist', () => {
     const onOpen = vi.fn();
     render(
