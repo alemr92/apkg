@@ -12,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from .architecture_rules import attach_architecture_rules
 from .coverage import attach_coverage
 from .cpd_detector import detect_duplication
 from .dead_code_detector import detect_dead_code
@@ -123,6 +124,18 @@ def attach_quality_signals(
     except Exception as exc:  # pragma: no cover - defensive
         model["coverage_analysis"] = None
         status["coverage"] = {"available": False, "error": str(exc)}
+
+    # AN-09: project-declared architecture rules (apkg.toml / env).
+    try:
+        arch_rules = attach_architecture_rules(model, Path(repo_path))
+        status["architecture_rules"] = {
+            "available": True,
+            "count": arch_rules.get("count", 0),
+            "rules": len(arch_rules.get("rules") or []),
+        }
+    except Exception as exc:  # pragma: no cover - defensive
+        model["architecture_rules_analysis"] = None
+        status["architecture_rules"] = {"available": False, "error": str(exc)}
 
     model["quality_signals_status"] = status
     return status

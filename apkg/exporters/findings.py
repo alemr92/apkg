@@ -13,7 +13,7 @@ carries:
 ``rule_id``          stable rule identifier (type when none is supplied)
 ``source``           detector category: smell | vulnerability | dead_code |
                      duplication | temporal_coupling | bus_factor | secret |
-                     resource_leak
+                     resource_leak | architecture_rule
 ``confidence``       detector-reported confidence, or ``""`` when unknown
                      (never invented)
 ``evidence``         ``{"file_path", "line"}`` pointing at the evidence;
@@ -85,9 +85,13 @@ def _normalize(item: dict[str, Any], *, source: str = "") -> dict[str, Any]:
                                 "resource_leak"
                                 if rule_id == "resource_leak"
                                 else (
-                                    "vulnerability"
-                                    if rule_id in {"vulnerability", "security_vulnerability"}
-                                    else "smell"
+                                    "architecture_rule"
+                                    if rule_id.startswith("architecture:")
+                                    else (
+                                        "vulnerability"
+                                        if rule_id in {"vulnerability", "security_vulnerability"}
+                                        else "smell"
+                                    )
                                 )
                             )
                         )
@@ -282,6 +286,28 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Use try-with-resources / with / finally so the resource always closes.",
                     },
                     source="resource_leak",
+                )
+            )
+
+    arch_rules = (model.get("architecture_rules_analysis") or {}).get("violations")
+    if isinstance(arch_rules, list):
+        for item in arch_rules:
+            if not isinstance(item, dict):
+                continue
+            findings.append(
+                _normalize(
+                    {
+                        "type": item.get("rule_id") or "architecture_rule",
+                        "rule_id": item.get("rule_id") or "architecture_rule",
+                        "severity": item.get("severity") or "high",
+                        "entity": item.get("symbol") or item.get("from_entity") or "",
+                        "file_path": item.get("file") or "",
+                        "line": item.get("line"),
+                        "confidence": item.get("confidence") or "high",
+                        "description": item.get("reason") or "Architecture rule violated",
+                        "recommendation": "Remove the forbidden dependency or update the rule in apkg.toml with justification.",
+                    },
+                    source="architecture_rule",
                 )
             )
 
