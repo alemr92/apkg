@@ -305,6 +305,7 @@ export interface SnapshotCompareResponse {
   cycles_count: SnapshotDelta;
   hotspots_count: SnapshotDelta;
   dimensions: Record<string, SnapshotDelta>;
+  api_changes?: Record<string, unknown> | null;
 }
 
 export interface SnapshotDelta {

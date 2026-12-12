@@ -1036,7 +1036,15 @@ class WorkspaceManager:
         snapshot_a: WorkspaceSnapshot,
         snapshot_b: WorkspaceSnapshot,
     ) -> dict[str, Any]:
-        """Compare two snapshots and return a diff."""
+        """Compare two snapshots and return a diff (incl. API breaking, AN-10)."""
+
+        api_diff: dict[str, Any] | None = None
+        model_a = self.load_snapshot_model(snapshot_a.project_id, snapshot_a.id)
+        model_b = self.load_snapshot_model(snapshot_b.project_id, snapshot_b.id)
+        if model_a is not None and model_b is not None:
+            from apkg.analysis.api_breaking import diff_endpoints
+
+            api_diff = diff_endpoints(model_a, model_b)
 
         def _delta(a_v: float | int | None, b_v: float | int | None) -> dict:
             a = float(a_v or 0)
@@ -1066,6 +1074,9 @@ class WorkspaceManager:
                 "maintainability": _delta(snapshot_a.maintainability_score, snapshot_b.maintainability_score),
                 "cohesion": _delta(snapshot_a.cohesion_score, snapshot_b.cohesion_score),
             },
+            # AN-10: endpoint-level breaking classification. ``None`` only
+            # for legacy snapshots stored before full models were embedded.
+            "api_changes": api_diff,
         }
 
     # ─── Internal ───────────────────────────────────────────────────

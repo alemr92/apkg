@@ -250,6 +250,8 @@ class SnapshotCompareResponse(BaseModel):
     cycles_count: SnapshotDelta
     hotspots_count: SnapshotDelta
     dimensions: dict[str, SnapshotDelta]
+    # AN-10 endpoint breaking classification; null for legacy snapshots.
+    api_changes: dict[str, Any] | None = None
 
 
 class PruneResponse(BaseModel):
