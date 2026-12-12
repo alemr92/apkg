@@ -141,9 +141,7 @@ def test_analyze_no_dashboard_skips_static_build(tmp_path: Path) -> None:
     out_dir = tmp_path / "nodash"
 
     runner = CliRunner()
-    result = runner.invoke(
-        cli, ["analyze", str(project), "--out", str(out_dir), "--no-dashboard"]
-    )
+    result = runner.invoke(cli, ["analyze", str(project), "--out", str(out_dir), "--no-dashboard"])
 
     assert result.exit_code == 0, result.output
     assert "skipped (--no-dashboard)" in result.output
@@ -151,6 +149,37 @@ def test_analyze_no_dashboard_skips_static_build(tmp_path: Path) -> None:
     assert (out_dir / "documentation" / "REPORT.pdf").is_file()
     # The self-contained dashboard page is only produced by the Vite build.
     assert not (out_dir / "documentation" / "APKG_DASHBOARD.html").exists()
+
+
+def test_analyze_no_pdfs_skips_pdf_reports(tmp_path: Path) -> None:
+    project = tmp_path / "demo"
+    project.mkdir()
+    _sample_java_project(project)
+    out_dir = tmp_path / "nopdfs"
+
+    runner = CliRunner()
+    result = runner.invoke(
+        cli,
+        [
+            "analyze",
+            str(project),
+            "--out",
+            str(out_dir),
+            "--no-dashboard",
+            "--no-pdfs",
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert "skipped (--no-pdfs)" in result.output
+    assert (out_dir / "analysis" / "model.json").is_file()
+    docs = out_dir / "documentation"
+    assert not (docs / "REPORT.pdf").exists()
+    assert not (docs / "AUDIT_REPORT.pdf").exists()
+    assert not (docs / "TECHNICAL_REPORT.pdf").exists()
+    # Non-PDF documentation artifacts are still produced.
+    assert (docs / "REPORT.html").is_file()
+    assert (docs / "CONFLUENCE.html").is_file()
 
 
 def test_cli_help_mentions_commands() -> None:

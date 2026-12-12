@@ -76,7 +76,13 @@ Estas tres no requieren cambiar de lenguaje y eliminan el 95 % del tiempo percib
 
 Con estos tres cambios, el «primer análisis» de un repo pequeño pasa de ~45 s percibidos a **~2 s**: la diferencia entre «funciona» y «funciona rápido» sin tocar el lenguaje.
 
-**Implementado en esta pasada:** el flag `apkg analyze --no-dashboard` (omite el build de Vite embebido). Medición antes/después sobre `examples/spring-rest-full`: 38,7 s → **21,4 s**, con el `timing.git` (5,8–9,9 s según caché) como nuevo dominante. La optimización de `GitInfo` (§4.1) queda como siguiente paso con benchmark en CI, porque requiere acotar el recorrido de commits sin perder los campos que consumen la UI.
+**Implementado en esta pasada:**
+
+- `apkg analyze --no-dashboard` (omite el build de Vite embebido): 38,7 s → **21,4 s** sobre `examples/spring-rest-full`.
+- `GitInfo.get_recent_commits` con un único `git log --name-only` (0,6 s para 50 commits frente a 6,3 s de GitPython por-commit): etapa git del pipeline 5,8–9,9 s → ~1,3 s.
+- `apkg analyze --no-pdfs` (omite los tres PDF; siguen disponibles bajo demanda vía API): CLI completo `--no-dashboard --no-pdfs` en **4,2 s** sobre el ejemplo (pipeline 2,1 s).
+
+Las tres optimizaciones del §4 quedan cerradas sin cambiar de lenguaje; el siguiente cuello medido es irrelevante a esta escala (motor 0,59 s).
 
 ---
 

@@ -29,7 +29,6 @@ from apkg.fingerprint import FingerprintCalculator
 
 from .pipeline import AnalysisCancelled, Pipeline, PipelineError, ProgressCallback
 
-
 ANALYSIS_DIRNAME = "analysis"
 DOCUMENTATION_DIRNAME = "documentation"
 APKG_DASHBOARD_ARTIFACT = "APKG_DASHBOARD.html"
@@ -47,7 +46,18 @@ def _dashboard_ui_dir() -> Path:
     return Path(__file__).resolve().parents[2] / "dashboard-ui"
 
 
-def _export_artifacts(model: dict[str, Any], output_dir: Path) -> None:
+def _export_artifacts(
+    model: dict[str, Any],
+    output_dir: Path,
+    *,
+    include_pdfs: bool = True,
+) -> None:
+    """Write analysis + documentation artifacts.
+
+    ``include_pdfs=False`` skips the three ReportLab PDFs (seconds of work) for
+    headless/CI runs that only need the model; the API/export endpoints can
+    still generate any PDF on demand from the persisted model.
+    """
     output_dir = Path(output_dir)
     analysis_dir = _analysis_dir(output_dir)
     documentation_dir = _documentation_dir(output_dir)
@@ -64,15 +74,16 @@ def _export_artifacts(model: dict[str, Any], output_dir: Path) -> None:
     (analysis_dir / "SUMMARY.json").write_text(SummaryJSONExporter().export(model), encoding="utf-8")
 
     (documentation_dir / "REPORT.html").write_text(HTMLReportExporter().export(model), encoding="utf-8")
-    
-    # Generate 3 PDF reports:
-    # 1. Complete report (legacy compatibility)
-    (documentation_dir / "REPORT.pdf").write_bytes(PDFReportExporter().export(model))
-    # 2. Audit report (executive, architecture health)
-    (documentation_dir / "AUDIT_REPORT.pdf").write_bytes(PDFAuditReportExporter().export(model))
-    # 3. Technical report (developer onboarding)
-    (documentation_dir / "TECHNICAL_REPORT.pdf").write_bytes(PDFTechnicalReportExporter().export(model))
-    
+
+    if include_pdfs:
+        # Generate 3 PDF reports:
+        # 1. Complete report (legacy compatibility)
+        (documentation_dir / "REPORT.pdf").write_bytes(PDFReportExporter().export(model))
+        # 2. Audit report (executive, architecture health)
+        (documentation_dir / "AUDIT_REPORT.pdf").write_bytes(PDFAuditReportExporter().export(model))
+        # 3. Technical report (developer onboarding)
+        (documentation_dir / "TECHNICAL_REPORT.pdf").write_bytes(PDFTechnicalReportExporter().export(model))
+
     # FASE 3: Additional exporters for external integrations
     # 4. Confluence format (for Atlassian Confluence integration)
     (documentation_dir / "CONFLUENCE.html").write_text(ConfluenceExporter().export(model), encoding="utf-8")
@@ -80,7 +91,7 @@ def _export_artifacts(model: dict[str, Any], output_dir: Path) -> None:
     (documentation_dir / "DIAGRAMS.html").write_text(MermaidStandaloneExporter().export(model), encoding="utf-8")
     # 6. OpenAPI 3.0 specification (for Swagger/Postman integration)
     (documentation_dir / "openapi.json").write_text(OpenAPIExporter().export(model), encoding="utf-8")
-    
+
     # FASE 3: Additional exporters
     # 4. Confluence format (for Atlassian integration)
     (documentation_dir / "CONFLUENCE.html").write_text(ConfluenceExporter().export(model), encoding="utf-8")
@@ -162,7 +173,7 @@ def _inline_dashboard_assets(index_html: Path) -> str:
         asset = _read_asset(reference)
         if asset is None:
             return match.group(0)
-        return f"<script type=\"module\">\n{_escape_inline_content(asset)}\n</script>"
+        return f'<script type="module">\n{_escape_inline_content(asset)}\n</script>'
 
     html = re.sub(
         r'<link\b[^>]*\brel=["\']stylesheet["\'][^>]*\bhref=["\'](?P<href>[^"\']+)["\'][^>]*>',
@@ -207,7 +218,9 @@ def _flatten_entity_rows(model: dict[str, Any]) -> list[dict[str, Any]]:
 
 def _compute_metrics(model: dict[str, Any], timing: dict[str, float], repo_files: list[Path]) -> dict[str, Any]:
     entities = _flatten_entity_rows(model)
-    endpoints = [str(endpoint.get("route", "")) for endpoint in model.get("endpoints", []) or [] if isinstance(endpoint, dict)]
+    endpoints = [
+        str(endpoint.get("route", "")) for endpoint in model.get("endpoints", []) or [] if isinstance(endpoint, dict)
+    ]
     relations = model.get("relations", {}) or {}
     relation_edges = [
         relation
@@ -223,7 +236,9 @@ def _compute_metrics(model: dict[str, Any], timing: dict[str, float], repo_files
     total_files = len(repo_files)
     total_methods = sum(len(item.get("methods", []) or []) for item in entities)
     duration = timing.get("total")
-    throughput = (total_files / duration) if isinstance(duration, (int, float)) and duration > 0 and total_files else None
+    throughput = (
+        (total_files / duration) if isinstance(duration, (int, float)) and duration > 0 and total_files else None
+    )
     architecture = _architecture_metrics(entities, relation_edges)
     return {
         "fingerprints": fingerprints,
@@ -336,12 +351,14 @@ def run_analyze(
     *,
     progress: ProgressCallback = None,
     build_dashboard: bool = True,
+    include_pdfs: bool = True,
 ) -> dict[str, Any]:
     """Run pipeline and export CLI artifacts (backward compatible).
 
     ``build_dashboard=False`` skips the embedded ``npm run build`` step (tens
-    of seconds) and keeps only the model and document artifacts, which is
-    what headless/CI consumers need.
+    of seconds) and ``include_pdfs=False`` skips the three ReportLab PDFs,
+    keeping only the model and document artifacts — what headless/CI
+    consumers need. PDFs remain available on demand via the API.
     """
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -376,7 +393,9 @@ def run_analyze(
     metadata.setdefault("performance", metrics)
     result["metrics"] = metrics
 
-    _export_artifacts(model, output_dir)
+    _export_artifacts(model, output_dir, include_pdfs=include_pdfs)
+    if not include_pdfs and progress is not None:
+        progress("PDF reports skipped (--no-pdfs).")
     if build_dashboard:
         _build_dashboard_ui(out, progress=progress)
     elif progress is not None:

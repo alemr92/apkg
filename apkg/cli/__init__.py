@@ -6,9 +6,13 @@ from pathlib import Path
 import click
 
 from apkg import __version__ as APKG_VERSION
-from apkg.dashboard.app import _comparison_snapshot, _persist_comparison_report, build_dashboard_snapshot, load_existing_bundle
+from apkg.dashboard.app import (
+    _comparison_snapshot,
+    _persist_comparison_report,
+    build_dashboard_snapshot,
+    load_existing_bundle,
+)
 from apkg.pipeline import run_analyze
-
 
 CURRENT_OUTPUT_LOAD_ERROR = "No se pudo cargar la salida actual para generar la comparación."
 BASELINE_OUTPUT_LOAD_ERROR = "No se pudo cargar la salida base para generar la comparación."
@@ -41,14 +45,32 @@ def cli() -> None:
     default=False,
     help="Skip the embedded static dashboard build (much faster; for CI/headless use).",
 )
-def analyze(path: Path, out: Path, baseline: Path | None, no_dashboard: bool) -> None:
+@click.option(
+    "--no-pdfs",
+    is_flag=True,
+    default=False,
+    help="Skip the three PDF reports (generate on demand via the API instead).",
+)
+def analyze(
+    path: Path,
+    out: Path,
+    baseline: Path | None,
+    no_dashboard: bool,
+    no_pdfs: bool,
+) -> None:
     """Run the APKG analysis pipeline and export knowledge artifacts."""
 
     def progress(msg: str) -> None:
         click.echo(msg)
 
     try:
-        run_analyze(path, out, progress=progress, build_dashboard=not no_dashboard)
+        run_analyze(
+            path,
+            out,
+            progress=progress,
+            build_dashboard=not no_dashboard,
+            include_pdfs=not no_pdfs,
+        )
         if baseline is not None:
             current_bundle = load_existing_bundle(out)
             baseline_bundle = load_existing_bundle(baseline)
@@ -56,11 +78,19 @@ def analyze(path: Path, out: Path, baseline: Path | None, no_dashboard: bool) ->
                 raise RuntimeError(CURRENT_OUTPUT_LOAD_ERROR)
             if baseline_bundle is None:
                 raise RuntimeError(BASELINE_OUTPUT_LOAD_ERROR)
-            current_snapshot = build_dashboard_snapshot(current_bundle.model, current_bundle.summary, current_bundle.analysis_report)
-            baseline_snapshot = build_dashboard_snapshot(baseline_bundle.model, baseline_bundle.summary, baseline_bundle.analysis_report)
+            current_snapshot = build_dashboard_snapshot(
+                current_bundle.model, current_bundle.summary, current_bundle.analysis_report
+            )
+            baseline_snapshot = build_dashboard_snapshot(
+                baseline_bundle.model, baseline_bundle.summary, baseline_bundle.analysis_report
+            )
             comparison = _comparison_snapshot(current_snapshot, baseline_snapshot)
             if comparison.get("available"):
-                comparison["audit"] = {"current_output": str(out), "baseline_output": str(baseline), "report_output": str(out)}
+                comparison["audit"] = {
+                    "current_output": str(out),
+                    "baseline_output": str(baseline),
+                    "report_output": str(out),
+                }
                 _persist_comparison_report(out, current_snapshot, comparison)
     except FileNotFoundError as e:
         click.echo(f"Error: {e}", err=True)
@@ -80,11 +110,19 @@ def _generate_comparison_report(current_output: Path, baseline_output: Path, tar
     if baseline_bundle is None:
         raise RuntimeError(BASELINE_OUTPUT_LOAD_ERROR)
 
-    current_snapshot = build_dashboard_snapshot(current_bundle.model, current_bundle.summary, current_bundle.analysis_report)
-    baseline_snapshot = build_dashboard_snapshot(baseline_bundle.model, baseline_bundle.summary, baseline_bundle.analysis_report)
+    current_snapshot = build_dashboard_snapshot(
+        current_bundle.model, current_bundle.summary, current_bundle.analysis_report
+    )
+    baseline_snapshot = build_dashboard_snapshot(
+        baseline_bundle.model, baseline_bundle.summary, baseline_bundle.analysis_report
+    )
     comparison = _comparison_snapshot(current_snapshot, baseline_snapshot)
     if comparison.get("available"):
-        comparison["audit"] = {"current_output": str(current_output), "baseline_output": str(baseline_output), "report_output": str(target_output)}
+        comparison["audit"] = {
+            "current_output": str(current_output),
+            "baseline_output": str(baseline_output),
+            "report_output": str(target_output),
+        }
         _persist_comparison_report(target_output, current_snapshot, comparison)
 
 
@@ -138,18 +176,28 @@ def compare(current: Path, baseline: Path, out: Path | None) -> None:
         if baseline_bundle is None:
             raise RuntimeError("No se pudo cargar la salida base para generar la comparación.")
 
-        current_snapshot = build_dashboard_snapshot(current_bundle.model, current_bundle.summary, current_bundle.analysis_report)
-        baseline_snapshot = build_dashboard_snapshot(baseline_bundle.model, baseline_bundle.summary, baseline_bundle.analysis_report)
+        current_snapshot = build_dashboard_snapshot(
+            current_bundle.model, current_bundle.summary, current_bundle.analysis_report
+        )
+        baseline_snapshot = build_dashboard_snapshot(
+            baseline_bundle.model, baseline_bundle.summary, baseline_bundle.analysis_report
+        )
         comparison = _comparison_snapshot(current_snapshot, baseline_snapshot)
         if comparison.get("available"):
-            comparison["audit"] = {"current_output": str(current), "baseline_output": str(baseline), "report_output": str(target_output)}
+            comparison["audit"] = {
+                "current_output": str(current),
+                "baseline_output": str(baseline),
+                "report_output": str(target_output),
+            }
             _persist_comparison_report(target_output, current_snapshot, comparison)
             changed_metrics, changed_fingerprints = _comparison_change_counts(comparison)
             metric_labels, fingerprint_labels = _comparison_change_labels(comparison)
             analysis_dir = target_output / "analysis"
             click.echo(f"comparison_report.json written to {analysis_dir}")
             click.echo(f"comparison_summary.md written to {analysis_dir}")
-            click.echo(f"Compared {len(comparison.get('rows', []) or [])} metrics; {changed_metrics} changed; {changed_fingerprints} fingerprints changed.")
+            click.echo(
+                f"Compared {len(comparison.get('rows', []) or [])} metrics; {changed_metrics} changed; {changed_fingerprints} fingerprints changed."
+            )
             click.echo(f"Changed metrics: {', '.join(metric_labels) if metric_labels else 'none'}")
             click.echo(f"Changed fingerprints: {', '.join(fingerprint_labels) if fingerprint_labels else 'none'}")
         else:
