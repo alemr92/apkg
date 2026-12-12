@@ -358,6 +358,7 @@ def run_analyze(
     progress: ProgressCallback = None,
     build_dashboard: bool = True,
     include_pdfs: bool = True,
+    failure_policy: str = "best_effort",
 ) -> dict[str, Any]:
     """Run pipeline and export CLI artifacts (backward compatible).
 
@@ -368,7 +369,7 @@ def run_analyze(
     """
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
-    result = Pipeline(progress=progress).run(project_path, output_dir=out)
+    result = Pipeline(progress=progress, failure_policy=failure_policy).run(project_path, output_dir=out)
     analysis_dir = _analysis_dir(out)
     analysis_dir.mkdir(parents=True, exist_ok=True)
 

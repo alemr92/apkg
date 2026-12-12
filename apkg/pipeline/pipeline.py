@@ -377,6 +377,10 @@ class Pipeline:
     # Per-stage budgets in seconds keyed by stage index name as reported in
     # ``timing`` (e.g. {"git": 30}); stages not listed are unbounded.
     stage_budgets: dict[str, float] | None = field(default=None, repr=False)
+    # Failure policy (PIPE-11): "best_effort" (default) records stage errors
+    # and still returns a model; "fail_fast" aborts on the first stage error
+    # with model=None so CI gates fail instead of shipping partial evidence.
+    failure_policy: str = field(default="best_effort", repr=False)
 
     def run(self, repo_path: str | Path, output_dir: str | Path | None = None) -> dict[str, Any]:
         """
@@ -486,6 +490,17 @@ class Pipeline:
             collector.add_error(ErrorCode.LIMIT_001, str(error), step="budget")
             timing["total"] = time.perf_counter() - t_total
             timing["budget_exceeded_at"] = error.stage  # type: ignore[assignment]
+            result = {"model": None, "errors": _legacy_errors(collector), "timing": timing}
+            self._maybe_write_errors(collector, output_dir)
+            return result
+
+        def fail_fast_active() -> bool:
+            return str(self.failure_policy or "best_effort").strip().lower() == "fail_fast"
+
+        def fail_stage(step: str) -> dict[str, Any]:
+            """Abort now (PIPE-11 fail-fast): discard any partial model."""
+            timing["total"] = time.perf_counter() - t_total
+            timing["failed_fast_at"] = step  # type: ignore[assignment]
             result = {"model": None, "errors": _legacy_errors(collector), "timing": timing}
             self._maybe_write_errors(collector, output_dir)
             return result
@@ -707,6 +722,8 @@ class Pipeline:
                     model["semgrep_status"] = {"available": False, "error": str(e)}
                     collector.add_error(ErrorCode.MODEL_001, f"Semgrep scan failed: {str(e)}", step="semgrep")
                 timing["semgrep"] = time.perf_counter() - t0
+                if fail_fast_active() and any(r.step == "semgrep" for r in collector.reports):
+                    return fail_stage("semgrep")
 
             t0 = time.perf_counter()
             stage("Enriching with architecture analysis...", 8)
@@ -719,6 +736,8 @@ class Pipeline:
             except Exception as e:
                 collector.add_error(ErrorCode.MODEL_001, f"Enrichment failed: {str(e)}", step="enrichment")
             timing["enrichment"] = time.perf_counter() - t0
+            if fail_fast_active() and any(r.step == "enrichment" for r in collector.reports):
+                return fail_stage("enrichment")
 
             # Duplication (AN-08) and dead-code (AN-09) findings are derived
             # from the real source tree and the enriched model. They must be
@@ -743,6 +762,8 @@ class Pipeline:
                     step="quality_signals",
                 )
             timing["quality_signals"] = time.perf_counter() - t0
+            if fail_fast_active() and any(r.step == "quality_signals" for r in collector.reports):
+                return fail_stage("quality_signals")
 
             if self.enable_git:
                 try:

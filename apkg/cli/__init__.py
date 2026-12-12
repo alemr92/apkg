@@ -52,17 +52,34 @@ def cli() -> None:
     default=False,
     help="Skip the three PDF reports (generate on demand via the API instead).",
 )
+@click.option(
+    "--fail-fast",
+    is_flag=True,
+    default=False,
+    help="Abort on the first stage error instead of returning a partial model (PIPE-11).",
+)
+@click.option(
+    "--best-effort",
+    is_flag=True,
+    default=False,
+    help="Record stage errors and still return a model (default policy).",
+)
 def analyze(
     path: Path,
     out: Path,
     baseline: Path | None,
     no_dashboard: bool,
     no_pdfs: bool,
+    fail_fast: bool,
+    best_effort: bool,
 ) -> None:
     """Run the APKG analysis pipeline and export knowledge artifacts."""
 
     def progress(msg: str) -> None:
         click.echo(msg)
+
+    if fail_fast and best_effort:
+        raise click.UsageError("--fail-fast and --best-effort are mutually exclusive.")
 
     try:
         run_analyze(
@@ -71,6 +88,7 @@ def analyze(
             progress=progress,
             build_dashboard=not no_dashboard,
             include_pdfs=not no_pdfs,
+            failure_policy="fail_fast" if fail_fast else "best_effort",
         )
         if baseline is not None:
             current_bundle = load_existing_bundle(out)
