@@ -156,12 +156,16 @@ def _normalize(
                                         "architecture_rule"
                                         if rule_id.startswith("architecture:")
                                         else (
-                                            "insecure_config"
-                                            if rule_id.startswith("insecure_config:")
+                                            "schema_drift"
+                                            if rule_id.startswith("schema_drift:")
                                             else (
-                                                "vulnerability"
-                                                if rule_id in {"vulnerability", "security_vulnerability"}
-                                                else "smell"
+                                                "insecure_config"
+                                                if rule_id.startswith("insecure_config:")
+                                                else (
+                                                    "vulnerability"
+                                                    if rule_id in {"vulnerability", "security_vulnerability"}
+                                                    else "smell"
+                                                )
                                             )
                                         )
                                     )
@@ -414,6 +418,30 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Remove the forbidden dependency or update the rule in apkg.toml with justification.",
                     },
                     source="architecture_rule",
+                    location_index=location_index,
+                )
+            )
+
+    drift = (model.get("schema_drift_analysis") or {}).get("findings")
+    if isinstance(drift, list):
+        for item in drift:
+            if not isinstance(item, dict):
+                continue
+            drift_rule = item.get("rule_id") or "schema_drift"
+            findings.append(
+                _normalize(
+                    {
+                        "type": f"schema_drift:{drift_rule}",
+                        "rule_id": f"schema_drift:{drift_rule}",
+                        "severity": item.get("severity") or "high",
+                        "entity": item.get("symbol") or "",
+                        "file_path": item.get("file") or "",
+                        "line": item.get("line"),
+                        "confidence": item.get("confidence") or "high",
+                        "description": item.get("reason") or "Database schema drift",
+                        "recommendation": "Reconcile the mapping: update the DDL/migration or the entity @Table/@Column declaration.",
+                    },
+                    source="schema_drift",
                     location_index=location_index,
                 )
             )

@@ -21,6 +21,7 @@ from .git_cochange import detect_git_cochange
 from .insecure_config import detect_insecure_config
 from .nplus1_detector import detect_n_plus_one
 from .resource_leaks import detect_resource_leaks
+from .schema_drift import detect_schema_drift
 from .secret_scanner import detect_secrets
 
 
@@ -126,6 +127,19 @@ def attach_quality_signals(
     except Exception as exc:  # pragma: no cover - defensive
         model["n_plus_one_analysis"] = None
         status["n_plus_one"] = {"available": False, "error": str(exc)}
+
+    # AN-11: DDL schema vs JPA entity drift (unavailable without both sides).
+    try:
+        drift = detect_schema_drift(model, Path(repo_path))
+        model["schema_drift_analysis"] = drift
+        status["schema_drift"] = {
+            "available": bool(drift.get("available")),
+            "count": len(drift.get("findings") or []),
+            "reason": drift.get("reason"),
+        }
+    except Exception as exc:  # pragma: no cover - defensive
+        model["schema_drift_analysis"] = None
+        status["schema_drift"] = {"available": False, "error": str(exc)}
 
     # AN-08: measured test coverage, attached only when a report exists.
     try:
