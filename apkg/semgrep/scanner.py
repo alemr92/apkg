@@ -1,12 +1,43 @@
-"""Semgrep integration for architectural rules and anti-pattern detection."""
+"""Semgrep integration for architectural rules and anti-pattern detection.
+
+Sandboxing (SEC-06): Semgrep runs with a minimal environment (PATH + temp
+dir only — API tokens and workspace secrets are *not* inherited),
+``--metrics=off`` and the config fetched from the local file only, with a
+configurable wall-clock timeout (``APKG_SEMGREP_TIMEOUT_SECONDS``, default
+120). When Semgrep is missing the scan degrades to an explicit status,
+never to fabricated findings.
+"""
+
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 from typing import Any
+
+
+def semgrep_timeout_seconds() -> int:
+    raw = os.environ.get("APKG_SEMGREP_TIMEOUT_SECONDS", "").strip()
+    try:
+        value = int(float(raw)) if raw else 120
+    except ValueError:
+        value = 120
+    return max(5, min(value, 1800))
+
+
+def _sandbox_env() -> dict[str, str]:
+    """Minimal environment for the Semgrep subprocess (SEC-06)."""
+    env: dict[str, str] = {}
+    for key in ("PATH", "PATHEXT", "SystemRoot", "TEMP", "TMP", "TMPDIR", "HOME"):
+        value = os.environ.get(key)
+        if value:
+            env[key] = value
+    # Never inherit credentials or APKG secrets into a third-party binary.
+    env["SEMGREP_SEND_METRICS"] = "off"
+    return env
 
 
 DEFAULT_RULES = """
@@ -87,28 +118,34 @@ class SemgrepScanner:
             f.write(DEFAULT_RULES)
             rules_path = Path(f.name)
 
+        timeout = semgrep_timeout_seconds()
         try:
-            # Run semgrep CLI with JSON format output
+            # Run semgrep CLI with JSON format output, sandboxed (SEC-06):
+            # minimal env, metrics off, single job to bound CPU, local
+            # config only (no registry fetches).
             cmd = [
                 str(self.executable),
                 "--config",
                 str(rules_path),
                 "--json",
-                str(self.project_path)
+                "--metrics=off",
+                "--jobs=1",
+                "--disable-version-check",
+                str(self.project_path),
             ]
             result = subprocess.run(
                 cmd,
                 capture_output=True,
                 text=True,
                 check=False,
-                timeout=120,
+                timeout=timeout,
+                env=_sandbox_env(),
+                cwd=str(self.project_path),
             )
 
             if isinstance(result.returncode, int) and result.returncode not in (0, 1):
                 detail = (result.stderr or result.stdout or "").strip()
-                self.last_error = (
-                    f"Semgrep exited with status {result.returncode}: {detail[:500]}"
-                )
+                self.last_error = f"Semgrep exited with status {result.returncode}: {detail[:500]}"
                 return []
 
             if not result.stdout.strip():
@@ -128,20 +165,22 @@ class SemgrepScanner:
                 except ValueError:
                     rel_path = filepath
 
-                findings.append({
-                    "rule_id": match.get("check_id"),
-                    "file": rel_path,
-                    "line": match.get("start", {}).get("line", 1),
-                    "col": match.get("start", {}).get("col", 1),
-                    "message": match.get("extra", {}).get("message"),
-                    "severity": match.get("extra", {}).get("severity", "WARNING"),
-                    "code_snippet": match.get("extra", {}).get("lines", "").strip()
-                })
+                findings.append(
+                    {
+                        "rule_id": match.get("check_id"),
+                        "file": rel_path,
+                        "line": match.get("start", {}).get("line", 1),
+                        "col": match.get("start", {}).get("col", 1),
+                        "message": match.get("extra", {}).get("message"),
+                        "severity": match.get("extra", {}).get("severity", "WARNING"),
+                        "code_snippet": match.get("extra", {}).get("lines", "").strip(),
+                    }
+                )
 
             return findings
 
         except subprocess.TimeoutExpired:
-            self.last_error = "Semgrep scan timed out after 120 seconds."
+            self.last_error = f"Semgrep scan timed out after {timeout} seconds."
             return []
         except Exception as e:
             # Keep analysis running, but expose the failure to the caller
