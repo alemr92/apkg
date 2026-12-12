@@ -6,6 +6,7 @@ env/
 venv/
 *.egg-info/
 dist/
+RELEASE_NOTES.md
 build/
 .pytest_cache/
 .coverage
