@@ -550,4 +550,8 @@ Un item se marca `Hecho` solo si cumple las cinco condiciones:
 
 ## 9. Estado de implementación de esta pasada
 
-Se actualizará al cerrar cada ola. La Ola 0 y la primera parte de la Ola 1 se implementan junto a este documento; los commits concretos se listan en `23_BACKLOG_INTEGRATION_STATUS.md` y en el historial.
+Actualizado al commit `2a9a1361`. Ola 0 completa (higiene de repo, versión única 2.6.0, CORS 5174/4173, mkdocs strict, CI gates). Ola 1 completa en lo medible: cancelación cooperativa, exclusiones de scanner, gzip+ETag, secretos AES-256-GCM, filtros URL, modo solo-lectura, `/api/ready` detallado, progreso por etapa, deep links a hallazgo, recuperación de chunk obsoleto.
+
+De la Ola 2 ya entregado y verificado: AN-01/02/03/05/06/08/09/10/13/14/15/16/23, PIPE-02/04/05/06/07/10/11/12/14, WS-01/02/03/04/05/06/07/10/11/12/14, API-02/03/06/07/08/10/11/12/14/15/16, EXP-02 (contrato honesto de idioma; diccionario EN = EXP-02b), EXP-05/06/07/10/11/12/13/16, SEC-01/02/03/04/05/06/07/16, PERF-01/02/03/05/06/07/08/11, QA-02/03/11/12, OPS-02/06/14, DOC-03/04/06/10, PROD-01/02/05/06/10/11/12.
+
+**Siguiente cola (orden recomendado):** EXP-03 preview, EXP-02b diccionario EN, WS-08 import/export de workspace, API-04 SSE fallback, AN-04 N+1, AN-07 SBOM/CycloneDX, AN-11 drift de BD, FE-05 split de vistas >600 líneas, FE-06 reducción de `any`, PERF-04/09/12, SEC-08/09/11. Los commits concretos se listan en `23_BACKLOG_INTEGRATION_STATUS.md` y en el historial git.
