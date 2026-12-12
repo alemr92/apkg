@@ -33,6 +33,16 @@ export interface ArchitectureViewListResponse {
 
 export type ArchitectureViewResponse = Record<string, unknown>;
 
+export interface BaselineDiffResponse {
+  baseline_snapshot_id?: string | null;
+  baseline_count?: number;
+  current_count?: number;
+  new_count?: number;
+  carried_count?: number;
+  suppressed_count?: number;
+  new_findings: Record<string, unknown>[];
+}
+
 export interface BlastRadiusResponse {
   target: string;
   max_hops: number;
@@ -338,6 +348,22 @@ export interface SourceSnippetResponse {
   lines: string[];
 }
 
+export interface SuppressionCreate {
+  finding_id: string;
+  reason: string;
+  expires_at?: string | null;
+}
+
+export interface SuppressionResponse {
+  id: string;
+  project_id: string;
+  finding_id: string;
+  reason: string;
+  expires_at?: string | null;
+  created_at: string;
+  active: boolean;
+}
+
 export interface TimelineEntryResponse {
   analyzed_at: string;
   score?: number | null;
@@ -405,6 +431,10 @@ export interface ApiOperations {
   "delete /api/projects/{project_id}/snapshots/{snapshot_id}/baseline": {
     request: never;
     response: SnapshotResponse;
+  };
+  "delete /api/projects/{project_id}/suppressions/{finding_id}": {
+    request: never;
+    response: DeleteStatusResponse;
   };
   "delete /api/projects/{project_id}/watch": {
     request: never;
@@ -482,6 +512,10 @@ export interface ApiOperations {
     request: never;
     response: AnalysisStatusResponse;
   };
+  "get /api/projects/{project_id}/baseline-diff": {
+    request: never;
+    response: BaselineDiffResponse;
+  };
   "get /api/projects/{project_id}/doctor": {
     request: never;
     response: DoctorFindingsResponse;
@@ -549,6 +583,10 @@ export interface ApiOperations {
   "get /api/projects/{project_id}/source": {
     request: never;
     response: SourceSnippetResponse;
+  };
+  "get /api/projects/{project_id}/suppressions": {
+    request: never;
+    response: SuppressionResponse[];
   };
   "get /api/projects/{project_id}/telemetry/dead-endpoints": {
     request: never;
@@ -649,6 +687,10 @@ export interface ApiOperations {
   "post /api/projects/{project_id}/snapshots/{snapshot_id}/baseline": {
     request: never;
     response: SnapshotResponse;
+  };
+  "post /api/projects/{project_id}/suppressions": {
+    request: SuppressionCreate;
+    response: SuppressionResponse;
   };
   "post /api/projects/{project_id}/telemetry/traces": {
     request: TracePayload[];

@@ -18,6 +18,38 @@ router = APIRouter(tags=["projects"])
 _manager = WorkspaceManager()
 
 
+class SuppressionCreate(BaseModel):
+    """Accept a finding with a reason and optional expiry (AN-15)."""
+
+    finding_id: str = Field(min_length=1, max_length=512)
+    reason: str = Field(min_length=1, max_length=2000)
+    expires_at: str | None = None
+
+
+class SuppressionResponse(BaseModel):
+    """A persisted finding suppression."""
+
+    id: str
+    project_id: str
+    finding_id: str
+    reason: str
+    expires_at: str | None = None
+    created_at: str
+    active: bool
+
+
+class BaselineDiffResponse(BaseModel):
+    """Findings diffed against the project baseline snapshot (AN-16)."""
+
+    baseline_snapshot_id: str | None = None
+    baseline_count: int = 0
+    current_count: int = 0
+    new_count: int = 0
+    carried_count: int = 0
+    suppressed_count: int = 0
+    new_findings: list[dict[str, Any]]
+
+
 class ProjectCreate(BaseModel):
     """Request body for creating a project."""
 
@@ -587,6 +619,97 @@ def clear_snapshot_baseline(project_id: str, snapshot_id: str):
     if not snapshot:
         raise HTTPException(status_code=404, detail="Snapshot not found for this project")
     return snapshot.to_dict()
+
+
+# ─── Finding suppressions + baseline diff (AN-15/AN-16) ────────────────
+
+
+@router.get(
+    "/projects/{project_id}/suppressions",
+    response_model=list[SuppressionResponse],
+)
+def list_suppressions(project_id: str):
+    """List suppressions for a project, each flagged active/expired."""
+    if not _manager.get_project(project_id):
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    from apkg.analysis.suppressions import is_suppression_active
+
+    return [{**record, "active": is_suppression_active(record)} for record in _manager.list_suppressions(project_id)]
+
+
+@router.post(
+    "/projects/{project_id}/suppressions",
+    response_model=SuppressionResponse,
+    status_code=201,
+)
+def create_suppression(project_id: str, body: SuppressionCreate):
+    """Accept a finding (by deterministic finding_id) with reason + expiry."""
+    if not _manager.get_project(project_id):
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    from apkg.analysis.suppressions import is_suppression_active
+
+    try:
+        record = _manager.add_suppression(project_id, body.finding_id, body.reason, body.expires_at)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {**record, "active": is_suppression_active(record)}
+
+
+@router.delete(
+    "/projects/{project_id}/suppressions/{finding_id:path}",
+    response_model=DeleteStatusResponse,
+)
+def delete_suppression(project_id: str, finding_id: str):
+    """Remove a suppression so the finding becomes visible again."""
+    if not _manager.get_project(project_id):
+        raise HTTPException(status_code=404, detail="Project not found")
+    if not _manager.delete_suppression(project_id, finding_id):
+        raise HTTPException(status_code=404, detail="Suppression not found")
+    return {"status": "deleted"}
+
+
+@router.get(
+    "/projects/{project_id}/baseline-diff",
+    response_model=BaselineDiffResponse,
+)
+def get_baseline_diff(project_id: str):
+    """Diff current-model findings against the baseline snapshot (AN-16).
+
+    Returns findings absent from the baseline model ("new"), having
+    applied active suppressions first so accepted debt stays hidden.
+    """
+    if not _manager.get_project(project_id):
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    current_model = _manager.load_model(project_id)
+    if not current_model:
+        raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
+
+    from apkg.analysis.suppressions import apply_suppressions, diff_against_baseline
+    from apkg.exporters.findings import collect_model_findings
+
+    current_findings = collect_model_findings(current_model)
+    visible, suppressed = apply_suppressions(current_findings, _manager.list_suppressions(project_id))
+
+    baseline = _manager.get_baseline_snapshot(project_id)
+    baseline_findings: list[dict[str, Any]] = []
+    if baseline is not None:
+        baseline_model = _manager.load_snapshot_model(project_id, baseline.id)
+        if baseline_model:
+            baseline_findings = collect_model_findings(baseline_model)
+
+    diff = diff_against_baseline(visible, baseline_findings)
+    return {
+        "baseline_snapshot_id": baseline.id if baseline else None,
+        "baseline_count": diff["baseline_count"],
+        "current_count": len(visible),
+        "new_count": diff["new_count"],
+        "carried_count": diff["carried_count"],
+        "suppressed_count": len(suppressed),
+        "new_findings": diff["new_findings"],
+    }
 
 
 @router.get("/projects/{project_id}/source", response_model=SourceSnippetResponse)

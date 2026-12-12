@@ -1,4 +1,5 @@
 """Database abstraction — supports SQLite (default) and PostgreSQL via DATABASE_URL."""
+
 from __future__ import annotations
 
 import os
@@ -7,8 +8,7 @@ from pathlib import Path
 from contextlib import contextmanager
 from typing import Any, Generator
 
-
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 SHARED_SQL = """
 CREATE TABLE IF NOT EXISTS snapshots (
@@ -71,6 +71,19 @@ CREATE TABLE IF NOT EXISTS credentials (
     value TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS finding_suppressions (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    finding_id TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    expires_at TEXT,
+    created_at TEXT NOT NULL,
+    UNIQUE(project_id, finding_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_suppressions_project_finding
+    ON finding_suppressions(project_id, finding_id);
+
 CREATE INDEX IF NOT EXISTS idx_analysis_history_project_time
     ON analysis_history(project_id, analyzed_at DESC);
 
@@ -109,6 +122,7 @@ class PostgresConnection:
     def __init__(self, dsn: str):
         import psycopg2
         import psycopg2.extras
+
         self._conn = psycopg2.connect(dsn)
         self._conn.autocommit = False
 
@@ -178,9 +192,7 @@ def _pg_safe(sql: str) -> str:
 
 def _get_schema_version(conn: sqlite3.Connection) -> int:
     try:
-        row = conn.execute(
-            "SELECT value FROM schema_info WHERE key = 'version'"
-        ).fetchone()
+        row = conn.execute("SELECT value FROM schema_info WHERE key = 'version'").fetchone()
         if not row:
             return 0
         # Accept both sqlite3.Row (dict-style) and plain tuple rows so callers
@@ -192,6 +204,7 @@ def _get_schema_version(conn: sqlite3.Connection) -> int:
 
 def _sqlite_migration_v3(conn: sqlite3.Connection) -> None:
     """Add snapshot baseline and project retention columns idempotently."""
+
     def ensure_column(table: str, column: str, ddl: str) -> None:
         existing = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
         if column not in existing:
@@ -292,6 +305,19 @@ MIGRATIONS: dict[int, str] = {
     """,
     6: """
         ALTER TABLE projects ADD COLUMN IF NOT EXISTS language TEXT;
+    """,
+    7: """
+        CREATE TABLE IF NOT EXISTS finding_suppressions (
+            id TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            finding_id TEXT NOT NULL,
+            reason TEXT NOT NULL,
+            expires_at TEXT,
+            created_at TEXT NOT NULL,
+            UNIQUE(project_id, finding_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_suppressions_project_finding
+            ON finding_suppressions(project_id, finding_id);
     """,
 }
 

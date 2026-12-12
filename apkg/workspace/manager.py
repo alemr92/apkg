@@ -713,6 +713,9 @@ class WorkspaceManager:
             "hotspots_count": hotspots_count,
             "layers": layers,
             "duration_seconds": duration_seconds,
+            # AN-16: full model so baseline diffs can recompute findings
+            # from the snapshot itself instead of external files.
+            "model": model,
         }
         summary_json = json.dumps(summary, ensure_ascii=False)
 
@@ -860,6 +863,86 @@ class WorkspaceManager:
                 (snapshot_id, project_id),
             )
         return self.get_snapshot(snapshot_id)
+
+    # ─── Finding suppressions (AN-15) ────────────────────────────────────
+
+    def add_suppression(
+        self,
+        project_id: str,
+        finding_id: str,
+        reason: str,
+        expires_at: str | None = None,
+    ) -> dict[str, Any]:
+        """Record an accepted-finding suppression (upsert by finding_id)."""
+        if not finding_id or not str(finding_id).strip():
+            raise ValueError("finding_id is required")
+        if not reason or not str(reason).strip():
+            raise ValueError("A suppression reason is required")
+        suppression_id = str(uuid.uuid4())
+        now = datetime.now(timezone.utc).isoformat()
+        with get_connection(self.db_path) as conn:
+            conn.execute(
+                """INSERT INTO finding_suppressions
+                       (id, project_id, finding_id, reason, expires_at, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?)
+                   ON CONFLICT(project_id, finding_id) DO UPDATE SET
+                       reason = excluded.reason,
+                       expires_at = excluded.expires_at""",
+                (suppression_id, project_id, str(finding_id), str(reason).strip(), expires_at, now),
+            )
+        return {
+            "id": suppression_id,
+            "project_id": project_id,
+            "finding_id": str(finding_id),
+            "reason": str(reason).strip(),
+            "expires_at": expires_at,
+            "created_at": now,
+        }
+
+    def list_suppressions(self, project_id: str) -> list[dict[str, Any]]:
+        """List suppressions for a project, newest first."""
+        with get_connection(self.db_path) as conn:
+            rows = conn.execute(
+                """SELECT * FROM finding_suppressions
+                   WHERE project_id = ? ORDER BY created_at DESC""",
+                (project_id,),
+            ).fetchall()
+            return [dict(row) for row in rows]
+
+    def delete_suppression(self, project_id: str, finding_id: str) -> bool:
+        """Remove a suppression by finding_id. Returns True when it existed."""
+        with get_connection(self.db_path) as conn:
+            cursor = conn.execute(
+                "DELETE FROM finding_suppressions WHERE project_id = ? AND finding_id = ?",
+                (project_id, finding_id),
+            )
+            return cursor.rowcount > 0
+
+    def load_snapshot_model(self, project_id: str, snapshot_id: str) -> dict[str, Any] | None:
+        """Load the full model stored inside a snapshot's summary (AN-16).
+
+        Snapshots persist the complete model JSON in ``summary_json`` under
+        ``model`` (see ``save_snapshot_to_db``); older snapshots without it
+        return ``None`` so callers degrade to "no baseline".
+        """
+        snapshot = self.get_snapshot(snapshot_id)
+        if snapshot is None or snapshot.project_id != project_id or not snapshot.summary_json:
+            return None
+        try:
+            summary = json.loads(snapshot.summary_json)
+        except (TypeError, ValueError):
+            return None
+        model = summary.get("model") if isinstance(summary, dict) else None
+        return model if isinstance(model, dict) else None
+
+    def get_baseline_snapshot(self, project_id: str) -> WorkspaceSnapshot | None:
+        """Return the snapshot flagged ``is_baseline`` for a project, if any."""
+        with get_connection(self.db_path) as conn:
+            row = conn.execute(
+                "SELECT * FROM snapshots WHERE project_id = ? AND is_baseline = 1 " "ORDER BY analyzed_at DESC LIMIT 1",
+                (project_id,),
+            ).fetchone()
+            return WorkspaceSnapshot(**dict(row)) if row else None
 
     def clear_baseline(self, project_id: str, snapshot_id: str) -> WorkspaceSnapshot | None:
         """Remove the baseline flag from a snapshot."""
