@@ -6,6 +6,7 @@ from .architecture_exporter import ArchitectureExporter
 from .components_exporter import ComponentsExporter
 from .confluence_exporter import ConfluenceExporter
 from .csv_exporter import FindingsCSVExporter
+from .diff_report_exporter import DiffReportExporter
 from .endpoints_exporter import EndpointsExporter
 from .findings import collect_model_findings
 from .dataflow_exporter import DataFlowExporter
@@ -30,6 +31,7 @@ __all__ = [
     "ComponentsExporter",
     "ConfluenceExporter",
     "DataFlowExporter",
+    "DiffReportExporter",
     "EndpointsExporter",
     "FindingsCSVExporter",
     "HTMLReportExporter",

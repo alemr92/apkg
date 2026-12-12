@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict
 
 from apkg.exporters.application_dossier_exporter import ApplicationDossierExporter
 from apkg.exporters.csv_exporter import FindingsCSVExporter
+from apkg.exporters.diff_report_exporter import DiffReportExporter
 from apkg.exporters.interactive_html_exporter import InteractiveHTMLExporter
 from apkg.exporters.junit_exporter import JUnitExporter
 from apkg.exporters.sarif_exporter import SARIFExporter
@@ -288,6 +289,80 @@ def export_findings_junit(project_id: str):
             content=payload,
             media_type="application/xml; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{project_id}-junit.xml"'},
+        ),
+        payload,
+    )
+
+
+@router.get(
+    "/projects/{project_id}/export/diff",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "Snapshot diff report (Markdown or HTML)",
+            "content": {
+                "text/markdown": {"schema": {"type": "string"}},
+                "text/html": {"schema": {"type": "string"}},
+            },
+        }
+    },
+)
+def export_snapshot_diff(
+    project_id: str,
+    from_id: str,
+    to_id: str,
+    format: Literal["markdown", "html"] = "markdown",
+):
+    """Export the diff between two snapshots as a deliverable report (EXP-10).
+
+    Composes the numeric snapshot comparison (score/metrics/API breaking
+    changes) with the finding-level baseline diff (new vs carried, after
+    suppressions) into one document.
+    """
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    snap_a = _manager.get_snapshot(from_id)
+    snap_b = _manager.get_snapshot(to_id)
+    if not snap_a or not snap_b:
+        raise HTTPException(status_code=404, detail="One or both snapshots not found")
+    if snap_a.project_id != project_id or snap_b.project_id != project_id:
+        raise HTTPException(status_code=404, detail="Snapshots must belong to the same project")
+
+    comparison = _manager.compare_snapshots(snap_a, snap_b)
+
+    # Finding-level diff of the "to" model against the "from" model.
+    from apkg.analysis.suppressions import apply_suppressions, diff_against_baseline
+    from apkg.exporters.findings import collect_model_findings
+
+    baseline_diff = None
+    model_a = _manager.load_snapshot_model(project_id, snap_a.id)
+    model_b = _manager.load_snapshot_model(project_id, snap_b.id)
+    if model_a is not None and model_b is not None:
+        current = collect_model_findings(model_b)
+        visible, suppressed = apply_suppressions(current, _manager.list_suppressions(project_id))
+        baseline_diff = diff_against_baseline(visible, collect_model_findings(model_a))
+        baseline_diff["suppressed_count"] = len(suppressed)
+
+    exporter = DiffReportExporter()
+    title = f"Snapshot diff — {project.name}"
+    if format == "html":
+        payload = exporter.export_html(comparison, baseline_diff=baseline_diff, title=title)
+        return _with_checksum(
+            Response(
+                content=payload,
+                media_type="text/html; charset=utf-8",
+                headers={"Content-Disposition": f'attachment; filename="{project_id}-diff.html"'},
+            ),
+            payload,
+        )
+    payload = exporter.export_markdown(comparison, baseline_diff=baseline_diff, title=title)
+    return _with_checksum(
+        Response(
+            content=payload,
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{project_id}-diff.md"'},
         ),
         payload,
     )
