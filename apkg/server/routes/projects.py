@@ -21,6 +21,8 @@ _manager = WorkspaceManager()
 class ProjectCreate(BaseModel):
     """Request body for creating a project."""
 
+    model_config = {"json_schema_extra": {"example": {"name": "spring-rest-full", "path": "/repos/spring-rest-full"}}}
+
     name: str
     path: str
 
@@ -33,6 +35,25 @@ class ProjectUpdate(BaseModel):
 
 class ProjectResponse(BaseModel):
     """Response for a single project."""
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "id": "a1b2c3d4",
+                "name": "spring-rest-full",
+                "path": "/repos/spring-rest-full",
+                "score": 82.0,
+                "grade": "B",
+                "classes_count": 37,
+                "endpoints_count": 14,
+                "smells_count": 3,
+                "last_analysis_at": "2026-12-12T10:00:00+00:00",
+                "created_at": "2026-12-12T09:00:00+00:00",
+                "updated_at": "2026-12-12T10:00:00+00:00",
+                "has_model": True,
+            }
+        }
+    }
 
     id: str
     name: str

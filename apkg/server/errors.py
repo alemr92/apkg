@@ -1,4 +1,5 @@
 """Unified API error envelope and exception handlers (BE-02)."""
+
 from __future__ import annotations
 
 import time
@@ -16,6 +17,15 @@ from .logging_config import configure_logging, request_id_var
 _server_logger = configure_logging()
 
 
+# Example shown in OpenAPI/Swagger (API-10); values are illustrative only.
+ERROR_EXAMPLE = {
+    "code": "not_found",
+    "message": "Project not found",
+    "details": None,
+    "request_id": "a1b2c3d4e5f6",
+    "detail": "Project not found",
+}
+
 _STATUS_CODES: dict[int, str] = {
     400: "bad_request",
     401: "unauthorized",
@@ -31,7 +41,16 @@ _STATUS_CODES: dict[int, str] = {
 
 
 class ErrorEnvelope(BaseModel):
-    """Canonical error response returned by every HTTP error handler."""
+    """Canonical error response returned by every HTTP error handler.
+
+    Contract (API-14): ``code`` is machine-readable, ``message`` is the
+    human text, ``details`` carries structured data (validation errors),
+    ``request_id`` correlates with logs/``X-Request-ID``, and ``detail``
+    mirrors the message for older consumers. Every error response in the
+    API uses this exact shape.
+    """
+
+    model_config = {"json_schema_extra": {"example": ERROR_EXAMPLE}}
 
     code: str
     message: str

@@ -81,8 +81,12 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
         responses={
             400: {"model": ErrorEnvelope, "description": "Bad request"},
+            401: {"model": ErrorEnvelope, "description": "Authentication required"},
+            403: {"model": ErrorEnvelope, "description": "Forbidden (allowlist or read-only mode)"},
             404: {"model": ErrorEnvelope, "description": "Resource not found"},
+            409: {"model": ErrorEnvelope, "description": "Conflict (e.g. analysis already running)"},
             422: {"model": ErrorEnvelope, "description": "Validation error"},
+            429: {"model": ErrorEnvelope, "description": "Rate limited (see Retry-After)"},
             500: {"model": ErrorEnvelope, "description": "Internal server error"},
         },
     )
