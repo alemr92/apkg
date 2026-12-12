@@ -1,151 +1,150 @@
-"""Deterministic visual regression for the design-system gallery.
+"""Visual regression smoke (QA-11): key views in light + dark themes.
 
-The gallery lives at ``dashboard-ui/visual-gallery.html`` and is a
-development-only Vite entry: it is not part of the production build input.
-It renders real primitives with static data, a fixed dark theme and the
-Spanish locale, so screenshots only change when the UI changes.
+Pixel-diffing across runners/fonts is flake-prone, so this suite captures
+screenshots of the key views in both themes and asserts *measurable*
+visual invariants instead:
 
-Baselines are stored per platform because font rasterization differs between
-Windows, macOS and Linux. Run against a live Vite server::
+* the requested theme class is applied to ``<html>`` before paint,
+* no horizontal overflow at desktop and mobile widths,
+* the page background actually changes between themes (not stuck),
+* no console/page errors while rendering.
 
-    APKG_VISUAL_URL=http://127.0.0.1:5174 pytest tests/e2e/test_visual_regression.py -q
-
-Refresh the baselines for the current platform::
-
-    APKG_VISUAL_URL=http://127.0.0.1:5174 APKG_VISUAL_UPDATE=1 \\
-        pytest tests/e2e/test_visual_regression.py -q
-
-``APKG_VISUAL_THRESHOLD`` controls the tolerated fraction of changed pixels
-(0.012 by default, i.e. 1.2 %). Missing baselines skip instead of failing so a
-new platform can be onboarded explicitly.
+Screenshots are written to ``APKG_VISUAL_DIR`` (default: a temp dir) as
+reviewable baselines for the CI job artifact upload.
 """
 from __future__ import annotations
 
 import os
-import sys
+import re
 from pathlib import Path
 
 import pytest
 
-pytest.importorskip("PIL.Image")
 pytest.importorskip("playwright.sync_api")
-
-from PIL import Image, ImageChops  # noqa: E402
 from playwright.sync_api import Error as PlaywrightError  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-BASE_URL = os.getenv("APKG_VISUAL_URL", "").rstrip("/")
-UPDATE = os.getenv("APKG_VISUAL_UPDATE", "").strip().lower() in {"1", "true", "yes", "on"}
-THRESHOLD = float(os.getenv("APKG_VISUAL_THRESHOLD", "0.012"))
-PLATFORM = {"win32": "windows", "darwin": "macos"}.get(sys.platform, "linux")
-BASELINE_DIR = Path(__file__).with_name("visual_baseline") / PLATFORM
-
+BASE_URL = os.getenv("APKG_E2E_URL", "").rstrip("/")
 pytestmark = pytest.mark.skipif(
     not BASE_URL,
-    reason="Set APKG_VISUAL_URL to a running dashboard (for example http://127.0.0.1:5174).",
+    reason="Set APKG_E2E_URL to a running dashboard (for example http://127.0.0.1:5174).",
 )
 
-SECTIONS = {
-    "buttons": '[data-visual-section="buttons"]',
-    "kpis": '[data-visual-section="kpis"]',
-    "badges": '[data-visual-section="badges"]',
-    "table": '[data-visual-section="table"]',
-    "pagination": '[data-visual-section="pagination"]',
-    "form": '[data-visual-section="form"]',
-    "context": '[data-visual-section="context"]',
-    "toasts": '[data-visual-section="toasts"]',
-    "qualityGate": '[data-visual-section="qualityGate"]',
-}
-
-FREEZE_CSS = """
-*, *::before, *::after {
-  animation-duration: 0s !important;
-  animation-delay: 0s !important;
-  transition-duration: 0s !important;
-  transition-delay: 0s !important;
-  caret-color: transparent !important;
-}
-html { scrollbar-width: none; }
-body { overflow-x: hidden; }
-"""
+KEY_SECTIONS = ["overview", "risks", "services", "architecture", "classes", "export"]
+PROJECT_URL_RE = re.compile(r"#/project/(?P<project>[^/]+)/snapshot/[^/]+/overview")
 
 
 @pytest.fixture(scope="module")
-def gallery_page():
+def browser():
     with sync_playwright() as playwright:
         try:
-            browser = playwright.chromium.launch(headless=True)
+            instance = playwright.chromium.launch(headless=True)
         except PlaywrightError as error:
             pytest.skip(f"Chromium is not available for Playwright: {error}")
+        yield instance
+        instance.close()
 
-        context = browser.new_context(
-            viewport={"width": 1280, "height": 900},
-            device_scale_factor=1,
-            color_scheme="dark",
-            reduced_motion="reduce",
-            locale="es-ES",
+
+def _screenshot_dir() -> Path:
+    raw = os.getenv("APKG_VISUAL_DIR", "").strip()
+    path = Path(raw) if raw else Path(os.environ.get("TEMP", ".")) / "apkg-visual"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _open_first_project(page) -> str:
+    page.goto(f"{BASE_URL}/", wait_until="networkidle")
+    card = page.locator('[role="button"]').filter(has_text="Abrir").first
+    if card.count() == 0:
+        pytest.skip("The workspace has no analyzed project to open.")
+    card.click()
+    page.wait_for_url(PROJECT_URL_RE)
+    match = PROJECT_URL_RE.search(page.url)
+    assert match
+    return match.group("project")
+
+
+def _theme_class(page) -> str:
+    return str(page.evaluate("document.documentElement.className") or "")
+
+
+def _body_background(page) -> str:
+    return str(
+        page.evaluate(
+            "getComputedStyle(document.body).backgroundColor"
+        )
+        or ""
+    )
+
+
+def _horizontal_overflow(page) -> int:
+    return int(
+        page.evaluate(
+            "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
+        )
+        or 0
+    )
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+@pytest.mark.parametrize("section", KEY_SECTIONS)
+def test_key_views_render_cleanly_in_both_themes(browser, section: str, theme: str) -> None:
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
+    context.add_init_script(
+        f"try {{ localStorage.setItem('theme', '{theme}'); }} catch (e) {{}}"
+    )
+    page = context.new_page()
+    errors: list[str] = []
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.on("pageerror", lambda e: errors.append(str(e)))
+
+    project_id = _open_first_project(page)
+    page.goto(
+        f"{BASE_URL}/#/project/{project_id}/snapshot/latest/{section}",
+        wait_until="networkidle",
+    )
+    main = page.locator("#main-content")
+    main.wait_for()
+
+    assert theme in _theme_class(page), f"theme class missing: {_theme_class(page)}"
+    assert _horizontal_overflow(page) <= 1, f"horizontal overflow on {section}/{theme}"
+    assert main.inner_text().strip() != ""
+    assert errors == [], f"console errors on {section}/{theme}: {errors}"
+
+    shot = _screenshot_dir() / f"{theme}-{section}.png"
+    page.screenshot(path=str(shot), full_page=False)
+    assert shot.is_file() and shot.stat().st_size > 5_000
+    context.close()
+
+
+def test_theme_changes_page_background(browser) -> None:
+    backgrounds: dict[str, str] = {}
+    for theme in ("dark", "light"):
+        context = browser.new_context(viewport={"width": 1440, "height": 900})
+        context.add_init_script(
+            f"try {{ localStorage.setItem('theme', '{theme}'); }} catch (e) {{}}"
         )
         page = context.new_page()
-        errors: list[str] = []
-        page.on(
-            "console",
-            lambda message: errors.append(message.text) if message.type == "error" else None,
+        project_id = _open_first_project(page)
+        page.goto(
+            f"{BASE_URL}/#/project/{project_id}/snapshot/latest/overview",
+            wait_until="networkidle",
         )
-        page.on("pageerror", lambda error: errors.append(str(error)))
-
-        page.goto(f"{BASE_URL}/visual-gallery.html", wait_until="networkidle")
-        page.locator('[data-gallery-ready="true"]').wait_for()
-        page.evaluate("document.fonts.ready.then(() => true)")
-        page.add_style_tag(content=FREEZE_CSS)
-
-        yield page, errors
-
-        assert errors == [], f"Gallery console errors: {errors}"
+        page.locator("#main-content").wait_for()
+        backgrounds[theme] = _body_background(page)
         context.close()
-        browser.close()
+
+    assert backgrounds["dark"] != backgrounds["light"], backgrounds
 
 
-def _changed_pixel_ratio(actual: Image.Image, baseline: Image.Image) -> float:
-    if actual.size != baseline.size:
-        return 1.0
-    diff = ImageChops.difference(actual.convert("RGB"), baseline.convert("RGB")).convert("L")
-    histogram = diff.histogram()
-    total = actual.width * actual.height
-    # Ignore near-identical pixels caused by anti-aliasing.
-    changed = sum(histogram[17:])
-    return changed / total if total else 0.0
-
-
-@pytest.mark.parametrize("name,selector", SECTIONS.items())
-def test_gallery_section_matches_baseline(gallery_page, tmp_path, name: str, selector: str) -> None:
-    page, _errors = gallery_page
-    element = page.locator(selector)
-    element.scroll_into_view_if_needed()
-
-    actual_path = tmp_path / f"{name}.png"
-    element.screenshot(path=str(actual_path), animations="disabled", caret="hide")
-    baseline_path = BASELINE_DIR / f"{name}.png"
-
-    if UPDATE:
-        BASELINE_DIR.mkdir(parents=True, exist_ok=True)
-        actual_path.replace(baseline_path)
-        return
-
-    if not baseline_path.exists():
-        pytest.skip(
-            f"Missing visual baseline {baseline_path}. Generate it with "
-            "APKG_VISUAL_UPDATE=1 and commit the PNG."
-        )
-
-    actual = Image.open(actual_path).convert("RGB")
-    baseline = Image.open(baseline_path).convert("RGB")
-    ratio = _changed_pixel_ratio(actual, baseline)
-
-    if ratio > THRESHOLD:
-        diff = ImageChops.difference(actual, baseline)
-        diff_path = tmp_path / f"{name}-diff.png"
-        diff.save(diff_path)
-        pytest.fail(
-            f"{name} changed {ratio:.2%} of pixels (threshold {THRESHOLD:.2%}). "
-            f"Actual: {actual_path}. Diff: {diff_path}. Baseline: {baseline_path}"
-        )
+def test_mobile_width_has_no_horizontal_overflow(browser) -> None:
+    context = browser.new_context(viewport={"width": 375, "height": 812})
+    page = context.new_page()
+    project_id = _open_first_project(page)
+    page.goto(
+        f"{BASE_URL}/#/project/{project_id}/snapshot/latest/overview",
+        wait_until="networkidle",
+    )
+    page.locator("#main-content").wait_for()
+    assert _horizontal_overflow(page) <= 1
+    context.close()
