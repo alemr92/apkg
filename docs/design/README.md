@@ -14,6 +14,7 @@
 | [`23_BACKLOG_INTEGRATION_STATUS.md`](./23_BACKLOG_INTEGRATION_STATUS.md) | Auditoría de integración del backlog 21 y trabajo pendiente real | Activo | Producto / Ingeniería |
 | [`24_NEXT_MOVES_ROADMAP.md`](./24_NEXT_MOVES_ROADMAP.md) | Cola única de próximos movimientos por workstream, ola y criterio de aceptación | Activo | Producto / Ingeniería |
 | [`25_TECH_EVOLUTION_STUDY.md`](./25_TECH_EVOLUTION_STUDY.md) | Estudio de evolución tecnológica (Rust sí/no) con mediciones y decisión | Activo | Arquitectura |
+| [`26_JOBS_TO_BE_DONE.md`](./26_JOBS_TO_BE_DONE.md) | Cinco jobs-to-be-done mapeados a rutas reales, con métricas y huecos | Activo | Producto |
 
 ## Notas de mantenimiento
 
