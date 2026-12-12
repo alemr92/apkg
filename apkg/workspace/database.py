@@ -9,7 +9,7 @@ from pathlib import Path
 from contextlib import contextmanager
 from typing import Any, Generator
 
-SCHEMA_VERSION = 11
+SCHEMA_VERSION = 12
 
 SHARED_SQL = """
 CREATE TABLE IF NOT EXISTS snapshots (
@@ -255,6 +255,15 @@ def _sqlite_migration_v8(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE projects ADD COLUMN max_snapshot_mb INTEGER DEFAULT 0")
 
 
+def _sqlite_migration_v12(conn: sqlite3.Connection) -> None:
+    """Add idempotency columns to report_history (API-07) idempotently."""
+    existing = {row[1] for row in conn.execute("PRAGMA table_info(report_history)")}
+    if "idempotency_key" not in existing:
+        conn.execute("ALTER TABLE report_history ADD COLUMN idempotency_key TEXT")
+    if "idempotency_fingerprint" not in existing:
+        conn.execute("ALTER TABLE report_history ADD COLUMN idempotency_fingerprint TEXT")
+
+
 def _sqlite_migration_v11(conn: sqlite3.Connection) -> None:
     """Add per-branch baselines (WS-06) idempotently.
 
@@ -278,6 +287,8 @@ def _run_migrations(conn: sqlite3.Connection, target: int) -> None:
             _sqlite_migration_v8(conn)
         elif v == 11:
             _sqlite_migration_v11(conn)
+        elif v == 12:
+            _sqlite_migration_v12(conn)
         elif sql:
             conn.executescript(sql)
         conn.execute(
@@ -384,6 +395,10 @@ MIGRATIONS: dict[int, str] = {
     """,
     11: """
         ALTER TABLE snapshots ADD COLUMN IF NOT EXISTS baseline_branch TEXT;
+    """,
+    12: """
+        ALTER TABLE report_history ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
+        ALTER TABLE report_history ADD COLUMN IF NOT EXISTS idempotency_fingerprint TEXT;
     """,
 }
 

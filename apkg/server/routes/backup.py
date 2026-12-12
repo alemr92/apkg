@@ -45,7 +45,16 @@ def _with_checksum(response: Response, payload: bytes) -> Response:
     return response
 
 
-@router.get("/workspace/backup")
+@router.get(
+    "/workspace/backup",
+    response_class=Response,
+    responses={
+        200: {
+            "description": "Checksummed workspace backup ZIP",
+            "content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}},
+        }
+    },
+)
 def download_workspace_backup():
     """Download a checksummed ZIP of the active workspace (projects.db + key)."""
     home = _manager.home

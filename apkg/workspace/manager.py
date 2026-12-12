@@ -679,17 +679,39 @@ class WorkspaceManager:
         report_type: str,
         filename: str,
         size_bytes: int,
+        *,
+        idempotency_key: str | None = None,
+        idempotency_fingerprint: str | None = None,
     ) -> dict[str, Any]:
         """Persist metadata for a generated PDF report."""
         record_id = str(uuid.uuid4())
         now = datetime.now(timezone.utc).isoformat()
         with get_connection(self.db_path) as conn:
-            conn.execute(
-                """INSERT INTO report_history
-                   (id, project_id, report_type, filename, size_bytes, created_at)
-                   VALUES (?, ?, ?, ?, ?, ?)""",
-                (record_id, project_id, report_type, filename, size_bytes, now),
-            )
+            try:
+                conn.execute(
+                    """INSERT INTO report_history
+                       (id, project_id, report_type, filename, size_bytes, created_at,
+                        idempotency_key, idempotency_fingerprint)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (
+                        record_id,
+                        project_id,
+                        report_type,
+                        filename,
+                        size_bytes,
+                        now,
+                        idempotency_key,
+                        idempotency_fingerprint,
+                    ),
+                )
+            except Exception:
+                # Pre-v12 databases mid-migration: fall back without columns.
+                conn.execute(
+                    """INSERT INTO report_history
+                       (id, project_id, report_type, filename, size_bytes, created_at)
+                       VALUES (?, ?, ?, ?, ?, ?)""",
+                    (record_id, project_id, report_type, filename, size_bytes, now),
+                )
         return {
             "id": record_id,
             "project_id": project_id,
@@ -698,6 +720,20 @@ class WorkspaceManager:
             "size_bytes": size_bytes,
             "created_at": now,
         }
+
+    def find_report_by_idempotency_key(self, project_id: str, key: str) -> dict[str, Any] | None:
+        """Newest report recorded under an idempotency key (API-07), if any."""
+        with get_connection(self.db_path) as conn:
+            try:
+                row = conn.execute(
+                    """SELECT * FROM report_history
+                       WHERE project_id = ? AND idempotency_key = ?
+                       ORDER BY created_at DESC LIMIT 1""",
+                    (project_id, key),
+                ).fetchone()
+            except Exception:
+                return None
+            return dict(row) if row else None
 
     def list_reports(
         self,

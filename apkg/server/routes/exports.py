@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Header, HTTPException, Query
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict
 
@@ -78,8 +78,24 @@ class ReportDeleteResponse(BaseModel):
         }
     },
 )
-def export_pdf(project_id: str, body: ExportRequest):
-    """Generate a PDF report for a project."""
+def export_pdf(
+    project_id: str,
+    body: ExportRequest,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+):
+    """Generate a PDF report for a project.
+
+    ``Idempotency-Key`` (API-07): a retry with the same key and payload
+    returns the already-generated file without regenerating; the same key
+    with a different payload is a 409.
+    """
+    from apkg.server.idempotency import fingerprint_payload, normalize_key
+
+    try:
+        idem_key = normalize_key(idempotency_key)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    idem_fingerprint = fingerprint_payload({"type": body.type, "lang": body.lang}) if idem_key else None
     project = _manager.get_project(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
@@ -102,13 +118,42 @@ def export_pdf(project_id: str, body: ExportRequest):
     filename = f"{body.type}_report.pdf"
     output_path = exports_dir / filename
 
+    # API-07 replay: same key + same payload returns the existing file.
+    if idem_key:
+        prior = _manager.find_report_by_idempotency_key(project_id, idem_key)
+        if prior is not None:
+            if prior.get("idempotency_fingerprint") != idem_fingerprint:
+                raise HTTPException(
+                    status_code=409,
+                    detail="Idempotency-Key already used with a different payload",
+                )
+            prior_path = exports_dir / str(prior.get("filename") or filename)
+            if prior_path.is_file():
+                payload = prior_path.read_bytes()
+                return _with_checksum(
+                    FileResponse(
+                        path=str(prior_path),
+                        filename=str(prior.get("filename") or filename),
+                        media_type="application/pdf",
+                        headers={"Content-Language": language},
+                    ),
+                    payload,
+                )
+
     try:
         pdf_bytes = pdf_lang_metadata(_generate_pdf(model, body.type), language)
         output_path.write_bytes(pdf_bytes)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"PDF generation failed: {str(e)}")
 
-    _manager.add_report_record(project_id, body.type, filename, len(pdf_bytes))
+    _manager.add_report_record(
+        project_id,
+        body.type,
+        filename,
+        len(pdf_bytes),
+        idempotency_key=idem_key,
+        idempotency_fingerprint=idem_fingerprint,
+    )
 
     return _with_checksum(
         FileResponse(

@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Header, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, ConfigDict
 
 from apkg.workspace import WorkspaceManager
@@ -154,8 +154,23 @@ def _set_active_job(project_id: str, **fields: Any) -> dict[str, Any]:
 
 
 @router.post("/projects/{project_id}/analyze", response_model=AnalysisTriggerResponse)
-async def trigger_analysis(project_id: str):
-    """Trigger analysis for a project via background worker."""
+async def trigger_analysis(
+    project_id: str,
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+):
+    """Trigger analysis for a project via background worker.
+
+    ``Idempotency-Key`` (API-07): a retry with the same key and payload
+    returns the original job instead of starting a second analysis; the
+    same key with a different payload target is a 409.
+    """
+    from apkg.server.idempotency import job_params_for_idempotency, normalize_key
+
+    try:
+        idem_key = normalize_key(idempotency_key)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    idem_params = job_params_for_idempotency("analysis", project_id, idem_key, {"project_id": project_id})
     project = _manager.get_project(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
@@ -163,6 +178,27 @@ async def trigger_analysis(project_id: str):
     # Re-check the stored path: an allowlist may have been added after the
     # project was registered, or the workspace may have been edited directly.
     project_path = ensure_path_allowed(project.path)
+
+    # API-07: same key + same payload while running -> same job (200 replay).
+    # Checked before the generic 409 so legitimate retries succeed.
+    from apkg.server.app import worker_manager as _wm_for_idem
+
+    if idem_key:
+        prior = _wm_for_idem.queue.find_pending_for("analysis", idempotency_key=idem_key)
+        if prior is not None:
+            if prior.params.get("idempotency_fingerprint") == idem_params.get("idempotency_fingerprint"):
+                _set_active_job(
+                    project_id,
+                    status="running",
+                    progress=prior.progress or "Starting...",
+                    job_id=prior.id,
+                    started_at=prior.started_at or prior.created_at,
+                )
+                return {"status": "started", "project_id": project_id, "job_id": prior.id}
+            raise HTTPException(
+                status_code=409,
+                detail="Idempotency-Key already used with a different payload",
+            )
 
     if project_id in _active_jobs and _active_jobs[project_id].get("status") == "running":
         raise HTTPException(status_code=409, detail="Analysis already running")
@@ -193,7 +229,11 @@ async def trigger_analysis(project_id: str):
     try:
         job_id = await worker_manager.submit(
             job_type="analysis",
-            params={"project_id": project_id, "path": str(project_path)},
+            params={
+                "project_id": project_id,
+                "path": str(project_path),
+                **idem_params,
+            },
             priority=JobPriority.CRITICAL,
             deduplicate=True,
         )
