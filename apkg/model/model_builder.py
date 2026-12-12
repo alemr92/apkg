@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -152,6 +153,74 @@ def _entity_metadata(kind: str) -> dict[str, str]:
 
 def _as_list(value: Any) -> list[Any]:
     return [] if value is None else list(value)
+
+
+def _short_hash(*parts: Any) -> str:
+    """Stable 12-char digest of the given parts (MODEL-03 determinism)."""
+    raw = "\x1f".join("" if p is None else str(p) for p in parts)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:12]
+
+
+def entity_id(kind: str, name: str, file: str, line: int | None) -> str:
+    """Canonical, deterministic ID for a model entity.
+
+    Derived only from ``kind + normalized file + qualified name + line`` so
+    the same entity keeps the same ID across runs and machines. Two classes
+    with the same name in different files (or packages) never collide; a
+    same-name/same-file pair still differs by line.
+    """
+    normalized_file = str(file or "").replace("\\", "/").strip()
+    qualified = str(name or "")
+    digest = _short_hash(kind, normalized_file, qualified, int(line or 0))
+    return f"entity:{kind}:{digest}"
+
+
+def finding_id(
+    category: str,
+    entity: str,
+    rule: str,
+    file: str,
+    line: int | None,
+) -> str:
+    """Canonical, deterministic ID for a finding (MODEL-03).
+
+    Same finding re-detected on the next run yields the same ID, which is
+    what baseline comparison and suppression matching will key on.
+    """
+    normalized_file = str(file or "").replace("\\", "/").strip()
+    digest = _short_hash(category, entity, rule, normalized_file, int(line or 0))
+    return f"finding:{category}:{digest}"
+
+
+def attach_entity_ids(model: dict[str, Any]) -> dict[str, Any]:
+    """Stamp every entity/class with its canonical ``entity_id`` in place."""
+    entities = model.get("entities") or {}
+    for bucket, items in entities.items():
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if isinstance(item, dict) and "entity_id" not in item:
+                item["entity_id"] = entity_id(
+                    str(bucket),
+                    str(item.get("name") or ""),
+                    str(item.get("file") or item.get("file_path") or ""),
+                    item.get("line"),
+                )
+    universal = model.get("universal") or {}
+    for item in universal.get("classes") or []:
+        if isinstance(item, dict) and "entity_id" not in item:
+            span = item.get("source_span") or {}
+            line = item.get("line")
+            if line is None and isinstance(span, dict):
+                line = span.get("start_line")
+            kind = str(item.get("kind") or item.get("type") or "class")
+            item["entity_id"] = entity_id(
+                kind,
+                str(item.get("name") or ""),
+                str(item.get("file") or item.get("file_path") or ""),
+                line,
+            )
+    return model
 
 
 def _text(value: Any, default: str = "") -> str:
@@ -1102,6 +1171,10 @@ class ModelBuilder:
             except Exception:
                 # Si falla la detección de stack, continuar sin ella
                 pass
+
+        # Canonical IDs (MODEL-03) before validation so the published model
+        # always carries stable entity identifiers.
+        attach_entity_ids(model)
 
         self._validate(model)
         return model

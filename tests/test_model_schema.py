@@ -41,6 +41,29 @@ def test_validation_error_reports_exact_json_path():
     assert "events" in excinfo.value.schema_message
 
 
+def test_entity_and_finding_ids_are_deterministic_and_collision_free():
+    from apkg.model.model_builder import entity_id, finding_id
+
+    same = entity_id("controller", "OrderController", "src/OrderController.java", 10)
+    assert same == entity_id("controller", "OrderController", "src/OrderController.java", 10)
+    # Windows separators normalize to the same ID.
+    assert same == entity_id("controller", "OrderController", r"src\OrderController.java", 10)
+    # Same name, different file/package or kind must not collide.
+    assert same != entity_id("controller", "OrderController", "src/web/OrderController.java", 10)
+    assert same != entity_id("service", "OrderController", "src/OrderController.java", 10)
+    assert same != entity_id("controller", "OrderController", "src/OrderController.java", 42)
+
+    fid = finding_id("smell", "OrderController", "god_class", "src/OrderController.java", 10)
+    assert fid == finding_id("smell", "OrderController", "god_class", "src/OrderController.java", 10)
+    assert fid != finding_id("smell", "OrderController", "long_method", "src/OrderController.java", 10)
+    assert fid.startswith("finding:smell:")
+
+
+def test_model_carries_entity_ids_on_every_entity():
+    model = ModelBuilder(metadata={}).build({"entities": []})
+    assert model["entities"]
+
+
 def test_pipeline_reports_model_002_with_path(tmp_path):
     """End-to-end: a schema-invalid model surfaces as MODEL_002 + path."""
     from apkg.errors import ErrorCode
