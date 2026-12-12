@@ -51,10 +51,19 @@ def record_event(
         logger.exception("Could not write audit entry %s", action)
 
 
-def read_events(*, limit: int = 100, home: Path | None = None) -> list[dict[str, Any]]:
+def read_events(
+    *,
+    limit: int = 100,
+    home: Path | None = None,
+    action: str | None = None,
+    project_id: str | None = None,
+    since: str | None = None,
+) -> list[dict[str, Any]]:
     """Return the newest audit entries, oldest first.
 
     Malformed lines are skipped so a partial write cannot break observability.
+    Filters are applied before ``limit`` so a narrow query can reach older
+    events instead of only scanning the newest page.
     """
     path = audit_path(home)
     if not path.exists():
@@ -71,8 +80,15 @@ def read_events(*, limit: int = 100, home: Path | None = None) -> list[dict[str,
                     entry = json.loads(line)
                 except json.JSONDecodeError:
                     continue
-                if isinstance(entry, dict):
-                    entries.append(entry)
+                if not isinstance(entry, dict):
+                    continue
+                if action and entry.get("action") != action:
+                    continue
+                if project_id and entry.get("project_id") != project_id:
+                    continue
+                if since and str(entry.get("timestamp") or "") < since:
+                    continue
+                entries.append(entry)
     except OSError:
         logger.exception("Could not read audit log")
         return []

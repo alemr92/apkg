@@ -83,6 +83,23 @@ def test_read_events_returns_newest_entries_and_skips_bad_lines(tmp_path):
     assert [event["action"] for event in events] == ["analysis.started"]
 
 
+def test_read_events_filters_before_limit(tmp_path):
+    record_event("project.deleted", project_id="p1", home=tmp_path)
+    record_event("analysis.started", project_id="p2", home=tmp_path)
+    record_event("project.deleted", project_id="p2", home=tmp_path)
+
+    by_action = read_events(action="project.deleted", home=tmp_path)
+    by_project = read_events(project_id="p2", home=tmp_path)
+    since = read_events(since="9999-01-01T00:00:00+00:00", home=tmp_path)
+
+    assert [event["project_id"] for event in by_action] == ["p1", "p2"]
+    assert [event["action"] for event in by_project] == [
+        "analysis.started",
+        "project.deleted",
+    ]
+    assert since == []
+
+
 def test_read_events_on_missing_log_returns_empty(tmp_path):
     assert read_events(home=tmp_path) == []
 

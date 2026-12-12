@@ -15,6 +15,20 @@ _manager = WorkspaceManager()
 @router.get("/audit")
 def list_audit_events(
     limit: int = Query(100, ge=1, le=500),
+    action: str | None = Query(None, description="Exact action name, e.g. project.deleted"),
+    project_id: str | None = Query(None, description="Only events for one project"),
+    since: str | None = Query(
+        None,
+        description="ISO-8601 timestamp; older events are excluded",
+    ),
 ) -> dict[str, list[dict[str, Any]]]:
-    """Return the newest audit entries (oldest first)."""
-    return {"events": read_events(limit=limit, home=_manager.home)}
+    """Return audit entries, oldest first, with optional filters."""
+    return {
+        "events": read_events(
+            limit=limit,
+            home=_manager.home,
+            action=action,
+            project_id=project_id,
+            since=since,
+        )
+    }
