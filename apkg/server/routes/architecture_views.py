@@ -1,4 +1,5 @@
 """Architecture View API routes — generate and export C4 views."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -23,13 +24,23 @@ _engine = ViewExportEngine()
 discover_generators()
 
 
+class ArchitectureViewTypeInfo(BaseModel):
+    """Metadata for one available architecture view type."""
+
+    type: str
+    title: str
+    description: str = ""
+
+
 class ArchitectureViewListResponse(BaseModel):
-    """Available architecture view types."""
-    views: list[str]
+    """Available architecture view types (with titles/descriptions)."""
+
+    views: list[ArchitectureViewTypeInfo]
 
 
 class ArchitectureViewResponse(BaseModel):
     """Generated architecture view payload."""
+
     model_config = ConfigDict(extra="allow")
 
 

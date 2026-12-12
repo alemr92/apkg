@@ -28,10 +28,16 @@ export interface AnalysisTriggerResponse {
 }
 
 export interface ArchitectureViewListResponse {
-  views: string[];
+  views: ArchitectureViewTypeInfo[];
 }
 
 export type ArchitectureViewResponse = Record<string, unknown>;
+
+export interface ArchitectureViewTypeInfo {
+  type: string;
+  title: string;
+  description?: string;
+}
 
 export interface BaselineDiffResponse {
   baseline_snapshot_id?: string | null;
