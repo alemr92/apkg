@@ -1,9 +1,10 @@
 """Report schedule API — local, in-process delivery of generated PDFs."""
+
 from __future__ import annotations
 
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from apkg.server.report_scheduler import run_schedule
@@ -59,9 +60,13 @@ class RunScheduleResponse(BaseModel):
 
 
 @router.get("/report-schedules", response_model=list[ReportScheduleResponse])
-def list_report_schedules(project_id: str | None = None):
-    """List recurring report schedules, newest first."""
-    return _manager.list_report_schedules(project_id=project_id)
+def list_report_schedules(
+    project_id: str | None = None,
+    limit: int = Query(100, ge=1, le=1000),
+    offset: int = Query(0, ge=0),
+):
+    """List recurring report schedules, newest first (API-08)."""
+    return _manager.list_report_schedules(project_id=project_id, limit=limit, offset=offset)
 
 
 @router.post("/report-schedules", response_model=ReportScheduleResponse)
@@ -69,9 +74,7 @@ def create_report_schedule(body: ReportScheduleCreate):
     """Create an enabled recurring report for a real project."""
     if not _manager.get_project(body.project_id):
         raise HTTPException(status_code=404, detail="Project not found")
-    return _manager.add_report_schedule(
-        body.project_id, body.report_type, body.interval_hours
-    )
+    return _manager.add_report_schedule(body.project_id, body.report_type, body.interval_hours)
 
 
 @router.patch("/report-schedules/{schedule_id}", response_model=ReportScheduleResponse)
@@ -91,6 +94,7 @@ def update_report_schedule(schedule_id: str, body: ReportScheduleUpdate):
 
 class ScheduleDeleteResponse(BaseModel):
     """Result of deleting a report schedule."""
+
     status: str = "deleted"
 
 

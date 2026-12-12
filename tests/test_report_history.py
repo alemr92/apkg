@@ -34,20 +34,32 @@ def test_report_records_are_listed_newest_first(fresh_manager):
     assert records[0]["size_bytes"] == 2048
 
 
+def test_list_reports_paginates_with_limit_and_offset(client, fresh_manager):
+    project = fresh_manager.register_project("paged", ".")
+    for index in range(3):
+        fresh_manager.add_report_record(project.id, "audit", f"audit-{index}.pdf", 100 + index)
+
+    first_page = client.get("/api/reports", params={"limit": 2, "offset": 0}).json()
+    second_page = client.get("/api/reports", params={"limit": 2, "offset": 2}).json()
+
+    assert len(first_page) == 2
+    assert len(second_page) == 1
+    assert {r["id"] for r in first_page}.isdisjoint({r["id"] for r in second_page})
+    # Out-of-range pagination params are rejected, not silently clamped.
+    assert client.get("/api/reports", params={"limit": 0}).status_code == 422
+    assert client.get("/api/reports", params={"offset": -1}).status_code == 422
+
+
 def test_delete_report_record(fresh_manager):
     project = fresh_manager.register_project("reports", ".")
-    record = fresh_manager.add_report_record(
-        project.id, "technical", "technical_report.pdf", 512
-    )
+    record = fresh_manager.add_report_record(project.id, "technical", "technical_report.pdf", 512)
 
     assert fresh_manager.delete_report(record["id"]) is True
     assert fresh_manager.delete_report(record["id"]) is False
     assert fresh_manager.list_reports() == []
 
 
-def test_export_records_history_and_downloads_without_duplicating(
-    client, fresh_manager, monkeypatch
-):
+def test_export_records_history_and_downloads_without_duplicating(client, fresh_manager, monkeypatch):
     project = fresh_manager.register_project("exports", ".")
     monkeypatch.setattr(
         fresh_manager,
@@ -56,9 +68,7 @@ def test_export_records_history_and_downloads_without_duplicating(
     )
     monkeypatch.setattr(exports, "_generate_pdf", lambda model, kind: b"%PDF-1.4 test")
 
-    response = client.post(
-        f"/api/projects/{project.id}/export", json={"type": "audit"}
-    )
+    response = client.post(f"/api/projects/{project.id}/export", json={"type": "audit"})
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/pdf"
 

@@ -427,13 +427,18 @@ def get_project_model(project_id: str, request: Request):
 
 
 @router.get("/projects/{project_id}/history", response_model=list[HistoryEntryResponse])
-def get_project_history(project_id: str):
-    """Get analysis history for a project."""
+def get_project_history(
+    project_id: str,
+    limit: int = Query(20, ge=1, le=1000),
+    offset: int = Query(0, ge=0),
+):
+    """Get analysis history for a project, newest first (API-08)."""
     project = _manager.get_project(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
-    return _manager.get_history(project_id)
+    entries = _manager.get_history(project_id, limit=limit + offset)
+    return entries[offset : offset + limit]
 
 
 # ─── Snapshot / Timeline endpoints ────────────────────────────────────
@@ -452,10 +457,10 @@ def get_project_timeline(project_id: str, dimensions: bool = False):
 @router.get("/projects/{project_id}/snapshots", response_model=list[SnapshotResponse])
 def list_project_snapshots(
     project_id: str,
-    limit: int = 50,
-    offset: int = 0,
+    limit: int = Query(50, ge=1, le=1000),
+    offset: int = Query(0, ge=0),
 ):
-    """List snapshots for a project."""
+    """List snapshots for a project, newest first (API-08)."""
     project = _manager.get_project(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")

@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, ConfigDict
 
@@ -105,9 +105,13 @@ def export_pdf(project_id: str, body: ExportRequest):
 
 
 @router.get("/reports", response_model=list[ReportRecord])
-def list_reports(project_id: str | None = None, limit: int = 100):
-    """List persisted PDF report metadata, newest first."""
-    return _manager.list_reports(project_id=project_id, limit=limit)
+def list_reports(
+    project_id: str | None = None,
+    limit: int = Query(100, ge=1, le=1000),
+    offset: int = Query(0, ge=0),
+):
+    """List persisted PDF report metadata, newest first (API-08)."""
+    return _manager.list_reports(project_id=project_id, limit=limit, offset=offset)
 
 
 @router.get(

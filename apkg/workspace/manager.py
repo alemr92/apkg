@@ -1,4 +1,5 @@
 """Workspace Manager — CRUD for projects and workspace filesystem."""
+
 from __future__ import annotations
 
 import json
@@ -39,6 +40,7 @@ def _atomic_write_text(path: Path, text: str) -> None:
 @dataclass
 class WorkspaceSnapshot:
     """A historical snapshot of an architecture analysis."""
+
     id: str
     project_id: str
     score: float | None = None
@@ -74,6 +76,7 @@ class WorkspaceSnapshot:
 @dataclass
 class Project:
     """Registered project metadata."""
+
     id: str
     name: str
     path: str
@@ -94,6 +97,7 @@ class Project:
 
 class WorkspaceManager:
     """Manages project workspaces and persistence."""
+
     _model_cache: dict[str, dict[str, Any]] = {}
 
     def __init__(self, apkg_home: Path | None = None):
@@ -117,9 +121,7 @@ class WorkspaceManager:
         """List all registered projects."""
         self.backfill_project_languages()
         with get_connection(self.db_path) as conn:
-            rows = conn.execute(
-                "SELECT * FROM projects ORDER BY updated_at DESC"
-            ).fetchall()
+            rows = conn.execute("SELECT * FROM projects ORDER BY updated_at DESC").fetchall()
             return [Project(**dict(row)) for row in rows]
 
     def _read_model_language(self, project_id: str) -> str | None:
@@ -131,7 +133,7 @@ class WorkspaceManager:
             data = json.loads(model_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             return None
-        detection = ((data.get("metadata") or {}).get("detection") or {})
+        detection = (data.get("metadata") or {}).get("detection") or {}
         language = detection.get("language") if isinstance(detection, dict) else None
         name = language.get("name") if isinstance(language, dict) else None
         return str(name) if name else None
@@ -163,26 +165,20 @@ class WorkspaceManager:
     def get_project(self, project_id: str) -> Project | None:
         """Get a project by ID."""
         with get_connection(self.db_path) as conn:
-            row = conn.execute(
-                "SELECT * FROM projects WHERE id = ?", (project_id,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
             return Project(**dict(row)) if row else None
 
     def get_project_by_path(self, path: str) -> Project | None:
         """Get a project by source path."""
         normalized = str(Path(path).resolve())
         with get_connection(self.db_path) as conn:
-            row = conn.execute(
-                "SELECT * FROM projects WHERE path = ?", (normalized,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM projects WHERE path = ?", (normalized,)).fetchone()
             return Project(**dict(row)) if row else None
 
     def get_project_by_name(self, name: str) -> Project | None:
         """Get a project by name."""
         with get_connection(self.db_path) as conn:
-            row = conn.execute(
-                "SELECT * FROM projects WHERE name = ?", (name,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM projects WHERE name = ?", (name,)).fetchone()
             return Project(**dict(row)) if row else None
 
     def register_project(self, name: str, path: str) -> Project:
@@ -211,11 +207,19 @@ class WorkspaceManager:
                    classes_count, endpoints_count, smells_count,
                    last_analysis_at, created_at, updated_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (project.id, project.name, project.path,
-                 project.score, project.grade,
-                 project.classes_count, project.endpoints_count,
-                 project.smells_count, project.last_analysis_at,
-                 project.created_at, project.updated_at),
+                (
+                    project.id,
+                    project.name,
+                    project.path,
+                    project.score,
+                    project.grade,
+                    project.classes_count,
+                    project.endpoints_count,
+                    project.smells_count,
+                    project.last_analysis_at,
+                    project.created_at,
+                    project.updated_at,
+                ),
             )
 
         # Create workspace directory
@@ -231,7 +235,9 @@ class WorkspaceManager:
         return project
 
     def update_project_stats(
-        self, project_id: str, *,
+        self,
+        project_id: str,
+        *,
         score: float | None = None,
         grade: str | None = None,
         classes_count: int | None = None,
@@ -353,7 +359,9 @@ class WorkspaceManager:
         return snapshot_path
 
     def add_history_entry(
-        self, project_id: str, *,
+        self,
+        project_id: str,
+        *,
         score: float | None = None,
         grade: str | None = None,
         classes_count: int = 0,
@@ -370,8 +378,7 @@ class WorkspaceManager:
                    (id, project_id, score, grade, classes_count, endpoints_count,
                     duration_seconds, analyzed_at)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-                (entry_id, project_id, score, grade,
-                 classes_count, endpoints_count, duration_seconds, now),
+                (entry_id, project_id, score, grade, classes_count, endpoints_count, duration_seconds, now),
             )
 
     def get_history(self, project_id: str, limit: int = 20) -> list[dict[str, Any]]:
@@ -388,7 +395,11 @@ class WorkspaceManager:
     # ─── Report history ──────────────────────────────────────────────
 
     def add_report_record(
-        self, project_id: str, report_type: str, filename: str, size_bytes: int,
+        self,
+        project_id: str,
+        report_type: str,
+        filename: str,
+        size_bytes: int,
     ) -> dict[str, Any]:
         """Persist metadata for a generated PDF report."""
         record_id = str(uuid.uuid4())
@@ -410,10 +421,14 @@ class WorkspaceManager:
         }
 
     def list_reports(
-        self, project_id: str | None = None, limit: int = 100,
+        self,
+        project_id: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
     ) -> list[dict[str, Any]]:
-        """List generated report metadata, newest first."""
-        limit = max(1, min(int(limit), 500))
+        """List generated report metadata, newest first (API-08)."""
+        safe_limit = max(1, min(int(limit), 1000))
+        safe_offset = max(0, int(offset))
         with get_connection(self.db_path) as conn:
             if project_id:
                 rows = conn.execute(
@@ -421,25 +436,23 @@ class WorkspaceManager:
                        FROM report_history r
                        JOIN projects p ON p.id = r.project_id
                        WHERE r.project_id = ?
-                       ORDER BY r.created_at DESC LIMIT ?""",
-                    (project_id, limit),
+                       ORDER BY r.created_at DESC LIMIT ? OFFSET ?""",
+                    (project_id, safe_limit, safe_offset),
                 ).fetchall()
             else:
                 rows = conn.execute(
                     """SELECT r.*, p.name AS project_name
                        FROM report_history r
                        JOIN projects p ON p.id = r.project_id
-                       ORDER BY r.created_at DESC LIMIT ?""",
-                    (limit,),
+                       ORDER BY r.created_at DESC LIMIT ? OFFSET ?""",
+                    (safe_limit, safe_offset),
                 ).fetchall()
             return [dict(row) for row in rows]
 
     def delete_report(self, report_id: str) -> bool:
         """Delete a report history record. Returns True when it existed."""
         with get_connection(self.db_path) as conn:
-            cursor = conn.execute(
-                "DELETE FROM report_history WHERE id = ?", (report_id,)
-            )
+            cursor = conn.execute("DELETE FROM report_history WHERE id = ?", (report_id,))
             return cursor.rowcount > 0
 
     # ─── Report schedules ────────────────────────────────────────────
@@ -457,7 +470,10 @@ class WorkspaceManager:
             return dict(row) if row else None
 
     def add_report_schedule(
-        self, project_id: str, report_type: str, interval_hours: int,
+        self,
+        project_id: str,
+        report_type: str,
+        interval_hours: int,
     ) -> dict[str, Any]:
         """Create an enabled schedule and compute its first run."""
         schedule_id = str(uuid.uuid4())
@@ -482,9 +498,14 @@ class WorkspaceManager:
         return self.get_report_schedule(schedule_id) or {}
 
     def list_report_schedules(
-        self, project_id: str | None = None,
+        self,
+        project_id: str | None = None,
+        limit: int = 100,
+        offset: int = 0,
     ) -> list[dict[str, Any]]:
-        """List schedules with their project names, newest first."""
+        """List schedules with their project names, newest first (API-08)."""
+        safe_limit = max(1, min(int(limit), 1000))
+        safe_offset = max(0, int(offset))
         with get_connection(self.db_path) as conn:
             if project_id:
                 rows = conn.execute(
@@ -492,15 +513,16 @@ class WorkspaceManager:
                        FROM report_schedules s
                        JOIN projects p ON p.id = s.project_id
                        WHERE s.project_id = ?
-                       ORDER BY s.created_at DESC""",
-                    (project_id,),
+                       ORDER BY s.created_at DESC LIMIT ? OFFSET ?""",
+                    (project_id, safe_limit, safe_offset),
                 ).fetchall()
             else:
                 rows = conn.execute(
                     """SELECT s.*, p.name AS project_name
                        FROM report_schedules s
                        JOIN projects p ON p.id = s.project_id
-                       ORDER BY s.created_at DESC"""
+                       ORDER BY s.created_at DESC LIMIT ? OFFSET ?""",
+                    (safe_limit, safe_offset),
                 ).fetchall()
             return [dict(row) for row in rows]
 
@@ -516,11 +538,7 @@ class WorkspaceManager:
             return None
 
         now = datetime.now(timezone.utc)
-        interval = (
-            max(1, int(interval_hours))
-            if interval_hours is not None
-            else int(existing["interval_hours"])
-        )
+        interval = max(1, int(interval_hours)) if interval_hours is not None else int(existing["interval_hours"])
         was_enabled = bool(existing["enabled"])
         will_enable = bool(enabled) if enabled is not None else was_enabled
 
@@ -543,13 +561,12 @@ class WorkspaceManager:
     def delete_report_schedule(self, schedule_id: str) -> bool:
         """Delete a schedule. Returns True when it existed."""
         with get_connection(self.db_path) as conn:
-            cursor = conn.execute(
-                "DELETE FROM report_schedules WHERE id = ?", (schedule_id,)
-            )
+            cursor = conn.execute("DELETE FROM report_schedules WHERE id = ?", (schedule_id,))
             return cursor.rowcount > 0
 
     def due_report_schedules(
-        self, now: datetime | None = None,
+        self,
+        now: datetime | None = None,
     ) -> list[dict[str, Any]]:
         """Return enabled schedules whose next run is due."""
         moment = now or datetime.now(timezone.utc)
@@ -596,7 +613,9 @@ class WorkspaceManager:
     # ─── Snapshot CRUD ───────────────────────────────────────────────
 
     def save_snapshot_to_db(
-        self, project_id: str, model: dict[str, Any],
+        self,
+        project_id: str,
+        model: dict[str, Any],
         duration_seconds: float = 0,
     ) -> WorkspaceSnapshot:
         """Save a full snapshot to the database after analysis."""
@@ -653,13 +672,9 @@ class WorkspaceManager:
         if isinstance(arch, dict):
             arch_smells = arch.get("smells", {})
             if isinstance(arch_smells, dict) and isinstance(arch_smells.get("detected"), list):
-                arch_smell_list = [
-                    smell for smell in arch_smells["detected"] if isinstance(smell, dict)
-                ]
+                arch_smell_list = [smell for smell in arch_smells["detected"] if isinstance(smell, dict)]
         smell_block = model.get("smell_analysis", {})
-        code_smell_list = (
-            smell_block.get("smells", []) if isinstance(smell_block, dict) else []
-        )
+        code_smell_list = smell_block.get("smells", []) if isinstance(smell_block, dict) else []
 
         def _smells_by_entity(smells: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
             grouped: dict[str, list[dict[str, Any]]] = {}
@@ -670,37 +685,31 @@ class WorkspaceManager:
             return grouped
 
         arch_by_entity = _smells_by_entity(arch_smell_list)
-        code_by_entity = _smells_by_entity(
-            [smell for smell in code_smell_list if isinstance(smell, dict)]
-        )
+        code_by_entity = _smells_by_entity([smell for smell in code_smell_list if isinstance(smell, dict)])
         layers: dict[str, dict[str, int]] = {}
         if isinstance(layer_entities, dict):
             for layer_name, items in layer_entities.items():
                 if not isinstance(items, list):
                     continue
                 names = {item.get("name") for item in items if isinstance(item, dict)}
-                arch_layer_smells = [
-                    smell for name in names for smell in arch_by_entity.get(name, [])
-                ]
-                code_layer_smells = [
-                    smell for name in names for smell in code_by_entity.get(name, [])
-                ]
+                arch_layer_smells = [smell for name in names for smell in arch_by_entity.get(name, [])]
+                code_layer_smells = [smell for name in names for smell in code_by_entity.get(name, [])]
                 layers[layer_name] = {
                     "entities": len(items),
                     "smells": len(arch_layer_smells),
                     "code_smells": len(code_layer_smells),
-                    "critical": sum(
-                        1
-                        for smell in code_layer_smells
-                        if smell.get("severity") == "critical"
-                    ),
+                    "critical": sum(1 for smell in code_layer_smells if smell.get("severity") == "critical"),
                 }
 
         summary = {
-            "score": score, "grade": grade,
-            "classes_count": classes_count, "endpoints_count": endpoints_count,
-            "smells_count": smells_count, "entities_count": entities_count,
-            "relations_count": relations_count, "cycles_count": cycles_count,
+            "score": score,
+            "grade": grade,
+            "classes_count": classes_count,
+            "endpoints_count": endpoints_count,
+            "smells_count": smells_count,
+            "entities_count": entities_count,
+            "relations_count": relations_count,
+            "cycles_count": cycles_count,
             "hotspots_count": hotspots_count,
             "layers": layers,
             "duration_seconds": duration_seconds,
@@ -738,22 +747,37 @@ class WorkspaceManager:
                     complexity_score, coupling_score, maintainability_score, cohesion_score,
                     snapshot_size_bytes, fingerprint, analyzed_at, summary_json)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (snapshot.id, snapshot.project_id,
-                 snapshot.score, snapshot.grade,
-                 snapshot.classes_count, snapshot.endpoints_count, snapshot.smells_count,
-                 snapshot.entities_count, snapshot.relations_count,
-                 snapshot.cycles_count, snapshot.hotspots_count,
-                 snapshot.complexity_score, snapshot.coupling_score,
-                 snapshot.maintainability_score, snapshot.cohesion_score,
-                 snapshot.snapshot_size_bytes, snapshot.fingerprint,
-                 snapshot.analyzed_at, snapshot.summary_json),
+                (
+                    snapshot.id,
+                    snapshot.project_id,
+                    snapshot.score,
+                    snapshot.grade,
+                    snapshot.classes_count,
+                    snapshot.endpoints_count,
+                    snapshot.smells_count,
+                    snapshot.entities_count,
+                    snapshot.relations_count,
+                    snapshot.cycles_count,
+                    snapshot.hotspots_count,
+                    snapshot.complexity_score,
+                    snapshot.coupling_score,
+                    snapshot.maintainability_score,
+                    snapshot.cohesion_score,
+                    snapshot.snapshot_size_bytes,
+                    snapshot.fingerprint,
+                    snapshot.analyzed_at,
+                    snapshot.summary_json,
+                ),
             )
 
         self.enforce_retention(project_id)
         return snapshot
 
     def get_snapshots(
-        self, project_id: str, limit: int = 50, offset: int = 0,
+        self,
+        project_id: str,
+        limit: int = 50,
+        offset: int = 0,
     ) -> list[WorkspaceSnapshot]:
         """Get paginated snapshots for a project, newest first."""
         with get_connection(self.db_path) as conn:
@@ -778,17 +802,13 @@ class WorkspaceManager:
     def get_snapshot(self, snapshot_id: str) -> WorkspaceSnapshot | None:
         """Get a single snapshot by ID."""
         with get_connection(self.db_path) as conn:
-            row = conn.execute(
-                "SELECT * FROM snapshots WHERE id = ?", (snapshot_id,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM snapshots WHERE id = ?", (snapshot_id,)).fetchone()
             return WorkspaceSnapshot(**dict(row)) if row else None
 
     def delete_snapshots(self, project_id: str) -> int:
         """Delete all snapshots for a project. Returns count deleted."""
         with get_connection(self.db_path) as conn:
-            cursor = conn.execute(
-                "DELETE FROM snapshots WHERE project_id = ?", (project_id,)
-            )
+            cursor = conn.execute("DELETE FROM snapshots WHERE project_id = ?", (project_id,))
             return cursor.rowcount
 
     def update_project_retention(self, project_id: str, keep_snapshots: int) -> bool:
@@ -857,7 +877,10 @@ class WorkspaceManager:
         return self.get_snapshot(snapshot_id)
 
     def prune_snapshots(
-        self, project_id: str, keep: int, keep_baseline: bool = True,
+        self,
+        project_id: str,
+        keep: int,
+        keep_baseline: bool = True,
     ) -> int:
         """Delete old snapshots while keeping the newest ``keep`` and baselines.
 
@@ -874,10 +897,7 @@ class WorkspaceManager:
             if not rows:
                 return 0
 
-            protected = {
-                row["id"] for row in rows
-                if keep_baseline and row["is_baseline"]
-            }
+            protected = {row["id"] for row in rows if keep_baseline and row["is_baseline"]}
             keep_ids = set(protected)
             for row in rows[:keep]:
                 keep_ids.add(row["id"])
@@ -901,19 +921,17 @@ class WorkspaceManager:
         return self.prune_snapshots(project_id, project.keep_snapshots)
 
     def get_snapshot_timeline(
-        self, project_id: str, dimensions: bool = False,
+        self,
+        project_id: str,
+        dimensions: bool = False,
     ) -> list[dict[str, Any]]:
         """Get timeline data for dashboard consumption."""
         with get_connection(self.db_path) as conn:
             select = "analyzed_at, score, grade, classes_count, endpoints_count, smells_count"
             if dimensions:
-                select += (
-                    ", complexity_score, coupling_score, maintainability_score,"
-                    " cohesion_score, summary_json"
-                )
+                select += ", complexity_score, coupling_score, maintainability_score," " cohesion_score, summary_json"
             rows = conn.execute(
-                f"SELECT {select} FROM snapshots "
-                "WHERE project_id = ? ORDER BY analyzed_at ASC",
+                f"SELECT {select} FROM snapshots " "WHERE project_id = ? ORDER BY analyzed_at ASC",
                 (project_id,),
             ).fetchall()
             timeline: list[dict[str, Any]] = []
@@ -931,14 +949,19 @@ class WorkspaceManager:
             return timeline
 
     def compare_snapshots(
-        self, snapshot_a: WorkspaceSnapshot, snapshot_b: WorkspaceSnapshot,
+        self,
+        snapshot_a: WorkspaceSnapshot,
+        snapshot_b: WorkspaceSnapshot,
     ) -> dict[str, Any]:
         """Compare two snapshots and return a diff."""
+
         def _delta(a_v: float | int | None, b_v: float | int | None) -> dict:
             a = float(a_v or 0)
             b = float(b_v or 0)
             return {
-                "from": a, "to": b, "delta": round(b - a, 2),
+                "from": a,
+                "to": b,
+                "delta": round(b - a, 2),
                 "trend": "up" if b > a else ("down" if b < a else "stable"),
                 "pct_change": round(((b - a) / a * 100), 1) if a != 0 else None,
             }
@@ -980,9 +1003,7 @@ class WorkspaceManager:
         from .secrets import decrypt_secret
 
         with get_connection(self.db_path) as conn:
-            row = conn.execute(
-                "SELECT value FROM credentials WHERE key = ?", (key,)
-            ).fetchone()
+            row = conn.execute("SELECT value FROM credentials WHERE key = ?", (key,)).fetchone()
             return decrypt_secret(row["value"], self.home) if row else None
 
     def set_credential(self, key: str, value: str) -> None:
@@ -995,4 +1016,3 @@ class WorkspaceManager:
                 "INSERT OR REPLACE INTO credentials (key, value) VALUES (?, ?)",
                 (key, encrypted),
             )
-
