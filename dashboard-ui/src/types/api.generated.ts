@@ -52,6 +52,11 @@ export interface BlastRadiusResponse {
   hops: Record<string, string[]>;
 }
 
+export interface Body_restore_workspace_api_workspace_restore_post {
+  archive: string;
+  target: string;
+}
+
 export interface BrowseFilesystemResponse {
   current_path: string;
   parent_path?: string | null;
@@ -281,6 +286,12 @@ export interface ReportScheduleResponse {
 export interface ReportScheduleUpdate {
   enabled?: boolean | null;
   interval_hours?: number | null;
+}
+
+export interface RestoreResponse {
+  restored: string[];
+  target: string;
+  archive_sha256: string;
 }
 
 export interface RetentionUpdate {
@@ -685,6 +696,10 @@ export interface ApiOperations {
     request: never;
     response: WorkerStatusResponse;
   };
+  "get /api/workspace/backup": {
+    request: never;
+    response: unknown;
+  };
   "patch /api/projects/{project_id}": {
     request: ProjectUpdate;
     response: ProjectResponse;
@@ -784,6 +799,10 @@ export interface ApiOperations {
   "post /api/worker/jobs/{job_id}/cancel": {
     request: never;
     response: WorkerJobCancelResponse;
+  };
+  "post /api/workspace/restore": {
+    request: never;
+    response: RestoreResponse;
   };
   "put /api/projects/{project_id}/retention": {
     request: RetentionUpdate;

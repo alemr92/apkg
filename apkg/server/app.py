@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from .routes import projects, analysis, exports, git_routes, integrations, ai, audit
+from .routes import backup as backup_routes
 from .routes import report_schedules
 from .routes.analysis_ext import router as analysis_ext_router
 from .routes.vulnerabilities import router as vulnerabilities_router
@@ -206,6 +207,7 @@ def create_app() -> FastAPI:
     app.include_router(architecture_views_router, prefix="/api")
     app.include_router(capabilities_router, prefix="/api")
     app.include_router(report_schedules.router, prefix="/api")
+    app.include_router(backup_routes.router, prefix="/api")
 
     class HealthResponse(BaseModel):
         status: str
