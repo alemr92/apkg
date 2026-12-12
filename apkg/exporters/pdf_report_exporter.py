@@ -17,6 +17,7 @@ try:
     from pygments import lex as _pygments_lex
     from pygments.lexers import get_lexer_by_name as _get_lexer
     from pygments.token import Token as _Token
+
     _PYGMENTS_OK = True
 except ImportError:
     _PYGMENTS_OK = False
@@ -52,30 +53,29 @@ from .summary_json_exporter import SummaryJSONExporter
 from .pdf_enrichment_helper import enrich_pdf_with_architecture_analysis
 from .pdf_advanced_metrics import render_advanced_metrics_section
 
-
 # ─── Pygments token → color (light background) ───────────────────────────────
 
 _TOKEN_COLORS: dict[Any, str] = {}
 if _PYGMENTS_OK:
     _TOKEN_COLORS = {
-        _Token.Keyword:              "#2563eb",
-        _Token.Keyword.Declaration:  "#2563eb",
-        _Token.Keyword.Namespace:    "#7c3aed",
-        _Token.Keyword.Type:         "#2563eb",
-        _Token.Name.Class:           "#7c3aed",
-        _Token.Name.Decorator:       "#d97706",
-        _Token.Name.Builtin:         "#7c3aed",
-        _Token.Name.Function:        "#0f766e",
-        _Token.String:               "#16a34a",
-        _Token.String.Doc:           "#64748b",
-        _Token.Comment:              "#64748b",
-        _Token.Comment.Single:       "#64748b",
-        _Token.Comment.Multiline:    "#64748b",
-        _Token.Literal.Number:       "#0891b2",
+        _Token.Keyword: "#2563eb",
+        _Token.Keyword.Declaration: "#2563eb",
+        _Token.Keyword.Namespace: "#7c3aed",
+        _Token.Keyword.Type: "#2563eb",
+        _Token.Name.Class: "#7c3aed",
+        _Token.Name.Decorator: "#d97706",
+        _Token.Name.Builtin: "#7c3aed",
+        _Token.Name.Function: "#0f766e",
+        _Token.String: "#16a34a",
+        _Token.String.Doc: "#64748b",
+        _Token.Comment: "#64748b",
+        _Token.Comment.Single: "#64748b",
+        _Token.Comment.Multiline: "#64748b",
+        _Token.Literal.Number: "#0891b2",
         _Token.Literal.Number.Integer: "#0891b2",
         _Token.Literal.Number.Float: "#0891b2",
-        _Token.Operator:             "#374151",
-        _Token.Punctuation:          "#374151",
+        _Token.Operator: "#374151",
+        _Token.Punctuation: "#374151",
     }
 
 
@@ -102,28 +102,28 @@ NOT_CAPTURED = "No capturado"
 NO_METHODS_DETECTED = "Sin métodos detectados"
 DISTINCT_METHOD_LABEL = "Método"
 SIGNAL_LABEL = "Señal"
-DARK  = colors.HexColor(THEME.text)          # #0f172a — texto principal
-MID   = colors.HexColor(THEME.text_muted)    # #334155 — texto secundario
-LIGHT = colors.HexColor(THEME.text_muted)    # alias compat
-BG    = colors.HexColor(THEME.bg)            # #f8fafc — fondo página
-CARD  = colors.HexColor(THEME.border)        # #cbd5e1 — borde tarjeta
+DARK = colors.HexColor(THEME.text)  # #0f172a — texto principal
+MID = colors.HexColor(THEME.text_muted)  # #334155 — texto secundario
+LIGHT = colors.HexColor(THEME.text_muted)  # alias compat
+BG = colors.HexColor(THEME.bg)  # #f8fafc — fondo página
+CARD = colors.HexColor(THEME.border)  # #cbd5e1 — borde tarjeta
 # Tonos suaves: para fondos de tarjetas con texto oscuro
-BLUE  = colors.HexColor(THEME.info_soft)     # #dbeafe
+BLUE = colors.HexColor(THEME.info_soft)  # #dbeafe
 GREEN = colors.HexColor(THEME.success_soft)  # #dcfce7
 AMBER = colors.HexColor(THEME.warning_soft)  # #fef3c7
-TEAL  = colors.HexColor(THEME.teal_soft)     # #ccfbf1
-ROSE  = colors.HexColor(THEME.danger_soft)   # #ffe4e6
+TEAL = colors.HexColor(THEME.teal_soft)  # #ccfbf1
+ROSE = colors.HexColor(THEME.danger_soft)  # #ffe4e6
 # Tonos fuertes: para fondos con texto blanco (diagramas, gráficos)
-BLUE_S  = colors.HexColor(THEME.info)        # #2563eb
-GREEN_S = colors.HexColor(THEME.success)     # #2a9d8f
-AMBER_S = colors.HexColor(THEME.warning)     # #d97706
-TEAL_S  = colors.HexColor(THEME.teal)        # #14b8a6
-ROSE_S  = colors.HexColor(THEME.danger)      # #e11d48
+BLUE_S = colors.HexColor(THEME.info)  # #2563eb
+GREEN_S = colors.HexColor(THEME.success)  # #2a9d8f
+AMBER_S = colors.HexColor(THEME.warning)  # #d97706
+TEAL_S = colors.HexColor(THEME.teal)  # #14b8a6
+ROSE_S = colors.HexColor(THEME.danger)  # #e11d48
 
 
 def _summary(model: dict[str, Any]) -> dict[str, Any]:
     summary = json.loads(SummaryJSONExporter().export(model))
-    
+
     # Enrich with architecture_analysis if available
     if "architecture_analysis" in model:
         arch_analysis = enrich_pdf_with_architecture_analysis(model)
@@ -131,7 +131,7 @@ def _summary(model: dict[str, Any]) -> dict[str, Any]:
             # Merge architecture_analysis data into summary
             if "architecture" not in summary:
                 summary["architecture"] = {}
-            
+
             # Update score with new data
             summary["architecture"]["score"] = arch_analysis.get("score", {})
             summary["architecture"]["graph"] = arch_analysis.get("graph", {})
@@ -139,28 +139,28 @@ def _summary(model: dict[str, Any]) -> dict[str, Any]:
             summary["architecture"]["insights_new"] = arch_analysis.get("insights", {})
             summary["architecture"]["recommendations"] = arch_analysis.get("recommendations", [])
             summary["architecture"]["has_enriched_analysis"] = True
-    
+
     # Add technology stack to overview if available
     if "technology_stack" in model:
         try:
             stack = model["technology_stack"]
             frameworks = stack.get("frameworks", [])
             libraries = stack.get("libraries", [])
-            
+
             # Build summary text
             stack_parts = []
             if frameworks:
                 stack_parts.append(", ".join(frameworks[:3]))
             if libraries and len(libraries) > 0:
                 stack_parts.append(f"+ {len(libraries)} libs")
-            
+
             summary_text = " ".join(stack_parts) if stack_parts else "No detectado"
             stack["summary"] = summary_text
-            
+
             summary["overview"]["technology_stack"] = stack
         except Exception:
             pass
-    
+
     return summary
 
 
@@ -365,7 +365,11 @@ def _heading(title: str, subtitle: str = "", level: int = 0) -> list[Any]:
     else:
         style_name = "subsubsection"
     heading = Paragraph(_escape(title), STYLES[style_name])
-    heading._bookmark_name = title  # type: ignore[attr-defined]
+    # EXP-12: ReportLab outline entries need a stable, unique destination
+    # key; titles repeat across sections (e.g. per-app headings), so the
+    # bookmark name is slugified title + a document-unique suffix.
+    slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or "section"
+    heading._bookmark_name = slug  # type: ignore[attr-defined]
     items: list[Any] = [heading]
     if subtitle:
         items.append(Paragraph(_escape(subtitle), STYLES["section_sub"]))
@@ -408,15 +412,15 @@ def _table(headers: list[str], rows: list[list[str]], col_widths: list[float] | 
                 value_str = value_str[:500] + f"... (truncated {len(value_str)-500} chars)"
             processed_row.append(Paragraph(_escape(value_str), STYLES["small"]))
         data.append(processed_row)
-    
+
     # Usar LongTable para tablas grandes que pueden dividirse entre páginas
     use_long_table = len(rows) > 15
-    
+
     if use_long_table:
         table = LongTable(data, colWidths=col_widths, repeatRows=1)
     else:
         table = Table(data, colWidths=col_widths)
-    
+
     table.setStyle(
         TableStyle(
             [
@@ -539,35 +543,67 @@ class _ReportDocTemplate(SimpleDocTemplate):
         self._toc = toc
         self.report_page_title = page_title
         self._bookmark_index = 0
+        self._used_bookmarks: set[str] = set()
+        self._outline_level = -1
 
     def afterFlowable(self, flowable):  # type: ignore[override]
         if not isinstance(flowable, Paragraph):
             return
-        style_name = getattr(flowable.style, "name", "")
+        # Styles are named APKGSection/APKGSubsection/APKGSubsubsection
+        # (see _styles); the old check compared against the dict keys
+        # ("section", ...) which never matched, so no outline/TOC entry
+        # was ever emitted (EXP-12).
+        style_name = getattr(flowable.style, "name", "").lower()
         text = flowable.getPlainText()
         level = None
-        if style_name == "section":
+        if (
+            style_name.endswith("section")
+            and not style_name.endswith("subsection")
+            and not style_name.endswith("subsubsection")
+        ):
             level = 0
-        elif style_name == "subsection":
-            level = 1
-        elif style_name == "subsubsection":
+        elif style_name.endswith("subsubsection"):
             level = 2
+        elif style_name.endswith("subsection"):
+            level = 1
         if level is None:
             return
-        bookmark_name = getattr(flowable, "_bookmark_name", None) or f"bookmark_{self._bookmark_index}"
+        # EXP-12: destination keys must be unique per document — repeated
+        # section titles (per-app headings) would alias onto one outline
+        # entry. Dedupe with a numeric suffix; multiBuild replays flowables
+        # across passes, so the used-set resets per pass instead of minting
+        # new names on every pass.
+        base = getattr(flowable, "_bookmark_name", None) or f"heading-{self._bookmark_index}"
+        bookmark_name = base
+        suffix = 2
+        while bookmark_name in self._used_bookmarks:
+            bookmark_name = f"{base}-{suffix}"
+            suffix += 1
+        self._used_bookmarks.add(bookmark_name)
         self._bookmark_index += 1
         self.canv.bookmarkPage(bookmark_name)
-        self.canv.addOutlineEntry(text, bookmark_name, level=level, closed=False)
+        # ReportLab forbids level jumps greater than +1 (e.g. first heading
+        # is a subsection before any section). Clamp to the next legal
+        # level instead of crashing the export.
+        effective_level = min(level, self._outline_level + 1)
+        if effective_level < 0:
+            effective_level = 0
+        self.canv.addOutlineEntry(text, bookmark_name, level=effective_level, closed=False)
+        self._outline_level = effective_level
         if self._toc is not None:
             self.notify("TOCEntry", (level, text, self.page))
 
+    def handle_documentBegin(self) -> None:  # type: ignore[override]
+        # multiBuild runs several passes; each pass re-emits bookmarks, so
+        # the dedupe set must restart from empty to keep names stable.
+        self._used_bookmarks = set()
+        self._bookmark_index = 0
+        self._outline_level = -1
+        super().handle_documentBegin()
+
 
 def _entity_method_rows(item: dict[str, Any]) -> list[str]:
-    methods = [
-        _text(method, "").strip()
-        for method in item.get("methods", []) or []
-        if _text(method, "").strip()
-    ]
+    methods = [_text(method, "").strip() for method in item.get("methods", []) or [] if _text(method, "").strip()]
     return methods or [NO_METHODS_DETECTED]
 
 
@@ -610,7 +646,7 @@ def _entity_overview_table(items: list[dict[str, Any]], kind_label: str) -> Tabl
         source = item.get("source", {}) or {}
         # Limitar métodos mostrados a 4 para evitar celdas gigantes
         all_methods = item.get("methods", [])
-        
+
         # BUGFIX: Los nombres de métodos pueden venir como strings serializados de dicts
         # Extraer el nombre real de cada método
         method_names = []
@@ -621,26 +657,30 @@ def _entity_overview_table(items: list[dict[str, Any]], kind_label: str) -> Tabl
                 if isinstance(method_name, str) and method_name.startswith("{"):
                     try:
                         import ast
+
                         method_dict = ast.literal_eval(method_name)
                         method_name = method_dict.get("name", method_name)
                     except:
                         # Si falla el parseo, extraer el nombre con regex
                         import re
+
                         match = re.search(r"'name':\s*'([^']+)'", method_name)
                         if match:
                             method_name = match.group(1)
                 method_names.append(method_name)
             elif isinstance(method, str):
                 method_names.append(method)
-        
+
         methods_display = ", ".join(method_names[:4]) if method_names else "Sin métodos"
         if len(method_names) > 4:
             methods_display += f" (+{len(method_names) - 4} más)"
-        
+
         if kind_label == "controllers":
             endpoint_count = len(item.get("endpoints", []) or [])
-            methods_display = f"{methods_display} | {endpoint_count} endpoint(s)" if method_names else f"{endpoint_count} endpoint(s)"
-        
+            methods_display = (
+                f"{methods_display} | {endpoint_count} endpoint(s)" if method_names else f"{endpoint_count} endpoint(s)"
+            )
+
         rows.append(
             [
                 item.get("name", "Desconocido"),
@@ -652,7 +692,11 @@ def _entity_overview_table(items: list[dict[str, Any]], kind_label: str) -> Tabl
         )
     if not rows:
         rows = [["Sin entidades capturadas", "", "", "", ""]]
-    return _table(["Nombre", "Archivo", "Línea", "Métodos / detalle", "Confianza"], rows, [35 * mm, 43 * mm, 18 * mm, 68 * mm, 18 * mm])
+    return _table(
+        ["Nombre", "Archivo", "Línea", "Métodos / detalle", "Confianza"],
+        rows,
+        [35 * mm, 43 * mm, 18 * mm, 68 * mm, 18 * mm],
+    )
 
 
 def _entity_detail_block(item: dict[str, Any], kind_label: str) -> list[Any]:
@@ -660,116 +704,136 @@ def _entity_detail_block(item: dict[str, Any], kind_label: str) -> list[Any]:
     methods = _entity_method_rows(item)
     method_profiles = _as_list(item.get("method_profiles", []))
     method_summary = item.get("method_summary", {}) or {}
-    
+
     # Get description if available (from DescriptionGenerator)
     description = item.get("description", {}) or {}
     has_description = bool(description)
-    
+
     details = []
-    
+
     # Add narrative summary if available
     if has_description and description.get("summary"):
-        details.extend([
-            Paragraph("<b>Descripción</b>", STYLES["subsection"]),
-            Paragraph(_escape(description.get("summary", "")), STYLES["body"]),
-            Spacer(1, 4),
-        ])
+        details.extend(
+            [
+                Paragraph("<b>Descripción</b>", STYLES["subsection"]),
+                Paragraph(_escape(description.get("summary", "")), STYLES["body"]),
+                Spacer(1, 4),
+            ]
+        )
     else:
-        details.extend([
-            Paragraph(_escape(item.get("summary", "")), STYLES["body"]),
-            Spacer(1, 3),
-        ])
-    
+        details.extend(
+            [
+                Paragraph(_escape(item.get("summary", "")), STYLES["body"]),
+                Spacer(1, 3),
+            ]
+        )
+
     # Add responsibilities if available
     if has_description and description.get("responsibilities"):
         responsibilities = description.get("responsibilities", [])
         if responsibilities:
-            details.extend([
-                Paragraph("<b>Responsabilidades</b>", STYLES["subsection"]),
-                Spacer(1, 2),
-                *_bullet_list(responsibilities),
-                Spacer(1, 4),
-            ])
-    
+            details.extend(
+                [
+                    Paragraph("<b>Responsabilidades</b>", STYLES["subsection"]),
+                    Spacer(1, 2),
+                    *_bullet_list(responsibilities),
+                    Spacer(1, 4),
+                ]
+            )
+
     # Basic information table
-    details.extend([
-        Paragraph("<b>Información General</b>", STYLES["subsection"]),
-        Spacer(1, 2),
-        _key_value_table(
-            [
-                ["Archivo", _text(source.get("file"), NOT_CAPTURED)],
-                ["Línea", _text(source.get("line"), "?")],
-                ["Rol", _text(item.get("role"), "")],
-                ["Responsabilidad", _text(item.get("responsibility"), "")],
-                ["Pista de lectura", _text(item.get("reading_hint"), "")],
-                ["Confianza", f"{_text(item.get('confidence'), '0')}"],
-            ],
-            [36 * mm, 140 * mm],
-        ),
-        Spacer(1, 4),
-    ])
-    
+    details.extend(
+        [
+            Paragraph("<b>Información General</b>", STYLES["subsection"]),
+            Spacer(1, 2),
+            _key_value_table(
+                [
+                    ["Archivo", _text(source.get("file"), NOT_CAPTURED)],
+                    ["Línea", _text(source.get("line"), "?")],
+                    ["Rol", _text(item.get("role"), "")],
+                    ["Responsabilidad", _text(item.get("responsibility"), "")],
+                    ["Pista de lectura", _text(item.get("reading_hint"), "")],
+                    ["Confianza", f"{_text(item.get('confidence'), '0')}"],
+                ],
+                [36 * mm, 140 * mm],
+            ),
+            Spacer(1, 4),
+        ]
+    )
+
     # Add dependencies description if available
     if has_description and description.get("dependencies_description"):
-        details.extend([
-            Paragraph("<b>Dependencias</b>", STYLES["subsection"]),
-            Paragraph(_escape(description.get("dependencies_description", "")), STYLES["body"]),
-            Spacer(1, 4),
-        ])
-    
+        details.extend(
+            [
+                Paragraph("<b>Dependencias</b>", STYLES["subsection"]),
+                Paragraph(_escape(description.get("dependencies_description", "")), STYLES["body"]),
+                Spacer(1, 4),
+            ]
+        )
+
     # Add complexity assessment if available
     if has_description and description.get("complexity_assessment"):
         complexity = description.get("complexity_assessment", "")
         complexity_color = ROSE if "Alta" in complexity else (AMBER if "Media" in complexity else GREEN)
-        details.extend([
-            Paragraph("<b>Complejidad</b>", STYLES["subsection"]),
-            _pill_table([("Evaluación", complexity, complexity_color)]),
-            Spacer(1, 4),
-        ])
-    
+        details.extend(
+            [
+                Paragraph("<b>Complejidad</b>", STYLES["subsection"]),
+                _pill_table([("Evaluación", complexity, complexity_color)]),
+                Spacer(1, 4),
+            ]
+        )
+
     # Add risks if available
     if has_description and description.get("risks"):
         risks = description.get("risks", [])
         if risks:
-            details.extend([
-                Paragraph("<b>Riesgos Identificados</b>", STYLES["subsection"]),
-                Spacer(1, 2),
-                *_bullet_list(risks),
-                Spacer(1, 4),
-            ])
-    
+            details.extend(
+                [
+                    Paragraph("<b>Riesgos Identificados</b>", STYLES["subsection"]),
+                    Spacer(1, 2),
+                    *_bullet_list(risks),
+                    Spacer(1, 4),
+                ]
+            )
+
     # Add recommendations if available
     if has_description and description.get("recommendations"):
         recommendations = description.get("recommendations", [])
         if recommendations:
-            details.extend([
-                Paragraph("<b>Recomendaciones</b>", STYLES["subsection"]),
-                Spacer(1, 2),
-                *_bullet_list(recommendations),
-                Spacer(1, 4),
-            ])
-    
+            details.extend(
+                [
+                    Paragraph("<b>Recomendaciones</b>", STYLES["subsection"]),
+                    Spacer(1, 2),
+                    *_bullet_list(recommendations),
+                    Spacer(1, 4),
+                ]
+            )
+
     # Key methods with descriptions
     if has_description and description.get("key_methods"):
         key_methods = description.get("key_methods", [])
         if key_methods:
-            details.extend([
-                Paragraph("<b>Métodos Clave</b>", STYLES["subsection"]),
-                Spacer(1, 2),
-            ])
+            details.extend(
+                [
+                    Paragraph("<b>Métodos Clave</b>", STYLES["subsection"]),
+                    Spacer(1, 2),
+                ]
+            )
             for method_info in key_methods:
                 method_name = method_info.get("name", "")
                 method_desc = method_info.get("description", "")
                 details.append(Paragraph(f"• <b>{_escape(method_name)}</b>: {_escape(method_desc)}", STYLES["body"]))
                 details.append(Spacer(1, 2))
             details.append(Spacer(1, 2))
-    
+
     # All methods table
-    details.extend([
-        Paragraph("Métodos detectados", STYLES["subsection"]),
-        _method_table(method_profiles or methods),
-    ])
-    
+    details.extend(
+        [
+            Paragraph("Métodos detectados", STYLES["subsection"]),
+            _method_table(method_profiles or methods),
+        ]
+    )
+
     primary_intent = _text(method_summary.get("primary_intent"), "")
     top_methods = _as_list(method_summary.get("top_methods", []))
     if primary_intent or top_methods:
@@ -792,26 +856,44 @@ def _entity_detail_block(item: dict[str, Any], kind_label: str) -> list[Any]:
                 [
                     Spacer(1, 4),
                     Paragraph("Endpoints asociados", STYLES["subsection"]),
-                    *_bullet_list([f"{ep.get('method', 'DESCONOCIDO')} {ep.get('route', '/')}: {ep.get('description', '')}" for ep in endpoints]),
+                    *_bullet_list(
+                        [
+                            f"{ep.get('method', 'DESCONOCIDO')} {ep.get('route', '/')}: {ep.get('description', '')}"
+                            for ep in endpoints
+                        ]
+                    ),
                 ]
             )
     return details
 
 
-def _cover_story(overview: dict[str, Any], traceability: dict[str, Any], architecture: dict[str, Any] = None) -> list[Any]:
+def _cover_story(
+    overview: dict[str, Any], traceability: dict[str, Any], architecture: dict[str, Any] = None
+) -> list[Any]:
     # Banda de color en la parte superior de la portada
     header = Table(
-        [[Paragraph(f"<b>APKG v{_escape(traceability['apkg_version'])}</b> · Análisis de proyecto", STYLES["table_header"])]],
+        [
+            [
+                Paragraph(
+                    f"<b>APKG v{_escape(traceability['apkg_version'])}</b> · Análisis de proyecto",
+                    STYLES["table_header"],
+                )
+            ]
+        ],
         colWidths=[178 * mm],
     )
-    header.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), BLUE_S),
-        ("LEFTPADDING", (0, 0), (-1, -1), 12),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 12),
-        ("TOPPADDING", (0, 0), (-1, -1), 9),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
-    ]))
-    
+    header.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), BLUE_S),
+                ("LEFTPADDING", (0, 0), (-1, -1), 12),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+                ("TOPPADDING", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
+
     story = [
         header,
         Spacer(1, 10),
@@ -819,21 +901,26 @@ def _cover_story(overview: dict[str, Any], traceability: dict[str, Any], archite
         Paragraph(_escape(overview["project_name"]), STYLES["cover_title"]),
         Paragraph(_escape(overview["summary"]), STYLES["cover_body"]),
         Spacer(1, 6),
-        _key_value_table([
-            ["Fecha de análisis", traceability["generated_at"]],
-            ["Versión APKG", traceability["apkg_version"]],
-            ["Analizado por", "APKG — Automatic Project Knowledge Graph"],
-            ["Fidelidad", traceability["fidelity"]],
-        ], [42 * mm, 130 * mm]),
+        _key_value_table(
+            [
+                ["Fecha de análisis", traceability["generated_at"]],
+                ["Versión APKG", traceability["apkg_version"]],
+                ["Analizado por", "APKG — Automatic Project Knowledge Graph"],
+                ["Fidelidad", traceability["fidelity"]],
+            ],
+            [42 * mm, 130 * mm],
+        ),
         Spacer(1, 10),
-        _pill_table([
-            ("Idioma", overview["language"], BLUE),
-            ("Frameworks", ", ".join(overview["frameworks"]) or "Desconocido", GREEN),
-            ("Herramienta de build", overview["build_tool"], AMBER),
-        ]),
+        _pill_table(
+            [
+                ("Idioma", overview["language"], BLUE),
+                ("Frameworks", ", ".join(overview["frameworks"]) or "Desconocido", GREEN),
+                ("Herramienta de build", overview["build_tool"], AMBER),
+            ]
+        ),
         Spacer(1, 8),
     ]
-    
+
     # Add architecture score if available
     arch = architecture or {}
     if arch.get("has_enriched_analysis"):
@@ -841,7 +928,7 @@ def _cover_story(overview: dict[str, Any], traceability: dict[str, Any], archite
         overall = score.get("overall", 0)
         grade = score.get("grade", "F")
         health = score.get("health_status", "Desconocido")
-        
+
         def _score_color(s: int) -> colors.Color:
             if s >= 85:
                 return GREEN
@@ -851,32 +938,40 @@ def _cover_story(overview: dict[str, Any], traceability: dict[str, Any], archite
                 return AMBER
             else:
                 return ROSE
-        
-        story.extend([
-            Spacer(1, 4),
-            Paragraph("<b>📊 ARCHITECTURE HEALTH SCORE</b>", STYLES["subsection"]),
-            Spacer(1, 3),
-            _metric_cards([
-                ("Score Global", f"{overall}/100", f"Grado: {grade}", _score_color(int(overall))),
-                ("Estado", health, "Salud arquitectónica", _score_color(int(overall))),
-            ]),
-            Spacer(1, 4),
-        ])
-    
+
+        story.extend(
+            [
+                Spacer(1, 4),
+                Paragraph("<b>📊 ARCHITECTURE HEALTH SCORE</b>", STYLES["subsection"]),
+                Spacer(1, 3),
+                _metric_cards(
+                    [
+                        ("Score Global", f"{overall}/100", f"Grado: {grade}", _score_color(int(overall))),
+                        ("Estado", health, "Salud arquitectónica", _score_color(int(overall))),
+                    ]
+                ),
+                Spacer(1, 4),
+            ]
+        )
+
     # Original metrics
-    story.extend([
-        _metric_cards([
-            ("Archivos Java", str(overview["java_files"]), "Archivos analizados", BLUE),
-            ("Líneas de código", str(overview["code_lines"]), "Estimación total", GREEN),
-            ("Confianza", overview["confidence"], "Puntuación heurística", AMBER),
-            ("Duración", overview["analysis_duration"], "Tiempo de análisis", TEAL),
-        ]),
-        Spacer(1, 8),
-        Paragraph(_escape(overview["analysis_scope"]), STYLES["body"]),
-        HRFlowable(width="100%", color=CARD, thickness=0.8),
-        PageBreak(),
-    ])
-    
+    story.extend(
+        [
+            _metric_cards(
+                [
+                    ("Archivos Java", str(overview["java_files"]), "Archivos analizados", BLUE),
+                    ("Líneas de código", str(overview["code_lines"]), "Estimación total", GREEN),
+                    ("Confianza", overview["confidence"], "Puntuación heurística", AMBER),
+                    ("Duración", overview["analysis_duration"], "Tiempo de análisis", TEAL),
+                ]
+            ),
+            Spacer(1, 8),
+            Paragraph(_escape(overview["analysis_scope"]), STYLES["body"]),
+            HRFlowable(width="100%", color=CARD, thickness=0.8),
+            PageBreak(),
+        ]
+    )
+
     return story
 
 
@@ -891,7 +986,9 @@ def _toc_story(toc: TableOfContents) -> list[Any]:
 
 def _intro_story(overview: dict[str, Any]) -> list[Any]:
     return [
-        *_heading("Qué te da este informe", "Un recorrido legible desde el análisis generado hasta el onboarding.", level=0),
+        *_heading(
+            "Qué te da este informe", "Un recorrido legible desde el análisis generado hasta el onboarding.", level=0
+        ),
         *_bullet_list(overview["takeaways"]),
         Spacer(1, 8),
         *_heading("Mapa de lectura", "Usa este orden para orientar a una persona nueva rápidamente.", level=0),
@@ -915,13 +1012,15 @@ def _methodology_story() -> list[Any]:
     ]
 
 
-def _executive_summary_story(overview: dict[str, Any], communications: dict[str, Any], architecture: dict[str, Any] = None) -> list[Any]:
+def _executive_summary_story(
+    overview: dict[str, Any], communications: dict[str, Any], architecture: dict[str, Any] = None
+) -> list[Any]:
     story = [
         *_heading("Resumen ejecutivo", "Lectura de una sola pasada para decidir dónde profundizar primero.", level=0),
         Paragraph(_escape(overview["summary"]), STYLES["body"]),
         Spacer(1, 4),
     ]
-    
+
     # Add architecture health summary if available
     arch = architecture or {}
     if arch.get("has_enriched_analysis"):
@@ -929,21 +1028,21 @@ def _executive_summary_story(overview: dict[str, Any], communications: dict[str,
         overall = score.get("overall", 0)
         grade = score.get("grade", "F")
         health = score.get("health_status", "Desconocido")
-        
+
         smells = arch.get("smells_new", {})
         total_smells = smells.get("total", 0)
         critical_smells = smells.get("critical_count", 0)
-        
+
         insights_data = arch.get("insights_new", {})
         summary_insights = insights_data.get("summary", {})
         risks_count = summary_insights.get("by_type", {}).get("risk", 0)
-        
+
         # Get hotspots from graph data
         graph = arch.get("graph", {})
         hotspots = graph.get("hotspots", [])[:3]  # Top 3 hotspots
         hotspot_names = [h.get("name", "") if isinstance(h, dict) else str(h) for h in hotspots]
         hotspots_text = ", ".join(hotspot_names) if hotspot_names else "Sin hotspots detectados"
-        
+
         # Get stack info from overview
         stack_info = overview.get("technology_stack", {})
         frameworks = stack_info.get("frameworks", [])
@@ -952,32 +1051,50 @@ def _executive_summary_story(overview: dict[str, Any], communications: dict[str,
             stack_summary = ", ".join(frameworks[:3])
         if not stack_summary:
             stack_summary = "No detectado"
-        
-        story.extend([
-            Paragraph("<b>Vista rápida del sistema</b>", STYLES["subsection"]),
-            Spacer(1, 3),
-            _table(
-                ["Aspecto", "Estado"],
-                [
-                    ["Stack Tecnológico", stack_summary],
-                    ["Score Arquitectónico", f"{overall}/100 (Grado {grade}) - {health}"],
-                    ["Smells Detectados", f"{total_smells} total ({critical_smells} críticos)" if total_smells > 0 else "✅ Sin smells detectados"],
-                    ["Riesgos Identificados", f"{risks_count} riesgos arquitectónicos" if risks_count > 0 else "✅ Sin riesgos identificados"],
-                    ["Hotspots de Complejidad", hotspots_text],
-                    ["Flujo dominante", communications["summary"]],
-                ],
-                [48 * mm, 129 * mm],
-            ),
-            Spacer(1, 6),
-        ])
-        
+
+        story.extend(
+            [
+                Paragraph("<b>Vista rápida del sistema</b>", STYLES["subsection"]),
+                Spacer(1, 3),
+                _table(
+                    ["Aspecto", "Estado"],
+                    [
+                        ["Stack Tecnológico", stack_summary],
+                        ["Score Arquitectónico", f"{overall}/100 (Grado {grade}) - {health}"],
+                        [
+                            "Smells Detectados",
+                            (
+                                f"{total_smells} total ({critical_smells} críticos)"
+                                if total_smells > 0
+                                else "✅ Sin smells detectados"
+                            ),
+                        ],
+                        [
+                            "Riesgos Identificados",
+                            (
+                                f"{risks_count} riesgos arquitectónicos"
+                                if risks_count > 0
+                                else "✅ Sin riesgos identificados"
+                            ),
+                        ],
+                        ["Hotspots de Complejidad", hotspots_text],
+                        ["Flujo dominante", communications["summary"]],
+                    ],
+                    [48 * mm, 129 * mm],
+                ),
+                Spacer(1, 6),
+            ]
+        )
+
         # Add top insights
         top_insights = insights_data.get("top", [])[:3]  # Top 3
         if top_insights:
-            story.extend([
-                Paragraph("<b>Hallazgos Clave</b>", STYLES["subsection"]),
-                Spacer(1, 3),
-            ])
+            story.extend(
+                [
+                    Paragraph("<b>Hallazgos Clave</b>", STYLES["subsection"]),
+                    Spacer(1, 3),
+                ]
+            )
             for insight in top_insights:
                 priority = insight.get("priority", "low").upper()
                 title = insight.get("title", "")
@@ -987,14 +1104,16 @@ def _executive_summary_story(overview: dict[str, Any], communications: dict[str,
                 story.append(Paragraph(f"• <b>[{priority}]</b> {_escape(title)}: {_escape(desc)}", STYLES["body"]))
                 story.append(Spacer(1, 2))
             story.append(Spacer(1, 4))
-        
+
         # Add top recommendations
         recommendations = arch.get("recommendations", [])[:5]  # Top 5
         if recommendations:
-            story.extend([
-                Paragraph("<b>Recomendaciones Prioritarias</b>", STYLES["subsection"]),
-                Spacer(1, 3),
-            ])
+            story.extend(
+                [
+                    Paragraph("<b>Recomendaciones Prioritarias</b>", STYLES["subsection"]),
+                    Spacer(1, 3),
+                ]
+            )
             for rec in recommendations:
                 # Handle both old and new recommendation formats
                 if isinstance(rec, dict):
@@ -1004,31 +1123,33 @@ def _executive_summary_story(overview: dict[str, Any], communications: dict[str,
                     if isinstance(priority, str):
                         priority_text = priority
                     else:
-                        priority_text = priority.value if hasattr(priority, 'value') else str(priority)
+                        priority_text = priority.value if hasattr(priority, "value") else str(priority)
                 else:
                     title = str(rec)
                     priority_text = "MEDIUM"
                     category = ""
-                
+
                 cat_label = f" [{category}]" if category else ""
                 story.append(Paragraph(f"• <b>{priority_text}{cat_label}</b>: {_escape(title)}", STYLES["body"]))
                 story.append(Spacer(1, 2))
             story.append(Spacer(1, 4))
     else:
         # Original table
-        story.extend([
-            _table(
-                ["Señal", "Lectura rápida"],
-                [
-                    ["Entrada principal", overview["takeaways"][0]],
-                    ["Flujo dominante", communications["summary"]],
-                    ["Criterio de lectura", overview["takeaways"][1]],
-                ],
-                [48 * mm, 129 * mm],
-            ),
-            Spacer(1, 8),
-        ])
-    
+        story.extend(
+            [
+                _table(
+                    ["Señal", "Lectura rápida"],
+                    [
+                        ["Entrada principal", overview["takeaways"][0]],
+                        ["Flujo dominante", communications["summary"]],
+                        ["Criterio de lectura", overview["takeaways"][1]],
+                    ],
+                    [48 * mm, 129 * mm],
+                ),
+                Spacer(1, 8),
+            ]
+        )
+
     return story
 
 
@@ -1110,7 +1231,7 @@ def _score_story(architecture: dict[str, Any]) -> list[Any]:
         health = score_data.get("health_status", "Desconocido")
         dimensions = score_data.get("dimensions", {})
         signals = score_data.get("signals", {})
-        
+
         def _sc(v: int) -> colors.Color:
             if v >= 85:
                 return GREEN
@@ -1120,7 +1241,7 @@ def _score_story(architecture: dict[str, Any]) -> list[Any]:
                 return AMBER
             else:
                 return ROSE
-        
+
         def _sl(v: int) -> str:
             if v >= 85:
                 return "Excelente"
@@ -1130,26 +1251,61 @@ def _score_story(architecture: dict[str, Any]) -> list[Any]:
                 return "Aceptable"
             else:
                 return "Crítico"
-        
+
         return [
-            *_heading("Score arquitectónico", f"Evaluación objetiva de calidad: {overall}/100 (Grado {grade}) - {health}", level=0),
-            _metric_cards([
-                ("Score global", f"{overall}/100", f"Grado: {grade}", _sc(overall)),
-                ("Estado", health, "Salud general", _sc(overall)),
-            ]),
+            *_heading(
+                "Score arquitectónico",
+                f"Evaluación objetiva de calidad: {overall}/100 (Grado {grade}) - {health}",
+                level=0,
+            ),
+            _metric_cards(
+                [
+                    ("Score global", f"{overall}/100", f"Grado: {grade}", _sc(overall)),
+                    ("Estado", health, "Salud general", _sc(overall)),
+                ]
+            ),
             Spacer(1, 4),
             Paragraph("<b>Dimensiones evaluadas</b>", STYLES["subsection"]),
             Spacer(1, 3),
-            _metric_cards([
-                ("Maintainability", f"{int(dimensions.get('maintainability', 0))}/100", _sl(int(dimensions.get('maintainability', 0))), _sc(int(dimensions.get('maintainability', 0)))),
-                ("Modularity", f"{int(dimensions.get('modularity', 0))}/100", _sl(int(dimensions.get('modularity', 0))), _sc(int(dimensions.get('modularity', 0)))),
-                ("Complexity", f"{int(dimensions.get('complexity', 0))}/100", _sl(int(dimensions.get('complexity', 0))), _sc(int(dimensions.get('complexity', 0)))),
-            ]),
+            _metric_cards(
+                [
+                    (
+                        "Maintainability",
+                        f"{int(dimensions.get('maintainability', 0))}/100",
+                        _sl(int(dimensions.get("maintainability", 0))),
+                        _sc(int(dimensions.get("maintainability", 0))),
+                    ),
+                    (
+                        "Modularity",
+                        f"{int(dimensions.get('modularity', 0))}/100",
+                        _sl(int(dimensions.get("modularity", 0))),
+                        _sc(int(dimensions.get("modularity", 0))),
+                    ),
+                    (
+                        "Complexity",
+                        f"{int(dimensions.get('complexity', 0))}/100",
+                        _sl(int(dimensions.get("complexity", 0))),
+                        _sc(int(dimensions.get("complexity", 0))),
+                    ),
+                ]
+            ),
             Spacer(1, 4),
-            _metric_cards([
-                ("Layering", f"{int(dimensions.get('layering', 0))}/100", _sl(int(dimensions.get('layering', 0))), _sc(int(dimensions.get('layering', 0)))),
-                ("Coupling", f"{int(dimensions.get('coupling', 0))}/100", _sl(int(dimensions.get('coupling', 0))), _sc(int(dimensions.get('coupling', 0)))),
-            ]),
+            _metric_cards(
+                [
+                    (
+                        "Layering",
+                        f"{int(dimensions.get('layering', 0))}/100",
+                        _sl(int(dimensions.get("layering", 0))),
+                        _sc(int(dimensions.get("layering", 0))),
+                    ),
+                    (
+                        "Coupling",
+                        f"{int(dimensions.get('coupling', 0))}/100",
+                        _sl(int(dimensions.get("coupling", 0))),
+                        _sc(int(dimensions.get("coupling", 0))),
+                    ),
+                ]
+            ),
             Spacer(1, 6),
             _table(
                 ["Señal de diagnóstico", "Valor"],
@@ -1165,7 +1321,7 @@ def _score_story(architecture: dict[str, Any]) -> list[Any]:
             ),
             Spacer(1, 8),
         ]
-    
+
     # Fallback to original format
     score = architecture.get("score", {}) or {}
     subscores = score.get("subscores", {}) or {}
@@ -1183,18 +1339,24 @@ def _score_story(architecture: dict[str, Any]) -> list[Any]:
         return int(subscores.get(key) or 0)
 
     return [
-        *_heading("Score arquitectónico", "Una lectura compacta de salud estructural, acoplamiento y complejidad.", level=0),
-        _metric_cards([
-            ("Score global", str(overall), severity.upper(), _sc(overall)),
-            ("Acoplamiento", str(_sv("coupling")), _sl(_sv("coupling")), _sc(_sv("coupling"))),
-            ("Modularidad", str(_sv("modularity")), _sl(_sv("modularity")), _sc(_sv("modularity"))),
-        ]),
+        *_heading(
+            "Score arquitectónico", "Una lectura compacta de salud estructural, acoplamiento y complejidad.", level=0
+        ),
+        _metric_cards(
+            [
+                ("Score global", str(overall), severity.upper(), _sc(overall)),
+                ("Acoplamiento", str(_sv("coupling")), _sl(_sv("coupling")), _sc(_sv("coupling"))),
+                ("Modularidad", str(_sv("modularity")), _sl(_sv("modularity")), _sc(_sv("modularity"))),
+            ]
+        ),
         Spacer(1, 4),
-        _metric_cards([
-            ("Complejidad", str(_sv("complexity")), _sl(_sv("complexity")), _sc(_sv("complexity"))),
-            ("Capas", str(_sv("layering")), _sl(_sv("layering")), _sc(_sv("layering"))),
-            ("Inestabilidad", str(_sv("instability")), _sl(_sv("instability")), _sc(_sv("instability"))),
-        ]),
+        _metric_cards(
+            [
+                ("Complejidad", str(_sv("complexity")), _sl(_sv("complexity")), _sc(_sv("complexity"))),
+                ("Capas", str(_sv("layering")), _sl(_sv("layering")), _sc(_sv("layering"))),
+                ("Inestabilidad", str(_sv("instability")), _sl(_sv("instability")), _sc(_sv("instability"))),
+            ]
+        ),
         Spacer(1, 6),
         _table(
             ["Señal de diagnóstico", "Valor"],
@@ -1219,7 +1381,7 @@ def _smells_story(architecture: dict[str, Any]) -> list[Any]:
         smells_data = architecture.get("smells_new", {})
         total = smells_data.get("total", 0)
         detected = smells_data.get("detected", [])
-        
+
         if total == 0:
             return [
                 *_heading("Antipatrones arquitectónicos", "✅ Sin antipatrones detectados en este análisis.", level=0),
@@ -1229,7 +1391,7 @@ def _smells_story(architecture: dict[str, Any]) -> list[Any]:
                 ),
                 Spacer(1, 8),
             ]
-        
+
         story: list[Any] = [
             *_heading(
                 "Antipatrones arquitectónicos",
@@ -1237,7 +1399,7 @@ def _smells_story(architecture: dict[str, Any]) -> list[Any]:
                 level=0,
             ),
         ]
-        
+
         # Group by severity
         by_severity = {}
         for smell in detected:
@@ -1245,29 +1407,26 @@ def _smells_story(architecture: dict[str, Any]) -> list[Any]:
             if sev not in by_severity:
                 by_severity[sev] = []
             by_severity[sev].append(smell)
-        
+
         # Show smells by severity (critical first)
         for severity in ["critical", "high", "medium", "low"]:
             smells_list = by_severity.get(severity, [])
             if not smells_list:
                 continue
-            
-            severity_label = {
-                "critical": "🔴 CRÍTICO",
-                "high": "🟠 ALTO",
-                "medium": "🟡 MEDIO",
-                "low": "🟢 BAJO"
-            }.get(severity, severity.upper())
-            
+
+            severity_label = {"critical": "🔴 CRÍTICO", "high": "🟠 ALTO", "medium": "🟡 MEDIO", "low": "🟢 BAJO"}.get(
+                severity, severity.upper()
+            )
+
             story.extend(_heading(f"Severidad {severity_label}", "", level=1))
-            
+
             for smell in smells_list[:10]:  # Max 10 per severity
                 smell_type = smell.get("type", "unknown")
                 entity = smell.get("entity", "")
                 description = smell.get("description", "")
                 recommendation = smell.get("recommendation", "")
                 confidence = smell.get("confidence", 0.0)
-                
+
                 # Translate smell types to Spanish
                 type_labels = {
                     "god_class": "God Class",
@@ -1275,27 +1434,34 @@ def _smells_story(architecture: dict[str, Any]) -> list[Any]:
                     "fat_service": "Fat Service",
                     "high_complexity": "Alta Complejidad",
                     "excessive_dependencies": "Dependencias Excesivas",
-                    "layer_violation": "Violación de Capas"
+                    "layer_violation": "Violación de Capas",
                 }
-                
+
                 type_label = type_labels.get(smell_type, smell_type)
-                
-                story.append(_key_value_table([
-                    ["Tipo", type_label],
-                    ["Entidad afectada", entity],
-                    ["Descripción", description],
-                    ["Recomendación", recommendation],
-                    ["Confianza", f"{confidence * 100:.0f}%"],
-                ], [40 * mm, 130 * mm]))
+
+                story.append(
+                    _key_value_table(
+                        [
+                            ["Tipo", type_label],
+                            ["Entidad afectada", entity],
+                            ["Descripción", description],
+                            ["Recomendación", recommendation],
+                            ["Confianza", f"{confidence * 100:.0f}%"],
+                        ],
+                        [40 * mm, 130 * mm],
+                    )
+                )
                 story.append(Spacer(1, 4))
-            
+
             if len(smells_list) > 10:
-                story.append(Paragraph(f"<i>... y {len(smells_list) - 10} smell(s) más de esta severidad.</i>", STYLES["note"]))
+                story.append(
+                    Paragraph(f"<i>... y {len(smells_list) - 10} smell(s) más de esta severidad.</i>", STYLES["note"])
+                )
                 story.append(Spacer(1, 4))
-        
+
         story.append(Spacer(1, 8))
         return story
-    
+
     # Fallback to original format
     smells = architecture.get("smells", {}) or {}
     total = int(smells.get("total") or 0)
@@ -1358,7 +1524,13 @@ def _smells_story(architecture: dict[str, Any]) -> list[Any]:
             ]
             for u in unstable[:20]
         ]
-        story.append(_table(["Clase", "Inestabilidad", "Deps. salientes", "Deps. entrantes"], rows, [62 * mm, 30 * mm, 30 * mm, 30 * mm]))
+        story.append(
+            _table(
+                ["Clase", "Inestabilidad", "Deps. salientes", "Deps. entrantes"],
+                rows,
+                [62 * mm, 30 * mm, 30 * mm, 30 * mm],
+            )
+        )
         story.append(Spacer(1, 8))
 
     return story
@@ -1401,7 +1573,7 @@ def _insights_story(architecture: dict[str, Any]) -> list[Any]:
         all_insights = insights_data.get("all", [])
         top_insights = insights_data.get("top", [])
         summary = insights_data.get("summary", {})
-        
+
         if not all_insights:
             story: list[Any] = [
                 *_heading("Insights", "Hallazgos y recomendaciones derivadas del grafo y del score.", level=0),
@@ -1409,11 +1581,11 @@ def _insights_story(architecture: dict[str, Any]) -> list[Any]:
                 Spacer(1, 8),
             ]
             return story
-        
+
         total = summary.get("total", 0)
         by_type = summary.get("by_type", {})
         by_priority = summary.get("by_priority", {})
-        
+
         story: list[Any] = [
             *_heading(
                 "Insights",
@@ -1421,28 +1593,35 @@ def _insights_story(architecture: dict[str, Any]) -> list[Any]:
                 level=0,
             ),
         ]
-        
+
         # Summary table
-        story.append(_table(
-            ["Métrica", "Valor"],
-            [
-                ["Total insights", str(total)],
-                ["Riesgos", str(by_type.get("risk", 0))],
-                ["Observaciones", str(by_type.get("observation", 0))],
-                ["Recomendaciones", str(by_type.get("recommendation", 0))],
-                ["Puntos fuertes", str(by_type.get("strength", 0))],
-                ["Prioridad alta", str(by_priority.get("high", 0))],
-                ["Prioridad media", str(by_priority.get("medium", 0))],
-            ],
-            [60 * mm, 110 * mm],
-        ))
+        story.append(
+            _table(
+                ["Métrica", "Valor"],
+                [
+                    ["Total insights", str(total)],
+                    ["Riesgos", str(by_type.get("risk", 0))],
+                    ["Observaciones", str(by_type.get("observation", 0))],
+                    ["Recomendaciones", str(by_type.get("recommendation", 0))],
+                    ["Puntos fuertes", str(by_type.get("strength", 0))],
+                    ["Prioridad alta", str(by_priority.get("high", 0))],
+                    ["Prioridad media", str(by_priority.get("medium", 0))],
+                ],
+                [60 * mm, 110 * mm],
+            )
+        )
         story.append(Spacer(1, 6))
-        
+
         # Show top insights
         story.extend(_heading("Top Insights (priorizados)", "", level=1))
-        story.append(Paragraph("Los siguientes insights fueron identificados como prioritarios basados en su impacto y confianza.", STYLES["note"]))
+        story.append(
+            Paragraph(
+                "Los siguientes insights fueron identificados como prioritarios basados en su impacto y confianza.",
+                STYLES["note"],
+            )
+        )
         story.append(Spacer(1, 4))
-        
+
         for i, insight in enumerate(top_insights[:10], 1):
             insight_type = insight.get("type", "observation")
             priority = insight.get("priority", "low")
@@ -1452,93 +1631,105 @@ def _insights_story(architecture: dict[str, Any]) -> list[Any]:
             recommendation = insight.get("recommendation", "")
             confidence = insight.get("confidence", 0.0)
             affected = ", ".join(insight.get("affected_entities", [])[:5])
-            
+
             # Icons and labels
-            type_icons = {
-                "risk": "⚠️",
-                "observation": "ℹ️",
-                "recommendation": "💡",
-                "strength": "✅"
-            }
-            
-            priority_labels = {
-                "high": "🔴 ALTA",
-                "medium": "🟡 MEDIA",
-                "low": "🟢 BAJA"
-            }
-            
+            type_icons = {"risk": "⚠️", "observation": "ℹ️", "recommendation": "💡", "strength": "✅"}
+
+            priority_labels = {"high": "🔴 ALTA", "medium": "🟡 MEDIA", "low": "🟢 BAJA"}
+
             icon = type_icons.get(insight_type, "•")
             priority_label = priority_labels.get(priority, priority.upper())
-            
+
             story.append(Paragraph(f"<b>{icon} Insight #{i} - {_escape(title)}</b>", STYLES["subsection"]))
             story.append(Spacer(1, 2))
-            story.append(_key_value_table([
-                ["Tipo", insight_type.upper()],
-                ["Prioridad", priority_label],
-                ["Categoría", category],
-                ["Descripción", description],
-                ["Recomendación", recommendation or "—"],
-                ["Confianza", f"{confidence * 100:.0f}%"],
-                ["Entidades afectadas", affected or "—"],
-            ], [45 * mm, 125 * mm]))
+            story.append(
+                _key_value_table(
+                    [
+                        ["Tipo", insight_type.upper()],
+                        ["Prioridad", priority_label],
+                        ["Categoría", category],
+                        ["Descripción", description],
+                        ["Recomendación", recommendation or "—"],
+                        ["Confianza", f"{confidence * 100:.0f}%"],
+                        ["Entidades afectadas", affected or "—"],
+                    ],
+                    [45 * mm, 125 * mm],
+                )
+            )
             story.append(Spacer(1, 6))
-        
+
         if len(top_insights) > 10:
-            story.append(Paragraph(f"<i>... y {len(top_insights) - 10} insight(s) más disponibles en el análisis completo.</i>", STYLES["note"]))
+            story.append(
+                Paragraph(
+                    f"<i>... y {len(top_insights) - 10} insight(s) más disponibles en el análisis completo.</i>",
+                    STYLES["note"],
+                )
+            )
             story.append(Spacer(1, 4))
-        
+
         story.append(Spacer(1, 8))
         return story
-    
+
     # Fallback to original format
     insights = architecture.get("insights", []) or []
     story: list[Any] = [
         *_heading("Insights", "Hallazgos y recomendaciones derivadas del grafo y del score.", level=0),
         *(
-            _bullet_list([
-                f"{_text(item.get('kind'), 'hallazgo').capitalize()}: {_text(item.get('subject'), 'Desconocido')} — {_text(item.get('message'), '')}"
-                for item in insights
-                if isinstance(item, dict)
-            ])
+            _bullet_list(
+                [
+                    f"{_text(item.get('kind'), 'hallazgo').capitalize()}: {_text(item.get('subject'), 'Desconocido')} — {_text(item.get('message'), '')}"
+                    for item in insights
+                    if isinstance(item, dict)
+                ]
+            )
             if insights
             else [Paragraph("No se generaron insights adicionales.", STYLES["body"])]
         ),
     ]
 
     engine = architecture.get("insight_engine", {}) or {}
-    
+
     # Reglas narrativas de antipatrones críticos
     antipattern_rules = _as_list(engine.get("antipattern_rules", []))
     if antipattern_rules:
         story.extend(
             [
                 Spacer(1, 6),
-                *_heading("Reglas de antipatrón detectadas", "Patrones críticos que requieren atención inmediata.", level=1),
+                *_heading(
+                    "Reglas de antipatrón detectadas", "Patrones críticos que requieren atención inmediata.", level=1
+                ),
             ]
         )
         for rule in antipattern_rules:
             if not isinstance(rule, dict):
                 continue
             story.append(
-                _key_value_table([
-                    ["Patrón", _text(rule.get("pattern"), "—")],
-                    ["Severidad", _text(rule.get("severity"), "—").upper()],
-                    ["Regla", _text(rule.get("rule"), "—")],
-                    ["Instancia", _text(rule.get("instance"), "—")],
-                    ["Por qué importa", _text(rule.get("why"), "—")],
-                    ["Cómo corregir", _text(rule.get("fix"), "—")],
-                    ["Esfuerzo estimado", _text(rule.get("estimated_effort"), "—")],
-                ], [40 * mm, 130 * mm])
+                _key_value_table(
+                    [
+                        ["Patrón", _text(rule.get("pattern"), "—")],
+                        ["Severidad", _text(rule.get("severity"), "—").upper()],
+                        ["Regla", _text(rule.get("rule"), "—")],
+                        ["Instancia", _text(rule.get("instance"), "—")],
+                        ["Por qué importa", _text(rule.get("why"), "—")],
+                        ["Cómo corregir", _text(rule.get("fix"), "—")],
+                        ["Esfuerzo estimado", _text(rule.get("estimated_effort"), "—")],
+                    ],
+                    [40 * mm, 130 * mm],
+                )
             )
             story.append(Spacer(1, 4))
-    
+
     # Recomendaciones priorizadas
     recs = _as_list(engine.get("recommendations", []))
     if recs:
         story.extend(
             [
                 Spacer(1, 4),
-                *_heading("Insight engine (acciones priorizadas)", "Prioriza estas acciones para reducir riesgo arquitectónico.", level=1),
+                *_heading(
+                    "Insight engine (acciones priorizadas)",
+                    "Prioriza estas acciones para reducir riesgo arquitectónico.",
+                    level=1,
+                ),
                 _table(
                     ["Prioridad", "Impacto", "Tema", "Acción recomendada", "Esfuerzo"],
                     [
@@ -1567,9 +1758,21 @@ def _communication_story(communications: dict[str, Any]) -> list[Any]:
         _flow_strip(
             [
                 ("Cliente", "Petición HTTP", BLUE),
-                (communications["controllers"][0] if communications["controllers"] else "Controlador", "Punto de entrada", BLUE),
-                (communications["services"][0] if communications["services"] else "Servicio", "Flujo de negocio", GREEN),
-                (communications["repositories"][0] if communications["repositories"] else "Repositorio", "Persistencia", AMBER),
+                (
+                    communications["controllers"][0] if communications["controllers"] else "Controlador",
+                    "Punto de entrada",
+                    BLUE,
+                ),
+                (
+                    communications["services"][0] if communications["services"] else "Servicio",
+                    "Flujo de negocio",
+                    GREEN,
+                ),
+                (
+                    communications["repositories"][0] if communications["repositories"] else "Repositorio",
+                    "Persistencia",
+                    AMBER,
+                ),
                 ("Respuesta", "DTO / payload JSON", TEAL),
             ]
         ),
@@ -1582,22 +1785,31 @@ def _communication_story(communications: dict[str, Any]) -> list[Any]:
 def _conclusions_story(overview: dict[str, Any], architecture: dict[str, Any]) -> list[Any]:
     score = architecture.get("score", {}) or {}
     return [
-        *_heading("Conclusiones ejecutivas", "Lectura breve para cerrar la auditoría y decidir el siguiente movimiento.", level=0),
+        *_heading(
+            "Conclusiones ejecutivas",
+            "Lectura breve para cerrar la auditoría y decidir el siguiente movimiento.",
+            level=0,
+        ),
         _table(
             [SIGNAL_LABEL, "Lectura rápida"],
             [
                 ["Patrón dominante", overview["takeaways"][0]],
-                ["Salud estructural", f"Score { _text(score.get('overall'), '—') } con foco en { _text(score.get('severity'), '—') }."],
+                [
+                    "Salud estructural",
+                    f"Score { _text(score.get('overall'), '—') } con foco en { _text(score.get('severity'), '—') }.",
+                ],
                 ["Siguiente lectura", overview["takeaways"][1]],
             ],
             [48 * mm, 129 * mm],
         ),
         Spacer(1, 4),
-        *_bullet_list([
-            "El sistema sigue el patrón controlador -> servicio -> repositorio en los flujos detectados.",
-            "Los insights y el score señalan qué revisar primero antes de profundizar en el código.",
-            "La trazabilidad conserva el vínculo entre el documento y el origen analizado.",
-        ]),
+        *_bullet_list(
+            [
+                "El sistema sigue el patrón controlador -> servicio -> repositorio en los flujos detectados.",
+                "Los insights y el score señalan qué revisar primero antes de profundizar en el código.",
+                "La trazabilidad conserva el vínculo entre el documento y el origen analizado.",
+            ]
+        ),
         Spacer(1, 8),
     ]
 
@@ -1622,7 +1834,9 @@ def _entity_story(group_title: str, items: list[dict[str, Any]], kind: str) -> l
 
 def _entities_story(entities: dict[str, Any]) -> list[Any]:
     return [
-        *_heading("Inventario de entidades", "Las clases más importantes y qué papel juegan en la aplicación.", level=0),
+        *_heading(
+            "Inventario de entidades", "Las clases más importantes y qué papel juegan en la aplicación.", level=0
+        ),
         *_entity_story("Controladores", entities["controllers"], "controllers"),
         *_entity_story("Servicios", entities["services"], "services"),
         *_entity_story("Repositorios", entities["repositories"], "repositories"),
@@ -1631,7 +1845,9 @@ def _entities_story(entities: dict[str, Any]) -> list[Any]:
 
 
 def _catalog_story(communications: dict[str, Any]) -> list[Any]:
-    endpoint_rows = [[item["method"], item["route"], item["controller"], item["description"]] for item in communications["endpoints"]]
+    endpoint_rows = [
+        [item["method"], item["route"], item["controller"], item["description"]] for item in communications["endpoints"]
+    ]
     if not endpoint_rows:
         endpoint_rows = [["-", "No se detectaron endpoints", "-", "-"]]
     return [
@@ -1706,7 +1922,9 @@ def _cta_story(next_steps: list[str]) -> list[Any]:
         *_heading("Llamada a la acción", "Qué hacer justo después de entregar este documento.", level=0),
         *_bullet_list(next_steps[:3]),
         Paragraph(
-            _escape("Si vas a revisar el sistema con otra persona, abre primero REPORT.html, después la tabla de entidades y por último el inventario técnico completo."),
+            _escape(
+                "Si vas a revisar el sistema con otra persona, abre primero REPORT.html, después la tabla de entidades y por último el inventario técnico completo."
+            ),
             STYLES["body"],
         ),
         Spacer(1, 8),
@@ -1735,7 +1953,13 @@ def _raw_methods(model: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _class_index(model: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    return {str(item.get("name"),): item for item in _raw_classes(model) if _text(item.get("name"), "").strip()}
+    return {
+        str(
+            item.get("name"),
+        ): item
+        for item in _raw_classes(model)
+        if _text(item.get("name"), "").strip()
+    }
 
 
 def _methods_by_parent(model: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -1865,19 +2089,56 @@ def _annotation_check(annotations: list[str], *keywords: str) -> bool:
 
 
 _HUMANIZE_PREFIXES: dict[str, str] = {
-    "get": "Obtiene", "find": "Busca", "list": "Lista", "fetch": "Recupera",
-    "search": "Busca", "read": "Lee", "load": "Carga", "query": "Consulta",
-    "create": "Crea", "add": "Añade", "insert": "Inserta", "save": "Guarda",
-    "register": "Registra", "post": "Envía", "publish": "Publica", "send": "Envía",
-    "update": "Actualiza", "set": "Establece", "modify": "Modifica", "edit": "Edita",
-    "delete": "Elimina", "remove": "Elimina", "purge": "Purga", "clear": "Limpia",
-    "process": "Procesa", "handle": "Gestiona", "execute": "Ejecuta", "run": "Ejecuta",
-    "check": "Verifica", "validate": "Valida", "is": "Comprueba si", "has": "Verifica si tiene",
-    "convert": "Convierte", "build": "Construye", "parse": "Procesa", "format": "Formatea",
-    "calculate": "Calcula", "compute": "Calcula", "init": "Inicializa",
-    "start": "Inicia", "stop": "Detiene", "enable": "Habilita", "disable": "Deshabilita",
-    "notify": "Notifica", "subscribe": "Se suscribe a", "receive": "Recibe",
-    "upload": "Sube", "download": "Descarga", "import": "Importa", "export": "Exporta",
+    "get": "Obtiene",
+    "find": "Busca",
+    "list": "Lista",
+    "fetch": "Recupera",
+    "search": "Busca",
+    "read": "Lee",
+    "load": "Carga",
+    "query": "Consulta",
+    "create": "Crea",
+    "add": "Añade",
+    "insert": "Inserta",
+    "save": "Guarda",
+    "register": "Registra",
+    "post": "Envía",
+    "publish": "Publica",
+    "send": "Envía",
+    "update": "Actualiza",
+    "set": "Establece",
+    "modify": "Modifica",
+    "edit": "Edita",
+    "delete": "Elimina",
+    "remove": "Elimina",
+    "purge": "Purga",
+    "clear": "Limpia",
+    "process": "Procesa",
+    "handle": "Gestiona",
+    "execute": "Ejecuta",
+    "run": "Ejecuta",
+    "check": "Verifica",
+    "validate": "Valida",
+    "is": "Comprueba si",
+    "has": "Verifica si tiene",
+    "convert": "Convierte",
+    "build": "Construye",
+    "parse": "Procesa",
+    "format": "Formatea",
+    "calculate": "Calcula",
+    "compute": "Calcula",
+    "init": "Inicializa",
+    "start": "Inicia",
+    "stop": "Detiene",
+    "enable": "Habilita",
+    "disable": "Deshabilita",
+    "notify": "Notifica",
+    "subscribe": "Se suscribe a",
+    "receive": "Recibe",
+    "upload": "Sube",
+    "download": "Descarga",
+    "import": "Importa",
+    "export": "Exporta",
 }
 
 
@@ -1925,18 +2186,20 @@ def _synthetic_methods(entity: dict[str, Any]) -> list[dict[str, Any]]:
         line = _find_method_line(file_path, name, class_line)
         score_raw = prof.get("score", 0.5)
         score_pct = str(round(float(score_raw or 0.5) * 100))
-        result.append({
-            "name": name,
-            "return_type": "void",
-            "parameters": [],
-            "annotations_raw": [],
-            "file": file_path,
-            "line": line,
-            "source_span": {"start_line": line, "end_line": line + 14},
-            "confidence": score_pct,
-            "_intent": _text(prof.get("intent"), ""),
-            "_explanation": _text(prof.get("explanation"), ""),
-        })
+        result.append(
+            {
+                "name": name,
+                "return_type": "void",
+                "parameters": [],
+                "annotations_raw": [],
+                "file": file_path,
+                "line": line,
+                "source_span": {"start_line": line, "end_line": line + 14},
+                "confidence": score_pct,
+                "_intent": _text(prof.get("intent"), ""),
+                "_explanation": _text(prof.get("explanation"), ""),
+            }
+        )
     return result
 
 
@@ -1975,16 +2238,18 @@ def _code_block(code: str, title: str, max_lines: int = 45, lang: str = "java") 
         lines = lines[:max_lines]
     display = "\n".join(lines)
 
-    _code_tbl_style = TableStyle([
-        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
-        ("BOX", (0, 0), (-1, -1), 0.6, CARD),
-        ("LEFTPADDING", (0, 0), (-1, -1), 8),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-        ("TOPPADDING", (0, 0), (-1, 0), 6),
-        ("TOPPADDING", (0, 1), (-1, -1), 0),
-        ("BOTTOMPADDING", (0, 0), (-1, -2), 0),
-        ("BOTTOMPADDING", (0, -1), (-1, -1), 6),
-    ])
+    _code_tbl_style = TableStyle(
+        [
+            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
+            ("BOX", (0, 0), (-1, -1), 0.6, CARD),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+            ("TOPPADDING", (0, 0), (-1, 0), 6),
+            ("TOPPADDING", (0, 1), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -2), 0),
+            ("BOTTOMPADDING", (0, -1), (-1, -1), 6),
+        ]
+    )
 
     if _PYGMENTS_OK:
         try:
@@ -2021,7 +2286,11 @@ def _code_block(code: str, title: str, max_lines: int = 45, lang: str = "java") 
                     Table(rows, colWidths=[170 * mm], style=_code_tbl_style),
                 ]
                 if extra:
-                    items.append(Paragraph(f"\u2026 {extra} l\u00edneas m\u00e1s (ver c\u00f3digo fuente completo)", STYLES["note"]))
+                    items.append(
+                        Paragraph(
+                            f"\u2026 {extra} l\u00edneas m\u00e1s (ver c\u00f3digo fuente completo)", STYLES["note"]
+                        )
+                    )
                 items.append(Spacer(1, 5))
                 return items
         except Exception:
@@ -2033,18 +2302,22 @@ def _code_block(code: str, title: str, max_lines: int = 45, lang: str = "java") 
         Table(
             [[Preformatted(display, STYLES["code"])]],
             colWidths=[170 * mm],
-            style=TableStyle([
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
-                ("BOX", (0, 0), (-1, -1), 0.6, CARD),
-                ("LEFTPADDING", (0, 0), (-1, -1), 8),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-                ("TOPPADDING", (0, 0), (-1, -1), 8),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
-            ]),
+            style=TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F8FAFC")),
+                    ("BOX", (0, 0), (-1, -1), 0.6, CARD),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                    ("TOPPADDING", (0, 0), (-1, -1), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ]
+            ),
         ),
     ]
     if extra:
-        items.append(Paragraph(f"\u2026 {extra} l\u00edneas m\u00e1s (ver c\u00f3digo fuente completo)", STYLES["note"]))
+        items.append(
+            Paragraph(f"\u2026 {extra} l\u00edneas m\u00e1s (ver c\u00f3digo fuente completo)", STYLES["note"])
+        )
     items.append(Spacer(1, 5))
     return items
 
@@ -2056,7 +2329,7 @@ def _flow_diagram(stages: list[str], colors_list: list[colors.Color] | None = No
     total_w = 178 * mm  # ancho total del dibujo en puntos
     box_w = (total_w - (n - 1) * (gap * 2 + arrow_w)) / n
     box_h = 22  # altura de cada caja en puntos
-    box_y = 4   # desplazamiento vertical
+    box_y = 4  # desplazamiento vertical
     draw_h = box_h + box_y + 4
     draw = Drawing(total_w, draw_h)
     colors_list = colors_list or [BLUE_S, GREEN_S, AMBER_S, TEAL_S, ROSE_S]
@@ -2068,12 +2341,32 @@ def _flow_diagram(stages: list[str], colors_list: list[colors.Color] | None = No
         label = _short_label(stage, 18)
         text_x = x + box_w / 2
         text_y = box_y + box_h * 0.32  # baseline ≈ 32 % desde abajo centra visualmente
-        draw.add(String(text_x, text_y, label, fontName="Helvetica-Bold", fontSize=7, fillColor=colors.white, textAnchor="middle"))
+        draw.add(
+            String(
+                text_x,
+                text_y,
+                label,
+                fontName="Helvetica-Bold",
+                fontSize=7,
+                fillColor=colors.white,
+                textAnchor="middle",
+            )
+        )
         if index < n - 1:
             # flecha entre cajas: solo el carácter «→» centrado en el hueco
             arrow_x = x + box_w + gap + arrow_w / 2
             arrow_y = box_y + box_h * 0.28
-            draw.add(String(arrow_x, arrow_y, "\u2192", fontName="Helvetica-Bold", fontSize=10, fillColor=MID, textAnchor="middle"))
+            draw.add(
+                String(
+                    arrow_x,
+                    arrow_y,
+                    "\u2192",
+                    fontName="Helvetica-Bold",
+                    fontSize=10,
+                    fillColor=MID,
+                    textAnchor="middle",
+                )
+            )
         x += box_w + gap * 2 + arrow_w
     return draw
 
@@ -2107,10 +2400,14 @@ def _pie_chart(entities: dict[str, list[dict[str, Any]]]) -> list[Any]:
     for idx, (label, col) in enumerate(zip(labels_es, chart_colors)):
         ly = 62 * mm - idx * 14
         draw.add(Rect(legend_x, ly, 10, 9, strokeWidth=0, fillColor=col))
-        draw.add(String(legend_x + 13, ly + 1, f"{label}: {data[idx]}", fontName="Helvetica", fontSize=8, fillColor=DARK))
+        draw.add(
+            String(legend_x + 13, ly + 1, f"{label}: {data[idx]}", fontName="Helvetica", fontSize=8, fillColor=DARK)
+        )
     return [
         draw,
-        Paragraph("Distribución de componentes por capa. Ayuda a identificar qué capas concentran más clases.", STYLES["note"]),
+        Paragraph(
+            "Distribución de componentes por capa. Ayuda a identificar qué capas concentran más clases.", STYLES["note"]
+        ),
     ]
 
 
@@ -2130,8 +2427,8 @@ def _bar_chart(model: dict[str, Any]) -> list[Any]:
     max_val = max(values + [1])
     draw = Drawing(170 * mm, 88 * mm)
     chart = VerticalBarChart()
-    chart.x = 30           # margen izq para el eje Y
-    chart.y = 30           # margen inf para las etiquetas del eje X
+    chart.x = 30  # margen izq para el eje Y
+    chart.y = 30  # margen inf para las etiquetas del eje X
     chart.width = 134 * mm
     chart.height = 50 * mm
     chart.data = [values]
@@ -2151,7 +2448,10 @@ def _bar_chart(model: dict[str, Any]) -> list[Any]:
     draw.add(String(30, 82 * mm, "Métodos por componente", fontName="Helvetica-Bold", fontSize=9, fillColor=DARK))
     return [
         draw,
-        Paragraph("Número de métodos por clase. Las barras más altas indican mayor concentración de comportamiento.", STYLES["note"]),
+        Paragraph(
+            "Número de métodos por clase. Las barras más altas indican mayor concentración de comportamiento.",
+            STYLES["note"],
+        ),
     ]
 
 
@@ -2168,11 +2468,17 @@ def _request_response_examples(method_name: str, http_method: str | None = None)
     elif http_method == "PUT" or intent == LABEL_UPDATE:
         request = '{\n  "id": 1,\n  "name": "Updated"\n}'
         response = '{\n  "updated": true\n}'
-        errors = [["400", STATUS_BAD_REQUEST, "Carga útil inválida"], ["404", STATUS_NOT_FOUND, "Entidad no encontrada"]]
+        errors = [
+            ["400", STATUS_BAD_REQUEST, "Carga útil inválida"],
+            ["404", STATUS_NOT_FOUND, "Entidad no encontrada"],
+        ]
     else:
         request = '{\n  "page": 0,\n  "size": 20\n}'
         response = '{\n  "content": [],\n  "totalElements": 0\n}'
-        errors = [["401", STATUS_UNAUTHORIZED, "Token inválido o ausente"], ["404", STATUS_NOT_FOUND, "Recurso no encontrado"]]
+        errors = [
+            ["401", STATUS_UNAUTHORIZED, "Token inválido o ausente"],
+            ["404", STATUS_NOT_FOUND, "Recurso no encontrado"],
+        ]
     return request, response, errors
 
 
@@ -2214,18 +2520,20 @@ def _method_page(model: dict[str, Any], entity: dict[str, Any], method: dict[str
     meta = _method_page_meta(model, entity, method)
     story: list[Any] = [PageBreak()]
     story.extend(_heading(f"Método: {meta['method_name']}", meta["signature"], level=2))
-    story.append(_key_value_table(
-        [
-            ["Firma", meta["signature"]],
-            ["HTTP", meta["http_method"] or "N/A"],
-            ["Intención", meta["intent"]],
-            ["Archivo", meta["source_path"]],
-            ["Línea", f"{meta['start_line']}-{meta['end_line']}"],
-            ["Anotaciones", ", ".join(meta["annotations_raw"]) or "Sin anotaciones capturadas"],
-            ["Confianza", f"{meta['confidence']}%"],
-        ],
-        [34 * mm, 136 * mm],
-    ))
+    story.append(
+        _key_value_table(
+            [
+                ["Firma", meta["signature"]],
+                ["HTTP", meta["http_method"] or "N/A"],
+                ["Intención", meta["intent"]],
+                ["Archivo", meta["source_path"]],
+                ["Línea", f"{meta['start_line']}-{meta['end_line']}"],
+                ["Anotaciones", ", ".join(meta["annotations_raw"]) or "Sin anotaciones capturadas"],
+                ["Confianza", f"{meta['confidence']}%"],
+            ],
+            [34 * mm, 136 * mm],
+        )
+    )
     if meta["explanation"]:
         story.append(Paragraph(_escape(meta["explanation"]), STYLES["note"]))
         story.append(Spacer(1, 3))
@@ -2233,7 +2541,12 @@ def _method_page(model: dict[str, Any], entity: dict[str, Any], method: dict[str
     story.append(Paragraph("Parámetros", STYLES["subsection"]))
     story.append(_parameter_table(meta["parameters"]))
     story.append(Spacer(1, 4))
-    story.extend(_code_block(_source_snippet(meta["source_path"], meta["start_line"], meta["end_line"]), f"Fragmento fuente ({meta['source_path']}:{meta['start_line']})"))
+    story.extend(
+        _code_block(
+            _source_snippet(meta["source_path"], meta["start_line"], meta["end_line"]),
+            f"Fragmento fuente ({meta['source_path']}:{meta['start_line']})",
+        )
+    )
     story.append(Paragraph("Ejemplo de petición", STYLES["subsection"]))
     story.extend(_code_block(meta["request_json"], "Carga de petición"))
     story.append(Paragraph("Ejemplo de respuesta", STYLES["subsection"]))
@@ -2247,7 +2560,12 @@ def _method_page(model: dict[str, Any], entity: dict[str, Any], method: dict[str
     story.append(Paragraph("Flujo de ejecución", STYLES["subsection"]))
     story.append(_flow_diagram(["Petición", "Validación", "Servicio", "Respuesta"], [BLUE_S, GREEN_S, AMBER_S, TEAL_S]))
     story.append(Spacer(1, 5))
-    story.append(Paragraph(f"Nota: confianza {meta['confidence']}% · complejidad estimada {meta['complexity'] or 'no capturada'}", STYLES["note"]))
+    story.append(
+        Paragraph(
+            f"Nota: confianza {meta['confidence']}% · complejidad estimada {meta['complexity'] or 'no capturada'}",
+            STYLES["note"],
+        )
+    )
     return story
 
 
@@ -2258,7 +2576,11 @@ def _entity_overview_meta(model: dict[str, Any], entity: dict[str, Any], kind: s
     methods = [str(item) for item in _as_list(entity.get("methods", []))]
     method_profiles = _as_list(entity.get("method_profiles", []))
     methods_by_parent = _methods_by_parent(model).get(_entity_name(entity), [])
-    endpoints = [ep for ep in _as_list(model.get("endpoints", [])) if isinstance(ep, dict) and _text(ep.get("controller"), "") in {_entity_name(entity), Path(source_path).stem}]
+    endpoints = [
+        ep
+        for ep in _as_list(model.get("endpoints", []))
+        if isinstance(ep, dict) and _text(ep.get("controller"), "") in {_entity_name(entity), Path(source_path).stem}
+    ]
     base_path = _base_path_for_class(raw_class) if kind == "controllers" else ""
     return {
         "raw_class": raw_class,
@@ -2273,15 +2595,36 @@ def _entity_overview_meta(model: dict[str, Any], entity: dict[str, Any], kind: s
     }
 
 
-def _entity_overview_header_story(meta: dict[str, Any], entity: dict[str, Any], kind: str, title_prefix: str) -> list[Any]:
+def _entity_overview_header_story(
+    meta: dict[str, Any], entity: dict[str, Any], kind: str, title_prefix: str
+) -> list[Any]:
     return [
-        *_heading(f"{title_prefix}: {_entity_name(entity) or 'Desconocido'}", _text(entity.get("summary"), ""), level=1),
-        _metric_cards([
-            ("Confianza", f"{_text(entity.get('confidence'), '0')}%", "Puntuación heurística", BLUE),
-            ("Métodos", str(len(meta["methods"]) or len(meta["method_profiles"]) or len(meta["methods_by_parent"])), LABEL_DETECTED_METHODS, GREEN),
-            ("Fuente", Path(meta["source_path"]).name if meta["source_path"] != NOT_CAPTURED else NOT_CAPTURED, f"Línea {meta['source_line']}", AMBER),
-            ("Rol", _text(entity.get("role"), _kind_label(kind).capitalize()), _text(entity.get("responsibility"), ""), TEAL),
-        ]),
+        *_heading(
+            f"{title_prefix}: {_entity_name(entity) or 'Desconocido'}", _text(entity.get("summary"), ""), level=1
+        ),
+        _metric_cards(
+            [
+                ("Confianza", f"{_text(entity.get('confidence'), '0')}%", "Puntuación heurística", BLUE),
+                (
+                    "Métodos",
+                    str(len(meta["methods"]) or len(meta["method_profiles"]) or len(meta["methods_by_parent"])),
+                    LABEL_DETECTED_METHODS,
+                    GREEN,
+                ),
+                (
+                    "Fuente",
+                    Path(meta["source_path"]).name if meta["source_path"] != NOT_CAPTURED else NOT_CAPTURED,
+                    f"Línea {meta['source_line']}",
+                    AMBER,
+                ),
+                (
+                    "Rol",
+                    _text(entity.get("role"), _kind_label(kind).capitalize()),
+                    _text(entity.get("responsibility"), ""),
+                    TEAL,
+                ),
+            ]
+        ),
         Spacer(1, 4),
     ]
 
@@ -2307,7 +2650,12 @@ def _entity_overview_details_story(meta: dict[str, Any], entity: dict[str, Any])
     rows = [
         ["Archivo", meta["source_path"] + generated_note],
         ["Línea", str(meta["source_line"] or "?")],
-        ["Anotaciones", ", ".join(_as_list(meta["raw_class"].get("annotations", []))) or ", ".join(_as_list(meta["raw_class"].get("annotations_raw", []))) or "-"],
+        [
+            "Anotaciones",
+            ", ".join(_as_list(meta["raw_class"].get("annotations", [])))
+            or ", ".join(_as_list(meta["raw_class"].get("annotations_raw", [])))
+            or "-",
+        ],
         ["Ruta base", meta["base_path"] or "-"],
         ["Dependencias", ", ".join(meta["dependencies"][:6]) or "-"],
         ["Endpoints usados", f"{len(meta['endpoints'])}" if meta["endpoints"] else "0"],
@@ -2316,81 +2664,101 @@ def _entity_overview_details_story(meta: dict[str, Any], entity: dict[str, Any])
     ]
     if impl_note:
         rows.insert(2, ["Implementa interfaz", impl_note])
-    
+
     story = [
         _key_value_table(rows, [34 * mm, 136 * mm]),
         Spacer(1, 4),
     ]
-    
+
     # Add enriched description if available
     description = entity.get("description", {}) or {}
     if description:
         # Add description summary
         if description.get("summary"):
-            story.extend([
-                Paragraph("<b>Descripción</b>", STYLES["subsection"]),
-                Paragraph(_escape(description.get("summary", "")), STYLES["body"]),
-                Spacer(1, 4),
-            ])
-        
+            story.extend(
+                [
+                    Paragraph("<b>Descripción</b>", STYLES["subsection"]),
+                    Paragraph(_escape(description.get("summary", "")), STYLES["body"]),
+                    Spacer(1, 4),
+                ]
+            )
+
         # Add responsibilities
         if description.get("responsibilities"):
             responsibilities = description.get("responsibilities", [])
             if responsibilities:
-                story.extend([
-                    Paragraph("<b>Responsabilidades</b>", STYLES["subsection"]),
-                    Spacer(1, 2),
-                    *_bullet_list(responsibilities[:5]),  # Top 5
-                    Spacer(1, 4),
-                ])
-        
+                story.extend(
+                    [
+                        Paragraph("<b>Responsabilidades</b>", STYLES["subsection"]),
+                        Spacer(1, 2),
+                        *_bullet_list(responsibilities[:5]),  # Top 5
+                        Spacer(1, 4),
+                    ]
+                )
+
         # Add dependencies description
         if description.get("dependencies_description"):
-            story.extend([
-                Paragraph("<b>Dependencias</b>", STYLES["subsection"]),
-                Paragraph(_escape(description.get("dependencies_description", "")), STYLES["body"]),
-                Spacer(1, 4),
-            ])
-        
+            story.extend(
+                [
+                    Paragraph("<b>Dependencias</b>", STYLES["subsection"]),
+                    Paragraph(_escape(description.get("dependencies_description", "")), STYLES["body"]),
+                    Spacer(1, 4),
+                ]
+            )
+
         # Add complexity assessment with color coding
         if description.get("complexity_assessment"):
             complexity = description.get("complexity_assessment", "")
             complexity_color = ROSE if "Alta" in complexity else (AMBER if "Media" in complexity else GREEN)
-            story.extend([
-                Paragraph("<b>Evaluación de Complejidad</b>", STYLES["subsection"]),
-                _pill_table([("Complejidad", complexity, complexity_color)]),
-                Spacer(1, 4),
-            ])
-        
+            story.extend(
+                [
+                    Paragraph("<b>Evaluación de Complejidad</b>", STYLES["subsection"]),
+                    _pill_table([("Complejidad", complexity, complexity_color)]),
+                    Spacer(1, 4),
+                ]
+            )
+
         # Add risks if any
         if description.get("risks"):
             risks = description.get("risks", [])
             if risks:
-                story.extend([
-                    Paragraph("<b>⚠️ Riesgos Identificados</b>", STYLES["subsection"]),
-                    Spacer(1, 2),
-                    *_bullet_list(risks),
-                    Spacer(1, 4),
-                ])
-        
+                story.extend(
+                    [
+                        Paragraph("<b>⚠️ Riesgos Identificados</b>", STYLES["subsection"]),
+                        Spacer(1, 2),
+                        *_bullet_list(risks),
+                        Spacer(1, 4),
+                    ]
+                )
+
         # Add recommendations if any
         if description.get("recommendations"):
             recommendations = description.get("recommendations", [])
             if recommendations:
-                story.extend([
-                    Paragraph("<b>💡 Recomendaciones</b>", STYLES["subsection"]),
-                    Spacer(1, 2),
-                    *_bullet_list(recommendations),
-                    Spacer(1, 4),
-                ])
-    
-    story.extend([
-        Paragraph("Relaciones", STYLES["subsection"]),
-        _flow_diagram([_text(entity.get("role"), "Entidad"), "Servicio/Repo", "Respuesta", "Usuarios"], [BLUE_S, GREEN_S, AMBER_S, TEAL_S]),
-        Spacer(1, 4),
-        *_code_block(_source_snippet(meta["source_path"], meta["source_line"]), f"Extracto fuente ({meta['source_path']}:{meta['source_line']})"),
-    ])
-    
+                story.extend(
+                    [
+                        Paragraph("<b>💡 Recomendaciones</b>", STYLES["subsection"]),
+                        Spacer(1, 2),
+                        *_bullet_list(recommendations),
+                        Spacer(1, 4),
+                    ]
+                )
+
+    story.extend(
+        [
+            Paragraph("Relaciones", STYLES["subsection"]),
+            _flow_diagram(
+                [_text(entity.get("role"), "Entidad"), "Servicio/Repo", "Respuesta", "Usuarios"],
+                [BLUE_S, GREEN_S, AMBER_S, TEAL_S],
+            ),
+            Spacer(1, 4),
+            *_code_block(
+                _source_snippet(meta["source_path"], meta["source_line"]),
+                f"Extracto fuente ({meta['source_path']}:{meta['source_line']})",
+            ),
+        ]
+    )
+
     return story
 
 
@@ -2399,7 +2767,11 @@ def _entity_overview_methods_story(meta: dict[str, Any]) -> list[Any]:
         return []
     method_rows = []
     for idx, method in enumerate(meta["methods"][:8]):
-        profile = meta["method_profiles"][idx] if idx < len(meta["method_profiles"]) and isinstance(meta["method_profiles"][idx], dict) else {}
+        profile = (
+            meta["method_profiles"][idx]
+            if idx < len(meta["method_profiles"]) and isinstance(meta["method_profiles"][idx], dict)
+            else {}
+        )
         score_raw = profile.get("score", "")
         score_str = f"{float(score_raw) * 100:.0f}%" if score_raw not in ("", None) else "-"
         human = _humanize_method_name(method)
@@ -2418,11 +2790,24 @@ def _entity_overview_methods_story(meta: dict[str, Any]) -> list[Any]:
 def _entity_overview_endpoints_story(meta: dict[str, Any]) -> list[Any]:
     if not meta["endpoints"]:
         return []
-    endpoint_rows = [[_text(ep.get("method"), ""), _text(ep.get("route"), ""), _text(ep.get("description"), "")] for ep in meta["endpoints"]]
-    return [Spacer(1, 4), Paragraph("Endpoints", STYLES["subsection"]), _table(["HTTP", "Ruta", "Descripción"], endpoint_rows, [22 * mm, 54 * mm, 94 * mm])]
+    endpoint_rows = [
+        [_text(ep.get("method"), ""), _text(ep.get("route"), ""), _text(ep.get("description"), "")]
+        for ep in meta["endpoints"]
+    ]
+    return [
+        Spacer(1, 4),
+        Paragraph("Endpoints", STYLES["subsection"]),
+        _table(["HTTP", "Ruta", "Descripción"], endpoint_rows, [22 * mm, 54 * mm, 94 * mm]),
+    ]
 
 
-def _entity_overview_page(model: dict[str, Any], entity: dict[str, Any], kind: str, title_prefix: str, entity_insight: dict[str, Any] | None = None) -> list[Any]:
+def _entity_overview_page(
+    model: dict[str, Any],
+    entity: dict[str, Any],
+    kind: str,
+    title_prefix: str,
+    entity_insight: dict[str, Any] | None = None,
+) -> list[Any]:
     meta = _entity_overview_meta(model, entity, kind)
     story: list[Any] = [PageBreak()]
     story.extend(_entity_overview_header_story(meta, entity, kind, title_prefix))
@@ -2435,28 +2820,59 @@ def _entity_overview_page(model: dict[str, Any], entity: dict[str, Any], kind: s
     return story
 
 
-def _entity_group_story(model: dict[str, Any], summary_items: list[dict[str, Any]], kind: str, title: str, entity_insights: list[dict[str, Any]] | None = None) -> list[Any]:
+def _entity_group_story(
+    model: dict[str, Any],
+    summary_items: list[dict[str, Any]],
+    kind: str,
+    title: str,
+    entity_insights: list[dict[str, Any]] | None = None,
+) -> list[Any]:
     # Separate generated-source entities from hand-written ones
-    hand_written = [i for i in summary_items if "generated-sources" not in _text(i.get("file"), "") and "target" not in _text(i.get("file"), "").replace("\\", "/").split("/")]
+    hand_written = [
+        i
+        for i in summary_items
+        if "generated-sources" not in _text(i.get("file"), "")
+        and "target" not in _text(i.get("file"), "").replace("\\", "/").split("/")
+    ]
     generated = [i for i in summary_items if i not in hand_written]
 
     if not summary_items:
-        return [*_heading(title, "Sin datos capturados.", level=0), Paragraph("No se capturaron entidades para esta capa.", STYLES["body"])]
+        return [
+            *_heading(title, "Sin datos capturados.", level=0),
+            Paragraph("No se capturaron entidades para esta capa.", STYLES["body"]),
+        ]
 
     display_items = hand_written if hand_written else summary_items
-    note = f"{len(generated)} entidades adicionales generadas automáticamente (OpenAPI/target) excluidas del detalle." if generated else ""
+    note = (
+        f"{len(generated)} entidades adicionales generadas automáticamente (OpenAPI/target) excluidas del detalle."
+        if generated
+        else ""
+    )
 
     # Build insight lookup by entity name
-    insights_by_name: dict[str, dict[str, Any]] = {i["name"]: i for i in (entity_insights or []) if isinstance(i, dict) and i.get("name")}
+    insights_by_name: dict[str, dict[str, Any]] = {
+        i["name"]: i for i in (entity_insights or []) if isinstance(i, dict) and i.get("name")
+    }
 
-    story: list[Any] = [*_heading(title, f"Detalle de {len(display_items)} elemento(s) detectado(s). {note}".strip(), level=0)]
-    story.append(_table(["Nombre", "Archivo", "Línea", "Métodos", "Confianza"], [[
-        _text(item.get("name"), ""),
-        Path(_text(item.get("file"), NOT_CAPTURED)).name,
-        _text(item.get("line"), "?"),
-        ", ".join([str(m) for m in _as_list(item.get("methods", []))][:4]) or NO_METHODS_DETECTED,
-        f"{round(float(item.get('confidence') or 0) * 100)}%",
-    ] for item in display_items], [42 * mm, 44 * mm, 16 * mm, 52 * mm, 16 * mm]))
+    story: list[Any] = [
+        *_heading(title, f"Detalle de {len(display_items)} elemento(s) detectado(s). {note}".strip(), level=0)
+    ]
+    story.append(
+        _table(
+            ["Nombre", "Archivo", "Línea", "Métodos", "Confianza"],
+            [
+                [
+                    _text(item.get("name"), ""),
+                    Path(_text(item.get("file"), NOT_CAPTURED)).name,
+                    _text(item.get("line"), "?"),
+                    ", ".join([str(m) for m in _as_list(item.get("methods", []))][:4]) or NO_METHODS_DETECTED,
+                    f"{round(float(item.get('confidence') or 0) * 100)}%",
+                ]
+                for item in display_items
+            ],
+            [42 * mm, 44 * mm, 16 * mm, 52 * mm, 16 * mm],
+        )
+    )
     story.append(Spacer(1, 5))
     for item in display_items:
         ei = insights_by_name.get(_text(item.get("name"), ""))
@@ -2513,51 +2929,68 @@ def _architecture_overview_story(summary: dict[str, Any]) -> list[Any]:
     architecture = summary["architecture"]
     overview = summary["overview"]
     return [
-        *_heading("Parte 1: Vista general de arquitectura", "Cómo se organiza la aplicación y cómo fluye la petición principal.", level=0),
+        *_heading(
+            "Parte 1: Vista general de arquitectura",
+            "Cómo se organiza la aplicación y cómo fluye la petición principal.",
+            level=0,
+        ),
         *_heading("1.1 Arquitectura del sistema", architecture["summary"], level=1),
-        _flow_diagram(["Cliente", "Controlador", "Servicio", "Repositorio", "Base de datos"], [BLUE_S, BLUE_S, GREEN_S, AMBER_S, TEAL_S]),
+        _flow_diagram(
+            ["Cliente", "Controlador", "Servicio", "Repositorio", "Base de datos"],
+            [BLUE_S, BLUE_S, GREEN_S, AMBER_S, TEAL_S],
+        ),
         Spacer(1, 4),
-        _table(["Capa", "Responsabilidad", "Rol visual"], [[layer["name"], layer["responsibility"], layer["visual_role"]] for layer in architecture["layers"]], [36 * mm, 108 * mm, 40 * mm]),
+        _table(
+            ["Capa", "Responsabilidad", "Rol visual"],
+            [[layer["name"], layer["responsibility"], layer["visual_role"]] for layer in architecture["layers"]],
+            [36 * mm, 108 * mm, 40 * mm],
+        ),
         Spacer(1, 5),
-        *_heading("1.2 Stack tecnológico", "Tecnologías detectadas o esperadas según la estructura del proyecto.", level=1),
+        *_heading(
+            "1.2 Stack tecnológico", "Tecnologías detectadas o esperadas según la estructura del proyecto.", level=1
+        ),
         _architecture_tech_table(overview),
         Spacer(1, 5),
         *_heading("1.3 Patrones de diseño", "Patrones que ayudan a leer el análisis con menos fricción.", level=1),
-        *_bullet_list([
-            "MVC: el controlador recibe la petición y delega la orquestación al servicio.",
-            "Patrón DTO: sep ara el contrato de transporte del modelo interno.",
-            "Patrón Repository: encapsula el acceso a datos.",
-            "Arquitectura por capas: ordena la aplicación por responsabilidades.",
-        ]),
+        *_bullet_list(
+            [
+                "MVC: el controlador recibe la petición y delega la orquestación al servicio.",
+                "Patrón DTO: sep ara el contrato de transporte del modelo interno.",
+                "Patrón Repository: encapsula el acceso a datos.",
+                "Arquitectura por capas: ordena la aplicación por responsabilidades.",
+            ]
+        ),
         Spacer(1, 4),
         *_heading("1.4 Arquitectura de despliegue", "La ruta lógica desde desarrollo hasta producción.", level=1),
         _flow_diagram(["Desarrollo", "Preprod", "Producción"], [GREEN_S, AMBER_S, ROSE_S]),
         Spacer(1, 4),
-        *_bullet_list([
-            "Pipeline CI/CD: compilar → probar → empaquetar → desplegar.",
-            "Infraestructura: servidor de aplicaciones, base de datos, caché y observabilidad.",
-            "Estrategia de release: promover el mismo artefacto entre entornos.",
-        ]),
+        *_bullet_list(
+            [
+                "Pipeline CI/CD: compilar → probar → empaquetar → desplegar.",
+                "Infraestructura: servidor de aplicaciones, base de datos, caché y observabilidad.",
+                "Estrategia de release: promover el mismo artefacto entre entornos.",
+            ]
+        ),
     ]
 
 
 def _flows_story(model: dict[str, Any]) -> list[Any]:
     """
     Genera sección de análisis de flows entre capas.
-    
+
     Muestra flujos de ejecución, violaciones de arquitectura,
     y diagramas de secuencia para flujos críticos.
     """
     flow_analysis = model.get("flow_analysis")
     if not flow_analysis:
         return []
-    
+
     story: list[Any] = []
-    
+
     # Título de sección
     story.extend(_heading("Análisis de Flujos", "", level=1))
     story.append(Spacer(1, 6 * mm))
-    
+
     # Introducción
     intro_text = (
         "Este análisis identifica los flujos de ejecución entre capas arquitectónicas "
@@ -2565,7 +2998,7 @@ def _flows_story(model: dict[str, Any]) -> list[Any]:
     )
     story.append(Paragraph(intro_text, STYLES["body"]))
     story.append(Spacer(1, 4 * mm))
-    
+
     # Resumen del análisis
     summary = flow_analysis.get("summary", {})
     total_flows = summary.get("total_flows", 0)
@@ -2573,11 +3006,11 @@ def _flows_story(model: dict[str, Any]) -> list[Any]:
     total_violations = summary.get("total_violations", 0)
     violation_rate = summary.get("violation_rate", 0)
     complexity_distribution = summary.get("complexity_distribution", {})
-    
+
     # Tabla de resumen
     story.extend(_heading("Resumen", "", level=2))
     story.append(Spacer(1, 3 * mm))
-    
+
     summary_data = [
         ["Métrica", "Valor"],
         ["Total de flujos analizados", str(total_flows)],
@@ -2588,84 +3021,88 @@ def _flows_story(model: dict[str, Any]) -> list[Any]:
         ["Flujos de complejidad media", str(complexity_distribution.get("Media", 0))],
         ["Flujos de complejidad baja", str(complexity_distribution.get("Baja", 0))],
     ]
-    
+
     summary_table = Table(summary_data, colWidths=[80 * mm, 60 * mm])
     summary_table.setStyle(
-        TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), BLUE_S),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("ALIGN", (0, 0), (-1, 0), "LEFT"),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 9),
-            ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
-            ("TOPPADDING", (0, 0), (-1, 0), 8),
-            ("BACKGROUND", (0, 1), (-1, -1), colors.white),
-            ("GRID", (0, 0), (-1, -1), 0.5, LIGHT),
-            ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-            ("FONTSIZE", (0, 1), (-1, -1), 9),
-            ("ALIGN", (1, 1), (1, -1), "CENTER"),
-        ])
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), BLUE_S),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("ALIGN", (0, 0), (-1, 0), "LEFT"),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, 0), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+                ("TOPPADDING", (0, 0), (-1, 0), 8),
+                ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+                ("GRID", (0, 0), (-1, -1), 0.5, LIGHT),
+                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                ("FONTSIZE", (0, 1), (-1, -1), 9),
+                ("ALIGN", (1, 1), (1, -1), "CENTER"),
+            ]
+        )
     )
     story.append(summary_table)
     story.append(Spacer(1, 6 * mm))
-    
+
     # Flujos críticos
     critical_flows = flow_analysis.get("critical_flows", [])
     if critical_flows:
         story.extend(_heading("Flujos Críticos", "", level=2))
         story.append(Spacer(1, 3 * mm))
-        
+
         critical_intro = (
             "Los siguientes flujos requieren atención especial por su complejidad "
             "o por violar los principios de arquitectura en capas:"
         )
         story.append(Paragraph(critical_intro, STYLES["body"]))
         story.append(Spacer(1, 4 * mm))
-        
+
         for idx, flow_data in enumerate(critical_flows[:10], 1):
             story.extend(_render_flow(flow_data, idx))
             story.append(Spacer(1, 4 * mm))
-    
+
     # Tipos de violaciones
     violations_by_type = summary.get("violations_by_type", {})
     if violations_by_type and any(count > 0 for count in violations_by_type.values()):
         story.append(PageBreak())
         story.extend(_heading("Tipos de Violaciones Detectadas", "", level=2))
         story.append(Spacer(1, 3 * mm))
-        
+
         violation_labels = {
             "layer_skip": "Salto de capas (Controller → Repository directo)",
             "reverse_call": "Llamadas inversas (capa superior → inferior)",
             "wrong_order": "Orden incorrecto de invocaciones",
-            "other": "Otras violaciones"
+            "other": "Otras violaciones",
         }
-        
+
         violations_data = [["Tipo de Violación", "Ocurrencias"]]
         for vtype, count in violations_by_type.items():
             if count > 0:
                 label = violation_labels.get(vtype, vtype)
                 violations_data.append([label, str(count)])
-        
+
         if len(violations_data) > 1:
             violations_table = Table(violations_data, colWidths=[120 * mm, 40 * mm])
             violations_table.setStyle(
-                TableStyle([
-                    ("BACKGROUND", (0, 0), (-1, 0), ROSE),
-                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                    ("ALIGN", (0, 0), (-1, 0), "LEFT"),
-                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                    ("FONTSIZE", (0, 0), (-1, 0), 9),
-                    ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
-                    ("TOPPADDING", (0, 0), (-1, 0), 8),
-                    ("BACKGROUND", (0, 1), (-1, -1), colors.white),
-                    ("GRID", (0, 0), (-1, -1), 0.5, LIGHT),
-                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-                    ("FONTSIZE", (0, 1), (-1, -1), 9),
-                    ("ALIGN", (1, 1), (1, -1), "CENTER"),
-                ])
+                TableStyle(
+                    [
+                        ("BACKGROUND", (0, 0), (-1, 0), ROSE),
+                        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                        ("ALIGN", (0, 0), (-1, 0), "LEFT"),
+                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTSIZE", (0, 0), (-1, 0), 9),
+                        ("BOTTOMPADDING", (0, 0), (-1, 0), 8),
+                        ("TOPPADDING", (0, 0), (-1, 0), 8),
+                        ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+                        ("GRID", (0, 0), (-1, -1), 0.5, LIGHT),
+                        ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                        ("FONTSIZE", (0, 1), (-1, -1), 9),
+                        ("ALIGN", (1, 1), (1, -1), "CENTER"),
+                    ]
+                )
             )
             story.append(violations_table)
-    
+
     story.append(PageBreak())
     return story
 
@@ -2673,102 +3110,103 @@ def _flows_story(model: dict[str, Any]) -> list[Any]:
 def _render_flow(flow_data: dict[str, Any], index: int) -> list[Any]:
     """Renderiza un flujo individual con su diagrama de secuencia."""
     story: list[Any] = []
-    
+
     name = flow_data.get("name", "Unknown")
     entry_point = flow_data.get("entry_point", "")
     steps = flow_data.get("steps", [])
     violations = flow_data.get("violations", [])
     complexity = flow_data.get("complexity", "Baja")
-    
+
     # Título del flujo
     flow_title = f"Flujo {index}: {name}"
     story.extend(_heading(flow_title, "", level=3))
     story.append(Spacer(1, 2 * mm))
-    
+
     # Entry point
     if entry_point:
         entry_text = f"<b>Entry Point:</b> {entry_point}"
         story.append(Paragraph(entry_text, STYLES["body"]))
         story.append(Spacer(1, 2 * mm))
-    
+
     # Complejidad con color
     complexity_colors = {"Alta": ROSE, "Media": AMBER, "Baja": GREEN}
     complexity_color = complexity_colors.get(complexity, LIGHT)
-    
-    complexity_pill = Table(
-        [[f"Complejidad: {complexity}"]],
-        colWidths=[50 * mm]
-    )
+
+    complexity_pill = Table([[f"Complejidad: {complexity}"]], colWidths=[50 * mm])
     complexity_pill.setStyle(
-        TableStyle([
-            ("BACKGROUND", (0, 0), (-1, -1), complexity_color),
-            ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
-            ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 8),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-            ("LEFTPADDING", (0, 0), (-1, -1), 8),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-        ])
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), complexity_color),
+                ("TEXTCOLOR", (0, 0), (-1, -1), colors.white),
+                ("FONTNAME", (0, 0), (-1, -1), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
     )
     story.append(complexity_pill)
     story.append(Spacer(1, 3 * mm))
-    
+
     # Diagrama de secuencia (simplificado con tabla)
     if steps:
         sequence_data = [["#", "Clase", "Método", "Capa"]]
         for step in steps:
-            sequence_data.append([
-                str(step.get("order", 0) + 1),
-                _short_label(step.get("entity", ""), 30),
-                _short_label(step.get("method", ""), 30),
-                step.get("layer", "unknown")
-            ])
-        
+            sequence_data.append(
+                [
+                    str(step.get("order", 0) + 1),
+                    _short_label(step.get("entity", ""), 30),
+                    _short_label(step.get("method", ""), 30),
+                    step.get("layer", "unknown"),
+                ]
+            )
+
         sequence_table = Table(sequence_data, colWidths=[10 * mm, 50 * mm, 50 * mm, 30 * mm])
         sequence_table.setStyle(
-            TableStyle([
-                ("BACKGROUND", (0, 0), (-1, 0), BLUE_S),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("ALIGN", (0, 0), (-1, 0), "LEFT"),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, 0), 8),
-                ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
-                ("TOPPADDING", (0, 0), (-1, 0), 6),
-                ("BACKGROUND", (0, 1), (-1, -1), colors.white),
-                ("GRID", (0, 0), (-1, -1), 0.5, LIGHT),
-                ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
-                ("FONTSIZE", (0, 1), (-1, -1), 8),
-                ("ALIGN", (0, 0), (0, -1), "CENTER"),
-            ])
+            TableStyle(
+                [
+                    ("BACKGROUND", (0, 0), (-1, 0), BLUE_S),
+                    ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                    ("ALIGN", (0, 0), (-1, 0), "LEFT"),
+                    ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                    ("FONTSIZE", (0, 0), (-1, 0), 8),
+                    ("BOTTOMPADDING", (0, 0), (-1, 0), 6),
+                    ("TOPPADDING", (0, 0), (-1, 0), 6),
+                    ("BACKGROUND", (0, 1), (-1, -1), colors.white),
+                    ("GRID", (0, 0), (-1, -1), 0.5, LIGHT),
+                    ("FONTNAME", (0, 1), (-1, -1), "Helvetica"),
+                    ("FONTSIZE", (0, 1), (-1, -1), 8),
+                    ("ALIGN", (0, 0), (0, -1), "CENTER"),
+                ]
+            )
         )
         story.append(sequence_table)
         story.append(Spacer(1, 3 * mm))
-    
+
     # Violaciones
     if violations:
         story.append(Paragraph("<b>⚠️ Violaciones Detectadas:</b>", STYLES["body"]))
         story.append(Spacer(1, 2 * mm))
-        
+
         for violation in violations:
-            bullet = ListItem(
-                Paragraph(violation, STYLES["body"]),
-                bulletColor=ROSE,
-                value=""
-            )
+            bullet = ListItem(Paragraph(violation, STYLES["body"]), bulletColor=ROSE, value="")
             story.append(bullet)
-        
+
         story.append(Spacer(1, 2 * mm))
-    
+
     return story
 
 
 def _charts_story(model: dict[str, Any]) -> list[Any]:
     entities = model["entities"]
     return [
-        *_heading("Gráficos y visualizaciones", "Los gráficos resumen densidad, distribución y confianza de lectura.", level=0),
+        *_heading(
+            "Gráficos y visualizaciones", "Los gráficos resumen densidad, distribución y confianza de lectura.", level=0
+        ),
         *_architecture_mermaid_story(model),
         Spacer(1, 5),
         *_pie_chart(entities),
@@ -2845,10 +3283,7 @@ def _build_architecture_mermaid(model: dict[str, Any]) -> str:
     if not degree:
         return ""
 
-    top_nodes = {
-        name
-        for name, _ in sorted(degree.items(), key=lambda kv: kv[1], reverse=True)[:20]
-    }
+    top_nodes = {name for name, _ in sorted(degree.items(), key=lambda kv: kv[1], reverse=True)[:20]}
 
     seen: set[str] = set()
     edges: list[tuple[str, str]] = []
@@ -2963,8 +3398,14 @@ def _configuration_story(model: dict[str, Any]) -> list[Any]:
     root = _project_root(model)
     found_paths: list[str] = []
     if root is not None:
-        for pattern in ["application.properties", "application.yml", "pom.xml", "Dockerfile",
-                        "application-dev.properties", "application-prod.properties"]:
+        for pattern in [
+            "application.properties",
+            "application.yml",
+            "pom.xml",
+            "Dockerfile",
+            "application-dev.properties",
+            "application-prod.properties",
+        ]:
             for path in root.rglob(pattern):
                 found_paths.append(str(path))
     found_paths = sorted(set(found_paths))
@@ -2973,7 +3414,9 @@ def _configuration_story(model: dict[str, Any]) -> list[Any]:
         rows = [["application.properties", "Sin archivo de configuración capturado", "N/A"]]
 
     story: list[Any] = [
-        *_heading("Parte 4: Configuración y despliegue", "Configuración, ejecución y despliegue de la aplicación.", level=0),
+        *_heading(
+            "Parte 4: Configuración y despliegue", "Configuración, ejecución y despliegue de la aplicación.", level=0
+        ),
         *_heading("4.1 Archivos de configuración", "Archivos que definen base de datos, seguridad y logging.", level=1),
         _table(["Archivo", "Ruta", "Estado"], rows, [36 * mm, 110 * mm, 30 * mm]),
         Spacer(1, 5),
@@ -2996,38 +3439,48 @@ def _configuration_story(model: dict[str, Any]) -> list[Any]:
             except OSError:
                 pass
 
-    story.extend([
-        *_heading("4.2 Variables de entorno", "Configuración sensible que debe salir del código fuente.", level=1),
-        _table(["Variable", "Descripción", "Ejemplo"], [
-            ["DB_HOST", "Servidor de base de datos", "localhost"],
-            ["DB_PORT", "Puerto de la base de datos", "5432"],
-            ["DB_NAME", "Nombre de la base de datos", "myapp_db"],
-            ["DB_USER", "Usuario de la base de datos", "postgres"],
-            ["DB_PASSWORD", "Contraseña (usar gestor de secretos)", "***"],
-            ["SPRING_PROFILES_ACTIVE", "Perfil activo de Spring", "prod"],
-            ["JWT_SECRET", "Clave secreta JWT (si aplica)", "***"],
-            ["REDIS_HOST", "Dirección de Redis (si aplica)", "localhost"],
-        ], [52 * mm, 78 * mm, 48 * mm]),
-        Spacer(1, 4),
-        *_heading("4.3 Ejecución local", "Pasos para levantar el sistema localmente.", level=1),
-        *_bullet_list([
-            "1. Instala Java (11+) y Maven (3.6+).",
-            "2. Configura la base de datos y actualiza application.properties.",
-            "3. mvn clean install",
-            "4. mvn spring-boot:run",
-            "5. Accede a http://localhost:8080",
-        ]),
-        Spacer(1, 4),
-        *_heading("4.4 Despliegue", "Estrategia de promoción entre entornos.", level=1),
-        _flow_diagram(["Desarrollo", "CI/CD", "Preprod", "Producción"], [BLUE_S, GREEN_S, AMBER_S, TEAL_S]),
-        Spacer(1, 4),
-        *_bullet_list([
-            "Usar variables de entorno para todos los secretos.",
-            "No incluir credenciales en el repositorio de código.",
-            "Activar el perfil de Spring correcto: -Dspring.profiles.active=prod",
-            "Usar Docker para garantizar la reproducibilidad del entorno.",
-        ]),
-    ])
+    story.extend(
+        [
+            *_heading("4.2 Variables de entorno", "Configuración sensible que debe salir del código fuente.", level=1),
+            _table(
+                ["Variable", "Descripción", "Ejemplo"],
+                [
+                    ["DB_HOST", "Servidor de base de datos", "localhost"],
+                    ["DB_PORT", "Puerto de la base de datos", "5432"],
+                    ["DB_NAME", "Nombre de la base de datos", "myapp_db"],
+                    ["DB_USER", "Usuario de la base de datos", "postgres"],
+                    ["DB_PASSWORD", "Contraseña (usar gestor de secretos)", "***"],
+                    ["SPRING_PROFILES_ACTIVE", "Perfil activo de Spring", "prod"],
+                    ["JWT_SECRET", "Clave secreta JWT (si aplica)", "***"],
+                    ["REDIS_HOST", "Dirección de Redis (si aplica)", "localhost"],
+                ],
+                [52 * mm, 78 * mm, 48 * mm],
+            ),
+            Spacer(1, 4),
+            *_heading("4.3 Ejecución local", "Pasos para levantar el sistema localmente.", level=1),
+            *_bullet_list(
+                [
+                    "1. Instala Java (11+) y Maven (3.6+).",
+                    "2. Configura la base de datos y actualiza application.properties.",
+                    "3. mvn clean install",
+                    "4. mvn spring-boot:run",
+                    "5. Accede a http://localhost:8080",
+                ]
+            ),
+            Spacer(1, 4),
+            *_heading("4.4 Despliegue", "Estrategia de promoción entre entornos.", level=1),
+            _flow_diagram(["Desarrollo", "CI/CD", "Preprod", "Producción"], [BLUE_S, GREEN_S, AMBER_S, TEAL_S]),
+            Spacer(1, 4),
+            *_bullet_list(
+                [
+                    "Usar variables de entorno para todos los secretos.",
+                    "No incluir credenciales en el repositorio de código.",
+                    "Activar el perfil de Spring correcto: -Dspring.profiles.active=prod",
+                    "Usar Docker para garantizar la reproducibilidad del entorno.",
+                ]
+            ),
+        ]
+    )
     return story
 
 
@@ -3041,17 +3494,30 @@ def _testing_story(model: dict[str, Any]) -> list[Any]:
     return [
         *_heading("Parte 5: Pruebas y calidad", "Cobertura, regresión y validación de calidad.", level=0),
         *_heading("5.1 Estrategia de pruebas", "Qué tipos de pruebas conviene buscar primero.", level=1),
-        _table(["Tipo", "Por qué importa"], [["Pruebas unitarias", "Verifican la lógica aislada."], ["Pruebas de integración", "Validan colaboración entre piezas."], ["Pruebas de regresión (golden)", "Detectan cambios de salida."], ["Análisis de seguridad", "Revisan dependencias y puntos de ataque."]], [52 * mm, 118 * mm]),
+        _table(
+            ["Tipo", "Por qué importa"],
+            [
+                ["Pruebas unitarias", "Verifican la lógica aislada."],
+                ["Pruebas de integración", "Validan colaboración entre piezas."],
+                ["Pruebas de regresión (golden)", "Detectan cambios de salida."],
+                ["Análisis de seguridad", "Revisan dependencias y puntos de ataque."],
+            ],
+            [52 * mm, 118 * mm],
+        ),
         Spacer(1, 5),
         *_heading("5.2 Calidad del código", "Señales de calidad observables en el análisis.", level=1),
-        *_bullet_list([
-            f"Archivos con pruebas detectados: {len(tests_found)}",
-            "Usa el score de confianza como pista de priorización, no como verdad absoluta.",
-            "Combina este PDF con el resumen JSON para consumo automático.",
-        ]),
+        *_bullet_list(
+            [
+                f"Archivos con pruebas detectados: {len(tests_found)}",
+                "Usa el score de confianza como pista de priorización, no como verdad absoluta.",
+                "Combina este PDF con el resumen JSON para consumo automático.",
+            ]
+        ),
         Spacer(1, 4),
         *_heading("5.3 Ejecución de pruebas", "Comandos habituales para validar el proyecto.", level=1),
-        *_bullet_list(["mvn test", "mvn -DskipTests package", "Usa tu pipeline de CI para imponer puertas de calidad."]),
+        *_bullet_list(
+            ["mvn test", "mvn -DskipTests package", "Usa tu pipeline de CI para imponer puertas de calidad."]
+        ),
     ]
 
 
@@ -3060,65 +3526,84 @@ def _onboarding_story(summary: dict[str, Any]) -> list[Any]:
     story: list[Any] = [
         *_heading("Parte 6: Guía de incorporación", "Qué leer primero para entrar al proyecto con contexto.", level=0),
         *_heading("6.1 Primera semana", "Ruta recomendada para los primeros días.", level=1),
-        *_bullet_list([
-            "Días 1-2: lee las secciones de arquitectura y comunicación de este PDF.",
-            "Días 3-4: inspecciona los controladores, servicios y repositorios detallados.",
-            "Día 5: toma una tarea pequeña y sigue el flujo de extremo a extremo.",
-        ]),
+        *_bullet_list(
+            [
+                "Días 1-2: lee las secciones de arquitectura y comunicación de este PDF.",
+                "Días 3-4: inspecciona los controladores, servicios y repositorios detallados.",
+                "Día 5: toma una tarea pequeña y sigue el flujo de extremo a extremo.",
+            ]
+        ),
         Spacer(1, 4),
         *_heading("6.2 Comandos habituales", "Los comandos que el equipo repite más.", level=1),
-        _table(["Comando", "Descripción"], [
-            ["mvn clean install", "Compila y empaqueta el proyecto desde cero."],
-            ["mvn test", "Ejecuta la suite de pruebas unitarias e integración."],
-            ["mvn spring-boot:run", "Levanta la aplicación en modo desarrollo."],
-            ["mvn package -DskipTests", "Genera el JAR sin ejecutar pruebas."],
-            ["mvn dependency:tree", "Muestra el árbol de dependencias del proyecto."],
-            ["apkg analyze <proyecto> --out <dir>", "Regenera este informe APKG."],
-        ], [72 * mm, 108 * mm]),
+        _table(
+            ["Comando", "Descripción"],
+            [
+                ["mvn clean install", "Compila y empaqueta el proyecto desde cero."],
+                ["mvn test", "Ejecuta la suite de pruebas unitarias e integración."],
+                ["mvn spring-boot:run", "Levanta la aplicación en modo desarrollo."],
+                ["mvn package -DskipTests", "Genera el JAR sin ejecutar pruebas."],
+                ["mvn dependency:tree", "Muestra el árbol de dependencias del proyecto."],
+                ["apkg analyze <proyecto> --out <dir>", "Regenera este informe APKG."],
+            ],
+            [72 * mm, 108 * mm],
+        ),
         Spacer(1, 4),
         *_heading("6.3 Flujo de desarrollo", "Cómo conectar ramas, revisiones y despliegue.", level=1),
-        *_bullet_list([
-            "Crea una rama de funcionalidad antes de modificar comportamiento existente.",
-            "Usa commits pequeños y descriptivos (ej.: feat: add user endpoint).",
-            "Abre un Pull Request y solicita revisión de código al equipo.",
-            "Conserva el PDF y el resumen JSON juntos para las revisiones.",
-        ]),
+        *_bullet_list(
+            [
+                "Crea una rama de funcionalidad antes de modificar comportamiento existente.",
+                "Usa commits pequeños y descriptivos (ej.: feat: add user endpoint).",
+                "Abre un Pull Request y solicita revisión de código al equipo.",
+                "Conserva el PDF y el resumen JSON juntos para las revisiones.",
+            ]
+        ),
         Spacer(1, 4),
         *_heading("6.4 Depuración", "Cómo localizar y resolver problemas frecuentes.", level=1),
-        *_bullet_list([
-            "Activa el logging DEBUG: logging.level.root=DEBUG en application.properties",
-            "Para Spring Security: logging.level.org.springframework.security=DEBUG",
-            "Usa /actuator/health y /actuator/env para inspeccionar el estado del runtime.",
-            "Configura el IDE para pausar en excepciones no controladas (Exception Breakpoints).",
-            "Consola H2 (si BD en memoria): http://localhost:8080/h2-console",
-            "Depurador remoto: mvn spring-boot:run -Dspring-boot.run.jvmArguments=-agentlib:jdwp,transport=dt_socket,server=y,suspend=n,address=5005",
-        ]),
+        *_bullet_list(
+            [
+                "Activa el logging DEBUG: logging.level.root=DEBUG en application.properties",
+                "Para Spring Security: logging.level.org.springframework.security=DEBUG",
+                "Usa /actuator/health y /actuator/env para inspeccionar el estado del runtime.",
+                "Configura el IDE para pausar en excepciones no controladas (Exception Breakpoints).",
+                "Consola H2 (si BD en memoria): http://localhost:8080/h2-console",
+                "Depurador remoto: mvn spring-boot:run -Dspring-boot.run.jvmArguments=-agentlib:jdwp,transport=dt_socket,server=y,suspend=n,address=5005",
+            ]
+        ),
         Spacer(1, 4),
         *_heading("6.5 Tareas comunes", "Operaciones que el equipo repite habitualmente.", level=1),
-        _table(["Tarea", "Pasos resumidos"], [
-            ["Añadir endpoint",
-             "1. Método en @RestController  2. @GetMapping/@PostMapping  3. Lógica en @Service  4. Test"],
-            ["Añadir entidad BD",
-             "1. Clase @Entity  2. JpaRepository  3. @Service  4. @RestController  5. DTO"],
-            ["Modificar esquema BD",
-             "1. Modifica @Entity  2. Script de migración  3. Rebuild  4. Verifica con /actuator"],
-            ["Añadir test",
-             "1. Crea *Test.java  2. @SpringBootTest o @WebMvcTest  3. @Test  4. mvn test"],
-            ["Desplegar",
-             "1. mvn package  2. Docker build  3. Push al registry  4. Deploy  5. /actuator/health"],
-            ["Depurar 404",
-             "1. Verifica ruta en @RequestMapping  2. Comprueba filtros de seguridad  3. Revisa logs"],
-        ], [45 * mm, 133 * mm]),
+        _table(
+            ["Tarea", "Pasos resumidos"],
+            [
+                [
+                    "Añadir endpoint",
+                    "1. Método en @RestController  2. @GetMapping/@PostMapping  3. Lógica en @Service  4. Test",
+                ],
+                ["Añadir entidad BD", "1. Clase @Entity  2. JpaRepository  3. @Service  4. @RestController  5. DTO"],
+                [
+                    "Modificar esquema BD",
+                    "1. Modifica @Entity  2. Script de migración  3. Rebuild  4. Verifica con /actuator",
+                ],
+                ["Añadir test", "1. Crea *Test.java  2. @SpringBootTest o @WebMvcTest  3. @Test  4. mvn test"],
+                ["Desplegar", "1. mvn package  2. Docker build  3. Push al registry  4. Deploy  5. /actuator/health"],
+                [
+                    "Depurar 404",
+                    "1. Verifica ruta en @RequestMapping  2. Comprueba filtros de seguridad  3. Revisa logs",
+                ],
+            ],
+            [45 * mm, 133 * mm],
+        ),
         Spacer(1, 4),
         *_heading("6.6 Obtener ayuda", "Recursos para no quedarse bloqueado.", level=1),
-        *_bullet_list([
-            "Documentación oficial Spring Boot: https://spring.io/guides",
-            "Spring Security: https://docs.spring.io/spring-security/reference/",
-            "JPA / Hibernate: https://docs.jboss.org/hibernate/orm/current/userguide/html_single/",
-            "Stack Overflow: busca '[spring-boot] tu-problema'",
-            "Genera Javadoc: mvn javadoc:javadoc",
-            "Revisa el README, CONTRIBUTING.md y el historial de commits del proyecto.",
-        ]),
+        *_bullet_list(
+            [
+                "Documentación oficial Spring Boot: https://spring.io/guides",
+                "Spring Security: https://docs.spring.io/spring-security/reference/",
+                "JPA / Hibernate: https://docs.jboss.org/hibernate/orm/current/userguide/html_single/",
+                "Stack Overflow: busca '[spring-boot] tu-problema'",
+                "Genera Javadoc: mvn javadoc:javadoc",
+                "Revisa el README, CONTRIBUTING.md y el historial de commits del proyecto.",
+            ]
+        ),
         Spacer(1, 4),
         Paragraph(_escape(f"Foco del proyecto: {overview['summary']}"), STYLES["body"]),
     ]
@@ -3136,8 +3621,12 @@ def _appendices_story(summary: dict[str, Any], model: dict[str, Any]) -> list[An
     if root is not None:
         for path in sorted(root.rglob("*.java"))[:6]:
             java_files.append(path)
-        for pattern in ("application.properties", "application.yml",
-                        "application-dev.properties", "application-prod.properties"):
+        for pattern in (
+            "application.properties",
+            "application.yml",
+            "application-dev.properties",
+            "application-prod.properties",
+        ):
             for path in root.rglob(pattern):
                 if path not in config_files:
                     config_files.append(path)
@@ -3159,7 +3648,9 @@ def _appendices_story(summary: dict[str, Any], model: dict[str, Any]) -> list[An
     ]
 
     # B. Código fuente completo de las clases Java
-    story.extend([*_heading("B. Código fuente de las clases principales", "Clases Java detectadas en el proyecto.", level=1)])
+    story.extend(
+        [*_heading("B. Código fuente de las clases principales", "Clases Java detectadas en el proyecto.", level=1)]
+    )
     if java_files:
         for java_path in java_files:
             try:
@@ -3175,7 +3666,9 @@ def _appendices_story(summary: dict[str, Any], model: dict[str, Any]) -> list[An
     story.append(Spacer(1, 5))
 
     # C. Archivos de configuración
-    story.extend([*_heading("C. Archivos de configuración", "Contenido de los archivos de configuración detectados.", level=1)])
+    story.extend(
+        [*_heading("C. Archivos de configuración", "Contenido de los archivos de configuración detectados.", level=1)]
+    )
     if config_files:
         for cfg in config_files[:3]:
             try:
@@ -3194,33 +3687,35 @@ def _appendices_story(summary: dict[str, Any], model: dict[str, Any]) -> list[An
     story.append(Spacer(1, 5))
 
     # D. Glosario
-    story.extend([
-        *_heading("D. Glosario", "Términos para leer el informe sin fricción.", level=1),
-        _table(
-            ["Término", "Definición", "Por qué importa"],
-            [[item["term"], item["definition"], item["why_it_matters"]] for item in glossary],
-            [28 * mm, 86 * mm, 66 * mm],
-        ),
-        Spacer(1, 5),
-        *_heading("E. Trazabilidad", "Auditoría del documento y vínculo con el análisis.", level=1),
-        _table(
-            ["Campo", "Valor"],
-            [
-                ["Generado el", traceability["generated_at"]],
-                ["Versión de APKG", traceability["apkg_version"]],
-                ["Modelo fuente", traceability["source_model"]],
-                ["Fidelidad", traceability["fidelity"]],
-            ],
-            [40 * mm, 132 * mm],
-        ),
-        Spacer(1, 5),
-        *_heading("F. Riesgos y límites del análisis", "Qué conviene verificar manualmente.", level=1),
-        _table(
-            ["Tema", "Detalle"],
-            [[item["topic"], item["detail"]] for item in risks],
-            [42 * mm, 130 * mm],
-        ),
-    ])
+    story.extend(
+        [
+            *_heading("D. Glosario", "Términos para leer el informe sin fricción.", level=1),
+            _table(
+                ["Término", "Definición", "Por qué importa"],
+                [[item["term"], item["definition"], item["why_it_matters"]] for item in glossary],
+                [28 * mm, 86 * mm, 66 * mm],
+            ),
+            Spacer(1, 5),
+            *_heading("E. Trazabilidad", "Auditoría del documento y vínculo con el análisis.", level=1),
+            _table(
+                ["Campo", "Valor"],
+                [
+                    ["Generado el", traceability["generated_at"]],
+                    ["Versión de APKG", traceability["apkg_version"]],
+                    ["Modelo fuente", traceability["source_model"]],
+                    ["Fidelidad", traceability["fidelity"]],
+                ],
+                [40 * mm, 132 * mm],
+            ),
+            Spacer(1, 5),
+            *_heading("F. Riesgos y límites del análisis", "Qué conviene verificar manualmente.", level=1),
+            _table(
+                ["Tema", "Detalle"],
+                [[item["topic"], item["detail"]] for item in risks],
+                [42 * mm, 130 * mm],
+            ),
+        ]
+    )
     return story
 
 
@@ -3241,7 +3736,9 @@ def _data_models_story(model: dict[str, Any], summary: dict[str, Any]) -> list[A
         entity_rows = [["Sin datos detectados", "0", ""]]
 
     story: list[Any] = [
-        *_heading("2.4 Modelos de datos y DTOs", "Entidades detectadas, relaciones y contratos de transferencia.", level=1),
+        *_heading(
+            "2.4 Modelos de datos y DTOs", "Entidades detectadas, relaciones y contratos de transferencia.", level=1
+        ),
         *_heading("Inventario de tipos de entidad", "", level=2),
         _table(["Tipo", "Cantidad", "Nombres detectados"], entity_rows, [35 * mm, 20 * mm, 123 * mm]),
         Spacer(1, 5),
@@ -3249,15 +3746,25 @@ def _data_models_story(model: dict[str, Any], summary: dict[str, Any]) -> list[A
 
     # Diagrama de relaciones de llamada
     if calls:
-        story.extend([
-            *_heading("Relaciones entre componentes", "Grafo de llamadas extra\u00eddo del an\u00e1lisis est\u00e1tico.", level=2),
-            _table(
-                ["Componente origen", "Componente destino", "Tipo"],
-                [[c.get("from", ""), c.get("to", ""), "Llamada directa / inyecci\u00f3n"] for c in calls if isinstance(c, dict)],
-                [60 * mm, 60 * mm, 58 * mm],
-            ),
-            Spacer(1, 4),
-        ])
+        story.extend(
+            [
+                *_heading(
+                    "Relaciones entre componentes",
+                    "Grafo de llamadas extra\u00eddo del an\u00e1lisis est\u00e1tico.",
+                    level=2,
+                ),
+                _table(
+                    ["Componente origen", "Componente destino", "Tipo"],
+                    [
+                        [c.get("from", ""), c.get("to", ""), "Llamada directa / inyecci\u00f3n"]
+                        for c in calls
+                        if isinstance(c, dict)
+                    ],
+                    [60 * mm, 60 * mm, 58 * mm],
+                ),
+                Spacer(1, 4),
+            ]
+        )
         # Construye un flujo visual único con los nodos del grafo
         unique_nodes: list[str] = []
         for c in calls:
@@ -3283,20 +3790,24 @@ def _data_models_story(model: dict[str, Any], summary: dict[str, Any]) -> list[A
                 story.extend(_bullet_list([f"M\u00e9todo/campo: {m}" for m in methods[:6]]))
             story.append(Spacer(1, 3))
     else:
-        story.append(Paragraph(
-            "No se detectaron DTOs en este proyecto. Los controladores pueden estar usando entidades directamente.",
-            STYLES["body"],
-        ))
+        story.append(
+            Paragraph(
+                "No se detectaron DTOs en este proyecto. Los controladores pueden estar usando entidades directamente.",
+                STYLES["body"],
+            )
+        )
 
-    story.extend([
-        Spacer(1, 4),
-        Paragraph(
-            "Nota: El an\u00e1lisis est\u00e1tico no extrae los campos individuales (@Column, @Id). "
-            "Para un ERD completo usa spring.jpa.properties.javax.persistence.schema-generation o "
-            "una herramienta como Flyway o Liquibase.",
-            STYLES["note"],
-        ),
-    ])
+    story.extend(
+        [
+            Spacer(1, 4),
+            Paragraph(
+                "Nota: El an\u00e1lisis est\u00e1tico no extrae los campos individuales (@Column, @Id). "
+                "Para un ERD completo usa spring.jpa.properties.javax.persistence.schema-generation o "
+                "una herramienta como Flyway o Liquibase.",
+                STYLES["note"],
+            ),
+        ]
+    )
     return story
 
 
@@ -3331,42 +3842,59 @@ def _exception_handling_story(model: dict[str, Any]) -> list[Any]:
                 pass
 
     story: list[Any] = [
-        *_heading("2.5 Gestión de excepciones", "Clases de excepción detectadas y estrategia de errores HTTP.", level=1),
+        *_heading(
+            "2.5 Gestión de excepciones", "Clases de excepción detectadas y estrategia de errores HTTP.", level=1
+        ),
     ]
     if advice_classes:
-        story.extend([
-            Paragraph("Manejadores globales de errores (@ControllerAdvice):", STYLES["subsection"]),
-            *_bullet_list(advice_classes),
-            Spacer(1, 4),
-        ])
+        story.extend(
+            [
+                Paragraph("Manejadores globales de errores (@ControllerAdvice):", STYLES["subsection"]),
+                *_bullet_list(advice_classes),
+                Spacer(1, 4),
+            ]
+        )
     if exception_classes:
-        story.extend([
-            Paragraph("Excepciones personalizadas detectadas:", STYLES["subsection"]),
-            _table(
-                ["Excepción", "HTTP Status inferido"],
-                [[cls, status] for cls, status in exception_classes[:12]],
-                [95 * mm, 83 * mm],
-            ),
-            Spacer(1, 4),
-        ])
+        story.extend(
+            [
+                Paragraph("Excepciones personalizadas detectadas:", STYLES["subsection"]),
+                _table(
+                    ["Excepción", "HTTP Status inferido"],
+                    [[cls, status] for cls, status in exception_classes[:12]],
+                    [95 * mm, 83 * mm],
+                ),
+                Spacer(1, 4),
+            ]
+        )
     else:
-        story.extend([Paragraph("No se detectaron clases de excepción personalizadas en el árbol fuente.", STYLES["body"]), Spacer(1, 3)])
-    story.extend([
-        *_heading("Tabla de referencia de códigos HTTP", "", level=2),
-        _table(["Código", "Tipo", "Cuándo usarlo"], [
-            ["200 OK", "Éxito", "La operación se completó correctamente."],
-            ["201 Created", "Creación", "Un nuevo recurso fue creado."],
-            ["204 No Content", "Eliminación / vacío", "Operación correcta sin cuerpo en la respuesta."],
-            ["400 Bad Request", "Validación", "La entrada del cliente es inválida o malformada."],
-            ["401 Unauthorized", "Autenticación", "Token ausente, inválido o expirado."],
-            ["403 Forbidden", "Autorización", "El usuario autenticado no tiene permisos."],
-            ["404 Not Found", "Recurso", "El recurso solicitado no existe."],
-            ["409 Conflict", "Integridad", "Estado inconsistente o recurso duplicado."],
-            ["422 Unprocessable", "Semántica", "Datos bien formados pero semánticamente inválidos."],
-            ["500 Internal Error", "Sistema", "Error inesperado en el servidor."],
-            ["503 Service Unavail.", "Disponibilidad", "El servicio está temporalmente fuera de línea."],
-        ], [30 * mm, 40 * mm, 108 * mm]),
-    ])
+        story.extend(
+            [
+                Paragraph("No se detectaron clases de excepción personalizadas en el árbol fuente.", STYLES["body"]),
+                Spacer(1, 3),
+            ]
+        )
+    story.extend(
+        [
+            *_heading("Tabla de referencia de códigos HTTP", "", level=2),
+            _table(
+                ["Código", "Tipo", "Cuándo usarlo"],
+                [
+                    ["200 OK", "Éxito", "La operación se completó correctamente."],
+                    ["201 Created", "Creación", "Un nuevo recurso fue creado."],
+                    ["204 No Content", "Eliminación / vacío", "Operación correcta sin cuerpo en la respuesta."],
+                    ["400 Bad Request", "Validación", "La entrada del cliente es inválida o malformada."],
+                    ["401 Unauthorized", "Autenticación", "Token ausente, inválido o expirado."],
+                    ["403 Forbidden", "Autorización", "El usuario autenticado no tiene permisos."],
+                    ["404 Not Found", "Recurso", "El recurso solicitado no existe."],
+                    ["409 Conflict", "Integridad", "Estado inconsistente o recurso duplicado."],
+                    ["422 Unprocessable", "Semántica", "Datos bien formados pero semánticamente inválidos."],
+                    ["500 Internal Error", "Sistema", "Error inesperado en el servidor."],
+                    ["503 Service Unavail.", "Disponibilidad", "El servicio está temporalmente fuera de línea."],
+                ],
+                [30 * mm, 40 * mm, 108 * mm],
+            ),
+        ]
+    )
     return story
 
 
@@ -3377,8 +3905,16 @@ def _data_flows_story(model: dict[str, Any], summary: dict[str, Any]) -> list[An
     calls = _as_list(model.get("relations", {}).get("calls", []))
 
     story: list[Any] = [
-        *_heading("Parte 3: Flujos de datos y comunicación", "Cómo circulan los datos entre capas y casos de uso principales.", level=0),
-        *_heading("3.1 Casos de uso principales", "Flujos de extremo a extremo inferidos de los endpoints detectados.", level=1),
+        *_heading(
+            "Parte 3: Flujos de datos y comunicación",
+            "Cómo circulan los datos entre capas y casos de uso principales.",
+            level=0,
+        ),
+        *_heading(
+            "3.1 Casos de uso principales",
+            "Flujos de extremo a extremo inferidos de los endpoints detectados.",
+            level=1,
+        ),
     ]
 
     if endpoints:
@@ -3420,67 +3956,92 @@ def _data_flows_story(model: dict[str, Any], summary: dict[str, Any]) -> list[An
                     "4. El repositorio ejecuta la consulta en la base de datos.",
                     "5. El servicio mapea la entidad a DTO y devuelve HTTP 200.",
                 ]
-            story.extend([
-                *_heading(label, f"{method} {route} \u2192 {controller}", level=2),
-                _flow_diagram(
-                    ["Cliente", controller[:18], "Servicio", "Repositorio", "BD"],
-                    [BLUE_S, BLUE_S, GREEN_S, AMBER_S, TEAL_S],
-                ),
-                Spacer(1, 4),
-                *_bullet_list(steps),
-                Spacer(1, 4),
-            ])
+            story.extend(
+                [
+                    *_heading(label, f"{method} {route} \u2192 {controller}", level=2),
+                    _flow_diagram(
+                        ["Cliente", controller[:18], "Servicio", "Repositorio", "BD"],
+                        [BLUE_S, BLUE_S, GREEN_S, AMBER_S, TEAL_S],
+                    ),
+                    Spacer(1, 4),
+                    *_bullet_list(steps),
+                    Spacer(1, 4),
+                ]
+            )
     else:
         story.append(Paragraph("No se detectaron endpoints para construir casos de uso.", STYLES["body"]))
 
-    story.extend([
-        Spacer(1, 4),
-        *_heading("3.2 Ciclo de vida de la petición", "Fases internas por las que pasa cada petición HTTP.", level=1),
-        _flow_diagram(
-            ["HTTP", "Filtros", "Controller", "Service", "Repository", "BD"],
-            [BLUE_S, ROSE_S, BLUE_S, GREEN_S, AMBER_S, TEAL_S],
-        ),
-        Spacer(1, 4),
-        _table(["Fase", "Descripción", "Tecnología Spring"], [
-            ["Recepción HTTP", "Spring MVC procesa la petición HTTP entrante.", "DispatcherServlet"],
-            ["Filtros / Auth", "Spring Security valida el token o sesión.", "SecurityFilterChain"],
-            ["Routing", "El controlador adecuado atiende la ruta.", "@RequestMapping"],
-            ["Validación", "Validación del cuerpo y los parámetros.", "@Valid / BindingResult"],
-            ["Negocio", "El servicio orquesta reglas y dependencias.", "@Service"],
-            ["Persistencia", "El repositorio ejecuta consultas JPA.", "JpaRepository / JPQL"],
-            ["Serialización", "El DTO se convierte a JSON y se envía.", "Jackson / HttpMessageConverter"],
-        ], [35 * mm, 88 * mm, 55 * mm]),
-        Spacer(1, 5),
-        *_heading("3.3 Comunicación entre componentes", "Dependencias de llamada detectadas en el grafo del proyecto.", level=1),
-    ])
+    story.extend(
+        [
+            Spacer(1, 4),
+            *_heading(
+                "3.2 Ciclo de vida de la petición", "Fases internas por las que pasa cada petición HTTP.", level=1
+            ),
+            _flow_diagram(
+                ["HTTP", "Filtros", "Controller", "Service", "Repository", "BD"],
+                [BLUE_S, ROSE_S, BLUE_S, GREEN_S, AMBER_S, TEAL_S],
+            ),
+            Spacer(1, 4),
+            _table(
+                ["Fase", "Descripción", "Tecnología Spring"],
+                [
+                    ["Recepción HTTP", "Spring MVC procesa la petición HTTP entrante.", "DispatcherServlet"],
+                    ["Filtros / Auth", "Spring Security valida el token o sesión.", "SecurityFilterChain"],
+                    ["Routing", "El controlador adecuado atiende la ruta.", "@RequestMapping"],
+                    ["Validación", "Validación del cuerpo y los parámetros.", "@Valid / BindingResult"],
+                    ["Negocio", "El servicio orquesta reglas y dependencias.", "@Service"],
+                    ["Persistencia", "El repositorio ejecuta consultas JPA.", "JpaRepository / JPQL"],
+                    ["Serialización", "El DTO se convierte a JSON y se envía.", "Jackson / HttpMessageConverter"],
+                ],
+                [35 * mm, 88 * mm, 55 * mm],
+            ),
+            Spacer(1, 5),
+            *_heading(
+                "3.3 Comunicación entre componentes",
+                "Dependencias de llamada detectadas en el grafo del proyecto.",
+                level=1,
+            ),
+        ]
+    )
 
     if calls:
         rows = [
             [c.get("from", ""), c.get("to", ""), "Inyección de dependencias (@Autowired / constructor)"]
-            for c in calls if isinstance(c, dict)
+            for c in calls
+            if isinstance(c, dict)
         ]
-        story.extend([
-            _table(["Componente origen", "Componente destino", "Tipo de comunicación"], rows, [55 * mm, 55 * mm, 70 * mm]),
-            Spacer(1, 4),
-        ])
+        story.extend(
+            [
+                _table(
+                    ["Componente origen", "Componente destino", "Tipo de comunicación"],
+                    rows,
+                    [55 * mm, 55 * mm, 70 * mm],
+                ),
+                Spacer(1, 4),
+            ]
+        )
     else:
         story.append(Paragraph("No se detectaron relaciones de llamada entre componentes.", STYLES["body"]))
 
-    story.extend([
-        Spacer(1, 4),
-        *_heading("3.4 Flujo de errores", "Cómo propagar y manejar las excepciones correctamente.", level=1),
-        _flow_diagram(
-            ["Petición", "Validación", "@Service", "@ExceptionHandler", "Respuesta JSON"],
-            [BLUE_S, AMBER_S, GREEN_S, ROSE_S, TEAL_S],
-        ),
-        Spacer(1, 4),
-        *_bullet_list([
-            "Usar @ControllerAdvice para centralizar el manejo de errores.",
-            "Devolver siempre un cuerpo JSON con mensaje y código HTTP coherente.",
-            "No exponer trazas de pila completas en producción.",
-            "Registrar el error con Logger antes de devolver la respuesta al cliente.",
-        ]),
-    ])
+    story.extend(
+        [
+            Spacer(1, 4),
+            *_heading("3.4 Flujo de errores", "Cómo propagar y manejar las excepciones correctamente.", level=1),
+            _flow_diagram(
+                ["Petición", "Validación", "@Service", "@ExceptionHandler", "Respuesta JSON"],
+                [BLUE_S, AMBER_S, GREEN_S, ROSE_S, TEAL_S],
+            ),
+            Spacer(1, 4),
+            *_bullet_list(
+                [
+                    "Usar @ControllerAdvice para centralizar el manejo de errores.",
+                    "Devolver siempre un cuerpo JSON con mensaje y código HTTP coherente.",
+                    "No exponer trazas de pila completas en producción.",
+                    "Registrar el error con Logger antes de devolver la respuesta al cliente.",
+                ]
+            ),
+        ]
+    )
     return story
 
 
@@ -3514,9 +4075,13 @@ def _build_story(model: dict[str, Any], summary: dict[str, Any]) -> list[Any]:
     story.extend(_communication_story(communications))
     story.extend(_entities_story(entities))
     entity_insights = architecture.get("entity_insights", []) or []
-    story.extend(_entity_group_story(model, entities.get("controllers", []), "controllers", "Controladores", entity_insights))
+    story.extend(
+        _entity_group_story(model, entities.get("controllers", []), "controllers", "Controladores", entity_insights)
+    )
     story.extend(_entity_group_story(model, entities.get("services", []), "services", "Servicios", entity_insights))
-    story.extend(_entity_group_story(model, entities.get("repositories", []), "repositories", "Repositorios", entity_insights))
+    story.extend(
+        _entity_group_story(model, entities.get("repositories", []), "repositories", "Repositorios", entity_insights)
+    )
     story.extend(_entity_group_story(model, entities.get("dtos", []), "dtos", "DTOs", entity_insights))
     story.extend(_data_models_story(model, summary))
     story.extend(_exception_handling_story(model))
