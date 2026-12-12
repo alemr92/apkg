@@ -68,6 +68,7 @@ class WorkspaceSnapshot:
     analyzed_at: str = ""
     summary_json: str | None = None
     is_baseline: int = 0
+    baseline_branch: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
@@ -1087,8 +1088,14 @@ class WorkspaceManager:
                 self._write_metadata(project)
         return updated
 
-    def set_baseline(self, project_id: str, snapshot_id: str) -> WorkspaceSnapshot | None:
-        """Mark one snapshot as the project baseline, clearing any previous one."""
+    def set_baseline(self, project_id: str, snapshot_id: str, branch: str | None = None) -> WorkspaceSnapshot | None:
+        """Mark a snapshot as baseline for a branch (WS-06).
+
+        ``branch=None`` (default) sets the project-global baseline and
+        clears only previous *global* baselines — branch baselines are
+        untouched. With a branch, only that branch's baseline is replaced.
+        """
+        normalized = (branch or "").strip() or None
         with get_connection(self.db_path) as conn:
             row = conn.execute(
                 "SELECT id FROM snapshots WHERE id = ? AND project_id = ?",
@@ -1096,15 +1103,32 @@ class WorkspaceManager:
             ).fetchone()
             if not row:
                 return None
+            if normalized is None:
+                conn.execute(
+                    "UPDATE snapshots SET is_baseline = 0 "
+                    "WHERE project_id = ? AND (baseline_branch IS NULL OR baseline_branch = '')",
+                    (project_id,),
+                )
+            else:
+                conn.execute(
+                    "UPDATE snapshots SET is_baseline = 0 WHERE project_id = ? AND baseline_branch = ?",
+                    (project_id, normalized),
+                )
             conn.execute(
-                "UPDATE snapshots SET is_baseline = 0 WHERE project_id = ?",
-                (project_id,),
-            )
-            conn.execute(
-                "UPDATE snapshots SET is_baseline = 1 WHERE id = ? AND project_id = ?",
-                (snapshot_id, project_id),
+                "UPDATE snapshots SET is_baseline = 1, baseline_branch = ? " "WHERE id = ? AND project_id = ?",
+                (normalized, snapshot_id, project_id),
             )
         return self.get_snapshot(snapshot_id)
+
+    def list_baselines(self, project_id: str) -> list[WorkspaceSnapshot]:
+        """All baseline snapshots (global + per-branch), oldest scope first."""
+        with get_connection(self.db_path) as conn:
+            rows = conn.execute(
+                "SELECT * FROM snapshots WHERE project_id = ? AND is_baseline = 1 "
+                "ORDER BY baseline_branch, analyzed_at DESC",
+                (project_id,),
+            ).fetchall()
+            return [WorkspaceSnapshot(**dict(row)) for row in rows]
 
     # ─── Finding suppressions (AN-15) ────────────────────────────────────
 
@@ -1177,11 +1201,27 @@ class WorkspaceManager:
         model = summary.get("model") if isinstance(summary, dict) else None
         return model if isinstance(model, dict) else None
 
-    def get_baseline_snapshot(self, project_id: str) -> WorkspaceSnapshot | None:
-        """Return the snapshot flagged ``is_baseline`` for a project, if any."""
+    def get_baseline_snapshot(self, project_id: str, branch: str | None = None) -> WorkspaceSnapshot | None:
+        """Return the baseline for a branch, falling back to the global one.
+
+        With ``branch`` given: that branch's baseline if present, else the
+        project-global baseline (documented fallback, WS-06). Without a
+        branch: only the global baseline.
+        """
+        normalized = (branch or "").strip() or None
         with get_connection(self.db_path) as conn:
+            if normalized is not None:
+                row = conn.execute(
+                    "SELECT * FROM snapshots WHERE project_id = ? AND is_baseline = 1 "
+                    "AND baseline_branch = ? ORDER BY analyzed_at DESC LIMIT 1",
+                    (project_id, normalized),
+                ).fetchone()
+                if row:
+                    return WorkspaceSnapshot(**dict(row))
             row = conn.execute(
-                "SELECT * FROM snapshots WHERE project_id = ? AND is_baseline = 1 " "ORDER BY analyzed_at DESC LIMIT 1",
+                "SELECT * FROM snapshots WHERE project_id = ? AND is_baseline = 1 "
+                "AND (baseline_branch IS NULL OR baseline_branch = '') "
+                "ORDER BY analyzed_at DESC LIMIT 1",
                 (project_id,),
             ).fetchone()
             return WorkspaceSnapshot(**dict(row)) if row else None

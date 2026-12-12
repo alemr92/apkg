@@ -9,7 +9,7 @@ from apkg.workspace.manager import WorkspaceManager, normalize_tag
 
 
 def test_schema_v10_and_tag_normalization():
-    assert SCHEMA_VERSION == 10
+    assert SCHEMA_VERSION >= 10
     assert normalize_tag("  Backend  API ") == "backend api"
     assert normalize_tag("") == ""
     assert normalize_tag(None) == ""

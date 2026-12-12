@@ -16,9 +16,9 @@ def _save(manager: WorkspaceManager, project_id: str, filler: str) -> str:
 
 def test_schema_version_8_and_column_exists(tmp_path):
     manager = WorkspaceManager(apkg_home=tmp_path)
-    assert SCHEMA_VERSION == 8
+    assert SCHEMA_VERSION >= 8
     with get_connection(manager.db_path) as conn:
-        assert _get_schema_version(conn) == 8
+        assert _get_schema_version(conn) == SCHEMA_VERSION
         cols = {row[1] for row in conn.execute("PRAGMA table_info(projects)")}
     assert "max_snapshot_mb" in cols
 

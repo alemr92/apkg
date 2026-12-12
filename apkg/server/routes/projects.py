@@ -42,6 +42,7 @@ class BaselineDiffResponse(BaseModel):
     """Findings diffed against the project baseline snapshot (AN-16)."""
 
     baseline_snapshot_id: str | None = None
+    baseline_branch: str | None = None
     baseline_count: int = 0
     current_count: int = 0
     new_count: int = 0
@@ -689,13 +690,17 @@ def prune_project_snapshots(project_id: str, body: PruneRequest | None = None):
 
 
 @router.post("/projects/{project_id}/snapshots/{snapshot_id}/baseline", response_model=SnapshotResponse)
-def set_snapshot_baseline(project_id: str, snapshot_id: str):
-    """Mark a snapshot as the project baseline."""
+def set_snapshot_baseline(
+    project_id: str,
+    snapshot_id: str,
+    branch: str | None = Query(None, description="Baseline scope: branch name, or empty for global (WS-06)"),
+):
+    """Mark a snapshot as baseline (global, or for one branch with ?branch=)."""
     project = _manager.get_project(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
 
-    snapshot = _manager.set_baseline(project_id, snapshot_id)
+    snapshot = _manager.set_baseline(project_id, snapshot_id, branch=branch)
     if not snapshot:
         raise HTTPException(status_code=404, detail="Snapshot not found for this project")
     return snapshot.to_dict()
@@ -767,7 +772,10 @@ def delete_suppression(project_id: str, finding_id: str):
     "/projects/{project_id}/baseline-diff",
     response_model=BaselineDiffResponse,
 )
-def get_baseline_diff(project_id: str):
+def get_baseline_diff(
+    project_id: str,
+    branch: str | None = Query(None, description="Baseline branch; falls back to global (WS-06)"),
+):
     """Diff current-model findings against the baseline snapshot (AN-16).
 
     Returns findings absent from the baseline model ("new"), having
@@ -786,7 +794,7 @@ def get_baseline_diff(project_id: str):
     current_findings = collect_model_findings(current_model)
     visible, suppressed = apply_suppressions(current_findings, _manager.list_suppressions(project_id))
 
-    baseline = _manager.get_baseline_snapshot(project_id)
+    baseline = _manager.get_baseline_snapshot(project_id, branch=branch)
     baseline_findings: list[dict[str, Any]] = []
     if baseline is not None:
         baseline_model = _manager.load_snapshot_model(project_id, baseline.id)
@@ -796,6 +804,7 @@ def get_baseline_diff(project_id: str):
     diff = diff_against_baseline(visible, baseline_findings)
     return {
         "baseline_snapshot_id": baseline.id if baseline else None,
+        "baseline_branch": (baseline.baseline_branch if baseline else None) or branch,
         "baseline_count": diff["baseline_count"],
         "current_count": len(visible),
         "new_count": diff["new_count"],

@@ -35,6 +35,7 @@ export type ArchitectureViewResponse = Record<string, unknown>;
 
 export interface BaselineDiffResponse {
   baseline_snapshot_id?: string | null;
+  baseline_branch?: string | null;
   baseline_count?: number;
   current_count?: number;
   new_count?: number;

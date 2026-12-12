@@ -31,7 +31,7 @@ def _model() -> dict:
 
 def test_schema_v9_creates_search_index(tmp_path):
     manager = WorkspaceManager(apkg_home=tmp_path)
-    assert SCHEMA_VERSION == 9
+    assert SCHEMA_VERSION >= 9
     with get_connection(manager.db_path) as conn:
         row = conn.execute("SELECT count(*) AS n FROM sqlite_master WHERE name = 'search_index'").fetchone()
     assert row["n"] == 1

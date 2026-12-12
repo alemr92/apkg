@@ -8,7 +8,7 @@ from pathlib import Path
 from contextlib import contextmanager
 from typing import Any, Generator
 
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 
 SHARED_SQL = """
 CREATE TABLE IF NOT EXISTS snapshots (
@@ -254,6 +254,17 @@ def _sqlite_migration_v8(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE projects ADD COLUMN max_snapshot_mb INTEGER DEFAULT 0")
 
 
+def _sqlite_migration_v11(conn: sqlite3.Connection) -> None:
+    """Add per-branch baselines (WS-06) idempotently.
+
+    ``baseline_branch`` NULL/empty means the project-global baseline, which
+    is exactly the pre-v11 behavior.
+    """
+    existing = {row[1] for row in conn.execute("PRAGMA table_info(snapshots)")}
+    if "baseline_branch" not in existing:
+        conn.execute("ALTER TABLE snapshots ADD COLUMN baseline_branch TEXT")
+
+
 def _run_migrations(conn: sqlite3.Connection, target: int) -> None:
     current = _get_schema_version(conn)
     for v in range(current + 1, target + 1):
@@ -264,6 +275,8 @@ def _run_migrations(conn: sqlite3.Connection, target: int) -> None:
             _sqlite_migration_v6(conn)
         elif v == 8:
             _sqlite_migration_v8(conn)
+        elif v == 11:
+            _sqlite_migration_v11(conn)
         elif sql:
             conn.executescript(sql)
         conn.execute(
@@ -367,6 +380,9 @@ MIGRATIONS: dict[int, str] = {
         );
         CREATE INDEX IF NOT EXISTS idx_project_tags_tag
             ON project_tags(tag);
+    """,
+    11: """
+        ALTER TABLE snapshots ADD COLUMN IF NOT EXISTS baseline_branch TEXT;
     """,
 }
 
