@@ -4,8 +4,18 @@ import json
 import tempfile
 import shutil
 from pathlib import Path
-from typing import Dict, Any, Optional, List
-from git import Repo, InvalidGitRepositoryError, GitCommandError
+from typing import TYPE_CHECKING, Dict, Any, Optional, List
+
+# GitPython import is deferred (PERF-08): only annotations at import time;
+# the concrete classes load inside the methods that use them.
+if TYPE_CHECKING:
+    from git import Repo
+
+
+def _load_git():
+    from git import GitCommandError, InvalidGitRepositoryError, Repo
+
+    return Repo, InvalidGitRepositoryError, GitCommandError
 
 
 class GitCompare:
@@ -22,12 +32,7 @@ class GitCompare:
         self.repo = repo
         self.project_path = project_path
 
-    def compare_branches(
-        self,
-        branch1: str,
-        branch2: str,
-        language: str = "java"
-    ) -> Dict[str, Any]:
+    def compare_branches(self, branch1: str, branch2: str, language: str = "java") -> Dict[str, Any]:
         """
         Compare architecture between two branches.
 
@@ -59,11 +64,7 @@ class GitCompare:
             "branch2_summary": self._extract_summary(analysis2),
         }
 
-    def analyze_evolution(
-        self,
-        max_commits: int = 10,
-        language: str = "java"
-    ) -> List[Dict[str, Any]]:
+    def analyze_evolution(self, max_commits: int = 10, language: str = "java") -> List[Dict[str, Any]]:
         """
         Analyze architecture evolution across commits.
 
@@ -80,16 +81,18 @@ class GitCompare:
         for commit in commits:
             analysis = self._analyze_commit(commit.hexsha, language)
             if analysis:
-                evolution.append({
-                    "commit": {
-                        "hash": commit.hexsha[:8],
-                        "hash_full": commit.hexsha,
-                        "message": commit.message.strip().split('\n')[0],
-                        "author": commit.author.name,
-                        "date": commit.committed_date,
-                    },
-                    "analysis": self._extract_summary(analysis),
-                })
+                evolution.append(
+                    {
+                        "commit": {
+                            "hash": commit.hexsha[:8],
+                            "hash_full": commit.hexsha,
+                            "message": commit.message.strip().split("\n")[0],
+                            "author": commit.author.name,
+                            "date": commit.committed_date,
+                        },
+                        "analysis": self._extract_summary(analysis),
+                    }
+                )
 
         return evolution
 
@@ -106,7 +109,8 @@ class GitCompare:
         """
         # Lazy import to avoid circular dependency
         from apkg.pipeline.pipeline import Pipeline
-        
+
+        Repo, _, _ = _load_git()
         temp_dir = None
         try:
             # Create temporary clone to avoid disrupting working directory
@@ -115,10 +119,7 @@ class GitCompare:
 
             # Clone to temp directory
             Repo.clone_from(
-                self.repo.working_dir,
-                temp_repo_path,
-                branch=branch_name,
-                depth=1  # Shallow clone for speed
+                self.repo.working_dir, temp_repo_path, branch=branch_name, depth=1  # Shallow clone for speed
             )
 
             # Analyze the branch. Pipeline.run returns a result envelope
@@ -150,7 +151,8 @@ class GitCompare:
         """
         # Lazy import to avoid circular dependency
         from apkg.pipeline.pipeline import Pipeline
-        
+
+        Repo, _, _ = _load_git()
         temp_dir = None
         try:
             # Create temp directory
@@ -233,8 +235,7 @@ class GitCompare:
                 "total_classes": len(classes) or components_count,
                 "total_methods": total_methods,
                 "avg_complexity": (
-                    (analysis.get("summary") or {}).get("average_complexity")
-                    or score_data.get("average_complexity", 0)
+                    (analysis.get("summary") or {}).get("average_complexity") or score_data.get("average_complexity", 0)
                 ),
                 "smells": len(detected),
                 "endpoints": len(analysis.get("endpoints") or []),
@@ -307,9 +308,7 @@ class GitCompare:
         arch_diff = self._compute_diff(target_analysis, source_analysis)
 
         # Identify affected components
-        affected = self._identify_affected_components(
-            source_analysis, target_analysis, file_diff
-        )
+        affected = self._identify_affected_components(source_analysis, target_analysis, file_diff)
 
         # Calculate impact score
         impact = self._calculate_impact_score(arch_diff, file_diff, affected)
@@ -325,9 +324,7 @@ class GitCompare:
             "source_summary": self._extract_summary(source_analysis),
         }
 
-    def _get_branch_file_diff(
-        self, source_branch: str, target_branch: str
-    ) -> Dict[str, Any]:
+    def _get_branch_file_diff(self, source_branch: str, target_branch: str) -> Dict[str, Any]:
         """Get file-level diff between two branches."""
         try:
             # Get merge base
@@ -362,10 +359,7 @@ class GitCompare:
 
             return {
                 "total_files_changed": len(diff),
-                "code_files_changed": sum(
-                    1 for f in (files_added + files_modified + files_deleted)
-                    if is_code(f)
-                ),
+                "code_files_changed": sum(1 for f in (files_added + files_modified + files_deleted) if is_code(f)),
                 "added": files_added,
                 "modified": files_modified,
                 "deleted": files_deleted,
@@ -385,11 +379,7 @@ class GitCompare:
         affected = []
 
         # Map changed files to components
-        changed_files = set(
-            file_diff.get("added", [])
-            + file_diff.get("modified", [])
-            + file_diff.get("deleted", [])
-        )
+        changed_files = set(file_diff.get("added", []) + file_diff.get("modified", []) + file_diff.get("deleted", []))
 
         # Check entities in source analysis
         entities = source_analysis.get("entities", {})
@@ -399,11 +389,13 @@ class GitCompare:
             for item in items:
                 item_file = item.get("file", "")
                 if any(item_file.endswith(f) or f.endswith(item_file) for f in changed_files if f):
-                    affected.append({
-                        "name": item.get("name", "unknown"),
-                        "type": category,
-                        "file": item_file,
-                    })
+                    affected.append(
+                        {
+                            "name": item.get("name", "unknown"),
+                            "type": category,
+                            "file": item_file,
+                        }
+                    )
 
         return affected
 
@@ -415,7 +407,7 @@ class GitCompare:
     ) -> Dict[str, Any]:
         """
         Calculate architectural impact score for the PR.
-        
+
         Scoring:
         - code_files_changed: weight per file
         - components affected: higher weight

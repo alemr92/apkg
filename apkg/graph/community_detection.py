@@ -1,15 +1,14 @@
 """Bounded context detection using Louvain community detection on the call graph."""
+
 from __future__ import annotations
 
 from typing import Any
 
+# networkx import is deferred (PERF-08): availability via find_spec only;
+# the real import happens inside ``detect_communities`` on first use.
+import importlib.util
 
-try:
-    import networkx as nx
-    from networkx.algorithms.community import louvain_communities
-    HAS_LOUVAIN = True
-except ImportError:
-    HAS_LOUVAIN = False
+HAS_LOUVAIN = importlib.util.find_spec("networkx") is not None
 
 
 def detect_communities(model: dict[str, Any]) -> dict[str, Any]:
@@ -49,6 +48,12 @@ def detect_communities(model: dict[str, Any]) -> dict[str, Any]:
         return _fallback_communities(entities)
 
     try:
+        import networkx as nx
+        from networkx.algorithms.community import louvain_communities
+    except ImportError:
+        return {"error": "python-louvain not installed. Run: pip install python-louvain networkx"}
+
+    try:
         communities = louvain_communities(G, seed=42)
     except Exception:
         return _fallback_communities(entities)
@@ -69,17 +74,19 @@ def detect_communities(model: dict[str, Any]) -> dict[str, Any]:
                     if isinstance(item, dict) and item.get("name") == member:
                         layers[kind] = layers.get(kind, 0) + 1
         primary_layer = max(layers, key=layers.get) if layers else "unknown"
-        result.append({
-            "id": i + 1,
-            "name": f"Context {i + 1}",
-            "entities": members,
-            "size": len(members),
-            "primary_layer": primary_layer,
-            "cohesion": cohesion,
-            "external_coupling": 1 - cohesion,
-            "internal_edges": internal_edges,
-            "external_edges": external_edges,
-        })
+        result.append(
+            {
+                "id": i + 1,
+                "name": f"Context {i + 1}",
+                "entities": members,
+                "size": len(members),
+                "primary_layer": primary_layer,
+                "cohesion": cohesion,
+                "external_coupling": 1 - cohesion,
+                "internal_edges": internal_edges,
+                "external_edges": external_edges,
+            }
+        )
 
     return {
         "total_communities": len(result),
@@ -94,22 +101,21 @@ def _fallback_communities(entities: dict) -> dict[str, Any]:
     """Fallback grouping by entity type when graph is too sparse."""
     communities = []
     for i, (kind, items) in enumerate(entities.items()):
-        members = [
-            item.get("name", "") for item in items or []
-            if isinstance(item, dict) and item.get("name")
-        ]
+        members = [item.get("name", "") for item in items or [] if isinstance(item, dict) and item.get("name")]
         if members:
-            communities.append({
-                "id": i + 1,
-                "name": kind.capitalize(),
-                "entities": members,
-                "size": len(members),
-                "primary_layer": kind,
-                "cohesion": 0,
-                "external_coupling": 0,
-                "internal_edges": 0,
-                "external_edges": 0,
-            })
+            communities.append(
+                {
+                    "id": i + 1,
+                    "name": kind.capitalize(),
+                    "entities": members,
+                    "size": len(members),
+                    "primary_layer": kind,
+                    "cohesion": 0,
+                    "external_coupling": 0,
+                    "internal_edges": 0,
+                    "external_edges": 0,
+                }
+            )
 
     communities.sort(key=lambda c: c["size"], reverse=True)
     return {

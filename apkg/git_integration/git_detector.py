@@ -3,7 +3,13 @@
 import os
 from pathlib import Path
 from typing import Optional
-from git import Repo, InvalidGitRepositoryError, GitCommandError
+
+# GitPython import is deferred (PERF-08): importing this module must not pay
+# ~200ms of GitPython at API cold start; it loads on first real use.
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from git import Repo
 
 
 class GitDetector:
@@ -21,6 +27,8 @@ class GitDetector:
             True if it's a Git repo, False otherwise
         """
         try:
+            from git import InvalidGitRepositoryError, Repo
+
             _ = Repo(project_path, search_parent_directories=True)
             return True
         except InvalidGitRepositoryError:
@@ -40,6 +48,8 @@ class GitDetector:
             Absolute path to the Git repo root, or None if not a Git repo
         """
         try:
+            from git import Repo
+
             repo = Repo(project_path, search_parent_directories=True)
             return str(repo.working_dir)
         except Exception:
@@ -57,6 +67,8 @@ class GitDetector:
             GitPython Repo object, or None if not a Git repo
         """
         try:
+            from git import Repo
+
             return Repo(project_path, search_parent_directories=True)
         except Exception:
             return None

@@ -3,7 +3,13 @@
 import subprocess
 from datetime import datetime
 from typing import Optional, Dict, Any, List
-from git import Repo
+
+# GitPython import is deferred (PERF-08): types only at import time; the
+# concrete Repo class is loaded by callers that already hold a repo object.
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from git import Repo
 
 # Records are separated by ASCII unit separators so commit subjects (which
 # may contain almost anything) cannot break the batch parse.
