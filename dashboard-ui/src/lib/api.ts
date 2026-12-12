@@ -16,7 +16,15 @@ export type Project = ProjectResponse & { language?: string };
 
 export interface AnalysisStatus {
   status: 'running' | 'completed' | 'failed' | 'pending';
-  progress?: number;
+  /** Human-readable current step text (AN-19). */
+  progress?: string;
+  /** Structured stage progress (AN-19): 0–100 once the pipeline reports it. */
+  percent?: number;
+  stage?: string;
+  stageIndex?: number;
+  stageTotal?: number;
+  filesDone?: number;
+  filesTotal?: number;
   message?: string;
   error?: string;
 }
@@ -189,7 +197,9 @@ export const api = {
   
   getAnalysisStatus: async (id: string) =>
     normalizeAnalysisStatus(
-      await apiFetch<AnalysisStatus>(`/projects/${id}/analysis/status`),
+      (await apiFetch<AnalysisStatus & Record<string, unknown>>(
+        `/projects/${id}/analysis/status`,
+      )) as AnalysisStatus & { [key: string]: unknown },
     ),
 
   getWorkerStatus: () =>

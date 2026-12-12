@@ -9,7 +9,10 @@ const baseModel = {
   metadata: { project_name: 'Demo', version: '2.6.0' },
 };
 
-function renderTopbar(model: Record<string, any> = baseModel) {
+function renderTopbar(
+  model: Record<string, any> = baseModel,
+  topbarProps: Record<string, unknown> = {},
+) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -20,7 +23,7 @@ function renderTopbar(model: Record<string, any> = baseModel) {
         <Routes>
           <Route
             path="/project/:projectId/snapshot/:latest/*"
-            element={<NewTopbar model={model} />}
+            element={<NewTopbar model={model} {...topbarProps} />}
           />
         </Routes>
       </MemoryRouter>
@@ -77,6 +80,33 @@ describe('NewTopbar', () => {
       screen.getByText('62 hallazgos críticos superan el máximo de 10'),
     ).toBeInTheDocument();
     expect(screen.queryByText('No hay notificaciones')).not.toBeInTheDocument();
+  });
+
+  it('renders a determinate analysis progress bar while running (AN-19)', () => {
+    renderTopbar(baseModel, {
+      analysisStatus: 'running',
+      analysisProgress: {
+        percent: 45,
+        stage: 'Building knowledge model...',
+        stageIndex: 6,
+        stageTotal: 11,
+        filesDone: 12,
+        filesTotal: 30,
+        message: 'Building knowledge model...',
+      },
+    });
+
+    const bar = screen.getByRole('progressbar');
+    expect(bar).toHaveAttribute('aria-valuenow', '45');
+    expect(bar).toHaveAttribute('aria-valuemin', '0');
+    expect(bar).toHaveAttribute('aria-valuemax', '100');
+    expect(bar).toHaveAttribute('aria-label', 'Building knowledge model...');
+  });
+
+  it('does not render a progress bar when idle', () => {
+    renderTopbar(baseModel, { analysisStatus: 'idle' });
+
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 
   it('switches to English from the language button', () => {

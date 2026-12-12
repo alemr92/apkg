@@ -50,7 +50,7 @@ export default function ProjectDashboard() {
   const snapshotId = params.snapshotId || 'latest';
   const section = params['*'] || 'overview';
 
-  const { model, isLoading, error, runAnalysis, analysisStatus, reload } = useAnalysisModel(projectId);
+  const { model, isLoading, error, runAnalysis, analysisStatus, progress, reload } = useAnalysisModel(projectId);
   const [loadTimedOut, setLoadTimedOut] = useState(false);
 
   useEffect(() => {
@@ -140,6 +140,7 @@ export default function ProjectDashboard() {
       model={model ?? undefined}
       onRunAnalysis={runAnalysis}
       analysisStatus={analysisStatus}
+      analysisProgress={progress}
     />
   );
 

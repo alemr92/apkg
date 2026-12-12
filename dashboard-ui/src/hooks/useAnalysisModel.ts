@@ -12,6 +12,16 @@ interface UseAnalysisModelReturn {
   isLoading: boolean;
   error: Error | null;
   analysisStatus: 'idle' | 'running' | 'completed' | 'failed' | 'pending';
+  /** Structured stage progress (AN-19); null when the API does not report it. */
+  progress: {
+    percent: number;
+    stage?: string;
+    stageIndex?: number;
+    stageTotal?: number;
+    filesDone?: number;
+    filesTotal?: number;
+    message?: string;
+  } | null;
   runAnalysis: () => Promise<void>;
   reload: () => void;
 }
@@ -262,6 +272,7 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [analysisStatus, setAnalysisStatus] = useState<'idle' | 'running' | 'completed' | 'failed' | 'pending'>('idle');
+  const [progress, setProgress] = useState<UseAnalysisModelReturn['progress']>(null);
 
   const storeAnalysisData = useDashboardStore((s) => s.setAnalysisData);
 
@@ -432,6 +443,15 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
           setError(new Error(status.message || 'Analysis failed'));
         } else if (status.status === 'running') {
           setAnalysisStatus('running');
+          setProgress({
+            percent: status.percent ?? 0,
+            stage: status.stage,
+            stageIndex: status.stageIndex,
+            stageTotal: status.stageTotal,
+            filesDone: status.filesDone,
+            filesTotal: status.filesTotal,
+            message: status.progress ?? status.message,
+          });
         }
       } catch {
         clearInterval(interval);
@@ -459,5 +479,5 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
     loadModel(projectId, true);
   }, [projectId, loadModel]);
 
-  return { model, isLoading, error, analysisStatus, runAnalysis, reload };
+  return { model, isLoading, error, analysisStatus, progress, runAnalysis, reload };
 }

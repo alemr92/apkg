@@ -21,9 +21,23 @@ interface NewTopbarProps {
   onToggleSidebar?: () => void;
   onRunAnalysis?: () => void;
   analysisStatus?: string;
+  /** Structured stage progress (AN-19); rendered as an accessible bar. */
+  analysisProgress?: {
+    percent: number;
+    stage?: string;
+    stageIndex?: number;
+    stageTotal?: number;
+    filesDone?: number;
+    filesTotal?: number;
+    message?: string;
+  } | null;
 }
 
-export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysisStatus }: NewTopbarProps) {
+export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysisStatus, analysisProgress }: NewTopbarProps) {
+  const progressPercent =
+    analysisStatus === 'running' && analysisProgress
+      ? Math.max(0, Math.min(100, Math.round(analysisProgress.percent)))
+      : null;
   const theme = useDashboardStore((s) => s.theme);
   const setTheme = useDashboardStore((s) => s.setTheme);
   const locale = useDashboardStore((s) => s.locale);
@@ -160,6 +174,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
   );
 
   return (
+    <>
     <header
       className={`sticky top-0 z-40 flex h-16 min-w-0 items-center justify-between gap-2 border-b border-[var(--border)] px-3 transition-shadow sm:gap-4 sm:px-5 ${
         scrolled ? 'shadow-[var(--shadow-card)]' : ''
@@ -512,5 +527,26 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
         </div>
       </div>
     </header>
+    {progressPercent !== null && (
+      <div
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progressPercent}
+        aria-label={
+          analysisProgress?.message ||
+          analysisProgress?.stage ||
+          t.get('topbar.analyzing')
+        }
+        className="h-1 w-full bg-[var(--border)]"
+        data-testid="analysis-progress"
+      >
+        <div
+          className="h-full transition-[width] duration-300"
+          style={{ width: `${progressPercent}%`, background: 'var(--primary)' }}
+        />
+      </div>
+    )}
+    </>
   );
 }
