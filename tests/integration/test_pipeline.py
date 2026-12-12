@@ -88,7 +88,7 @@ def test_pipeline_output_structure(tmp_path: Path) -> None:
 
     result = Pipeline().run(project)
 
-    assert set(result.keys()) == {"model", "errors", "timing"}
+    assert set(result.keys()) == {"model", "errors", "timing", "excluded_entries"}
     model = result["model"]
     assert model["schema_version"] == "1.0"
     assert set(model["entities"].keys()) == {"controllers", "services", "repositories", "dtos", "events"}

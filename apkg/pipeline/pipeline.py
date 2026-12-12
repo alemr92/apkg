@@ -582,14 +582,37 @@ class Pipeline:
         timing["detector"] = time.perf_counter() - t0
 
         language_name = str((detection.get("language") or {}).get("name") or "java").strip().lower() or "java"
-        # The scanner collects every registered extension, but one analysis uses
-        # one parser. Keep only the dominant language's files so a Java parser
-        # never tries to read TypeScript or Python sources in a mixed repository.
-        allowed_extensions = set(self.parser_registry.extensions_for(language_name))
-        if allowed_extensions:
-            selected_files = [path for path in java_files if path.suffix.lower() in allowed_extensions]
-            if selected_files:
-                java_files = selected_files
+
+        # AN-01 multi-language: group scanned files by their registered
+        # language and parse each group with its own parser, then merge.
+        # The detected dominant language stays the primary ``language_name``
+        # for downstream endpoint handling; ``languages_present`` records
+        # every language actually parsed. Monolingual runs are unchanged.
+        def _group_files_by_language(
+            files: list[Path],
+        ) -> tuple[dict[str, list[Path]], list[str]]:
+            extension_to_language: dict[str, str] = {}
+            for language in self.parser_registry.languages():
+                for extension in self.parser_registry.extensions_for(language):
+                    extension_to_language.setdefault(extension.lower(), language)
+            groups: dict[str, list[Path]] = {}
+            unassigned: list[Path] = []
+            for path in files:
+                language = extension_to_language.get(path.suffix.lower())
+                if language:
+                    groups.setdefault(language, []).append(path)
+                else:
+                    unassigned.append(path)
+            return groups, unassigned
+
+        _language_groups, _unassigned_files = _group_files_by_language(java_files)
+        # Files with unknown extensions fall to the dominant language's
+        # parser (previous behavior) instead of being silently dropped.
+        if _unassigned_files and language_name in _language_groups:
+            _language_groups[language_name].extend(_unassigned_files)
+        elif _unassigned_files:
+            _language_groups[language_name] = list(_unassigned_files)
+        languages_present = sorted(_language_groups)
 
         # Parser(scanner output) → parser_output
         t0 = time.perf_counter()
@@ -609,17 +632,35 @@ class Pipeline:
                 result = {"model": None, "errors": _legacy_errors(collector), "timing": timing}
                 self._maybe_write_errors(collector, output_dir)
                 return result
-            parser = self.parser_registry.get_parser(language_name)
-            parser_output, parse_cache = _parse_source_files(
-                repo_path,
-                java_files,
-                collector,
-                parser,
-                language_name=language_name,
-                parallelism=max(1, int(self.parse_workers)),
-                parse_cache_entries=parse_cache,
-                cancel_event=self.cancel_event,
-            )
+            # AN-01: parse each language group with its own parser and merge
+            # into one parser_output (classes/methods/universal/call-graph).
+            parser_output: dict[str, Any] | None = None
+            for group_language in languages_present:
+                group_files = _language_groups[group_language]
+                if not group_files:
+                    continue
+                group_parser = self.parser_registry.get_parser(group_language)
+                group_output, parse_cache = _parse_source_files(
+                    repo_path,
+                    group_files,
+                    collector,
+                    group_parser,
+                    language_name=group_language,
+                    parallelism=max(1, int(self.parse_workers)),
+                    parse_cache_entries=parse_cache,
+                    cancel_event=self.cancel_event,
+                )
+                if parser_output is None:
+                    parser_output = group_output
+                else:
+                    for key in ("classes", "methods", "annotations", "call_graph_data"):
+                        parser_output.setdefault(key, []).extend(group_output.get(key) or [])
+                    merged_universal = parser_output.setdefault("universal", {})
+                    group_universal = group_output.get("universal") or {}
+                    for uni_key in ("classes", "methods", "fields", "packages", "modules", "endpoints", "dependencies"):
+                        merged_universal.setdefault(uni_key, []).extend(group_universal.get(uni_key) or [])
+            if parser_output is None:
+                parser_output = {"classes": [], "methods": [], "universal": {}, "call_graph_data": []}
             if self.enable_cache:
                 _save_parse_cache(output_dir, parse_cache)
             if cache_manager is not None:
@@ -668,6 +709,9 @@ class Pipeline:
             metadata: dict[str, Any] = {
                 "detection": detection,
                 "project_path": str(repo_path),
+                # AN-01: every language parsed in this run (sorted, stable).
+                "languages_present": languages_present,
+                "primary_language": language_name,
             }
             model = ModelBuilder(metadata=metadata).build(
                 {"entities": entities, "parser_output": parser_output, "universal": parser_output.get("universal", {})}
