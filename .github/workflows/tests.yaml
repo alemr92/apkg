@@ -49,6 +49,14 @@ jobs:
           pip install pip-tools
           python scripts/check_lockfile.py
 
+      # SEC-08: dependency audit on the pinned lockfile. Blocking for
+      # Python (lock is clean); see the frontend audit step for npm.
+      - name: Python dependency audit (pip-audit)
+        if: matrix.python-version == '3.12'
+        run: |
+          pip install pip-audit
+          python -m pip_audit -r requirements.lock --format columns
+
       - name: Changed-files format gate
         if: github.event_name == 'pull_request'
         env:
@@ -96,3 +104,15 @@ jobs:
       - name: Check bundle budget
         working-directory: dashboard-ui
         run: npm run check:bundle
+
+      # SEC-08: npm audit. Non-blocking for now: after `npm audit fix`
+      # (2026-12-12) the lock still carries 10 findings — 2 critical in
+      # the vitest/tinypool test toolchain and 2 high (vite, react-router)
+      # — whose fixes are major-version bumps (vitest 2→5, vite 5→8,
+      # react-router 6→7) tracked as a dedicated upgrade, not a drive-by.
+      # This step reports them on every PR until that upgrade lands; make
+      # it blocking (drop continue-on-error) when the count reaches 0.
+      - name: Frontend dependency audit (npm audit)
+        continue-on-error: true
+        working-directory: dashboard-ui
+        run: npm audit --audit-level=moderate

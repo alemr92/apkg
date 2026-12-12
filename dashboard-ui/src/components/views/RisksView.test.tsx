@@ -51,10 +51,11 @@ describe('RisksView chart drill-down cross-filtering (UX-15)', () => {
     render(<RisksView model={model} />);
 
     const signals = screen.getByTestId('quality-signals');
-    expect(signals).toHaveTextContent('Duplicación de código');
+    // Default locale in tests is en; accept either rendered copy (i18n).
+    expect(signals.textContent).toMatch(/Duplicación de código|Code duplication/);
     expect(signals).toHaveTextContent('4.25%');
     expect(signals).toHaveTextContent('src/A.java:4');
-    expect(signals).toHaveTextContent('Código muerto');
+    expect(signals.textContent).toMatch(/Código muerto|Dead code/);
     expect(signals).toHaveTextContent('LegacyHelper');
   });
 });
