@@ -16,6 +16,8 @@ from .cpd_detector import detect_duplication
 from .dead_code_detector import detect_dead_code
 from .entry_points import load_entry_points
 from .git_cochange import detect_git_cochange
+from .resource_leaks import detect_resource_leaks
+from .secret_scanner import detect_secrets
 
 
 def attach_quality_signals(
@@ -81,6 +83,32 @@ def attach_quality_signals(
     else:
         model["git_cochange_analysis"] = None
         status["git_cochange"] = {"available": False, "disabled": True}
+
+    # AN-06: embedded credentials (always redacted in the model).
+    try:
+        secrets = detect_secrets(Path(repo_path))
+        model["secret_scan"] = secrets
+        status["secrets"] = {
+            "available": True,
+            "count": len(secrets.get("findings") or []),
+            "files_scanned": secrets.get("files_scanned", 0),
+        }
+    except Exception as exc:  # pragma: no cover - defensive
+        model["secret_scan"] = None
+        status["secrets"] = {"available": False, "error": str(exc)}
+
+    # AN-05: resources opened without a close path.
+    try:
+        leaks = detect_resource_leaks(Path(repo_path))
+        model["resource_leak_analysis"] = leaks
+        status["resource_leaks"] = {
+            "available": True,
+            "count": len(leaks.get("findings") or []),
+            "files_scanned": leaks.get("files_scanned", 0),
+        }
+    except Exception as exc:  # pragma: no cover - defensive
+        model["resource_leak_analysis"] = None
+        status["resource_leaks"] = {"available": False, "error": str(exc)}
 
     model["quality_signals_status"] = status
     return status

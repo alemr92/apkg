@@ -12,7 +12,8 @@ carries:
 ``finding_id``       deterministic ``finding:<category>:<12-hex>`` (MODEL-03)
 ``rule_id``          stable rule identifier (type when none is supplied)
 ``source``           detector category: smell | vulnerability | dead_code |
-                     duplication | temporal_coupling | bus_factor
+                     duplication | temporal_coupling | bus_factor | secret |
+                     resource_leak
 ``confidence``       detector-reported confidence, or ``""`` when unknown
                      (never invented)
 ``evidence``         ``{"file_path", "line"}`` pointing at the evidence;
@@ -77,7 +78,19 @@ def _normalize(item: dict[str, Any], *, source: str = "") -> dict[str, Any]:
                     else (
                         "bus_factor"
                         if rule_id == "bus_factor"
-                        else "vulnerability" if rule_id in {"vulnerability", "security_vulnerability"} else "smell"
+                        else (
+                            "secret"
+                            if rule_id.startswith("secret:")
+                            else (
+                                "resource_leak"
+                                if rule_id == "resource_leak"
+                                else (
+                                    "vulnerability"
+                                    if rule_id in {"vulnerability", "security_vulnerability"}
+                                    else "smell"
+                                )
+                            )
+                        )
                     )
                 )
             )
@@ -225,6 +238,50 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Document or pair-review this file so knowledge is not single-sourced.",
                     },
                     source="bus_factor",
+                )
+            )
+
+    secrets = (model.get("secret_scan") or {}).get("findings")
+    if isinstance(secrets, list):
+        for item in secrets:
+            if not isinstance(item, dict):
+                continue
+            findings.append(
+                _normalize(
+                    {
+                        "type": f"secret:{item.get('rule_id') or 'credential'}",
+                        "rule_id": f"secret:{item.get('rule_id') or 'credential'}",
+                        "severity": item.get("severity") or "high",
+                        "entity": item.get("file") or "",
+                        "file_path": item.get("file") or "",
+                        "line": item.get("line"),
+                        "confidence": item.get("confidence") or "high",
+                        "description": item.get("reason") or "Embedded credential (redacted)",
+                        "recommendation": "Move the credential to an environment variable or secret manager and rotate it.",
+                    },
+                    source="secret",
+                )
+            )
+
+    leaks = (model.get("resource_leak_analysis") or {}).get("findings")
+    if isinstance(leaks, list):
+        for item in leaks:
+            if not isinstance(item, dict):
+                continue
+            findings.append(
+                _normalize(
+                    {
+                        "type": "resource_leak",
+                        "rule_id": "resource_leak",
+                        "severity": "medium",
+                        "entity": item.get("symbol") or "",
+                        "file_path": item.get("file") or "",
+                        "line": item.get("line"),
+                        "confidence": item.get("confidence") or "medium",
+                        "description": item.get("reason") or "Resource opened without a close path",
+                        "recommendation": "Use try-with-resources / with / finally so the resource always closes.",
+                    },
+                    source="resource_leak",
                 )
             )
 
