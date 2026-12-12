@@ -107,7 +107,16 @@ def _parse_source_file(
     parser: Any,
     language_name: str,
     cache_entries: dict[str, dict[str, Any]],
-) -> tuple[str, str, list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], dict[str, Any], list[dict[str, Any]], dict[str, Any]]:
+) -> tuple[
+    str,
+    str,
+    list[dict[str, Any]],
+    list[dict[str, Any]],
+    list[dict[str, Any]],
+    dict[str, Any],
+    list[dict[str, Any]],
+    dict[str, Any],
+]:
     child_collector = ErrorCollector()
     try:
         rel_file = str(source_file.relative_to(project_path))
@@ -118,7 +127,11 @@ def _parse_source_file(
     signature = _file_signature(source_file)
     cached_entry = cache_entries.get(cache_key)
     parser_name = parser.__class__.__name__
-    if isinstance(cached_entry, dict) and cached_entry.get("signature") == signature and cached_entry.get("parser") == parser_name:
+    if (
+        isinstance(cached_entry, dict)
+        and cached_entry.get("signature") == signature
+        and cached_entry.get("parser") == parser_name
+    ):
         parsed = cached_entry.get("payload", {})
         cache_entry = cached_entry
     else:
@@ -142,11 +155,20 @@ def _parse_source_file(
 
     universal = parsed.get("universal", {}) if isinstance(parsed, dict) else {}
     universal_payload = dict(universal) if isinstance(universal, dict) else {}
-    
+
     # Extract call graph data for flow analysis
     call_graph_data = parsed.get("call_graph_data", []) if isinstance(parsed, dict) else []
 
-    return cache_key, rel_file, file_classes, file_methods, [r.to_dict() for r in child_collector.reports], universal_payload, call_graph_data, cache_entry
+    return (
+        cache_key,
+        rel_file,
+        file_classes,
+        file_methods,
+        [r.to_dict() for r in child_collector.reports],
+        universal_payload,
+        call_graph_data,
+        cache_entry,
+    )
 
 
 def _parse_source_batch(
@@ -158,7 +180,18 @@ def _parse_source_batch(
     parallelism: int,
     cache_entries: dict[str, dict[str, Any]],
     cancel_event: Any = None,
-) -> list[tuple[str, str, list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], dict[str, Any], list[dict[str, Any]], dict[str, Any]]]:
+) -> list[
+    tuple[
+        str,
+        str,
+        list[dict[str, Any]],
+        list[dict[str, Any]],
+        list[dict[str, Any]],
+        dict[str, Any],
+        list[dict[str, Any]],
+        dict[str, Any],
+    ]
+]:
     def parse_one(source_file: Path):
         if cancel_event is not None and cancel_event.is_set():
             raise AnalysisCancelled("Analysis cancelled by the user")
@@ -219,15 +252,24 @@ def _parse_source_files(  # NOSONAR
             if value not in target:
                 target.append(value)
 
-    for cache_key, rel_file, file_classes, file_methods, error_dicts, file_universal, file_call_graph, cache_entry in results:
+    for (
+        cache_key,
+        rel_file,
+        file_classes,
+        file_methods,
+        error_dicts,
+        file_universal,
+        file_call_graph,
+        cache_entry,
+    ) in results:
         classes.extend(file_classes)
         methods.extend(file_methods)
         cache_entries[cache_key] = cache_entry
-        
+
         # Aggregate call graph data
         if isinstance(file_call_graph, list):
             call_graph_data.extend(file_call_graph)
-        
+
         for error_dict in error_dicts:
             collector.add_error(
                 ErrorCode(error_dict["code"]),
@@ -239,18 +281,39 @@ def _parse_source_files(  # NOSONAR
                 step=error_dict.get("step") or "parse",
             )
         if isinstance(file_universal, dict):
-            _extend_unique(universal["classes"], [item for item in file_universal.get("classes", []) if isinstance(item, dict)])
-            _extend_unique(universal["methods"], [item for item in file_universal.get("methods", []) if isinstance(item, dict)])
-            _extend_unique(universal["fields"], [item for item in file_universal.get("fields", []) if isinstance(item, dict)])
-            _extend_unique(universal["packages"], [item for item in file_universal.get("packages", []) if isinstance(item, dict)])
-            _extend_unique(universal["modules"], [item for item in file_universal.get("modules", []) if isinstance(item, dict)])
-            _extend_unique(universal["endpoints"], [item for item in file_universal.get("endpoints", []) if isinstance(item, dict)])
-            _extend_unique(universal["dependencies"], [item for item in file_universal.get("dependencies", []) if isinstance(item, dict)])
+            _extend_unique(
+                universal["classes"], [item for item in file_universal.get("classes", []) if isinstance(item, dict)]
+            )
+            _extend_unique(
+                universal["methods"], [item for item in file_universal.get("methods", []) if isinstance(item, dict)]
+            )
+            _extend_unique(
+                universal["fields"], [item for item in file_universal.get("fields", []) if isinstance(item, dict)]
+            )
+            _extend_unique(
+                universal["packages"], [item for item in file_universal.get("packages", []) if isinstance(item, dict)]
+            )
+            _extend_unique(
+                universal["modules"], [item for item in file_universal.get("modules", []) if isinstance(item, dict)]
+            )
+            _extend_unique(
+                universal["endpoints"], [item for item in file_universal.get("endpoints", []) if isinstance(item, dict)]
+            )
+            _extend_unique(
+                universal["dependencies"],
+                [item for item in file_universal.get("dependencies", []) if isinstance(item, dict)],
+            )
             for annotation in file_universal.get("annotations", []) or []:
                 if isinstance(annotation, str) and annotation not in annotations:
                     annotations.append(annotation)
 
-    return {"classes": classes, "methods": methods, "annotations": annotations, "universal": universal, "call_graph_data": call_graph_data}, cache_entries
+    return {
+        "classes": classes,
+        "methods": methods,
+        "annotations": annotations,
+        "universal": universal,
+        "call_graph_data": call_graph_data,
+    }, cache_entries
 
 
 def _legacy_errors(collector: ErrorCollector) -> list[dict[str, Any]]:
@@ -465,7 +528,9 @@ class Pipeline:
                 "detection": detection,
                 "project_path": str(repo_path),
             }
-            model = ModelBuilder(metadata=metadata).build({"entities": entities, "parser_output": parser_output, "universal": parser_output.get("universal", {})})
+            model = ModelBuilder(metadata=metadata).build(
+                {"entities": entities, "parser_output": parser_output, "universal": parser_output.get("universal", {})}
+            )
             # Universal parsers (Python/TypeScript) carry complete endpoint data,
             # including module-level routes. Fall back to entity-derived endpoints
             # for parsers that only annotate controller methods.
@@ -480,7 +545,7 @@ class Pipeline:
             collector.add_error(ErrorCode.MODEL_001, str(e), step="model")
             model = None
         timing["model"] = time.perf_counter() - t0
-        
+
         # Architecture Enrichment → add graph analysis, smells, scores, insights
         if model is not None:
             if self.enable_semgrep:
@@ -600,9 +665,7 @@ class Pipeline:
         self._maybe_write_errors(collector, output_dir)
         return result
 
-    def _maybe_write_errors(
-        self, collector: ErrorCollector, output_dir: str | Path | None
-    ) -> None:
+    def _maybe_write_errors(self, collector: ErrorCollector, output_dir: str | Path | None) -> None:
         if output_dir is None or not collector.reports:
             return
         write_error_report(collector, Path(output_dir) / "error_report.json")

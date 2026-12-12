@@ -1,4 +1,5 @@
 """Export API routes — generate PDFs on demand."""
+
 from __future__ import annotations
 
 import hashlib
@@ -42,6 +43,7 @@ class ExportRequest(BaseModel):
 
 class ReportRecord(BaseModel):
     """Persisted metadata for a generated PDF report."""
+
     id: str
     project_id: str
     project_name: str | None = None
@@ -53,6 +55,7 @@ class ReportRecord(BaseModel):
 
 class ReportDeleteResponse(BaseModel):
     """Result of deleting a report history record."""
+
     status: str = "deleted"
 
 
@@ -298,12 +301,15 @@ def _generate_pdf(model: dict, report_type: str) -> bytes:
     """Generate PDF bytes for the given report type."""
     if report_type == "audit":
         from apkg.exporters.pdf_audit_report_exporter import PDFAuditReportExporter
+
         return PDFAuditReportExporter().export(model)
     elif report_type == "onboarding":
         from apkg.exporters.pdf_onboarding_report_exporter import PDFOnboardingReportExporter
+
         return PDFOnboardingReportExporter().export(model)
     elif report_type == "technical":
         from apkg.exporters.pdf_technical_report_exporter import PDFTechnicalReportExporter
+
         return PDFTechnicalReportExporter().export(model)
     else:
         raise ValueError(f"Unknown report type: {report_type}")
