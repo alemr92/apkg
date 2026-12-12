@@ -7,12 +7,19 @@ import os
 import shutil
 import tempfile
 import uuid
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 from .database import get_apkg_home, get_connection, init_database
+
+
+def normalize_tag(value: str | None) -> str:
+    """Normalize a project tag: trimmed, lowercased, single-spaced (WS-02)."""
+    if value is None:
+        return ""
+    return " ".join(str(value).strip().lower().split())
 
 
 def _atomic_write_text(path: Path, text: str) -> None:
@@ -91,6 +98,7 @@ class Project:
     keep_snapshots: int = 0
     max_snapshot_mb: int = 0
     language: str | None = None
+    tags: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -148,12 +156,43 @@ class WorkspaceManager:
 
     # ─── Project CRUD ───────────────────────────────────────────────
 
-    def list_projects(self) -> list[Project]:
-        """List all registered projects."""
+    def list_projects(self, tag: str | None = None) -> list[Project]:
+        """List registered projects, optionally filtered by tag (WS-02)."""
         self.backfill_project_languages()
+        normalized_tag = normalize_tag(tag) if tag is not None else None
         with get_connection(self.db_path) as conn:
-            rows = conn.execute("SELECT * FROM projects ORDER BY updated_at DESC").fetchall()
-            return [Project(**dict(row)) for row in rows]
+            if normalized_tag:
+                rows = conn.execute(
+                    """SELECT p.* FROM projects p
+                       JOIN project_tags t ON t.project_id = p.id
+                       WHERE t.tag = ?
+                       ORDER BY p.updated_at DESC""",
+                    (normalized_tag,),
+                ).fetchall()
+            else:
+                rows = conn.execute("SELECT * FROM projects ORDER BY updated_at DESC").fetchall()
+            projects = [Project(**dict(row)) for row in rows]
+            self._attach_tags(conn, projects)
+            return projects
+
+    def _attach_tags(self, conn: Any, projects: list[Project]) -> None:
+        """Populate ``Project.tags`` for already-fetched rows (WS-02)."""
+        if not projects:
+            return
+        ids = [p.id for p in projects]
+        placeholders = ", ".join("?" for _ in ids)
+        try:
+            rows = conn.execute(
+                f"SELECT project_id, tag FROM project_tags WHERE project_id IN ({placeholders}) ORDER BY tag",
+                tuple(ids),
+            ).fetchall()
+        except Exception:
+            return
+        by_project: dict[str, list[str]] = {}
+        for row in rows:
+            by_project.setdefault(str(row["project_id"]), []).append(str(row["tag"]))
+        for project in projects:
+            project.tags = by_project.get(project.id, [])
 
     def _read_model_language(self, project_id: str) -> str | None:
         """Read the detected language from a saved model without caching it."""
@@ -194,10 +233,62 @@ class WorkspaceManager:
         return updated
 
     def get_project(self, project_id: str) -> Project | None:
-        """Get a project by ID."""
+        """Get a project by ID (with tags attached, WS-02)."""
         with get_connection(self.db_path) as conn:
             row = conn.execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
-            return Project(**dict(row)) if row else None
+            if not row:
+                return None
+            project = Project(**dict(row))
+            self._attach_tags(conn, [project])
+            return project
+
+    # ─── Project tags / collections (WS-02) ─────────────────────────────
+
+    def list_project_tags(self, project_id: str) -> list[str]:
+        """Return a project's tags sorted alphabetically."""
+        with get_connection(self.db_path) as conn:
+            try:
+                rows = conn.execute(
+                    "SELECT tag FROM project_tags WHERE project_id = ? ORDER BY tag",
+                    (project_id,),
+                ).fetchall()
+            except Exception:
+                return []
+            return [str(row["tag"]) for row in rows]
+
+    def set_project_tags(self, project_id: str, tags: list[str]) -> list[str]:
+        """Replace a project's tag set (normalized, deduplicated)."""
+        normalized = sorted({normalize_tag(t) for t in tags if normalize_tag(t)})
+        now = datetime.now(timezone.utc).isoformat()
+        with get_connection(self.db_path) as conn:
+            conn.execute("DELETE FROM project_tags WHERE project_id = ?", (project_id,))
+            for tag in normalized:
+                conn.execute(
+                    "INSERT OR IGNORE INTO project_tags (project_id, tag, created_at) VALUES (?, ?, ?)",
+                    (project_id, tag, now),
+                )
+            conn.execute(
+                "UPDATE projects SET updated_at = ? WHERE id = ?",
+                (now, project_id),
+            )
+        return normalized
+
+    def add_project_tag(self, project_id: str, tag: str) -> list[str]:
+        normalized = normalize_tag(tag)
+        if not normalized:
+            raise ValueError("tag must not be empty")
+        current = set(self.list_project_tags(project_id))
+        current.add(normalized)
+        return self.set_project_tags(project_id, sorted(current))
+
+    def remove_project_tag(self, project_id: str, tag: str) -> bool:
+        normalized = normalize_tag(tag)
+        with get_connection(self.db_path) as conn:
+            cursor = conn.execute(
+                "DELETE FROM project_tags WHERE project_id = ? AND tag = ?",
+                (project_id, normalized),
+            )
+            return cursor.rowcount > 0
 
     def get_project_by_path(self, path: str) -> Project | None:
         """Get a project by source path."""

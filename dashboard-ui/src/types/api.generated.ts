@@ -192,6 +192,15 @@ export interface ProjectResponse {
   keep_snapshots?: number;
   max_snapshot_mb?: number;
   language?: string | null;
+  tags?: string[];
+}
+
+export interface ProjectTagCreate {
+  tag: string;
+}
+
+export interface ProjectTagsUpdate {
+  tags?: string[];
 }
 
 export interface ProjectUpdate {
@@ -455,6 +464,10 @@ export interface ApiOperations {
     request: never;
     response: DeleteStatusResponse;
   };
+  "delete /api/projects/{project_id}/tags/{tag}": {
+    request: never;
+    response: DeleteStatusResponse;
+  };
   "delete /api/projects/{project_id}/watch": {
     request: never;
     response: WatchStopResponse;
@@ -619,6 +632,10 @@ export interface ApiOperations {
     request: never;
     response: SuppressionResponse[];
   };
+  "get /api/projects/{project_id}/tags": {
+    request: never;
+    response: string[];
+  };
   "get /api/projects/{project_id}/telemetry/dead-endpoints": {
     request: never;
     response: Record<string, unknown>;
@@ -731,6 +748,10 @@ export interface ApiOperations {
     request: SuppressionCreate;
     response: SuppressionResponse;
   };
+  "post /api/projects/{project_id}/tags": {
+    request: ProjectTagCreate;
+    response: string[];
+  };
   "post /api/projects/{project_id}/telemetry/traces": {
     request: TracePayload[];
     response: Record<string, unknown>;
@@ -766,5 +787,9 @@ export interface ApiOperations {
   "put /api/projects/{project_id}/retention": {
     request: RetentionUpdate;
     response: ProjectResponse;
+  };
+  "put /api/projects/{project_id}/tags": {
+    request: ProjectTagsUpdate;
+    response: string[];
   };
 }

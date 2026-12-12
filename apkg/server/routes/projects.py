@@ -102,6 +102,9 @@ class ProjectResponse(BaseModel):
     keep_snapshots: int = 0
     max_snapshot_mb: int = 0
     language: str | None = None
+    tags: list[str] = []
+
+    model_config = ConfigDict(extra="allow")
 
 
 class PortfolioTrend(BaseModel):
@@ -298,9 +301,10 @@ def list_projects(
     offset: int = Query(0, ge=0),
     sort: str | None = Query(None),
     q: str | None = Query(None),
+    tag: str | None = Query(None, description="Only projects carrying this tag (WS-02)"),
 ):
-    """List all registered projects with optional pagination, sorting, and search."""
-    projects = _manager.list_projects()
+    """List registered projects with pagination, sorting, search and tag filter."""
+    projects = _manager.list_projects(tag=tag)
     result = []
     for p in projects:
         has_model = _manager.get_model_path(p.id).exists()
@@ -318,6 +322,18 @@ def list_projects(
         q=q,
         search_fields=("name", "path", "id", "language"),
     )
+
+
+class ProjectTagsUpdate(BaseModel):
+    """Replace a project's full tag set (WS-02)."""
+
+    tags: list[str] = Field(default_factory=list, max_length=50)
+
+
+class ProjectTagCreate(BaseModel):
+    """Add one tag to a project (WS-02)."""
+
+    tag: str = Field(min_length=1, max_length=80)
 
 
 class SearchHitResponse(BaseModel):
@@ -510,6 +526,49 @@ def get_project_model(project_id: str, request: Request):
         media_type="application/json",
         headers={"ETag": etag, "Cache-Control": "private, no-cache"},
     )
+
+
+# ─── Project tags / collections (WS-02) ────────────────────────────────
+
+
+@router.get("/projects/{project_id}/tags", response_model=list[str])
+def list_project_tags(project_id: str):
+    """List a project's tags, sorted alphabetically."""
+    if not _manager.get_project(project_id):
+        raise HTTPException(status_code=404, detail="Project not found")
+    return _manager.list_project_tags(project_id)
+
+
+@router.put("/projects/{project_id}/tags", response_model=list[str])
+def set_project_tags(project_id: str, body: ProjectTagsUpdate):
+    """Replace a project's tags with the given normalized set."""
+    if not _manager.get_project(project_id):
+        raise HTTPException(status_code=404, detail="Project not found")
+    return _manager.set_project_tags(project_id, body.tags)
+
+
+@router.post("/projects/{project_id}/tags", response_model=list[str], status_code=201)
+def add_project_tag(project_id: str, body: ProjectTagCreate):
+    """Add one tag (idempotent) and return the resulting tag set."""
+    if not _manager.get_project(project_id):
+        raise HTTPException(status_code=404, detail="Project not found")
+    try:
+        return _manager.add_project_tag(project_id, body.tag)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.delete(
+    "/projects/{project_id}/tags/{tag:path}",
+    response_model=DeleteStatusResponse,
+)
+def delete_project_tag(project_id: str, tag: str):
+    """Remove one tag from a project."""
+    if not _manager.get_project(project_id):
+        raise HTTPException(status_code=404, detail="Project not found")
+    if not _manager.remove_project_tag(project_id, tag):
+        raise HTTPException(status_code=404, detail="Tag not found for this project")
+    return {"status": "deleted"}
 
 
 @router.get("/projects/{project_id}/history", response_model=list[HistoryEntryResponse])
