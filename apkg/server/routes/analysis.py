@@ -40,6 +40,13 @@ class AnalysisStatusResponse(BaseModel):
 
     status: str
     progress: str | None = None
+    # Structured stage progress (AN-19) so the UI can render a real bar.
+    stage: str | None = None
+    stage_index: int | None = None
+    stage_total: int | None = None
+    percent: int | None = None
+    files_done: int | None = None
+    files_total: int | None = None
     started_at: float | None = None
     job_id: str | None = None
     error: str | None = None
@@ -327,10 +334,26 @@ def _handle_analysis_job(job: Job) -> dict[str, Any]:
             job.progress = msg
             _set_active_job(project_id, status="running", progress=msg)
 
+        def progress_event(event: dict[str, Any]):
+            _set_active_job(
+                project_id,
+                status="running",
+                stage=event.get("stage"),
+                stage_index=event.get("index"),
+                stage_total=event.get("total_stages"),
+                percent=event.get("percent"),
+                files_done=event.get("done"),
+                files_total=event.get("total"),
+            )
+
         workspace = _manager.get_workspace_path(project_id)
 
         # Run the pipeline
-        pipeline = Pipeline(progress=progress, cancel_event=job.cancel_event)
+        pipeline = Pipeline(
+            progress=progress,
+            cancel_event=job.cancel_event,
+            progress_event=progress_event,
+        )
         result = pipeline.run(Path(project_path), output_dir=workspace)
 
         model = result.get("model")

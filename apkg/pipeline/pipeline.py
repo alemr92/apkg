@@ -275,6 +275,9 @@ class Pipeline:
     # Glob patterns excluded from the scan in addition to the built-in
     # dependency/generated directories.
     exclude: tuple[str, ...] = field(default_factory=_exclude_from_env)
+    # Optional structured progress hook receiving
+    # {"stage", "index", "total_stages", "done", "total", "percent"} dicts.
+    progress_event: Any = field(default=None, repr=False)
 
     def run(self, repo_path: str | Path, output_dir: str | Path | None = None) -> dict[str, Any]:
         """
@@ -294,6 +297,27 @@ class Pipeline:
         collector = ErrorCollector()
         timing: dict[str, float] = {}
         t_total = time.perf_counter()
+
+        # Structured stage progress (AN-19): the callback still receives the
+        # human-readable text, while the API/WS layer derives stage/done/total
+        # from ``progress_event``. Stages are reported in execution order so
+        # the UI can show a real bar instead of an indeterminate spinner.
+        total_stages = 11
+
+        def stage(name: str, index: int, done: int | None = None, total: int | None = None) -> None:
+            prog(name)
+            event_callback = getattr(self, "progress_event", None)
+            if event_callback is not None:
+                event_callback(
+                    {
+                        "stage": name,
+                        "index": index,
+                        "total_stages": total_stages,
+                        "done": done,
+                        "total": total,
+                        "percent": round(index / total_stages * 100) if total_stages else 0,
+                    }
+                )
 
         def checkpoint() -> None:
             if self.cancel_event is not None and self.cancel_event.is_set():
@@ -318,7 +342,7 @@ class Pipeline:
 
         # Scanner(path) → list[Path]
         t0 = time.perf_counter()
-        prog("Scanning project...")
+        stage("Scanning project...", 1)
         scanner = Scanner(
             repo_path,
             extensions=self.parser_registry.all_extensions(),
@@ -327,7 +351,7 @@ class Pipeline:
         java_files = scanner.scan_safe(collector=collector)
         timing["scanner"] = time.perf_counter() - t0
         if scanner.excluded_count:
-            prog(f"Scanning project... ({scanner.excluded_count} excluded)")
+            stage(f"Scanning project... ({scanner.excluded_count} excluded)", 1)
         excluded_files = scanner.excluded_count
         checkpoint()
 
@@ -340,7 +364,7 @@ class Pipeline:
         cache_changes: dict[str, Any] | None = None
         if cache_manager is not None:
             t0 = time.perf_counter()
-            prog("Detecting file changes...")
+            stage("Detecting file changes...", 2)
             try:
                 changes = cache_manager.detect_changes(java_files)
                 cache_changes = {
@@ -351,10 +375,11 @@ class Pipeline:
                     "reasons": changes.reasons,
                 }
                 if changes.total_changed:
-                    prog(
+                    stage(
                         f"Cache: {len(changes.changed_files)} modified, "
                         f"{len(changes.added_files)} added, "
-                        f"{len(changes.deleted_files)} deleted"
+                        f"{len(changes.deleted_files)} deleted",
+                        2,
                     )
             except Exception:
                 cache_changes = None
@@ -362,7 +387,7 @@ class Pipeline:
 
         # Detector(path) → detection dict
         t0 = time.perf_counter()
-        prog("Detecting stack...")
+        stage("Detecting stack...", 3)
         checkpoint()
         detection = Detector(repo_path).detect_safe(collector=collector)
         timing["detector"] = time.perf_counter() - t0
@@ -379,7 +404,7 @@ class Pipeline:
 
         # Parser(scanner output) → parser_output
         t0 = time.perf_counter()
-        prog("Parsing source files...")
+        stage("Parsing source files...", 4, 0, len(java_files))
         try:
             if not self.parser_registry.supports(language_name):
                 collector.add_error(
@@ -420,7 +445,7 @@ class Pipeline:
 
         # Analyzer(parser output) → entities
         t0 = time.perf_counter()
-        prog("Analyzing entities...")
+        stage("Analyzing entities...", 5, len(java_files), len(java_files))
         checkpoint()
         entities = Analyzer(parser_output).analyze_safe(collector=collector)
         timing["analyzer"] = time.perf_counter() - t0
@@ -433,7 +458,7 @@ class Pipeline:
 
         # ModelBuilder(analyzer output) → model
         t0 = time.perf_counter()
-        prog("Building knowledge model...")
+        stage("Building knowledge model...", 6)
         checkpoint()
         try:
             metadata: dict[str, Any] = {
@@ -461,7 +486,7 @@ class Pipeline:
             if self.enable_semgrep:
                 checkpoint()
                 t0 = time.perf_counter()
-                prog("Running Semgrep rules check...")
+                stage("Running Semgrep rules check...", 7)
                 try:
                     scanner = SemgrepScanner(repo_path)
                     model["semgrep_findings"] = scanner.scan()
@@ -482,7 +507,7 @@ class Pipeline:
                 timing["semgrep"] = time.perf_counter() - t0
 
             t0 = time.perf_counter()
-            prog("Enriching with architecture analysis...")
+            stage("Enriching with architecture analysis...", 8)
             checkpoint()
             try:
                 model = enrich_model(model)
@@ -494,7 +519,7 @@ class Pipeline:
             # from the real source tree and the enriched model. They must be
             # computed here so the API, UI and exports all share one source.
             t0 = time.perf_counter()
-            prog("Detecting duplication and dead code...")
+            stage("Detecting duplication and dead code...", 9)
             checkpoint()
             try:
                 attach_quality_signals(model, repo_path)
@@ -511,7 +536,7 @@ class Pipeline:
                 t0 = time.perf_counter()
                 try:
                     if GitDetector.is_git_repo(str(repo_path)):
-                        prog("Detecting Git repository info...")
+                        stage("Detecting Git repository info...", 10)
                         repo = GitDetector.get_repo(str(repo_path))
                         try:
                             model["git"] = GitInfo(repo).get_full_info() if repo is not None else None
@@ -529,7 +554,7 @@ class Pipeline:
         if cache_manager is not None and model is not None:
             checkpoint()
             t0 = time.perf_counter()
-            prog("Updating cache...")
+            stage("Updating cache...", 11)
             try:
                 cache_manager.update_signatures(java_files)
                 cache_manager.flush()
@@ -539,7 +564,7 @@ class Pipeline:
             timing["cache_update"] = time.perf_counter() - t0
 
         timing["total"] = time.perf_counter() - t_total
-        prog("Done.")
+        stage("Done.", total_stages)
 
         legacy_errors = _legacy_errors(collector)
         if model is not None:

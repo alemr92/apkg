@@ -4,6 +4,12 @@
 export interface AnalysisStatusResponse {
   status: string;
   progress?: string | null;
+  stage?: string | null;
+  stage_index?: number | null;
+  stage_total?: number | null;
+  percent?: number | null;
+  files_done?: number | null;
+  files_total?: number | null;
   started_at?: number | null;
   job_id?: string | null;
   error?: string | null;
