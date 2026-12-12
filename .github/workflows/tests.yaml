@@ -41,6 +41,14 @@ jobs:
           python scripts/check_tracked_artifacts.py
           python -m mkdocs build --strict
 
+      # OPS-02: lockfile must match pyproject.toml (one leg only: the
+      # resolution is version-independent, the pins are what matter).
+      - name: Lockfile gate
+        if: matrix.python-version == '3.12'
+        run: |
+          pip install pip-tools
+          python scripts/check_lockfile.py
+
       - name: Changed-files format gate
         if: github.event_name == 'pull_request'
         env:
