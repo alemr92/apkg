@@ -13,7 +13,8 @@ carries:
 ``rule_id``          stable rule identifier (type when none is supplied)
 ``source``           detector category: smell | vulnerability | dead_code |
                      duplication | temporal_coupling | bus_factor | secret |
-                     resource_leak | architecture_rule | insecure_config
+                      resource_leak | n_plus_one | architecture_rule |
+                      insecure_config
 ``confidence``       detector-reported confidence, or ``""`` when unknown
                      (never invented)
 ``evidence``         ``{"file_path", "line"}`` pointing at the evidence;
@@ -149,15 +150,19 @@ def _normalize(
                                 "resource_leak"
                                 if rule_id == "resource_leak"
                                 else (
-                                    "architecture_rule"
-                                    if rule_id.startswith("architecture:")
+                                    "n_plus_one"
+                                    if rule_id == "n_plus_one"
                                     else (
-                                        "insecure_config"
-                                        if rule_id.startswith("insecure_config:")
+                                        "architecture_rule"
+                                        if rule_id.startswith("architecture:")
                                         else (
-                                            "vulnerability"
-                                            if rule_id in {"vulnerability", "security_vulnerability"}
-                                            else "smell"
+                                            "insecure_config"
+                                            if rule_id.startswith("insecure_config:")
+                                            else (
+                                                "vulnerability"
+                                                if rule_id in {"vulnerability", "security_vulnerability"}
+                                                else "smell"
+                                            )
                                         )
                                     )
                                 )
@@ -363,6 +368,29 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Use try-with-resources / with / finally so the resource always closes.",
                     },
                     source="resource_leak",
+                    location_index=location_index,
+                )
+            )
+
+    nplus1 = (model.get("n_plus_one_analysis") or {}).get("findings")
+    if isinstance(nplus1, list):
+        for item in nplus1:
+            if not isinstance(item, dict):
+                continue
+            findings.append(
+                _normalize(
+                    {
+                        "type": "n_plus_one",
+                        "rule_id": "n_plus_one",
+                        "severity": "high",
+                        "entity": item.get("symbol") or "",
+                        "file_path": item.get("file") or "",
+                        "line": item.get("line"),
+                        "confidence": item.get("confidence") or "medium",
+                        "description": item.get("reason") or "Data access inside a loop (potential N+1)",
+                        "recommendation": "Batch the access outside the loop (findAllById / select_related / prefetch) or paginate the query.",
+                    },
+                    source="n_plus_one",
                     location_index=location_index,
                 )
             )

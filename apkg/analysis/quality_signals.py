@@ -19,6 +19,7 @@ from .dead_code_detector import detect_dead_code
 from .entry_points import load_entry_points
 from .git_cochange import detect_git_cochange
 from .insecure_config import detect_insecure_config
+from .nplus1_detector import detect_n_plus_one
 from .resource_leaks import detect_resource_leaks
 from .secret_scanner import detect_secrets
 
@@ -112,6 +113,19 @@ def attach_quality_signals(
     except Exception as exc:  # pragma: no cover - defensive
         model["resource_leak_analysis"] = None
         status["resource_leaks"] = {"available": False, "error": str(exc)}
+
+    # AN-04: data access inside loops (potential N+1 queries).
+    try:
+        nplus1 = detect_n_plus_one(Path(repo_path))
+        model["n_plus_one_analysis"] = nplus1
+        status["n_plus_one"] = {
+            "available": True,
+            "count": len(nplus1.get("findings") or []),
+            "files_scanned": nplus1.get("files_scanned", 0),
+        }
+    except Exception as exc:  # pragma: no cover - defensive
+        model["n_plus_one_analysis"] = None
+        status["n_plus_one"] = {"available": False, "error": str(exc)}
 
     # AN-08: measured test coverage, attached only when a report exists.
     try:
