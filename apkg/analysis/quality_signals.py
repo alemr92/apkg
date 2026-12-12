@@ -6,6 +6,7 @@ never reached the API, the UI or the exported reports. This module is the single
 integration point: it runs both detectors against the analyzed source tree and
 records their result (or an explicit failure) on the model.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -13,6 +14,7 @@ from typing import Any
 
 from .cpd_detector import detect_duplication
 from .dead_code_detector import detect_dead_code
+from .entry_points import load_entry_points
 
 
 def attach_quality_signals(
@@ -20,6 +22,7 @@ def attach_quality_signals(
     repo_path: str | Path,
     *,
     min_lines: int = 6,
+    entry_points: tuple[str, ...] | None = None,
 ) -> dict[str, Any]:
     """Run quality detectors and attach their findings to ``model``.
 
@@ -41,12 +44,19 @@ def attach_quality_signals(
         status["duplication"] = {"available": False, "error": str(exc)}
 
     try:
-        findings = detect_dead_code(model)
+        # AN-13: explicit entry points from apkg.toml / env / caller override.
+        resolved_entry_points = entry_points if entry_points is not None else load_entry_points(repo_path)
+        findings = detect_dead_code(model, entry_points=resolved_entry_points)
         model["dead_code_analysis"] = {
             "findings": findings,
             "count": len(findings),
+            "entry_points": list(resolved_entry_points),
         }
-        status["dead_code"] = {"available": True, "count": len(findings)}
+        status["dead_code"] = {
+            "available": True,
+            "count": len(findings),
+            "entry_points": len(resolved_entry_points),
+        }
     except Exception as exc:  # pragma: no cover - defensive
         model["dead_code_analysis"] = None
         status["dead_code"] = {"available": False, "error": str(exc)}

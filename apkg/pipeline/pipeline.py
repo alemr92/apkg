@@ -342,6 +342,8 @@ class Pipeline:
     # Optional structured progress hook receiving
     # {"stage", "index", "total_stages", "done", "total", "percent"} dicts.
     progress_event: Any = field(default=None, repr=False)
+    # Explicit dead-code entry points (AN-13); None loads apkg.toml/env.
+    entry_points: tuple[str, ...] | None = field(default=None, repr=False)
 
     def run(self, repo_path: str | Path, output_dir: str | Path | None = None) -> dict[str, Any]:
         """
@@ -596,7 +598,7 @@ class Pipeline:
             stage("Detecting duplication and dead code...", 9)
             checkpoint()
             try:
-                attach_quality_signals(model, repo_path)
+                attach_quality_signals(model, repo_path, entry_points=self.entry_points)
             except Exception as e:
                 collector.add_error(
                     ErrorCode.MODEL_001,
