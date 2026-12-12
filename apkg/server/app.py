@@ -176,15 +176,33 @@ def create_app() -> FastAPI:
 
     # Conservative headers for an API that may also serve static artifacts.
     # They are applied outside CORS and authentication so preflight and 401
-    # responses carry them too. CSP and HSTS are intentionally omitted: the
-    # dashboard is served by Vite/Electron and local HTTP, and a wrong CSP would
-    # break the dev server without adding real protection here.
+    # responses carry them too. HSTS is intentionally omitted (local HTTP).
+    #
+    # CSP (API-11): the dashboard is served by Vite (dev, with inline HMR
+    # scripts and a websocket) and by single-file artifacts with inlined
+    # assets, so an *enforcing* policy here could break both. Instead we
+    # emit ``Content-Security-Policy-Report-Only`` by default: browsers
+    # report violations without blocking anything, giving telemetry before
+    # anyone tightens it. Set ``APKG_CSP=enforce`` with a custom
+    # ``APKG_CSP_POLICY`` to enforce, or ``APKG_CSP=off`` to disable.
+    _csp_mode = os.environ.get("APKG_CSP", "report-only").strip().lower()
+    _csp_policy = os.environ.get(
+        "APKG_CSP_POLICY",
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+        "font-src 'self' data:; connect-src 'self' ws: wss:; "
+        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    ).strip()
     security_headers = {
         "X-Content-Type-Options": "nosniff",
         "X-Frame-Options": "DENY",
         "Referrer-Policy": "no-referrer",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     }
+    if _csp_mode == "report-only" and _csp_policy:
+        security_headers["Content-Security-Policy-Report-Only"] = _csp_policy
+    elif _csp_mode == "enforce" and _csp_policy:
+        security_headers["Content-Security-Policy"] = _csp_policy
 
     @app.middleware("http")
     async def add_security_headers(request: Request, call_next):
