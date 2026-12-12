@@ -27,7 +27,13 @@ from apkg.exporters import (
 )
 from apkg.fingerprint import FingerprintCalculator
 
-from .pipeline import AnalysisCancelled, Pipeline, PipelineError, ProgressCallback
+from .pipeline import (
+    AnalysisCancelled,
+    BudgetExceeded,
+    Pipeline,
+    PipelineError,
+    ProgressCallback,
+)
 
 ANALYSIS_DIRNAME = "analysis"
 DOCUMENTATION_DIRNAME = "documentation"

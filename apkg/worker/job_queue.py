@@ -90,6 +90,8 @@ class RetryPolicy:
             "MODEL_001",
             "MODEL_002",
             "LIMIT_001",
+            "BUDGETEXCEEDED",
+            "TIME BUDGET EXCEEDED",
             "INVALID_001",
             "PIPELINEERROR",
             "NOT FOUND",

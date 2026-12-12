@@ -45,6 +45,32 @@ def _exclude_from_env() -> tuple[str, ...]:
     return tuple(part.strip() for part in raw.split(",") if part.strip())
 
 
+def _time_budget_from_env() -> float | None:
+    """Parse APKG_TIME_BUDGET_SECONDS; invalid/unset means unlimited."""
+    raw = os.environ.get("APKG_TIME_BUDGET_SECONDS", "").strip()
+    if not raw:
+        return None
+    try:
+        value = float(raw)
+    except ValueError:
+        return None
+    return value if value > 0 else None
+
+
+class BudgetExceeded(PipelineError):
+    """Raised when a time budget is exhausted (PIPE-04)."""
+
+    def __init__(self, stage: str, elapsed: float, budget: float) -> None:
+        super().__init__(
+            f"Time budget exceeded at stage '{stage}': "
+            f"{elapsed:.1f}s elapsed > {budget:.1f}s budget. "
+            "Increase APKG_TIME_BUDGET_SECONDS or narrow the project scope."
+        )
+        self.stage = stage
+        self.elapsed = elapsed
+        self.budget = budget
+
+
 def _endpoints_from_entities(entities: list[Any]) -> list[dict[str, str]]:
     endpoints: list[dict[str, str]] = []
     for e in entities:
@@ -344,6 +370,13 @@ class Pipeline:
     progress_event: Any = field(default=None, repr=False)
     # Explicit dead-code entry points (AN-13); None loads apkg.toml/env.
     entry_points: tuple[str, ...] | None = field(default=None, repr=False)
+    # Wall-clock budget in seconds (PIPE-04). 0/None = unlimited (default,
+    # so long analyses never break). When exceeded, run() fails fast with
+    # LIMIT_001 naming the stage instead of hanging a worker forever.
+    time_budget_seconds: float | None = field(default=None, repr=False)
+    # Per-stage budgets in seconds keyed by stage index name as reported in
+    # ``timing`` (e.g. {"git": 30}); stages not listed are unbounded.
+    stage_budgets: dict[str, float] | None = field(default=None, repr=False)
 
     def run(self, repo_path: str | Path, output_dir: str | Path | None = None) -> dict[str, Any]:
         """
@@ -363,6 +396,12 @@ class Pipeline:
         collector = ErrorCollector()
         timing: dict[str, float] = {}
         t_total = time.perf_counter()
+        budget = self.time_budget_seconds
+        if budget is None:
+            budget = _time_budget_from_env()
+        stage_budgets = self.stage_budgets or {}
+        current_stage: dict[str, Any] = {"name": "init", "key": None, "started": t_total}
+        last_stage: dict[str, Any] = {"key": None, "name": "init", "started": t_total}
 
         # Structured stage progress (AN-19): the callback still receives the
         # human-readable text, while the API/WS layer derives stage/done/total
@@ -370,7 +409,36 @@ class Pipeline:
         # the UI can show a real bar instead of an indeterminate spinner.
         total_stages = 11
 
+        _STAGE_KEYS = {
+            1: "scanner",
+            2: "cache_detection",
+            3: "detector",
+            4: "parser",
+            5: "analyzer",
+            6: "model",
+            7: "semgrep",
+            8: "enrichment",
+            9: "quality_signals",
+            10: "git",
+            11: "cache_update",
+        }
+
         def stage(name: str, index: int, done: int | None = None, total: int | None = None) -> None:
+            # Entering a new stage closes the previous one: enforce its
+            # per-stage budget now that its elapsed time is fully known.
+            if stage_budgets and last_stage.get("key"):
+                prev_key = str(last_stage["key"])
+                prev_budget = stage_budgets.get(prev_key)
+                if prev_budget:
+                    prev_elapsed = time.perf_counter() - float(last_stage["started"])
+                    if prev_elapsed > prev_budget:
+                        raise BudgetExceeded(prev_key, prev_elapsed, float(prev_budget))
+            current_stage["name"] = name
+            current_stage["key"] = _STAGE_KEYS.get(index)
+            current_stage["started"] = time.perf_counter()
+            last_stage["key"] = current_stage["key"]
+            last_stage["name"] = name
+            last_stage["started"] = current_stage["started"]
             prog(name)
             event_callback = getattr(self, "progress_event", None)
             if event_callback is not None:
@@ -388,8 +456,39 @@ class Pipeline:
         def checkpoint() -> None:
             if self.cancel_event is not None and self.cancel_event.is_set():
                 raise AnalysisCancelled("Analysis cancelled by the user")
+            # PIPE-04: global wall-clock budget, checked between stages.
+            if budget:
+                elapsed = time.perf_counter() - t_total
+                if elapsed > budget:
+                    raise BudgetExceeded(current_stage["name"], elapsed, float(budget))
+            # Per-stage budget: accept the timing key ("git"), the visible
+            # stage name, or the stage index as a string.
+            stage_budget = None
+            for candidate in (
+                str(current_stage.get("key") or ""),
+                str(current_stage.get("name") or ""),
+            ):
+                if candidate in stage_budgets:
+                    stage_budget = stage_budgets[candidate]
+                    break
+            if stage_budget:
+                stage_elapsed = time.perf_counter() - float(current_stage["started"])
+                if stage_elapsed > stage_budget:
+                    raise BudgetExceeded(
+                        str(current_stage.get("key") or current_stage["name"]),
+                        stage_elapsed,
+                        float(stage_budget),
+                    )
 
         checkpoint()
+
+        def fail_budget(error: BudgetExceeded) -> dict[str, Any]:
+            collector.add_error(ErrorCode.LIMIT_001, str(error), step="budget")
+            timing["total"] = time.perf_counter() - t_total
+            timing["budget_exceeded_at"] = error.stage  # type: ignore[assignment]
+            result = {"model": None, "errors": _legacy_errors(collector), "timing": timing}
+            self._maybe_write_errors(collector, output_dir)
+            return result
 
         model: dict[str, Any] | None = None
         java_files: list[Path] = []
@@ -419,7 +518,10 @@ class Pipeline:
         if scanner.excluded_count:
             stage(f"Scanning project... ({scanner.excluded_count} excluded)", 1)
         excluded_files = scanner.excluded_count
-        checkpoint()
+        try:
+            checkpoint()
+        except BudgetExceeded as _budget_error:
+            return fail_budget(_budget_error)
 
         if not java_files and any(r.code == ErrorCode.SCAN_001 for r in collector.reports):
             timing["total"] = time.perf_counter() - t_total
@@ -453,8 +555,14 @@ class Pipeline:
 
         # Detector(path) → detection dict
         t0 = time.perf_counter()
-        stage("Detecting stack...", 3)
-        checkpoint()
+        try:
+            stage("Detecting stack...", 3)
+        except BudgetExceeded as _budget_error:
+            return fail_budget(_budget_error)
+        try:
+            checkpoint()
+        except BudgetExceeded as _budget_error:
+            return fail_budget(_budget_error)
         detection = Detector(repo_path).detect_safe(collector=collector)
         timing["detector"] = time.perf_counter() - t0
 
@@ -470,7 +578,10 @@ class Pipeline:
 
         # Parser(scanner output) → parser_output
         t0 = time.perf_counter()
-        stage("Parsing source files...", 4, 0, len(java_files))
+        try:
+            stage("Parsing source files...", 4, 0, len(java_files))
+        except BudgetExceeded as _budget_error:
+            return fail_budget(_budget_error)
         try:
             if not self.parser_registry.supports(language_name):
                 collector.add_error(
@@ -511,8 +622,14 @@ class Pipeline:
 
         # Analyzer(parser output) → entities
         t0 = time.perf_counter()
-        stage("Analyzing entities...", 5, len(java_files), len(java_files))
-        checkpoint()
+        try:
+            stage("Analyzing entities...", 5, len(java_files), len(java_files))
+        except BudgetExceeded as _budget_error:
+            return fail_budget(_budget_error)
+        try:
+            checkpoint()
+        except BudgetExceeded as _budget_error:
+            return fail_budget(_budget_error)
         entities = Analyzer(parser_output).analyze_safe(collector=collector)
         timing["analyzer"] = time.perf_counter() - t0
 
@@ -524,8 +641,14 @@ class Pipeline:
 
         # ModelBuilder(analyzer output) → model
         t0 = time.perf_counter()
-        stage("Building knowledge model...", 6)
-        checkpoint()
+        try:
+            stage("Building knowledge model...", 6)
+        except BudgetExceeded as _budget_error:
+            return fail_budget(_budget_error)
+        try:
+            checkpoint()
+        except BudgetExceeded as _budget_error:
+            return fail_budget(_budget_error)
         try:
             metadata: dict[str, Any] = {
                 "detection": detection,
@@ -560,7 +683,10 @@ class Pipeline:
         # Architecture Enrichment → add graph analysis, smells, scores, insights
         if model is not None:
             if self.enable_semgrep:
-                checkpoint()
+                try:
+                    checkpoint()
+                except BudgetExceeded as _budget_error:
+                    return fail_budget(_budget_error)
                 t0 = time.perf_counter()
                 stage("Running Semgrep rules check...", 7)
                 try:
@@ -584,7 +710,10 @@ class Pipeline:
 
             t0 = time.perf_counter()
             stage("Enriching with architecture analysis...", 8)
-            checkpoint()
+            try:
+                checkpoint()
+            except BudgetExceeded as _budget_error:
+                return fail_budget(_budget_error)
             try:
                 model = enrich_model(model)
             except Exception as e:
@@ -596,7 +725,10 @@ class Pipeline:
             # computed here so the API, UI and exports all share one source.
             t0 = time.perf_counter()
             stage("Detecting duplication and dead code...", 9)
-            checkpoint()
+            try:
+                checkpoint()
+            except BudgetExceeded as _budget_error:
+                return fail_budget(_budget_error)
             try:
                 attach_quality_signals(
                     model,
@@ -613,7 +745,10 @@ class Pipeline:
             timing["quality_signals"] = time.perf_counter() - t0
 
             if self.enable_git:
-                checkpoint()
+                try:
+                    checkpoint()
+                except BudgetExceeded as _budget_error:
+                    return fail_budget(_budget_error)
                 t0 = time.perf_counter()
                 try:
                     if GitDetector.is_git_repo(str(repo_path)):
@@ -633,7 +768,10 @@ class Pipeline:
                 timing["git"] = time.perf_counter() - t0
 
         if cache_manager is not None and model is not None:
-            checkpoint()
+            try:
+                checkpoint()
+            except BudgetExceeded as _budget_error:
+                return fail_budget(_budget_error)
             t0 = time.perf_counter()
             stage("Updating cache...", 11)
             try:
@@ -645,7 +783,10 @@ class Pipeline:
             timing["cache_update"] = time.perf_counter() - t0
 
         timing["total"] = time.perf_counter() - t_total
-        stage("Done.", total_stages)
+        try:
+            stage("Done.", total_stages)
+        except BudgetExceeded as _budget_error:
+            return fail_budget(_budget_error)
 
         legacy_errors = _legacy_errors(collector)
         if model is not None:
