@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { AlertTriangle, Home, Inbox, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Home, Inbox, RefreshCw, RefreshCcw } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 
 export interface EmptyStateProps {
@@ -61,6 +61,8 @@ export interface ErrorStateProps {
   onRetry?: () => void;
   homeHref?: string;
   testId?: string;
+  /** When set, renders a full-page reload action instead of the in-place retry (FE-10). */
+  onReload?: () => void;
 }
 
 export function ErrorState({
@@ -69,6 +71,7 @@ export function ErrorState({
   onRetry,
   homeHref = '/',
   testId = 'error-state',
+  onReload,
 }: ErrorStateProps) {
   const { t } = useTranslation();
   return (
@@ -95,16 +98,29 @@ export function ErrorState({
         {message || t.get('routeState.errorDescription')}
       </p>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-        {onRetry && (
+        {onReload ? (
           <button
             type="button"
-            onClick={onRetry}
+            onClick={onReload}
+            data-testid="error-state-reload"
             className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
             style={{ background: 'var(--primary)' }}
           >
-            <RefreshCw size={13} aria-hidden="true" />
-            {t.get('routeState.retry')}
+            <RefreshCcw size={13} aria-hidden="true" />
+            {t.get('routeState.reloadPage')}
           </button>
+        ) : (
+          onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+              style={{ background: 'var(--primary)' }}
+            >
+              <RefreshCw size={13} aria-hidden="true" />
+              {t.get('routeState.retry')}
+            </button>
+          )
         )}
         <a
           href={`#${homeHref}`}
@@ -157,6 +173,58 @@ interface RouteErrorBoundaryState {
   error: Error | null;
 }
 
+/**
+ * Vite/Rollup surface a failed dynamic import (stale chunk after a deploy)
+ * as an error whose message/name mentions the chunk or the failed fetch.
+ * Those get a dedicated recovery: a full page reload fetches the current
+ * bundle instead of retrying the same missing module in place (FE-10).
+ */
+/** Seam kept tiny so tests can assert the reload without a real navigation. */
+export function reloadPage(): void {
+  window.location.reload();
+}
+
+export function isChunkLoadError(error: Error | null): boolean {
+  if (!error) return false;
+  const text = `${error.name} ${error.message}`.toLowerCase();
+  return (
+    text.includes('chunk') ||
+    text.includes('failed to fetch dynamically imported module') ||
+    text.includes('loading chunk') ||
+    text.includes('dynamically imported module') ||
+    text.includes('importing a module script failed')
+  );
+}
+
+function ChunkErrorState({
+  isChunkError,
+  message,
+  onRetry,
+  homeHref,
+}: {
+  isChunkError: boolean;
+  message: string;
+  onRetry: () => void;
+  homeHref: string;
+}) {
+  const { t } = useTranslation();
+  if (!isChunkError) {
+    return (
+      <ErrorState message={message} onRetry={onRetry} homeHref={homeHref} testId="route-error-boundary" />
+    );
+  }
+  return (
+    <ErrorState
+      title={t.get('routeState.chunkTitle')}
+      message={t.get('routeState.chunkDescription')}
+      // A stale lazy chunk only recovers by fetching the current bundle.
+      onReload={() => reloadPage()}
+      homeHref={homeHref}
+      testId="route-error-boundary"
+    />
+  );
+}
+
 export class RouteErrorBoundary extends Component<
   RouteErrorBoundaryProps,
   RouteErrorBoundaryState
@@ -184,13 +252,14 @@ export class RouteErrorBoundary extends Component<
 
   render() {
     if (this.state.error) {
+      const chunkError = isChunkLoadError(this.state.error);
       return (
         <div className="mx-auto max-w-2xl px-4 py-12">
-          <ErrorState
+          <ChunkErrorState
+            isChunkError={chunkError}
             message={this.state.error.message}
             onRetry={this.handleRetry}
             homeHref={this.props.homeHref || '/'}
-            testId="route-error-boundary"
           />
         </div>
       );

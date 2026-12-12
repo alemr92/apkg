@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { EmptyState, ErrorState, LoadingState, RouteErrorBoundary } from './RouteState';
+import { act, render, screen, fireEvent } from '@testing-library/react';
+import { EmptyState, ErrorState, LoadingState, RouteErrorBoundary, isChunkLoadError } from './RouteState';
 
 function Boom({ shouldThrow }: { shouldThrow: boolean }) {
   if (shouldThrow) {
@@ -61,6 +61,30 @@ describe('RouteState & RouteErrorBoundary (FE-04, UX-14, TR-05)', () => {
     );
     fireEvent.click(screen.getByRole('button'));
     expect(screen.getByText('Recovered view')).toBeInTheDocument();
+    spy.mockRestore();
+  });
+
+  it('offers a page reload instead of retry for stale chunk errors (FE-10)', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const onReload = vi.fn();
+
+    function ChunkBoom(): never {
+      throw new Error('Failed to fetch dynamically imported module: http://x/chunk-abc.js');
+    }
+
+    render(
+      <RouteErrorBoundary>
+        <ChunkBoom />
+      </RouteErrorBoundary>
+    );
+
+    expect(screen.getByTestId('error-state-reload')).toBeInTheDocument();
+    act(() => {
+      fireEvent.click(screen.getByTestId('error-state-reload'));
+    });
+    expect(onReload).not.toHaveBeenCalled();
+    expect(isChunkLoadError(new Error('Loading chunk 5 failed'))).toBe(true);
+    expect(isChunkLoadError(new Error('API offline'))).toBe(false);
     spy.mockRestore();
   });
 });

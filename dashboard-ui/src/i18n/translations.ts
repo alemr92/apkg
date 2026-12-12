@@ -1284,6 +1284,9 @@ export const translations = {
       unknownValue: 'Desconocido',
       timeoutTitle: 'Tiempo de espera agotado',
       timeoutDescription: 'La carga tardó más de lo esperado. Comprueba que la API local responde y reintenta.',
+      chunkTitle: 'No se pudo cargar esta sección',
+      chunkDescription: 'El módulo no se descargó (suele pasar tras una actualización). Recarga la página para obtener la versión actual.',
+      reloadPage: 'Recargar página',
     },
     dataTable: {
       densityComfortable: 'Cómoda',
@@ -3255,6 +3258,9 @@ export const translations = {
       unknownValue: 'Unknown',
       timeoutTitle: 'Loading timed out',
       timeoutDescription: 'Loading took longer than expected. Check that the local API is running and retry.',
+      chunkTitle: 'This section could not be loaded',
+      chunkDescription: 'The module failed to download (this usually happens after an update). Reload the page to get the current version.',
+      reloadPage: 'Reload page',
     },
     dataTable: {
       densityComfortable: 'Comfortable',
