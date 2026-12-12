@@ -91,6 +91,17 @@ function normalizeLocale(value: string | null): LocaleCode {
   return value === 'en' ? 'en' : 'es';
 }
 
+function detectBrowserLocale(): LocaleCode {
+  // I18N-10: without a saved preference, follow the browser instead of
+  // silently forcing Spanish on English-speaking users.
+  try {
+    const languages = window.navigator.languages ?? [window.navigator.language];
+    return languages.some((tag) => tag?.toLowerCase().startsWith('en')) ? 'en' : 'es';
+  } catch {
+    return 'es';
+  }
+}
+
 function normalizeAccent(value: string | null): AccentColor {
   if (
     value === 'gold' ||
@@ -122,10 +133,12 @@ function readInitialState(): Pick<DashboardState, 'theme' | 'locale' | 'accentCo
   if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
     return { theme: 'dark', locale: 'es', accentColor: 'gold' };
   }
-  // The premium identity is dark-first. A saved explicit preference still wins.
+  // The premium identity is dark-first. A saved explicit preference still wins;
+  // otherwise the locale follows the browser.
+  const savedLocale = localStorage.getItem('locale');
   return {
     theme: normalizeTheme(localStorage.getItem('theme')),
-    locale: normalizeLocale(localStorage.getItem('locale')),
+    locale: savedLocale ? normalizeLocale(savedLocale) : detectBrowserLocale(),
     accentColor: normalizeAccent(localStorage.getItem('accent')),
   };
 }
