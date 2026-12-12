@@ -2941,6 +2941,12 @@ def _render_mermaid_png_with_mmdc(mermaid_source: str) -> bytes | None:
 
 
 def _render_mermaid_png_with_mermaid_ink(mermaid_source: str) -> bytes | None:
+    # SEC-16: never send diagram source to a third party by default.
+    # The mermaid.ink fallback is opt-in via APKG_ALLOW_MERMAID_INK=1.
+    import os as _os
+
+    if _os.environ.get("APKG_ALLOW_MERMAID_INK", "").strip().lower() not in {"1", "true", "yes"}:
+        return None
     payload = base64.urlsafe_b64encode(mermaid_source.encode("utf-8")).decode("ascii").rstrip("=")
     url = f"https://mermaid.ink/img/{payload}"
     try:
