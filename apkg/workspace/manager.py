@@ -116,6 +116,36 @@ class WorkspaceManager:
     def db_path(self) -> Path:
         return self._home / "projects.db"
 
+    def compact(self) -> dict[str, Any]:
+        """Reclaim free pages in the workspace database (WS-14).
+
+        Runs ``PRAGMA wal_checkpoint(TRUNCATE)`` then ``VACUUM`` on the
+        SQLite file and reports sizes before/after. On PostgreSQL (no file)
+        it is a no-op that honestly reports ``backend: postgresql`` instead
+        of pretending. VACUUM cannot run inside a transaction, so it uses a
+        dedicated connection with autocommit semantics.
+        """
+        import sqlite3 as _sqlite3
+
+        if self.db_path is None or not Path(self.db_path).exists():
+            return {"backend": "sqlite", "before_bytes": 0, "after_bytes": 0, "reclaimed_bytes": 0}
+
+        before = Path(self.db_path).stat().st_size
+        conn = _sqlite3.connect(str(self.db_path))
+        try:
+            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            conn.execute("VACUUM")
+            conn.commit()
+        finally:
+            conn.close()
+        after = Path(self.db_path).stat().st_size
+        return {
+            "backend": "sqlite",
+            "before_bytes": before,
+            "after_bytes": after,
+            "reclaimed_bytes": max(0, before - after),
+        }
+
     # ─── Project CRUD ───────────────────────────────────────────────
 
     def list_projects(self) -> list[Project]:

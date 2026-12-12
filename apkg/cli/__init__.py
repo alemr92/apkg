@@ -511,6 +511,31 @@ def cleanup_cmd(home: Path | None, keep_db: bool, yes: bool) -> None:
     raise SystemExit(0)
 
 
+@cli.command("compact")
+@click.option(
+    "--home",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="APKG home directory (defaults to APKG_HOME or ~/.apkg).",
+)
+def compact_cmd(home: Path | None) -> None:
+    """Reclaim unused space in projects.db (WAL checkpoint + VACUUM, WS-14)."""
+    from apkg.workspace.manager import WorkspaceManager
+
+    resolved_home = _resolve_home(home)
+    manager = WorkspaceManager(apkg_home=resolved_home)
+    result = manager.compact()
+    if result.get("backend") == "postgresql":  # pragma: no cover - env-dependent
+        click.echo("Database is PostgreSQL; compaction is handled by the server (no-op).")
+        raise SystemExit(0)
+    click.echo(
+        f"Compacted {resolved_home / 'projects.db'}: "
+        f"{result['before_bytes']} -> {result['after_bytes']} bytes "
+        f"(reclaimed {result['reclaimed_bytes']})"
+    )
+    raise SystemExit(0)
+
+
 def main() -> None:
     cli()
 
