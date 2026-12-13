@@ -5,12 +5,13 @@ import { buildCSV, buildMarkdown, buildHTML } from '../../lib/reportExporter';
 import { PageHeader, PremiumCard } from '@/components/premium';
 import { EmptyState, ErrorState } from '@/components/shared/RouteState';
 import { useTranslation } from '@/hooks/useTranslation';
+import type { AnalysisModel, Summary } from '@/types';
 
 interface ExportViewProps {
   projectName: string;
   projectId: string;
-  model?: any;
-  summary?: any;
+  model?: AnalysisModel;
+  summary?: Summary;
 }
 
 interface ExportPreview {
@@ -111,6 +112,12 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
     },
   ];
 
+  const emptyModel: AnalysisModel = {
+    project_name: projectName,
+    entities: { controllers: [], services: [], repositories: [], dtos: [] },
+  };
+  const clientModel = model ?? emptyModel;
+
   // One builder per format: returns the exact bytes the user would
   // download, so preview and download can never diverge (EXP-03).
   const buildExportBlob = async (type: string): Promise<{ blob: Blob; filename: string }> => {
@@ -136,14 +143,14 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
         return { blob, filename: `${projectName}-findings.csv` };
       } catch {
         return {
-          blob: new Blob([buildCSV(model, projectName)], { type: 'text/csv' }),
+          blob: new Blob([buildCSV(clientModel, projectName)], { type: 'text/csv' }),
           filename: `${projectName}-analysis.csv`,
         };
       }
     }
     if (type === 'markdown') {
       return {
-        blob: new Blob([buildMarkdown(model, projectName)], { type: 'text/markdown' }),
+        blob: new Blob([buildMarkdown(clientModel, projectName)], { type: 'text/markdown' }),
         filename: `${projectName}-report.md`,
       };
     }
@@ -153,7 +160,7 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
         return { blob, filename: `${projectName}-interactive.html` };
       } catch {
         return {
-          blob: new Blob([buildHTML(model, projectName)], { type: 'text/html' }),
+          blob: new Blob([buildHTML(clientModel, projectName)], { type: 'text/html' }),
           filename: `${projectName}-report.html`,
         };
       }
@@ -177,8 +184,8 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
       } else {
         setPreviewText(null);
       }
-    } catch (err: any) {
-      setError(err?.message || t.get('exportView.errorFallback'));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.get('exportView.errorFallback'));
     } finally {
       setExporting(null);
     }
@@ -192,8 +199,8 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
       const { blob, filename } = await buildExportBlob(type);
       downloadBlob(blob, filename);
       setDone(type);
-    } catch (err: any) {
-      setError(err?.message || t.get('exportView.errorFallback'));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t.get('exportView.errorFallback'));
     } finally {
       setExporting(null);
     }
