@@ -1,11 +1,12 @@
 import { create } from 'zustand';
+import type { AnalysisModel } from '@/types';
 
 export interface SearchState {
   isOpen: boolean;
   query: string;
   selectedIndex: number;
   /** Model of the project currently open, used for entity search. */
-  model: unknown | null;
+  model: AnalysisModel | null;
   /** Most recent non-empty queries, newest first. */
   recentQueries: string[];
 }
@@ -17,7 +18,7 @@ export interface SearchActions {
   setSelectedIndex: (selectedIndex: number) => void;
   incrementSelectedIndex: (maxIndex: number) => void;
   decrementSelectedIndex: (maxIndex: number) => void;
-  setModel: (model: unknown | null) => void;
+  setModel: (model: AnalysisModel | null) => void;
   /** Store a query that led to a navigation, ignoring duplicates and noise. */
   rememberQuery: (query: string) => void;
   clearRecentQueries: () => void;

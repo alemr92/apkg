@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/state/toastStore';
-import type { Entity } from '@/types';
+import type { AnalysisModel, Entity } from '@/types';
 
 const NAV_ICONS: Record<string, typeof LayoutDashboard> = {
   overview: LayoutDashboard,
@@ -44,7 +44,7 @@ const NAV_ICONS: Record<string, typeof LayoutDashboard> = {
 
 interface GlobalSearchDialogProps {
   /** Optional override; by default the dialog reads the open project model. */
-  model?: any;
+  model?: AnalysisModel | null;
 }
 
 /**
@@ -74,10 +74,10 @@ export function GlobalSearchDialog({ model }: GlobalSearchDialogProps) {
   const allEntities = useMemo(() => {
     if (!activeModel?.entities) return [];
     return [
-      ...(activeModel.entities.controllers || []).map((e: any) => ({ ...e, stereotype: 'controller' })),
-      ...(activeModel.entities.services || []).map((e: any) => ({ ...e, stereotype: 'service' })),
-      ...(activeModel.entities.repositories || []).map((e: any) => ({ ...e, stereotype: 'repository' })),
-      ...(activeModel.entities.dtos || []).map((e: any) => ({ ...e, stereotype: 'dto' })),
+      ...(activeModel.entities.controllers || []).map((e) => ({ ...e, stereotype: 'controller' as const })),
+      ...(activeModel.entities.services || []).map((e) => ({ ...e, stereotype: 'service' as const })),
+      ...(activeModel.entities.repositories || []).map((e) => ({ ...e, stereotype: 'repository' as const })),
+      ...(activeModel.entities.dtos || []).map((e) => ({ ...e, stereotype: 'dto' as const })),
     ] as (Entity & { stereotype: string })[];
   }, [activeModel]);
 
