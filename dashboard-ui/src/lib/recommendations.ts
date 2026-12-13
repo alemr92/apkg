@@ -11,7 +11,20 @@
  * set when the model provides them. Everything else is surfaced as evidence.
  */
 
+import type { AnalysisModel } from '@/types';
+
 export type RecommendationSource = 'analysis_report' | 'insight';
+
+/**
+ * The normalizer only reads a few optional slices of the model and must
+ * accept partial fixtures (tests, static payloads) without inventing
+ * the parts it does not read.
+ */
+export type RecommendationModelInput = {
+  analysis_report?: { recommendations?: unknown };
+  architecture_analysis?: { insights?: unknown };
+  summary?: { insights?: unknown; risks?: unknown };
+} & Partial<Pick<AnalysisModel, 'summary'>>;
 
 export interface RecommendationActionStep {
   stepNumber: number;
@@ -51,9 +64,9 @@ const PRIORITY_ORDER: Record<string, number> = {
   info: 4,
 };
 
-function asRecord(value: unknown): Record<string, any> | null {
+function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, any>)
+    ? (value as Record<string, unknown>)
     : null;
 }
 
@@ -69,7 +82,7 @@ function asStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
 }
 
-function metricKeys(before: Record<string, any>, after: Record<string, any>): string[] {
+function metricKeys(before: Record<string, unknown>, after: Record<string, unknown>): string[] {
   const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
   return [...keys].filter((key) => asNumber(before[key]) !== null || asNumber(after[key]) !== null);
 }
@@ -91,10 +104,10 @@ function normalizeActionSteps(value: unknown): RecommendationActionStep[] {
     .filter((step): step is RecommendationActionStep => step !== null);
 }
 
-function fromAnalysisReport(model: any): NormalizedRecommendation[] {
-  const report = asRecord(model?.analysis_report);
+function fromAnalysisReport(model: RecommendationModelInput | null | undefined): NormalizedRecommendation[] {
+  const report = asRecord((model as unknown as { analysis_report?: unknown } | null | undefined)?.analysis_report);
   const list = Array.isArray(report?.recommendations) ? report.recommendations : [];
-  return list.map((raw: any, index: number) => {
+  return list.map((raw: unknown, index: number) => {
     const rec = asRecord(raw) ?? {};
     const before = asRecord(rec.metrics_before) ?? {};
     const after = asRecord(rec.metrics_after_expected) ?? {};
@@ -123,17 +136,18 @@ function fromAnalysisReport(model: any): NormalizedRecommendation[] {
   });
 }
 
-function insightList(model: any): any[] {
-  const archInsights = model?.architecture_analysis?.insights;
+function insightList(model: RecommendationModelInput | null | undefined): unknown[] {
+  const archInsights = model?.architecture_analysis?.insights as unknown;
   const summaryInsights = model?.summary?.insights;
 
-  let safeArch: any[] = [];
+  let safeArch: unknown[] = [];
+  const archRecord = asRecord(archInsights);
   if (Array.isArray(archInsights)) {
     safeArch = archInsights;
-  } else if (Array.isArray(asRecord(archInsights)?.all)) {
-    safeArch = archInsights.all;
-  } else if (Array.isArray(asRecord(archInsights)?.top_insights)) {
-    safeArch = archInsights.top_insights;
+  } else if (Array.isArray(archRecord?.all)) {
+    safeArch = archRecord.all;
+  } else if (Array.isArray(archRecord?.top_insights)) {
+    safeArch = archRecord.top_insights;
   }
   const safeSummary = Array.isArray(summaryInsights) ? summaryInsights : [];
   const combined = [...safeArch, ...safeSummary];
@@ -141,7 +155,9 @@ function insightList(model: any): any[] {
 
   const summaryRisks = model?.summary?.risks;
   if (!Array.isArray(summaryRisks)) return [];
-  return summaryRisks.map((risk: any, index: number) => ({
+  return summaryRisks.map((rawRisk: unknown, index: number) => {
+    const risk = asRecord(rawRisk) ?? {};
+    return {
     id: `risk-derived-${index}`,
     type: risk?.type || 'risk',
     title: risk?.type,
@@ -154,13 +170,14 @@ function insightList(model: any): any[] {
           : risk?.severity === 'medium'
             ? 'medium'
             : 'low',
-    recommendation: risk?.recommendation,
-    affected_entities: risk?.component ? [risk.component] : [],
-  }));
+    recommendation: typeof risk.recommendation === 'string' ? risk.recommendation : undefined,
+    affected_entities: typeof risk.component === 'string' && risk.component ? [risk.component] : [],
+    };
+  });
 }
 
-function fromInsights(model: any): NormalizedRecommendation[] {
-  return insightList(model).map((raw: any, index: number) => {
+function fromInsights(model: RecommendationModelInput | null | undefined): NormalizedRecommendation[] {
+  return insightList(model).map((raw: unknown, index: number) => {
     const ins = asRecord(raw) ?? {};
     return {
       id: asString(ins.id) || `insight-${index}`,
@@ -204,7 +221,7 @@ function sortRecommendations(items: NormalizedRecommendation[]): NormalizedRecom
     .map(({ item }) => item);
 }
 
-export function normalizeRecommendations(model: any): NormalizedRecommendation[] {
+export function normalizeRecommendations(model: RecommendationModelInput | null | undefined): NormalizedRecommendation[] {
   const structured = fromAnalysisReport(model);
   const knownTitles = new Set(structured.map((item) => item.title.trim().toLowerCase()));
   const insights = fromInsights(model).filter(
