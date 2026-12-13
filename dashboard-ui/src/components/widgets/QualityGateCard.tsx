@@ -28,12 +28,18 @@ export function QualityGateCard({ model }: QualityGateCardProps) {
     const score = Number(
       model?.architecture_analysis?.score?.overall ?? model?.summary?.archScore?.overall ?? 0,
     );
-    const archSmells = (model?.architecture_analysis as Record<string, any> | undefined)?.smells_new
-      ?.detected;
-    const smells = Array.isArray((model as any)?.smell_analysis?.smells)
-      ? ((model as any).smell_analysis.smells as Array<{ severity?: string }>)
+    const archSmells = (
+      model?.architecture_analysis as
+        | { smells_new?: { detected?: Array<{ severity?: string }> } }
+        | undefined
+    )?.smells_new?.detected;
+    const modelSmells = model?.smell_analysis?.smells as
+      | Array<{ severity?: string }>
+      | undefined;
+    const smells: Array<{ severity?: string }> = Array.isArray(modelSmells)
+      ? modelSmells
       : Array.isArray(archSmells)
-        ? (archSmells as Array<{ severity?: string }>)
+        ? archSmells
         : [];
     const cycles = Number(
       model?.architecture_analysis?.graph?.num_cycles ??

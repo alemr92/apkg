@@ -14,18 +14,31 @@ export function QuickInsights({ model }: QuickInsightsProps) {
   const { t } = useTranslation();
 
   const insights = useMemo(() => {
-    const archInsights = (model as any)?.architecture_analysis?.insights;
-    const list = archInsights
-      ? Array.isArray(archInsights)
-        ? archInsights
-        : archInsights.top_insights || archInsights.all || null
-      : (model as any)?.summary?.insights;
+    const archInsights = model?.architecture_analysis?.insights as unknown;
+    const archRecord =
+      archInsights && typeof archInsights === 'object' && !Array.isArray(archInsights)
+        ? (archInsights as { top_insights?: unknown; all?: unknown })
+        : null;
+    const list: unknown =
+      archInsights != null
+        ? Array.isArray(archInsights)
+          ? archInsights
+          : archRecord?.top_insights || archRecord?.all || null
+        : model?.summary?.insights;
 
     if (!Array.isArray(list)) return [];
-    return list.slice(0, 4).map((insight: any) => ({
-      title: insight.title || insight.message || insight.description || t.get('insightsWidget.fallback'),
-      priority: String(insight.priority || 'info').toLowerCase(),
-    }));
+    return list.slice(0, 4).map((rawInsight: unknown) => {
+      const insight = (rawInsight ?? {}) as {
+        title?: string;
+        message?: string;
+        description?: string;
+        priority?: string;
+      };
+      return {
+        title: insight.title || insight.message || insight.description || t.get('insightsWidget.fallback'),
+        priority: String(insight.priority || 'info').toLowerCase(),
+      };
+    });
   }, [model, t]);
 
   const priorityColor = (priority: string) => {
