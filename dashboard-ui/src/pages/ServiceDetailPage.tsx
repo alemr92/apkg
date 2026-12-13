@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Activity, ShieldAlert, Sparkles, Code, GitBranch, Cpu, Compass, Layout } from 'lucide-react';
 import ReactFlow, { Background, MarkerType, Position, type Edge, type Node } from 'reactflow';
 import 'reactflow/dist/style.css';
+import type { Entity, Method } from '@/types';
 import { useAnalysisModel } from '../hooks';
 import { useDashboardStore } from '../state/dashboardStore';
 import { useTranslation } from '../hooks/useTranslation';
@@ -10,6 +11,34 @@ import { PageTransition } from '../components/ui/PageTransition';
 import { MainLayout } from '../components/layout/MainLayout';
 import { NewSidebar } from '../components/layout/NewSidebar.tsx';
 import { NewTopbar } from '../components/layout/NewTopbar.tsx';
+
+interface RawMethod {
+  name?: string;
+  visibility?: string;
+  complexity?: unknown;
+  source_span?: { start_line?: unknown; end_line?: unknown };
+  loc?: unknown;
+  lines_of_code?: unknown;
+  description?: string | { summary?: string };
+}
+
+interface MethodDetail {
+  name: string;
+  complexity: number | null;
+  visibility: string | null;
+  loc: number | null;
+  raw: RawMethod | null;
+}
+
+type ServiceEntityWithCategory = Omit<Entity, 'cohesion_metrics'> & {
+  _category: string;
+  file?: string;
+  responsibility?: string;
+  summary?: string;
+  auto_description?: string;
+  method_summary?: { primary_intent?: string };
+  cohesion_metrics?: Entity['cohesion_metrics'] & { cohesion_level?: string };
+};
 
 const LAYER_STYLES = {
   controller: { bg: '#dbeafe', border: '#2563eb', font: '#1e3a8a', shape: 'roundrectangle' },
@@ -31,15 +60,15 @@ export function ServiceDetailPage() {
   const navigate = useNavigate();
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
 
-  const [selectedMethod, setSelectedMethod] = useState<any>(null);
+  const [selectedMethod, setSelectedMethod] = useState<MethodDetail | null>(null);
   const [showDepsModal, setShowDepsModal] = useState(false);
   const [showComplexityModal, setShowComplexityModal] = useState(false);
   const heatmapRef = useRef<HTMLDivElement>(null);
 
   // Find the selected service across all categories
-  const service = useMemo(() => {
+  const service = useMemo((): ServiceEntityWithCategory | null => {
     if (!model?.entities || !serviceId) return null;
-    const raw = (model.entities as unknown) as Record<string, any[]>;
+    const raw = model.entities as unknown as Record<string, unknown>;
     for (const key of Object.keys(raw)) {
       const items = Array.isArray(raw[key]) ? raw[key] : [];
       const found = items.find(e => e.name === serviceId);
@@ -54,35 +83,34 @@ export function ServiceDetailPage() {
   // Missing metrics stay null and render as an em dash instead of an invented number.
   const methods = useMemo(() => {
     if (!service?.methods) return [];
-    return service.methods.map((m: any, idx: number) => {
-      const isObject = typeof m === 'object' && m !== null;
-      const name = typeof m === 'string' ? m : m.name || `method_${idx}`;
+    return service.methods.map((rawMethod, idx: number): MethodDetail => {
+      const m = (typeof rawMethod === 'string' ? { name: rawMethod } : rawMethod ?? {}) as RawMethod;
+      const name = m.name || `method_${idx}`;
 
       let complexity: number | null = null;
-      if (isObject && m.complexity !== undefined && m.complexity !== null) {
+      if (m.complexity !== undefined && m.complexity !== null) {
         if (typeof m.complexity === 'object') {
-          const cc = m.complexity.cyclomatic_complexity;
+          const cc = (m.complexity as { cyclomatic_complexity?: unknown }).cyclomatic_complexity;
           complexity = Number.isFinite(Number(cc)) ? Number(cc) : null;
         } else {
           complexity = Number.isFinite(Number(m.complexity)) ? Number(m.complexity) : null;
         }
       }
 
-      const visibility = isObject && m.visibility ? m.visibility : null;
+      const visibility = m.visibility ? m.visibility : null;
 
       let loc: number | null = null;
       if (
-        isObject &&
         m.source_span &&
         Number.isFinite(Number(m.source_span.start_line)) &&
         Number.isFinite(Number(m.source_span.end_line))
       ) {
         loc = Number(m.source_span.end_line) - Number(m.source_span.start_line) + 1;
-      } else if (isObject && Number.isFinite(Number(m.loc))) {
+      } else if (Number.isFinite(Number(m.loc))) {
         loc = Number(m.loc);
       }
 
-      return { name, complexity, visibility, loc, raw: isObject ? m : null };
+      return { name, complexity, visibility, loc, raw: m };
     });
   }, [service]);
 
@@ -120,7 +148,7 @@ export function ServiceDetailPage() {
       return { flowNodes: [] as Node[], flowEdges: [] as Edge[] };
     }
 
-    const raw = (model.entities as unknown) as Record<string, any[]>;
+    const raw = model.entities as unknown as Record<string, unknown>;
     const incoming: Array<{ id: string; layer: string }> = [];
     const outgoing: Array<{ id: string; layer: string }> = [];
 
@@ -226,7 +254,7 @@ export function ServiceDetailPage() {
 
   const topbar = (
     <NewTopbar
-      git={(model as any)?.git}
+      git={(model as unknown as { git?: Record<string, unknown> })?.git}
       model={model || undefined}
       onRunAnalysis={runAnalysis}
       analysisStatus={analysisStatus}
@@ -473,7 +501,7 @@ export function ServiceDetailPage() {
 
             {/* Heatmap Layout */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-              {methods.map((method: any, idx: number) => {
+              {methods.map((method: MethodDetail, idx: number) => {
                 const color = complexityColor(method.complexity);
                 const bg =
                   method.complexity === null
@@ -556,11 +584,12 @@ export function ServiceDetailPage() {
                   </div>
                 </div>
 
-                {selectedMethod.raw?.description?.summary && (
-                  <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
-                    {selectedMethod.raw.description.summary}
-                  </p>
-                )}
+                {typeof selectedMethod.raw?.description === 'object' &&
+                  selectedMethod.raw.description?.summary && (
+                    <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
+                      {selectedMethod.raw.description.summary}
+                    </p>
+                  )}
 
                 <div className="space-y-2 pt-2">
                   <span className="text-[10px] uppercase font-bold text-[var(--muted-foreground)]">
@@ -570,7 +599,7 @@ export function ServiceDetailPage() {
                     {t.get('serviceDetail.sourceNotEmbedded')}
                     {selectedMethod.raw?.source_span && (
                       <p className="mt-2 font-mono text-[10px]">
-                        L{selectedMethod.raw.source_span.start_line}–L{selectedMethod.raw.source_span.end_line}
+                        L{String(selectedMethod.raw.source_span.start_line ?? '')}–L{String(selectedMethod.raw.source_span.end_line ?? '')}
                       </p>
                     )}
                   </div>
@@ -706,7 +735,7 @@ export function ServiceDetailPage() {
                     {t.get('serviceDetail.methodSummary')}
                   </p>
                   <div className="space-y-1.5 max-h-40 overflow-y-auto">
-                    {methods.map((m: any, i: number) => (
+                    {methods.map((m: MethodDetail, i: number) => (
                       <div key={i} className="flex justify-between items-center rounded-lg p-2 bg-[var(--surface-muted)] border" style={{ borderColor: 'var(--border)' }}>
                         <span className="font-mono text-xs truncate">{m.name}</span>
                         <span className="font-bold font-mono text-xs" style={{ color: complexityColor(m.complexity) }}>
