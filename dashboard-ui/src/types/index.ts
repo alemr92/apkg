@@ -105,6 +105,16 @@ export interface GraphEdge {
   type?: 'dependency' | 'inheritance' | 'violation' | 'cycle';
 }
 
+export interface GraphHotspot {
+  name?: string;
+  type?: string;
+  in_degree?: number;
+  out_degree?: number;
+  degree_centrality?: number;
+  score?: number;
+  [key: string]: unknown;
+}
+
 export interface GraphMetrics {
   nodeTotal: number;
   edgeTotal: number;
@@ -112,7 +122,7 @@ export interface GraphMetrics {
   cycleCount: number;
   avgDegree?: number;
   maxDegree?: number;
-  hotspots?: any[];
+  hotspots?: GraphHotspot[];
   diameter?: number;
 }
 
@@ -150,11 +160,12 @@ export interface Smell {
 }
 
 export type SmellSummary = {
-  total_smells: number;
-  by_severity: Record<SmellSeverity, number>;
-  by_type: Record<SmellType, number>;
-  allDetected: Smell[];
-} & Record<string, any>;
+  total_smells?: number;
+  by_severity?: Partial<Record<SmellSeverity, number>>;
+  by_type?: Partial<Record<string, number>>;
+  allDetected?: Smell[];
+  [key: string]: unknown;
+};
 
 // ─── Insight Types ────────────────────────────────────────────────────────────
 
@@ -220,17 +231,19 @@ export interface ArchitectureAnalysis {
   insights: Insight[];
   smells: {
     summary: SmellSummary;
-  } & Record<string, any>;
+    [key: string]: unknown;
+  };
   graph: GraphMetrics & {
     nodes: GraphNode[];
     edges: GraphEdge[];
-  } & Record<string, any>;
+    [key: string]: unknown;
+  };
   hotspots?: Entity[];
   heavy_classes?: Entity[];
   entity_insights?: Record<string, Insight[]>;
-  layer_narrative?: any[];
-  module_map?: any[];
-  context_map?: any[];
+  layer_narrative?: Array<Record<string, unknown>>;
+  module_map?: Array<Record<string, unknown>>;
+  context_map?: Array<Record<string, unknown>>;
 }
 
 // ─── Model Types ──────────────────────────────────────────────────────────────
@@ -293,7 +306,19 @@ export interface AnalysisModel {
     libraries: string[];
     patterns: string[];
   };
-  summary?: Record<string, any>;
+  summary?: ModelSummary;
+}
+
+export interface ModelSummary {
+  archScore?: ArchitectureScore;
+  graph?: GraphMetrics;
+  totalClasses?: number;
+  totalMethods?: number;
+  totalEndpoints?: number;
+  totalRisks?: number;
+  insights?: Insight[];
+  risks?: Array<Record<string, unknown>>;
+  [key: string]: unknown;
 }
 
 // ─── Summary Types ────────────────────────────────────────────────────────────

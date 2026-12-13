@@ -1,4 +1,17 @@
-import { AnalysisModel } from '../types';
+import type { AnalysisModel, Entity, Endpoint, Smell } from '../types';
+
+type ReportEntity = Entity & { _kind?: string; coupling?: number; file?: string };
+type ReportSmell = {
+  type?: string;
+  smell_type?: string;
+  severity?: string;
+  component?: string;
+  entity?: string;
+  description?: string;
+  message?: string;
+  recommendation?: string;
+};
+type ReportEndpoint = Endpoint & { route?: string; http_method?: string; class_name?: string };
 
 /**
  * Flatten entities from multiple possible model shapes:
@@ -6,9 +19,9 @@ import { AnalysisModel } from '../types';
  * - model.components = [{ type: 'Controller', ... }, ...]   (raw backend model)
  * - model.universal?.classes = [...]                        (universal model)
  */
-function flattenEntities(model: any): any[] {
+function flattenEntities(model: AnalysisModel | null | undefined): ReportEntity[] {
   if (!model) return [];
-  const items: any[] = [];
+  const items: ReportEntity[] = [];
 
   // Shape 1: model.entities is an object of arrays { controllers: [], services: [], ... }
   const entities = model?.entities;
@@ -23,10 +36,12 @@ function flattenEntities(model: any): any[] {
     if (items.length > 0) return items;
   }
 
-  // Shape 2: model.components is a flat array
-  const components = model?.components;
+  // Shape 2: model.components is a flat array (raw backend shape, not in
+  // the typed AnalysisModel; read defensively as unknown records).
+  const components = (model as unknown as { components?: unknown })?.components;
   if (Array.isArray(components) && components.length > 0) {
-    for (const c of components) {
+    for (const raw of components) {
+      const c = (raw ?? {}) as ReportEntity & { type?: string };
       items.push({ ...c, _kind: c.type || c.stereotype || 'component' });
     }
     return items;
@@ -45,21 +60,34 @@ function flattenEntities(model: any): any[] {
 }
 
 /** Safely extract smells from various model paths */
-function extractSmells(model: any): any[] {
+function extractSmells(model: AnalysisModel | null | undefined): ReportSmell[] {
   if (!model) return [];
+  const arch = model.architecture_analysis as
+    | { smells?: { detected?: ReportSmell[]; smells?: ReportSmell[]; summary?: { allDetected?: ReportSmell[] } } }
+    | undefined;
+  const raw = model as unknown as { risks?: ReportSmell[] };
   return (
-    model.architecture_analysis?.smells?.detected ||
-    model.architecture_analysis?.smells?.smells ||
-    model.architecture_analysis?.smells?.summary?.allDetected ||
+    arch?.smells?.detected ||
+    arch?.smells?.smells ||
+    arch?.smells?.summary?.allDetected ||
     model.summary?.risks ||
-    model.risks ||
+    raw.risks ||
     []
   );
 }
 
 /** Safely extract score from various model paths */
-function extractScore(model: any): { overall: number; grade: string; dimensions: Record<string, any> } {
-  const score = model?.architecture_analysis?.score || model?.summary?.archScore || {};
+function extractScore(model: AnalysisModel | null | undefined): {
+  overall: number;
+  grade: string;
+  dimensions: Record<string, number | { score?: number }>;
+} {
+  const score = (model?.architecture_analysis?.score || model?.summary?.archScore || {}) as {
+    overall?: number;
+    total?: number;
+    grade?: string;
+    dimensions?: Record<string, number | { score?: number }>;
+  };
   return {
     overall: score.overall ?? score.total ?? 0,
     grade: score.grade || 'N/A',
@@ -68,8 +96,18 @@ function extractScore(model: any): { overall: number; grade: string; dimensions:
 }
 
 /** Safely extract endpoints from various model paths */
-function extractEndpoints(model: any): any[] {
-  return model?.endpoints || model?.communications?.endpoints || [];
+function extractEndpoints(model: AnalysisModel | null | undefined): ReportEndpoint[] {
+  const raw = model as unknown as { communications?: { endpoints?: ReportEndpoint[] } } | null | undefined;
+  return model?.endpoints || raw?.communications?.endpoints || [];
+}
+
+function summaryCount(
+  model: AnalysisModel,
+  key: 'totalClasses' | 'totalMethods' | 'totalEndpoints' | 'totalRisks',
+  fallback: number,
+): number {
+  const value = model.summary?.[key];
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 }
 
 export function buildCSV(model: AnalysisModel, projectName: string): string {
@@ -88,10 +126,14 @@ export function buildCSV(model: AnalysisModel, projectName: string): string {
   const entities = flattenEntities(model);
   const smells = extractSmells(model);
   const endpoints = extractEndpoints(model);
-  const totalClasses = (model as any)?.summary?.totalClasses || entities.length;
-  const totalMethods = (model as any)?.summary?.totalMethods || entities.reduce((acc: number, e: any) => acc + (e.methods?.length || 0), 0);
-  const totalEndpoints = (model as any)?.summary?.totalEndpoints || endpoints.length;
-  const totalRisks = (model as any)?.summary?.totalRisks || smells.length;
+  const totalClasses = summaryCount(model, 'totalClasses', entities.length);
+  const totalMethods = summaryCount(
+    model,
+    'totalMethods',
+    entities.reduce((acc: number, e) => acc + (e.methods?.length || 0), 0),
+  );
+  const totalEndpoints = summaryCount(model, 'totalEndpoints', endpoints.length);
+  const totalRisks = summaryCount(model, 'totalRisks', smells.length);
   
   rows.push(`Total Classes,${totalClasses}`);
   rows.push(`Total Methods,${totalMethods}`);
@@ -146,10 +188,14 @@ export function buildMarkdown(model: AnalysisModel, projectName: string): string
   const smells = extractSmells(model);
   const endpoints = extractEndpoints(model);
   
-  const totalClasses = (model as any)?.summary?.totalClasses || entities.length;
-  const totalMethods = (model as any)?.summary?.totalMethods || entities.reduce((acc: number, e: any) => acc + (e.methods?.length || 0), 0);
-  const totalEndpoints = (model as any)?.summary?.totalEndpoints || endpoints.length;
-  const totalRisks = (model as any)?.summary?.totalRisks || smells.length;
+  const totalClasses = summaryCount(model, 'totalClasses', entities.length);
+  const totalMethods = summaryCount(
+    model,
+    'totalMethods',
+    entities.reduce((acc: number, e) => acc + (e.methods?.length || 0), 0),
+  );
+  const totalEndpoints = summaryCount(model, 'totalEndpoints', endpoints.length);
+  const totalRisks = summaryCount(model, 'totalRisks', smells.length);
 
   const lines: string[] = [
     `# Architecture Analysis Report: ${projectName}`,
@@ -175,7 +221,7 @@ export function buildMarkdown(model: AnalysisModel, projectName: string): string
     lines.push('| Dimension | Score |');
     lines.push('| :--- | :---: |');
     for (const [key, dim] of dimEntries) {
-      const val: any = dim;
+      const val: number | { score?: number } = dim;
       const scoreNum = typeof val === 'object' && val !== null ? (val.score ?? val) : val;
       lines.push(`| **${key.charAt(0).toUpperCase() + key.slice(1)}** | ${scoreNum} |`);
     }
@@ -235,15 +281,19 @@ export function buildHTML(model: AnalysisModel, projectName: string): string {
   const smells = extractSmells(model);
   const endpoints = extractEndpoints(model);
   
-  const totalClasses = (model as any)?.summary?.totalClasses || entities.length;
-  const totalMethods = (model as any)?.summary?.totalMethods || entities.reduce((acc: number, e: any) => acc + (e.methods?.length || 0), 0);
-  const totalEndpoints = (model as any)?.summary?.totalEndpoints || endpoints.length;
-  const totalRisks = (model as any)?.summary?.totalRisks || smells.length;
+  const totalClasses = summaryCount(model, 'totalClasses', entities.length);
+  const totalMethods = summaryCount(
+    model,
+    'totalMethods',
+    entities.reduce((acc: number, e) => acc + (e.methods?.length || 0), 0),
+  );
+  const totalEndpoints = summaryCount(model, 'totalEndpoints', endpoints.length);
+  const totalRisks = summaryCount(model, 'totalRisks', smells.length);
 
   const dimCardsHtml = Object.entries(dimensions)
     .filter(([k]) => !['hotspots', 'criticalRisks'].includes(k))
     .map(([key, dim]) => {
-      const d: any = dim;
+      const d: number | { score?: number } = dim;
       const val = typeof d === 'object' && d !== null ? (d.score ?? d) : d;
       return `
         <div class="card" style="padding: 15px; text-align: center;">
@@ -253,7 +303,7 @@ export function buildHTML(model: AnalysisModel, projectName: string): string {
       `;
     }).join('');
 
-  const entityRowsHtml = entities.map((e: any) => `
+  const entityRowsHtml = entities.map((e) => `
     <tr style="border-bottom: 1px solid #f1f5f9;">
       <td style="padding: 12px; font-weight: 600; font-family: monospace; color: #0f172a;">${e.name || ''}</td>
       <td style="padding: 12px; color: #475569;">
@@ -261,13 +311,13 @@ export function buildHTML(model: AnalysisModel, projectName: string): string {
       </td>
       <td style="padding: 12px; font-family: monospace; color: #64748b; font-size: 11px;">${e.package || ''}</td>
       <td style="padding: 12px; text-align: center; font-weight: 500;">${e.LOC || 0}</td>
-      <td style="padding: 12px; text-align: center; font-weight: 500; color: ${e.complexity >= 10 ? '#ef4444' : '#0f172a'}">${e.complexity || 0}</td>
+      <td style="padding: 12px; text-align: center; font-weight: 500; color: ${(e.complexity ?? 0) >= 10 ? '#ef4444' : '#0f172a'}">${e.complexity || 0}</td>
       <td style="padding: 12px; text-align: center; font-weight: 500;">${e.coupling || 0}</td>
       <td style="padding: 12px; text-align: center; color: #64748b;">${e.methods?.length || 0}</td>
     </tr>
   `).join('');
 
-  const smellCardsHtml = smells.map((s: any) => {
+  const smellCardsHtml = smells.map((s) => {
     const type = s.type || s.smell_type || 'Risk';
     const component = s.component || s.entity || 'General';
     const severity = (s.severity || 'medium').toLowerCase();
@@ -294,7 +344,7 @@ export function buildHTML(model: AnalysisModel, projectName: string): string {
     `;
   }).join('');
 
-  const endpointRowsHtml = endpoints.map((ep: any) => {
+  const endpointRowsHtml = endpoints.map((ep) => {
     const method = ep.method || ep.http_method || 'GET';
     let methodBg = '#e0f2fe';
     let methodColor = '#0369a1';
