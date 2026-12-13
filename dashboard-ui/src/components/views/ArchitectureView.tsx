@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import type { AnalysisModel } from '@/types';
+import type { AnalysisModel, ArchitectureAnalysis, Entity, GraphHotspot } from '@/types';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { EmptyState, PageHeader, StatusPill } from '@/components/premium';
 import { Layers } from 'lucide-react';
@@ -17,15 +17,15 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
   const [showViolations, setShowViolations] = useState(false);
   const setSelectedComponent = useDashboardStore((s) => s.setSelectedComponent);
 
-  const archAnalysis = (model as any)?.architecture_analysis;
-  const graph = archAnalysis?.graph;
+  const archAnalysis = model?.architecture_analysis;
+  const graph = archAnalysis?.graph as ArchitectureAnalysis['graph'] | undefined;
   const projectName =
-    (model as any)?.metadata?.project_name ||
-    (model as any)?.project_name ||
+    model?.metadata?.project_name ||
+    model?.project_name ||
     t.get('architectureView.title');
 
   const layers = useMemo(() => {
-    const entities = (model as any)?.entities || {};
+    const entities = model?.entities || {};
     return {
       controllers: entities.controllers || [],
       services: entities.services || [],
@@ -39,7 +39,9 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
     if (!dims) return [];
     return Object.entries(dims)
       .map(([key, value], index) => {
-        const score = round(typeof value === 'number' ? value : (value as any)?.score);
+        const score = round(
+          typeof value === 'number' ? value : (value as { score?: unknown } | null)?.score,
+        );
         return {
           id: index,
           key,
@@ -52,11 +54,18 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
   }, [archAnalysis, t]);
 
   const layerViolations = useMemo(() => {
-    const smells = (model as any)?.smell_analysis?.smells;
+    const smells = model?.smell_analysis?.smells;
     if (!Array.isArray(smells)) return [];
-    return smells
-      .filter((smell: any) => smell.type === 'layer_violation')
-      .map((smell: any, index: number) => {
+    type RawSmell = {
+      type?: string;
+      entity?: string;
+      description?: string;
+      severity?: string;
+      metrics?: { details?: Record<string, string> };
+    };
+    return (smells as RawSmell[])
+      .filter((smell) => smell.type === 'layer_violation')
+      .map((smell, index: number) => {
         const details = smell.metrics?.details || {};
         return {
           id: index,
@@ -71,8 +80,8 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
   }, [model, t]);
 
   const modules = useMemo(() => {
-    const entities = (model as any)?.entities || {};
-    const keys = ['controllers', 'services', 'dtos', 'repositories'];
+    const entities = model?.entities || { controllers: [], services: [], repositories: [], dtos: [] };
+    const keys = ['controllers', 'services', 'dtos', 'repositories'] as const;
     return keys
       .map((key) => {
         const items = entities[key] || [];
@@ -88,17 +97,17 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
   }, [model, t]);
 
   const dependencyMatrix = useMemo(() => {
-    const entities = (model as any)?.entities || {};
-    const keys = ['controllers', 'services', 'repositories', 'dtos'];
-    return keys.filter((key) => (entities as any)[key]?.length > 0);
+    const entities = model?.entities || { controllers: [], services: [], repositories: [], dtos: [] };
+    const keys = ['controllers', 'services', 'repositories', 'dtos'] as const;
+    return keys.filter((key) => (entities[key]?.length ?? 0) > 0);
   }, [model]);
 
   const classToLayerMap = useMemo(() => {
     const map: Record<string, string> = {};
-    const entities = (model as any)?.entities || {};
-    for (const key of ['controllers', 'services', 'repositories', 'dtos']) {
-      const items = (entities as any)[key] || [];
-      items.forEach((item: any) => {
+    const entities = model?.entities || { controllers: [], services: [], repositories: [], dtos: [] };
+    for (const key of ['controllers', 'services', 'repositories', 'dtos'] as const) {
+      const items = entities[key] || [];
+      items.forEach((item: Entity) => {
         if (item.name) map[item.name] = key;
       });
     }
@@ -107,8 +116,8 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
 
   const dependencies = useMemo(() => {
     const deps: Record<string, Record<string, string>> = {};
-    const entities = (model as any)?.entities || {};
-    const keys = ['controllers', 'services', 'repositories', 'dtos'];
+    const entities = model?.entities || { controllers: [], services: [], repositories: [], dtos: [] };
+    const keys = ['controllers', 'services', 'repositories', 'dtos'] as const;
 
     keys.forEach((row) => {
       deps[row] = {};
@@ -118,10 +127,10 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
     });
 
     for (const key of keys) {
-      const items = (entities as any)[key] || [];
-      items.forEach((item: any) => {
+      const items = entities[key] || [];
+      items.forEach((item: Entity) => {
         const fieldTypes = Array.isArray(item.fields)
-          ? item.fields.map((field: any) => field?.type).filter(Boolean)
+          ? item.fields.map((field) => field?.type).filter((t): t is string => Boolean(t))
           : [];
         const itemDeps = [...(item.dependencies || []), ...fieldTypes];
         itemDeps.forEach((dep: string) => {
@@ -153,7 +162,7 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
     const list = graph?.hotspots;
     if (!Array.isArray(list)) return [];
     return list
-      .map((hotspot: any) => ({
+      .map((hotspot: GraphHotspot) => ({
         name: hotspot.name || t.get('architectureView.defaultEntity'),
         type: hotspot.type || 'class',
         inDegree: hotspot.in_degree ?? 0,
@@ -172,11 +181,11 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
       ...layers.repositories,
       ...layers.dtos,
     ];
-    const found = allEntities.find((item: any) => item.name?.toLowerCase() === className.toLowerCase());
+    const found = allEntities.find((item) => item.name?.toLowerCase() === className.toLowerCase());
     if (found) {
       setSelectedComponent(found);
     } else {
-      setSelectedComponent({ name: className, stereotype: 'unknown', methods: [] } as any);
+      setSelectedComponent({ name: className, stereotype: 'unknown', methods: [] });
     }
   };
 
@@ -210,9 +219,9 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
             <span className="text-xs text-[var(--muted-foreground)]">{projectName}</span>
             <span className="text-xs text-[var(--faint-foreground)]">
               {t.replace(t.get('architectureView.meta'), {
-                nodes: graph?.num_nodes ?? 0,
-                edges: graph?.num_edges ?? 0,
-                cycles: graph?.num_cycles ?? 0,
+                nodes: Number(graph?.num_nodes ?? 0) || 0,
+                edges: Number(graph?.num_edges ?? 0) || 0,
+                cycles: Number(graph?.num_cycles ?? 0) || 0,
               })}
             </span>
           </>
@@ -252,7 +261,7 @@ export function ArchitectureView({ model }: ArchitectureViewProps) {
           layerViolations={layerViolations}
           showViolations={showViolations}
           onToggleViolations={() => setShowViolations((value) => !value)}
-          onSelectEntity={(item) => setSelectedComponent(item as any)}
+          onSelectEntity={(item) => setSelectedComponent(item as Entity)}
           onViolationClick={handleViolationClick}
         />
       )}
