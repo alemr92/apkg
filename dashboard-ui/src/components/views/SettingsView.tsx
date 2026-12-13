@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { useTranslation } from '@/hooks/useTranslation';
-import { api } from '@/lib/api';
+import { APIError, api, type IntegrationInfo } from '@/lib/api';
 import { PageHeader } from '@/components/premium';
 import {
   INTEGRATIONS_LIST,
@@ -25,7 +25,7 @@ export function SettingsView() {
   const [font, setFont] = useState('Inter');
 
   const [showConnectModal, setShowConnectModal] = useState(false);
-  const [selectedIntegration, setSelectedIntegration] = useState<any>(null);
+  const [selectedIntegration, setSelectedIntegration] = useState<IntegrationInfo | null>(null);
   const [integrationToken, setIntegrationToken] = useState('');
   const [integrationUrl, setIntegrationUrl] = useState('');
   const [integrationEmail, setIntegrationEmail] = useState('');
@@ -38,7 +38,7 @@ export function SettingsView() {
       setIntegrations((prev) =>
         prev.map((localInt) => {
           const remote = data.integrations.find(
-            (r: any) => r.name.toLowerCase() === localInt.name.toLowerCase(),
+            (r: IntegrationInfo) => r.name.toLowerCase() === localInt.name.toLowerCase(),
           );
           if (remote) {
             return {
@@ -80,8 +80,8 @@ export function SettingsView() {
                 : item,
             ),
           );
-        } catch (err: any) {
-          window.alert(err.message || t.get('settingsView.disconnectFailed'));
+        } catch (err) {
+          window.alert(err instanceof Error ? err.message : t.get('settingsView.disconnectFailed'));
         }
       }
     } else {
@@ -124,10 +124,10 @@ export function SettingsView() {
         }),
       );
       setShowConnectModal(false);
-    } catch (err: any) {
+    } catch (err) {
       setModalError(
-        err.data?.detail ||
-          err.message ||
+        (err instanceof APIError ? err.data?.detail : undefined) ||
+          (err instanceof Error ? err.message : undefined) ||
           t.get('settingsView.verificationFailed'),
       );
     } finally {
