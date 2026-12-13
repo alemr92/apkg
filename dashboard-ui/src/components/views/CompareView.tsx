@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useDashboardStore } from '@/state/dashboardStore';
-import { api } from '@/lib/api';
+import { api, type GitCompareResult } from '@/lib/api';
+import type { AnalysisModel, SnapshotCompare, SnapshotSummary } from '@/types';
 import { PageHeader } from '@/components/premium';
 import { useTranslation } from '@/hooks/useTranslation';
 import {
@@ -19,7 +20,7 @@ import {
 interface CompareViewProps {
   versionA?: string;
   versionB?: string;
-  model: any;
+  model: AnalysisModel;
 }
 
 export function CompareView({ model }: CompareViewProps) {
@@ -32,14 +33,14 @@ export function CompareView({ model }: CompareViewProps) {
   const [branches, setBranches] = useState<string[]>([]);
   const [selectedBranch1, setSelectedBranch1] = useState('');
   const [selectedBranch2, setSelectedBranch2] = useState('');
-  const [gitComparison, setGitComparison] = useState<any>(null);
+  const [gitComparison, setGitComparison] = useState<GitCompareResult | null>(null);
   const [gitLoading, setGitLoading] = useState(false);
   const [gitError, setGitError] = useState<string | null>(null);
 
-  const [snapshots, setSnapshots] = useState<any[]>([]);
+  const [snapshots, setSnapshots] = useState<SnapshotSummary[]>([]);
   const [snapshotFrom, setSnapshotFrom] = useState('');
   const [snapshotTo, setSnapshotTo] = useState('');
-  const [snapshotComparison, setSnapshotComparison] = useState<any>(null);
+  const [snapshotComparison, setSnapshotComparison] = useState<SnapshotCompare | null>(null);
   const [snapshotLoading, setSnapshotLoading] = useState(false);
   const [snapshotError, setSnapshotError] = useState<string | null>(null);
 
@@ -98,9 +99,9 @@ export function CompareView({ model }: CompareViewProps) {
       );
       if (res.error) throw new Error(res.error);
       setGitComparison(res);
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      setGitError(err?.message || t.get('compareView.errorBranches'));
+      setGitError(err instanceof Error ? err.message : t.get('compareView.errorBranches'));
     } finally {
       setGitLoading(false);
     }
@@ -113,9 +114,9 @@ export function CompareView({ model }: CompareViewProps) {
     try {
       const res = await api.compareSnapshots(projectId, snapshotFrom, snapshotTo);
       setSnapshotComparison(res);
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      setSnapshotError(err?.message || t.get('compareView.errorSnapshots'));
+      setSnapshotError(err instanceof Error ? err.message : t.get('compareView.errorSnapshots'));
     } finally {
       setSnapshotLoading(false);
     }
@@ -134,9 +135,9 @@ export function CompareView({ model }: CompareViewProps) {
       }
       const list = await api.getSnapshots(projectId, 50, 0);
       setSnapshots(list);
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      setSnapshotError(err?.message || t.get('compareView.baselineError'));
+      setSnapshotError(err instanceof Error ? err.message : t.get('compareView.baselineError'));
     }
   };
 
@@ -171,7 +172,7 @@ export function CompareView({ model }: CompareViewProps) {
               dimension: t.get('compareView.dimensions.findings'),
               delta: -(snapshotComparison.smells_count?.delta || 0),
             },
-            ...Object.entries(snapshotComparison.dimensions || {}).map(([key, value]: [string, any]) => ({
+            ...Object.entries(snapshotComparison.dimensions || {}).map(([key, value]) => ({
               dimension: key,
               delta: value?.delta || 0,
             })),

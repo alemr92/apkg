@@ -22,7 +22,16 @@ function renderView() {
       <Routes>
         <Route
           path="/project/:projectId"
-          element={<CompareView model={{ project_name: 'spring-rest-full' }} />}
+          element={
+            <CompareView
+              model={
+                {
+                  project_name: 'spring-rest-full',
+                  entities: { controllers: [], services: [], repositories: [], dtos: [] },
+                } as never
+              }
+            />
+          }
         />
       </Routes>
     </MemoryRouter>,
