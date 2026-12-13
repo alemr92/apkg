@@ -11,7 +11,23 @@ import ReactFlow, {
 } from 'reactflow';
 import 'reactflow/dist/style.css';
 import { Globe, Server, Lock, Database, Radio, HardDrive, X, ShieldCheck, Network } from 'lucide-react';
-import type { AnalysisModel } from '@/types';
+import type { AnalysisModel, Entity } from '@/types';
+
+interface RawRelation {
+  from?: string;
+  to?: string;
+}
+
+function modelRelations(model: AnalysisModel | null | undefined): {
+  calls?: RawRelation[];
+  dependencies?: RawRelation[];
+} | undefined {
+  return (
+    model as unknown as {
+      relations?: { calls?: RawRelation[]; dependencies?: RawRelation[] };
+    } | null | undefined
+  )?.relations;
+}
 import { useTranslation } from '@/hooks/useTranslation';
 import { useDashboardStore } from '@/state/dashboardStore';
 
@@ -100,14 +116,14 @@ function TopologyNodeComponent({ data, selected }: NodeProps) {
 
 const nodeTypes = { topologyNode: TopologyNodeComponent };
 
-function buildSystemNodes(model: any, t: ReturnType<typeof useTranslation>['t']) {
-  const entities = model?.entities || {};
+function buildSystemNodes(model: AnalysisModel | null | undefined, t: ReturnType<typeof useTranslation>['t']) {
+  const entities = model?.entities || { controllers: [], services: [], repositories: [], dtos: [] };
   const types = [
     { key: 'controllers', accent: 'gold', icon: 'Server', label: t.get('topologyCard.api') },
     { key: 'services', accent: 'teal', icon: 'Lock', label: t.get('topologyCard.service') },
     { key: 'repositories', accent: 'rose', icon: 'Database', label: t.get('topologyCard.data') },
     { key: 'dtos', accent: 'sky', icon: 'HardDrive', label: t.get('topologyCard.dto') },
-  ];
+  ] as const;
 
   const nodes: TopologyNode[] = [];
   const positions: Record<string, { x: number; y: number }> = {};
@@ -117,12 +133,12 @@ function buildSystemNodes(model: any, t: ReturnType<typeof useTranslation>['t'])
   types.forEach((type) => {
     const items = entities[type.key] || [];
     if (items.length === 0) return;
-    items.slice(0, 6).forEach((item: any, index: number) => {
+    items.slice(0, 6).forEach((item: Entity, index: number) => {
       const id = `sys_${item.name || `${type.key}_${index}`}`.replace(/[^a-zA-Z0-9_]/g, '_');
-      const methodsValue = item.methods;
+      const methodsValue = item.methods as unknown;
       const methodsCount = Array.isArray(methodsValue)
         ? methodsValue.length
-        : parseInt(methodsValue) || 0;
+        : parseInt(String(methodsValue ?? 0)) || 0;
 
       nodes.push({
         id,
@@ -143,7 +159,7 @@ function buildSystemNodes(model: any, t: ReturnType<typeof useTranslation>['t'])
 
   types.forEach((type) => {
     const items = entities[type.key] || [];
-    items.slice(0, 6).forEach((item: any) => {
+    items.slice(0, 6).forEach((item: Entity) => {
       const sourceId = `sys_${item.name || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
       (item.dependencies || []).forEach((dependency: string) => {
         const targetId = `sys_${dependency}`.replace(/[^a-zA-Z0-9_]/g, '_');
@@ -156,8 +172,8 @@ function buildSystemNodes(model: any, t: ReturnType<typeof useTranslation>['t'])
 
   // Internal relations live in model.relations, not in entity.dependencies
   // (which are Java imports). Without this the graph reported 0 connections.
-  const addRelationEdges = (relations: any[] | undefined) => {
-    (relations || []).forEach((relation: any, index: number) => {
+  const addRelationEdges = (relations: RawRelation[] | undefined) => {
+    (relations || []).forEach((relation, index: number) => {
       const sourceId = `sys_${relation.from || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
       const targetId = `sys_${relation.to || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
       if (
@@ -172,8 +188,8 @@ function buildSystemNodes(model: any, t: ReturnType<typeof useTranslation>['t'])
       }
     });
   };
-  addRelationEdges((model as any)?.relations?.calls);
-  addRelationEdges((model as any)?.relations?.dependencies);
+  addRelationEdges(modelRelations(model)?.calls);
+  addRelationEdges(modelRelations(model)?.dependencies);
 
   return { nodes, positions, edges };
 }
