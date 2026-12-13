@@ -14,10 +14,18 @@ import {
   loadAlertThresholds,
 } from '@/lib/alerts';
 import { useNavigate, useParams } from 'react-router-dom';
+import type { Project } from '@/lib/api';
+import type { AnalysisModel } from '@/types';
+
+interface GitInfoLike {
+  current_branch?: string;
+  latest_commit?: { date?: string };
+  [key: string]: unknown;
+}
 
 interface NewTopbarProps {
-  git?: Record<string, any> | null;
-  model?: Record<string, any> | null;
+  git?: GitInfoLike | null;
+  model?: AnalysisModel | null;
   onToggleSidebar?: () => void;
   onRunAnalysis?: () => void;
   analysisStatus?: string;
@@ -140,7 +148,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
     document.documentElement.classList.toggle('light', next === 'light');
   };
 
-  const currentProject = allProjects.find((p: any) => p.id === projectId);
+  const currentProject = allProjects.find((p: Project) => p.id === projectId);
   const rawTimestamp =
     currentProject?.last_analysis_at ||
     model?.metadata?.timestamp ||
@@ -167,10 +175,13 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
   const projectName =
     currentProject?.name || model?.metadata?.project_name || model?.project_name || t.get('topbar.projectFallback');
   const version = model?.metadata?.version || model?.summary?.archScore?.grade || '—';
-  const currentBranch = git?.current_branch || model?.git?.current_branch || null;
+  const currentBranch =
+    git?.current_branch ||
+    (model as unknown as { git?: GitInfoLike } | null | undefined)?.git?.current_branch ||
+    null;
 
-  const filteredProjects = allProjects.filter((p: any) =>
-    (p.name || p.project_name || '').toLowerCase().includes(projectSearchQuery.toLowerCase()),
+  const filteredProjects = allProjects.filter((p: Project) =>
+    (p.name || '').toLowerCase().includes(projectSearchQuery.toLowerCase()),
   );
 
   return (
@@ -258,7 +269,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
                     />
                   </div>
                   <div className="max-h-60 space-y-0.5 overflow-y-auto">
-                    {filteredProjects.map((p: any) => {
+                    {filteredProjects.map((p: Project) => {
                       const isCurrent = p.id === projectId;
                       return (
                         <button
@@ -278,7 +289,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
                               className="h-1.5 w-1.5 flex-shrink-0 rounded-full"
                               style={{ background: isCurrent ? 'var(--primary)' : 'var(--faint-foreground)' }}
                             />
-                            <span className="truncate">{p.name || p.project_name}</span>
+                            <span className="truncate">{p.name}</span>
                           </span>
                           {p.language && (
                             <span className="ml-2 rounded bg-[var(--surface-muted)] px-1.5 py-0.5 text-[9px] font-bold text-[var(--muted-foreground)]">

@@ -3,14 +3,16 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useDashboardStore } from '@/state/dashboardStore';
+import type { AnalysisModel } from '@/types';
 import { NewTopbar } from './NewTopbar';
 
-const baseModel = {
-  metadata: { project_name: 'Demo', version: '2.6.0' },
+const baseModel: AnalysisModel = {
+  metadata: { project_name: 'Demo', version: '2.6.0' } as AnalysisModel['metadata'],
+  entities: { controllers: [], services: [], repositories: [], dtos: [] },
 };
 
 function renderTopbar(
-  model: Record<string, any> = baseModel,
+  model: AnalysisModel = baseModel,
   topbarProps: Record<string, unknown> = {},
 ) {
   const client = new QueryClient({
@@ -65,9 +67,11 @@ describe('NewTopbar', () => {
     renderTopbar({
       ...baseModel,
       architecture_analysis: {
-        score: { overall: 44.17 },
-        graph: { num_cycles: 0 },
-      },
+        score: { overall: 44.17, grade: 'F', dimensions: {} },
+        graph: { nodeTotal: 0, edgeTotal: 0, density: 0, cycleCount: 0, num_cycles: 0, nodes: [], edges: [] },
+        insights: [],
+        smells: { summary: {} },
+      } as AnalysisModel['architecture_analysis'],
       smell_analysis: { summary: { critical: 62 } },
     });
 
