@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { AnalysisModel } from '../types';
+import type { AnalysisModel, Entity, EntityStereotype, Method } from '../types';
 import { api, createAnalysisStream, type AnalysisStatus } from '../lib/api';
 import { useDashboardStore } from '../state/dashboardStore';
 import { toast } from '../state/toastStore';
@@ -28,8 +28,47 @@ interface UseAnalysisModelReturn {
   reload: () => void;
 }
 
+/** Raw record shapes accepted by the model normalizer below. */
+type RawRecord = Record<string, unknown>;
+
+interface RawClass {
+  name?: string;
+  stereotype?: string;
+  type?: string;
+  package?: string;
+  file?: string;
+  file_path?: string;
+  methods?: unknown;
+  dependencies?: unknown;
+  endpoints?: unknown;
+  LOC?: number;
+  loc?: number;
+  lines_of_code?: number;
+  complexity?: number;
+  cyclomaticComplexity?: number;
+  coupling?: number;
+  coupling_metrics?: { fan_in?: number; fan_out?: number };
+  source_span?: { start_line?: number; end_line?: number };
+  [key: string]: unknown;
+}
+
+interface RawModelData {
+  project?: { name?: string; lastAnalysis?: string; version?: string };
+  project_name?: string;
+  metadata?: Record<string, unknown>;
+  entities?: Record<string, unknown>;
+  components?: unknown;
+  universal?: { classes?: RawClass[] };
+  summary?: Record<string, unknown>;
+  insights?: unknown;
+  risks?: unknown;
+  architecture_analysis?: Record<string, unknown>;
+  architecture_score?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
 /** Try loading a static JSON file for a project ID (dev/demo mode). */
-async function tryStaticModel(id: string): Promise<any | null> {
+async function tryStaticModel(id: string): Promise<RawModelData | null> {
   // The static-mode bootstrap stores the embedded model in sessionStorage.
   try {
     const stored = sessionStorage.getItem('staticProject');
@@ -58,27 +97,27 @@ async function tryStaticModel(id: string): Promise<any | null> {
 
   // The Vite pipeline embeds the generated model directly in the bundle.
   if (apkgModel) {
-    return apkgModel;
+    return apkgModel as unknown as RawModelData;
   }
   return null;
 }
 
-function transformModel(data: any): AnalysisModel {
+function transformModel(data: RawModelData | null | undefined): AnalysisModel {
   if (!data) return {
     project_name: 'Unknown',
     entities: { controllers: [], services: [], repositories: [], dtos: [] },
-  } as any;
+  };
 
   // Extract classes list for metric lookup
-  const classes = data.universal?.classes || [];
-  const classMap = new Map<string, any>();
-  classes.forEach((c: any) => {
+  const classes: RawClass[] = data.universal?.classes || [];
+  const classMap = new Map<string, RawClass>();
+  classes.forEach((c) => {
     if (c.name) {
       classMap.set(c.name, c);
     }
   });
 
-  const getMetrics = (name: string, fallback: any = {}) => {
+  const getMetrics = (name: string, fallback: RawClass = {}) => {
     const cls = classMap.get(name);
     const span = cls?.source_span || fallback.source_span;
     const spanLoc =
@@ -121,21 +160,21 @@ function transformModel(data: any): AnalysisModel {
   };
 
   const projectName = data.project?.name || data.project_name || 'Unknown Project';
-  const summary = data.summary || {};
+  const summary = (data.summary || {}) as AnalysisModel['summary'] & Record<string, unknown>;
   // If the model already has entities (real analysis mode), enrich them with class metrics
-  let entities = data.entities;
-  const hasEntities = entities && Object.values(entities).some((arr: any) => Array.isArray(arr) && arr.length > 0);
+  let entities = data.entities as Record<string, unknown> | undefined;
+  const hasEntities = entities && Object.values(entities).some((arr) => Array.isArray(arr) && arr.length > 0);
 
   if (entities && !hasEntities && classes.length > 0) {
-    const controllers: any[] = [];
-    const services: any[] = [];
-    const repositories: any[] = [];
-    const dtos: any[] = [];
+    const controllers: RawClass[] = [];
+    const services: RawClass[] = [];
+    const repositories: RawClass[] = [];
+    const dtos: RawClass[] = [];
 
-    classes.forEach((cls: any) => {
+    classes.forEach((cls) => {
       const name = (cls.name || '').toLowerCase();
       const stereotype = (cls.stereotype || '').toLowerCase();
-      if (name.includes('controller') || name.includes('resource') || stereotype === 'controller' || cls.endpoints?.length > 0) {
+      if (name.includes('controller') || name.includes('resource') || stereotype === 'controller' || (Array.isArray(cls.endpoints) && cls.endpoints.length > 0)) {
         controllers.push(cls);
       } else if (name.includes('repository') || name.includes('dao') || name.includes('mapper') || stereotype === 'repository') {
         repositories.push(cls);
@@ -150,15 +189,16 @@ function transformModel(data: any): AnalysisModel {
   }
 
   if (entities) {
-    const enrichedEntities: any = {};
+    const enrichedEntities: Record<string, unknown[]> = {};
     for (const [key, list] of Object.entries(entities)) {
       if (!Array.isArray(list)) {
         enrichedEntities[key] = [];
         continue;
       }
-      enrichedEntities[key] = list.map((e: any) => {
-        const metrics = getMetrics(e.name, e);
-        const file_path = e.file || e.file_path || `${e.name}.java`;
+      enrichedEntities[key] = list.map((raw) => {
+        const e = (raw ?? {}) as RawClass;
+        const metrics = getMetrics(e.name || '', e);
+        const file_path = e.file || e.file_path || `${e.name || 'entity'}.java`;
         return {
           ...e,
           file_path,
@@ -168,11 +208,16 @@ function transformModel(data: any): AnalysisModel {
         };
       });
     }
-    const scoreObj =
-      data.architecture_analysis?.score ||
+    const scoreObj = (data.architecture_analysis?.score ||
       data.summary?.archScore ||
       data.architecture_score ||
-      {};
+      {}) as {
+      overall?: number;
+      overall_score?: number;
+      grade?: string;
+      overall_grade?: string;
+      dimensions?: Record<string, unknown>;
+    };
     return {
       ...data,
       entities: enrichedEntities,
@@ -188,49 +233,59 @@ function transformModel(data: any): AnalysisModel {
   }
 
   // Fallback to components mapping (static/demo mode)
-  const components = data.components || [];
+  const components: RawClass[] = Array.isArray(data.components) ? (data.components as RawClass[]) : [];
 
-  const mapByType = (type: string, stereotype: string, extra?: (c: any) => any) =>
-    components.filter((c: any) => c.type === type).map((c: any) => {
-      const metrics = getMetrics(c.name, c);
+  const mapByType = (type: string, stereotype: EntityStereotype, extra?: (c: RawClass) => Partial<Entity>) =>
+    components.filter((c) => c.type === type).map((c): Entity => {
+      const componentName = c.name || '';
+      const metrics = getMetrics(componentName, c);
       
       // Heuristic dependencies for static mode
       const deps: string[] = [];
-      const prefix = c.name.replace(/(Controller|Service|Repository|DTO)$/, '');
+      const prefix = componentName.replace(/(Controller|Service|Repository|DTO)$/, '');
       if (type === 'Controller') {
         deps.push(`${prefix}Service`);
       } else if (type === 'Service') {
         deps.push(`${prefix}Repository`);
-        if (c.name === 'OrderService') {
+        if (componentName === 'OrderService') {
           deps.push('PaymentService', 'InventoryService', 'NotificationService');
-        } else if (c.name === 'PaymentService') {
+        } else if (componentName === 'PaymentService') {
           deps.push('OrderService');
-        } else if (c.name === 'CartService' || c.name === 'ReviewService') {
+        } else if (componentName === 'CartService' || componentName === 'ReviewService') {
           deps.push('ProductService');
         }
       }
 
-      return {
-        name: c.name,
-        stereotype,
-        package: c.package,
-        file_path: c.file || c.file_path || `${c.name}.java`,
-        methods: Array.isArray(c.methods) 
-          ? c.methods 
-          : Array(c.methods || 0).fill(null).map((_, i) => ({
+      const methods: Method[] = Array.isArray(c.methods)
+        ? (c.methods as Method[])
+        : Array(typeof c.methods === 'number' ? c.methods : 0)
+            .fill(null)
+            .map((_, i) => ({
               name: `${getMethodName(type.toLowerCase(), i)}()`,
               visibility: 'public' as const,
-            })),
+            }));
+
+      return {
+        name: componentName,
+        stereotype,
+        package: typeof c.package === 'string' ? c.package : undefined,
+        file_path: c.file || c.file_path || `${componentName}.java`,
+        methods,
         visibility: 'public' as const,
         dependencies: deps,
         LOC: metrics.LOC,
         complexity: metrics.complexity,
-        coupling: metrics.coupling,
         ...(extra ? extra(c) : {}),
       };
     });
 
-  const scoreObj = data.summary?.archScore || data.architecture_score || {};
+  const scoreObj = (data.summary?.archScore || data.architecture_score || {}) as {
+    overall?: number;
+    overall_score?: number;
+    grade?: string;
+    overall_grade?: string;
+    dimensions?: Record<string, unknown>;
+  };
   return {
     project_name: projectName,
     metadata: {
@@ -240,9 +295,11 @@ function transformModel(data: any): AnalysisModel {
     },
     entities: {
       controllers: mapByType('Controller', 'controller', (c) => ({
-        endpoints: Array(c.endpoints || 0).fill(null).map((_, i) => ({
-          path: `/endpoint${i}`, method: 'GET',
-        })),
+        endpoints: Array(typeof c.endpoints === 'number' ? c.endpoints : 0)
+          .fill(null)
+          .map((_, i) => ({
+            path: `/endpoint${i}`, method: 'GET',
+          })),
       })),
       services: mapByType('Service', 'service'),
       repositories: mapByType('Repository', 'repository'),
@@ -257,12 +314,12 @@ function transformModel(data: any): AnalysisModel {
       },
       insights: data.insights || [],
       smells: {
-        detected: data.risks || [],
+        detected: (Array.isArray(data.risks) ? data.risks : []) as never[],
         summary: {
-          total_smells: data.risks?.length || 0,
+          total_smells: Array.isArray(data.risks) ? data.risks.length : 0,
           by_severity: {},
           by_type: {},
-          allDetected: data.risks || [],
+          allDetected: (Array.isArray(data.risks) ? data.risks : []) as never[],
         }
       }
     }
@@ -302,9 +359,12 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
       try {
         const staticProjectsStr = sessionStorage.getItem('staticProjects');
         if (staticProjectsStr) {
-          const staticProjects = JSON.parse(staticProjectsStr);
+          const staticProjects: unknown = JSON.parse(staticProjectsStr);
           const projObj = Array.isArray(staticProjects)
-            ? staticProjects.find((p: any) => p.id === id)
+            ? (staticProjects.find(
+                (p): p is { id: string; name: string; path?: string } =>
+                  typeof p === 'object' && p !== null && (p as { id?: unknown }).id === id,
+              ) ?? null)
             : null;
           if (projObj) {
             const baseStatic = await tryStaticModel(id);
@@ -359,7 +419,7 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
         api.getProjectModel(id),
         api.getProject(id).catch(() => null),
       ]);
-      if (realModel && (realModel.entities || (realModel as any).universal?.classes)) {
+      if (realModel && (realModel.entities || realModel.universal?.classes)) {
         const namedModel = project?.name
           ? {
               ...realModel,
@@ -370,7 +430,7 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
               },
             }
           : realModel;
-        const transformed = transformModel(namedModel);
+        const transformed = transformModel(namedModel as unknown as RawModelData);
         modelCache.set(id, transformed);
         setModel(transformed);
         storeAnalysisData(transformed);
@@ -378,10 +438,11 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
         setIsLoading(false);
         return;
       }
-    } catch (apiErr: any) {
-      if (apiErr?.status === 404) {
+    } catch (apiErr) {
+      const err = apiErr as { status?: number; data?: { detail?: string } } | null;
+      if (err?.status === 404) {
         console.log(`No model found for "${id}" — analysis may not have been run yet`);
-        if (apiErr?.data?.detail?.includes('project')) {
+        if (err.data?.detail?.includes('project')) {
           setAnalysisStatus('pending');
         }
       }
@@ -547,9 +608,9 @@ export function useAnalysisModel(projectId: string = 'ecommerce-api'): UseAnalys
     setAnalysisStatus('running');
     try {
       await api.startAnalysis(projectId);
-    } catch (err: any) {
+    } catch (err) {
       setAnalysisStatus('idle');
-      setError(err);
+      setError(err instanceof Error ? err : new Error(String(err)));
       loadModel(projectId, true);
     }
   }, [projectId]);
