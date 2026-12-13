@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AppWindow, ChevronDown, ChevronUp, Cpu, Database, Download, Network, ShieldAlert } from 'lucide-react';
-import type { AnalysisModel } from '@/types';
+import type { AnalysisModel, Entity } from '@/types';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { buildMarkdown } from '@/lib/reportExporter';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
@@ -24,7 +24,9 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
 
   const smellsByEntity = useMemo(() => {
     const map = new Map<string, number>();
-    const smells = (model as any)?.smell_analysis?.smells;
+    const smells = model?.smell_analysis?.smells as
+      | Array<{ entity?: string }>
+      | undefined;
     if (!Array.isArray(smells)) return map;
     for (const smell of smells) {
       const name = String(smell.entity || '').split('.')[0];
@@ -34,15 +36,15 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
   }, [model]);
 
   const modules = useMemo(() => {
-    const entities = (model as any)?.entities || {};
-    return MODULE_TYPES.filter((module) => (entities as any)[module.id]?.length > 0).map((module) => {
-      const items = (entities as any)[module.id] || [];
+    const entities = model?.entities || { controllers: [], services: [], repositories: [], dtos: [] };
+    return MODULE_TYPES.filter((module) => (entities[module.id]?.length ?? 0) > 0).map((module) => {
+      const items: Entity[] = entities[module.id] || [];
       const endpoints =
         module.id === 'controllers'
-          ? items.flatMap((entity: any) => entity.endpoints || [])
+          ? items.flatMap((entity) => entity.endpoints || [])
           : [];
       const findings = items.reduce(
-        (total: number, entity: any) => total + (smellsByEntity.get(entity.name) || 0),
+        (total: number, entity: Entity) => total + (smellsByEntity.get(entity.name) || 0),
         0,
       );
       return {
@@ -50,7 +52,7 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
         items,
         endpoints,
         findings,
-        classes: items.map((entity: any) => entity.name),
+        classes: items.map((entity: Entity) => entity.name),
       };
     });
   }, [model, smellsByEntity]);
@@ -60,13 +62,13 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
   const totalFindings = modules.reduce((total, module) => total + module.findings, 0);
 
   const handleClassClick = (className: string) => {
-    const entities = (model as any)?.entities || {};
+    const entities = model?.entities || { controllers: [], services: [], repositories: [], dtos: [] };
     const found = [
       ...(entities.controllers || []),
       ...(entities.services || []),
       ...(entities.repositories || []),
       ...(entities.dtos || []),
-    ].find((entity: any) => entity.name === className);
+    ].find((entity: Entity) => entity.name === className);
     if (found) setSelectedComponent(found);
   };
 
@@ -97,7 +99,7 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
           <button
             type="button"
             onClick={() => {
-              const name = (model as any)?.project_name || 'apkg-application';
+              const name = model?.project_name || model?.metadata?.project_name || 'apkg-application';
               const md = buildMarkdown(model, name);
               const blob = new Blob([md], { type: 'text/markdown' });
               const url = URL.createObjectURL(blob);
@@ -224,7 +226,7 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
                         {t.get('applicationsView.exposedEndpoints')}
                       </p>
                       <div className="flex flex-wrap gap-1.5">
-                        {module.endpoints.map((endpoint: any, index: number) => {
+                        {module.endpoints.map((endpoint: { method?: string; httpMethod?: string; path?: string; route?: string }, index: number) => {
                           const method = (endpoint.method || endpoint.httpMethod || 'GET').toUpperCase();
                           return (
                             <span
