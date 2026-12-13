@@ -5,7 +5,11 @@ import { useParams } from 'react-router-dom';
 import { api } from '@/lib/api';
 import { useTranslation } from '@/hooks/useTranslation';
 import { EmptyState, PageHeader, PremiumCard } from '@/components/premium';
-import { formatMetricKey, normalizeRecommendations } from '@/lib/recommendations';
+import {
+  formatMetricKey,
+  normalizeRecommendations,
+  type NormalizedRecommendation,
+} from '@/lib/recommendations';
 import { CATEGORY_CONFIG, categoryColor, categoryLabel } from './ai-insights/config';
 import { AIChatPanel } from './ai-insights/AIChatPanel';
 import { RecommendationCard } from './ai-insights/RecommendationCard';
@@ -89,7 +93,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
     backup: string | null;
   } | null>(null);
 
-  const handlePreviewRecommendation = async (rec: any) => {
+  const handlePreviewRecommendation = async (rec: NormalizedRecommendation) => {
     if (applied.includes(rec.id)) {
       setToast({
         message: t.get('aiInsights.toastAlreadyAnnotated'),
@@ -120,7 +124,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
         rec.id,
         rec.category,
         rec.title,
-        rec.affected_entities || [],
+        rec.affectedEntities || [],
         true,
         false,
       );
@@ -140,9 +144,11 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
         });
       }
       setTimeout(() => setToast(null), 6000);
-    } catch (err: any) {
+    } catch (err) {
       setToast({
-        message: t.get('aiInsights.toastPreviewError') + (err?.message || err),
+        message:
+          t.get('aiInsights.toastPreviewError') +
+          (err instanceof Error ? err.message : String(err ?? '')),
         type: 'warning',
       });
       setTimeout(() => setToast(null), 7000);
@@ -153,7 +159,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
 
   const handleConfirmRecommendation = async () => {
     if (!pendingPreview || !projectId) return;
-    const rec = recommendationsList.find((item: any) => item.id === pendingPreview.recId);
+    const rec = recommendationsList.find((item) => item.id === pendingPreview.recId);
     if (!rec) return;
 
     setRefactoringIds((prev) => [...prev, rec.id]);
@@ -180,9 +186,11 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
         type: 'success',
       });
       setTimeout(() => setToast(null), 7000);
-    } catch (err: any) {
+    } catch (err) {
       setToast({
-        message: t.get('aiInsights.toastApplyError') + (err?.message || err),
+        message:
+          t.get('aiInsights.toastApplyError') +
+          (err instanceof Error ? err.message : String(err ?? '')),
         type: 'warning',
       });
       setTimeout(() => setToast(null), 7000);
@@ -220,10 +228,12 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
         type: 'success',
       });
       setTimeout(() => setToast(null), 5000);
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
       setToast({
-        message: t.get('aiInsights.toastAnalysisError') + err.message,
+        message:
+          t.get('aiInsights.toastAnalysisError') +
+          (err instanceof Error ? err.message : String(err ?? '')),
         type: 'warning',
       });
       setTimeout(() => setToast(null), 5000);
@@ -244,13 +254,13 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
     try {
       const response = await api.chatAssistant(projectId, textToSend);
       setChatMessages((prev) => [...prev, { role: 'assistant', text: response.answer }]);
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
       setChatMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
-          text: `${t.get('aiInsights.chatError')}: ${err.message || ''}`,
+          text: `${t.get('aiInsights.chatError')}: ${err instanceof Error ? err.message : ''}`,
         },
       ]);
     }
