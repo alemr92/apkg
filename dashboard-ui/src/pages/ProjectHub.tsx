@@ -236,14 +236,14 @@ export function ProjectHub() {
       return Number.isFinite(parsed) ? parsed : 0;
     };
     const totalProjects = allProjects.length;
-    const totalClasses = allProjects.reduce((sum, p: any) => sum + numeric(p.classes_count), 0);
-    const totalRisks = allProjects.reduce((sum, p: any) => sum + numeric(p.smells_count), 0);
+    const totalClasses = allProjects.reduce((sum, p: Project) => sum + numeric(p.classes_count), 0);
+    const totalRisks = allProjects.reduce((sum, p: Project) => sum + numeric(p.smells_count), 0);
     const scored = allProjects.filter(
-      (p: any) => p.score !== null && p.score !== undefined && Number.isFinite(Number(p.score)),
+      (p: Project) => p.score !== null && p.score !== undefined && Number.isFinite(Number(p.score)),
     );
     const avgHealth =
       scored.length > 0
-        ? Math.round(scored.reduce((sum, p: any) => sum + Number(p.score), 0) / scored.length)
+        ? Math.round(scored.reduce((sum, p: Project) => sum + Number(p.score), 0) / scored.length)
         : null;
     return { totalProjects, totalClasses, totalRisks, avgHealth };
   }, [allProjects]);
@@ -262,12 +262,12 @@ export function ProjectHub() {
       setManualName('');
       setManualPath('');
       setPathHint('');
-    } catch (err: any) {
-      setSubmitError(err?.message || t.get('projectHub.submitError'));
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : t.get('projectHub.submitError'));
     }
   };
 
-  const healthTone =
+  const healthTone: 'neutral' | 'emerald' | 'gold' | 'coral' =
     kpiStats.avgHealth === null ? 'neutral' : kpiStats.avgHealth >= 80 ? 'emerald' : kpiStats.avgHealth >= 60 ? 'gold' : 'coral';
 
   return (
@@ -330,7 +330,7 @@ export function ProjectHub() {
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="eyebrow text-[#a9bab4]">{t.get('projectHub.workspaceStatus')}</p>
-                <StatusPill tone={kpiStats.avgHealth === null ? 'neutral' : healthTone as any} dot>
+                <StatusPill tone={healthTone} dot>
                   {kpiStats.avgHealth === null ? t.get('projectHub.noData') : `${kpiStats.avgHealth}/100`}
                 </StatusPill>
               </div>
@@ -391,7 +391,7 @@ export function ProjectHub() {
               label: t.get('projectHub.avgHealth'),
               value: kpiStats.avgHealth === null ? '—' : `${kpiStats.avgHealth}%`,
               icon: Activity,
-              tone: healthTone as any,
+              tone: healthTone,
             },
           ].map((stat) => {
             const Icon = stat.icon;
@@ -529,7 +529,7 @@ export function ProjectHub() {
                 </button>
               )}
 
-              {filteredProjects.map((project: any) => {
+              {filteredProjects.map((project: Project) => {
                 const hasAnalysis = project.has_model !== false;
                 const scoreValue = Number(project.score);
                 const hasScore = hasAnalysis && Number.isFinite(scoreValue);
@@ -748,7 +748,9 @@ export function ProjectHub() {
                     type="button"
                     onClick={async () => {
                       try {
-                        const dirHandle = await (window as any).showDirectoryPicker();
+                        const picker = (window as Window & { showDirectoryPicker?: () => Promise<{ name: string }> }).showDirectoryPicker;
+                        if (!picker) throw new Error('Directory picker unavailable');
+                        const dirHandle = await picker();
                         if (!manualName) setManualName(dirHandle.name);
                         if (!manualPath) {
                           setManualPath('');
