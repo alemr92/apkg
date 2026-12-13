@@ -14,6 +14,7 @@ import {
   TABLE_VIEWPORT_HEIGHT,
   domainColor,
   type RiskLevel,
+  type ServiceEntity,
   type ViewMode,
 } from './services/config';
 import { ServiceGrid, ServiceGraph, ServiceTable } from './services/ServiceViews';
@@ -31,7 +32,7 @@ export function ServicesView({ model }: ServicesViewProps) {
   const setViewMode = (mode: ViewMode) => setViewFilters({ view: mode === 'grid' ? '' : mode });
   const search = viewState.q;
   const setSearch = (value: string) => setViewFilters({ q: value });
-  const [drawerService, setDrawerService] = useState<any>(null);
+  const [drawerService, setDrawerService] = useState<ServiceEntity | null>(null);
   const [drawerTab, setDrawerTab] = useState(0);
   const navigate = useNavigate();
   const { projectId = 'ecommerce-api', snapshotId = 'latest' } = useParams();
@@ -39,7 +40,9 @@ export function ServicesView({ model }: ServicesViewProps) {
 
   const smellsByEntity = useMemo(() => {
     const map = new Map<string, RiskLevel>();
-    const smells = (model as any)?.smell_analysis?.smells;
+    const smells = model?.smell_analysis?.smells as
+      | Array<{ entity?: string; severity?: string }>
+      | undefined;
     if (!Array.isArray(smells)) return map;
     for (const smell of smells) {
       const entity = String(smell.entity || '').split('.')[0];
@@ -54,12 +57,12 @@ export function ServicesView({ model }: ServicesViewProps) {
     return map;
   }, [model]);
 
-  const entities = useMemo(() => {
-    const raw: Record<string, any[]> = (model?.entities ?? {}) as any;
-    const all: any[] = [];
+  const entities = useMemo((): ServiceEntity[] => {
+    const raw = (model?.entities ?? {}) as unknown as Record<string, unknown>;
+    const all: ServiceEntity[] = [];
     for (const key of Object.keys(raw)) {
-      const items = Array.isArray(raw[key]) ? raw[key] : [];
-      all.push(...items.map((entity: any) => ({ ...entity, _category: key })));
+      const items = Array.isArray(raw[key]) ? (raw[key] as ServiceEntity[]) : [];
+      all.push(...items.map((entity) => ({ ...entity, _category: key })));
     }
     return all;
   }, [model]);
@@ -68,9 +71,9 @@ export function ServicesView({ model }: ServicesViewProps) {
     if (!search.trim()) return entities;
     const query = search.toLowerCase();
     return entities.filter(
-      (entity: any) =>
+      (entity: ServiceEntity) =>
         (entity.name || '').toLowerCase().includes(query) ||
-        (entity.stereotype || '').toLowerCase().includes(query) ||
+        String(entity.stereotype || '').toLowerCase().includes(query) ||
         t
           .get(`servicesView.categories.${entity._category}`, entity._category || '')
           .toLowerCase()
@@ -103,12 +106,12 @@ export function ServicesView({ model }: ServicesViewProps) {
   const visibleRows = filtered.slice(tableWindow.start, tableWindow.end);
 
   const getRisk = useCallback(
-    (entity: any): RiskLevel => smellsByEntity.get(entity.name) || 'none',
+    (entity: ServiceEntity): RiskLevel => smellsByEntity.get(entity.name) || 'none',
     [smellsByEntity],
   );
 
   const handleServiceClick = useCallback(
-    (service: any) => {
+    (service: ServiceEntity) => {
       navigate(`/project/${projectId}/snapshot/${snapshotId}/services/${service.name}`);
     },
     [navigate, projectId, snapshotId],
@@ -116,7 +119,7 @@ export function ServicesView({ model }: ServicesViewProps) {
 
   const graphNodes: Node[] = useMemo(
     () =>
-      filtered.slice(0, 30).map((service: any, index: number) => ({
+      filtered.slice(0, 30).map((service: ServiceEntity, index: number) => ({
         id: service.name || `svc-${index}`,
         type: 'serviceNode',
         position: { x: 120 + (index % 6) * 170, y: 60 + Math.floor(index / 6) * 110 },
@@ -131,7 +134,7 @@ export function ServicesView({ model }: ServicesViewProps) {
 
   const graphEdges: Edge[] = useMemo(() => {
     const edges: Edge[] = [];
-    filtered.slice(0, 30).forEach((service: any) => {
+    filtered.slice(0, 30).forEach((service: ServiceEntity) => {
       const deps = service.dependencies || [];
       deps.slice(0, 8).forEach((dep: string) => {
         const depName = dep.split('.').pop() ?? dep;

@@ -10,9 +10,30 @@ export const TABLE_ROW_HEIGHT = 37;
 export const TABLE_VIEWPORT_HEIGHT = 520;
 export const TABLE_OVERSCAN = 6;
 
+import type { Entity } from '@/types';
+
 export type ViewMode = 'grid' | 'table' | 'graph';
 export type RiskLevel = 'high' | 'medium' | 'low' | 'none';
 export type Translate = (key: string, fallback?: string) => string;
+
+/** Entity as flattened by ServicesView: category bucket attached. */
+export interface ServiceEntity extends Entity {
+  _category?: string;
+  lines_of_code?: number;
+  source_span?: { start_line?: number; end_line?: number };
+}
+
+export interface ServiceEndpoint {
+  method?: string;
+  httpMethod?: string;
+  http_method?: string;
+  path?: string;
+  route?: string;
+}
+
+export interface ServiceDependency {
+  name?: string;
+}
 
 export const DRAWER_TABS = ['summary', 'endpoints', 'dependencies', 'detail'] as const;
 
@@ -31,7 +52,7 @@ export const TABLE_HEADER_CLASS: Record<(typeof TABLE_HEADERS)[number], string> 
   risk: '',
 };
 
-export function displayType(entity: any, get: Translate): string {
+export function displayType(entity: ServiceEntity | null | undefined, get: Translate): string {
   const category = entity?._category
     ? get(`servicesView.categories.${entity._category}`, entity._category)
     : '';
@@ -39,7 +60,7 @@ export function displayType(entity: any, get: Translate): string {
   return get(`servicesView.stereotypes.${String(raw).toLowerCase()}`, raw);
 }
 
-export function entityLoc(entity: any): number {
+export function entityLoc(entity: ServiceEntity | null | undefined): number {
   const span = entity?.source_span;
   if (span?.start_line && span?.end_line) {
     return Math.max(0, span.end_line - span.start_line + 1);

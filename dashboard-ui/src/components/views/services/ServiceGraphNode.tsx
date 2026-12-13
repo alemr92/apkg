@@ -2,9 +2,15 @@
  * ReactFlow node renderer for ServicesView graph mode (FE-05 split).
  */
 import { useTranslation } from '@/hooks/useTranslation';
-import { riskColor } from './config';
+import { riskColor, type RiskLevel } from './config';
 
-export function ServiceGraphNode({ data }: { data?: any }) {
+interface ServiceNodeData {
+  label?: string;
+  status?: RiskLevel;
+  color?: string;
+}
+
+export function ServiceGraphNode({ data }: { data?: ServiceNodeData }) {
   const { t } = useTranslation();
   const color = data?.color || 'var(--gold)';
   return (

@@ -23,6 +23,7 @@ import {
   riskColor,
   riskLabel,
   type RiskLevel,
+  type ServiceEntity,
   type Translate,
 } from './config';
 import { serviceNodeTypes } from './ServiceGraphNode';
@@ -36,9 +37,9 @@ export interface VirtualWindow {
 
 interface GridProps {
   t: { get: Translate; replace: (text: string, vars: Record<string, string | number>) => string };
-  filtered: any[];
-  getRisk: (entity: any) => RiskLevel;
-  onSelect: (service: any) => void;
+  filtered: ServiceEntity[];
+  getRisk: (entity: ServiceEntity) => RiskLevel;
+  onSelect: (service: ServiceEntity) => void;
 }
 
 export function ServiceGrid({ t, filtered, getRisk, onSelect }: GridProps) {
@@ -49,7 +50,7 @@ export function ServiceGrid({ t, filtered, getRisk, onSelect }: GridProps) {
       animate="visible"
       variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.04 } } }}
     >
-      {filtered.map((service: any, index: number) => {
+      {filtered.map((service: ServiceEntity, index: number) => {
         const risk = getRisk(service);
         const color = domainColor(index);
         return (
@@ -91,13 +92,13 @@ export function ServiceGrid({ t, filtered, getRisk, onSelect }: GridProps) {
 
 interface TableProps {
   t: { get: Translate };
-  filtered: any[];
-  visibleRows: any[];
+  filtered: ServiceEntity[];
+  visibleRows: ServiceEntity[];
   tableWindow: VirtualWindow;
   scrollerRef: RefObject<HTMLDivElement | null>;
   onScrollTop: (value: number) => void;
-  getRisk: (entity: any) => RiskLevel;
-  onSelect: (service: any) => void;
+  getRisk: (entity: ServiceEntity) => RiskLevel;
+  onSelect: (service: ServiceEntity) => void;
 }
 
 export function ServiceTable({
@@ -139,7 +140,7 @@ export function ServiceTable({
                 <td colSpan={6} style={{ padding: 0, border: 0 }} />
               </tr>
             )}
-            {visibleRows.map((service: any, offset: number) => {
+            {visibleRows.map((service: ServiceEntity, offset: number) => {
               const risk = getRisk(service);
               const rowIndex = tableWindow.start + offset;
               return (

@@ -7,18 +7,27 @@
 import { Share2 } from 'lucide-react';
 import { Drawer2026, DrawerSection } from '../../ui/Drawer2026.tsx';
 import { StatusPill } from '@/components/premium';
-import { DRAWER_TABS, displayType, entityLoc, riskLabel, type RiskLevel } from './config';
+import {
+  DRAWER_TABS,
+  displayType,
+  entityLoc,
+  riskLabel,
+  type RiskLevel,
+  type ServiceDependency,
+  type ServiceEndpoint,
+  type ServiceEntity,
+} from './config';
 
 interface ServiceDrawerProps {
   t: {
     get: (key: string, fallback?: string) => string;
     replace: (text: string, vars: Record<string, string | number>) => string;
   };
-  service: any;
+  service: ServiceEntity | null;
   tab: number;
   onTabChange: (index: number) => void;
   onClose: () => void;
-  getRisk: (entity: any) => RiskLevel;
+  getRisk: (entity: ServiceEntity) => RiskLevel;
 }
 
 export function ServiceDrawer({ t, service, tab, onTabChange, onClose, getRisk }: ServiceDrawerProps) {
@@ -83,10 +92,10 @@ export function ServiceDrawer({ t, service, tab, onTabChange, onClose, getRisk }
 
           {tab === 1 && (
             <div>
-              {service.endpoints?.length > 0 ? (
+              {(service.endpoints?.length ?? 0) > 0 ? (
                 <div className="space-y-1.5">
-                  {service.endpoints.map((endpoint: any, index: number) => {
-                    const method = (endpoint.method || endpoint.httpMethod || 'GET').toUpperCase();
+                  {(service.endpoints ?? []).map((endpoint: ServiceEndpoint, index: number) => {
+                    const method = (endpoint.method || endpoint.httpMethod || endpoint.http_method || 'GET').toUpperCase();
                     const methodColor =
                       method === 'GET'
                         ? 'var(--emerald)'
@@ -121,15 +130,15 @@ export function ServiceDrawer({ t, service, tab, onTabChange, onClose, getRisk }
 
           {tab === 2 && (
             <div>
-              {service.dependencies?.length > 0 ? (
+              {(service.dependencies?.length ?? 0) > 0 ? (
                 <div className="space-y-1.5">
-                  {service.dependencies.map((dependency: any, index: number) => (
+                  {(service.dependencies ?? []).map((dependency: string | ServiceDependency, index: number) => (
                     <div
                       key={index}
                       className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-2 font-mono text-xs text-[var(--foreground)]"
                     >
                       <Share2 size={12} className="text-[var(--gold)]" aria-hidden="true" />
-                      {typeof dependency === 'string' ? dependency : dependency.name || dependency}
+                      {typeof dependency === 'string' ? dependency : dependency.name || '—'}
                     </div>
                   ))}
                 </div>
@@ -160,9 +169,10 @@ export function ServiceDrawer({ t, service, tab, onTabChange, onClose, getRisk }
               <DrawerSection label={t.get('servicesView.metricLabels.methods')}>
                 {service.methods?.length > 0 ? (
                   <div className="space-y-1">
-                    {service.methods.slice(0, 12).map((method: any, index: number) => {
-                      const name = typeof method === 'string' ? method : method.name || t.replace(t.get('servicesView.methodFallback'), { index });
-                      const loc = typeof method === 'object' ? method.lines_of_code ?? method.loc : undefined;
+                    {service.methods.slice(0, 12).map((method, index: number) => {
+                      const rawMethod = method as { name?: string; lines_of_code?: number; loc?: number };
+                      const name = typeof method === 'string' ? method : rawMethod.name || t.replace(t.get('servicesView.methodFallback'), { index });
+                      const loc = typeof method === 'object' ? rawMethod.lines_of_code ?? rawMethod.loc : undefined;
                       return (
                         <div
                           key={index}
