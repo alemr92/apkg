@@ -149,11 +149,11 @@ function LizardSection({ projectId }: { projectId: string }) {
                   </div>
                 ))}
               </div>
-              {mutation.data.top_complex?.length > 0 && (
+              {(mutation.data.top_complex?.length ?? 0) > 0 && (
                 <div>
                   <h4 className="text-xs font-bold text-[var(--foreground)] mb-2">Most Complex Functions</h4>
                   <div className="space-y-1">
-                    {mutation.data.top_complex.slice(0, 10).map((f: any, i: number) => (
+                    {(mutation.data.top_complex ?? []).slice(0, 10).map((f, i: number) => (
                       <div key={i} className="flex items-center justify-between text-xs px-3 py-2 rounded-lg"
                         style={{ background: 'var(--surface-muted)' }}>
                         <span className="text-[var(--foreground)] truncate mr-2">{f.name || f.function_name || '—'}</span>
@@ -200,7 +200,7 @@ function CommunitiesSection({ projectId }: { projectId: string }) {
           <div className="text-xs text-[var(--muted-foreground)] mb-2">
             {data.total_communities} communities detected · Resolution: {data.resolution}
           </div>
-          {data.communities.map((ctx: any) => (
+          {data.communities.map((ctx) => (
             <div key={ctx.id} className="rounded-xl p-4 border" style={{ borderColor: 'var(--border)', background: 'var(--surface-muted)' }}>
               <div className="flex items-center justify-between mb-2">
                 <h4 className="text-sm font-bold text-[var(--foreground)]">{ctx.name}</h4>
@@ -210,8 +210,8 @@ function CommunitiesSection({ projectId }: { projectId: string }) {
                 </span>
               </div>
               <div className="flex gap-4 text-xs text-[var(--muted-foreground)] mb-2">
-                <span>Cohesion: {(ctx.cohesion * 100).toFixed(0)}%</span>
-                <span>Coupling: {(ctx.external_coupling * 100).toFixed(0)}%</span>
+                <span>Cohesion: {((ctx.cohesion ?? 0) * 100).toFixed(0)}%</span>
+                <span>Coupling: {((ctx.external_coupling ?? 0) * 100).toFixed(0)}%</span>
               </div>
               <div className="flex flex-wrap gap-1">
                 {ctx.entities.slice(0, 8).map((e: string) => (
@@ -266,17 +266,17 @@ function HotspotsSection({ projectId }: { projectId: string }) {
                   </div>
                 ))}
               </div>
-              {mutation.data.top_hotspots?.length > 0 && (
+              {(mutation.data.top_hotspots?.length ?? 0) > 0 && (
                 <div>
                   <h4 className="text-xs font-bold text-[var(--foreground)] mb-2">Top Hotspots</h4>
                   <div className="space-y-1">
-                    {mutation.data.top_hotspots.slice(0, 10).map((h: any, i: number) => (
+                    {(mutation.data.top_hotspots ?? []).slice(0, 10).map((h, i: number) => (
                       <div key={i} className="flex items-center justify-between text-xs px-3 py-2 rounded-lg"
                         style={{ background: 'var(--surface-muted)' }}>
                         <span className="text-[var(--foreground)] truncate mr-2 flex-1">{h.path}</span>
                         <div className="flex gap-3 flex-shrink-0">
                           <span className="text-[var(--muted-foreground)]">{h.commits} commits</span>
-                          <span className="font-bold" style={{ color: h.authors_count <= 2 ? 'var(--coral)' : 'var(--emerald)' }}>
+                          <span className="font-bold" style={{ color: (h.authors_count ?? 0) <= 2 ? 'var(--coral)' : 'var(--emerald)' }}>
                             {h.authors_count} authors
                           </span>
                         </div>
@@ -345,15 +345,15 @@ function VulnSection({ projectId }: { projectId: string }) {
                   </div>
                 )}
               </div>
-              {mutation.data.vulnerabilities?.length > 0 && (
+              {(mutation.data.vulnerabilities?.length ?? 0) > 0 && (
                 <div className="space-y-1 max-h-96 overflow-y-auto">
-                  {mutation.data.vulnerabilities.slice(0, 30).map((v: any, i: number) => (
+                  {(mutation.data.vulnerabilities ?? []).slice(0, 30).map((v, i: number) => (
                     <div key={i} className="flex items-center gap-3 text-xs px-3 py-2 rounded-lg"
                       style={{ background: 'var(--surface-muted)' }}>
-                      <AlertTriangle size={12} style={{ color: sevColor[v.severity] || 'var(--muted-foreground)' }} />
+                      <AlertTriangle size={12} style={{ color: sevColor[v.severity ?? 'UNKNOWN'] || 'var(--muted-foreground)' }} />
                       <span className="font-bold text-[var(--foreground)] flex-shrink-0">{v.id || v.pkg}</span>
                       <span className="text-[var(--muted-foreground)] truncate flex-1">{v.title || v.description || ''}</span>
-                      <span className="font-bold flex-shrink-0" style={{ color: sevColor[v.severity] || 'var(--muted-foreground)' }}>
+                      <span className="font-bold flex-shrink-0" style={{ color: sevColor[v.severity ?? 'UNKNOWN'] || 'var(--muted-foreground)' }}>
                         {v.severity}
                       </span>
                     </div>

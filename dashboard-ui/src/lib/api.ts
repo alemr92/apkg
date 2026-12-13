@@ -42,7 +42,157 @@ export interface APIErrorData {
   message?: string;
   details?: unknown;
   request_id?: string;
-  [key: string]: any;
+  [key: string]: unknown;
+}
+
+export interface IntegrationInfo {
+  name: string;
+  connected: boolean;
+  token?: string;
+  url?: string;
+  email?: string;
+  [key: string]: unknown;
+}
+
+export interface WorkerJobInfo {
+  id?: string;
+  status?: string;
+  type?: string;
+  project_id?: string;
+  params?: { project_id?: unknown; [key: string]: unknown };
+  progress?: unknown;
+  [key: string]: unknown;
+}
+
+export interface WorkerStatus {
+  jobs: WorkerJobInfo[];
+  watchers: Record<string, unknown>;
+  metrics: Record<string, unknown>;
+}
+
+export interface GitHotspot {
+  file?: string;
+  path?: string;
+  score?: number;
+  [key: string]: unknown;
+}
+
+export interface GitCompareResult {
+  error?: string;
+  comparison?: {
+    score?: { diff?: number };
+    components?: { diff?: number };
+    total_classes?: { diff?: number };
+    avg_complexity?: { diff?: number };
+    smells?: { diff?: number };
+    endpoints?: { diff?: number };
+    [key: string]: unknown;
+  };
+  [key: string]: unknown;
+}
+
+export interface DeadEndpointInfo {
+  path?: string;
+  route?: string;
+  method?: string;
+  controller?: string;
+  [key: string]: unknown;
+}
+
+export interface DoctorFinding {
+  rule_id?: string;
+  severity?: string;
+  entity?: string;
+  message?: string;
+  [key: string]: unknown;
+}
+
+export interface SonarScanResult {
+  error?: string;
+  summary?: {
+    bugs?: number;
+    vulnerabilities?: number;
+    code_smells?: number;
+    coverage?: number;
+    duplication?: number;
+    lines_of_code?: number;
+    complexity?: number;
+    [key: string]: unknown;
+  };
+  [key: string]: unknown;
+}
+
+export interface LizardFunction {
+  name?: string;
+  function_name?: string;
+  complexity?: number;
+  [key: string]: unknown;
+}
+
+export interface LizardResult {
+  error?: string;
+  totals?: {
+    function?: number;
+    average_complexity?: number;
+    nloc?: number;
+    [key: string]: unknown;
+  };
+  functions?: LizardFunction[];
+  top_complex?: LizardFunction[];
+  [key: string]: unknown;
+}
+
+export interface BoundedContext {
+  id: string;
+  name: string;
+  primary_layer?: string;
+  size?: number;
+  cohesion?: number;
+  external_coupling?: number;
+  entities: string[];
+  [key: string]: unknown;
+}
+
+export interface CommunitiesResult {
+  error?: string;
+  total_communities?: number;
+  resolution?: number;
+  communities?: BoundedContext[];
+  [key: string]: unknown;
+}
+
+export interface GitHotspotRow {
+  path?: string;
+  commits?: number;
+  authors_count?: number;
+  [key: string]: unknown;
+}
+
+export interface GitHotspotsResult {
+  error?: string;
+  total_commits_analyzed?: number;
+  total_authors?: number;
+  total_files?: number;
+  summary?: { bus_factor_risk?: string; [key: string]: unknown };
+  top_hotspots?: GitHotspotRow[];
+  [key: string]: unknown;
+}
+
+export interface VulnFinding {
+  id?: string;
+  pkg?: string;
+  title?: string;
+  description?: string;
+  severity?: string;
+  [key: string]: unknown;
+}
+
+export interface VulnScanResult {
+  error?: string;
+  severity_summary?: Record<string, number>;
+  risk_score?: number | null;
+  vulnerabilities?: VulnFinding[];
+  [key: string]: unknown;
 }
 
 export interface CapabilityEntry {
@@ -101,7 +251,7 @@ function authHeaders(): Record<string, string> {
 
 // ─── Fetch Wrapper ────────────────────────────────────────────────────────────
 
-async function apiFetch<T = any>(endpoint: string, options: RequestInit = {}): Promise<T> {
+async function apiFetch<T = unknown>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE}${endpoint}`;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 300000);
@@ -202,11 +352,10 @@ export const api = {
       )) as AnalysisStatus & { [key: string]: unknown },
     ),
 
-  getWorkerStatus: () =>
-    apiFetch<{ jobs: Array<Record<string, any>>; watchers: Record<string, any>; metrics: Record<string, any> }>('/worker/status'),
+  getWorkerStatus: () => apiFetch<WorkerStatus>('/worker/status'),
 
   cancelWorkerJob: (jobId: string) =>
-    apiFetch<{ status: string; job: Record<string, any> }>(`/worker/jobs/${jobId}/cancel`, {
+    apiFetch<{ status: string; job: WorkerJobInfo }>(`/worker/jobs/${jobId}/cancel`, {
       method: 'POST',
     }),
 
@@ -252,7 +401,7 @@ export const api = {
   },
 
   // Integrations
-  getIntegrations: () => apiFetch<{ integrations: any[] }>('/settings/integrations'),
+  getIntegrations: () => apiFetch<{ integrations: IntegrationInfo[] }>('/settings/integrations'),
   
   saveIntegration: (data: { name: string; token: string; url?: string; email?: string }) =>
     apiFetch<{ status: string; message: string; connected: boolean }>('/settings/integrations', {
@@ -308,7 +457,7 @@ export const api = {
       total_projects: number;
       total_classes: number;
       total_smells: number;
-      critical_projects: any[];
+      critical_projects: Array<Record<string, unknown>>;
     }>('/portfolio/summary'),
 
   getPortfolio: () => apiFetch<PortfolioResponse>('/portfolio'),
@@ -345,24 +494,24 @@ export const api = {
     apiFetch<RunScheduleResponse>(`/report-schedules/${scheduleId}/run`, { method: 'POST' }),
 
   getGitHotspots: (projectId: string) =>
-    apiFetch<{ hotspots: any[] }>(`/projects/${projectId}/git/hotspots`),
+    apiFetch<{ hotspots: GitHotspot[] }>(`/projects/${projectId}/git/hotspots`),
 
   getBranches: (path: string) =>
     apiFetch<{ branches: string[]; current_branch: string | null; total: number }>(`/git/branches?path=${encodeURIComponent(path)}`),
 
   compareBranches: (path: string, branch1: string, branch2: string, language = 'java') =>
-    apiFetch<any>(`/git/compare?path=${encodeURIComponent(path)}&branch1=${encodeURIComponent(branch1)}&branch2=${encodeURIComponent(branch2)}&language=${language}`),
+    apiFetch<GitCompareResult>(`/git/compare?path=${encodeURIComponent(path)}&branch1=${encodeURIComponent(branch1)}&branch2=${encodeURIComponent(branch2)}&language=${language}`),
 
   getDeadEndpoints: (projectId: string) =>
     apiFetch<{
       total_static_endpoints: number;
       active_endpoints_count: number;
       dead_endpoints_count: number;
-      dead_endpoints: any[];
-      active_endpoints: any[];
+      dead_endpoints: DeadEndpointInfo[];
+      active_endpoints: DeadEndpointInfo[];
     }>(`/projects/${projectId}/telemetry/dead-endpoints`),
 
-  ingestTraces: (projectId: string, traces: any[]) =>
+  ingestTraces: (projectId: string, traces: Array<Record<string, unknown>>) =>
     apiFetch<{ status: string; count: number }>(`/projects/${projectId}/telemetry/traces`, {
       method: 'POST',
       body: JSON.stringify(traces),
@@ -370,26 +519,26 @@ export const api = {
 
   // SonarQube
   runSonarScan: (projectId: string, config?: { host?: string; token?: string; project_key?: string }) =>
-    apiFetch<any>(`/projects/${projectId}/analysis/sonar`, {
+    apiFetch<SonarScanResult>(`/projects/${projectId}/analysis/sonar`, {
       method: 'POST',
       body: JSON.stringify(config || {}),
     }),
 
   // Lizard complexity
   runLizardAnalysis: (projectId: string) =>
-    apiFetch<any>(`/projects/${projectId}/analysis/lizard`, { method: 'POST' }),
+    apiFetch<LizardResult>(`/projects/${projectId}/analysis/lizard`, { method: 'POST' }),
 
   // Bounded contexts (Louvain)
   getBoundedContexts: (projectId: string) =>
-    apiFetch<any>(`/projects/${projectId}/analysis/communities`),
+    apiFetch<CommunitiesResult>(`/projects/${projectId}/analysis/communities`),
 
   // Git hotspots (PyDriller)
   runGitHotspots: (projectId: string) =>
-    apiFetch<any>(`/projects/${projectId}/analysis/hotspots`, { method: 'POST' }),
+    apiFetch<GitHotspotsResult>(`/projects/${projectId}/analysis/hotspots`, { method: 'POST' }),
 
   // Vulnerability scan
   scanVulnerabilities: (projectId: string, scanner?: string) =>
-    apiFetch<any>(`/projects/${projectId}/vulnerabilities/scan`, {
+    apiFetch<VulnScanResult>(`/projects/${projectId}/vulnerabilities/scan`, {
       method: 'POST',
       body: JSON.stringify({ scanner: scanner || 'auto' }),
     }),
@@ -405,7 +554,7 @@ export const api = {
     apiFetch<{ views: Array<{ type: string; title: string; description: string }> }>(`/projects/${id}/views/`),
 
   getArchitectureView: (id: string, viewType: string) =>
-    apiFetch<any>(`/projects/${id}/views/${viewType}`),
+    apiFetch<import('@/components/views/explorer/explorerTypes').ArchitectureViewData>(`/projects/${id}/views/${viewType}`),
 
   exportArchitectureView: async (id: string, viewType: string, format: 'mermaid' | 'plantuml'): Promise<string> => {
     const url = `${API_BASE}/projects/${id}/views/${viewType}/export/${format}`;
@@ -423,7 +572,7 @@ export const api = {
 
   // Architecture Doctor V2
   getDoctorFindings: (id: string) =>
-    apiFetch<{ findings: any[]; total: number }>(`/projects/${id}/doctor`),
+    apiFetch<{ findings: DoctorFinding[]; total: number }>(`/projects/${id}/doctor`),
 
   exportSARIF: async (id: string): Promise<Blob> => {
     const url = `${API_BASE}/projects/${id}/export/sarif`;
