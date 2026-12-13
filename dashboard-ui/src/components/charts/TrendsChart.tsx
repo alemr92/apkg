@@ -15,11 +15,18 @@ const SERIES = [
   { key: 'complexity', color: 'var(--gold)' },
   { key: 'coupling', color: 'var(--teal)' },
   { key: 'findings', color: 'var(--rose)' },
-];
+] as const;
+
+interface TrendPoint {
+  date: string;
+  complexity: number;
+  coupling: number;
+  findings: number;
+}
 
 export function TrendsChart({ model, timeline }: TrendsChartProps) {
   const { t } = useTranslation();
-  const series = useMemo(() => {
+  const series = useMemo((): TrendPoint[] => {
     if (!timeline || timeline.length < 2) return [];
 
     // Keep only the latest snapshot per calendar day.
@@ -47,9 +54,10 @@ export function TrendsChart({ model, timeline }: TrendsChartProps) {
   const downsampledNote = downsampleNote(series.length, chartSeries.length);
 
   const current = useMemo(() => {
-    const dims = (model as any)?.architecture_analysis?.score?.dimensions;
-    const extract = (d: any) => Math.round(typeof d === 'number' ? d : d?.score || 0);
-    const smells = (model as any)?.smell_analysis;
+    const dims = model?.architecture_analysis?.score?.dimensions;
+    const extract = (d: number | { score?: number } | undefined) =>
+      Math.round(typeof d === 'number' ? d : d?.score || 0);
+    const smells = model?.smell_analysis as { total_count?: unknown } | undefined;
     const total = typeof smells?.total_count === 'number' ? smells.total_count : 0;
     return [
       { label: t.get('trendsChart.complexity'), value: extract(dims?.complexity), color: 'var(--gold)' },
@@ -97,7 +105,7 @@ export function TrendsChart({ model, timeline }: TrendsChartProps) {
     >
       <p className="eyebrow">{t.get('trendsChart.eyebrow')}</p>
       <p className="sr-only">
-        {chartSeries.map((p: any) => `${p.date}: ${p.complexity}/${p.coupling}/${p.findings}`).join('; ')}
+        {chartSeries.map((p: TrendPoint) => `${p.date}: ${p.complexity}/${p.coupling}/${p.findings}`).join('; ')}
       </p>
       {downsampledNote && (
         <p className="mt-1 text-[10px] text-[var(--faint-foreground)]">
