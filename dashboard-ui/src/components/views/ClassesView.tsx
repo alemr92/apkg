@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { AnalysisModel } from '@/types';
+import type { AnalysisModel, Entity, Method } from '@/types';
 import { Boxes, Search, X } from 'lucide-react';
 import { usePagination } from '@/hooks/usePagination';
 import { Pagination } from '@/components/ui/Pagination';
@@ -13,7 +13,13 @@ import { useDashboardStore } from '@/state/dashboardStore';
 interface ClassesViewProps {
   model: AnalysisModel;
   projectId?: string;
-  onSelectEntity?: (entity: any) => void;
+  onSelectEntity?: (entity: Entity) => void;
+}
+
+interface ClassLike extends Entity {
+  kind?: string;
+  lines_of_code?: number;
+  source_span?: { start_line?: number; end_line?: number };
 }
 
 interface ClassRow {
@@ -27,7 +33,7 @@ interface ClassRow {
   complexity: number | string;
   coupling: number;
   risk: string | null;
-  raw: any;
+  raw: ClassLike;
 }
 
 const TYPE_KEYS: Record<string, string> = {
@@ -50,18 +56,27 @@ function typeColor(type: string) {
   return 'var(--muted-foreground)';
 }
 
-function classLoc(cls: any): number {
+function classLoc(cls: ClassLike | null | undefined): number {
   const span = cls?.source_span;
   if (span?.start_line && span?.end_line) {
     return Math.max(0, span.end_line - span.start_line + 1);
   }
-  return cls?.lines_of_code || 0;
+  return cls?.lines_of_code || cls?.LOC || 0;
 }
 
-function classComplexity(cls: any): number {
+function methodComplexity(method: Method | ClassLike): number {
+  const raw = (method as { complexity?: unknown }).complexity;
+  if (typeof raw === 'number') return raw || 0;
+  if (raw && typeof raw === 'object') {
+    return Number((raw as { cyclomatic_complexity?: unknown }).cyclomatic_complexity) || 0;
+  }
+  return 0;
+}
+
+function classComplexity(cls: ClassLike | null | undefined): number {
   if (Array.isArray(cls?.methods)) {
     return cls.methods.reduce(
-      (total: number, method: any) => total + (method?.complexity?.cyclomatic_complexity || 0),
+      (total: number, method) => total + methodComplexity(method),
       0,
     );
   }
@@ -79,10 +94,10 @@ export function ClassesView({ model, projectId, onSelectEntity }: ClassesViewPro
   const componentType = useDashboardStore((s) => s.filters.componentType);
   const setFilters = useDashboardStore((s) => s.setFilters);
 
-  const classes = useMemo(() => {
-    const universal = (model as any)?.universal?.classes;
+  const classes = useMemo((): ClassLike[] => {
+    const universal = model?.universal?.classes as ClassLike[] | undefined;
     if (Array.isArray(universal) && universal.length > 0) return universal;
-    const entities = (model as any)?.entities || {};
+    const entities = model?.entities || { controllers: [], services: [], repositories: [], dtos: [] };
     return [
       ...(entities.controllers || []),
       ...(entities.services || []),
@@ -93,7 +108,9 @@ export function ClassesView({ model, projectId, onSelectEntity }: ClassesViewPro
 
   const smellsByEntity = useMemo(() => {
     const map = new Map<string, string>();
-    const smells = (model as any)?.smell_analysis?.smells;
+    const smells = model?.smell_analysis?.smells as
+      | Array<{ entity?: string; severity?: string }>
+      | undefined;
     if (!Array.isArray(smells)) return map;
     for (const smell of smells) {
       const name = String(smell.entity || '').split('.')[0];
@@ -111,7 +128,7 @@ export function ClassesView({ model, projectId, onSelectEntity }: ClassesViewPro
     let list = classes;
     if (componentType) {
       const target = componentType.toLowerCase();
-      list = list.filter((item: any) => {
+      list = list.filter((item: ClassLike) => {
         const rawType = String(item.stereotype || item.kind || item.type || '').toLowerCase();
         if (target === 'other') {
           return !['controller', 'restcontroller', 'service', 'repository', 'dto', 'config'].some((k) =>
@@ -123,13 +140,13 @@ export function ClassesView({ model, projectId, onSelectEntity }: ClassesViewPro
     }
     if (query) {
       list = list.filter(
-        (item: any) =>
+        (item: ClassLike) =>
           (item.name || '').toLowerCase().includes(query) ||
           (item.package || '').toLowerCase().includes(query) ||
-          (item.stereotype || item.kind || '').toLowerCase().includes(query),
+          String(item.stereotype || item.kind || '').toLowerCase().includes(query),
       );
     }
-    return [...list].sort((a: any, b: any) => classLoc(b) - classLoc(a));
+    return [...list].sort((a, b) => classLoc(b) - classLoc(a));
   }, [classes, search, componentType]);
 
   const pagination = usePagination(filtered, 25);
@@ -159,7 +176,7 @@ export function ClassesView({ model, projectId, onSelectEntity }: ClassesViewPro
     setActivePreset('');
   };
 
-  const rows: ClassRow[] = pagination.pageItems.map((cls: any, index: number) => {
+  const rows: ClassRow[] = pagination.pageItems.map((cls: ClassLike, index: number) => {
     const type = cls.stereotype || cls.kind || 'class';
     const loc = classLoc(cls);
     const complexity = classComplexity(cls);
