@@ -1,48 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import {
-  AlertCircle,
-  AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
-  GitBranch,
-  GitCompare,
-  Layers,
-  RefreshCw,
-  Star,
-} from 'lucide-react';
-import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import { ArrowLeft } from 'lucide-react';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { api } from '@/lib/api';
-import { EmptyState, PageHeader, PremiumCard, SectionHeader } from '@/components/premium';
+import { PageHeader } from '@/components/premium';
 import { useTranslation } from '@/hooks/useTranslation';
+import {
+  CompareEmpty,
+  CompareError,
+  CompareResults,
+  GitPicker,
+  ModeTabs,
+  NeedTwoSnapshotsHint,
+  SnapshotPicker,
+  type CompareMode,
+} from './compare/Panels';
 
 interface CompareViewProps {
   versionA?: string;
   versionB?: string;
   model: any;
-}
-
-type CompareMode = 'git' | 'snapshots';
-
-const DIMENSION_KEYS: Record<string, string> = {
-  maintainability: 'compareView.dimensions.maintainability',
-  modularity: 'compareView.dimensions.modularity',
-  cohesion: 'compareView.dimensions.cohesion',
-  complexity: 'compareView.dimensions.complexity',
-  layers: 'compareView.dimensions.layers',
-  coupling: 'compareView.dimensions.coupling',
-};
-
-type Translator = ReturnType<typeof useTranslation>['t'];
-
-function formatSnapshotLabel(snapshot: any, t: Translator): string {
-  const date = snapshot?.analyzed_at
-    ? new Date(snapshot.analyzed_at).toLocaleString()
-    : t.get('compareView.noDate');
-  const score = typeof snapshot?.score === 'number' ? snapshot.score.toFixed(1) : '—';
-  const baseline = snapshot?.is_baseline ? ` · ${t.get('compareView.baseline')}` : '';
-  return `${date} · ${score}/100${snapshot?.grade ? ` (${snapshot.grade})` : ''}${baseline}`;
 }
 
 export function CompareView({ model }: CompareViewProps) {
@@ -195,7 +172,7 @@ export function CompareView({ model }: CompareViewProps) {
               delta: -(snapshotComparison.smells_count?.delta || 0),
             },
             ...Object.entries(snapshotComparison.dimensions || {}).map(([key, value]: [string, any]) => ({
-              dimension: DIMENSION_KEYS[key] ? t.get(DIMENSION_KEYS[key]) : key,
+              dimension: key,
               delta: value?.delta || 0,
             })),
           ]
@@ -256,6 +233,26 @@ export function CompareView({ model }: CompareViewProps) {
       ? gitComparison?.comparison?.smells?.diff || 0
       : snapshotComparison?.smells_count?.delta || 0;
 
+  const handleDownloadAdr = () => {
+    const lines = [
+      `# ADR: Comparación arquitectónica (${mode === 'git' ? `${selectedBranch1} → ${selectedBranch2}` : `${snapshotFrom} → ${snapshotTo}`})`,
+      '',
+      `- **Fecha:** ${new Date().toISOString().slice(0, 10)}`,
+      '- **Estado:** Propuesto (APKG)',
+      '',
+      '## Cambios detectados',
+      ...summaryRows.map((r) => `- **${r.label}:** ${r.value}`),
+      '',
+    ].join('\n');
+    const blob = new Blob([lines], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `adr-compare-${Date.now()}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -276,304 +273,51 @@ export function CompareView({ model }: CompareViewProps) {
         }
       />
 
-      <div
-        role="tablist"
-        aria-label={t.get('compareView.modeAria')}
-        className="flex w-full max-w-full overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-1 sm:w-fit"
-      >
-        {[
-          { id: 'git' as CompareMode, label: t.get('compareView.modeGit'), icon: GitBranch },
-          { id: 'snapshots' as CompareMode, label: t.get('compareView.modeSnapshots'), icon: Layers },
-        ].map((tab) => {
-          const Icon = tab.icon;
-          const selected = mode === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setMode(tab.id)}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors sm:flex-none"
-              style={{
-                background: selected ? 'var(--surface)' : 'transparent',
-                color: selected ? 'var(--foreground)' : 'var(--muted-foreground)',
-              }}
-            >
-              <Icon size={14} aria-hidden="true" />
-              {tab.label}
-            </button>
-          );
-        })}
-      </div>
+      <ModeTabs t={t} mode={mode} onModeChange={setMode} />
 
       {mode === 'git' ? (
-        <PremiumCard className="flex flex-col gap-4 p-5 md:flex-row md:items-end">
-          <div className="flex-1 space-y-1.5">
-            <label htmlFor="compare-base-branch" className="text-xs font-semibold text-[var(--muted-foreground)]">
-              {t.get('compareView.baseBranch')}
-            </label>
-            <select
-              id="compare-base-branch"
-              value={selectedBranch1}
-              onChange={(event) => setSelectedBranch1(event.target.value)}
-              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] outline-none"
-            >
-              <option value="">{t.get('compareView.selectBaseBranch')}</option>
-              {branches.map((branch) => (
-                <option key={branch} value={branch}>
-                  {branch}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="hidden items-center justify-center p-2 text-[var(--muted-foreground)] md:flex">
-            <ArrowRight size={18} aria-hidden="true" />
-          </div>
-
-          <div className="flex-1 space-y-1.5">
-            <label htmlFor="compare-target-branch" className="text-xs font-semibold text-[var(--muted-foreground)]">
-              {t.get('compareView.targetBranch')}
-            </label>
-            <select
-              id="compare-target-branch"
-              value={selectedBranch2}
-              onChange={(event) => setSelectedBranch2(event.target.value)}
-              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] outline-none"
-            >
-              <option value="">{t.get('compareView.selectTargetBranch')}</option>
-              {branches.map((branch) => (
-                <option key={branch} value={branch}>
-                  {branch}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleGitCompare}
-            disabled={loading || !selectedBranch1 || !selectedBranch2}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--gold)] px-5 py-2.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90 disabled:opacity-50"
-          >
-            {loading ? (
-              <RefreshCw className="animate-spin" size={13} aria-hidden="true" />
-            ) : (
-              <GitCompare size={13} aria-hidden="true" />
-            )}
-            {t.get('compareView.compareBranches')}
-          </button>
-        </PremiumCard>
+        <GitPicker
+          t={t}
+          branches={branches}
+          branch1={selectedBranch1}
+          branch2={selectedBranch2}
+          onBranch1Change={setSelectedBranch1}
+          onBranch2Change={setSelectedBranch2}
+          loading={loading}
+          onCompare={() => void handleGitCompare()}
+        />
       ) : (
-        <PremiumCard className="flex flex-col gap-4 p-5 md:flex-row md:items-end">
-          <div className="flex-1 space-y-1.5">
-            <label htmlFor="compare-base-snapshot" className="text-xs font-semibold text-[var(--muted-foreground)]">
-              {t.get('compareView.baseSnapshot')}
-            </label>
-            <select
-              id="compare-base-snapshot"
-              value={snapshotFrom}
-              onChange={(event) => setSnapshotFrom(event.target.value)}
-              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] outline-none"
-            >
-              <option value="">{t.get('compareView.selectBaseSnapshot')}</option>
-              {snapshots.map((snapshot) => (
-                <option key={snapshot.id} value={snapshot.id}>
-                  {formatSnapshotLabel(snapshot, t)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="hidden items-center justify-center p-2 text-[var(--muted-foreground)] md:flex">
-            <ArrowRight size={18} aria-hidden="true" />
-          </div>
-
-          <div className="flex-1 space-y-1.5">
-            <label htmlFor="compare-target-snapshot" className="text-xs font-semibold text-[var(--muted-foreground)]">
-              {t.get('compareView.targetSnapshot')}
-            </label>
-            <select
-              id="compare-target-snapshot"
-              value={snapshotTo}
-              onChange={(event) => setSnapshotTo(event.target.value)}
-              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] outline-none"
-            >
-              <option value="">{t.get('compareView.selectTargetSnapshot')}</option>
-              {snapshots.map((snapshot) => (
-                <option key={snapshot.id} value={snapshot.id}>
-                  {formatSnapshotLabel(snapshot, t)}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleSnapshotCompare}
-            disabled={loading || !snapshotFrom || !snapshotTo || snapshots.length < 2}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--gold)] px-5 py-2.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90 disabled:opacity-50"
-          >
-            {loading ? (
-              <RefreshCw className="animate-spin" size={13} aria-hidden="true" />
-            ) : (
-              <GitCompare size={13} aria-hidden="true" />
-            )}
-            {t.get('compareView.compareSnapshots')}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleBaseline}
-            disabled={!snapshotTo}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-50"
-          >
-            <Star
-              size={13}
-              aria-hidden="true"
-              fill={selectedTargetSnapshot?.is_baseline ? 'currentColor' : 'none'}
-            />
-            {selectedTargetSnapshot?.is_baseline
-              ? t.get('compareView.clearBaseline')
-              : t.get('compareView.markBaseline')}
-          </button>
-        </PremiumCard>
+        <SnapshotPicker
+          t={t}
+          snapshots={snapshots}
+          fromId={snapshotFrom}
+          toId={snapshotTo}
+          onFromChange={setSnapshotFrom}
+          onToChange={setSnapshotTo}
+          loading={loading}
+          onCompare={() => void handleSnapshotCompare()}
+          onBaseline={() => void handleBaseline()}
+          isBaselineTarget={!!selectedTargetSnapshot?.is_baseline}
+        />
       )}
 
       {mode === 'snapshots' && snapshots.length < 2 && (
-        <div className="rounded-xl border border-[color-mix(in_oklch,var(--gold)_28%,var(--border))] bg-[color-mix(in_oklch,var(--gold)_7%,var(--surface))] p-4 text-xs leading-relaxed text-[var(--muted-foreground)]">
-          <strong className="text-[var(--foreground)]">{t.get('compareView.needTwoTitle')}</strong>{' '}
-          {t.get('compareView.needTwoBody')}
-        </div>
+        <NeedTwoSnapshotsHint t={t} />
       )}
 
-      {activeError && (
-        <div className="flex items-center gap-3 rounded-xl border border-[var(--coral)] bg-[color-mix(in_oklch,var(--coral)_8%,transparent)] p-4 text-xs text-[var(--coral)]">
-          <AlertCircle size={16} aria-hidden="true" />
-          <span>{activeError}</span>
-        </div>
-      )}
+      {activeError && <CompareError message={activeError} />}
 
       {activeComparison ? (
-        <div className="grid grid-cols-12 gap-6">
-          <PremiumCard className="col-span-12 p-5 lg:col-span-8">
-            <SectionHeader
-              title={t.get('compareView.deltaTitle')}
-              description={t.get(
-                mode === 'git'
-                  ? 'compareView.deltaDescGit'
-                  : 'compareView.deltaDescSnapshots',
-              )}
-            />
-            <div className="mt-3">
-              <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 5 }} accessibilityLayer>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                  <XAxis
-                    dataKey="dimension"
-                    stroke="var(--muted-foreground)"
-                    style={{ fontSize: '10px' }}
-                    tickLine={false}
-                    axisLine={false}
-                  />
-                  <YAxis stroke="var(--muted-foreground)" style={{ fontSize: '10px' }} tickLine={false} axisLine={false} />
-                  <Tooltip
-                    contentStyle={{
-                      background: 'var(--surface)',
-                      border: '1px solid var(--border)',
-                      borderRadius: '8px',
-                      fontSize: '11px',
-                    }}
-                    labelStyle={{ color: 'var(--foreground)', fontWeight: 'bold' }}
-                  />
-                  <Bar dataKey="delta" radius={[4, 4, 0, 0]}>
-                    {chartData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.delta >= 0 ? 'var(--emerald)' : 'var(--coral)'} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </PremiumCard>
-
-          <div className="col-span-12 space-y-4 lg:col-span-4">
-            <PremiumCard className="space-y-3 p-5">
-              <h4 className="text-xs font-semibold text-[var(--muted-foreground)]">
-                {t.get('compareView.summaryTitle')}
-              </h4>
-              <div className="space-y-2 text-xs leading-relaxed">
-                {summaryRows.map((item) => (
-                  <div key={item.label} className="flex justify-between border-b border-[var(--border)] pb-1.5 last:border-0">
-                    <span className="text-[var(--muted-foreground)]">{item.label}</span>
-                    <span className="font-semibold" style={{ color: item.good ? 'var(--emerald)' : 'var(--coral)' }}>
-                      {item.value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  const lines = [
-                    `# ADR: Comparación arquitectónica (${mode === 'git' ? `${selectedBranch1} → ${selectedBranch2}` : `${snapshotFrom} → ${snapshotTo}`})`,
-                    '',
-                    `- **Fecha:** ${new Date().toISOString().slice(0, 10)}`,
-                    '- **Estado:** Propuesto (APKG)',
-                    '',
-                    '## Cambios detectados',
-                    ...summaryRows.map((r) => `- **${r.label}:** ${r.value}`),
-                    '',
-                  ].join('\n');
-                  const blob = new Blob([lines], { type: 'text/markdown' });
-                  const url = URL.createObjectURL(blob);
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = `adr-compare-${Date.now()}.md`;
-                  a.click();
-                  URL.revokeObjectURL(url);
-                }}
-                className="btn-secondary w-full justify-center py-2 text-xs"
-              >
-                ADR (.md)
-              </button>
-            </PremiumCard>
-
-            <PremiumCard className="flex flex-col gap-2 p-5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--gold)]">
-                <AlertTriangle size={15} aria-hidden="true" />
-                <span>
-                  {t.get(
-                    mode === 'git'
-                      ? 'compareView.mergeRecommendation'
-                      : 'compareView.changeReading',
-                  )}
-                </span>
-              </div>
-              <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
-                {t.get(
-                  smellsDelta > 0 ? 'compareView.caution' : 'compareView.improvement',
-                )}
-              </p>
-            </PremiumCard>
-          </div>
-        </div>
+        <CompareResults
+          t={t}
+          mode={mode}
+          chartData={chartData}
+          summaryRows={summaryRows}
+          smellsDelta={smellsDelta}
+          onDownloadAdr={handleDownloadAdr}
+        />
       ) : (
-        !loading && (
-          <EmptyState
-            title={t.get(
-              mode === 'git'
-                ? 'compareView.emptyGitTitle'
-                : 'compareView.emptySnapshotTitle',
-            )}
-            description={t.get(
-              mode === 'git'
-                ? 'compareView.emptyGitDesc'
-                : 'compareView.emptySnapshotDesc',
-            )}
-            icon={mode === 'git' ? <GitBranch size={20} aria-hidden="true" /> : <Layers size={20} aria-hidden="true" />}
-          />
-        )
+        !loading && <CompareEmpty t={t} mode={mode} />
       )}
     </div>
   );
