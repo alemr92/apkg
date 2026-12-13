@@ -8,7 +8,19 @@ import {
   BadgeCheck,
 } from 'lucide-react';
 import { useDashboardStore } from '@/state/dashboardStore';
-import type { AnalysisModel } from '@/types';
+import type { AnalysisModel, Entity, Method } from '@/types';
+
+interface EntityInsight {
+  id?: string;
+  type?: string;
+  title?: string;
+  description?: string;
+}
+
+type SheetEntity = Entity & {
+  insights?: EntityInsight[];
+  description?: string | { summary?: string };
+};
 
 interface EntityDetailSheetProps {
   model: AnalysisModel;
@@ -41,14 +53,15 @@ const TYPE_LABELS = {
  * - Scrollable content
  */
 
-function findEntity(model: AnalysisModel, name: string) {
+function findEntity(model: AnalysisModel, name: string): SheetEntity | null {
   if (!model?.entities) return null;
-  return [
+  const found = [
     ...(model.entities?.controllers || []),
     ...(model.entities?.services || []),
     ...(model.entities?.repositories || []),
     ...(model.entities?.dtos || []),
-  ].find((e: any) => e.name === name);
+  ].find((e: Entity) => e.name === name);
+  return (found ?? null) as SheetEntity | null;
 }
 
 export function EntityDetailSheet({ model, entityName: initialEntity, isOpen: initialOpen, onClose }: EntityDetailSheetProps) {
@@ -184,8 +197,8 @@ export function EntityDetailSheet({ model, entityName: initialEntity, isOpen: in
                     <p className="text-xs text-slate-600 dark:text-slate-400 mb-1">Description</p>
                     <p className="text-sm text-slate-700 dark:text-slate-300">
                       {typeof entity.description === 'object' && entity.description !== null
-                        ? ((entity.description as any).summary || '')
-                        : String(entity.description)}
+                        ? (entity.description as { summary?: string }).summary || ''
+                        : String(entity.description ?? '')}
                     </p>
                   </div>
                 )}
@@ -196,15 +209,15 @@ export function EntityDetailSheet({ model, entityName: initialEntity, isOpen: in
             {activeTab === 'methods' && (
               <div className="space-y-2">
                 {entityMethods.length > 0 ? (
-                  entityMethods.map((method: any, idx) => (
+                  entityMethods.map((method: Method | string, idx) => (
                     <div key={idx} className="rounded-lg border border-slate-200 dark:border-slate-800 p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer">
                       <div className="flex items-start gap-2">
                         <Code className="h-4 w-4 text-slate-400 flex-shrink-0 mt-0.5" />
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
-                            {method.name || method}
+                            {typeof method === 'string' ? method : method.name}
                           </p>
-                          {method.signature && (
+                          {typeof method !== 'string' && method.signature && (
                             <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                               {method.signature}
                             </p>
@@ -225,7 +238,7 @@ export function EntityDetailSheet({ model, entityName: initialEntity, isOpen: in
             {activeTab === 'dependencies' && (
               <div className="space-y-2">
                 {entityDependencies.length > 0 ? (
-                  entityDependencies.map((dep: any, idx) => (
+                  entityDependencies.map((dep: string | { name?: string }, idx) => (
                     <div key={idx} className="rounded-lg border border-slate-200 dark:border-slate-800 p-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
                       <div className="flex items-center justify-between">
                         <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
@@ -246,8 +259,8 @@ export function EntityDetailSheet({ model, entityName: initialEntity, isOpen: in
             {/* Insights Tab */}
             {activeTab === 'insights' && (
               <div className="space-y-3">
-                  {(entity as any).insights && Array.isArray((entity as any).insights) && (entity as any).insights.length > 0 ? (
-                  (entity as any).insights.map((insight: any) => (
+                  {entity.insights && Array.isArray(entity.insights) && entity.insights.length > 0 ? (
+                  entity.insights.map((insight: EntityInsight) => (
                     <div key={insight.id} className={`rounded-lg border-l-4 p-3 ${
                       insight.type === 'warning'
                         ? 'border-l-amber-500 bg-amber-50 dark:bg-amber-950/20'
