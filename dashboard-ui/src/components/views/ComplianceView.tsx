@@ -46,8 +46,8 @@ const DIMENSION_META: Record<string, { labelKey: string; descriptionKey: string;
 
 function toNumber(value: unknown): number {
   if (typeof value === 'number') return value;
-  if (value && typeof value === 'object' && 'score' in (value as any)) {
-    return Number((value as any).score) || 0;
+  if (value && typeof value === 'object' && 'score' in value) {
+    return Number((value as { score?: unknown }).score) || 0;
   }
   return Number(value) || 0;
 }
@@ -77,7 +77,7 @@ export function ComplianceView({ model }: ComplianceViewProps) {
   const [pdfError, setPdfError] = useState('');
 
   const dimensions = useMemo(() => {
-    const raw = (model as any)?.architecture_analysis?.score?.dimensions || {};
+    const raw = (model?.architecture_analysis?.score?.dimensions || {}) as Record<string, unknown>;
     return Object.entries(DIMENSION_META)
       .filter(([key]) => raw[key] !== undefined && raw[key] !== null)
       .map(([key, meta]) => {
@@ -95,22 +95,29 @@ export function ComplianceView({ model }: ComplianceViewProps) {
   }, [model, t]);
 
   const smells = useMemo(() => {
-    const list = (model as any)?.smell_analysis?.smells;
+    const list = model?.smell_analysis?.smells;
     return Array.isArray(list) ? list : [];
   }, [model]);
 
   const criticalCount = useMemo(
-    () => smells.filter((smell: any) => smell.severity === 'critical').length,
+    () =>
+      smells.filter(
+        (smell) => (smell as { severity?: string }).severity === 'critical',
+      ).length,
     [smells],
   );
 
-  const graph = (model as any)?.architecture_analysis?.graph || {};
-  const classes = (model as any)?.universal?.classes?.length || 0;
+  const graph = (model?.architecture_analysis?.graph ?? {}) as {
+    num_nodes?: number;
+    num_edges?: number;
+    num_cycles?: number;
+  };
+  const classes = model?.universal?.classes?.length || 0;
   const endpoints =
-    (Array.isArray((model as any)?.endpoints) ? (model as any).endpoints.length : 0) ||
-    (model as any)?.summary?.endpointCount ||
-    (model as any)?.entities?.controllers?.reduce(
-      (total: number, controller: any) => total + (controller.endpoints?.length || 0),
+    (Array.isArray(model?.endpoints) ? model.endpoints.length : 0) ||
+    (model?.summary as { endpointCount?: number } | undefined)?.endpointCount ||
+    model?.entities?.controllers?.reduce(
+      (total: number, controller) => total + (controller.endpoints?.length || 0),
       0,
     ) ||
     0;
@@ -133,8 +140,8 @@ export function ComplianceView({ model }: ComplianceViewProps) {
       anchor.download = `${projectId}-resumen.pdf`;
       anchor.click();
       URL.revokeObjectURL(url);
-    } catch (err: any) {
-      setPdfError(err?.message || t.get('complianceView.pdfError'));
+    } catch (err) {
+      setPdfError(err instanceof Error ? err.message : t.get('complianceView.pdfError'));
     } finally {
       setGenerating(false);
     }
