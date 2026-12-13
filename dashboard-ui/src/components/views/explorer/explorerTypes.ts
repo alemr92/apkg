@@ -1,4 +1,5 @@
 import type { useTranslation } from '@/hooks/useTranslation';
+import type { AnalysisModel, Entity } from '@/types';
 
 export type Translator = ReturnType<typeof useTranslation>['t'];
 
@@ -16,8 +17,13 @@ export interface ViewNode {
   technology: string;
   tags: string[];
   children: ViewNode[];
-  properties: Record<string, any>;
-  metrics: Record<string, any>;
+  properties: Record<string, unknown>;
+  metrics: Record<string, unknown>;
+}
+
+interface ExplorerEntity extends Entity {
+  lines_of_code?: number;
+  coupling?: number;
 }
 
 export interface ViewEdge {
@@ -35,7 +41,7 @@ export interface ArchitectureViewData {
   nodes: ViewNode[];
   edges: ViewEdge[];
   layout: string;
-  properties: Record<string, any>;
+  properties: Record<string, unknown>;
 }
 
 export const VIEW_ORDER = [
@@ -138,23 +144,24 @@ export function inStaticMode(): boolean {
   }
 }
 
-export function entityList(model: any, key: string): any[] {
-  const value = model?.entities?.[key];
-  return Array.isArray(value) ? value : [];
+export function entityList(model: AnalysisModel | null | undefined, key: string): ExplorerEntity[] {
+  const value = (model?.entities as unknown as Record<string, unknown> | undefined)?.[key];
+  return Array.isArray(value) ? (value as ExplorerEntity[]) : [];
 }
 
 
 
-export function projectNameOf(model: any, fallback: string): string {
+export function projectNameOf(model: AnalysisModel | null | undefined, fallback: string): string {
+  const summary = model?.summary as { project_name?: string } | undefined;
   return (
     model?.metadata?.project_name ||
     model?.project_name ||
-    model?.summary?.project_name ||
+    summary?.project_name ||
     fallback
   );
 }
 
-export function buildLocalViewData(viewType: string, model: any, t: Translator): ArchitectureViewData {
+export function buildLocalViewData(viewType: string, model: AnalysisModel | null | undefined, t: Translator): ArchitectureViewData {
   const groups: Array<[string, string, string]> = [
     ['controllers', 'controller', t.get('architectureExplorerView.technologies.controllers')],
     ['services', 'service', t.get('architectureExplorerView.technologies.services')],
@@ -244,7 +251,7 @@ export function safeLabel(value: unknown): string {
   return String(value ?? '').replace(/["\n\r]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-export function resolveNodeLabel(node: ViewNode, model: any, t: Translator): string {
+export function resolveNodeLabel(node: ViewNode, model: AnalysisModel | null | undefined, t: Translator): string {
   const label = safeLabel(node.label);
   if (node.id === 'project' || node.type === 'system') {
     const candidate = label.toLowerCase();
