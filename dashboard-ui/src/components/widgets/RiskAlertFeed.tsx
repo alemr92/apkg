@@ -10,6 +10,32 @@ interface RiskAlertFeedProps {
   model?: AnalysisModel;
 }
 
+interface RawRisk {
+  id?: string;
+  type?: string;
+  severity?: string;
+  description?: string;
+  title?: string;
+  message?: string;
+  entity?: string;
+  component?: string;
+  affected_entity?: string;
+}
+
+type AlertSeverity = 'critical' | 'high' | 'medium' | 'low';
+
+interface RiskAlert {
+  id: string;
+  severity: AlertSeverity;
+  title: string;
+  type: string | null;
+  component: string | null;
+}
+
+function asRiskArray(value: unknown): RawRisk[] | null {
+  return Array.isArray(value) ? (value as RawRisk[]) : null;
+}
+
 const SEVERITY_ICONS: Record<string, typeof Info> = {
   critical: AlertTriangle,
   high: AlertCircle,
@@ -30,27 +56,26 @@ export function RiskAlertFeed({ model }: RiskAlertFeedProps) {
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
   const { t } = useTranslation();
 
-  const { alerts, total } = useMemo(() => {
-    const smellAnalysis = (model as any)?.smell_analysis;
-    let risks: any[] =
-      (Array.isArray(smellAnalysis?.smells) && smellAnalysis.smells) ||
-      (model as any)?.architecture_analysis?.smells?.detected ||
-      (model as any)?.architecture_analysis?.smells?.smells ||
-      (model as any)?.risks ||
-      model?.summary?.risks ||
+  const { alerts, total } = useMemo((): { alerts: RiskAlert[]; total: number } => {
+    const archSmells = model?.architecture_analysis?.smells as
+      | { detected?: unknown; smells?: unknown }
+      | undefined;
+    const rawModel = model as unknown as { risks?: unknown } | undefined;
+    const risks: RawRisk[] =
+      asRiskArray(model?.smell_analysis?.smells) ||
+      asRiskArray(archSmells?.detected) ||
+      asRiskArray(archSmells?.smells) ||
+      asRiskArray(rawModel?.risks) ||
+      asRiskArray(model?.summary?.risks) ||
       [];
 
-    if (!Array.isArray(risks) || risks.length === 0) return { alerts: [], total: 0 };
+    if (risks.length === 0) return { alerts: [], total: 0 };
 
-    const normalized = risks.map((r: any, i: number) => {
+    const normalized: RiskAlert[] = risks.map((r, i: number) => {
       const severity = String(r.severity || 'medium').toLowerCase();
       return {
         id: r.id || `${r.type || 'smell'}-${r.entity || i}-${i}`,
-        severity: (['critical', 'high', 'medium', 'low'].includes(severity) ? severity : 'medium') as
-          | 'critical'
-          | 'high'
-          | 'medium'
-          | 'low',
+        severity: (['critical', 'high', 'medium', 'low'].includes(severity) ? severity : 'medium') as AlertSeverity,
         title: r.description || r.title || r.message || r.type || t.get('riskFeed.fallback'),
         type: r.type || null,
         component: r.entity || r.component || r.affected_entity || null,
