@@ -14,6 +14,12 @@ import {
   Radio,
   HardDrive,
 } from 'lucide-react';
+import type { AnalysisModel, Entity } from '@/types';
+
+interface RawRelation {
+  from?: string;
+  to?: string;
+}
 
 export interface TopologyNode {
   id: string;
@@ -41,9 +47,15 @@ export const ICON_MAP: Record<string, typeof Globe> = {
 };
 
 /** Add edges from model.relations (internal calls), not Java imports. */
-export function addInternalRelations(model: any, nodes: TopologyNode[], edges: Edge[], prefix: string, edgePrefix: string) {
-  const add = (relations: any[] | undefined) => {
-    (relations || []).forEach((rel: any, i: number) => {
+export function addInternalRelations(
+  relations: { calls?: RawRelation[]; dependencies?: RawRelation[] } | undefined,
+  nodes: TopologyNode[],
+  edges: Edge[],
+  prefix: string,
+  edgePrefix: string,
+) {
+  const add = (rels: RawRelation[] | undefined) => {
+    (rels || []).forEach((rel, i: number) => {
       const srcId = `${prefix}_${rel.from || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
       const tgtId = `${prefix}_${rel.to || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
       if (nodes.some(n => n.id === srcId) && nodes.some(n => n.id === tgtId) && srcId !== tgtId) {
@@ -54,12 +66,25 @@ export function addInternalRelations(model: any, nodes: TopologyNode[], edges: E
       }
     });
   };
-  add(model?.relations?.calls);
-  add(model?.relations?.dependencies);
+  add(relations?.calls);
+  add(relations?.dependencies);
 }
 
-export function buildSystemNodes(model: any) {
-  const entities = model?.entities || {};
+function modelRelations(model: AnalysisModel | null | undefined): { calls?: RawRelation[]; dependencies?: RawRelation[] } | undefined {
+  return (model as unknown as { relations?: { calls?: RawRelation[]; dependencies?: RawRelation[] } } | null | undefined)
+    ?.relations;
+}
+
+function modelEntities(model: AnalysisModel | null | undefined): Record<string, Entity[]> {
+  return (model?.entities ?? {}) as Record<string, Entity[]>;
+}
+
+function methodCountOf(item: Entity): number {
+  return Array.isArray(item.methods) ? item.methods.length : (parseInt(String(item.methods ?? 0)) || 0);
+}
+
+export function buildSystemNodes(model: AnalysisModel | null | undefined) {
+  const entities = modelEntities(model);
   const types = [
     { key: 'controllers', accent: 'violet', icon: 'Server', techKey: 'controller' },
     { key: 'services', accent: 'sky', icon: 'Lock', techKey: 'service' },
@@ -76,14 +101,14 @@ export function buildSystemNodes(model: any) {
   types.forEach((t) => {
     const items = entities[t.key] || [];
     if (items.length === 0) return;
-    items.slice(0, 10).forEach((item: any, i: number) => {
+    items.slice(0, 10).forEach((item: Entity, i: number) => {
       const id = `sys_${item.name || `${t.key}_${i}`}`.replace(/[^a-zA-Z0-9_]/g, '_');
       nodes.push({
         id, label: item.name || id, techKey: t.techKey,
         icon: ICON_MAP[t.icon] || Server, accent: t.accent,
         description: item.package || undefined,
         loc: item.LOC || 0,
-        methodCount: Array.isArray(item.methods) ? item.methods.length : (parseInt(item.methods) || 0),
+        methodCount: methodCountOf(item),
         dependencies: item.dependencies || [],
       });
       positions[id] = { x: 50 + col * 340, y: 50 + i * 130 };
@@ -92,7 +117,7 @@ export function buildSystemNodes(model: any) {
   });
   types.forEach((t) => {
     const items = entities[t.key] || [];
-    items.slice(0, 10).forEach((item: any) => {
+    items.slice(0, 10).forEach((item: Entity) => {
       const srcId = `sys_${item.name || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
       (item.dependencies || []).forEach((dep: string) => {
         const depId = `sys_${dep}`.replace(/[^a-zA-Z0-9_]/g, '_');
@@ -102,12 +127,12 @@ export function buildSystemNodes(model: any) {
       });
     });
   });
-  addInternalRelations(model, nodes, edges, 'sys', 'se');
+  addInternalRelations(modelRelations(model), nodes, edges, 'sys', 'se');
   return { nodes, positions, edges };
 }
 
-export function buildLayerNodes(model: any) {
-  const entities = model?.entities || {};
+export function buildLayerNodes(model: AnalysisModel | null | undefined) {
+  const entities = modelEntities(model);
   const types = [
     { key: 'controllers', accent: 'violet', icon: 'Server', techKey: 'controller' },
     { key: 'services', accent: 'sky', icon: 'Lock', techKey: 'service' },
@@ -120,14 +145,14 @@ export function buildLayerNodes(model: any) {
 
   types.forEach((t, colIdx) => {
     const items = entities[t.key] || [];
-    items.slice(0, 8).forEach((item: any, i: number) => {
+    items.slice(0, 8).forEach((item: Entity, i: number) => {
       const id = `layer_${item.name || `${t.key}_${i}`}`.replace(/[^a-zA-Z0-9_]/g, '_');
       nodes.push({
         id, label: item.name || id, techKey: t.techKey,
         icon: ICON_MAP[t.icon] || Server, accent: t.accent,
         description: item.package || undefined,
         loc: item.LOC || 0,
-        methodCount: Array.isArray(item.methods) ? item.methods.length : (parseInt(item.methods) || 0),
+        methodCount: methodCountOf(item),
         dependencies: item.dependencies || [],
       });
       positions[id] = { x: 50 + colIdx * 340, y: 50 + i * 130 };
@@ -136,7 +161,7 @@ export function buildLayerNodes(model: any) {
 
   types.forEach((t) => {
     const items = entities[t.key] || [];
-    items.slice(0, 8).forEach((item: any) => {
+    items.slice(0, 8).forEach((item: Entity) => {
       const srcId = `layer_${item.name || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
       (item.dependencies || []).forEach((dep: string) => {
         const depId = `layer_${dep}`.replace(/[^a-zA-Z0-9_]/g, '_');
@@ -146,15 +171,15 @@ export function buildLayerNodes(model: any) {
       });
     });
   });
-  addInternalRelations(model, nodes, edges, 'layer', 'le');
+  addInternalRelations(modelRelations(model), nodes, edges, 'layer', 'le');
   return { nodes, positions, edges };
 }
 
-export function buildComponentNodes(model: any) {
-  const entities = model?.entities || {};
-  const allItems: any[] = [];
-  Object.entries(entities).forEach(([kind, items]: [string, any]) => {
-    (items || []).slice(0, 30).forEach((item: any) => {
+export function buildComponentNodes(model: AnalysisModel | null | undefined) {
+  const entities = modelEntities(model);
+  const allItems: Array<Entity & { _kind: string }> = [];
+  Object.entries(entities).forEach(([kind, items]) => {
+    (items || []).slice(0, 30).forEach((item: Entity) => {
       allItems.push({ ...item, _kind: kind });
     });
   });
@@ -178,12 +203,12 @@ export function buildComponentNodes(model: any) {
       icon: ICON_MAP[iconKey] || Server, accent: accentMap[kind] || 'sky',
       description: item.package || undefined,
       loc: item.LOC || 0,
-      methodCount: Array.isArray(item.methods) ? item.methods.length : (parseInt(item.methods) || 0),
+      methodCount: methodCountOf(item),
       dependencies: item.dependencies || [],
     });
     positions[id] = { x: 50 + (i % 5) * 320, y: 50 + Math.floor(i / 5) * 180 };
   });
-  ((model as any)?.relations?.calls || []).slice(0, 50).forEach((rel: any, i: number) => {
+  (modelRelations(model)?.calls || []).slice(0, 50).forEach((rel, i: number) => {
     const srcId = `comp_${rel.from || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
     const tgtId = `comp_${rel.to || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
     if (nodes.some(n => n.id === srcId) && nodes.some(n => n.id === tgtId)) {
