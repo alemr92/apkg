@@ -1,26 +1,23 @@
 import { useMemo, useState } from 'react';
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, Search, ShieldAlert } from 'lucide-react';
-import { ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { Drawer2026, DrawerSection } from '../ui/Drawer2026.tsx';
 import { usePagination } from '@/hooks/usePagination';
 import { Pagination } from '@/components/ui/Pagination';
 import type { AnalysisModel } from '@/types';
 import { EmptyState, PageHeader, PremiumCard, StatusPill } from '@/components/premium';
-import { FindingProvenance } from '@/components/shared/FindingProvenance';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useViewFilters } from '@/hooks/useViewFilters';
+import {
+  QualitySignals,
+  RiskDetailDrawer,
+  RiskStats,
+  SEVERITY_COLORS,
+  SEVERITY_KEYS,
+  SeverityDistribution,
+} from './risks/Panels';
 
 interface RisksViewProps {
   model: AnalysisModel;
 }
-
-const SEVERITY_COLORS: Record<string, string> = {
-  critical: 'var(--coral)',
-  high: 'var(--gold)',
-  medium: 'var(--sky)',
-  low: 'var(--teal)',
-  info: 'var(--muted-foreground)',
-};
 
 const SMELL_KEYS: Record<string, string> = {
   layer_violation: 'risksView.smells.layer_violation',
@@ -35,8 +32,6 @@ const SMELL_KEYS: Record<string, string> = {
   excessive_dependencies: 'risksView.smells.excessive_dependencies',
   security_vulnerability: 'risksView.smells.security_vulnerability',
 };
-
-const SEVERITY_KEYS = ['critical', 'high', 'medium', 'low', 'info'];
 
 export function RisksView({ model }: RisksViewProps) {
   const { t } = useTranslation();
@@ -171,187 +166,38 @@ export function RisksView({ model }: RisksViewProps) {
         }
       />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {[
+      <RiskStats
+        stats={[
           { label: t.get('risksView.stats.total'), value: risks.length, color: 'var(--foreground)' },
           { label: t.get('risksView.stats.critical'), value: counts.critical || 0, color: 'var(--coral)' },
           { label: t.get('risksView.stats.medium'), value: counts.medium || 0, color: 'var(--sky)' },
           { label: t.get('risksView.stats.affected'), value: affectedEntities, color: 'var(--gold)' },
-        ].map((stat) => (
-          <PremiumCard key={stat.label} className="p-4">
-            <p className="text-xs text-[var(--muted-foreground)]">{stat.label}</p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums" style={{ color: stat.color }}>
-              {stat.value}
-            </p>
-          </PremiumCard>
-        ))}
-      </div>
+        ]}
+      />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2" data-testid="quality-signals">
-        <PremiumCard className="p-5">
-          <h3 className="text-sm font-semibold text-[var(--foreground)]">
-            {t.get('risksView.quality.duplicationTitle')}
-          </h3>
-          <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-            {t.get('risksView.quality.duplicationDesc')}
-          </p>
-          {duplicationAnalysis === null || duplicationAnalysis === undefined ? (
-            <p className="mt-3 text-xs text-[var(--muted-foreground)]">
-              {t.get('risksView.quality.duplicationUnavailable')}
-            </p>
-          ) : (
-            <>
-              <div className="mt-3 flex flex-wrap items-baseline gap-3">
-                <span className="text-2xl font-semibold tabular-nums text-[var(--foreground)]">
-                  {Number(duplicationAnalysis.duplication_pct || 0).toFixed(2)}%
-                </span>
-                <span className="text-xs text-[var(--muted-foreground)]">
-                  {t.get('risksView.quality.duplicationPct')}
-                </span>
-                <span className="text-xs text-[var(--muted-foreground)]">
-                  {t.replace(t.get('risksView.quality.duplicationBlocks'), {
-                    count: duplicationBlocks.length,
-                  })}
-                </span>
-              </div>
-              {duplicationBlocks.length === 0 ? (
-                <p className="mt-3 text-xs text-[var(--muted-foreground)]">
-                  {t.get('risksView.quality.duplicationEmpty')}
-                </p>
-              ) : (
-                <ul className="mt-3 space-y-1.5">
-                  {duplicationBlocks.slice(0, 3).map((block, index) => (
-                    <li
-                      key={`${block.file_a}-${block.start_line_a}-${index}`}
-                      className="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 font-mono text-[10px] text-[var(--foreground)]"
-                    >
-                      {t.replace(t.get('risksView.quality.blockLocation'), {
-                        a: block.file_a || t.get('risksView.quality.noFile'),
-                        la: block.start_line_a ?? '?',
-                        b: block.file_b || t.get('risksView.quality.noFile'),
-                        lb: block.start_line_b ?? '?',
-                      })}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
-          )}
-        </PremiumCard>
-
-        <PremiumCard className="p-5">
-          <h3 className="text-sm font-semibold text-[var(--foreground)]">
-            {t.get('risksView.quality.deadCodeTitle')}
-          </h3>
-          <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-            {t.get('risksView.quality.deadCodeDesc')}
-          </p>
-          {deadCodeAnalysis === null || deadCodeAnalysis === undefined ? (
-            <p className="mt-3 text-xs text-[var(--muted-foreground)]">
-              {t.get('risksView.quality.deadCodeUnavailable')}
-            </p>
-          ) : (
-            <>
-              <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-2xl font-semibold tabular-nums text-[var(--foreground)]">
-                  {deadCodeFindings.length}
-                </span>
-                <span className="text-xs text-[var(--muted-foreground)]">
-                  {t.get('risksView.quality.deadCodeCount')}
-                </span>
-              </div>
-              {deadCodeFindings.length === 0 ? (
-                <p className="mt-3 text-xs text-[var(--muted-foreground)]">
-                  {t.get('risksView.quality.deadCodeEmpty')}
-                </p>
-              ) : (
-                <ul className="mt-3 space-y-1.5">
-                  {deadCodeFindings.slice(0, 5).map((finding, index) => (
-                    <li
-                      key={`${finding.symbol}-${index}`}
-                      className="flex items-center justify-between gap-2 rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1"
-                    >
-                      <span className="truncate font-mono text-[11px] text-[var(--foreground)]">
-                        {finding.symbol}
-                      </span>
-                      <span className="shrink-0 font-mono text-[10px] text-[var(--muted-foreground)]">
-                        {finding.file ? `${finding.file}${finding.line ? `:${finding.line}` : ''}` : '—'}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
-          )}
-        </PremiumCard>
-      </div>
+      <QualitySignals
+        t={t}
+        duplicationPct={
+          duplicationAnalysis === null || duplicationAnalysis === undefined
+            ? null
+            : Number(duplicationAnalysis.duplication_pct || 0)
+        }
+        duplicationBlocks={duplicationBlocks}
+        deadCodeCount={
+          deadCodeAnalysis === null || deadCodeAnalysis === undefined ? null : deadCodeFindings.length
+        }
+        deadCodeFindings={deadCodeFindings}
+      />
 
       <div className="grid grid-cols-12 gap-4">
-        <PremiumCard className="col-span-12 p-5 lg:col-span-4">
-          <h3 className="text-sm font-semibold text-[var(--foreground)]">
-            {t.get('risksView.distributionTitle')}
-          </h3>
-          {donutData.length === 0 ? (
-            <p className="mt-4 text-xs text-[var(--muted-foreground)]">
-              {t.get('risksView.distributionEmpty')}
-            </p>
-          ) : (
-            <>
-              <div className="mx-auto mt-2 max-w-[220px]">
-                <ResponsiveContainer width="100%" height={170}>
-                  <PieChart accessibilityLayer>
-                    <Pie
-                      data={donutData}
-                      innerRadius={44}
-                      outerRadius={70}
-                      paddingAngle={2}
-                      dataKey="value"
-                      stroke="none"
-                      isAnimationActive={false}
-                      onClick={(entry: any) => {
-                        if (entry?.key) {
-                          setSeverityFilter((prev) => (prev === entry.key ? 'all' : entry.key));
-                        }
-                      }}
-                    >
-                      {donutData.map((entry) => (
-                        <Cell key={entry.name} fill={entry.color} className="cursor-pointer" />
-                      ))}
-                    </Pie>
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <div className="mt-2 flex flex-wrap justify-center gap-1.5">
-                {donutData.map((entry) => {
-                  const active = severityFilter === entry.key;
-                  return (
-                    <button
-                      key={entry.key}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() =>
-                        setSeverityFilter((prev) => (prev === entry.key ? 'all' : entry.key))
-                      }
-                      className="flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] transition-colors"
-                      style={{
-                        borderColor: active ? entry.color : 'var(--border)',
-                        background: active
-                          ? `color-mix(in oklch, ${entry.color} 16%, transparent)`
-                          : 'var(--surface-muted)',
-                        color: 'var(--foreground)',
-                      }}
-                    >
-                      <span className="h-2 w-2 rounded-full" style={{ background: entry.color }} aria-hidden="true" />
-                      <span className="text-[var(--muted-foreground)]">
-                        {entry.name} <strong className="text-[var(--foreground)]">{entry.value}</strong>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          )}
-        </PremiumCard>
+        <SeverityDistribution
+          t={t}
+          donutData={donutData}
+          severityFilter={severityFilter}
+          onToggleSeverity={(key) =>
+            setSeverityFilter((prev) => (prev === key ? 'all' : key))
+          }
+        />
 
         <PremiumCard className="col-span-12 p-5 lg:col-span-8">
           <div className="flex flex-wrap items-center gap-3">
@@ -489,134 +335,12 @@ export function RisksView({ model }: RisksViewProps) {
         </PremiumCard>
       </div>
 
-      <Drawer2026
-        open={!!selectedRisk}
+      <RiskDetailDrawer
+        t={t}
+        risk={selectedRisk}
         onClose={() => setSelectedRisk(null)}
-        title={selectedRisk?.typeLabel || t.get('risksView.drawer.detailTitle')}
-        width={520}
-      >
-        {selectedRisk && (
-          <div className="space-y-4">
-            <DrawerSection label={t.get('risksView.drawer.severity')}>
-              <StatusPill
-                tone={
-                  selectedRisk.severity === 'critical'
-                    ? 'coral'
-                    : selectedRisk.severity === 'high'
-                      ? 'gold'
-                      : selectedRisk.severity === 'medium'
-                        ? 'sky'
-                        : 'teal'
-                }
-              >
-                {t.get(`risksView.severities.${selectedRisk.severity}`)}
-              </StatusPill>
-            </DrawerSection>
-
-            {selectedRisk.metrics?.confidence && (
-              <DrawerSection label="Confidence / Confianza">
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusPill
-                    tone={
-                      selectedRisk.metrics.confidence === 'high'
-                        ? 'emerald'
-                        : selectedRisk.metrics.confidence === 'medium'
-                          ? 'gold'
-                          : 'neutral'
-                    }
-                  >
-                    {String(selectedRisk.metrics.confidence).toUpperCase()}
-                  </StatusPill>
-                  {selectedRisk.metrics.confidence_reason && (
-                    <span className="text-xs text-[var(--muted-foreground)]">
-                      {String(selectedRisk.metrics.confidence_reason)}
-                    </span>
-                  )}
-                </div>
-              </DrawerSection>
-            )}
-
-            <DrawerSection label={t.get('risksView.drawer.entity')}>
-              <p className="break-all font-mono text-sm text-[var(--gold)]">{selectedRisk.component}</p>
-            </DrawerSection>
-
-            {selectedRisk.filePath && (
-              <DrawerSection label={t.get('risksView.drawer.file')}>
-                <p className="break-all font-mono text-xs text-[var(--foreground)]">{selectedRisk.filePath}</p>
-              </DrawerSection>
-            )}
-
-            <DrawerSection label={t.get('topbar.provenanceTitle')}>
-              <FindingProvenance
-                analyzer={selectedRisk.analyzer || selectedRisk.metrics?.analyzer || 'apkg.smells'}
-                version={selectedRisk.metrics?.version || null}
-                rule={selectedRisk.rule || selectedRisk.type || null}
-                file={selectedRisk.filePath}
-                startLine={selectedRisk.source_span?.start_line ?? selectedRisk.line ?? null}
-                endLine={selectedRisk.source_span?.end_line ?? null}
-              />
-            </DrawerSection>
-
-            <DrawerSection label={t.get('risksView.drawer.description')}>
-              <p className="text-sm leading-relaxed text-[var(--muted-foreground)]">
-                {selectedRisk.description || t.get('risksView.drawer.descriptionFallback')}
-              </p>
-            </DrawerSection>
-
-            {selectedRisk.metrics?.details?.affected_nodes?.length > 0 && (
-              <DrawerSection label={t.get('risksView.drawer.nodes')}>
-                <div className="space-y-1.5">
-                  {selectedRisk.metrics.details.affected_nodes.map((node: string) => (
-                    <div
-                      key={node}
-                      className="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 font-mono text-xs text-[var(--foreground)]"
-                    >
-                      {node}
-                    </div>
-                  ))}
-                </div>
-              </DrawerSection>
-            )}
-
-            <DrawerSection label={t.get('risksView.drawer.recommendation')}>
-              {selectedRisk.recommendation ? (
-                <div className="space-y-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-xs leading-relaxed text-[var(--foreground)]">
-                  {String(selectedRisk.recommendation)
-                    .split('\n')
-                    .filter(Boolean)
-                    .map((line: string, index: number) => (
-                      <p key={index}>{line}</p>
-                    ))}
-                </div>
-              ) : (
-                <p className="text-sm text-[var(--muted-foreground)]">
-                  {t.get('risksView.drawer.recommendationFallback')}
-                </p>
-              )}
-            </DrawerSection>
-
-            <div className="flex gap-2 border-t border-[var(--border)] pt-2">
-              <button
-                type="button"
-                onClick={() => handleMarkReviewed(selectedRisk)}
-                className="flex-1 rounded-lg bg-[var(--gold)] px-3 py-1.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90"
-              >
-                {t.get('risksView.drawer.markReviewed')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedRisk(null)}
-                className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
-              >
-                {t.get('risksView.drawer.close')}
-              </button>
-            </div>
-            <p className="text-[10px] leading-relaxed text-[var(--muted-foreground)]">
-              {t.get('risksView.drawer.reviewNote')}
-            </p>
-          </div>
-        )}
-      </Drawer2026>
+        onMarkReviewed={() => handleMarkReviewed(selectedRisk)}
+      />
     </div>
   );
 }
