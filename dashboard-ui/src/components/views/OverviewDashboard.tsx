@@ -92,26 +92,28 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
   const setActiveSection = useDashboardStore((s) => s.setActiveSection);
   const { t } = useTranslation();
 
-  const semgrep = (model as any)?.semgrep_status as
-    | { available?: boolean; error?: string }
-    | undefined;
+  const semgrep = (model as unknown as { semgrep_status?: { available?: boolean; error?: string } })
+    ?.semgrep_status;
 
-  const scoreRaw = (model as any)?.architecture_analysis?.score?.overall;
+  const scoreRaw = model?.architecture_analysis?.score?.overall;
   const score = typeof scoreRaw === 'number' && Number.isFinite(scoreRaw) ? scoreRaw : null;
   const band = scoreBand(score, t);
 
-  const metadata = (model as any)?.metadata;
+  const metadata = model?.metadata as
+    | { project_name?: string; generated_at?: string; detection?: { language?: { name?: string } } }
+    | undefined;
   const projectName =
     metadata?.project_name ||
-    (model as any)?.project_name ||
-    (summary as any)?.projectName ||
+    model?.project_name ||
+    summary?.projectName ||
     t.get('overviewView.projectFallback');
   const language = metadata?.detection?.language?.name || null;
   const generatedAt = metadata?.generated_at ? new Date(metadata.generated_at) : null;
-  const branch = (model as any)?.git?.current_branch || null;
-  const classes = (model as any)?.universal?.classes?.length || 0;
-  const endpoints = (model as any)?.endpoints?.length || 0;
-  const services = (model as any)?.entities?.services?.length || 0;
+  const branch =
+    (model as unknown as { git?: { current_branch?: string } })?.git?.current_branch || null;
+  const classes = model?.universal?.classes?.length || 0;
+  const endpoints = model?.endpoints?.length || 0;
+  const services = model?.entities?.services?.length || 0;
 
   const metaItems = [
     language ? { label: t.get('overviewView.language'), value: language } : null,
