@@ -11,6 +11,7 @@ import { Drawer2026, DrawerSection } from '../../ui/Drawer2026.tsx';
 import { EmptyState, PremiumCard, StatusPill } from '@/components/premium';
 import { FindingProvenance } from '@/components/shared/FindingProvenance';
 import { useTranslation } from '@/hooks/useTranslation';
+import type { RiskItem } from '../RisksView';
 
 type Translator = ReturnType<typeof useTranslation>['t'];
 
@@ -217,7 +218,7 @@ export function SeverityDistribution({
                   dataKey="value"
                   stroke="none"
                   isAnimationActive={false}
-                  onClick={(entry: any) => {
+                  onClick={(entry: { key?: string } | null) => {
                     if (entry?.key) onToggleSeverity(entry.key);
                   }}
                 >
@@ -262,7 +263,7 @@ export function SeverityDistribution({
 
 interface RiskDetailDrawerProps {
   t: Translator;
-  risk: any;
+  risk: RiskItem | null;
   onClose: () => void;
   onMarkReviewed: () => void;
 }
@@ -332,7 +333,7 @@ export function RiskDetailDrawer({ t, risk, onClose, onMarkReviewed }: RiskDetai
               version={risk.metrics?.version || null}
               rule={risk.type || null}
               file={risk.filePath}
-              startLine={risk.metrics?.source_span?.start_line ?? risk.line ?? null}
+              startLine={risk.metrics?.source_span?.start_line ?? null}
               endLine={risk.metrics?.source_span?.end_line ?? null}
             />
           </DrawerSection>
@@ -343,10 +344,10 @@ export function RiskDetailDrawer({ t, risk, onClose, onMarkReviewed }: RiskDetai
             </p>
           </DrawerSection>
 
-          {risk.metrics?.details?.affected_nodes?.length > 0 && (
+          {(risk.metrics?.details?.affected_nodes?.length ?? 0) > 0 && (
             <DrawerSection label={t.get('risksView.drawer.nodes')}>
               <div className="space-y-1.5">
-                {risk.metrics.details.affected_nodes.map((node: string) => (
+                {(risk.metrics?.details?.affected_nodes ?? []).map((node: string) => (
                   <div
                     key={node}
                     className="rounded border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-1 font-mono text-xs text-[var(--foreground)]"

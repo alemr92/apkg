@@ -19,6 +19,30 @@ interface RisksViewProps {
   model: AnalysisModel;
 }
 
+export interface RiskMetrics {
+  confidence?: string;
+  confidence_reason?: string;
+  analyzer?: string;
+  version?: string;
+  solid_principle?: string;
+  source_span?: { start_line?: number; end_line?: number };
+  details?: { affected_nodes?: string[] };
+  [key: string]: unknown;
+}
+
+export interface RiskItem {
+  id: string;
+  type: string;
+  typeLabel: string;
+  severity: string;
+  component: string;
+  description: string;
+  recommendation: string;
+  metrics: RiskMetrics | null;
+  solidPrinciple: string | null;
+  filePath: string | null;
+}
+
 const SMELL_KEYS: Record<string, string> = {
   layer_violation: 'risksView.smells.layer_violation',
   fat_controller: 'risksView.smells.fat_controller',
@@ -44,7 +68,7 @@ export function RisksView({ model }: RisksViewProps) {
     setViewFilters({ severity: next === 'all' ? '' : next });
   };
   const [onlySolid, setOnlySolid] = useState(false);
-  const [selectedRisk, setSelectedRisk] = useState<any>(null);
+  const [selectedRisk, setSelectedRisk] = useState<RiskItem | null>(null);
   const [reviewedRisks, setReviewedRisks] = useState<string[]>(() => {
     try {
       const saved = sessionStorage.getItem(`reviewed_risks_${model.project_name || 'default'}`);
@@ -66,10 +90,20 @@ export function RisksView({ model }: RisksViewProps) {
   // All findings come from the persisted static analysis. `smell_analysis.smells`
   // is the complete list; `architecture_analysis.smells.detected` only contains a
   // partial subset, so it is not used here.
-  const risks = useMemo(() => {
-    const smells = (model as any)?.smell_analysis?.smells;
+  const risks = useMemo((): RiskItem[] => {
+    const smells = model?.smell_analysis?.smells as
+      | Array<{
+          type?: string;
+          entity?: string;
+          severity?: string;
+          description?: string;
+          recommendation?: string;
+          metrics?: RiskMetrics | null;
+          file_path?: string;
+        }>
+      | undefined;
     if (!Array.isArray(smells)) return [];
-    return smells.map((smell: any, index: number) => {
+    return smells.map((smell, index: number) => {
       const type = String(smell.type || 'smell');
       const entity = String(smell.entity || t.get('risksView.unknownEntity'));
       return {
@@ -118,19 +152,23 @@ export function RisksView({ model }: RisksViewProps) {
     [risks],
   );
 
-  const duplicationAnalysis = (model as any)?.duplication_analysis as
-    | { duplication_pct?: number; total_lines?: number; blocks?: any[] }
+  const duplicationAnalysis = model?.duplication_analysis as
+    | { duplication_pct?: number; total_lines?: number; blocks?: Array<Record<string, unknown>> }
     | null
     | undefined;
-  const deadCodeAnalysis = (model as any)?.dead_code_analysis as
-    | { findings?: any[]; count?: number }
+  const deadCodeAnalysis = model?.dead_code_analysis as
+    | { findings?: Array<{ symbol?: string; file?: string; line?: number }>; count?: number }
     | null
     | undefined;
   const duplicationBlocks = Array.isArray(duplicationAnalysis?.blocks)
     ? duplicationAnalysis?.blocks ?? []
     : [];
   const deadCodeFindings = Array.isArray(deadCodeAnalysis?.findings)
-    ? deadCodeAnalysis?.findings ?? []
+    ? (deadCodeAnalysis?.findings ?? []).map((finding) => ({
+        symbol: finding.symbol || '',
+        file: finding.file,
+        line: finding.line,
+      }))
     : [];
 
   const donutData = SEVERITY_KEYS.filter((key) => counts[key] > 0).map((key) => ({
@@ -140,7 +178,7 @@ export function RisksView({ model }: RisksViewProps) {
     color: SEVERITY_COLORS[key],
   }));
 
-  const handleMarkReviewed = (risk: any) => {
+  const handleMarkReviewed = (risk: RiskItem) => {
     if (!reviewedSet.has(risk.id)) setReviewed([...reviewedRisks, risk.id]);
     setSelectedRisk(null);
   };
@@ -339,7 +377,9 @@ export function RisksView({ model }: RisksViewProps) {
         t={t}
         risk={selectedRisk}
         onClose={() => setSelectedRisk(null)}
-        onMarkReviewed={() => handleMarkReviewed(selectedRisk)}
+        onMarkReviewed={() => {
+          if (selectedRisk) handleMarkReviewed(selectedRisk);
+        }}
       />
     </div>
   );
