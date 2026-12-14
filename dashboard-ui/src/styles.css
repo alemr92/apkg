@@ -305,21 +305,22 @@
     display: none !important;
   }
 
-  /* ---- Surfaces ------------------------------------------------------- */
+  /* ---- Surfaces (DS27-03: cristal cálido system cards) ---------------- */
   .premium-card {
     position: relative;
-    background:
-      linear-gradient(180deg, color-mix(in oklch, var(--card-elevated) 72%, transparent), var(--card));
+    background: var(--surface-glass);
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    border-radius: 20px;
     box-shadow: var(--shadow-card);
     padding: var(--space-5);
-    transition: border-color var(--transition-base), box-shadow var(--transition-base), transform var(--transition-base);
+    backdrop-filter: blur(18px) saturate(1.1);
+    -webkit-backdrop-filter: blur(18px) saturate(1.1);
+    transition: border-color var(--transition-base), box-shadow var(--transition-base);
   }
   .premium-card-interactive:hover {
     border-color: color-mix(in oklch, var(--primary) 32%, var(--border));
     box-shadow: var(--shadow-card-hover);
-    transform: translateY(-2px);
+    /* DS27-06 motion budget: no decorative lift — only border/shadow. */
   }
   .premium-card-flat {
     background: var(--surface);

@@ -30,8 +30,8 @@ const containerVariants = {
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.32, ease: 'easeOut' } },
+  hidden: { opacity: 0, y: 8 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.2, ease: 'easeOut' } },
 };
 
 type Translator = { get: (key: string, fallback?: string) => string };
@@ -115,6 +115,30 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
   const endpoints = model?.endpoints?.length || 0;
   const services = model?.entities?.services?.length || 0;
 
+  // UX27-04: up to three prioritized next actions, each backed by real
+  // model evidence (never decorative). Absent evidence → no action row.
+  const smellsDetected = model?.architecture_analysis?.smells?.detected;
+  const smellCount = Array.isArray(smellsDetected) ? smellsDetected.length : 0;
+  const hotspots =
+    (model?.architecture_analysis?.graph?.hotspots as unknown[] | undefined) || [];
+  const priorityActions: Array<{ section: string; titleKey: string; detail: string }> = [];
+  if (smellCount > 0) {
+    priorityActions.push({
+      section: 'risks',
+      titleKey: 'overviewView.reviewRisks',
+      detail: `${smellCount}`,
+    });
+  }
+  if (hotspots.length > 0) {
+    priorityActions.push({
+      section: 'architecture',
+      titleKey: 'overviewView.systemMap',
+      detail: `${hotspots.length}`,
+    });
+  }
+  // Reports stays reachable via the primary hero button above; repeating
+  // it here would only duplicate the same accessible name.
+
   const metaItems = [
     language ? { label: t.get('overviewView.language'), value: language } : null,
     branch ? { label: t.get('overviewView.branch'), value: branch } : null,
@@ -175,7 +199,7 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
                 onClick={() => setActiveSection('reports')}
                 className="btn-primary px-4 py-2 text-xs"
               >
-                <FileText size={14} aria-hidden="true" />
+                <FileText size={16} strokeWidth={1.75} aria-hidden="true" />
                 {t.get('overviewView.viewReports')}
               </button>
               <button
@@ -183,11 +207,33 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
                 onClick={() => setActiveSection('risks')}
                 className="btn-secondary px-4 py-2 text-xs"
               >
-                <ShieldAlert size={14} aria-hidden="true" />
+                <ShieldAlert size={16} strokeWidth={1.75} aria-hidden="true" />
                 {t.get('overviewView.reviewRisks')}
-                <ArrowUpRight size={13} aria-hidden="true" />
+                <ArrowUpRight size={16} strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
+
+            {priorityActions.length > 0 && (
+              <ol className="mt-5 space-y-2" aria-label={t.get('overviewView.reviewRisks')}>
+                {priorityActions.slice(0, 3).map((action) => (
+                  <li key={action.section}>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSection(action.section)}
+                      aria-label={`${t.get(action.titleKey)}: ${action.detail}`}
+                      className="flex w-full items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-left text-xs transition-colors hover:border-[var(--border-strong)]"
+                    >
+                      <span className="font-semibold text-[var(--foreground)]">
+                        {t.get(action.titleKey)}
+                      </span>
+                      <span className="tabular-nums text-[var(--muted-foreground)]">
+                        {action.detail}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            )}
           </div>
 
           <div className="flex flex-col gap-6 lg:items-end">
