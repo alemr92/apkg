@@ -43,6 +43,21 @@ def test_capability_entries_have_stable_shape() -> None:
     payload = capabilities.get_capabilities()
 
     for item in payload["analyzers"] + payload["renderers"]:
-        assert set(item) == {"id", "name", "available", "kind", "detail"}
+        # INT27-06: base shape is stable; only declared optionals may appear.
+        assert {"id", "name", "available", "kind", "detail"} <= set(item)
+        assert set(item) <= {
+            "id",
+            "name",
+            "available",
+            "kind",
+            "detail",
+            "timeout_seconds",
+            "sandbox",
+        }
         assert isinstance(item["available"], bool)
         assert item["detail"]
+
+    by_id = {item["id"]: item for item in payload["analyzers"]}
+    assert by_id["semgrep"]["sandbox"] is True
+    assert by_id["semgrep"]["timeout_seconds"] >= 5
+    assert by_id["lizard"]["timeout_seconds"] == 120

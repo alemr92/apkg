@@ -32,6 +32,7 @@ def _capability(
     available: bool,
     kind: str,
     detail: str,
+    **extra: Any,
 ) -> dict[str, Any]:
     return {
         "id": identifier,
@@ -39,6 +40,7 @@ def _capability(
         "available": available,
         "kind": kind,
         "detail": detail,
+        **extra,
     }
 
 
@@ -49,6 +51,9 @@ def get_capabilities() -> dict[str, Any]:
     playwright_available = _module_available("playwright")
     reportlab_available = _module_available("reportlab")
 
+    from apkg.semgrep.scanner import semgrep_timeout_seconds
+
+    _postgres_available = _module_available("psycopg2") or _module_available("psycopg")
     analyzers = [
         _capability(
             "semgrep",
@@ -58,6 +63,8 @@ def get_capabilities() -> dict[str, Any]:
             "Análisis de seguridad y reglas personalizadas."
             if semgrep_available
             else "CLI no instalada; los hallazgos de seguridad pueden estar incompletos.",
+            timeout_seconds=semgrep_timeout_seconds(),
+            sandbox=True,
         ),
         _capability(
             "pydriller",
@@ -72,13 +79,16 @@ def get_capabilities() -> dict[str, Any]:
             _module_available("lizard"),
             "complexity",
             "Complejidad ciclomática por función.",
+            timeout_seconds=120,
         ),
         _capability(
             "postgres",
             "PostgreSQL",
-            _module_available("psycopg2"),
+            _postgres_available,
             "storage",
-            "Persistencia compartida del workspace.",
+            "Persistencia compartida del workspace."
+            if _postgres_available
+            else "Sin driver psycopg/psycopg2 instalado; se usa SQLite local.",
         ),
         _capability(
             "git",
