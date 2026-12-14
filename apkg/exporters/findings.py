@@ -261,16 +261,20 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
             file_b = block.get("file_b") or ""
             line_a = block.get("start_line_a") or ""
             line_b = block.get("start_line_b") or ""
+            # AN-12: semantic blocks (renamed clones) get their own rule so
+            # they stay distinguishable from verbatim textual copies.
+            is_semantic = block.get("mode") == "semantic"
+            rule_id = "semantic_duplication" if is_semantic else "duplication"
             findings.append(
                 _normalize(
                     {
-                        "type": "duplication",
-                        "rule_id": "duplication",
+                        "type": rule_id,
+                        "rule_id": rule_id,
                         "severity": "low",
                         "entity": f"{file_a} ↔ {file_b}",
                         "file_path": file_b,
                         "line": line_b,
-                        "confidence": "high",
+                        "confidence": "medium" if is_semantic else "high",
                         "description": (
                             f"{block.get('line_count', 0)} duplicated lines " f"({file_a}:{line_a} ↔ {file_b}:{line_b})"
                         ),
