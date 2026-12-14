@@ -37,7 +37,7 @@
     "reactflow": "^11.11.4",
     "recharts": "^2.13.0",
     "tailwind-merge": "^2.6.0",
-    "zustand": "^4.5.5"
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
