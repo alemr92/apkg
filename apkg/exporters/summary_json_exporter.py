@@ -213,7 +213,9 @@ def _code_line_count(model: dict[str, Any]) -> int:
 
 
 def _kind_metadata(kind: str) -> dict[str, str]:
-    return ENTITY_METADATA.get(
+    from apkg.exporters.report_locale import t as _t
+
+    meta = ENTITY_METADATA.get(
         kind,
         {
             "role": "Componente de la aplicación",
@@ -221,6 +223,8 @@ def _kind_metadata(kind: str) -> dict[str, str]:
             "reading_hint": "Inspecciona el archivo fuente y sigue los métodos.",
         },
     )
+    # PDF27-06: entity role prose translates with the report language.
+    return {key: _t(value) for key, value in meta.items()}
 
 
 def _entity_methods(item: dict[str, Any]) -> list[str]:
@@ -1838,22 +1842,38 @@ def _visual_legend() -> list[dict[str, str]]:
     ]
 
 
+def _translated_steps() -> list[str]:
+    from apkg.exporters.report_locale import t as _t
+
+    return [_t(step) for step in _next_steps()]
+
+
+def _translated_items(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Translate every string value of constant prose blocks (PDF27-06)."""
+    from apkg.exporters.report_locale import t as _t
+
+    return [
+        {key: (_t(value) if isinstance(value, str) else value) for key, value in item.items()}
+        for item in items
+    ]
+
+
 def _summary_payload(model: dict[str, Any]) -> dict[str, Any]:
     return {
         "schema_version": "1.0",
         "artifact_type": "resumen_onboarding",
         "overview": _overview(model),
-        "document_map": DOCUMENT_MAP,
+        "document_map": _translated_items(DOCUMENT_MAP),
         "architecture": _architecture_summary(model),
         "communications": _communications_summary(model),
         "entities": _entity_inventory(model),
         "heavy_classes": _heavy_classes(model),
         "endpoints": _endpoint_summary(model),
-        "glossary": GLOSSARY,
+        "glossary": _translated_items(GLOSSARY),
         "traceability": _traceability_summary(model),
         "risks": _risk_summary(model),
-        "next_steps": _next_steps(),
-        "visual_legend": _visual_legend(),
+        "next_steps": _translated_steps(),
+        "visual_legend": _translated_items(_visual_legend()),
     }
 
 

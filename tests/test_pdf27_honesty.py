@@ -164,6 +164,16 @@ def test_summary_overview_prose_translates_to_english() -> None:
     assert "deterministic static analysis" in overview["analysis_scope"].lower()
     for takeaway in overview["takeaways"]:
         assert "Los " not in takeaway
+    # PDF27-06 remainder: document map, glossary and legend also translate.
+    assert summary["document_map"][0]["section"] == "Executive summary"
+    assert summary["glossary"][0]["term"] == "Controller"
+    assert summary["visual_legend"][0]["color"] == "blue"
+    roles = {
+        summary["entities"][kind][0].get("role")
+        for kind in summary["entities"].values()
+        if kind
+    } if summary["entities"] else set()
+    assert "Punto de entrada HTTP" not in roles
 
 
 def test_onboarding_first_safe_change_picks_least_coupled_real_file() -> None:
