@@ -27,6 +27,7 @@ from apkg import __version__ as APKG_VERSION
 
 from .summary_json_exporter import SummaryJSONExporter
 from .pdf_modern_selection import modern_pdf_requested
+from .report_locale import current_report_language, pdf_language_context, t
 
 logger = logging.getLogger(__name__)
 from .pdf_report_exporter import (
@@ -88,15 +89,15 @@ def _cover_story(overview: dict[str, Any], traceability: dict[str, Any]) -> list
     return [
         header,
         Spacer(1, 10),
-        Paragraph("DOCUMENTACIÓN TÉCNICA Y ONBOARDING", STYLES["cover_subtitle"]),
+        Paragraph(t("DOCUMENTACIÓN TÉCNICA Y ONBOARDING"), STYLES["cover_subtitle"]),
         Paragraph(_escape(overview["project_name"]), STYLES["cover_title"]),
-        Paragraph("Guía completa para desarrolladores: arquitectura, entidades, flujos de datos, configuración y onboarding.",
+        Paragraph(t("Guía completa para desarrolladores: arquitectura, entidades, flujos de datos, configuración y onboarding."),
                  STYLES["cover_body"]),
         Spacer(1, 6),
         _key_value_table([
-            ["Fecha del análisis", traceability["generated_at"]],
-            ["Versión APKG", APKG_VERSION],
-            ["Tipo de documento", "Documentación Técnica (Developers)"],
+            [t("Fecha del análisis"), traceability["generated_at"]],
+            [t("Versión APKG"), APKG_VERSION],
+            [t("Tipo de documento"), t("Documentación Técnica (Developers)")],
             ["Framework", ", ".join(overview.get("frameworks", [])) or "Desconocido"],
         ], [42 * mm, 130 * mm]),
         Spacer(1, 8),
@@ -112,19 +113,33 @@ class PDFTechnicalReportExporter:
     Developer-focused: entities, flows, configuration, testing, appendices.
     """
     
-    def export(self, model: dict[str, Any]) -> bytes:
+    def export(self, model: dict[str, Any], *, language: str | None = None) -> bytes:
         """Generate PDF technical report"""
-        if modern_pdf_requested():
-            try:
-                from .pdf_technical_report_exporter_modern import ModernPDFTechnicalReportExporter
-
-                return ModernPDFTechnicalReportExporter().export(model)
-            except Exception as exc:  # pragma: no cover - depends on browser/runtime
+        lang = language or current_report_language()
+        with pdf_language_context(lang):
+            # EXP-02b: the Playwright HTML renderer is Spanish-only; under
+            # lang=en force the translated ReportLab path (logged) instead
+            # of labeling Spanish HTML as English.
+            if lang == "en" and modern_pdf_requested():
                 logger.warning(
-                    "Modern technical PDF renderer unavailable (%s); falling back to ReportLab",
-                    exc,
+                    "lang=en requested with the modern PDF renderer active; "
+                    "using the translated ReportLab renderer instead"
                 )
+                return self._export_reportlab(model)
+            if modern_pdf_requested():
+                try:
+                    from .pdf_technical_report_exporter_modern import ModernPDFTechnicalReportExporter
 
+                    return ModernPDFTechnicalReportExporter().export(model)
+                except Exception as exc:  # pragma: no cover - depends on browser/runtime
+                    logger.warning(
+                        "Modern technical PDF renderer unavailable (%s); falling back to ReportLab",
+                        exc,
+                    )
+
+            return self._export_reportlab(model)
+
+    def _export_reportlab(self, model: dict[str, Any]) -> bytes:
         summary = _summary(model)
         overview = summary["overview"]
         architecture = summary["architecture"]
@@ -168,9 +183,9 @@ class PDFTechnicalReportExporter:
             bottomMargin=16 * mm,
             title=f"Technical Report · {overview['project_name']}",
             author="APKG",
-            subject="Documentación técnica y onboarding",
+            subject=t("Documentación técnica y onboarding"),
             toc=toc,
-            page_title="Documentación Técnica APKG",
+            page_title=t("Documentación Técnica APKG"),
         )
         
         summary["toc"] = toc
@@ -188,9 +203,9 @@ class PDFTechnicalReportExporter:
         
         # Entity groups
         entity_insights = architecture.get("entity_insights", []) or []
-        story.extend(_entity_group_story(model, entities.get("controllers", []), "controllers", "Controladores", entity_insights))
-        story.extend(_entity_group_story(model, entities.get("services", []), "services", "Servicios", entity_insights))
-        story.extend(_entity_group_story(model, entities.get("repositories", []), "repositories", "Repositorios", entity_insights))
+        story.extend(_entity_group_story(model, entities.get("controllers", []), "controllers", t("Controladores"), entity_insights))
+        story.extend(_entity_group_story(model, entities.get("services", []), "services", t("Servicios"), entity_insights))
+        story.extend(_entity_group_story(model, entities.get("repositories", []), "repositories", t("Repositorios"), entity_insights))
         story.extend(_entity_group_story(model, entities.get("dtos", []), "dtos", "DTOs", entity_insights))
         
         story.extend(_data_models_story(model, summary))

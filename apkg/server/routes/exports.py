@@ -142,7 +142,7 @@ def export_pdf(
                 )
 
     try:
-        pdf_bytes = pdf_lang_metadata(_generate_pdf(model, body.type), language)
+        pdf_bytes = pdf_lang_metadata(_generate_pdf(model, body.type, language), language)
         output_path.write_bytes(pdf_bytes)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"PDF generation failed: {str(e)}")
@@ -582,19 +582,22 @@ def delete_report(report_id: str):
     return {"status": "deleted"}
 
 
-def _generate_pdf(model: dict, report_type: str) -> bytes:
-    """Generate PDF bytes for the given report type."""
-    if report_type == "audit":
-        from apkg.exporters.pdf_audit_report_exporter import PDFAuditReportExporter
+def _generate_pdf(model: dict, report_type: str, language: str = "es") -> bytes:
+    """Generate PDF bytes for the given report type and language (EXP-02b)."""
+    from apkg.exporters.report_locale import pdf_language_context
 
-        return PDFAuditReportExporter().export(model)
-    elif report_type == "onboarding":
-        from apkg.exporters.pdf_onboarding_report_exporter import PDFOnboardingReportExporter
+    with pdf_language_context(language):
+        if report_type == "audit":
+            from apkg.exporters.pdf_audit_report_exporter import PDFAuditReportExporter
 
-        return PDFOnboardingReportExporter().export(model)
-    elif report_type == "technical":
-        from apkg.exporters.pdf_technical_report_exporter import PDFTechnicalReportExporter
+            return PDFAuditReportExporter().export(model, language=language)
+        elif report_type == "onboarding":
+            from apkg.exporters.pdf_onboarding_report_exporter import PDFOnboardingReportExporter
 
-        return PDFTechnicalReportExporter().export(model)
-    else:
-        raise ValueError(f"Unknown report type: {report_type}")
+            return PDFOnboardingReportExporter().export(model, language=language)
+        elif report_type == "technical":
+            from apkg.exporters.pdf_technical_report_exporter import PDFTechnicalReportExporter
+
+            return PDFTechnicalReportExporter().export(model, language=language)
+        else:
+            raise ValueError(f"Unknown report type: {report_type}")

@@ -29,6 +29,7 @@ from apkg.ui import THEME
 from .summary_json_exporter import SummaryJSONExporter
 from .pdf_enrichment_helper import enrich_pdf_with_architecture_analysis
 from .pdf_modern_selection import modern_pdf_requested
+from .report_locale import current_report_language, pdf_language_context, t
 
 logger = logging.getLogger(__name__)
 
@@ -88,15 +89,15 @@ def _cover_story(overview: dict[str, Any], traceability: dict[str, Any], archite
     story = [
         header,
         Spacer(1, 10),
-        Paragraph("AUDITORÍA ARQUITECTÓNICA", STYLES["cover_subtitle"]),
+        Paragraph(t("AUDITORÍA ARQUITECTÓNICA"), STYLES["cover_subtitle"]),
         Paragraph(_escape(overview["project_name"]), STYLES["cover_title"]),
-        Paragraph("Evaluación profesional de la calidad arquitectónica, smells, riesgos y recomendaciones de mejora.",
+        Paragraph(t("Evaluación profesional de la calidad arquitectónica, smells, riesgos y recomendaciones de mejora."),
                  STYLES["cover_body"]),
         Spacer(1, 6),
         _key_value_table([
-            ["Fecha de análisis", traceability["generated_at"]],
-            ["Versión APKG", traceability["apkg_version"]],
-            ["Tipo de informe", "Auditoría Arquitectónica (Ejecutivo)"],
+            [t("Fecha de análisis"), traceability["generated_at"]],
+            [t("Versión APKG"), traceability["apkg_version"]],
+            [t("Tipo de informe"), t("Auditoría Arquitectónica (Ejecutivo)")],
             ["Analizado por", "APKG — Automatic Project Knowledge Graph"],
         ], [42 * mm, 130 * mm]),
         Spacer(1, 10),
@@ -125,7 +126,7 @@ def _cover_story(overview: dict[str, Any], traceability: dict[str, Any], archite
             Spacer(1, 3),
             _metric_cards([
                 ("Score Global", f"{overall}/100", f"Grado: {grade}", _score_color(int(overall))),
-                ("Estado de Salud", health, "Evaluación general", _score_color(int(overall))),
+                (t("Estado de Salud"), health, t("Evaluación general"), _score_color(int(overall))),
             ]),
             Spacer(1, 8),
         ])
@@ -145,19 +146,33 @@ class PDFAuditReportExporter:
     Executive-focused: score, smells, insights, recommendations.
     """
     
-    def export(self, model: dict[str, Any]) -> bytes:
+    def export(self, model: dict[str, Any], *, language: str | None = None) -> bytes:
         """Generate PDF audit report"""
-        if modern_pdf_requested():
-            try:
-                from .pdf_audit_report_exporter_modern import ModernPDFAuditReportExporter
-
-                return ModernPDFAuditReportExporter().export(model)
-            except Exception as exc:  # pragma: no cover - depends on browser/runtime
+        lang = language or current_report_language()
+        with pdf_language_context(lang):
+            # EXP-02b: the Playwright HTML renderer is Spanish-only; under
+            # lang=en force the translated ReportLab path (logged) instead
+            # of labeling Spanish HTML as English.
+            if lang == "en" and modern_pdf_requested():
                 logger.warning(
-                    "Modern audit PDF renderer unavailable (%s); falling back to ReportLab",
-                    exc,
+                    "lang=en requested with the modern PDF renderer active; "
+                    "using the translated ReportLab renderer instead"
                 )
+                return self._export_reportlab(model)
+            if modern_pdf_requested():
+                try:
+                    from .pdf_audit_report_exporter_modern import ModernPDFAuditReportExporter
 
+                    return ModernPDFAuditReportExporter().export(model)
+                except Exception as exc:  # pragma: no cover - depends on browser/runtime
+                    logger.warning(
+                        "Modern audit PDF renderer unavailable (%s); falling back to ReportLab",
+                        exc,
+                    )
+
+            return self._export_reportlab(model)
+
+    def _export_reportlab(self, model: dict[str, Any]) -> bytes:
         summary = _summary(model)
         overview = summary["overview"]
         architecture = summary["architecture"]
@@ -192,7 +207,7 @@ class PDFAuditReportExporter:
         story.extend(_cover_story(overview, traceability, architecture))
         story.extend(_executive_summary_story(overview, summary["communications"], architecture))
         story.extend([
-            *_heading("EVALUACIÓN ARQUITECTÓNICA", "Análisis detallado de la calidad y salud del código", level=0),
+            *_heading(t("EVALUACIÓN ARQUITECTÓNICA"), t("Análisis detallado de la calidad y salud del código"), level=0),
             Spacer(1, 4),
         ])
         story.extend(_score_story(architecture))
@@ -204,7 +219,7 @@ class PDFAuditReportExporter:
             recommendations = architecture.get("recommendations", [])
             if recommendations:
                 story.extend([
-                    *_heading("Recomendaciones prioritarias", "Acciones sugeridas para mejorar la arquitectura", level=0),
+                    *_heading("Recomendaciones prioritarias", t("Acciones sugeridas para mejorar la arquitectura"), level=0),
                     *_bullet_list(recommendations[:10]),  # Top 10
                     Spacer(1, 8),
                 ])

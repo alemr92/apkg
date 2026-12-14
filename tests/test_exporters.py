@@ -460,7 +460,7 @@ def test_onboarding_pdf_falls_back_to_reportlab(monkeypatch: pytest.MonkeyPatch,
     monkeypatch.setattr("apkg.exporters.pdf_onboarding_report_exporter.render_html_to_pdf", unavailable)
     monkeypatch.setattr(
         "apkg.exporters.pdf_report_exporter.PDFReportExporter.export",
-        lambda self, model: b"%PDF-fallback-onboarding",
+        lambda self, model, **_kwargs: b"%PDF-fallback-onboarding",
     )
 
     with caplog.at_level("WARNING"):

@@ -16,6 +16,10 @@ from apkg.exporters.pdf_playwright_exporter import (
     sanitize_for_html,
     wrap_report_html,
 )
+from apkg.exporters.report_locale import (
+    current_report_language,
+    pdf_language_context,
+)
 from apkg.exporters.summary_json_exporter import SummaryJSONExporter
 
 logger = logging.getLogger(__name__)
@@ -24,28 +28,41 @@ logger = logging.getLogger(__name__)
 class PDFOnboardingReportExporter:
     """Generates a professional onboarding PDF guide for developers."""
 
-    def export(self, model: dict[str, Any]) -> bytes:
+    def export(self, model: dict[str, Any], *, language: str | None = None) -> bytes:
         """Generate the onboarding PDF, using Playwright only when requested."""
-        if modern_pdf_requested():
-            try:
-                summary = json.loads(SummaryJSONExporter().export(model))
-                safe_model = sanitize_for_html(model)
-                safe_summary = sanitize_for_html(summary)
-                html_content = self._build_html(safe_model, safe_summary)
-                wrapped_html = wrap_report_html(
-                    f"Guía de Onboarding - {safe_summary.get('overview', {}).get('project_name', 'APKG Project')}",
-                    html_content,
-                )
-                return render_html_to_pdf(wrapped_html)
-            except Exception as exc:  # pragma: no cover - depends on browser/runtime
+        lang = language or current_report_language()
+        with pdf_language_context(lang):
+            # EXP-02b: the Playwright HTML handbook is Spanish-only; under
+            # lang=en force the translated ReportLab path (logged) instead
+            # of labeling Spanish HTML as English.
+            if lang == "en" and modern_pdf_requested():
                 logger.warning(
-                    "Modern onboarding PDF renderer unavailable (%s); falling back to ReportLab",
-                    exc,
+                    "lang=en requested with the modern PDF renderer active; "
+                    "using the translated ReportLab renderer instead"
                 )
+                from .pdf_report_exporter import PDFReportExporter
 
-        from .pdf_report_exporter import PDFReportExporter
+                return PDFReportExporter().export(model, language=lang)
+            if modern_pdf_requested():
+                try:
+                    summary = json.loads(SummaryJSONExporter().export(model))
+                    safe_model = sanitize_for_html(model)
+                    safe_summary = sanitize_for_html(summary)
+                    html_content = self._build_html(safe_model, safe_summary)
+                    wrapped_html = wrap_report_html(
+                        f"Guía de Onboarding - {safe_summary.get('overview', {}).get('project_name', 'APKG Project')}",
+                        html_content,
+                    )
+                    return render_html_to_pdf(wrapped_html)
+                except Exception as exc:  # pragma: no cover - depends on browser/runtime
+                    logger.warning(
+                        "Modern onboarding PDF renderer unavailable (%s); falling back to ReportLab",
+                        exc,
+                    )
 
-        return PDFReportExporter().export(model)
+            from .pdf_report_exporter import PDFReportExporter
+
+            return PDFReportExporter().export(model, language=lang)
 
     def _build_html(self, model: dict[str, Any], summary: dict[str, Any]) -> str:
         overview = summary.get("overview", {})

@@ -368,12 +368,16 @@ export const api = {
     ),
 
   // Exports
-  exportPDF: async (id: string, type: 'onboarding' | 'audit' | 'technical' = 'onboarding'): Promise<Blob> => {
+  exportPDF: async (
+    id: string,
+    type: 'onboarding' | 'audit' | 'technical' = 'onboarding',
+    lang: 'es' | 'en' = 'es',
+  ): Promise<Blob> => {
     const url = `${API_BASE}/projects/${id}/export`;
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeaders() },
-      body: JSON.stringify({ type }),
+      body: JSON.stringify({ type, lang }),
     });
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
