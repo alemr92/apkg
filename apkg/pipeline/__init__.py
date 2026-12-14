@@ -58,15 +58,8 @@ def _export_artifacts(
     analysis_dir.mkdir(parents=True, exist_ok=True)
     documentation_dir.mkdir(parents=True, exist_ok=True)
 
-    (analysis_dir / "README.md").write_text(MarkdownExporter().export(model), encoding="utf-8")
-    (analysis_dir / "ARCHITECTURE.md").write_text(ArchitectureExporter().export(model), encoding="utf-8")
-    (analysis_dir / "ENDPOINTS.md").write_text(EndpointsExporter().export(model), encoding="utf-8")
-    (analysis_dir / "DATAFLOW.md").write_text(DataFlowExporter().export(model), encoding="utf-8")
-    (analysis_dir / "COMPONENTS.md").write_text(ComponentsExporter().export(model), encoding="utf-8")
-    (analysis_dir / "model.json").write_text(JSONExporter().export(model), encoding="utf-8")
-    (analysis_dir / "architecture.mmd").write_text(MermaidExporter().export(model), encoding="utf-8")
-    (analysis_dir / "SUMMARY.json").write_text(SummaryJSONExporter().export(model), encoding="utf-8")
-
+    # Deferred import (PERF-08 lazy exporters) — must run before first use;
+    # it previously sat below the first writes, raising UnboundLocalError.
     from apkg.exporters import (
         ArchitectureExporter,
         ComponentsExporter,
@@ -84,6 +77,45 @@ def _export_artifacts(
         PDFTechnicalReportExporter,
         SummaryJSONExporter,
     )
+
+    (analysis_dir / "README.md").write_text(MarkdownExporter().export(model), encoding="utf-8")
+    (analysis_dir / "ARCHITECTURE.md").write_text(ArchitectureExporter().export(model), encoding="utf-8")
+    (analysis_dir / "ENDPOINTS.md").write_text(EndpointsExporter().export(model), encoding="utf-8")
+    (analysis_dir / "DATAFLOW.md").write_text(DataFlowExporter().export(model), encoding="utf-8")
+    (analysis_dir / "COMPONENTS.md").write_text(ComponentsExporter().export(model), encoding="utf-8")
+    (analysis_dir / "model.json").write_text(JSONExporter().export(model), encoding="utf-8")
+    (analysis_dir / "architecture.mmd").write_text(MermaidExporter().export(model), encoding="utf-8")
+    (analysis_dir / "SUMMARY.json").write_text(SummaryJSONExporter().export(model), encoding="utf-8")
+
+    # PIPE-08: versioned intermediate artifacts + manifest under artifacts/.
+    # Best-effort: derive stage payloads from the finished model so no
+    # stage has to re-run (detector metadata lives on the model; parser /
+    # analyzer payloads are the model blocks they produced).
+    try:
+        from apkg import __version__ as _apkg_version
+        from apkg.pipeline.artifacts import write_stage_artifacts
+
+        _meta = model.get("metadata") or {}
+        write_stage_artifacts(
+            output_dir,
+            apkg_version=_apkg_version,
+            stages={
+                "detector": _meta.get("detection") or {},
+                "parser": {
+                    "classes": (model.get("universal") or {}).get("classes") or [],
+                    "methods": (model.get("universal") or {}).get("methods") or [],
+                    "languages_present": _meta.get("languages_present") or [],
+                },
+                "analyzer": {"entities": model.get("entities") or {}},
+                "model": {
+                    "schema_version": model.get("schema_version"),
+                    "endpoints": model.get("endpoints") or [],
+                    "relations": model.get("relations") or {},
+                },
+            },
+        )
+    except Exception:  # pragma: no cover - artifacts must not break exports
+        pass
 
     (documentation_dir / "REPORT.html").write_text(HTMLReportExporter().export(model), encoding="utf-8")
 
