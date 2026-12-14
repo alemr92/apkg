@@ -3845,6 +3845,53 @@ def _data_models_story(model: dict[str, Any], summary: dict[str, Any]) -> list[A
             )
         )
 
+    # PDF27-03: bounded ERD/UML view over the same real entities. The
+    # static model carries names/kinds/methods only (no columns), so the
+    # diagram lists classes and their methods; fields are never invented
+    # and the class count is capped with a declared remainder.
+    class_rows: list[list[str]] = []
+    for kind in ("controllers", "services", "repositories", "dtos", "events"):
+        for item in _as_list(entities.get(kind, [])):
+            if not isinstance(item, dict):
+                continue
+            methods = _as_list(item.get("methods", []))
+            class_rows.append(
+                [
+                    _text(item.get("name"), "Desconocido"),
+                    _kind_title(kind),
+                    ", ".join(str(m) for m in methods[:6]),
+                ]
+            )
+    story.extend(
+        [
+            Spacer(1, 4),
+            *_heading(
+                t("ERD/UML acotado por módulo"),
+                t("Clases reales detectadas con sus métodos; sin columnas inventadas."),
+                level=2,
+            ),
+        ]
+    )
+    if class_rows:
+        capped = class_rows[:25]
+        story.append(_table(["Clase", "Tipo", "Métodos"], capped, [62 * mm, 32 * mm, 84 * mm]))
+        if len(class_rows) > 25:
+            story.append(
+                Paragraph(
+                    _escape(
+                        t(
+                            "Mostradas 25 de {total} clases; el resto completo está en model.json."
+                        ).format(total=len(class_rows))
+                    ),
+                    STYLES["note"],
+                )
+            )
+    else:
+        story.append(
+            Paragraph(_escape(t("Sin datos: no se detectaron clases para el diagrama.")), STYLES["body"])
+        )
+    story.append(Spacer(1, 3))
+
     story.extend(
         [
             Spacer(1, 4),

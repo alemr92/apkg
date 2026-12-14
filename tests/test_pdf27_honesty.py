@@ -271,6 +271,37 @@ def test_audit_modern_shows_baseline_trend_or_declared_absence() -> None:
     assert "+10.0" in with_trend
 
 
+def test_technical_bounded_uml_caps_classes_and_declares_remainder() -> None:
+    from io import BytesIO
+
+    from pypdf import PdfReader
+
+    from apkg.exporters.pdf_technical_report_exporter import PDFTechnicalReportExporter
+
+    model = _empty_model()
+    model["entities"] = {
+        "controllers": [
+            {"name": f"Ctrl{i}", "methods": ["handle"], "confidence": 90}
+            for i in range(30)
+        ],
+        "services": [],
+        "repositories": [],
+        "dtos": [],
+        "events": [],
+    }
+    model["universal"] = {"classes": []}
+    model["relations"] = {"calls": [], "dependencies": []}
+    # Deterministic ReportLab path (the modern HTML renderer is a separate
+    # surface; see PDF27-03/04 remainder honesty in the roadmap).
+    pdf = PDFTechnicalReportExporter()._export_reportlab(model)
+    text = " ".join((p.extract_text() or "") for p in PdfReader(BytesIO(pdf)).pages)
+    assert "ERD/UML acotado" in text
+    assert "Mostradas 25 de 30 clases" in text
+    # The 25th class is shown; the cap is declared instead of silently
+    # truncating (the full inventory elsewhere still lists every class).
+    assert "Ctrl24" in text
+
+
 def test_onboarding_python_project_has_no_spring_fabrication() -> None:
     summary = _empty_summary()
     summary["overview"] = {
