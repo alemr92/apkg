@@ -347,6 +347,33 @@ def test_audit_risk_effort_matrix_uses_real_bands_or_declares_absence() -> None:
     assert "hacer primero" in text
 
 
+def test_technical_modern_bounded_uml_caps_and_declares_absence() -> None:
+    model = _empty_model()
+    model["entities"] = {
+        "controllers": [
+            {"name": f"Ctrl{i}", "methods": ["handle"], "confidence": 90}
+            for i in range(30)
+        ],
+        "services": [],
+        "repositories": [],
+        "dtos": [],
+        "events": [],
+    }
+    import json as _json
+
+    from apkg.exporters.summary_json_exporter import SummaryJSONExporter
+
+    summary = _json.loads(SummaryJSONExporter().export(model))
+    html = ModernPDFTechnicalReportExporter()._build_html(model, summary)
+    assert "ERD/UML acotado" in html
+    assert "Mostradas 25 de 30 clases" in html
+
+    empty_html = ModernPDFTechnicalReportExporter()._build_html(
+        _empty_model(), _empty_summary()
+    )
+    assert "Sin datos: no se detectaron clases para el diagrama." in empty_html
+
+
 def test_onboarding_python_project_has_no_spring_fabrication() -> None:
     summary = _empty_summary()
     summary["overview"] = {

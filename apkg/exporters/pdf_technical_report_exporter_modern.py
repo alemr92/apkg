@@ -126,6 +126,52 @@ class ModernPDFTechnicalReportExporter:
             </div>
             """
 
+        # PDF27-03: bounded ERD/UML over the same real entities as the
+        # ReportLab section (classes + methods, cap 25 with the
+        # remainder declared in model.json; no invented columns).
+        _uml_rows: list[tuple[str, str, str]] = []
+        for _kind, _items in (
+            ("controllers", controllers),
+            ("services", services),
+            ("repositories", repositories),
+            ("dtos", dtos),
+        ):
+            for _item in _items or []:
+                if not isinstance(_item, dict):
+                    continue
+                _uml_rows.append(
+                    (
+                        str(_item.get("name") or "Desconocido"),
+                        _kind,
+                        ", ".join(str(m) for m in (_item.get("methods") or [])[:6]),
+                    )
+                )
+        if _uml_rows:
+            _shown = _uml_rows[:25]
+            _rows_html = "".join(
+                f"<tr><td>{_n}</td><td>{_k}</td><td>{_m}</td></tr>" for _n, _k, _m in _shown
+            )
+            _uml_note = (
+                f"<p class=\"text-sm text-slate-700 font-sans\">Mostradas 25 de {len(_uml_rows)} clases; el resto completo está en model.json.</p>"
+                if len(_uml_rows) > 25
+                else ""
+            )
+            uml_html = f"""
+            <div class="page-break p-12 space-y-6">
+                <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">ERD/UML acotado por módulo</h2>
+                <p class="text-sm text-slate-700 font-sans">Clases reales detectadas con sus métodos; sin columnas inventadas.</p>
+                <table class="w-full text-sm"><thead><tr><th>Clase</th><th>Tipo</th><th>Métodos</th></tr></thead><tbody>{_rows_html}</tbody></table>
+                {_uml_note}
+            </div>
+            """
+        else:
+            uml_html = """
+            <div class="page-break p-12 space-y-6">
+                <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">ERD/UML acotado por módulo</h2>
+                <p class="text-sm text-slate-700 font-sans">Sin datos: no se detectaron clases para el diagrama.</p>
+            </div>
+            """
+
         # PDF27 P0 (honest checklist): verdicts computed from model
         # evidence only. Absent evidence renders "Sin datos", never a
         # pre-checked box.
@@ -913,6 +959,7 @@ class ModernPDFTechnicalReportExporter:
             page_deployment_map,
             c4_html,
             sequence_html,
+            uml_html,
             page_dimensions,
             page_hotspots,
             page_compliance,
