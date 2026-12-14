@@ -47,12 +47,28 @@ def test_second_run_reuses_every_enriched_file(tmp_path: Path, monkeypatch) -> N
     parsed.clear()
     r2 = pipeline.run(repo, output_dir=out)
     assert parsed == [], "unchanged files must not be reparsed"
-    assert r2["timing"]["parser_cache_reused_files"] == 2
+    # PIPE-03: a stage-level checkpoint resume takes precedence over the
+    # per-file counters (documented in pipeline.py); the per-file path is
+    # exercised with stage checkpoints disabled in the companion test.
+    assert "parser" in (r2["timing"].get("resumed_stages") or [])
+    assert r2["timing"]["parser_cache_reused_files"] == 0
     assert r2["timing"]["parser_cache_reparsed_files"] == 0
 
     names1 = sorted(e["name"] for e in r1["model"]["entities"]["services"])
     names2 = sorted(e["name"] for e in r2["model"]["entities"]["services"])
     assert names1 == names2
+
+
+def test_per_file_reuse_without_stage_checkpoints(tmp_path: Path) -> None:
+    """With stage checkpoints off, the AN-17 per-file counters must move."""
+    repo, out, _ = _repo(tmp_path)
+    pipeline = Pipeline(
+        enable_cache=True, enable_git=False, enable_stage_checkpoints=False
+    )
+    pipeline.run(repo, output_dir=out)
+    r2 = pipeline.run(repo, output_dir=out)
+    assert r2["timing"]["parser_cache_reused_files"] == 2
+    assert r2["timing"]["parser_cache_reparsed_files"] == 0
 
 
 def test_one_changed_file_reparses_only_that_file(tmp_path: Path) -> None:

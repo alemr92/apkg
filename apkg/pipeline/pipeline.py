@@ -23,6 +23,7 @@ from apkg.scanner import Scanner
 from apkg.semgrep.scanner import SemgrepScanner
 from apkg.enrichment.enricher import enrich_model
 from apkg.analysis.quality_signals import attach_quality_signals
+from apkg.pipeline.stage_checkpoints import StageCheckpointStore, repo_signature
 
 
 class PipelineError(Exception):
@@ -454,6 +455,11 @@ class Pipeline:
     # and still returns a model; "fail_fast" aborts on the first stage error
     # with model=None so CI gates fail instead of shipping partial evidence.
     failure_policy: str = field(default="best_effort", repr=False)
+    # PIPE-03: persist per-stage checkpoints under output_dir so a retry
+    # resumes from the first incomplete stage instead of restarting. Only
+    # stages whose output is pure data (detector, parser) are checkpointed;
+    # enrichment/quality-signals always recompute.
+    enable_stage_checkpoints: bool = field(default=True, repr=False)
 
     def run(self, repo_path: str | Path, output_dir: str | Path | None = None) -> dict[str, Any]:
         """
@@ -641,6 +647,18 @@ class Pipeline:
                 cache_changes = None
             timing["cache_detection"] = time.perf_counter() - t0
 
+        # PIPE-03: stage checkpoints. The repo signature covers every
+        # scanned file, so any source change invalidates all checkpoints.
+        checkpoint_store: StageCheckpointStore | None = None
+        repo_sig = ""
+        resumed_stages: list[str] = []
+        if self.enable_stage_checkpoints and self.enable_cache and output_dir is not None:
+            try:
+                checkpoint_store = StageCheckpointStore(Path(output_dir))
+                repo_sig = repo_signature(java_files)
+            except Exception:
+                checkpoint_store = None
+
         # Detector(path) → detection dict
         t0 = time.perf_counter()
         try:
@@ -651,7 +669,16 @@ class Pipeline:
             checkpoint()
         except BudgetExceeded as _budget_error:
             return fail_budget(_budget_error)
-        detection = Detector(repo_path).detect_safe(collector=collector)
+        cached_detection = (
+            checkpoint_store.load("detector", repo_sig) if checkpoint_store else None
+        )
+        if isinstance(cached_detection, dict):
+            detection = cached_detection
+            resumed_stages.append("detector")
+        else:
+            detection = Detector(repo_path).detect_safe(collector=collector)
+            if checkpoint_store is not None:
+                checkpoint_store.save("detector", detection, repo_sig)
         timing["detector"] = time.perf_counter() - t0
 
         language_name = str((detection.get("language") or {}).get("name") or "java").strip().lower() or "java"
@@ -705,12 +732,37 @@ class Pipeline:
                 result = {"model": None, "errors": _legacy_errors(collector), "timing": timing}
                 self._maybe_write_errors(collector, output_dir)
                 return result
+            # PIPE-03: reuse the whole parser output when its checkpoint
+            # still matches the repo signature (retry after downstream
+            # failure). Per-file parse cache (AN-17) remains the fallback.
+            cached_parser = (
+                checkpoint_store.load("parser", repo_sig) if checkpoint_store else None
+            )
+            if isinstance(cached_parser, dict) and "classes" in cached_parser:
+                parser_output = cached_parser
+                resumed_stages.append("parser")
+                # AN-17 counters are unavailable on the resume path; the
+                # per-file cache still applies from the next recompute.
+                timing["parser_cache_reused_files"] = 0
+                timing["parser_cache_reparsed_files"] = 0
+                if self.enable_cache:
+                    _save_parse_cache(output_dir, parse_cache)
+                if cache_manager is not None:
+                    optimize_memory()
+                # fall through to Analyzer with the resumed output
+                parser_output = parser_output
+                languages_present = languages_present
+                # skip the group loop by jumping to its end marker below
+                _resumed_parser = True
+            else:
+                _resumed_parser = False
             # AN-01: parse each language group with its own parser and merge
             # into one parser_output (classes/methods/universal/call-graph).
-            parser_output: dict[str, Any] | None = None
+            if not _resumed_parser:
+                parser_output = None
             cache_reused_files = 0
             cache_reparsed_files = 0
-            for group_language in languages_present:
+            for group_language in ([] if _resumed_parser else languages_present):
                 group_files = _language_groups[group_language]
                 if not group_files:
                     continue
@@ -740,10 +792,15 @@ class Pipeline:
             if parser_output is None:
                 parser_output = {"classes": [], "methods": [], "universal": {}, "call_graph_data": []}
             # AN-17: surface the per-file reuse so callers can prove an
-            # incremental run did not reparse the whole tree.
+            # incremental run did not reparse the whole tree. On the PIPE-03
+            # resume path these stay 0 (the whole output was reused).
             parser_output.pop("_cache_stats", None)
-            timing["parser_cache_reused_files"] = cache_reused_files
-            timing["parser_cache_reparsed_files"] = cache_reparsed_files
+            if not _resumed_parser:
+                timing["parser_cache_reused_files"] = cache_reused_files
+                timing["parser_cache_reparsed_files"] = cache_reparsed_files
+                if checkpoint_store is not None:
+                    checkpoint_store.save("parser", parser_output, repo_sig)
+            timing["resumed_stages"] = list(resumed_stages)
             if self.enable_cache:
                 _save_parse_cache(output_dir, parse_cache)
             if cache_manager is not None:
