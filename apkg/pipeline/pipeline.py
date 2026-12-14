@@ -714,6 +714,12 @@ class Pipeline:
         timing["detector"] = time.perf_counter() - t0
 
         language_name = str((detection.get("language") or {}).get("name") or "java").strip().lower() or "java"
+        # LANG27: the detector reports display names ("C++", "Go", ...)
+        # while the LanguageRegistry keys are canonical ids ("cpp",
+        # "go", ...). Normalize display aliases so a C++-only project
+        # routes to the C++ parser instead of failing with PARSE_002.
+        _LANG_ALIASES = {"c++": "cpp", "c#": "csharp", "f#": "fsharp"}
+        language_name = _LANG_ALIASES.get(language_name, language_name)
 
         # AN-01 multi-language: group scanned files by their registered
         # language and parse each group with its own parser, then merge.

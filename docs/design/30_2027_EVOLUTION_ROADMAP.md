@@ -1,0 +1,257 @@
+# 30 · Evolución 2027: app de escritorio, cristal cálido, lenguajes e informes que enseñan
+
+**Fecha:** 14 de diciembre de 2026  
+**Base auditada:** `3f296bec` (APKG 2.6.0, Olas 0–3 cerradas)  
+**Decisiones cerradas con el usuario:** (1) escritorio = **Tauri + sidecar Python** (no reescritura Rust del motor); (2) mundo visual = **cristal cálido operativo** (referencias Planner/Reagle); (3) lenguajes v1 = **C/C++ + Rust + Go** tras Java/Python/TS.
+
+> Este documento sustituye como cola viva al §9 de `24_NEXT_MOVES_ROADMAP.md` para el trabajo 2027. La regla de oro se mantiene: ningún item se cierra sin llamador real, prueba/medición y documentación; y ningún control visible puede quedar sin función («no mock, no punto muerto»).
+
+---
+
+## 0. Resumen ejecutivo
+
+APKG ya tiene motor, persistencia, worker, informes e integraciones parciales. El salto 2027 no es «más botones»: es **cerrar cada superficie hasta su resultado** y darle una forma visual a la altura del producto.
+
+1. **Escritorio real, no una web disfrazada.** Hoy `src-tauri/src/main.rs` son 7 líneas y `tauri.conf.json` no declara sidecar ni capabilities: la ventana abre la UI pero **nada arranca el backend**, así que en escritorio la app no funciona. La ruta elegida (sidecar Python) lo convierte en app independiente conservando motor e informes probados.
+2. **Rediseño visual completo con gramática de las referencias.** Rail fino oscuro flotante + paneles cristal cálido + contenido amplio con jerarquía editorial (Planner/Reagle en tus imágenes 2–4) y, del estudio técnico (imagen 1), solo su disciplina: retícula fina, hairlines, números tabulares y estados por densidad — nunca la estética de instrumento sobre una pantalla de trabajo. Hoy conviven **dos layouts** (`WorkspaceLayout` con topbar para páginas globales y `MainLayout`+`NewSidebar` para proyectos) y dos personalidades (oscuro medianoche-teal por defecto, claro papel como variante). El rediseño unifica en **un shell** con modo claro cálido por defecto y oscuro técnico derivado.
+3. **Multi-lenguaje real.** El registro hoy solo admite java/python/typescript/javascript (`apkg/parsers/__init__.py`). Evidencia medida en este entorno: `tree-sitter-c`, `tree-sitter-cpp`, `tree-sitter-rust` y `tree-sitter-go` **instalan y parsean** contra `tree_sitter 0.26.0`. Se añaden con el mismo contrato que Java (`classes/methods/fields/endpoints/dependencies/call_graph_data`), ejemplos analizados de punta a punta y golden tests. Kotlin/C# quedan en cola explícita (gramáticas/pythonistas menos maduras en este pin), no simulados.
+4. **Integraciones que llegan a puerto.** Auditoría honesta: GitHub valida token y tiene rutas PR/release; **Slack solo valida forma** (nunca envía), **Jira solo guarda credenciales** (su propio código lo admite), Sonar usa `http://localhost` por defecto sin SSRF y su token viaja en query/body del cliente, Confluence/Gitea existen como exportadores/publisher parcial, OpenAI chat cae en silencio a heurística si falla, y GitLab/Webhooks se anuncian en UI sin backend. Cada una se cierra con envío real (o se retira de la UI), SSRF siempre, y prueba sin red.
+5. **PDFs que enseñan, no que rellenan.** Puntuación de aporte (§5): onboarding histórico **58/100** (excelente en inventario, flojo en «primer cambio seguro» y en diagramas), audit ejecutivo **66/100**, technical **61/100**, moderno HTML **en** no traducible (forzado a ReportLab). El rediseño de informes prioriza: mapa C4 nivel 2–3, ERD real, secuencia por endpoint crítico, UML de clases acotado por módulo, y secciones de decisión (riesgos con evidencia enlazable, próximos pasos accionables) sobre catálogos exhaustivos de 300+ páginas.
+
+**Apuestas 2027**
+
+| # | Apuesta | Resultado |
+| --- | --- | --- |
+| A | App independiente | Tauri arranca/para el sidecar, inyecta base URL + token efímero, ventana nativa sin navegador |
+| B | Cristal cálido operativo | Un shell, tokens claros por defecto + oscuro derivado, cards/iconos de sistema, ProjectHub como escritorio de proyectos |
+| C | Lenguajes virales reales | C/C++/Rust/Go analizados como Java, con ejemplos y golden models |
+| D | Integraciones cerradas | Slack notifica, Jira crea issues, Sonar ingiere con SSRF, GitHub Checks anota; nada «a medias» visible |
+| E | Informes que enseñan | Diagramas C4/UML/ER/secuencia útiles, menos relleno, misma evidencia enlazable |
+
+---
+
+## 1. Baseline verificado (no aspiracional)
+
+| Área | Hecho | Evidencia |
+| --- | --- | --- |
+| Escritorio | Tauri vacío: sin sidecar, sin capabilities, sin arranque de API | `src-tauri/src/main.rs` (7 líneas), `tauri.conf.json` sin `bundle.externalBin` |
+| Shell UI | Dos layouts y dos temas por defecto contradictorios | `WorkspaceLayout.tsx` (topbar) vs `MainLayout.tsx`+`NewSidebar.tsx`; `index.html` fuerza `dark`, `styles.css` claro es variante |
+| ProjectHub | Hero SVG propio + grid de tarjetas con halos por proyecto | `ProjectHub.tsx`, `ProjectsPage.tsx` (mono-raíz, `any` en map) |
+| Parsers | Solo java/python/typescript/javascript registrados | `apkg/parsers/__init__.py` |
+| Tree-sitter extra | c/cpp/rust/go **verificados parseando** (0.26) | Corrida local de formas AST (§3) |
+| Git | Rutas reales `/git/*` + jobs async + compare/evolution | `git_routes.py`, `git_integration/` |
+| Sonar | Cliente con `http://localhost:9000` por defecto, sin guarda SSRF; token desde el body del cliente | `analysis/sonar.py`, `analysis_ext.py` |
+| Slack/Jira | Slack valida solo forma/host; Jira solo guarda (docstring lo admite) | `integrations.py` |
+| IA | OpenAI opcional; si falla, fallback determinista **silencioso** | `routes/ai.py` |
+| Informes | 3 PDF ReportLab (es/en) + HTML moderno (solo es); bookmarks y `/Lang` verificados; **sin árbol de estructura** | EXP-01/02b, `report_locale.py` |
+| Diagramas PDF | Mermaid: arquitectura, ER, componentes, despliegue, clases (`_generate_mermaid_diagrams`) | `mermaid_exporter.py` |
+| i18n UI | Diccionario es/en completo con test de paridad | `i18n/translations.ts` |
+| Seguridad | Tokens por scope, SSRF guard, cifrado AES-GCM, CSP report-only | API-05/11, SEC-01/05 |
+
+---
+
+## 2. Cómo se prioriza
+
+Trabajo por **olas verificables** (A→E). Ninguna ola visual empieza si deja una promesa visible sin cumplir la anterior (misma regla del roadmap 24). Esfuerzo: S ≤2d · M ≤1sem · L ≤3sem · XL >3sem.
+
+---
+
+## 3. Workstreams
+
+### APP · Aplicación independiente (Tauri + sidecar Python)
+
+| ID | Movimiento | Evidencia hoy | Aceptación | Esf. |
+| --- | --- | --- | --- | --- |
+| APP-01 | Heartbeat del sidecar: Rust lanza `python -m apkg.server.app` (o binario empaquetado), espera `/api/v1/health`, inyecta `VITE_API_URL`+token efímero en la ventana y lo detiene al cerrar | Sin sidecar; UI sin API en escritorio | `cargo`/`tauri dev` abre ventana con datos reales; cerrar la ventana para el proceso hijo (sin zombies) | L |
+| APP-02 | Capabilities mínimas y CSP de escritorio | Solo `default()` en Rust | Solo comandos propios + `http://127.0.0.1:*` permitidos; `src-tauri/capabilities/` versionado | M |
+| APP-03 | Empaquetado reproducible | `frontendDist` apunta a Vite build | `tauri build` produce `.exe/.msi` (Windows) con UI + sidecar; arranque a datos <10 s en ejemplo bundled | L |
+| APP-04 | Estado de escritorio honesto en UI (sidecar caído/reconectando) | `NewSidebar` muestra conexión genérica | Banner reutiliza `OfflineBanner`; reintento con backoff visible, sin spinner infinito | M |
+| APP-05 | Rust donde mida (no migración): `apkg-core` (ciclos SCC) ya existe | `rust/apkg-core` con test | Uso real desde Python con fallback; benchmark antes/después en ≥5k nodos o se retira el llamador | M |
+
+**Decisión (no reabrir sin medición):** no se reescribe el motor/API/informes en Rust/Axum. Doc 25 midió el motor en 0,59 s (ejemplo 30 ficheros); los cuellos eran git/build/PDF, ya mitigados. Rust entra como shell (APP-01/02) y acelerador acotado (APP-05), con criterio de éxito o se descarta.
+
+### DS27 · Cristal cálido operativo (rediseño visual completo)
+
+Mundo elegido (pin del usuario): referencias 2–4 — ground cálido tintado, tarjetas blancas/cristal de radio amplio, rail vertical fino oscuro con iconos, columna de navegación con secciones y contadores, números grandes tabulares, un solo acento de acción (tinta/hierro) y color semántico solo donde significa. De la referencia 1 (END IS UI) se toma únicamente disciplina: hairlines, retícula fina y densidad numérica; **no** su gris frío como tema por defecto ni su composición de instrumento.
+
+| ID | Movimiento | Aceptación |
+| --- | --- | --- |
+| DS27-01 | Tokens 2027: claro cálido por defecto (`--background` papel cálido, superficies blancas, tinta `#14213d`-equivalente APKG), oscuro derivado de los mismos tokens; eliminar la doble personalidad histórica | Un solo `data-theme`; contraste AA verificado claro/oscuro; `styles.css` sin alias contradictorios nuevos |
+| DS27-02 | Shell único: rail flotante (64px, iconos Lucide 20px, activo con pastilla) + panel de navegación contextual (secciones + contadores reales) + topbar mínima; sustituye `WorkspaceLayout`/`MainLayout` duplicados | 0 layouts paralelos; navegación idéntica en Hub y en proyecto; móvil colapsa a bottom bar |
+| DS27-03 | Cards de sistema: `PremiumCard` pasa a cristal cálido (radio 20, borde 1px, sombra suave única, sin halos por tarjeta); KPI con número tabular grande + delta real solo si hay serie | Galería visual actualizada; sin glows por proyecto en ProjectHub |
+| DS27-04 | Iconografía única: Lucide stroke 1.75, escala 16/20/24; fuera SVGs ad-hoc divergentes (brand mark se conserva, se retokeniza) | Lint/test de tamaños; cero emojis como iconos |
+| DS27-05 | Tipografía operativa: Inter/JetBrains (ya self-hosted) con escala fluida documentada; display serif solo en hero de Hub, nunca en datos | Prueba 320px sin overflow; tracking ≥ −0.03em |
+| DS27-06 | Motion con presupuesto: spring suave en press, entrada 200ms ease-out, reduced-motion global (ya existe) | Sin animaciones decorativas infinitas nuevas |
+| DS27-07 | Estados completos por superficie: hover/foco/loading/empty/error/offline verificados en cada vista tocada | Axe 0 críticas en vistas rediseñadas |
+
+### UX27 · Pantalla principal y cada pestaña
+
+| ID | Movimiento | Aceptación |
+| --- | --- | --- |
+| UX27-01 | **ProjectHub como escritorio**: hero reducido (sin ilustración SVG ambiental), KPIs reales (proyectos, salud media, riesgos, último análisis), buscador + filtros por lenguaje/estado, grid de tarjetas-cristal con score/riesgos/clases y último cambio; acción primaria única «Importar proyecto» | Primera pantalla responde «qué tengo y qué falta» en <5 s |
+| UX27-02 | **Selector de proyectos** (`ProjectsPage`): misma card, filtro por lenguaje (incl. c/cpp/rust/go cuando existan), orden persistente, selección múltiple con acciones (analizar/exportar) | Sin `any` en el map; teclado completo |
+| UX27-03 | **Portfolio**: tendencias reales por proyecto y delta vs baseline, sin números decorativos | Cada cifra enlaza a su proyecto |
+| UX27-04 | **Overview de proyecto**: jerarquía Planner — score grande tabular, 3 acciones priorizadas con evidencia, mapa del sistema, riesgos; fuera halos y dial decorativo redundante | «¿Qué hago ahora?» respondido sobre el fold |
+| UX27-05 | **Arquitectura/Topología/Explorer**: fondo cristal, nodos con color semántico por capa, leyenda filtrable, drill-down a hallazgo; teclado en nodos | Foco visible y navegación por flechas probada |
+| UX27-06 | **Servicios/Clases**: tablas con densidad persistida, cobertura/duplicación cuando existan (nunca columnas vacías inventadas) | Orden por criticidad; detalle con contrato |
+| UX27-07 | **Riesgos**: supresiones/baseline visibles, agrupación por regla, «crear tarea» solo si el destino existe (Jira cerrado o se oculta) | Ningún botón muerto |
+| UX27-08 | **Informes/Exportar**: preview, idioma, plantilla, checksum y publicación en un solo flujo; estado de generación real | Sin descargas a ciegas (EXP-03 se mantiene) |
+| UX27-09 | **Integraciones (página)**: cada tarjeta dice qué hace de verdad hoy (conectar/enviar/recibir) con estado verificado; fuera GitLab/Webhooks si no tienen backend | Test de humo sin red para cada tarjeta |
+| UX27-10 | **Ajustes**: preferencias separadas por workspace/proyecto; tokens y scopes explicados con su efecto | Sin ajustes que no persistan |
+
+### LANG27 · Lenguajes virales (C/C++/Rust/Go v1)
+
+Ranking justificado (uso 2026 + disponibilidad tree-sitter Python compatible con 0.26, **verificado instalando y parseando** en este entorno):
+
+| Lenguaje | Paquete | Popularidad/uso | Dificultad semántica | Ola |
+| --- | --- | --- | --- | --- |
+| Go | `tree-sitter-go` 0.25 | Backends/APIs, CLIs, cloud-native | Baja: paquetes, tipos, métodos con receptor | 1 |
+| Rust | `tree-sitter-rust` 0.24 | Sistemas, herramientas, rendimiento | Media: traits/impls/módulos, sin herencia | 1 |
+| C | `tree-sitter-c` 0.24 | Sistemas operativos, embebido, libs | Media: structs, funciones, includes | 1 |
+| C++ | `tree-sitter-cpp` 0.23 | Juegos, finanzas, sistemas | Alta: namespaces, clases, templates (alcance v1 acotado) | 1 |
+| Kotlin | (cola) | Android/JVM | Media pero gramática Python menos madura en pin | 2 |
+| C# | (cola) | Enterprise/.NET | Media-alta (atributos/`using`, partials) | 2 |
+| PHP/Ruby/Swift | (cola) | Web/móvil nicho | — | Explorar |
+
+| ID | Movimiento | Aceptación |
+| --- | --- | --- |
+| LANG27-01 | Contrato común de parser documentado + helper tree-sitter compartido (walk, spans, complejidad ligera, calls) reutilizado por los 4 nuevos | ✅ Entregado: `apkg/parsers/tree_sitter_common.py` + `empty_payload` siempre con bloque `universal`; los 4 parsers nunca lanzan (PARSE_001/002) |
+| LANG27-02 | Go: paquete→módulo, tipos/struct/interface→clases, funciones/métodos→métodos, imports→dependencias, endpoints solo con evidencia (net/http mux, gin/echo si se detecta patrón) | ✅ Entregado: `go_parser.py`; endpoints solo con ruta literal (`/health` golden) |
+| LANG27-03 | Rust: módulos→paquetes, struct/enum/trait→clases, impl→métodos agrupados, funciones libres, `use`→dependencias | ✅ Entregado: `rust_parser.py`; golden sin duplicar métodos de `impl` |
+| LANG27-04 | C: structs/enums→clases (campos), funciones→métodos del módulo/fichero, `#include`→dependencias | ✅ Entregado: `c_parser.py`; llamadas internas/external distinguidas |
+| LANG27-05 | C++ v1 acotado: namespaces, clases/structs con métodos definidos dentro, funciones libres; plantillas declaradas como límite (sin instanciar) | ✅ Entregado acotado: `cpp_parser.py`; miembros fuera de línea con dueño conocido; sin linking de cabeceras (límite declarado) |
+| LANG27-06 | Registro + scanner + capabilities anuncian los 8 lenguajes; i18n de estereotipos por lenguaje sin romper Java | ✅ Entregado: `/api/v1/capabilities` lista c/cpp/go/rust con extensiones (verificado en vivo 2026-12-14); alias `c++→cpp` en registry y pipeline |
+| LANG27-07 | Ejemplos `examples/go-basic`, `rust-basic`, `c-basic` (+ cabecera C++) y golden tests de parseo por lenguaje | ✅ Entregado: 4 ejemplos + 20 goldens en `tests/unit/test_lang27_parsers.py` |
+| LANG27-08 | Detector/pipeline multi-lenguaje ya existente (AN-01) consume los nuevos sin rutas especiales | ✅ Entregado: E2E pipeline completo sobre los 4 ejemplos y repo mixto Go+TS (medido 2026-12-14); bug real corregido: detector reporta `C++` y el pipeline lo normaliza a `cpp` antes de PARSE_002 |
+
+### INT27 · Integraciones cerradas (sin mock, sin punto muerto)
+
+Principio: o **envía/recibe de verdad** (con dry-run cuando aplique) o **no se anuncia**. Todo outbound pasa por `validate_outbound_url` (SEC-05), tokens cifrados en reposo, scopes API-05 respetados.
+
+| ID | Integración | Hoy | Cierre mínimo | Aceptación |
+| --- | --- | --- | --- | --- |
+| INT27-01 | GitHub | Token validado; PR/release con dry-run | Checks con anotaciones en el diff (`INT-01` del 24) + instalación desde URL de repo | Anotación enlaza a hallazgo:línea |
+| INT27-02 | GitLab | Solo tarjeta UI sin backend | O bien API `POST /settings/integrations/GitLab` + pipeline CI template, o se retira la tarjeta | Sin tarjeta muerta en `IntegrationsView` |
+| INT27-03 | Slack | Valida forma, **nunca envía** | `POST /settings/integrations/slack/notify` + evento analysis-completed/gate, firmado por host allowlist | Mensaje real a webhook de prueba (mock-server en tests) |
+| INT27-04 | Jira | Solo guarda credenciales (admitido en código) | Crear issue desde hallazgo (proyecto + resumen + evidencia) con dry-run | Issue creado/enlazado desde Riesgos |
+| INT27-05 | SonarQube | Cliente directo, host `http://localhost` por defecto, token del body | Credenciales en vault cifrado, SSRF (https salvo loopback dev explícito), ingesta normalizada y deduplicada como hallazgos `source=sonar` | Sin token en URL/query; resultado visible en Riesgos |
+| INT27-06 | Semgrep/Lizard | Opcionales declarados en capabilities | Sandbox ya existente (SEC-06) + timeout; fuera de stock si no están | `/capabilities` manda; UI no simula |
+| INT27-07 | IA (OpenAI) | Chat con fallback **silencioso** a heurística | `mode` siempre visible (`openai`/`local-fallback` con motivo), política de datos y presupuesto (AI-03/04/05), sin secretos en prompt | La UI nunca finge que respondió el LLM |
+| INT27-08 | Webhooks salientes | Anunciados, sin backend | Eventos firmados `analysis.completed`/`gate.failed` con reintentos PE-14 o retirada de UI | Payload firmado verificable en tests |
+| INT27-09 | MCP | Servidor existe | Herramientas analyze/findings/compare/gate alineadas a v1 (INT-07 del 24) | Cliente MCP real contra `/api/v1` |
+| INT27-10 | Confluence/GitHub publish | Publisher EXP-09 (dry-run) | Se mantiene: publicar exige token por petición; toast con URL real | Sin publicación implícita |
+
+### PDF27 · Informes que enseñan (evaluación y rediseño por informe)
+
+Puntuación de **aporte de conocimiento** (0–100: decisiones que el lector puede tomar con evidencia enlazable, sin relleno). Medida sobre la estructura real actual:
+
+| Informe | Hoy | Fuerte | Broza / hueco | Diagrama esencial que falta |
+| --- | --- | --- | --- | --- |
+| Onboarding (HISTÓRICO 366 pp. en spring-rest-full) | **58** | Inventario exhaustivo, metodología, glosario, trazabilidad | Catálogos por clase repetidos (decenas de págs.), prosa genérica de patrones, sin «primer cambio seguro» ni mapa de módulos accionable | **C4 L2 contenedores + L3 componentes por módulo** y secuencia del flujo principal |
+| Audit ejecutivo (7 pp. legacy) | **66** | Score, KPIs, riesgos priorizados, next steps | Conclusiones genéricas sin coste/esfuerzo por acción; sin evolución vs baseline en portada | **C4 L1 sistema + matriz de riesgo×esfuerzo** |
+| Technical (357 pp.) | **61** | Referencia completa (endpoints, datos, config, pruebas, apéndices) | Duplica onboarding en vez de referenciar; inventario sin consultas («quién llama a X») | **UML de clases por módulo acotado + ERD + secuencia por endpoint crítico** |
+| Moderno HTML→PDF | n/a (solo es) | Diseño editorial, 10 pp. | No traducible (429 a ReportLab en EN); datos de `summary_json` sin i18n | Mismos diagramas, etiquetado ya `tagged=True` |
+
+| ID | Movimiento | Aceptación |
+| --- | --- | --- |
+| PDF27-01 | Onboarding humano: portada con «qué es / cómo se ejecuta / primer cambio seguro (3 pasos con ficheros)», mapa C4 L2, secuencia del happy path, y catálogo **recortado por plantilla** (default ya no es «todo siempre»: `executive`/`minimal` pasan a ser las rutas recomendadas en UI) | Un recién llegado responde en 10 min: arquitectura, cómo correrlo y dónde tocar sin romper |
+| PDF27-02 | Audit ejecutivo-humano: score con tendencia vs baseline, top riesgos con evidencia:línea, plan 0–3m/3–12m con esfuerzo, matriz riesgo×esfuerzo | Cada recomendación enlaza a hallazgo |
+| PDF27-03 | Technical de referencia: C4 L3 por módulo, ERD desde entidades/columnas reales, UML de clases **acotado** (≤25 clases/módulo, el resto «ver modelo»), secuencias por endpoint crítico, config y runbook | Sin duplicar el onboarding: referencia, no repetición |
+| PDF27-04 | Sistema de diagramas único: generadores Mermaid existentes (arquitectura/ER/componentes/despliegue/clases) reutilizados en los tres PDF con el mismo estilo; añadir **secuencia** (endpoint→controller→service→repo) y **C4** explícitos | Un diagrama = una pregunta respondida |
+| PDF27-05 | Poda de broza medible: presupuesto de páginas por plantilla en tests (default onboarding ≤120 pp. en spring-rest-full, executive ≤15) | Falla en CI si vuelve el relleno |
+| PDF27-06 | i18n de informes cerrada: traducir la prosa de `summary_json_exporter` que hoy se filtra en EN (document_map/glosario) o declararla límite en el PDF | EN sin secciones en español no declaradas |
+| PDF27-07 | Accesibilidad: mantener `/Lang`+título+outline (EXP-01); PDF/UA completo solo cuando exista renderer etiquetado | Sin afirmar veraPDF sin evidencia |
+
+### I18N27 · Multi-idioma de verdad (UI + informes)
+
+| ID | Movimiento | Aceptación |
+| --- | --- | --- |
+| I18N27-01 | Paridad es/en estricta ya existente se mantiene con las claves nuevas de 2027 (shell, hub, integraciones, lenguajes) | Test de paridad verde |
+| I18N27-02 | Detección por navegador + selector persistido por workspace (no global accidental) | `en` si el navegador lo pide y no hay preferencia guardada |
+| I18N27-03 | Fechas/números/orden por locale (`Intl`) en hub, tablas y gráficos nuevos | Sin `.sort()` crudo en rutas visibles nuevas |
+| I18N27-04 | `lang=es|en` en los tres PDF es contrato; la plantilla y el idioma viajan juntos en Exportar | Preview muestra el idioma efectivo |
+
+### QA27 · Verificación de esta evolución
+
+| ID | Movimiento | Aceptación |
+| --- | --- | --- |
+| QA27-01 | Golden models por lenguaje nuevo + suite de paridad de forma con Java | Cambiar un parser rompe su golden, no en silencio |
+| QA27-02 | Tests de integración sin red (mock-server local) para Slack/Jira/Sonar/GitHub | Cada envío probado sin tocar internet |
+| QA27-03 | Capturas desktop/móvil del shell nuevo + axe 0 críticas en vistas tocadas | Evidencia en `docs/design/evidence/` |
+| QA27-04 | Presupuesto de bundle/TTI se mantiene con el shell nuevo (worker y SW incluidos) | `check-bundle` + gate TTI verdes |
+
+---
+
+## 4. Plan por olas 2027
+
+### Ola 2027-A — Escritorio que funciona (app independiente)
+
+- APP-01/02/04: sidecar con heartbeat, capabilities mínimas, estado honesto.
+- Salida: `tauri dev` abre la app con datos; cerrar la ventana detiene el backend; sin navegador.
+
+### Ola 2027-B — Cristal cálido: shell, Hub y Overview
+
+- DS27-01…07 + UX27-01/02/04: tokens, shell único, ProjectHub, selector y Overview.
+- Salida: primera pantalla y panorama de proyecto con la gramática de las referencias, datos reales intactos.
+
+### Ola 2027-C — Lenguajes C/C++/Rust/Go
+
+- LANG27-01…08 con ejemplos y goldens.
+- Salida: los ocho lenguajes analizables; `/capabilities` lo declara; repo mixto en un modelo.
+
+### Ola 2027-D — Integraciones cerradas
+
+- INT27-02…09: Slack envía, Jira crea, Sonar ingiere seguro, IA declara su modo, webhooks firmados o fuera de la UI.
+- Salida: ninguna tarjeta promete lo que no hace.
+
+### Ola 2027-E — Informes que enseñan
+
+- PDF27-01…07 + I18N27-04: onboarding humano, audit ejecutivo, technical de referencia, poda medida.
+- Salida: presupuestos de páginas en CI y diagramas C4/UML/ER/secuencia donde responden una pregunta.
+
+Orden recomendado dentro de cada ola: **contrato → llamador → UI → prueba → evidencia**. Si una ola se bloquea (p. ej. sin toolchain Rust en la máquina: hoy `rustc/cargo` no están en PATH), se entrega el bloque con skip honesto y se anota el desbloqueo exacto; nunca se simula el resultado.
+
+---
+
+## 5. Evaluación de informes (detalle de la puntuación)
+
+Criterio (0–100): decisión accionable con evidencia (40) + cobertura sin relleno (25) + diagramas que responden (20) + lectura en tiempo razonable (15).
+
+- **Onboarding 58.** Decisiones: inventario y trazabilidad excelentes (25/40 por evidencia completa), pero el lector no encuentra «qué toco primero» hasta tarde. Cobertura 18/25 (exhaustivo a costa de repetitivo). Diagramas 8/20 (hay arquitectura/clases en el HTML moderno; en ReportLab el peso va a catálogos). Tiempo 7/15 (366 pp. desincentivan la lectura completa).
+- **Audit 66.** Decisiones 30/40 (prioriza bien), cobertura 16/25 (corto y denso), diagramas 8/20 (score sin C4), tiempo 12/15 (7 pp. se leen).
+- **Technical 61.** Decisiones 22/40, cobertura 22/25 (referencia real), diagramas 9/20 (clases acotadas ayudarían más que más tablas), tiempo 8/15.
+- **Ruta PDF27:** subir onboarding a ≥75 recortando catálogos y añadiendo C4+secuencia+«primer cambio»; audit a ≥80 con tendencia y matriz; technical a ≥78 con UML/ER/secuencias acotadas. La poda se mide (PDF27-05), no se promete.
+
+---
+
+## 6. KPIs 2027
+
+| Dimensión | Métrica | Objetivo |
+| --- | --- | --- |
+| Escritorio | Arranque ventana → datos (ejemplo bundled) | <10 s, sin procesos zombi |
+| Visual | Axe críticas en shell/hub/overview | 0 |
+| Lenguajes | Lenguajes con golden + ejemplo e2e | 8 (java, python, ts, js, c, cpp, rust, go) |
+| Integraciones | Tarjetas UI con backend real o retiradas | 100 % |
+| Informes | Páginas onboarding default (spring-rest-full) | ≤120 (desde 366) |
+| Informes | Aporte onboarding/audit/technical | ≥75 / ≥80 / ≥78 |
+| Rendimiento | TTI + bundle con shell nuevo | Sin regresión vs baseline |
+
+---
+
+## 7. No objetivos 2027 (explícitos)
+
+- No reescribir motor/API/PDF en Rust (doc 25; Rust = shell + aceleradores medidos).
+- No multi-tenancy ni cuentas en la nube; no telemetría por defecto.
+- No afirmar PDF/UA, paridad Postgres viva ni precisión de producción sin servidor/validación reales.
+- No añadir lenguajes «simulados» sin parser + ejemplo + golden (los de la cola quedan fuera hasta tenerlos).
+- No copiar las imágenes de referencia como piel: se adopta su gramática (rail, cristal, jerarquía), no sus marcas ni su composición literal.
+
+---
+
+## 8. Definición de “hecho” (hereda la del roadmap 24)
+
+1. Llamador real (pipeline/API/CLI/vista) ejerciendo el cambio.
+2. Prueba que falla sin él.
+3. Medición cuando promete rendimiento/accesibilidad/precisión.
+4. Documentación actualizada (`docs/design` o referencia de usuario).
+5. Sin promesa visible incumplida en la UI.

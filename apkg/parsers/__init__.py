@@ -3,13 +3,21 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from .c_parser import CParser
+from .cpp_parser import CppParser
+from .go_parser import GoParser
 from .java_parser import JavaParser
 from .python_parser import PythonParser
+from .rust_parser import RustParser
 from .typescript_parser import TypeScriptParser
 
 
+_LANGUAGE_ALIASES = {"c++": "cpp", "c#": "csharp", "f#": "fsharp"}
+
+
 def _normalize_language_name(language_name: str | None) -> str:
-	return str(language_name or "").strip().lower()
+	name = str(language_name or "").strip().lower()
+	return _LANGUAGE_ALIASES.get(name, name)
 
 
 def _normalize_extension(extension: str) -> str:
@@ -37,6 +45,24 @@ class LanguageRegistry:
 			self._entries["javascript"] = {
 				"factory": TypeScriptParser,
 				"extensions": (".js", ".jsx", ".mjs", ".cjs"),
+			}
+		# LANG27 (2027): viral systems/cloud languages on the shared
+		# tree-sitter contract. Registration is unconditional; each parser
+		# degrades to the empty payload (PARSE_002) if its grammar package
+		# is missing, so a partial install never breaks the registry.
+		if "go" not in self._entries:
+			self._entries["go"] = {"factory": GoParser, "extensions": (".go",)}
+		if "rust" not in self._entries:
+			self._entries["rust"] = {"factory": RustParser, "extensions": (".rs",)}
+		if "c" not in self._entries:
+			self._entries["c"] = {
+				"factory": CParser,
+				"extensions": (".c", ".h"),
+			}
+		if "cpp" not in self._entries:
+			self._entries["cpp"] = {
+				"factory": CppParser,
+				"extensions": (".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx"),
 			}
 
 	def register(
@@ -96,4 +122,13 @@ class LanguageRegistry:
 		return tuple(extensions) if extensions else (".java", ".py")
 
 
-__all__ = ["JavaParser", "LanguageRegistry", "PythonParser", "TypeScriptParser"]
+__all__ = [
+	"CParser",
+	"CppParser",
+	"GoParser",
+	"JavaParser",
+	"LanguageRegistry",
+	"PythonParser",
+	"RustParser",
+	"TypeScriptParser",
+]

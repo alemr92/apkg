@@ -26,9 +26,17 @@ _LANGUAGE_BY_EXTENSION = {
     ".cts": "TypeScript",
     ".go": "Go",
     ".rs": "Rust",
+    ".c": "C",
+    ".h": "C",
+    ".cpp": "C++",
+    ".cc": "C++",
+    ".cxx": "C++",
+    ".hpp": "C++",
+    ".hh": "C++",
+    ".hxx": "C++",
 }
 
-_LANGUAGE_PRIORITY = ["Java", "Python", "JavaScript", "TypeScript", "Go", "Rust"]
+_LANGUAGE_PRIORITY = ["Java", "Python", "JavaScript", "TypeScript", "Go", "Rust", "C++", "C"]
 
 
 def _language_rank(language_name: str) -> int:
