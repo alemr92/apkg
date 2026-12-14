@@ -26,15 +26,23 @@ class WorkerManager:
     - Job lifecycle management
     """
 
-    def __init__(self, max_workers: int = 2, max_queue_size: int = 50):
+    def __init__(
+        self,
+        max_workers: int = 2,
+        max_queue_size: int = 50,
+        persist_path: str | Path | None = None,
+    ):
         """
         Initialize worker manager.
 
         Args:
             max_workers: Max concurrent analysis threads
             max_queue_size: Max jobs in queue before rejecting
+            persist_path: Optional JSONL snapshot path (PIPE-01). When set,
+                pending jobs survive restarts; running jobs are marked
+                failed on recovery instead of being silently lost.
         """
-        self.queue = JobQueue(max_size=max_queue_size)
+        self.queue = JobQueue(max_size=max_queue_size, persist_path=persist_path)
         self._max_workers = max_workers
         self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="apkg-worker")
         self._watchers: dict[str, FileWatcher] = {}
@@ -73,6 +81,11 @@ class WorkerManager:
         """Start the worker manager (call after event loop is running)."""
         if self._running:
             return
+
+        # PIPE-01: re-enqueue recovered pending jobs before consuming.
+        restored = await self.queue.restore_pending()
+        if restored:
+            logger.info("WorkerManager restored %d persisted pending job(s)", restored)
 
         self._running = True
         self._consumer_task = asyncio.create_task(self._consume_jobs())
@@ -341,6 +354,9 @@ class WorkerManager:
                                 logger.error(f"Job failed: {job.id} - {e}")
 
                 self._notify_subscribers(job)
+                # PIPE-01: snapshot after every terminal/retry transition so
+                # a restart recovers pending jobs and fails running ones.
+                self.queue.persist_now()
 
                 if retry_scheduled:
                     self._schedule_retry(job, retry_delay)

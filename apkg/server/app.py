@@ -27,8 +27,19 @@ from apkg.server.report_scheduler import ReportScheduler
 from apkg.worker import RetryPolicy, WorkerManager
 from apkg import __version__ as APKG_VERSION
 
-# Singleton worker manager (accessible from routes)
-worker_manager = WorkerManager(max_workers=2, max_queue_size=50)
+# Singleton worker manager (accessible from routes).
+# PIPE-01: persist the queue under APKG_HOME so a restart recovers pending
+# jobs (running ones are marked failed with a restart reason on recovery).
+from apkg.workspace.database import get_apkg_home as _get_apkg_home
+
+_queue_persist_disabled = os.environ.get("APKG_PERSIST_QUEUE", "").strip().lower() in {
+    "off", "0", "false", "no",
+}
+worker_manager = WorkerManager(
+    max_workers=2,
+    max_queue_size=50,
+    persist_path=None if _queue_persist_disabled else _get_apkg_home() / "worker_jobs.jsonl",
+)
 
 
 @asynccontextmanager

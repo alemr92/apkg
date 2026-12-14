@@ -1,13 +1,24 @@
-"""Priority job queue for background analysis tasks."""
+"""Priority job queue for background analysis tasks.
+
+PIPE-01: when ``persist_path`` is provided, every mutation snapshots the
+known jobs to a JSONL file (atomic rewrite) and a fresh queue recovers
+them at construction: ``pending`` jobs are re-enqueued, ``running`` jobs
+are marked ``failed`` with a restart reason (they cannot be resumed
+safely), and terminal jobs are kept for observability. Without a path
+the queue is purely in-memory (tests, CLI one-shots).
+"""
 
 from __future__ import annotations
 
 import asyncio
+import json
+import os
 import threading
 import time
 import uuid
 from dataclasses import dataclass, field
 from enum import IntEnum, auto
+from pathlib import Path
 from typing import Any, Callable, Optional
 
 
@@ -157,6 +168,43 @@ class Job:
             return None
         return self.started_at - self.created_at
 
+    def to_persisted_dict(self) -> dict[str, Any]:
+        """Full serializable state for PIPE-01 recovery (includes params)."""
+        return {
+            "id": self.id,
+            "type": self.type,
+            "priority": int(self.priority),
+            "created_at": self.created_at,
+            "params": self.params,
+            "status": self.status,
+            "progress": self.progress,
+            "error": self.error,
+            "started_at": self.started_at,
+            "completed_at": self.completed_at,
+            "attempts": self.attempts,
+            "max_retries": self.max_retries,
+            "next_attempt_at": self.next_attempt_at,
+        }
+
+    @classmethod
+    def from_persisted_dict(cls, data: dict[str, Any]) -> "Job":
+        """Rebuild a job from ``to_persisted_dict`` (callback/cancel reset)."""
+        return cls(
+            priority=JobPriority(int(data.get("priority", JobPriority.NORMAL))),
+            created_at=float(data.get("created_at") or time.time()),
+            id=str(data.get("id") or uuid.uuid4().hex[:8]),
+            type=str(data.get("type") or "analysis"),
+            params=dict(data.get("params") or {}),
+            status=str(data.get("status") or JobStatus.PENDING),
+            progress=str(data.get("progress") or ""),
+            error=data.get("error"),
+            started_at=data.get("started_at"),
+            completed_at=data.get("completed_at"),
+            attempts=int(data.get("attempts") or 0),
+            max_retries=int(data.get("max_retries") or 0),
+            next_attempt_at=data.get("next_attempt_at"),
+        )
+
     def to_dict(self) -> dict[str, Any]:
         """Serialize job to dict (for API responses).
 
@@ -189,16 +237,88 @@ class JobQueue:
     Thread-safe: can be fed from any thread, consumed from the asyncio loop.
     """
 
-    def __init__(self, max_size: int = 100):
+    def __init__(self, max_size: int = 100, persist_path: str | Path | None = None):
         self._queue: asyncio.PriorityQueue[Job] = asyncio.PriorityQueue(maxsize=max_size)
         self._jobs: dict[str, Job] = {}
         self._lock = asyncio.Lock()
         self._stage_samples: dict[str, list[float]] = {}
+        self._persist_path = Path(persist_path) if persist_path else None
+        self._persist_lock = threading.Lock()
+        self._recovered_pending = 0
+        self._recovered_running = 0
+        if self._persist_path is not None:
+            self._recover()
+
+    # ─── PIPE-01 persistence ─────────────────────────────────────────
+
+    def _persist(self) -> None:
+        """Atomically rewrite the JSONL snapshot of known jobs."""
+        if self._persist_path is None:
+            return
+        with self._persist_lock:
+            try:
+                path = self._persist_path
+                path.parent.mkdir(parents=True, exist_ok=True)
+                tmp = path.with_suffix(".jsonl.tmp")
+                lines = [
+                    json.dumps(job.to_persisted_dict(), ensure_ascii=False, sort_keys=True)
+                    for job in self._jobs.values()
+                ]
+                tmp.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+                os.replace(tmp, path)
+            except OSError:
+                # Persistence is best-effort: never break job flow for it.
+                pass
+
+    def _recover(self) -> None:
+        """Load persisted jobs: pending re-enqueued, running → failed."""
+        assert self._persist_path is not None
+        try:
+            raw = self._persist_path.read_text(encoding="utf-8")
+        except OSError:
+            return
+        for line in raw.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                data = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(data, dict) or not data.get("id"):
+                continue
+            job = Job.from_persisted_dict(data)
+            if job.status == JobStatus.RUNNING:
+                job.status = JobStatus.FAILED
+                job.error = "Interrupted by restart (PIPE-01 recovery)"
+                job.completed_at = time.time()
+                self._recovered_running += 1
+            elif job.status == JobStatus.PENDING:
+                self._recovered_pending += 1
+            self._jobs[job.id] = job
+
+    async def restore_pending(self) -> int:
+        """Re-enqueue recovered pending jobs (call once the loop runs)."""
+        restored = 0
+        for job in list(self._jobs.values()):
+            if job.status == JobStatus.PENDING:
+                await self._queue.put(job)
+                restored += 1
+        return restored
+
+    def recovery_stats(self) -> dict[str, Any]:
+        """PIPE-01 recovery counters (also surfaced via metrics())."""
+        return {
+            "persisted": self._persist_path is not None,
+            "recovered_pending": self._recovered_pending,
+            "recovered_running_failed": self._recovered_running,
+        }
 
     async def put(self, job: Job) -> str:
         """Add a job to the queue. Returns job ID."""
         async with self._lock:
             self._jobs[job.id] = job
+            self._persist()
         await self._queue.put(job)
         return job.id
 
@@ -239,6 +359,7 @@ class JobQueue:
             job.status = JobStatus.CANCELLED
             job.completed_at = time.time()
             job.next_attempt_at = None
+            self._persist()
             return True
         if job.status == JobStatus.RUNNING:
             job.cancel_event.set()
@@ -368,7 +489,13 @@ class JobQueue:
             "retries": self.get_retry_stats(),
             # PIPE-10: pipeline-stage percentiles (parser, enrichment, git…)
             "stage_timing": self.get_stage_timing_stats(),
+            # PIPE-01: persistence/recovery state.
+            "persistence": self.recovery_stats(),
         }
+
+    def persist_now(self) -> None:
+        """Force a snapshot (worker calls this on terminal transitions)."""
+        self._persist()
 
     def cleanup_old(self, max_age_seconds: float = 3600) -> int:
         """Remove completed/failed jobs older than max_age_seconds."""
