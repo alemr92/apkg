@@ -301,8 +301,11 @@ export const api = {
   deleteProject: (id: string) => 
     apiFetch<{ success: boolean }>(`/projects/${id}`, { method: 'DELETE' }),
   
+  // PERF-04: the dashboard consumes the UI-lite variant (no duplicated
+  // universal contract bundle / flat method catalogs / per-class call-graph
+  // payloads); the full model stays available with variant omitted.
   getProjectModel: (id: string) => 
-    apiFetch<AnalysisModel>(`/projects/${id}/model`),
+    apiFetch<AnalysisModel>(`/projects/${id}/model?variant=ui`),
   
   getProjectHistory: (id: string) => 
     apiFetch<AnalysisHistoryEntry[]>(`/projects/${id}/history`),

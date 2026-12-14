@@ -15,7 +15,7 @@ class _FakeManager:
 
 
 def _request(headers):
-    return SimpleNamespace(headers=headers)
+    return SimpleNamespace(headers=headers, query_params={})
 
 
 def test_model_response_has_etag_and_supports_conditional_get(monkeypatch):

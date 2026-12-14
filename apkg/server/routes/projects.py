@@ -496,27 +496,50 @@ def delete_project(project_id: str):
     },
 )
 def get_project_model(project_id: str, request: Request):
-    """Get the full analysis model for a project.
+    """Get the analysis model for a project, optionally in UI-lite form.
 
     The response carries a content-derived ``ETag`` so the dashboard can send
     ``If-None-Match`` and receive ``304`` instead of re-downloading an
     unchanged multi-megabyte model on every navigation.
+
+    ``?variant=ui`` (PERF-04) returns the compressed payload the dashboard
+    actually consumes: the universal contract bundle (duplicated method and
+    field catalogs), the flat method/field catalogs and the per-class
+    call-graph payloads are dropped because the UI derives everything it
+    renders from ``universal.classes``, ``entities`` and the analysis blocks.
+    The full model remains available without the parameter and every block
+    dropped from the lite variant stays on disk in ``model.json``.
     """
     project = _manager.get_project(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
+
+    variant = request.query_params.get("variant", "full")
+    if variant not in {"full", "ui"}:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Unknown model variant {variant!r}; expected 'full' or 'ui'",
+        )
 
     # If the model is in the in-memory cache, serialize it directly.
     # Otherwise, read the file from disk to avoid loads/dumps overhead.
     if project_id in _manager._model_cache:
         import json
 
-        content = json.dumps(_manager._model_cache[project_id], default=str).encode("utf-8")
+        cached_model = _manager._model_cache[project_id]
+        if variant == "ui":
+            cached_model = _ui_lite_model(cached_model if isinstance(cached_model, dict) else {})
+        content = json.dumps(cached_model, default=str).encode("utf-8")
     else:
         path = _manager.get_model_path(project_id)
         if not path.exists():
             raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
         content = path.read_bytes()
+        if variant == "ui":
+            import json
+
+            model_doc = json.loads(content.decode("utf-8"))
+            content = json.dumps(_ui_lite_model(model_doc), default=str).encode("utf-8")
 
     etag = f'"{hashlib.sha256(content).hexdigest()}"'
     if request.headers.get("if-none-match") == etag:
@@ -525,8 +548,50 @@ def get_project_model(project_id: str, request: Request):
     return Response(
         content=content,
         media_type="application/json",
-        headers={"ETag": etag, "Cache-Control": "private, no-cache"},
+        headers={
+            "ETag": etag,
+            "Cache-Control": "private, no-cache",
+            "X-APKG-Model-Variant": variant,
+        },
     )
+
+
+def _ui_lite_model(model: dict) -> dict:
+    """Return the compressed UI payload derived from a full model document.
+
+    Pure and non-mutating: the input document (cache or on-disk ``model.json``)
+    is left untouched so the full variant and other consumers keep seeing
+    every block. ``universal.contracts`` (a bundle that duplicates the method
+    and field catalogs), ``universal.methods``/``universal.fields`` and each
+    class's ``call_graph`` payload are removed; ``universal.classes`` and
+    ``entities`` (which already embed methods and fields per class) are kept
+    verbatim. All analysis blocks the dashboard renders from
+    (``architecture_analysis``, ``smell_analysis``, ``summary``, ...) pass
+    through unchanged.
+    """
+    universal = model.get("universal")
+    if not isinstance(universal, dict):
+        return model
+
+    lite_universal = {
+        key: value
+        for key, value in universal.items()
+        if key not in {"contracts", "methods", "fields"}
+    }
+    classes = lite_universal.get("classes")
+    if isinstance(classes, list):
+        lite_universal["classes"] = [
+            (
+                {k: v for k, v in item.items() if k != "call_graph"}
+                if isinstance(item, dict)
+                else item
+            )
+            for item in classes
+        ]
+
+    lite = dict(model)
+    lite["universal"] = lite_universal
+    return lite
 
 
 # ─── Project tags / collections (WS-02) ────────────────────────────────
