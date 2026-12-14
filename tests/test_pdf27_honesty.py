@@ -142,6 +142,30 @@ def test_mermaid_diagrams_invent_no_demo_entities_or_methods() -> None:
     assert "handleRequest" not in class_text
 
 
+def test_summary_overview_prose_translates_to_english() -> None:
+    from apkg.exporters.report_locale import pdf_language_context
+    from apkg.exporters.summary_json_exporter import SummaryJSONExporter
+
+    model = {
+        "metadata": {"project_name": "demo", "project_path": "/tmp/demo"},
+        "entities": {"controllers": [], "services": [], "repositories": [], "dtos": [], "events": []},
+        "relations": {"calls": [], "dependencies": []},
+        "universal": {"classes": []},
+        "endpoints": [],
+    }
+    with pdf_language_context("en"):
+        import json as _json
+
+        summary = _json.loads(SummaryJSONExporter().export(model))
+    overview = summary["overview"]
+    assert "parece una aplicación" not in overview["summary"]
+    assert "looks like a layered" in overview["summary"]
+    assert overview["language"] == "Unknown"
+    assert "deterministic static analysis" in overview["analysis_scope"].lower()
+    for takeaway in overview["takeaways"]:
+        assert "Los " not in takeaway
+
+
 def test_onboarding_python_project_has_no_spring_fabrication() -> None:
     summary = _empty_summary()
     summary["overview"] = {

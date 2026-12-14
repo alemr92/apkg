@@ -1510,32 +1510,36 @@ def _overview(model: dict[str, Any]) -> dict[str, Any]:
         if _text(item.get("name"), "")
     ]
 
+    # PDF27-06: overview prose goes through the shared report dictionary
+    # so English PDFs never ship Spanish sentences (byte-identical in es).
+    from apkg.exporters.report_locale import t as _t
+
     summary = (
-        f"{_project_display_name(model)} parece una aplicación Java/Spring por capas "
-        f"con {controller_count} controlador(es), {service_count} servicio(s), {repository_count} repositorio(s) "
-        f"y {endpoint_count} endpoint(s)."
+        f"{_project_display_name(model)}{_t(' parece una aplicación Java/Spring por capas con ')}"
+        f"{controller_count}{_t(' controlador(es), ')}{service_count}{_t(' servicio(s), ')}"
+        f"{repository_count}{_t(' repositorio(s) y ')}{endpoint_count}{_t(' endpoint(s).')}"
     )
 
     takeaways = [
-        "Los controladores definen la superficie pública HTTP y suelen ser el primer sitio a revisar.",
-        "Los servicios contienen el flujo de negocio y ayudan a entender cómo se procesan las peticiones.",
-        "Los repositorios muestran dónde se accede al estado persistente y dónde termina la frontera del sistema.",
-        "Los DTOs separan los datos de transporte de la estructura interna del dominio.",
+        _t("Los controladores definen la superficie pública HTTP y suelen ser el primer sitio a revisar."),
+        _t("Los servicios contienen el flujo de negocio y ayudan a entender cómo se procesan las peticiones."),
+        _t("Los repositorios muestran dónde se accede al estado persistente y dónde termina la frontera del sistema."),
+        _t("Los DTOs separan los datos de transporte de la estructura interna del dominio."),
     ]
 
     return {
         "project_name": _project_display_name(model),
         "project_path": _text(metadata.get("project_path"), NOT_CAPTURED),
-        "language": _text((detection.get("language") or {}).get("name"), "Desconocido"),
+        "language": _text((detection.get("language") or {}).get("name"), _t("Desconocido")),
         "frameworks": frameworks,
-        "build_tool": _text(build_tool.get("name"), "Desconocido") if isinstance(build_tool, dict) else "Desconocido",
+        "build_tool": _text(build_tool.get("name"), _t("Desconocido")) if isinstance(build_tool, dict) else _t("Desconocido"),
         "java_files": _unique_java_files(model),
         "code_lines": _code_line_count(model),
         "analysis_duration": _format_duration(_analysis_duration_seconds(model)),
         "confidence": f"{_analysis_confidence(model)}%",
         "summary": summary,
         "takeaways": takeaways,
-        "analysis_scope": "Análisis estático determinista de una base de código Java/Spring.",
+        "analysis_scope": _t("Análisis estático determinista de una base de código Java/Spring."),
     }
 
 
