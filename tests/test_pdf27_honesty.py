@@ -71,6 +71,34 @@ def test_technical_checklist_is_computed_not_pre_checked() -> None:
     assert "/java/com/" not in html
 
 
+def test_technical_includes_c4_and_real_sequence_when_model_has_calls() -> None:
+    model = _empty_model()
+    model["entities"] = {
+        "controllers": [{"name": "OrderController", "package": "demo.api", "file": "api/OrderController.java", "line": 1, "methods": [{"name": "create"}], "fields": [], "annotations": ["RestController"]}],
+        "services": [{"name": "OrderService", "package": "demo.core", "file": "core/OrderService.java", "line": 1, "methods": [{"name": "create"}], "fields": [], "annotations": ["Service"]}],
+        "repositories": [{"name": "OrderRepository", "package": "demo.data", "file": "data/OrderRepository.java", "line": 1, "methods": [], "fields": [], "annotations": ["Repository"]}],
+        "dtos": [],
+        "events": [],
+    }
+    model["relations"] = {
+        "calls": [
+            {"caller_class": "OrderController", "caller_method": "create", "callee": "OrderService"},
+            {"caller_class": "OrderService", "caller_method": "create", "callee": "OrderRepository"},
+        ]
+    }
+    html = ModernPDFTechnicalReportExporter()._build_html(model, _empty_summary())
+    # C4 registry views are embedded (same generator onboarding uses).
+    assert "C4" in html or "Context" in html or "Container" in html
+    # Sequence comes from the real relations, not a generic template.
+    assert "sequenceDiagram" in html
+    assert "OrderController" in html and "OrderService" in html
+
+
+def test_technical_sequence_declares_absence_without_calls() -> None:
+    html = ModernPDFTechnicalReportExporter()._build_html(_empty_model(), _empty_summary())
+    assert "Sin datos: el modelo no registró relaciones de llamada" in html
+
+
 def test_onboarding_python_project_has_no_spring_fabrication() -> None:
     summary = _empty_summary()
     summary["overview"] = {

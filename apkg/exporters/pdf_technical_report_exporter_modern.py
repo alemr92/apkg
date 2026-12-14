@@ -61,6 +61,71 @@ class ModernPDFTechnicalReportExporter:
         deploy_lines = _deployment_diagram(model)
         deploy_mermaid = "\n".join(deploy_lines[3:-2])
 
+        # PDF27-03/04: C4 views (same registry onboarding already uses)
+        # and a sequence diagram derived from real call relations —
+        # never the generic Client→Controller→Service→Repository→DB
+        # template when the model has no calls to show.
+        from apkg.architecture_views.c4_views_exporter import generate_c4_views_mermaid
+
+        try:
+            c4_views = generate_c4_views_mermaid(model)
+        except Exception:  # noqa: BLE001 - a broken view must not kill the report
+            c4_views = {}
+        c4_html = ""
+        for _idx, (_title, _code) in enumerate(c4_views.items(), start=1):
+            c4_html += f"""
+            <div class="page-break landscape-page p-12 space-y-6">
+                <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">{_idx}. {_title}</h2>
+                <div class="mermaid justify-center flex py-4 border rounded-xl bg-slate-50/30">{_code}</div>
+            </div>
+            """
+
+        def _sequence_mermaid() -> str:
+            relations = model.get("relations", {}) or {}
+            calls = relations.get("calls") or model.get("call_graph_data") or []
+            if not calls:
+                return ""
+            lines = ["sequenceDiagram", "    participant Client"]
+            participants: list[str] = []
+
+            def _pid(name: str) -> str:
+                pid = "".join(ch if ch.isalnum() else "_" for ch in str(name)) or "Unknown"
+                if pid not in participants:
+                    participants.append(pid)
+                    lines.append(f"    participant {pid} as {name}")
+                return pid
+
+            _pid("Client")
+            used = 0
+            for call in calls[:30]:
+                if not isinstance(call, dict):
+                    continue
+                caller = call.get("caller_class") or call.get("caller") or "?"
+                callee = call.get("callee") or call.get("callee_method") or "?"
+                method = call.get("caller_method") or call.get("method") or ""
+                lines.append(
+                    f"    {_pid(caller)}->>{_pid(callee)}: {method}()"
+                )
+                used += 1
+            return "\n".join(lines) if used else ""
+
+        sequence_mermaid = _sequence_mermaid()
+        if sequence_mermaid:
+            sequence_html = f"""
+            <div class="page-break landscape-page p-12 space-y-6">
+                <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">Secuencia de llamadas (desde el modelo)</h2>
+                <p class="text-sm text-slate-700 font-sans">Construida desde las relaciones de llamada reales del modelo (primeras 30).</p>
+                <div class="mermaid justify-center flex py-4 border rounded-xl bg-slate-50/30">{sequence_mermaid}</div>
+            </div>
+            """
+        else:
+            sequence_html = """
+            <div class="page-break p-12 space-y-6">
+                <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">Secuencia de llamadas</h2>
+                <p class="text-sm text-slate-700 font-sans">Sin datos: el modelo no registró relaciones de llamada para construir la secuencia.</p>
+            </div>
+            """
+
         # PDF27 P0 (honest checklist): verdicts computed from model
         # evidence only. Absent evidence renders "Sin datos", never a
         # pre-checked box.
@@ -846,6 +911,8 @@ class ModernPDFTechnicalReportExporter:
             page_layers,
             page_components_map,
             page_deployment_map,
+            c4_html,
+            sequence_html,
             page_dimensions,
             page_hotspots,
             page_compliance,
