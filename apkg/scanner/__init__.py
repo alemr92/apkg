@@ -1,12 +1,48 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fnmatch import fnmatch
 import os
 from pathlib import Path
-from typing import Iterable
+from typing import Any, Iterable
 
 from apkg.errors import ErrorCode, ErrorCollector
+
+
+@dataclass(frozen=True, slots=True)
+class SourceRoot:
+    """One scan root with its own exclusions (PIPE-09 multi-root).
+
+    ``exclude`` patterns are matched like ``Scanner.exclude`` (against
+    the dir/file name and the path relative to this root) and are
+    additive to the global pipeline exclusions.
+    """
+
+    path: Path
+    exclude: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "path", Path(self.path))
+        object.__setattr__(self, "exclude", _normalize_excludes(self.exclude))
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"path": str(self.path), "exclude": list(self.exclude)}
+
+
+def normalize_source_roots(
+    repo_path: str | Path,
+    roots: Iterable[SourceRoot | str | Path] | None,
+) -> list[SourceRoot]:
+    """Resolve the effective root list: explicit roots win over the path."""
+    if roots:
+        resolved: list[SourceRoot] = []
+        for item in roots:
+            if isinstance(item, SourceRoot):
+                resolved.append(item)
+            else:
+                resolved.append(SourceRoot(Path(item)))
+        return resolved
+    return [SourceRoot(Path(repo_path))]
 
 # Directories that never contain first-party source. Traversing them makes
 # scans slow and produces noise from dependencies or generated code.
@@ -198,3 +234,38 @@ class Scanner:
         except Exception as e:
             errors.add_error(ErrorCode.SCAN_002, str(e), file=str(self.root))
             return []
+
+
+def scan_source_roots(
+    roots: list[SourceRoot],
+    *,
+    extensions: Iterable[str] | None = None,
+    global_exclude: Iterable[str] | None = None,
+    collector: ErrorCollector | None = None,
+) -> tuple[list[Path], int]:
+    """Scan several roots (PIPE-09), each with its own exclusions.
+
+    Returns ``(files, excluded_count)`` with files sorted and de-duplicated
+    by resolved path. A missing root records ``SCAN_001`` for that root
+    only; other roots still scan.
+    """
+    errors = collector if collector is not None else ErrorCollector()
+    all_paths: list[Path] = []
+    excluded_total = 0
+    for source_root in roots:
+        scanner = Scanner(
+            source_root.path,
+            extensions=extensions,
+            exclude=(*tuple(global_exclude or ()), *source_root.exclude),
+        )
+        all_paths.extend(scanner.scan_safe(collector=errors))
+        excluded_total += scanner.excluded_count
+    seen: set[str] = set()
+    unique: list[Path] = []
+    for path in sorted(all_paths):
+        key = str(path.resolve()) if path.exists() else str(path)
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(path)
+    return unique, excluded_total

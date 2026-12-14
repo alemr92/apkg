@@ -461,9 +461,19 @@ class Pipeline:
     # enrichment/quality-signals always recompute.
     enable_stage_checkpoints: bool = field(default=True, repr=False)
 
-    def run(self, repo_path: str | Path, output_dir: str | Path | None = None) -> dict[str, Any]:
+    def run(
+        self,
+        repo_path: str | Path,
+        output_dir: str | Path | None = None,
+        *,
+        roots: list[Any] | None = None,
+    ) -> dict[str, Any]:
         """
         Run Scanner → Detector → Parser → Analyzer → ModelBuilder sequentially.
+
+        ``roots`` (PIPE-09) optionally overrides the single ``repo_path``
+        with several ``SourceRoot`` entries (each with its own exclusions);
+        the first root remains the anchor for detection/git/metadata.
 
         Returns:
             {
@@ -476,6 +486,27 @@ class Pipeline:
         """
         prog = self.progress or _noop_progress
         repo_path = Path(repo_path)
+        # PIPE-09: resolve effective roots (explicit list wins).
+        from apkg.scanner import SourceRoot
+
+        source_roots: list[SourceRoot] = []
+        if roots:
+            for item in roots:
+                if isinstance(item, SourceRoot):
+                    source_roots.append(item)
+                elif isinstance(item, dict):
+                    source_roots.append(
+                        SourceRoot(
+                            Path(item.get("path") or repo_path),
+                            exclude=tuple(item.get("exclude") or ()),
+                        )
+                    )
+                else:
+                    source_roots.append(SourceRoot(Path(item)))
+        if not source_roots:
+            source_roots = [SourceRoot(repo_path)]
+        if len(source_roots) > 1:
+            repo_path = source_roots[0].path
         collector = ErrorCollector()
         timing: dict[str, float] = {}
         t_total = time.perf_counter()
@@ -599,19 +630,20 @@ class Pipeline:
                 # Caching is an optimization: a broken cache must not stop analysis.
                 cache_manager = None
 
-        # Scanner(path) → list[Path]
+        # Scanner(path) → list[Path]  (PIPE-09: one scanner per source root)
         t0 = time.perf_counter()
         stage("Scanning project...", 1)
-        scanner = Scanner(
-            repo_path,
+        from apkg.scanner import scan_source_roots
+
+        java_files, excluded_files = scan_source_roots(
+            source_roots,
             extensions=self.parser_registry.all_extensions(),
-            exclude=self.exclude,
+            global_exclude=self.exclude,
+            collector=collector,
         )
-        java_files = scanner.scan_safe(collector=collector)
         timing["scanner"] = time.perf_counter() - t0
-        if scanner.excluded_count:
-            stage(f"Scanning project... ({scanner.excluded_count} excluded)", 1)
-        excluded_files = scanner.excluded_count
+        if excluded_files:
+            stage(f"Scanning project... ({excluded_files} excluded)", 1)
         try:
             checkpoint()
         except BudgetExceeded as _budget_error:
@@ -852,6 +884,8 @@ class Pipeline:
                 # AN-01: every language parsed in this run (sorted, stable).
                 "languages_present": languages_present,
                 "primary_language": language_name,
+                # PIPE-09: effective scan roots (multi-root runs record all).
+                "roots": [r.to_dict() for r in source_roots],
             }
             model = ModelBuilder(metadata=metadata).build(
                 {"entities": entities, "parser_output": parser_output, "universal": parser_output.get("universal", {})}
