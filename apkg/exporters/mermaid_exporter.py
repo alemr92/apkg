@@ -120,34 +120,25 @@ def _domain_entities(model: dict[str, Any]) -> list[str]:
     return _merge_unique(entity_names)
 
 
-def _entity_fields(entity_name: str) -> list[str]:
-    key = entity_name.upper()
-    fields = [FIELD_ID]
-    if key == "USER":
-        fields.extend([FIELD_EMAIL_UK, FIELD_PASSWORD_HASH, FIELD_NAME, FIELD_ROLE, FIELD_ACTIVE])
-    elif key == "ORDER":
-        fields.extend([FIELD_USER_ID, FIELD_TOTAL_AMOUNT, FIELD_ORDER_STATUS, FIELD_ORDERED_AT])
-    elif key == "ORDER_ITEM":
-        fields.extend(["long order_id FK", FIELD_PRODUCT_ID, FIELD_QUANTITY, FIELD_UNIT_PRICE])
-    elif key == "PRODUCT":
-        fields.extend([FIELD_NAME, "text description", "decimal price", "long category_id FK", "int stock"])
-    elif key == "REVIEW":
-        fields.extend([FIELD_USER_ID, FIELD_PRODUCT_ID, "int rating", "text comment"])
-    elif key == "CATEGORY":
-        fields.extend([FIELD_NAME, CLASS_SLUG, FIELD_ACTIVE])
-    elif key == "PAYMENT":
-        fields.extend(["long order_id FK", CLASS_AMOUNT, CLASS_METHOD, FIELD_ORDER_STATUS])
-    elif key == "ADDRESS":
-        fields.extend([FIELD_USER_ID, CLASS_LINE1, CLASS_CITY, CLASS_POSTAL_CODE, CLASS_COUNTRY])
-    elif key == "SESSION":
-        fields.extend([FIELD_USER_ID, CLASS_TOKEN, "datetime expires_at", CLASS_REVOKED])
-    elif key == "ROLE":
-        fields.extend(["string code UK", "string label", FIELD_ACTIVE])
-    elif key == "PERMISSION":
-        fields.extend(["string code UK", "string description"])
-    else:
-        fields.extend([FIELD_NAME, FIELD_STATUS, FIELD_CREATED_AT, FIELD_UPDATED_AT])
-    return fields
+def _entity_fields(entity: Any) -> list[str]:
+    """ER fields from the model's real parser fields (PDF27 P0).
+
+    Accepts either an entity dict (preferred: ``fields`` with
+    ``name``/``type``) or a bare name (then only ``id PK`` is asserted —
+    a name alone never invents email/password/status columns).
+    """
+    if isinstance(entity, dict):
+        fields: list[str] = []
+        for field in _as_list(entity.get("fields")):
+            if isinstance(field, dict):
+                fname = _text(field.get("name"), "").strip()
+                ftype = _text(field.get("type"), "string").strip() or "string"
+                if fname:
+                    fields.append(f"{ftype} {fname}")
+        if fields:
+            has_id = any(" id" == f[-3:] or f.endswith(" id") for f in fields)
+            return fields if has_id else [FIELD_ID, *fields]
+    return [FIELD_ID]
 
 
 def _diagram_block(title: str, body: list[str]) -> list[str]:
@@ -174,25 +165,19 @@ def _class_assignment_line(node_id: str, class_name: str) -> str:
     return f"{INDENT}class {node_id} {class_name}"
 
 
-def _class_members(entity_name: str) -> list[str]:
-    key = entity_name.upper()
-    if key == "USER":
-        return [CLASS_ID, CLASS_EMAIL, CLASS_PASSWORD_HASH, CLASS_NAME, CLASS_ROLE, CLASS_ACTIVE]
-    if key == "ORDER":
-        return [CLASS_ID, CLASS_USER_ID, CLASS_TOTAL_AMOUNT, CLASS_STATUS, CLASS_ORDERED_AT]
-    if key == "ORDER_ITEM":
-        return [CLASS_ID, CLASS_ORDER_ID, CLASS_PRODUCT_ID, CLASS_QUANTITY, CLASS_UNIT_PRICE]
-    if key == "PRODUCT":
-        return [CLASS_ID, CLASS_NAME, CLASS_DESCRIPTION, CLASS_PRICE, CLASS_STOCK]
-    if key == "REVIEW":
-        return [CLASS_ID, CLASS_USER_ID, CLASS_PRODUCT_ID, CLASS_RATING, CLASS_COMMENT]
-    if key == "CATEGORY":
-        return [CLASS_ID, CLASS_NAME, CLASS_SLUG, CLASS_ACTIVE]
-    if key == "PAYMENT":
-        return [CLASS_ID, CLASS_ORDER_ID, CLASS_AMOUNT, CLASS_METHOD, CLASS_STATUS]
-    if key == "ADDRESS":
-        return [CLASS_ID, CLASS_USER_ID, CLASS_LINE1, CLASS_CITY, CLASS_POSTAL_CODE, CLASS_COUNTRY]
-    return [CLASS_ID, CLASS_NAME, CLASS_STATUS]
+def _class_members(entity: Any) -> list[str]:
+    """Class members from real parser fields (PDF27 P0 — no demo schema)."""
+    if isinstance(entity, dict):
+        members: list[str] = []
+        for field in _as_list(entity.get("fields")):
+            if isinstance(field, dict):
+                fname = _text(field.get("name"), "").strip()
+                ftype = _text(field.get("type"), "Object").strip() or "Object"
+                if fname:
+                    members.append(f"+{fname}: {ftype}")
+        if members:
+            return members
+    return [CLASS_ID]
 
 
 def _class_block(node_id: str, members: list[str]) -> list[str]:
@@ -257,40 +242,78 @@ def _architecture_diagram(model: dict[str, Any]) -> list[str]:
 
 
 def _entity_relationship_diagram(model: dict[str, Any]) -> list[str]:
-    entities = _domain_entities(model) or ["User", "Order", "Product"]
-    entity_codes = {_safe_id(entity.upper()): entity.upper() for entity in entities}
+    """ER diagram from real entities/relations only (PDF27 P0).
+
+    Entities come from repositories/DTOs in the model with their real
+    parser fields. Relationships are emitted only when both endpoints
+    exist AND the pair appears in the model's `relations`/`dependencies`
+    or as a field type referencing another detected entity. With no
+    entities the diagram declares absence instead ofdemo User/Order.
+    """
+    entities = _domain_entities(model)
+    # Map domain name -> real entity dict (for fields). Domain names
+    # strip Repository/DTO suffixes, so index under both forms.
+    by_name: dict[str, dict[str, Any]] = {}
+    for group in (
+        _repositories(model),
+        _dtos(model),
+        _services(model),
+        _controllers(model),
+    ):
+        for item in group or []:
+            if isinstance(item, dict) and item.get("name"):
+                full = str(item["name"])
+                by_name.setdefault(full, item)
+                stripped = full.removesuffix("Repository").removesuffix("DTO").removesuffix("Dto")
+                if stripped and stripped != full:
+                    by_name.setdefault(stripped, item)
 
     lines = [ER_DIAGRAM]
+    if not entities:
+        lines.append(f"{INDENT}NoEntityDetected {{")
+        lines.append(f"{INDENT2}{FIELD_ID}")
+        lines.append(f"{INDENT}}}")
+        lines.append(f"{INDENT}NoEntityDetected \"0..0\" NoEntityDetected : \"no domain entities in model\"")
+        return _diagram_block("### Entity Relationship Diagram", lines)
+
+    entity_codes = {_safe_id(entity.upper()): entity.upper() for entity in entities}
     for entity in entities:
         code = _safe_id(entity.upper())
         lines.append(f"{INDENT}{code} {{")
-        for field in _entity_fields(entity):
+        source = by_name.get(entity) or {}
+        for field in _entity_fields(source if source else entity):
             lines.append(f"{INDENT2}{field}")
         lines.append(f"{INDENT}}}")
 
-    def add_relationship(source: str, target: str, label: str, cardinality: str = "||--o{") -> None:
-        source_code = _safe_id(source)
-        target_code = _safe_id(target)
-        if source_code in entity_codes and target_code in entity_codes:
-            lines.append(f"{INDENT}{source_code} {cardinality} {target_code} : {label}")
+    # Relationships: prefer explicit model relations; otherwise derive
+    # from field types that name another detected entity.
+    relation_pairs: list[tuple[str, str]] = []
+    relations = model.get("relations", {}) or {}
+    for rel in _as_list(relations.get("dependencies")) + _as_list(relations.get("calls")):
+        if isinstance(rel, dict):
+            src = str(rel.get("from") or rel.get("caller_class") or "")
+            dst = str(rel.get("to") or rel.get("callee") or "")
+            pair = (_safe_id(src.upper()), _safe_id(dst.upper()))
+            if pair[0] in entity_codes and pair[1] in entity_codes and pair[0] != pair[1]:
+                relation_pairs.append(pair)
+    if not relation_pairs:
+        code_by_upper = {code.upper(): code for code in entity_codes.values()}
+        for entity in entities:
+            source = by_name.get(entity) or {}
+            for field in _as_list(source.get("fields")):
+                if not isinstance(field, dict):
+                    continue
+                ftype = str(field.get("type") or "").strip()
+                target = code_by_upper.get(ftype.upper())
+                if target and target != entity.upper():
+                    relation_pairs.append((_safe_id(entity.upper()), _safe_id(target)))
 
-    add_relationship("USER", "ORDER", "places")
-    add_relationship("USER", "REVIEW", "writes")
-    add_relationship("USER", "ADDRESS", "owns")
-    add_relationship("USER", "SESSION", "creates")
-    add_relationship("ROLE", "USER", "assigned_to")
-    add_relationship("PRODUCT", "REVIEW", "receives")
-    add_relationship("CATEGORY", "PRODUCT", "groups")
-    add_relationship("ORDER", "ORDER_ITEM", "contains")
-    add_relationship("PRODUCT", "ORDER_ITEM", "included_in")
-    add_relationship("ORDER", "PAYMENT", "paid_by", "||--||")
-
-    if not any("||--" in line for line in lines[1:]):
-        ordered_codes = list(entity_codes.keys())
-        if len(ordered_codes) > 1:
-            first = ordered_codes[0]
-            for other in ordered_codes[1:]:
-                lines.append(f"{INDENT}{first} ||--o{{ {other} : related")
+    seen: set[tuple[str, str]] = set()
+    for src_code, dst_code in relation_pairs:
+        if (src_code, dst_code) in seen:
+            continue
+        seen.add((src_code, dst_code))
+        lines.append(f"{INDENT}{src_code} ||--o{{ {dst_code} : related")
 
     return _diagram_block("### Entity Relationship Diagram", lines)
 
@@ -300,9 +323,19 @@ def _component_diagram(model: dict[str, Any]) -> list[str]:
     services = _services(model)
     repositories = _repositories(model)
 
-    controller_nodes = [(_safe_id(_display_name(controller, "Controller")), _display_name(controller, "Controller")) for controller in controllers] or [("AuthController", "Auth Controller")]
-    service_nodes = [(_safe_id(_display_name(service, "Service")), _display_name(service, "Service")) for service in services] or [("UserService", "User Service"), ("ProductService", "Product Service"), ("OrderService", "Order Service")]
-    repository_nodes = [(_safe_id(_display_name(repository, "Repository")), _display_name(repository, "Repository")) for repository in repositories] or [("UserRepository", "User Repository"), ("ProductRepository", "Product Repository")]
+    # PDF27 P0: real nodes only — no Auth/User/Product demo fallbacks.
+    controller_nodes = [(_safe_id(_display_name(controller, "Controller")), _display_name(controller, "Controller")) for controller in controllers]
+    service_nodes = [(_safe_id(_display_name(service, "Service")), _display_name(service, "Service")) for service in services]
+    repository_nodes = [(_safe_id(_display_name(repository, "Repository")), _display_name(repository, "Repository")) for repository in repositories]
+
+    if not (controller_nodes and service_nodes and repository_nodes):
+        lines = [
+            GRAPH_TB,
+            _subgraph_open("Empty", "No components detected"),
+            _node_line("NoComponents", "No controllers/services/repositories in model"),
+            END_SUBGRAPH,
+        ]
+        return _diagram_block("### Component Diagram", lines)
 
     lines = [GRAPH_TB, _subgraph_open("Presentation", "Presentation"), _node_line("Web", WEB_UI_LABEL), _node_line("Mobile", MOBILE_APP_LABEL), END_SUBGRAPH, "", _subgraph_open("API", "API")]
     for node_id, label in controller_nodes:
@@ -379,17 +412,38 @@ def _class_diagram_blocks(
     entity_nodes: list[tuple[str, str]],
 ) -> list[str]:
     lines: list[str] = []
+
+    def _method_names(raw_methods: list[Any], limit: int) -> list[str]:
+        names: list[str] = []
+        for method in raw_methods[:limit]:
+            if isinstance(method, dict):
+                name = _text(method.get("name"), "").strip()
+            else:
+                name = _text(method, "").strip()
+            if name:
+                names.append(name if name.endswith("()") else f"{name}()")
+        return names
+
+    # PDF27 P0: only real method/field names — no invented
+    # handleRequest()/businessOperation()/query() placeholders.
     for node_id, methods in controller_nodes:
-        members = ["+handleRequest()"] + [f"+{_text(method, 'operation')}" for method in methods[:3]]
-        lines.extend(_render_class_block(node_id, members))
+        lines.extend(_render_class_block(node_id, [f"+{m}" for m in _method_names(methods, 3)]))
     for node_id, methods in service_nodes:
-        members = [f"+{_text(method, 'operation')}" for method in methods[:4]] or ["+businessOperation()"]
-        lines.extend(_render_class_block(node_id, members))
+        lines.extend(_render_class_block(node_id, [f"+{m}" for m in _method_names(methods, 4)]))
     for node_id, methods in repository_nodes:
-        members = [f"+{_text(method, 'operation')}" for method in methods[:4]] or ["+query()"]
-        lines.extend(_render_class_block(node_id, members))
+        lines.extend(_render_class_block(node_id, [f"+{m}" for m in _method_names(methods, 4)]))
     for node_id, fields in dto_nodes:
-        members = [f"+{_text(field, 'field')}" for field in fields[:3]] or [CLASS_ID, CLASS_NAME]
+        members: list[str] = []
+        for field in fields[:3]:
+            if isinstance(field, dict):
+                fname = _text(field.get("name"), "").strip()
+                ftype = _text(field.get("type"), "Object").strip() or "Object"
+                if fname:
+                    members.append(f"+{fname}: {ftype}")
+            else:
+                text = _text(field, "").strip()
+                if text:
+                    members.append(f"+{text}")
         lines.extend(_render_class_block(node_id, members))
     for node_id, entity_label in entity_nodes:
         lines.extend(_render_class_block(node_id, _class_members(entity_label)))
@@ -403,22 +457,27 @@ def _class_diagram_relations(
     dto_nodes: list[tuple[str, list[Any]]],
     entity_nodes: list[tuple[str, str]],
 ) -> list[str]:
+    lines: list[str] = []
+    if not (controller_nodes and service_nodes and repository_nodes):
+        return lines
     first_service = service_nodes[0][0]
     first_repository = repository_nodes[0][0]
-    first_dto = dto_nodes[0][0]
-    first_entity = entity_nodes[0][0]
+    first_dto = dto_nodes[0][0] if dto_nodes else None
+    first_entity = entity_nodes[0][0] if entity_nodes else None
 
-    lines: list[str] = []
     for node_id, _ in controller_nodes:
         lines.append(f"{INDENT}{node_id} ..> {first_service} : uses")
-        lines.append(f"{INDENT}{node_id} ..> {first_dto} : returns")
+        if first_dto:
+            lines.append(f"{INDENT}{node_id} ..> {first_dto} : returns")
     for node_id, _ in service_nodes:
         lines.append(f"{INDENT}{node_id} ..> {first_repository} : uses")
-        lines.append(f"{INDENT}{node_id} ..> {first_dto} : maps")
-    for index, (node_id, _) in enumerate(repository_nodes):
-        target_entity = entity_nodes[min(index, len(entity_nodes) - 1)][0]
-        lines.append(f"{INDENT}{node_id} ..> {target_entity} : manages")
-    lines.append(f"{INDENT}{first_repository} ..> {first_entity} : maps to")
+        if first_dto:
+            lines.append(f"{INDENT}{node_id} ..> {first_dto} : maps")
+    if entity_nodes:
+        for index, (node_id, _) in enumerate(repository_nodes):
+            target_entity = entity_nodes[min(index, len(entity_nodes) - 1)][0]
+            lines.append(f"{INDENT}{node_id} ..> {target_entity} : manages")
+        lines.append(f"{INDENT}{first_repository} ..> {first_entity} : maps to")
     return lines
 
 
@@ -454,13 +513,18 @@ def _class_diagram(model: dict[str, Any]) -> list[str]:
     services = _services(model)
     repositories = _repositories(model)
     dtos = _dtos(model)
-    entities = _domain_entities(model) or ["Entity"]
+    entities = _domain_entities(model)
 
-    controller_nodes = [(_safe_id(_display_name(controller, "Controller")), _as_list(controller.get("methods", []))) for controller in controllers] or [("AuthController", ["register()", "login()"]) ]
-    service_nodes = [(_safe_id(_display_name(service, "Service")), _as_list(service.get("methods", []))) for service in services] or [("UserService", ["createUser()", "findById()"]), ("OrderService", ["createOrder()", "cancelOrder()"]) ]
-    repository_nodes = [(_safe_id(_display_name(repository, "Repository")), _as_list(repository.get("methods", []))) for repository in repositories] or [("UserRepository", ["findAll()", "save()"]) ]
-    dto_nodes = [(_safe_id(_display_name(dto, "DTO")), _as_list(dto.get("methods", []))) for dto in dtos] or [("UserDTO", [])]
+    # PDF27 P0: real classes only — no Auth/User/Order demo fallbacks.
+    controller_nodes = [(_safe_id(_display_name(controller, "Controller")), _as_list(controller.get("methods", []))) for controller in controllers]
+    service_nodes = [(_safe_id(_display_name(service, "Service")), _as_list(service.get("methods", []))) for service in services]
+    repository_nodes = [(_safe_id(_display_name(repository, "Repository")), _as_list(repository.get("methods", []))) for repository in repositories]
+    dto_nodes = [(_safe_id(_display_name(dto, "DTO")), _as_list(dto.get("methods", []))) for dto in dtos]
     entity_nodes = [(_safe_id(entity), entity) for entity in entities]
+
+    if not (controller_nodes or service_nodes or repository_nodes or dto_nodes or entity_nodes):
+        lines = [CLASS_DIAGRAM, f"{INDENT}class NoClassesDetected {{", f"{INDENT2}{CLASS_ID}", f"{INDENT}}}"]
+        return _diagram_block("### Class Diagram", lines)
 
     lines = [CLASS_DIAGRAM]
     lines.extend(_class_diagram_blocks(controller_nodes, service_nodes, repository_nodes, dto_nodes, entity_nodes))

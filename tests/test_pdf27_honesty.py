@@ -99,6 +99,49 @@ def test_technical_sequence_declares_absence_without_calls() -> None:
     assert "Sin datos: el modelo no registró relaciones de llamada" in html
 
 
+def test_mermaid_diagrams_invent_no_demo_entities_or_methods() -> None:
+    from apkg.exporters.mermaid_exporter import (
+        _class_diagram,
+        _component_diagram,
+        _entity_relationship_diagram,
+    )
+
+    # Empty model: absence declared, no demo schema/nodes/methods.
+    for diagram in (_entity_relationship_diagram(_empty_model()), _component_diagram(_empty_model()), _class_diagram(_empty_model())):
+        text = "\n".join(diagram)
+        for invented in (
+            "password_hash",
+            "AuthController",
+            "UserService",
+            "OrderService",
+            "UserRepository",
+            "UserDTO",
+            "handleRequest",
+            "businessOperation",
+            "register()",
+            "login()",
+        ):
+            assert invented not in text
+
+    # Real model: real fields/methods appear; invented ones do not.
+    model = _empty_model()
+    model["entities"] = {
+        "controllers": [{"name": "OrderController", "methods": [{"name": "create"}], "fields": [], "annotations": ["RestController"]}],
+        "services": [{"name": "OrderService", "methods": [{"name": "place"}], "fields": [{"name": "repo", "type": "OrderRepository"}], "annotations": ["Service"]}],
+        "repositories": [{"name": "OrderRepository", "methods": [{"name": "save"}], "fields": [{"name": "id", "type": "long"}, {"name": "total", "type": "decimal"}], "annotations": ["Repository"]}],
+        "dtos": [{"name": "OrderDTO", "methods": [], "fields": [{"name": "total", "type": "decimal"}], "annotations": ["Dto"]}],
+        "events": [],
+    }
+    er_text = "\n".join(_entity_relationship_diagram(model))
+    assert "ORDER" in er_text
+    assert "decimal total" in er_text
+    assert "password_hash" not in er_text
+    class_text = "\n".join(_class_diagram(model))
+    assert "create()" in class_text
+    assert "place()" in class_text
+    assert "handleRequest" not in class_text
+
+
 def test_onboarding_python_project_has_no_spring_fabrication() -> None:
     summary = _empty_summary()
     summary["overview"] = {
