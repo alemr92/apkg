@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
-import { useDashboardStore } from '@/state/dashboardStore';
+import { useDashboardStore, applyThemeAttribute } from '@/state/dashboardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Drawer2026 } from '../ui/Drawer2026.tsx';
 
@@ -28,14 +28,7 @@ export function MainLayout({
   const { t } = useTranslation();
 
   useEffect(() => {
-    const html = document.documentElement;
-    if (theme === 'light') {
-      html.classList.remove('dark');
-      html.classList.add('light');
-    } else {
-      html.classList.remove('light');
-      html.classList.add('dark');
-    }
+    applyThemeAttribute(theme);
   }, [theme]);
 
   return (

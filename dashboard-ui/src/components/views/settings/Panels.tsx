@@ -22,7 +22,7 @@ import {
 import { useTranslation } from '@/hooks/useTranslation';
 import { PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 import { FormField } from '@/components/shared/FormField';
-import type { AccentColor } from '@/state/dashboardStore';
+import { applyThemeAttribute, type AccentColor } from '@/state/dashboardStore';
 
 export type SettingsTab =
   | 'profile'
@@ -179,8 +179,7 @@ export function AppearancePanel({
                 type="button"
                 onClick={() => {
                   onThemeChange(value);
-                  document.documentElement.classList.toggle('dark', value === 'dark');
-                  document.documentElement.classList.toggle('light', value === 'light');
+                  applyThemeAttribute(value);
                 }}
                 aria-pressed={active}
                 className="flex h-20 flex-1 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors"

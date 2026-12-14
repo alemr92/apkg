@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Command } from 'cmdk';
 import { useSearchStore } from '@/state/searchStore';
-import { useDashboardStore } from '@/state/dashboardStore';
+import { useDashboardStore, applyThemeAttribute } from '@/state/dashboardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import {
   FileText,
@@ -153,8 +153,7 @@ export function GlobalSearchDialog({ model }: GlobalSearchDialogProps) {
         onSelect: () => {
           const next = theme === 'light' ? 'dark' : 'light';
           setTheme(next);
-          document.documentElement.classList.toggle('dark', next === 'dark');
-          document.documentElement.classList.toggle('light', next === 'light');
+          applyThemeAttribute(next);
           closeSearch();
         },
       },

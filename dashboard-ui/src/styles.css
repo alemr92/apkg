@@ -3,84 +3,76 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   APKG Premium Design System
-   Direction: propuestas/06_propuesta_premium
-   Dark midnight-teal surfaces, warm gold signal colour, teal/rose data accents,
-   editorial serif display type, glass reserved for elevated surfaces only.
+   APKG Design System — DS27 (2027)
+   World: "cristal cálido operativo" (warm paper ground, white/crystal cards,
+   ink accent, semantic colour only where it means something). Warm LIGHT is
+   the default (:root); DARK is a derived variant under html.dark, driven by
+   the same tokens. No second personality: one data-theme attribute
+   (light|dark) mirrored by the legacy dark/light classes for compat.
    ========================================================================== */
 
 @layer base {
   :root,
-  html.dark {
-    /* ---- Core surfaces -------------------------------------------------- */
-    --background: #07110f;
-    --background-secondary: #071513;
-    --background-tertiary: #0d1420;
-    --foreground: #f7f4ee;
-    --card: #0c1a19;
-    --card-elevated: #10221f;
-    --card-foreground: #f7f4ee;
-    --popover: #0d1b1a;
-    --popover-foreground: #f7f4ee;
+  html.light {
+    /* ---- Core surfaces (DS27 default: warm light "cristal cálido") ------ */
+    --background: #f4f1e9;
+    --background-secondary: #efebe1;
+    --background-tertiary: #e9e4d8;
+    --foreground: #14201d;
+    --card: #fffdf8;
+    --card-elevated: #ffffff;
+    --card-foreground: #14201d;
+    --popover: #fffdf8;
+    --popover-foreground: #14201d;
     --surface: var(--card);
     --surface-elevated: var(--card-elevated);
-    --surface-muted: #102220;
-    --surface-glass: rgb(18 38 35 / 0.62);
+    --surface-muted: #f0ece3;
+    --surface-glass: rgb(255 253 248 / 0.78);
 
     /* ---- Brand / signal ------------------------------------------------- */
-    --primary: #e9c46a;
-    --primary-foreground: #07110f;
-    --secondary: #142825;
-    --secondary-foreground: #f7f4ee;
-    --accent: #5eead4;
-    --accent-foreground: #07110f;
-    --muted: #102220;
-    --muted-foreground: #b9c6c2;
-    --faint-foreground: #8fa19c;
-    --destructive: #f87171;
-    --destructive-foreground: #07110f;
+    --primary: #855d08;
+    --primary-foreground: #fffdf8;
+    --secondary: #e9e4d8;
+    --secondary-foreground: #14201d;
+    --accent: #0f766e;
+    --accent-foreground: #fffdf8;
+    --muted: #f0ece3;
+    --muted-foreground: #56635f;
+    --faint-foreground: #6f7d78;
+    --destructive: #b42318;
+    --destructive-foreground: #fffdf8;
 
     /* ---- Lines & focus -------------------------------------------------- */
-    --border: rgb(247 244 238 / 0.14);
-    --border-strong: rgb(247 244 238 / 0.26);
-    --input: rgb(247 244 238 / 0.1);
-    --ring: #e9c46a;
+    --border: rgb(20 32 29 / 0.12);
+    --border-strong: rgb(20 32 29 / 0.24);
+    --input: rgb(20 32 29 / 0.06);
+    --ring: #855d08;
     --focus-ring: 0 0 0 2px var(--background), 0 0 0 4px color-mix(in oklch, var(--primary) 70%, transparent);
 
     /* ---- Data / semantic ------------------------------------------------ */
-    --gold: #e9c46a;
-    --teal: #5eead4;
-    --rose: #f9a8d4;
-    --sky: #93c5fd;
-    --coral: #f87171;
-    --amber: #e9c46a;
-    --emerald: #6ee7b7;
-    --ok: #6ee7b7;
-    --warn: #e9c46a;
-    --risk: #f87171;
+    --gold: #855d08;
+    --teal: #0f766e;
+    --rose: #b03a72;
+    --sky: #1d4ed8;
+    --coral: #b42318;
+    --amber: #855d08;
+    --emerald: #047857;
+    --ok: #047857;
+    --warn: #855d08;
+    --risk: #b42318;
 
-    --chart-1: #e9c46a;
-    --chart-2: #5eead4;
-    --chart-3: #f9a8d4;
-    --chart-4: #93c5fd;
-    --chart-5: #6ee7b7;
+    --chart-1: #855d08;
+    --chart-2: #0f766e;
+    --chart-3: #b03a72;
+    --chart-4: #1d4ed8;
+    --chart-5: #047857;
 
     /* Backwards-compatible aliases used across the existing components. */
     --violet: var(--primary);
-    --violet-solid: #e9c46a;
-    --primary-solid: #e9c46a;
+    --violet-solid: #855d08;
+    --primary-solid: #855d08;
 
-    /* Ambient halos (subtle, never the main event). */
-    --halo-gold: #e9c46a;
-    --halo-teal: #5eead4;
-    --halo-rose: #f9a8d4;
-    --halo-sky: #93c5fd;
-    --halo-violet: var(--primary);
-    --halo-mint: var(--teal);
-    --halo-amber: var(--gold);
-    --halo-coral: var(--coral);
-    --halo-cyan: var(--teal);
-    --halo-opacity: 0.16;
+    --theme-sidebar-bg: #fbf8f1;
 
     /* ---- Shape, depth & motion ----------------------------------------- */
     --radius-sm: 8px;
@@ -88,11 +80,14 @@
     --radius-lg: 18px;
     --radius-xl: 24px;
     --radius-pill: 999px;
-    --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px rgb(0 0 0 / 0.28);
-    --shadow-card-hover: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 20px 48px rgb(0 0 0 / 0.38);
-    --shadow-glass: 0 24px 80px rgb(0 0 0 / 0.48), 0 1px 0 rgb(255 255 255 / 0.08) inset;
-    --glow-gold: 0 0 32px rgb(233 196 106 / 0.18);
-    --glow-teal: 0 0 32px rgb(94 234 212 / 0.16);
+    --shadow-card: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 8px 24px rgb(20 32 29 / 0.08);
+    --shadow-card-hover: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 16px 40px rgb(20 32 29 / 0.12);
+    --shadow-glass: 0 24px 64px rgb(20 32 29 / 0.18), 0 1px 0 rgb(255 255 255 / 0.7) inset;
+    --glow-gold: 0 0 28px rgb(154 111 19 / 0.16);
+    --glow-teal: 0 0 28px rgb(15 118 110 / 0.14);
+    --halo-opacity: 0.1;
+    --kpi-blend: 5%;
+    --kpi-border-blend: 18%;
 
     /* ---- Typography ----------------------------------------------------- */
     --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -133,7 +128,6 @@
     --theme-text-secondary: var(--muted-foreground);
     --theme-text-tertiary: var(--faint-foreground);
     --theme-card: var(--surface);
-    --theme-sidebar-bg: #081614;
     --theme-input: var(--input);
     --theme-border-dark: var(--border-strong);
 
@@ -148,81 +142,79 @@
     --color-high: #fb923c;
     --color-medium: var(--amber);
     --color-low: var(--emerald);
+  }
 
+  /* DS27 derived dark variant: same tokens on midnight-teal surfaces.
+     Activated only by an explicit saved preference (data-theme="dark"). */
+  html.dark {
+    --background: #07110f;
+    --background-secondary: #071513;
+    --background-tertiary: #0d1420;
+    --foreground: #f7f4ee;
+    --card: #0c1a19;
+    --card-elevated: #10221f;
+    --card-foreground: #f7f4ee;
+    --popover: #0d1b1a;
+    --popover-foreground: #f7f4ee;
+    --surface: var(--card);
+    --surface-elevated: var(--card-elevated);
+    --surface-muted: #102220;
+    --surface-glass: rgb(18 38 35 / 0.62);
+
+    --primary: #e9c46a;
+    --primary-foreground: #07110f;
+    --secondary: #142825;
+    --secondary-foreground: #f7f4ee;
+    --accent: #5eead4;
+    --accent-foreground: #07110f;
+    --muted: #102220;
+    --muted-foreground: #b9c6c2;
+    --faint-foreground: #8fa19c;
+    --destructive: #f87171;
+    --destructive-foreground: #07110f;
+
+    --border: rgb(247 244 238 / 0.14);
+    --border-strong: rgb(247 244 238 / 0.26);
+    --input: rgb(247 244 238 / 0.1);
+    --ring: #e9c46a;
+
+    --gold: #e9c46a;
+    --teal: #5eead4;
+    --rose: #f9a8d4;
+    --sky: #93c5fd;
+    --coral: #f87171;
+    --amber: #e9c46a;
+    --emerald: #6ee7b7;
+    --ok: #6ee7b7;
+    --warn: #e9c46a;
+    --risk: #f87171;
+
+    --chart-1: #e9c46a;
+    --chart-2: #5eead4;
+    --chart-3: #f9a8d4;
+    --chart-4: #93c5fd;
+    --chart-5: #6ee7b7;
+
+    --violet: var(--primary);
+    --violet-solid: #e9c46a;
+    --primary-solid: #e9c46a;
+
+    --shadow-card: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px rgb(0 0 0 / 0.28);
+    --shadow-card-hover: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 20px 48px rgb(0 0 0 / 0.38);
+    --shadow-glass: 0 24px 80px rgb(0 0 0 / 0.48), 0 1px 0 rgb(255 255 255 / 0.08) inset;
+    --glow-gold: 0 0 32px rgb(233 196 106 / 0.18);
+    --glow-teal: 0 0 32px rgb(94 234 212 / 0.16);
+    --theme-sidebar-bg: #081614;
+    --halo-opacity: 0.16;
     --kpi-blend: 7%;
     --kpi-border-blend: 24%;
   }
 
-  /* Premium light variant. Keeps the same hierarchy on warm paper rather than
-     reverting to the previous violet/pastel identity. */
-  html.light {
-    --background: #f4f1e9;
-    --background-secondary: #efebe1;
-    --background-tertiary: #e9e4d8;
-    --foreground: #14201d;
-    --card: #fffdf8;
-    --card-elevated: #ffffff;
-    --card-foreground: #14201d;
-    --popover: #fffdf8;
-    --popover-foreground: #14201d;
-    --surface: var(--card);
-    --surface-elevated: var(--card-elevated);
-    --surface-muted: #f0ece3;
-    --surface-glass: rgb(255 253 248 / 0.78);
-
-    --primary: #855d08;
-    --primary-foreground: #fffdf8;
-    --secondary: #e9e4d8;
-    --secondary-foreground: #14201d;
-    --accent: #0f766e;
-    --accent-foreground: #fffdf8;
-    --muted: #f0ece3;
-    --muted-foreground: #56635f;
-    --faint-foreground: #6f7d78;
-    --destructive: #b42318;
-
-    --border: rgb(20 32 29 / 0.12);
-    --border-strong: rgb(20 32 29 / 0.24);
-    --input: rgb(20 32 29 / 0.06);
-    --ring: #855d08;
-
-    --gold: #855d08;
-    --teal: #0f766e;
-    --rose: #b03a72;
-    --sky: #1d4ed8;
-    --coral: #b42318;
-    --amber: #855d08;
-    --emerald: #047857;
-    --ok: #047857;
-    --warn: #855d08;
-    --risk: #b42318;
-
-    --chart-1: #855d08;
-    --chart-2: #0f766e;
-    --chart-3: #b03a72;
-    --chart-4: #1d4ed8;
-    --chart-5: #047857;
-
-    --violet: var(--primary);
-    --violet-solid: #855d08;
-    --primary-solid: #855d08;
-
-    --shadow-card: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 8px 24px rgb(20 32 29 / 0.08);
-    --shadow-card-hover: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 16px 40px rgb(20 32 29 / 0.12);
-    --shadow-glass: 0 24px 64px rgb(20 32 29 / 0.18), 0 1px 0 rgb(255 255 255 / 0.7) inset;
-    --glow-gold: 0 0 28px rgb(154 111 19 / 0.16);
-    --glow-teal: 0 0 28px rgb(15 118 110 / 0.14);
-    --theme-sidebar-bg: #fbf8f1;
-    --halo-opacity: 0.1;
-    --kpi-blend: 5%;
-    --kpi-border-blend: 18%;
-  }
-
   html {
-    color-scheme: dark;
-  }
-  html.light {
     color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
   }
 
   * {

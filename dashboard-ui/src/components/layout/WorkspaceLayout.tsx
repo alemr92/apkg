@@ -11,7 +11,7 @@ import {
   ChevronDown,
   Activity,
 } from 'lucide-react';
-import { useDashboardStore } from '@/state/dashboardStore';
+import { useDashboardStore, applyThemeAttribute } from '@/state/dashboardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useNavigate, useLocation } from 'react-router-dom';
 
@@ -59,15 +59,13 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', isDark);
-    document.documentElement.classList.toggle('light', !isDark);
+    applyThemeAttribute(isDark ? 'dark' : 'light');
   }, [isDark]);
 
   const toggleTheme = () => {
     const next = isDark ? 'light' : 'dark';
     setTheme(next);
-    document.documentElement.classList.toggle('dark', next === 'dark');
-    document.documentElement.classList.toggle('light', next === 'light');
+    applyThemeAttribute(next);
   };
 
   return (

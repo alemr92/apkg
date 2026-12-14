@@ -84,7 +84,9 @@ export const ACCENT_VALUES: Record<ThemeMode, Record<AccentColor, string>> = {
 };
 
 function normalizeTheme(value: string | null): ThemeMode {
-  return value === 'light' ? 'light' : 'dark';
+  // DS27-01: warm light is the 2027 default. Only an explicit saved
+  // 'dark' opts into the derived dark theme; everything else is light.
+  return value === 'dark' ? 'dark' : 'light';
 }
 
 function normalizeLocale(value: string | null): LocaleCode {
@@ -129,12 +131,22 @@ export function applyAccentColor(theme: ThemeMode, accent: AccentColor): void {
   root.style.setProperty('--ring', color);
 }
 
+/** DS27-01: single source of truth — `data-theme` on <html> mirrors the
+ *  legacy `dark`/`light` classes so existing selectors keep working. */
+export function applyThemeAttribute(theme: ThemeMode): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.classList.toggle('dark', theme === 'dark');
+  root.classList.toggle('light', theme === 'light');
+}
+
 function readInitialState(): Pick<DashboardState, 'theme' | 'locale' | 'accentColor'> {
   if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
-    return { theme: 'dark', locale: 'es', accentColor: 'gold' };
+    return { theme: 'light', locale: 'es', accentColor: 'gold' };
   }
-  // The premium identity is dark-first. A saved explicit preference still wins;
-  // otherwise the locale follows the browser.
+  // DS27-01: warm light is the default identity (explicit saved 'dark' wins);
+  // the locale follows the browser when no preference is saved.
   const savedLocale = localStorage.getItem('locale');
   return {
     theme: normalizeTheme(localStorage.getItem('theme')),
@@ -146,6 +158,7 @@ function readInitialState(): Pick<DashboardState, 'theme' | 'locale' | 'accentCo
 const initial = readInitialState();
 if (typeof document !== 'undefined') {
   applyAccentColor(initial.theme, initial.accentColor);
+  applyThemeAttribute(initial.theme);
 }
 
 export const useDashboardStore = create<DashboardStore>((set, get) => ({
@@ -164,6 +177,7 @@ export const useDashboardStore = create<DashboardStore>((set, get) => ({
     if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
       localStorage.setItem('theme', theme);
       applyAccentColor(theme, get().accentColor);
+      applyThemeAttribute(theme);
     }
     set({ theme });
   },
@@ -186,6 +200,7 @@ export const useDashboardStore = create<DashboardStore>((set, get) => ({
       if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
         localStorage.setItem('theme', theme);
         applyAccentColor(theme, state.accentColor);
+        applyThemeAttribute(theme);
       }
       return { theme };
     }),

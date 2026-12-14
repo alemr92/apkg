@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useDashboardStore } from '@/state/dashboardStore';
+import { useDashboardStore, applyThemeAttribute } from '@/state/dashboardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Sun, Moon, Globe, User, Shield, Palette, BellRing, Database, Save } from 'lucide-react';
 import { WorkspaceLayout } from '@/components/layout/WorkspaceLayout';
@@ -78,8 +78,7 @@ export function SettingsPage() {
   const toggleTheme = () => {
     const nextDark = !isDark;
     setTheme(nextDark ? 'dark' : 'light');
-    document.documentElement.classList.toggle('dark', nextDark);
-    document.documentElement.classList.toggle('light', !nextDark);
+    applyThemeAttribute(nextDark ? 'dark' : 'light');
     localStorage.setItem('apkg-theme', nextDark ? 'dark' : 'light');
   };
 

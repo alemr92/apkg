@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useDashboardStore } from '@/state/dashboardStore';
+import { useDashboardStore, applyThemeAttribute } from '@/state/dashboardStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Bell, ChevronDown, GitBranch, Menu, Moon, Play, Search, Sun } from 'lucide-react';
 import { useSearchStore } from '@/state/searchStore';
@@ -144,8 +144,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
   const toggleTheme = () => {
     const next = isDark ? 'light' : 'dark';
     setTheme(next);
-    document.documentElement.classList.toggle('dark', next === 'dark');
-    document.documentElement.classList.toggle('light', next === 'light');
+    applyThemeAttribute(next);
   };
 
   const currentProject = allProjects.find((p: Project) => p.id === projectId);
