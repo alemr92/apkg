@@ -254,6 +254,7 @@ class PDFAuditReportExporter:
                 ])
         
         story.extend(_risks_story(risks))
+        story.extend(_risk_effort_matrix_story(architecture))
         story.extend(_next_steps_story(next_steps))
         story.extend(_conclusions_story(overview, architecture))
         
@@ -261,3 +262,125 @@ class PDFAuditReportExporter:
         doc.build(story)
         buffer.seek(0)
         return buffer.read()
+
+
+def _risk_effort_matrix_story(architecture: dict[str, Any]) -> list[Any]:
+    """PDF27-02: risk×effort matrix over real recommendation signals.
+
+    Rows reuse the ``impact``/``estimated_effort`` bands already derived
+    by the summary from real evidence (layer violations, heavy classes,
+    instability). Nothing is re-estimated here: the matrix only sorts
+    those bands into high/low effort quadrants and declares the rule.
+    Without enriched analysis there is nothing honest to plot.
+    """
+    # Real home of the bands: legacy `recommendations` key or, in
+    # current summaries, the insight engine payload.
+    def _src_list(container: dict[str, Any], key: str) -> list[dict[str, Any]]:
+        value = container.get(key)
+        return [r for r in value if isinstance(r, dict)] if isinstance(value, list) else []
+
+    engine = architecture.get("insight_engine") or {}
+    recommendations = _src_list(architecture, "recommendations") or _src_list(engine, "recommendations")
+    antipatterns = _src_list(architecture, "antipattern_rules") or _src_list(engine, "antipattern_rules")
+    _has_signal = bool(recommendations or antipatterns)
+
+    def _band(value: Any) -> str:
+        text = str(value or "").strip().lower()
+        if any(k in text for k in ("crítica", "alta", "alto")):
+            return "alto"
+        if "medio" in text or "media" in text:
+            return "medio"
+        if "bajo" in text or "baja" in text:
+            return "bajo"
+        return ""
+
+    def _effort_band(value: Any) -> str:
+        text = str(value or "")
+        nums = [int(n) for n in __import__("re").findall(r"\d+", text)]
+        if not nums:
+            return ""
+        return "alto" if max(nums) > 6 else "bajo"
+
+    quadrants: dict[tuple[str, str], list[str]] = {
+        ("alto", "bajo"): [],
+        ("alto", "alto"): [],
+        ("medio", "bajo"): [],
+        ("medio", "alto"): [],
+    }
+    for rec in recommendations:
+        risk_band = _band(rec.get("impact")) or _band(rec.get("priority"))
+        effort_band = _effort_band(rec.get("estimated_effort"))
+        label = str(rec.get("subject") or rec.get("topic") or "").strip()
+        if risk_band in ("alto", "medio") and effort_band and label:
+            quadrants[(risk_band, effort_band)].append(label)
+    for rule in antipatterns:
+        risk_band = _band(rule.get("severity"))
+        effort_band = _effort_band(rule.get("estimated_effort"))
+        label = str(rule.get("instance") or rule.get("pattern") or "").strip()
+        if risk_band in ("alto", "medio") and effort_band and label:
+            quadrants[(risk_band, effort_band)].append(label)
+
+    if not _has_signal or not any(quadrants.values()):
+        return [
+            *_heading(
+                t("Matriz riesgo×esfuerzo"),
+                t("Bandas derivadas de la evidencia del análisis."),
+                level=0,
+            ),
+            Paragraph(_escape(t("Sin datos: no hay análisis enriquecido para priorizar.")), STYLES["body"]),
+            Spacer(1, 6),
+        ]
+
+    rows = [
+        [
+            t("Riesgo alto · esfuerzo bajo (hacer primero)"),
+            ", ".join(quadrants[("alto", "bajo")]) or "—",
+        ],
+        [
+            t("Riesgo alto · esfuerzo alto (planificar)"),
+            ", ".join(quadrants[("alto", "alto")]) or "—",
+        ],
+        [
+            t("Riesgo medio · esfuerzo bajo (oportunidades)"),
+            ", ".join(quadrants[("medio", "bajo")]) or "—",
+        ],
+        [
+            t("Riesgo medio · esfuerzo alto (vigilar)"),
+            ", ".join(quadrants[("medio", "alto")]) or "—",
+        ],
+    ]
+    table = Table(
+        [[Paragraph(_escape(c), STYLES["body"]) for c in row] for row in rows],
+        colWidths=[62 * mm, 118 * mm],
+    )
+    table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f1f5f9")),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#cbd5e1")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]
+        )
+    )
+    return [
+        *_heading(
+            t("Matriz riesgo×esfuerzo"),
+            t("Bandas derivadas de la evidencia del análisis."),
+            level=0,
+        ),
+        table,
+        Spacer(1, 4),
+        Paragraph(
+            _escape(
+                t(
+                    "Derivación: impacto y banda de esfuerzo provienen de las recomendaciones del análisis (violaciones de capa, clases pesadas e inestabilidad); el esfuerzo se agrupa en bajo (≤6 h) y alto (>6 h) sin estimaciones adicionales."
+                )
+            ),
+            STYLES["note"],
+        ),
+        Spacer(1, 6),
+    ]

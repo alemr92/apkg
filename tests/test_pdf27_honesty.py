@@ -302,6 +302,51 @@ def test_technical_bounded_uml_caps_classes_and_declares_remainder() -> None:
     assert "Ctrl24" in text
 
 
+def test_audit_risk_effort_matrix_uses_real_bands_or_declares_absence() -> None:
+    from io import BytesIO
+
+    from pypdf import PdfReader
+
+    from apkg.exporters.pdf_audit_report_exporter import PDFAuditReportExporter
+
+    def _text(pdf: bytes) -> str:
+        reader = PdfReader(BytesIO(pdf))
+        import re as _re
+
+        raw = " ".join((page.extract_text() or "") for page in reader.pages)
+        return _re.sub(r"\s+", " ", raw)
+
+    # No signals at all → declared absence, never an invented quadrant.
+    plain = _empty_model()
+    without = PDFAuditReportExporter()._export_reportlab(dict(plain))
+    assert "Sin datos: no hay análisis enriquecido para priorizar." in _text(without)
+
+    # Real bands already derived by the summary from the real inventory
+    # (fat controller + direct controller→repository call) → matrix places them.
+    enriched = _empty_model()
+    enriched["entities"] = {
+        "controllers": [
+            {"name": "FatCtrl", "methods": [f"m{i}" for i in range(12)], "file": "FatCtrl.java", "line": 1}
+        ],
+        "services": [{"name": "UserService", "methods": ["get"], "file": "UserService.java", "line": 1}],
+        "repositories": [{"name": "UserRepo", "methods": ["find"], "file": "UserRepo.java", "line": 1}],
+        "dtos": [],
+        "events": [],
+    }
+    enriched["relations"] = {
+        "calls": [
+            {"from": "FatCtrl", "to": "UserRepo"},
+            {"from": "FatCtrl", "to": "UserService"},
+            {"from": "UserService", "to": "UserRepo"},
+        ],
+        "dependencies": [],
+    }
+    text = _text(PDFAuditReportExporter()._export_reportlab(enriched))
+    assert "Matriz riesgo" in text
+    assert "Derivación: impacto y banda de esfuerzo provienen" in text
+    assert "hacer primero" in text
+
+
 def test_onboarding_python_project_has_no_spring_fabrication() -> None:
     summary = _empty_summary()
     summary["overview"] = {
