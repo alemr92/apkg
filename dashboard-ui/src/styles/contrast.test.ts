@@ -42,8 +42,10 @@ function extractVars(block: string): Record<string, string> {
 }
 
 describe('Design system WCAG 2.2 AA token contrast (A11Y-05)', () => {
-  const darkMatch = css.match(/:root,\s*html\.dark\s*\{([\s\S]*?)\r?\n\s*\}/);
-  const lightMatch = css.match(/html\.light\s*\{([\s\S]*?)\r?\n\s*\}/);
+  // DS27-01: the source of truth is `:root` = warm light by default and
+  // `html.dark` = the derived dark variant (driven by data-theme).
+  const darkMatch = css.match(/html\.dark\s*\{([\s\S]*?)\r?\n\s*\}/);
+  const lightMatch = css.match(/:root\s*,\s*html\.light\s*\{([\s\S]*?)\r?\n\s*\}/);
 
   const darkVars = extractVars(darkMatch?.[1] ?? '');
   const lightVars = extractVars(lightMatch?.[1] ?? '');
