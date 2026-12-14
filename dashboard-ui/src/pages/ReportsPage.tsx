@@ -28,7 +28,7 @@ function formatBytes(bytes: number): string {
 
 export function ReportsPage() {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const queryClient = useQueryClient();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -278,7 +278,7 @@ export function ReportsPage() {
                     <div className="flex items-center gap-3 mt-0.5">
                       <span className="text-[11px] text-[var(--muted-foreground)]">{project.language || '—'}</span>
                       {project.last_analysis_at && (
-                        <span className="text-[11px] text-[var(--muted-foreground)]">{new Date(project.last_analysis_at).toLocaleDateString()}</span>
+                        <span className="text-[11px] text-[var(--muted-foreground)]">{new Date(project.last_analysis_at).toLocaleDateString(locale === 'es' ? 'es-ES' : 'en-US', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                       )}
                     </div>
                   </div>

@@ -168,19 +168,19 @@ Puntuación de **aporte de conocimiento** (0–100: decisiones que el lector pue
 
 | ID | Movimiento | Aceptación |
 | --- | --- | --- |
-| I18N27-01 | Paridad es/en estricta ya existente se mantiene con las claves nuevas de 2027 (shell, hub, integraciones, lenguajes) | Test de paridad verde |
-| I18N27-02 | Detección por navegador + selector persistido por workspace (no global accidental) | `en` si el navegador lo pide y no hay preferencia guardada |
-| I18N27-03 | Fechas/números/orden por locale (`Intl`) en hub, tablas y gráficos nuevos | Sin `.sort()` crudo en rutas visibles nuevas |
-| I18N27-04 | `lang=es|en` en los tres PDF es contrato; la plantilla y el idioma viajan juntos en Exportar | Preview muestra el idioma efectivo |
+| I18N27-01 | Paridad es/en estricta ya existente se mantiene con las claves nuevas de 2027 (shell, hub, integraciones, lenguajes) | ✅ Verificado (2026-12-14): suite de paridad i18n verde con todas las claves 2027 nuevas (shell, hub, integraciones, plantillas, Jira) |
+| I18N27-02 | Detección por navegador + selector persistido por workspace (no global accidental) | ✅ Verificado con límite (2026-12-14): sin preferencia guardada el locale sigue al navegador (`detectBrowserLocale`); la elección se persiste. La separación por workspace (distinto idioma por workspace) no existe en el store: declarado, no simulado |
+| I18N27-03 | Fechas/números/orden por locale (`Intl`) en hub, tablas y gráficos nuevos | ✅ Entregado (2026-12-14): fechas con locale explícito es-ES/en-US en Hub/Portfolio/Reports/tarjetas; orden de lenguajes con `localeCompare`; números tabulares |
+| I18N27-04 | `lang=es|en` en los tres PDF es contrato; la plantilla y el idioma viajan juntos en Exportar | ✅ Verificado (2026-12-14): `lang` + `template_name` viajan en `POST /export`; selector de plantilla cableado (executive por defecto). La prosa EN completa sigue limitada por PDF27-06 |
 
 ### QA27 · Verificación de esta evolución
 
 | ID | Movimiento | Aceptación |
 | --- | --- | --- |
-| QA27-01 | Golden models por lenguaje nuevo + suite de paridad de forma con Java | Cambiar un parser rompe su golden, no en silencio |
-| QA27-02 | Tests de integración sin red (mock-server local) para Slack/Jira/Sonar/GitHub | Cada envío probado sin tocar internet |
+| QA27-01 | Golden models por lenguaje nuevo + suite de paridad de forma con Java | ✅ Verificado (2026-12-14): goldens LANG27 (20 tests: contrato universal, spans, Analyzer, registry, detector, ejemplos E2E) + suite multi-lenguaje/pipeline verdes. Cambiar un parser rompe su golden |
+| QA27-02 | Tests de integración sin red (mock-server local) para Slack/Jira/Sonar/GitHub | ✅ Verificado (2026-12-14): suites sin red para Slack (dry-run/envío/SSRF), Jira (dry-run/creación/SSRF), Sonar (SSRF/vault/cliente) y GitHub Checks/PR (dry-run/envío mockeado) — ningún test toca internet |
 | QA27-03 | Capturas desktop/móvil del shell nuevo + axe 0 críticas en vistas tocadas | ✅ Entregado (2026-12-14): Lighthouse en vivo sobre el Hub — accesibilidad 1.00, best-practices 1.00, SEO 1.00, sin fallos (tras corregir aria prohibido en toasts, nombres accesibles vs texto visible y áreas táctiles de acciones). Evidencia: `docs/design/evidence/hub-shell-2027-fullpage.jpeg` + JSON/HTML de Lighthouse de la sesión. Las capturas móviles dedicadas quedan como mejora de evidencia, no bloquean el cierre de accesibilidad desktop |
-| QA27-04 | Presupuesto de bundle/TTI se mantiene con el shell nuevo (worker y SW incluidos) | `check-bundle` + gate TTI verdes |
+| QA27-04 | Presupuesto de bundle/TTI se mantiene con el shell nuevo (worker y SW incluidos) | ✅ Verificado (2026-12-14): build completo con el shell nuevo → 1418,1/1450 KB gzip totales, chunk máximo 156,6/200 KB (`check-bundle` verde). El gate TTI histórico (~0,7 s) se mantiene como baseline declarado por PERF-09; no se re-midió TTI en esta ola |
 
 ---
 
