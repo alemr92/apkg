@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from .database import get_apkg_home, get_connection, init_database
+from .database import get_apkg_home, get_connection, init_database, upsert_sql
 
 
 def normalize_tag(value: str | None) -> str:
@@ -318,7 +318,11 @@ class WorkspaceManager:
             conn.execute("DELETE FROM project_tags WHERE project_id = ?", (project_id,))
             for tag in normalized:
                 conn.execute(
-                    "INSERT OR IGNORE INTO project_tags (project_id, tag, created_at) VALUES (?, ?, ?)",
+                    upsert_sql(
+                        "project_tags",
+                        "project_id, tag, created_at",
+                        conflict_target="project_id, tag",
+                    ),
                     (project_id, tag, now),
                 )
             conn.execute(
@@ -1724,6 +1728,6 @@ class WorkspaceManager:
         encrypted = encrypt_secret(value, self.home)
         with get_connection(self.db_path) as conn:
             conn.execute(
-                "INSERT OR REPLACE INTO credentials (key, value) VALUES (?, ?)",
+                upsert_sql("credentials", "key, value", conflict_target="key", update_columns=("value",)),
                 (key, encrypted),
             )

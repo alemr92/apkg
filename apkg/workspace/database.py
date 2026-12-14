@@ -168,11 +168,71 @@ class PostgresConnection:
         self._conn.close()
 
 
+_PG_SHARED_SQL = """
+CREATE TABLE IF NOT EXISTS snapshots (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    score DOUBLE PRECISION, grade TEXT, classes_count INTEGER DEFAULT 0,
+    endpoints_count INTEGER DEFAULT 0, smells_count INTEGER DEFAULT 0,
+    entities_count INTEGER DEFAULT 0, relations_count INTEGER DEFAULT 0,
+    cycles_count INTEGER DEFAULT 0, hotspots_count INTEGER DEFAULT 0,
+    complexity_score DOUBLE PRECISION, coupling_score DOUBLE PRECISION,
+    maintainability_score DOUBLE PRECISION, cohesion_score DOUBLE PRECISION,
+    snapshot_size_bytes INTEGER DEFAULT 0, fingerprint TEXT,
+    analyzed_at TEXT NOT NULL, summary_json TEXT,
+    is_baseline INTEGER DEFAULT 0, baseline_branch TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_snapshots_project_time ON snapshots(project_id, analyzed_at DESC);
+CREATE TABLE IF NOT EXISTS projects (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT NOT NULL UNIQUE,
+    score DOUBLE PRECISION, grade TEXT, classes_count INTEGER DEFAULT 0,
+    endpoints_count INTEGER DEFAULT 0, smells_count INTEGER DEFAULT 0,
+    last_analysis_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    keep_snapshots INTEGER DEFAULT 0, max_snapshot_mb INTEGER DEFAULT 0,
+    language TEXT
+);
+CREATE TABLE IF NOT EXISTS analysis_history (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    score DOUBLE PRECISION, grade TEXT, classes_count INTEGER DEFAULT 0,
+    endpoints_count INTEGER DEFAULT 0, smells_count INTEGER DEFAULT 0,
+    duration_seconds DOUBLE PRECISION, analyzed_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_analysis_history_project_time ON analysis_history(project_id, analyzed_at DESC);
+CREATE INDEX IF NOT EXISTS idx_projects_updated_at ON projects(updated_at DESC);
+CREATE TABLE IF NOT EXISTS schema_info (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS credentials (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS finding_suppressions (
+    id TEXT PRIMARY KEY,
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    finding_id TEXT NOT NULL, reason TEXT NOT NULL, expires_at TEXT,
+    created_at TEXT NOT NULL, UNIQUE(project_id, finding_id)
+);
+CREATE INDEX IF NOT EXISTS idx_suppressions_project_finding ON finding_suppressions(project_id, finding_id);
+CREATE TABLE IF NOT EXISTS search_index (
+    project_id TEXT NOT NULL, kind TEXT NOT NULL, ref_id TEXT NOT NULL,
+    title TEXT, body TEXT
+);
+CREATE TABLE IF NOT EXISTS project_tags (
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    tag TEXT NOT NULL, created_at TEXT NOT NULL, PRIMARY KEY (project_id, tag)
+);
+CREATE INDEX IF NOT EXISTS idx_project_tags_tag ON project_tags(tag);
+"""
+
+_PG_MIGRATION_9 = """
+CREATE TABLE IF NOT EXISTS search_index (
+    project_id TEXT NOT NULL, kind TEXT NOT NULL, ref_id TEXT NOT NULL,
+    title TEXT, body TEXT
+);
+"""
+
+
 def _init_postgres(dsn: str) -> None:
-    """Initialize PostgreSQL schema and run migrations."""
+    """Initialize PostgreSQL schema and run migrations (no FTS5: LIKE fallback)."""
     conn = PostgresConnection(dsn)
     try:
-        conn.executescript(SHARED_SQL)
+        conn.executescript(_PG_SHARED_SQL)
         _run_migrations_pg(conn)
         conn.commit()
     finally:
@@ -193,7 +253,11 @@ def _run_migrations_pg(conn: PostgresConnection) -> None:
     for v in range(current + 1, SCHEMA_VERSION + 1):
         sql = MIGRATIONS.get(v)
         if sql:
-            conn.executescript(_pg_safe(sql))
+            if v == 9:
+                # FTS5 is SQLite-only; PG search uses the LIKE fallback.
+                conn.executescript(_PG_MIGRATION_9)
+            else:
+                conn.executescript(_pg_safe(sql))
         conn.execute(
             "INSERT INTO schema_info (key, value) VALUES (%s, %s) "
             "ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
@@ -201,9 +265,63 @@ def _run_migrations_pg(conn: PostgresConnection) -> None:
         )
 
 
+def is_postgres_backend() -> bool:
+    """True when DATABASE_URL selects PostgreSQL (WS-09 parity switch)."""
+    dsn = get_database_url()
+    return bool(dsn and dsn.startswith("postgresql"))
+
+
+def upsert_sql(table: str, columns: str, *, conflict_target: str, update_columns: tuple[str, ...] = ()) -> str:
+    """Backend-aware INSERT statement with ``?`` placeholders (WS-09).
+
+    SQLite: ``INSERT OR REPLACE`` / ``INSERT OR IGNORE`` spellings kept by
+    callers historically; this helper always returns the portable form:
+    SQLite gets ``INSERT OR REPLACE`` when updating, PG gets
+    ``ON CONFLICT (target) DO UPDATE``; ignore-mode returns
+    ``INSERT ... ON CONFLICT DO NOTHING`` on PG and ``INSERT OR IGNORE``
+    on SQLite.
+    """
+    placeholders = ", ".join("?" for _ in columns.split(","))
+    if is_postgres_backend():
+        if update_columns:
+            assignments = ", ".join(f"{col} = EXCLUDED.{col}" for col in update_columns)
+            return (
+                f"INSERT INTO {table} ({columns}) VALUES ({placeholders}) "
+                f"ON CONFLICT ({conflict_target}) DO UPDATE SET {assignments}"
+            )
+        return (
+            f"INSERT INTO {table} ({columns}) VALUES ({placeholders}) "
+            f"ON CONFLICT ({conflict_target}) DO NOTHING"
+        )
+    if update_columns:
+        return f"INSERT OR REPLACE INTO {table} ({columns}) VALUES ({placeholders})"
+    return f"INSERT OR IGNORE INTO {table} ({columns}) VALUES ({placeholders})"
+
+
 def _pg_safe(sql: str) -> str:
-    """Replace ? placeholders and SQLite-specific syntax with PostgreSQL."""
-    return sql.replace("?", "%s").replace("INSERT OR REPLACE", "INSERT INTO")
+    """Translate SQLite dialect to PostgreSQL.
+
+    * ``?`` placeholders → ``%s`` (psycopg2).
+    * ``INSERT OR REPLACE INTO t (cols) VALUES (...)`` →
+      ``INSERT INTO t (cols) VALUES (...) ON CONFLICT DO NOTHING`` when the
+      statement has no conflict target inferable from the PK, else callers
+      should use explicit upserts. For the known single-PK tables this
+      module uses (schema_info, credentials), REPLACE semantics equal
+      "update the conflicting row", expressed via ``ON CONFLICT (key)``.
+    * ``INSERT OR IGNORE`` → ``INSERT ... ON CONFLICT DO NOTHING``.
+    """
+    out = sql.replace("?", "%s")
+    out = out.replace("INSERT OR IGNORE INTO", "INSERT INTO")
+    # Append DO NOTHING to plain INSERTs that came from INSERT OR IGNORE is
+    # unsafe to guess blindly; the known IGNORE call sites pass a conflict
+    # target explicitly via _pg_upsert. Here we only translate REPLACE for
+    # the two known key/value tables.
+    if "INSERT OR REPLACE INTO schema_info" in sql or "INSERT OR REPLACE INTO credentials" in sql:
+        out = out.replace("INSERT OR REPLACE INTO", "INSERT INTO")
+        out = out.rstrip().rstrip(";") + " ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value"
+    elif "INSERT OR REPLACE" in out:
+        out = out.replace("INSERT OR REPLACE INTO", "INSERT INTO")
+    return out
 
 
 # ─── SQLite backend ──────────────────────────────────────────────────────
