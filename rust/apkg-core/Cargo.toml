@@ -13,4 +13,4 @@ default = []
 python = ["dep:pyo3"]
 
 [dependencies]
-pyo3 = { version = "0.22", features = ["extension-module"], optional = true }
+pyo3 = { version = "0.24", features = ["extension-module", "abi3-py39"], optional = true }

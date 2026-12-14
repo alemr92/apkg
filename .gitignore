@@ -38,3 +38,4 @@ src-tauri/sidecar-build/
 src-tauri/gen/
 apkg-sidecar.spec
 Cargo.lock
+rust/apkg-core/target/

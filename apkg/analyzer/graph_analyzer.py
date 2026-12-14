@@ -76,7 +76,23 @@ class GraphAnalyzer:
             Lista de ciclos, cada uno como lista de nodos
         """
         try:
-            cycles = list(_load_networkx().simple_cycles(self.graph))
+            # APP-05: restrict simple-cycle enumeration to nodes inside
+            # real SCCs (Rust-accelerated when `apkg_core` is built, pure
+            # Python Tarjan otherwise). On huge acyclic graphs this avoids
+            # NetworkX enumerating the whole graph to find nothing.
+            from apkg.graph.rust_accel import detect_cycles_fast
+
+            edges = [(str(u), str(v)) for u, v in self.graph.edges()]
+            cyclic_sccs = detect_cycles_fast(edges)
+            if edges and not cyclic_sccs:
+                return []
+            if cyclic_sccs:
+                allowed = {node for scc in cyclic_sccs for node in scc}
+                subgraph = self.graph.subgraph(allowed)
+            else:
+                subgraph = self.graph
+
+            cycles = list(_load_networkx().simple_cycles(subgraph))
 
             # Ordenar por longitud (ciclos más largos primero)
             cycles.sort(key=len, reverse=True)

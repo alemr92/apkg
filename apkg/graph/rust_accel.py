@@ -27,41 +27,54 @@ def detect_cycles_fast(edges: Iterable[tuple[str, str]]) -> list[list[str]]:
         nodes.add(dst)
         adj[src].append(dst)
 
-    index = 0
+    # Iterative Tarjan (APP-05): the recursive form overflowed Python's
+    # recursion limit on ≥5k-node chains — exactly the graphs where the
+    # acceleration pre-filter matters most.
+    index_counter = 0
     indices: dict[str, int] = {}
     lowlink: dict[str, int] = {}
     stack: list[str] = []
     on_stack: set[str] = set()
     cycles: list[list[str]] = []
 
-    def strongconnect(v: str) -> None:
-        nonlocal index
-        indices[v] = index
-        lowlink[v] = index
-        index += 1
-        stack.append(v)
-        on_stack.add(v)
-
-        for w in adj.get(v, ()):
-            if w not in indices:
-                strongconnect(w)
-                lowlink[v] = min(lowlink[v], lowlink[w])
-            elif w in on_stack:
-                lowlink[v] = min(lowlink[v], indices[w])
-
-        if lowlink[v] == indices[v]:
-            scc: list[str] = []
-            while stack:
-                w = stack.pop()
-                on_stack.discard(w)
-                scc.append(w)
-                if w == v:
+    for root in sorted(nodes):
+        if root in indices:
+            continue
+        work: list[tuple[str, int]] = [(root, 0)]
+        while work:
+            v, child_pos = work[-1]
+            if child_pos == 0:
+                indices[v] = index_counter
+                lowlink[v] = index_counter
+                index_counter += 1
+                stack.append(v)
+                on_stack.add(v)
+            neighbors = adj.get(v, ())
+            advanced = False
+            for pos in range(child_pos, len(neighbors)):
+                w = neighbors[pos]
+                if w not in indices:
+                    work[-1] = (v, pos + 1)
+                    work.append((w, 0))
+                    advanced = True
                     break
-            if len(scc) > 1:
-                cycles.append(sorted(scc))
-
-    for node in sorted(nodes):
-        if node not in indices:
-            strongconnect(node)
+                elif w in on_stack:
+                    lowlink[v] = min(lowlink[v], indices[w])
+            if advanced:
+                continue
+            work.pop()
+            if work:
+                parent = work[-1][0]
+                lowlink[parent] = min(lowlink[parent], lowlink[v])
+            if lowlink[v] == indices[v]:
+                scc: list[str] = []
+                while stack:
+                    w = stack.pop()
+                    on_stack.discard(w)
+                    scc.append(w)
+                    if w == v:
+                        break
+                if len(scc) > 1:
+                    cycles.append(sorted(scc))
 
     return cycles
