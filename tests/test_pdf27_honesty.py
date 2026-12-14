@@ -245,6 +245,32 @@ def test_audit_reportlab_shows_baseline_trend_or_declared_absence() -> None:
     assert "+10.0" in text
 
 
+def test_audit_modern_shows_baseline_trend_or_declared_absence() -> None:
+    import json as _json
+
+    from apkg.exporters.pdf_audit_report_exporter_modern import (
+        ModernPDFAuditReportExporter,
+    )
+    from apkg.exporters.summary_json_exporter import SummaryJSONExporter
+
+    base = _empty_model()
+    exporter = ModernPDFAuditReportExporter()
+    summary = _json.loads(SummaryJSONExporter().export(base))
+
+    # No baseline attached → declared absence, same honest line as ReportLab.
+    without = exporter._build_html(base, summary)
+    assert "Sin baseline configurado" in without
+
+    # Real trend attached (as the export route does) → shown verbatim.
+    model = dict(base)
+    model["_baseline_trend"] = {
+        "score": {"from": 70.0, "to": 80.0, "delta": 10.0, "trend": "up"}
+    }
+    with_trend = exporter._build_html(model, summary)
+    assert "Tendencia vs baseline" in with_trend
+    assert "+10.0" in with_trend
+
+
 def test_onboarding_python_project_has_no_spring_fabrication() -> None:
     summary = _empty_summary()
     summary["overview"] = {

@@ -49,6 +49,23 @@ class ModernPDFAuditReportExporter:
         overall_grade = score.get("grade") or "—"
         health_status = score.get("health_status") or "Sin datos"
         score_display = f"{overall_score}/100" if overall_score is not None else "—"
+
+        # PDF27-02: real trend vs baseline when the export route attached
+        # one (WS-06 compare). Absent baseline → declared, never invented.
+        _raw_trend = model.get("_baseline_trend") if isinstance(model, dict) else None
+        trend_score = _raw_trend.get("score") if isinstance(_raw_trend, dict) else None
+        if isinstance(trend_score, dict):
+            try:
+                _delta = float(trend_score.get("delta") or 0)
+            except (TypeError, ValueError):
+                _delta = 0.0
+            _sign = "+" if _delta > 0 else ""
+            trend_line = (
+                f"Tendencia vs baseline: score {_sign}{_delta} "
+                f"({trend_score.get('to')}) desde {trend_score.get('from')}."
+            )
+        else:
+            trend_line = "Sin baseline configurado: no hay tendencia que mostrar."
         
         risks = summary.get("risks", [])
         next_steps = summary.get("next_steps", [])
@@ -92,6 +109,7 @@ class ModernPDFAuditReportExporter:
                         <div class="text-[10px] opacity-75 uppercase font-bold tracking-wider mt-1">Grado de Salud</div>
                     </div>
                 </div>
+                <p class="text-xs text-slate-300 mt-4 text-center">{trend_line}</p>
             </div>
             
             <div class="grid grid-cols-2 gap-8 border-t border-slate-700/50 pt-8 text-xs text-slate-400">
