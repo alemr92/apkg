@@ -16,7 +16,7 @@ from pydantic import BaseModel
 
 from .routes import projects, analysis, exports, git_routes, integrations, ai, audit
 from .routes import backup as backup_routes
-from .routes import analysis_schedules, report_schedules
+from .routes import analysis_schedules, report_schedules, workspaces
 from .routes.analysis_ext import router as analysis_ext_router
 from .routes.vulnerabilities import router as vulnerabilities_router
 from .routes.architecture_views import router as architecture_views_router
@@ -238,6 +238,7 @@ def create_app() -> FastAPI:
     app.include_router(report_schedules.router, prefix="/api")
     app.include_router(analysis_schedules.router, prefix="/api")
     app.include_router(backup_routes.router, prefix="/api")
+    app.include_router(workspaces.router, prefix="/api")
 
     class HealthResponse(BaseModel):
         status: str
