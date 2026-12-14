@@ -69,6 +69,32 @@ class ReportDeleteResponse(BaseModel):
     status: str = "deleted"
 
 
+class PublishGitHubRequest(BaseModel):
+    """Publish the project's findings summary as a GitHub release (EXP-09)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    repo: str
+    tag: str
+    title: str | None = None
+    dry_run: bool = True
+    api_base: str = "https://api.github.com"
+    upload_base: str = "https://uploads.github.com"
+    attach_evidence: bool = False
+
+
+class PublishConfluenceRequest(BaseModel):
+    """Publish the project's Confluence Storage Format page (EXP-09)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    base_url: str
+    space_key: str
+    title: str | None = None
+    dry_run: bool = True
+    email: str | None = None
+
+
 @router.post(
     "/projects/{project_id}/export",
     response_class=FileResponse,
@@ -601,3 +627,109 @@ def _generate_pdf(model: dict, report_type: str, language: str = "es") -> bytes:
             return PDFTechnicalReportExporter().export(model, language=language)
         else:
             raise ValueError(f"Unknown report type: {report_type}")
+
+
+# ─── EXP-09: outbound publication (dry-run by default) ───────────────────
+#
+# Tokens arrive per-request via the ``X-APKG-Publish-Token`` header and are
+# never persisted. ``dry_run`` defaults to True: the response carries the
+# exact payload that would be sent. Publishing requires the token header
+# plus a base URL that passes the SSRF guard (inside the publisher).
+
+
+def _load_project_model_or_404(project_id: str) -> tuple[Any, str]:
+    project = _manager.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    model = _manager.load_model(project_id)
+    if not model:
+        raise HTTPException(status_code=404, detail="No analysis available. Run analysis first.")
+    return model, project.name or project_id
+
+
+@router.post("/projects/{project_id}/publish/github")
+def publish_project_github(
+    project_id: str,
+    body: PublishGitHubRequest,
+    publish_token: str | None = Header(default=None, alias="X-APKG-Publish-Token"),
+):
+    """Create a GitHub release from the project's evidence (EXP-09).
+
+    Body is a deterministic Markdown summary of the findings. With
+    ``attach_evidence=True`` (and a real publish) the evidence ZIP is
+    uploaded to the fresh release as an asset.
+    """
+    from apkg.exporters.findings import collect_model_findings
+    from apkg.publishers import publish_github_asset, publish_github_release
+
+    model, project_name = _load_project_model_or_404(project_id)
+    findings = collect_model_findings(model)
+    by_severity: dict[str, int] = {}
+    for finding in findings:
+        key = str(finding.get("severity") or "unknown").lower()
+        by_severity[key] = by_severity.get(key, 0) + 1
+    lines = [
+        f"## APKG report — {project_name}",
+        "",
+        f"- Findings: {len(findings)}",
+    ]
+    for severity in sorted(by_severity):
+        lines.append(f"- {severity}: {by_severity[severity]}")
+    release_body = "\n".join(lines) + "\n"
+
+    try:
+        result = publish_github_release(
+            body.repo,
+            tag=body.tag,
+            name=body.title or f"APKG report {body.tag}",
+            body=release_body,
+            token=publish_token,
+            dry_run=body.dry_run,
+            api_base=body.api_base,
+            upload_base=body.upload_base,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    if body.attach_evidence and not body.dry_run and result.get("published"):
+        release = result.get("release") or {}
+        release_id = release.get("id")
+        if release_id is not None:
+            bundle = EvidenceBundleExporter().export(model, project_id=project_id)
+            asset = publish_github_asset(
+                body.repo,
+                release_id,
+                "apkg-evidence.zip",
+                bundle,
+                token=publish_token,
+                dry_run=False,
+                upload_base=body.upload_base,
+            )
+            result["asset"] = asset
+    return result
+
+
+@router.post("/projects/{project_id}/publish/confluence")
+def publish_project_confluence(
+    project_id: str,
+    body: PublishConfluenceRequest,
+    publish_token: str | None = Header(default=None, alias="X-APKG-Publish-Token"),
+):
+    """Create a Confluence page from the Storage Format exporter (EXP-09)."""
+    from apkg.exporters.confluence_exporter import ConfluenceExporter
+    from apkg.publishers import publish_confluence_page
+
+    model, project_name = _load_project_model_or_404(project_id)
+    storage = ConfluenceExporter().export(model)
+    try:
+        return publish_confluence_page(
+            body.base_url,
+            space_key=body.space_key,
+            title=body.title or f"APKG architecture — {project_name}",
+            body_storage_format=storage,
+            token=publish_token,
+            email=body.email,
+            dry_run=body.dry_run,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
