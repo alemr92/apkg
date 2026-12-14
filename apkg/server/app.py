@@ -113,12 +113,60 @@ def create_app() -> FastAPI:
     )
     register_error_handlers(app)
 
-    # Optional local bearer token. It is disabled by default for backwards
-    # compatibility with the single-user workflow; set APKG_API_TOKEN to
-    # require authentication before exposing the API beyond loopback.
-    api_token = os.environ.get("APKG_API_TOKEN", "").strip()
-    if api_token:
-        public_paths = {"/api/health", "/docs", "/openapi.json", "/redoc"}
+    # Optional local bearer tokens with scopes (API-05). Disabled by
+    # default for the single-user workflow. Configure any of:
+    #   APKG_API_TOKEN_READ   GET/HEAD/OPTIONS only
+    #   APKG_API_TOKEN_WRITE  read + mutating (non-admin) requests
+    #   APKG_API_TOKEN_ADMIN  everything (incl. workspace import/restore)
+    #   APKG_API_TOKEN        legacy single token == admin (back-compat)
+    # A request is authorized when its token's scope covers the method and
+    # (for admin-only paths) the admin scope. No tokens set at all keeps
+    # the historic open local mode.
+    scope_tokens: dict[str, str] = {}
+    for _scope, _env in (
+        ("read", "APKG_API_TOKEN_READ"),
+        ("write", "APKG_API_TOKEN_WRITE"),
+        ("admin", "APKG_API_TOKEN_ADMIN"),
+    ):
+        _value = os.environ.get(_env, "").strip()
+        if _value:
+            scope_tokens[_scope] = _value
+    _legacy_token = os.environ.get("APKG_API_TOKEN", "").strip()
+    if _legacy_token and "admin" not in scope_tokens:
+        scope_tokens["admin"] = _legacy_token
+
+    if scope_tokens:
+        public_paths = {
+            "/api/health",
+            "/api/v1/health",
+            "/docs",
+            "/openapi.json",
+            "/redoc",
+        }
+        _ADMIN_PATH_PREFIXES = (
+            "/api/workspace/",
+            "/api/v1/workspace/",
+            "/api/worker/",
+            "/api/v1/worker/",
+            "/api/settings/",
+            "/api/v1/settings/",
+            "/api/workspaces",
+            "/api/v1/workspaces",
+        )
+        _SCOPE_RANK = {"read": 1, "write": 2, "admin": 3}
+
+        def _required_scope(request: Request) -> str:
+            path = request.url.path
+            is_admin_path = any(path.startswith(p) for p in _ADMIN_PATH_PREFIXES)
+            if request.method in {"GET", "HEAD", "OPTIONS"}:
+                return "admin" if is_admin_path else "read"
+            return "admin" if is_admin_path else "write"
+
+        def _matching_scope(supplied: str) -> str | None:
+            for scope, token in scope_tokens.items():
+                if secrets.compare_digest(supplied, f"Bearer {token}"):
+                    return scope
+            return None
 
         @app.middleware("http")
         async def require_api_token(request: Request, call_next):
@@ -126,8 +174,9 @@ def create_app() -> FastAPI:
                 return await call_next(request)
 
             supplied = request.headers.get("authorization", "")
-            if not secrets.compare_digest(supplied, f"Bearer {api_token}"):
-                rid = get_request_id(request)
+            matched = _matching_scope(supplied)
+            rid = get_request_id(request)
+            if matched is None:
                 return JSONResponse(
                     status_code=401,
                     content=build_error_payload(
@@ -138,7 +187,21 @@ def create_app() -> FastAPI:
                     ),
                     headers={"WWW-Authenticate": "Bearer", "X-Request-ID": rid},
                 )
-            return await call_next(request)
+            required = _required_scope(request)
+            if _SCOPE_RANK[matched] < _SCOPE_RANK[required]:
+                return JSONResponse(
+                    status_code=403,
+                    content=build_error_payload(
+                        status_code=403,
+                        message=f"Token scope '{matched}' cannot perform {required} operations",
+                        request_id=rid,
+                        code="forbidden_scope",
+                    ),
+                    headers={"X-Request-ID": rid, "X-APKG-Token-Scope": matched},
+                )
+            response = await call_next(request)
+            response.headers.setdefault("X-APKG-Token-Scope", matched)
+            return response
 
     # Optional read-only deployment. Mutating requests are rejected before
     # they reach a route so a dashboard can be exposed safely over a tunnel.
@@ -372,7 +435,16 @@ def ensure_safe_bind(host: str) -> None:
     """Refuse a non-loopback bind unless API authentication is configured."""
     if is_loopback_host(host):
         return
-    if not os.environ.get("APKG_API_TOKEN", "").strip():
+    _any_token = any(
+        os.environ.get(var, "").strip()
+        for var in (
+            "APKG_API_TOKEN",
+            "APKG_API_TOKEN_READ",
+            "APKG_API_TOKEN_WRITE",
+            "APKG_API_TOKEN_ADMIN",
+        )
+    )
+    if not _any_token:
         raise SystemExit(
             f"Refusing to bind to {host} without APKG_API_TOKEN. " "Set a bearer token or bind to 127.0.0.1."
         )
