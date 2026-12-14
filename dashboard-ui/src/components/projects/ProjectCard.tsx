@@ -76,7 +76,6 @@ export function ProjectCard({ project, onOpen, actions, formatDate, missingLangu
           }
         }}
         className="flex h-full flex-col justify-between gap-4 rounded-lg focus-visible:outline-none"
-        aria-label={project.name}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">

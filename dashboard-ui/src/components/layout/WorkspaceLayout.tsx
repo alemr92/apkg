@@ -85,7 +85,6 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
               type="button"
               onClick={() => navigate('/')}
               className="flex items-center gap-3 rounded-lg text-left"
-              aria-label={t.get('workspaceLayout.homeAria')}
             >
               <BrandMark />
               <span className="flex flex-col">
@@ -141,7 +140,7 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                 onClick={() => setMenuOpen(!menuOpen)}
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
-                aria-label={t.get('workspaceLayout.accountMenu')}
+                aria-label={`${t.get('workspaceLayout.accountMenu')} (AP)`}
                 className="flex h-9 items-center gap-1.5 rounded-full border border-[var(--border)] pl-1 pr-2 transition-colors hover:bg-[var(--surface-muted)]"
               >
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[10px] font-bold text-[var(--primary)]">

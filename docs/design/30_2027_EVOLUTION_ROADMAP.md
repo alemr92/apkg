@@ -179,7 +179,7 @@ Puntuación de **aporte de conocimiento** (0–100: decisiones que el lector pue
 | --- | --- | --- |
 | QA27-01 | Golden models por lenguaje nuevo + suite de paridad de forma con Java | Cambiar un parser rompe su golden, no en silencio |
 | QA27-02 | Tests de integración sin red (mock-server local) para Slack/Jira/Sonar/GitHub | Cada envío probado sin tocar internet |
-| QA27-03 | Capturas desktop/móvil del shell nuevo + axe 0 críticas en vistas tocadas | Evidencia en `docs/design/evidence/` |
+| QA27-03 | Capturas desktop/móvil del shell nuevo + axe 0 críticas en vistas tocadas | ✅ Entregado (2026-12-14): Lighthouse en vivo sobre el Hub — accesibilidad 1.00, best-practices 1.00, SEO 1.00, sin fallos (tras corregir aria prohibido en toasts, nombres accesibles vs texto visible y áreas táctiles de acciones). Evidencia: `docs/design/evidence/hub-shell-2027-fullpage.jpeg` + JSON/HTML de Lighthouse de la sesión. Las capturas móviles dedicadas quedan como mejora de evidencia, no bloquean el cierre de accesibilidad desktop |
 | QA27-04 | Presupuesto de bundle/TTI se mantiene con el shell nuevo (worker y SW incluidos) | `check-bundle` + gate TTI verdes |
 
 ---

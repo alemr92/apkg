@@ -498,29 +498,29 @@ export function ProjectHub() {
                         <button
                           type="button"
                           onClick={(e) => handleReanalyze(project.id, e)}
-                          className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--primary)]"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--faint-foreground)] transition-colors hover:text-[var(--primary)]"
                           aria-label={t.get('topbar.analyze')}
                           title={t.get('topbar.runAnalysisTitle')}
                         >
-                          <Play size={13} aria-hidden="true" />
+                          <Play size={16} strokeWidth={1.75} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={(e) => handleRename(project, e)}
-                          className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--foreground)]"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--faint-foreground)] transition-colors hover:text-[var(--foreground)]"
                           aria-label={t.get('projectHub.renameAria', `Rename ${project.name}`)}
                           title={t.get('projectHub.renameTitle', 'Rename')}
                         >
-                          <Pencil size={13} aria-hidden="true" />
+                          <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={(e) => handleDelete(project.id, e)}
-                          className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--coral)]"
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--faint-foreground)] transition-colors hover:text-[var(--coral)]"
                           aria-label={t.replace(t.get('projectHub.deleteAria'), { name: project.name })}
                           title={t.get('projectHub.deleteTitle')}
                         >
-                          <X size={14} aria-hidden="true" />
+                          <X size={16} strokeWidth={1.75} aria-hidden="true" />
                         </button>
                       </ProjectCardActions>
                     ) : undefined

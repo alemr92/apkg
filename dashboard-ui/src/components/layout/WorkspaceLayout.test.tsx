@@ -30,7 +30,7 @@ describe('WorkspaceLayout', () => {
     expect(within(nav).getByRole('button', { name: 'Proyectos' })).toBeInTheDocument();
     expect(within(nav).getByRole('button', { name: 'Cartera' })).toBeInTheDocument();
     expect(within(nav).getByRole('button', { name: 'Integraciones' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'APKG · Inicio' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'APKG Architecture Intelligence' })).toBeInTheDocument();
     expect(screen.getByText('Local-first')).toBeInTheDocument();
     expect(screen.getByText('APKG · Análisis determinista de arquitectura')).toBeInTheDocument();
   });
@@ -46,7 +46,7 @@ describe('WorkspaceLayout', () => {
     );
     expect(within(nav).getByRole('button', { name: 'Projects' })).toBeInTheDocument();
     expect(within(nav).getByRole('button', { name: 'Portfolio' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'APKG · Home' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'APKG Architecture Intelligence' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument();
     expect(screen.getByText('APKG · Deterministic architecture analysis')).toBeInTheDocument();
     expect(screen.queryByText('Navegación principal')).not.toBeInTheDocument();
@@ -55,7 +55,7 @@ describe('WorkspaceLayout', () => {
   it('opens the account menu with localized entries', () => {
     renderLayout();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Menú de cuenta' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Menú de cuenta (AP)' }));
 
     expect(screen.getByRole('menu')).toBeInTheDocument();
     expect(screen.getByText('Workspace local')).toBeInTheDocument();
