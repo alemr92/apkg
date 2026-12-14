@@ -205,8 +205,35 @@ class PDFAuditReportExporter:
             _conclusions_story,
         )
         
+        # PDF27-02: real trend vs baseline when the export route attached
+        # one (WS-06 compare). Absent baseline → declared, never invented.
+        trend = model.get("_baseline_trend") if isinstance(model, dict) else None
+        trend_paragraphs: list[Any] = []
+        if isinstance(trend, dict) and isinstance(trend.get("score"), dict):
+            score_delta = trend["score"]
+            try:
+                delta_value = float(score_delta.get("delta") or 0)
+            except (TypeError, ValueError):
+                delta_value = 0.0
+            sign = "+" if delta_value > 0 else ""
+            trend_paragraphs.append(
+                Paragraph(
+                    _escape(
+                        t("Tendencia vs baseline: score {sign}{delta} ({to}) desde {frm}.").format(
+                            sign=sign, delta=delta_value, to=score_delta.get("to"), frm=score_delta.get("from")
+                        )
+                    ),
+                    STYLES["body"],
+                )
+            )
+        else:
+            trend_paragraphs.append(
+                Paragraph(_escape(t("Sin baseline configurado: no hay tendencia que mostrar.")), STYLES["body"])
+            )
+
         story: list[Any] = []
         story.extend(_cover_story(overview, traceability, architecture))
+        story.extend(trend_paragraphs)
         story.extend(_executive_summary_story(overview, summary["communications"], architecture))
         story.extend([
             *_heading(t("EVALUACIÓN ARQUITECTÓNICA"), t("Análisis detallado de la calidad y salud del código"), level=0),

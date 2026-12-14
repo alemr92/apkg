@@ -194,6 +194,23 @@ def export_pdf(
                     payload,
                 )
 
+    # PDF27-02: audit reports carry the real delta vs the project
+    # baseline when one exists (WS-06); otherwise the exporter declares
+    # absence instead of inventing a trend.
+    if body.type == "audit":
+        try:
+            baseline = _manager.get_baseline_snapshot(project_id)
+            if baseline is not None:
+                current_snapshots = _manager.list_snapshots(project_id, limit=1)
+                current = current_snapshots[0] if current_snapshots else None
+                if current is not None and current.id != baseline.id:
+                    model = {
+                        **model,
+                        "_baseline_trend": _manager.compare_snapshots(baseline, current),
+                    }
+        except Exception:  # noqa: BLE001 - trend is enrichment, never fatal
+            pass
+
     try:
         pdf_bytes = pdf_lang_metadata(
             _generate_pdf(model, body.type, language, template=resolved_template),

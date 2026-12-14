@@ -127,6 +127,8 @@ _ES_TO_EN: dict[str, str] = {
     'Los repositorios muestran dónde se accede al estado persistente y dónde termina la frontera del sistema.': 'Repositories show where persistent state is accessed and where the system boundary lies.',
     'Los DTOs separan los datos de transporte de la estructura interna del dominio.': 'DTOs separate transport data from the internal domain structure.',
     'Análisis estático determinista de una base de código Java/Spring.': 'Deterministic static analysis of a Java/Spring codebase.',
+    'Tendencia vs baseline: score {sign}{delta} ({to}) desde {frm}.': 'Trend vs baseline: score {sign}{delta} ({to}) from {frm}.',
+    'Sin baseline configurado: no hay tendencia que mostrar.': 'No baseline configured: no trend to show.',
     'No capturados': 'Not captured',
     '</b> · Análisis de proyecto': '</b> · Project analysis',
     'Fecha de análisis': 'Analysis date',

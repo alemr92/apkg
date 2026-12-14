@@ -206,6 +206,35 @@ def test_onboarding_first_safe_change_picks_least_coupled_real_file() -> None:
     assert "HeavyService" not in suggestion
 
 
+def test_audit_reportlab_shows_baseline_trend_or_declared_absence() -> None:
+    from io import BytesIO
+
+    from pypdf import PdfReader
+
+    from apkg.exporters.pdf_audit_report_exporter import PDFAuditReportExporter
+
+    base = _empty_model()
+    base["architecture_analysis"] = {"score": {"overall": 80, "grade": "B"}}
+
+    def _text(pdf: bytes) -> str:
+        reader = PdfReader(BytesIO(pdf))
+        return " ".join((page.extract_text() or "") for page in reader.pages)
+
+    # No baseline attached → declared absence, no invented delta.
+    without = PDFAuditReportExporter()._export_reportlab(dict(base))
+    assert "Sin baseline configurado" in _text(without)
+
+    # Real trend attached (as the export route does) → shown verbatim.
+    model = dict(base)
+    model["_baseline_trend"] = {
+        "score": {"from": 70.0, "to": 80.0, "delta": 10.0, "trend": "up"}
+    }
+    with_trend = PDFAuditReportExporter()._export_reportlab(model)
+    text = _text(with_trend)
+    assert "Tendencia vs baseline" in text
+    assert "+10.0" in text
+
+
 def test_onboarding_python_project_has_no_spring_fabrication() -> None:
     summary = _empty_summary()
     summary["overview"] = {
