@@ -300,6 +300,10 @@ export interface AnalysisModel {
     }>;
   } | null;
   quality_signals_status?: Record<string, unknown>;
+  semgrep_status?: {
+    available?: boolean;
+    [key: string]: unknown;
+  };
   stack?: {
     language: string;
     framework: string;

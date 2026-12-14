@@ -4,9 +4,10 @@ import { FileText, Globe, Table, FileJson, CheckCircle } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useTranslation } from '@/hooks/useTranslation';
 import { buildCSV, buildHTML } from '../../lib/reportExporter';
+import type { AnalysisModel } from '@/types';
 
 interface ExportReportPanelProps {
-  model?: any;
+  model?: AnalysisModel;
 }
 
 const FORMATS = [
@@ -47,9 +48,9 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
       downloadBlob(blob, `${activeProjectName}-${filenameSuffix}.pdf`);
       setDone(formatId);
       setTimeout(() => setDone(null), 3000);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setError(err?.message || t.get('exportReportPanel.error'));
+      setError(err instanceof Error ? err.message : t.get('exportReportPanel.error'));
       setTimeout(() => setError(null), 5000);
     } finally {
       setExporting(null);
@@ -79,20 +80,20 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
         );
       } else if (format === 'CSV') {
         downloadBlob(
-          new Blob([buildCSV(model, activeProjectName)], { type: 'text/csv' }),
+          new Blob([buildCSV(model ?? ({} as AnalysisModel), activeProjectName)], { type: 'text/csv' }),
           `${activeProjectName}-analysis.csv`,
         );
       } else if (format === 'HTML') {
         downloadBlob(
-          new Blob([buildHTML(model, activeProjectName)], { type: 'text/html' }),
+          new Blob([buildHTML(model ?? ({} as AnalysisModel), activeProjectName)], { type: 'text/html' }),
           `${activeProjectName}-report.html`,
         );
       }
       setDone(format);
       setTimeout(() => setDone(null), 3000);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setError(err?.message || t.get('exportReportPanel.error'));
+      setError(err instanceof Error ? err.message : t.get('exportReportPanel.error'));
       setTimeout(() => setError(null), 5000);
     } finally {
       setExporting(null);

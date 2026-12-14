@@ -165,8 +165,8 @@ export function ReportsView({ model }: ReportsViewProps) {
       };
       saveReports([newReport, ...reports]);
       setShowNewModal(false);
-    } catch (err: any) {
-      setError(err?.message || t.get('reportsView.errorGenerate'));
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : t.get('reportsView.errorGenerate'));
     } finally {
       setGenerating(false);
     }
@@ -181,8 +181,8 @@ export function ReportsView({ model }: ReportsViewProps) {
     setError('');
     try {
       await downloadTemplate(template);
-    } catch (err: any) {
-      setError(err?.message || t.get('reportsView.errorDownload'));
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : t.get('reportsView.errorDownload'));
     }
   };
 
@@ -229,7 +229,7 @@ export function ReportsView({ model }: ReportsViewProps) {
         }
       />
 
-      {(model as any)?.semgrep_status?.available === false && (
+      {model?.semgrep_status?.available === false && (
         <div className="rounded-xl border border-[color-mix(in_oklch,var(--gold)_35%,var(--border))] bg-[color-mix(in_oklch,var(--gold)_8%,var(--surface))] px-4 py-3 text-xs text-[var(--foreground)]">
           <strong>{t.get('reportsView.semgrepWarningStrong')}</strong>{' '}
           {t.get('reportsView.semgrepWarningBody')}

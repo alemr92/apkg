@@ -9,6 +9,7 @@ import { Treemap, ResponsiveContainer } from 'recharts';
 import { PremiumCard, SectionHeader, StatusPill, EmptyState } from '@/components/premium';
 import { Check, X } from 'lucide-react';
 import { ENTITY_TYPE_KEYS, LAYER_META, TreemapCell, layerColor } from './config';
+import type { Entity } from '@/types';
 
 type Translator = ReturnType<typeof import('@/hooks/useTranslation').useTranslation>['t'];
 
@@ -46,8 +47,7 @@ export interface HotspotRow {
 
 interface LayersPanelProps {
   t: Translator;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  layers: Record<string, any[]>;
+  layers: Record<string, Entity[]>;
   layerRules: LayerRuleRow[];
   layerViolations: LayerViolationRow[];
   showViolations: boolean;
@@ -93,7 +93,7 @@ export function LayersPanel({
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {items.length > 0 ? (
-                  items.map((item: any, index: number) => (
+                  items.map((item, index: number) => (
                     <button
                       key={`${item.name}-${index}`}
                       type="button"

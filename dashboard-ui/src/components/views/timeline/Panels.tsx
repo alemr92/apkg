@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import type { TimelineVersion } from '@/lib/timeline';
+import type { GitCompareResult } from '@/lib/api';
 import { EmptyState, PremiumCard, SectionHeader, StatusPill } from '@/components/premium';
 import { DimensionTrends } from '@/components/charts/DimensionTrends';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -312,7 +313,7 @@ interface BranchesPanelProps {
   onCompare: () => void;
   loading: boolean;
   error: string | null;
-  gitComparison: any;
+  gitComparison: GitCompareResult | null;
   gitChartData: GitChartEntry[];
 }
 
@@ -485,7 +486,7 @@ export function BranchesPanel({
                 <span>{t.get('timelineView.mergeTitle')}</span>
               </div>
               <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
-                {gitComparison.comparison?.smells?.diff > 0
+                {(gitComparison.comparison?.smells?.diff ?? 0) > 0
                   ? t.get('timelineView.mergeWarning')
                   : t.get('timelineView.mergeOk')}
               </p>

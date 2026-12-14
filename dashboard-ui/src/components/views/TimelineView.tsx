@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { GitBranch } from 'lucide-react';
 import type { AnalysisModel } from '@/types';
-import { api } from '@/lib/api';
+import { api, type GitCompareResult } from '@/lib/api';
 import { buildTimelineVersions, type TimelineLabels, type TimelineVersion } from '@/lib/timeline';
 import { PageHeader } from '@/components/premium';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -35,7 +35,7 @@ export function TimelineView({ model }: TimelineViewProps) {
   const { timeline } = useTimeline(projectId || '');
   const versions = useMemo<TimelineVersion[]>(() => {
     const built = buildTimelineVersions(timeline, labels);
-    const realFindings = (model as any)?.smell_analysis?.smells?.length;
+    const realFindings = model?.smell_analysis?.smells?.length;
     if (built.length === 0 || typeof realFindings !== 'number') return built;
     const last = built[built.length - 1]!;
     return [
@@ -65,7 +65,7 @@ export function TimelineView({ model }: TimelineViewProps) {
   const [branches, setBranches] = useState<string[]>([]);
   const [selectedBranch1, setSelectedBranch1] = useState('');
   const [selectedBranch2, setSelectedBranch2] = useState('');
-  const [gitComparison, setGitComparison] = useState<any>(null);
+  const [gitComparison, setGitComparison] = useState<GitCompareResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -119,9 +119,9 @@ export function TimelineView({ model }: TimelineViewProps) {
       );
       if (res.error) throw new Error(res.error);
       setGitComparison(res);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setError(err?.message || t.get('timelineView.branchesError'));
+      setError(err instanceof Error ? err.message : t.get('timelineView.branchesError'));
     } finally {
       setLoading(false);
     }
