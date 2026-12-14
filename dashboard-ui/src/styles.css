@@ -527,6 +527,115 @@
     margin-inline: auto;
   }
 
+  /* ---- DS27-02 single shell: floating rail + contextual panel ------- */
+  .shell-root {
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .shell-rail {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    width: 64px;
+    height: 100vh;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+    background: linear-gradient(180deg, color-mix(in oklch, var(--card-elevated) 88%, transparent), var(--card));
+    border-right: 1px solid var(--border);
+    backdrop-filter: blur(18px) saturate(1.1);
+    -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  }
+  .shell-rail-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    padding: 0.375rem;
+  }
+  .shell-rail-brand:hover {
+    background: var(--surface-muted);
+  }
+  .shell-rail-items {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    width: 100%;
+  }
+  .shell-rail-item {
+    display: flex;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.875rem;
+    color: var(--muted-foreground);
+    transition: background var(--transition-fast), color var(--transition-fast);
+  }
+  .shell-rail-item:hover {
+    background: var(--surface-muted);
+    color: var(--foreground);
+  }
+  .shell-rail-item[data-active='true'] {
+    background: color-mix(in oklch, var(--primary) 12%, transparent);
+    color: var(--primary);
+  }
+  .shell-panel {
+    position: sticky;
+    top: 0;
+    width: var(--sidebar-width);
+    height: 100vh;
+    flex-shrink: 0;
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    background: var(--theme-sidebar-bg);
+    overflow: hidden;
+  }
+  .shell-panel-mobile {
+    position: relative;
+    display: flex;
+    height: 100%;
+    width: var(--sidebar-width);
+    flex-direction: column;
+    border-right: 1px solid var(--border);
+    background: var(--theme-sidebar-bg);
+    overflow: hidden;
+  }
+  .shell-main-column {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+  .shell-topbar-slot {
+    position: relative;
+    z-index: 20;
+    flex-shrink: 0;
+  }
+  .shell-main {
+    position: relative;
+    flex: 1;
+    overflow-x: hidden;
+  }
+  .shell-main-scroll {
+    overflow-y: auto;
+    height: 100%;
+  }
+  @media (max-width: 1023px) {
+    .shell-rail {
+      width: 56px;
+    }
+    .shell-rail-item {
+      width: 40px;
+      height: 40px;
+    }
+  }
+
   /* Subtle engineering grid used behind the welcome hero only. */
   .blueprint-grid {
     background-image:

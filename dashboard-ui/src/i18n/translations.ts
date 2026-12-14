@@ -1327,6 +1327,14 @@ export const translations = {
       footerTagline: 'APKG · Análisis determinista de arquitectura',
       footerVersion: 'v2.6 · local-first',
     },
+    appShell: {
+      railNav: 'Navegación de la aplicación',
+      projectNav: 'Navegación del proyecto',
+      openNavigation: 'Abrir navegación',
+      closeNavigation: 'Cerrar navegación',
+      skipToContent: 'Saltar al contenido principal',
+      entityDetail: 'Detalle de la entidad',
+    },
     projectDashboard: {
       loadingAnalysis: 'Cargando análisis del proyecto…',
       projectFallback: 'Proyecto',
@@ -3312,6 +3320,14 @@ export const translations = {
       preferences: 'Preferences',
       footerTagline: 'APKG · Deterministic architecture analysis',
       footerVersion: 'v2.6 · local-first',
+    },
+    appShell: {
+      railNav: 'Application navigation',
+      projectNav: 'Project navigation',
+      openNavigation: 'Open navigation',
+      closeNavigation: 'Close navigation',
+      skipToContent: 'Skip to main content',
+      entityDetail: 'Entity detail',
     },
     projectDashboard: {
       loadingAnalysis: 'Loading project analysis…',
