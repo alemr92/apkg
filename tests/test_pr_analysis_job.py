@@ -85,6 +85,36 @@ def test_pr_job_returns_gate_sarif_and_comment(tmp_path, monkeypatch):
     assert sarif_results[0]["baselineState"] == "new"
     assert "APKG Architecture" in result["pr_comment_markdown"]
     assert result["dry_run"] is True
+    # INT27-01: without github_repo/head_sha there is no check run to preview.
+    assert result["github_check_run"] is None
+
+
+def test_pr_job_previews_github_check_run_dry_run(tmp_path, monkeypatch):
+    import apkg.server.routes.git_routes as routes
+
+    monkeypatch.setattr(routes.git, "Repo", _FakeRepo)
+    monkeypatch.setattr(routes, "GitCompare", _FakeComparer)
+
+    job = SimpleNamespace(
+        params={
+            "path": str(tmp_path),
+            "source_branch": "feature",
+            "target_branch": "main",
+            "language": "java",
+            "github_repo": "acme/app",
+            "head_sha": "abc123",
+        },
+        progress="",
+    )
+
+    result = _handle_pr_analysis_job(job)  # type: ignore[arg-type]
+
+    check_run = result["github_check_run"]
+    assert check_run is not None
+    assert check_run["dry_run"] is True
+    assert check_run["published"] is False
+    assert check_run["url"] == "https://api.github.com/repos/acme/app/check-runs"
+    assert check_run["payload"]["head_sha"] == "abc123"
 
 
 def test_pr_job_rejects_unknown_branch(tmp_path, monkeypatch):

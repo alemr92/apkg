@@ -443,7 +443,7 @@ def _handle_pr_analysis_job(job: Job) -> dict[str, Any]:
         sarif_payload = SARIFExporter().build_sarif(head_model, baseline_findings=baseline_findings)
 
     # Formatted PR comment (dry-run preview; publishing is explicit).
-    from apkg.analysis.pr_diff_publisher import format_pr_comment
+    from apkg.analysis.pr_diff_publisher import format_pr_comment, publish_github_check_run
 
     diff_summary: dict[str, Any] = {
         "new_smells": result.get("new_smells") or result.get("new_findings") or [],
@@ -456,11 +456,37 @@ def _handle_pr_analysis_job(job: Job) -> dict[str, Any]:
         diff_summary["score_delta"] = score_delta
     comment = format_pr_comment(diff_summary, gate_result)
 
+    # INT27-01: GitHub check run with annotations in the same bundle.
+    # Dry-run preview by default; real publication only when the caller
+    # supplies github_repo + head_sha + publish=True (+ token via vault
+    # or explicit param). Findings come from the SARIF-backed new smells.
+    check_findings = [
+        item
+        for item in (diff_summary["new_smells"] or [])
+        if isinstance(item, dict)
+    ]
+    github_repo = str(job.params.get("github_repo") or "").strip()
+    head_sha = str(job.params.get("head_sha") or "").strip()
+    publish_checks = bool(job.params.get("publish_checks"))
+    check_run: dict[str, Any] | None = None
+    if github_repo and head_sha:
+        try:
+            check_run = publish_github_check_run(
+                github_repo,
+                head_sha,
+                check_findings,
+                token=str(job.params.get("github_token") or "").strip() or None,
+                dry_run=not publish_checks,
+            )
+        except Exception as exc:  # noqa: BLE001 - disclosed, never silent
+            check_run = {"dry_run": bool(job.params.get("publish_checks")), "published": False, "error": str(exc)}
+
     return {
         **result,
         "gate": gate_result,
         "sarif": sarif_payload,
         "pr_comment_markdown": comment,
+        "github_check_run": check_run,
         "dry_run": True,
     }
 
