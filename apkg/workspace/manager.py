@@ -580,6 +580,21 @@ class WorkspaceManager:
             return []
 
         with get_connection(self.db_path) as conn:
+            # PostgreSQL has no FTS5: go straight to the LIKE fallback.
+            # (Trying MATCH first would abort the transaction and poison
+            # the rescue query — observed live against PG 16.)
+            from apkg.workspace.database import is_postgres_backend
+
+            if is_postgres_backend():
+                pattern = f"%{needle}%"
+                rows = conn.execute(
+                    """SELECT project_id, kind, ref_id, title, body
+                       FROM search_index
+                       WHERE title ILIKE ? OR body ILIKE ?
+                       LIMIT ?""",
+                    (pattern, pattern, safe_limit),
+                ).fetchall()
+                return [{**dict(row), "rank": None} for row in rows]
             try:
                 match_expr = " AND ".join(f'"{token}"*' for token in needle.replace('"', " ").split() if token)
                 if not match_expr:

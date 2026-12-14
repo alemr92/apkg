@@ -135,12 +135,22 @@ def get_database_url() -> str | None:
 # ─── PostgreSQL backend ─────────────────────────────────────────────────
 
 
+try:
+    import psycopg2
+    import psycopg2.extras
+except ImportError:  # pragma: no cover - driver optional (declared in capabilities)
+    psycopg2 = None  # type: ignore[assignment]
+
+
 class PostgresConnection:
     """Thin wrapper around psycopg2 connection/ cursor."""
 
     def __init__(self, dsn: str):
-        import psycopg2
-        import psycopg2.extras
+        if psycopg2 is None:
+            raise ImportError(
+                "PostgreSQL backend requires the psycopg2 driver "
+                "(pip install psycopg2-binary); SQLite remains the default."
+            )
 
         self._conn = psycopg2.connect(dsn)
         self._conn.autocommit = False
@@ -169,6 +179,14 @@ class PostgresConnection:
 
 
 _PG_SHARED_SQL = """
+CREATE TABLE IF NOT EXISTS projects (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT NOT NULL UNIQUE,
+    score DOUBLE PRECISION, grade TEXT, classes_count INTEGER DEFAULT 0,
+    endpoints_count INTEGER DEFAULT 0, smells_count INTEGER DEFAULT 0,
+    last_analysis_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+    keep_snapshots INTEGER DEFAULT 0, max_snapshot_mb INTEGER DEFAULT 0,
+    language TEXT
+);
 CREATE TABLE IF NOT EXISTS snapshots (
     id TEXT PRIMARY KEY,
     project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
@@ -183,14 +201,6 @@ CREATE TABLE IF NOT EXISTS snapshots (
     is_baseline INTEGER DEFAULT 0, baseline_branch TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_snapshots_project_time ON snapshots(project_id, analyzed_at DESC);
-CREATE TABLE IF NOT EXISTS projects (
-    id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT NOT NULL UNIQUE,
-    score DOUBLE PRECISION, grade TEXT, classes_count INTEGER DEFAULT 0,
-    endpoints_count INTEGER DEFAULT 0, smells_count INTEGER DEFAULT 0,
-    last_analysis_at TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
-    keep_snapshots INTEGER DEFAULT 0, max_snapshot_mb INTEGER DEFAULT 0,
-    language TEXT
-);
 CREATE TABLE IF NOT EXISTS analysis_history (
     id TEXT PRIMARY KEY,
     project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
