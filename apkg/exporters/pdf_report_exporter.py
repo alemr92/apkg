@@ -2902,11 +2902,31 @@ def _entity_group_story(
         )
     )
     story.append(Spacer(1, 5))
+    # PDF27-05 poda: full per-entity pages only for entities with insight
+    # or the first 10 of the group; the rest stay in the table above
+    # ("ver modelo") instead of emitting entity+method pages each.
+    _MAX_DETAILED_PER_GROUP = 10
+    _detailed: list[dict[str, Any]] = []
+    _deferred = 0
     for item in display_items:
+        ei = insights_by_name.get(_text(item.get("name"), ""))
+        if ei is not None or len(_detailed) < _MAX_DETAILED_PER_GROUP:
+            _detailed.append(item)
+        else:
+            _deferred += 1
+    for item in _detailed:
         ei = insights_by_name.get(_text(item.get("name"), ""))
         story.extend(_entity_overview_page(model, item, kind, title.rstrip("s"), ei))
         for method in _synthetic_methods(item)[:6]:
             story.extend(_method_page(model, item, method))
+    if _deferred:
+        story.append(
+            Paragraph(
+                t(f"{_deferred} entidad(es) adicional(es) en este grupo: ver en el modelo (tabla anterior)."),
+                STYLES["body"],
+            )
+        )
+        story.append(Spacer(1, 5))
     return story
 
 

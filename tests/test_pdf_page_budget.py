@@ -1,9 +1,10 @@
 """PDF27-05: measured page budgets (CI gate against report bloat).
 
 Measured 2026-12-14 on a synthetic 200-entity model via the ReportLab
-path (no Playwright): onboarding default 272 pp., executive 4 pp.,
-audit 10 pp., technical 63 pp. The budgets below leave headroom for
-real models while failing loudly if templates re-inflate.
+path (no Playwright): onboarding default 92 pp. (after entity-detail
+pruning; was 272), executive 4 pp., audit 10 pp., technical 63 pp.
+The budgets below leave headroom for real models while failing loudly
+if templates re-inflate.
 """
 
 from __future__ import annotations
@@ -69,8 +70,8 @@ def test_executive_onboarding_stays_within_budget(big_model: dict) -> None:
 
 def test_default_onboarding_does_not_bloat_beyond_guard(big_model: dict) -> None:
     pdf = PDFReportExporter().export(big_model, template=resolve_template("default"))
-    # Measured 272 pp.; 300 is an anti-bloat guard, not a target.
-    assert _pages(pdf) <= 300
+    # Measured 92 pp. after pruning; 120 is the roadmap budget.
+    assert _pages(pdf) <= 120
 
 
 def test_audit_and_technical_stay_bounded(big_model: dict) -> None:
