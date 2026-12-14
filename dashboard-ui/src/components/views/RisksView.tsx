@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/lib/api';
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, Search, ShieldAlert } from 'lucide-react';
 import { usePagination } from '@/hooks/usePagination';
 import { Pagination } from '@/components/ui/Pagination';
@@ -59,6 +61,17 @@ const SMELL_KEYS: Record<string, string> = {
 
 export function RisksView({ model }: RisksViewProps) {
   const { t } = useTranslation();
+  // UX27-07: Jira availability gates the "create task" action. Isolated
+  // renders without a QueryClient simply hide it (no dead button).
+  const { data: integrationsData } = useQuery({
+    queryKey: ['integrations'],
+    queryFn: () => api.getIntegrations(),
+    staleTime: 15_000,
+    retry: false,
+  });
+  const jiraConnected = (integrationsData?.integrations || []).some(
+    (item) => item.name?.toLowerCase() === 'jira' && item.connected,
+  );
   const { state: viewState, setState: setViewFilters } = useViewFilters();
   const search = viewState.q;
   const severityFilter = viewState.severity || 'all';
@@ -377,6 +390,7 @@ export function RisksView({ model }: RisksViewProps) {
         t={t}
         risk={selectedRisk}
         onClose={() => setSelectedRisk(null)}
+        jiraConnected={jiraConnected}
         onMarkReviewed={() => {
           if (selectedRisk) handleMarkReviewed(selectedRisk);
         }}

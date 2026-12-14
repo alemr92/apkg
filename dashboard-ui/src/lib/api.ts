@@ -439,6 +439,22 @@ export const api = {
       method: 'DELETE',
     }),
 
+  /** INT27-04: dry-run by default; real creation only with dryRun=false. */
+  createJiraIssue: (data: {
+    project_key: string;
+    summary: string;
+    description?: string;
+    issue_type?: string;
+    dry_run?: boolean;
+  }) =>
+    apiFetch<{ dry_run: boolean; created: boolean; key?: string; url?: string; status?: number }>(
+      '/settings/integrations/jira/issues',
+      {
+        method: 'POST',
+        body: JSON.stringify({ dry_run: true, ...data }),
+      },
+    ),
+
   /** INT27-03: dry-run by default; real delivery only with dryRun=false. */
   notifySlack: (text: string, dryRun = true) =>
     apiFetch<{ dry_run: boolean; delivered: boolean; status?: number; payload?: { text: string } }>(

@@ -6,7 +6,9 @@
  * detail drawer. Risk derivation, URL filters, pagination and reviewed
  * state stay in RisksView.
  */
+import { useState } from 'react';
 import { ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
+import { api } from '@/lib/api';
 import { Drawer2026, DrawerSection } from '../../ui/Drawer2026.tsx';
 import { EmptyState, PremiumCard, StatusPill } from '@/components/premium';
 import { FindingProvenance } from '@/components/shared/FindingProvenance';
@@ -266,9 +268,57 @@ interface RiskDetailDrawerProps {
   risk: RiskItem | null;
   onClose: () => void;
   onMarkReviewed: () => void;
+  /** UX27-07: resolved by RisksView (presentational drawer stays query-free). */
+  jiraConnected?: boolean;
 }
 
-export function RiskDetailDrawer({ t, risk, onClose, onMarkReviewed }: RiskDetailDrawerProps) {
+export function RiskDetailDrawer({ t, risk, onClose, onMarkReviewed, jiraConnected = false }: RiskDetailDrawerProps) {
+  // "Create task" only appears when Jira is really configured
+  // (INT27-04). First click previews (dry-run), second click creates.
+  const [taskStage, setTaskStage] = useState<'idle' | 'preview' | 'created' | 'error'>('idle');
+  const [taskUrl, setTaskUrl] = useState<string | null>(null);
+  const [projectKey, setProjectKey] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const handleCreateTask = async () => {
+    if (!risk || busy) return;
+    setBusy(true);
+    try {
+      const summary = `[APKG] ${risk.typeLabel}: ${risk.component}`;
+      const description = [
+        risk.description,
+        risk.filePath ? `Evidencia: ${risk.filePath}` : '',
+        risk.recommendation ? `Recomendación: ${risk.recommendation}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+      if (taskStage !== 'preview') {
+        await api.createJiraIssue({
+          project_key: projectKey.trim() || 'APK',
+          summary,
+          description,
+          issue_type: 'Task',
+          dry_run: true,
+        });
+        setTaskStage('preview');
+      } else {
+        const receipt = await api.createJiraIssue({
+          project_key: projectKey.trim() || 'APK',
+          summary,
+          description,
+          issue_type: 'Task',
+          dry_run: false,
+        });
+        setTaskUrl(receipt.url || null);
+        setTaskStage('created');
+      }
+    } catch {
+      setTaskStage('error');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <Drawer2026
       open={!!risk}
@@ -375,6 +425,52 @@ export function RiskDetailDrawer({ t, risk, onClose, onMarkReviewed }: RiskDetai
               </p>
             )}
           </DrawerSection>
+
+          {jiraConnected && (
+            <DrawerSection label={t.get('risksView.drawer.createTask')}>
+              <div className="space-y-2">
+                <input
+                  type="text"
+                  value={projectKey}
+                  onChange={(e) => setProjectKey(e.target.value.toUpperCase())}
+                  placeholder="APK"
+                  aria-label={t.get('risksView.drawer.taskProjectKey')}
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--foreground)] outline-none focus:border-[var(--border-strong)]"
+                />
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={handleCreateTask}
+                  className="w-full rounded-lg border border-[var(--border)] py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)] disabled:opacity-60"
+                >
+                  {busy ? t.get('risksView.drawer.creatingTask') : t.get('risksView.drawer.createTask')}
+                </button>
+                {taskStage === 'preview' && (
+                  <p className="text-[11px] text-[var(--muted-foreground)]" role="status">
+                    {t.get('risksView.drawer.taskPreview')}
+                  </p>
+                )}
+                {taskStage === 'created' && (
+                  <p className="text-[11px] font-semibold text-[var(--emerald)]" role="status">
+                    {t.get('risksView.drawer.taskCreated')}
+                    {taskUrl ? (
+                      <>
+                        {' '}
+                        <a href={taskUrl} target="_blank" rel="noreferrer" className="underline">
+                          {taskUrl}
+                        </a>
+                      </>
+                    ) : null}
+                  </p>
+                )}
+                {taskStage === 'error' && (
+                  <p className="text-[11px] font-semibold text-[var(--coral)]" role="alert">
+                    {t.get('risksView.drawer.taskError')}
+                  </p>
+                )}
+              </div>
+            </DrawerSection>
+          )}
 
           <div className="flex gap-2 border-t border-[var(--border)] pt-2">
             <button

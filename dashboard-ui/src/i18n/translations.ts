@@ -1773,8 +1773,14 @@ export const translations = {
           'El analizador no ha generado una recomendación para este hallazgo.',
         markReviewed: 'Marcar como revisado',
         close: 'Cerrar',
+        createTask: 'Crear tarea en Jira',
+        creatingTask: 'Creando…',
+        taskPreview: 'Vista previa lista (sin envío). Pulsa de nuevo para crearla.',
+        taskCreated: 'Tarea creada en Jira',
+        taskError: 'Jira no pudo crear la tarea',
+        taskProjectKey: 'Clave del proyecto Jira',
         reviewNote:
-          'El estado de revisión se guarda solo en esta sesión del navegador. No modifica el código ni crea tareas.',
+          'El estado de revisión se guarda solo en esta sesión del navegador. No modifica el código. Las tareas de Jira se crean solo con tu confirmación explícita.',
       },
     },
     architectureView: {
@@ -3780,8 +3786,14 @@ export const translations = {
         recommendationFallback: 'The analyzer did not generate a recommendation for this finding.',
         markReviewed: 'Mark as reviewed',
         close: 'Close',
+        createTask: 'Create task in Jira',
+        creatingTask: 'Creating…',
+        taskPreview: 'Preview ready (nothing sent). Click again to create it.',
+        taskCreated: 'Task created in Jira',
+        taskError: 'Jira could not create the task',
+        taskProjectKey: 'Jira project key',
         reviewNote:
-          'The review state is stored only in this browser session. It does not change the code or create tasks.',
+          'The review state is stored only in this browser session. It does not change the code. Jira tasks are created only with your explicit confirmation.',
       },
     },
     architectureView: {

@@ -1,6 +1,22 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RisksView } from './RisksView';
+
+vi.mock('@/lib/api', () => ({
+  api: {
+    getIntegrations: vi.fn(async () => ({ integrations: [] })),
+  },
+}));
+
+function renderRisks(model: unknown) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <RisksView model={model as never} />
+    </QueryClientProvider>,
+  );
+}
 
 describe('RisksView chart drill-down cross-filtering (UX-15)', () => {
   it('filters the risk list when clicking a severity legend button and toggles back', () => {
@@ -13,7 +29,7 @@ describe('RisksView chart drill-down cross-filtering (UX-15)', () => {
       },
     } as any;
 
-    render(<RisksView model={model} />);
+    renderRisks(model);
 
     expect(screen.getByText('OrderController')).toBeInTheDocument();
     expect(screen.getByText('HelperUtil')).toBeInTheDocument();
@@ -48,7 +64,7 @@ describe('RisksView chart drill-down cross-filtering (UX-15)', () => {
       },
     } as any;
 
-    render(<RisksView model={model} />);
+    renderRisks(model);
 
     const signals = screen.getByTestId('quality-signals');
     // Default locale in tests is en; accept either rendered copy (i18n).
