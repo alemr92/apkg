@@ -31,10 +31,14 @@ def semgrep_timeout_seconds() -> int:
 def _sandbox_env() -> dict[str, str]:
     """Minimal environment for the Semgrep subprocess (SEC-06)."""
     env: dict[str, str] = {}
-    for key in ("PATH", "PATHEXT", "SystemRoot", "TEMP", "TMP", "TMPDIR", "HOME"):
+    for key in ("PATH", "PATHEXT", "SystemRoot", "TEMP", "TMP", "TMPDIR", "HOME", "USERPROFILE"):
         value = os.environ.get(key)
         if value:
             env[key] = value
+    # Semgrep resolves Path.home() for its version-check cache; without
+    # HOME/USERPROFILE it dies on Windows (observed live, rc=1).
+    if "HOME" not in env and env.get("USERPROFILE"):
+        env["HOME"] = env["USERPROFILE"]
     # Never inherit credentials or APKG secrets into a third-party binary.
     env["SEMGREP_SEND_METRICS"] = "off"
     return env
@@ -137,6 +141,8 @@ class SemgrepScanner:
                 cmd,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 check=False,
                 timeout=timeout,
                 env=_sandbox_env(),
