@@ -72,6 +72,32 @@ def test_reportlab_pdfs_carry_title_and_language(exporter_path, class_name, monk
     _check(en_bytes, "en")
 
 
+def test_metadata_rewriter_preserves_tagging_keys():
+    """The modern (Chromium, tagged=True) path must not lose its
+    structure tree when pypdf rewrites metadata (PDF27-07)."""
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import DictionaryObject, NameObject, TextStringObject
+
+    from apkg.exporters.pdf_playwright_exporter import apply_pdf_metadata
+
+    writer = PdfWriter()
+    writer.add_blank_page(width=200, height=200)
+    root = writer._root_object
+    root[NameObject("/MarkInfo")] = DictionaryObject()
+    root[NameObject("/MarkInfo")][NameObject("/Marked")] = TextStringObject("true")
+    root[NameObject("/StructTreeRoot")] = DictionaryObject()
+    root[NameObject("/Lang")] = TextStringObject("es")
+    tagged = BytesIO()
+    writer.write(tagged)
+
+    rewritten = apply_pdf_metadata(tagged.getvalue(), "Tagged Probe")
+    reader = PdfReader(BytesIO(rewritten))
+    assert (reader.metadata or {}).get("/Title") == "Tagged Probe"
+    new_root = reader.trailer["/Root"]
+    for key in ("/MarkInfo", "/StructTreeRoot", "/Lang"):
+        assert key in new_root, f"tagging key {key} lost in metadata rewrite"
+
+
 def test_outline_present_for_onboarding_report(monkeypatch):
     from pypdf import PdfReader
 
