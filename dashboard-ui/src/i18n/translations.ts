@@ -5,6 +5,11 @@
 
 export const translations = {
   es: {
+    // ─── Offline banner (FE-11) ────────────────────────────────────────────────────────
+    offlineBanner: {
+      message: 'Sin conexión: el shell es de solo lectura; los cambios del servidor se reanudarán al recuperar la red.',
+    },
+
     // ─── Navigation & Layout ──────────────────────────────────────────────────────────────
     header: {
       title: 'APKG Studio',
@@ -1985,6 +1990,11 @@ export const translations = {
   },
 
   en: {
+    // ─── Offline banner (FE-11) ────────────────────────────────────────────────────────
+    offlineBanner: {
+      message: 'Offline: the shell is read-only; server changes will resume when the network returns.',
+    },
+
     // ─── Navigation & Layout ──────────────────────────────────────────────────────────────
     header: {
       title: 'APKG Studio',

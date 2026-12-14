@@ -7,6 +7,10 @@ import App from './App';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import './styles.css';
+import { registerServiceWorker } from './lib/registerServiceWorker';
+
+// FE-11: read-only offline shell (production only, see registerServiceWorker).
+registerServiceWorker();
 
 const rootElement = document.getElementById('root');
 if (rootElement) {
