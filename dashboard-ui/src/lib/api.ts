@@ -413,6 +413,34 @@ export const api = {
     return response.blob();
   },
 
+  /** INT27-10: publish is preview-first; the token travels only in the
+   *  `X-APKG-Publish-Token` header for this single request, never stored. */
+  publishGithubRelease: async (
+    id: string,
+    data: { repo: string; tag: string; title?: string; dry_run?: boolean },
+    token?: string,
+  ) => {
+    const response = await fetch(`${API_BASE}/projects/${id}/publish/github`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...authHeaders(),
+        ...(token ? { 'X-APKG-Publish-Token': token } : {}),
+      },
+      body: JSON.stringify({ dry_run: true, ...data }),
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new APIError(errorData.detail || `Publish failed: ${response.statusText}`, response.status, errorData);
+    }
+    return response.json() as Promise<{
+      dry_run: boolean;
+      published?: boolean;
+      release?: { html_url?: string; tag_name?: string };
+      url?: string;
+    }>;
+  },
+
   downloadReport: async (id: string, type: 'onboarding' | 'audit' | 'technical'): Promise<Blob> => {
     const url = `${API_BASE}/projects/${id}/export/${type}`;
     const response = await fetch(url, {

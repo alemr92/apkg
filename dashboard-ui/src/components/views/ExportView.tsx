@@ -33,6 +33,36 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
   const [preview, setPreview] = useState<ExportPreview | null>(null);
   const [previewPage, setPreviewPage] = useState(0);
   const [previewText, setPreviewText] = useState<string | null>(null);
+  // INT27-10: GitHub publish is preview-first (dry-run), then explicit
+  // confirmation with a per-request token that is never persisted.
+  const [publishRepo, setPublishRepo] = useState('');
+  const [publishTag, setPublishTag] = useState('');
+  const [publishStage, setPublishStage] = useState<'idle' | 'preview' | 'published' | 'error'>('idle');
+  const [publishUrl, setPublishUrl] = useState<string | null>(null);
+  const [publishing, setPublishing] = useState(false);
+
+  const handlePublishGithub = async (confirm: boolean) => {
+    if (publishing || !publishRepo.trim() || !publishTag.trim()) return;
+    setPublishing(true);
+    try {
+      const result = await api.publishGithubRelease(
+        projectId,
+        { repo: publishRepo.trim(), tag: publishTag.trim(), dry_run: !confirm },
+        confirm ? window.prompt(t.get('exportView.publishTokenPrompt')) || undefined : undefined,
+      );
+      if (!confirm) {
+        setPublishStage('preview');
+      } else {
+        setPublishUrl(result.release?.html_url || result.url || null);
+        setPublishStage('published');
+      }
+    } catch (err) {
+      setPublishStage('error');
+      setError(err instanceof Error ? err.message : t.get('exportView.errorFallback'));
+    } finally {
+      setPublishing(false);
+    }
+  };
 
   // Revoke the preview blob URL whenever it is replaced or unmounted.
   useEffect(() => {
@@ -286,6 +316,68 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
           );
         })}
       </div>
+
+      <section className="premium-card space-y-3 p-5" aria-label={t.get('exportView.publishTitle')}>
+        <h3 className="text-sm font-semibold text-[var(--foreground)]">{t.get('exportView.publishTitle')}</h3>
+        <p className="text-xs text-[var(--muted-foreground)]">{t.get('exportView.publishDesc')}</p>
+        <div className="flex flex-wrap gap-2">
+          <input
+            type="text"
+            value={publishRepo}
+            onChange={(e) => setPublishRepo(e.target.value)}
+            placeholder="owner/repo"
+            aria-label={t.get('exportView.publishRepo')}
+            className="input-field min-w-[180px] flex-1 py-2 text-xs"
+          />
+          <input
+            type="text"
+            value={publishTag}
+            onChange={(e) => setPublishTag(e.target.value)}
+            placeholder="v2.6.0"
+            aria-label={t.get('exportView.publishTag')}
+            className="input-field w-36 py-2 text-xs"
+          />
+          <button
+            type="button"
+            disabled={publishing || !publishRepo.trim() || !publishTag.trim()}
+            onClick={() => void handlePublishGithub(false)}
+            className="btn-secondary px-3.5 py-2 text-xs disabled:opacity-50"
+          >
+            {t.get('exportView.publishPreview')}
+          </button>
+          <button
+            type="button"
+            disabled={publishing || publishStage !== 'preview'}
+            onClick={() => void handlePublishGithub(true)}
+            className="btn-primary px-3.5 py-2 text-xs disabled:opacity-50"
+          >
+            {t.get('exportView.publishConfirm')}
+          </button>
+        </div>
+        {publishStage === 'preview' && (
+          <p className="text-[11px] text-[var(--muted-foreground)]" role="status">
+            {t.get('exportView.publishPreviewReady')}
+          </p>
+        )}
+        {publishStage === 'published' && (
+          <p className="text-[11px] font-semibold text-[var(--emerald)]" role="status">
+            {t.get('exportView.publishDone')}
+            {publishUrl ? (
+              <>
+                {' '}
+                <a href={publishUrl} target="_blank" rel="noreferrer" className="underline">
+                  {publishUrl}
+                </a>
+              </>
+            ) : null}
+          </p>
+        )}
+        {publishStage === 'error' && (
+          <p className="text-[11px] font-semibold text-[var(--coral)]" role="alert">
+            {t.get('exportView.publishError')}
+          </p>
+        )}
+      </section>
 
       {preview && (
         <section
