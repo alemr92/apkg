@@ -23,6 +23,7 @@ from .nplus1_detector import detect_n_plus_one
 from .resource_leaks import detect_resource_leaks
 from .schema_drift import detect_schema_drift
 from .secret_scanner import detect_secrets
+from .test_metrics import detect_test_metrics
 
 
 def attach_quality_signals(
@@ -178,6 +179,21 @@ def attach_quality_signals(
     except Exception as exc:  # pragma: no cover - defensive
         model["insecure_config_analysis"] = None
         status["insecure_config"] = {"available": False, "error": str(exc)}
+
+    # AN-22: test metrics (ratio + classes without a nearby test, with evidence).
+    try:
+        test_metrics = detect_test_metrics(Path(repo_path))
+        model["test_metrics_analysis"] = test_metrics
+        status["test_metrics"] = {
+            "available": bool(test_metrics.get("available")),
+            "count": len(test_metrics.get("findings") or []),
+            "files_scanned": test_metrics.get("files_scanned", 0),
+            "test_files": test_metrics.get("test_files", 0),
+            "test_ratio": test_metrics.get("test_ratio"),
+        }
+    except Exception as exc:  # pragma: no cover - defensive
+        model["test_metrics_analysis"] = None
+        status["test_metrics"] = {"available": False, "error": str(exc)}
 
     model["quality_signals_status"] = status
     return status

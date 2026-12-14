@@ -162,9 +162,13 @@ def _normalize(
                                                 "insecure_config"
                                                 if rule_id.startswith("insecure_config:")
                                                 else (
-                                                    "vulnerability"
-                                                    if rule_id in {"vulnerability", "security_vulnerability"}
-                                                    else "smell"
+                                                    "test_metrics"
+                                                    if rule_id == "no_nearby_test"
+                                                    else (
+                                                        "vulnerability"
+                                                        if rule_id in {"vulnerability", "security_vulnerability"}
+                                                        else "smell"
+                                                    )
                                                 )
                                             )
                                         )
@@ -465,6 +469,29 @@ def collect_model_findings(model: dict[str, Any]) -> list[dict[str, Any]]:
                         "recommendation": "Harden the setting (restrict origins, disable debug, verify TLS) or document the exception.",
                     },
                     source="insecure_config",
+                    location_index=location_index,
+                )
+            )
+
+    test_metrics = (model.get("test_metrics_analysis") or {}).get("findings")
+    if isinstance(test_metrics, list):
+        for item in test_metrics:
+            if not isinstance(item, dict):
+                continue
+            findings.append(
+                _normalize(
+                    {
+                        "type": "no_nearby_test",
+                        "rule_id": "no_nearby_test",
+                        "severity": "low",
+                        "entity": item.get("symbol") or "",
+                        "file_path": item.get("file") or "",
+                        "line": item.get("line"),
+                        "confidence": item.get("confidence") or "medium",
+                        "description": item.get("reason") or "Class without a nearby test",
+                        "recommendation": "Add a unit/integration test that references this class, or document why it is covered indirectly.",
+                    },
+                    source="test_metrics",
                     location_index=location_index,
                 )
             )
