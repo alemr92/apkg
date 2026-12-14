@@ -154,37 +154,59 @@ def _parse_source_file(
     signature = _file_signature(source_file)
     cached_entry = cache_entries.get(cache_key)
     parser_name = parser.__class__.__name__
-    if (
+    cache_hit = (
         isinstance(cached_entry, dict)
         and cached_entry.get("signature") == signature
         and cached_entry.get("parser") == parser_name
-    ):
+    )
+    if cache_hit:
         parsed = cached_entry.get("payload", {})
         cache_entry = cached_entry
     else:
         parsed = parser.parse_file_safe(source_file, collector=child_collector)
         cache_entry = {"parser": parser_name, "signature": signature, "payload": parsed}
 
-    file_classes: list[dict[str, Any]] = []
-    for cls in parsed.get("classes", []) if isinstance(parsed, dict) else []:
-        enriched = dict(cls)
-        enriched["file"] = rel_file
-        enriched.setdefault("line", 1)
-        file_classes.append(enriched)
+    # AN-17: reuse the per-file enriched extraction when the signature is
+    # unchanged instead of re-deriving classes/methods on every run. The
+    # enriched block is persisted alongside the raw payload; a cache entry
+    # without it (older files) is enriched once and then stored.
+    enriched_cached = cached_entry.get("enriched") if cache_hit else None
+    if isinstance(enriched_cached, dict) and "classes" in enriched_cached:
+        file_classes = list(enriched_cached.get("classes") or [])
+        file_methods = list(enriched_cached.get("methods") or [])
+        universal_payload = dict(enriched_cached.get("universal") or {})
+        call_graph_data = list(enriched_cached.get("call_graph_data") or [])
+    else:
+        file_classes = []
+        for cls in parsed.get("classes", []) if isinstance(parsed, dict) else []:
+            enriched = dict(cls)
+            enriched["file"] = rel_file
+            enriched.setdefault("line", 1)
+            file_classes.append(enriched)
 
-    file_methods: list[dict[str, Any]] = []
-    for method in parsed.get("methods", []) if isinstance(parsed, dict) else []:
-        if not isinstance(method, dict):
-            continue
-        enriched_method = dict(method)
-        enriched_method.setdefault("file", rel_file)
-        file_methods.append(enriched_method)
+        file_methods = []
+        for method in parsed.get("methods", []) if isinstance(parsed, dict) else []:
+            if not isinstance(method, dict):
+                continue
+            enriched_method = dict(method)
+            enriched_method.setdefault("file", rel_file)
+            file_methods.append(enriched_method)
 
-    universal = parsed.get("universal", {}) if isinstance(parsed, dict) else {}
-    universal_payload = dict(universal) if isinstance(universal, dict) else {}
+        universal = parsed.get("universal", {}) if isinstance(parsed, dict) else {}
+        universal_payload = dict(universal) if isinstance(universal, dict) else {}
 
-    # Extract call graph data for flow analysis
-    call_graph_data = parsed.get("call_graph_data", []) if isinstance(parsed, dict) else []
+        # Extract call graph data for flow analysis
+        call_graph_data = parsed.get("call_graph_data", []) if isinstance(parsed, dict) else []
+
+        cache_entry = {
+            **cache_entry,
+            "enriched": {
+                "classes": file_classes,
+                "methods": file_methods,
+                "universal": universal_payload,
+                "call_graph_data": call_graph_data,
+            },
+        }
 
     return (
         cache_key,
@@ -309,6 +331,14 @@ def _parse_source_files(  # NOSONAR
             if value not in target:
                 target.append(value)
 
+    # AN-17 telemetry: how many files reused the persisted per-file payload
+    # vs were (re)parsed this run. A hit is an input entry whose enriched
+    # block was reused (detected via the returned entry carrying `enriched`
+    # and matching the input signature).
+    reused_files = 0
+    reparsed_files = 0
+    input_existed = {k: v for k, v in (parse_cache_entries or {}).items()}
+
     for (
         cache_key,
         rel_file,
@@ -319,6 +349,17 @@ def _parse_source_files(  # NOSONAR
         file_call_graph,
         cache_entry,
     ) in results:
+        prior = input_existed.get(cache_key)
+        if (
+            isinstance(prior, dict)
+            and isinstance(cache_entry, dict)
+            and prior.get("signature") == cache_entry.get("signature")
+            and prior.get("parser") == cache_entry.get("parser")
+            and isinstance(prior.get("enriched"), dict)
+        ):
+            reused_files += 1
+        else:
+            reparsed_files += 1
         classes.extend(file_classes)
         methods.extend(file_methods)
         cache_entries[cache_key] = cache_entry
@@ -370,6 +411,7 @@ def _parse_source_files(  # NOSONAR
         "annotations": annotations,
         "universal": universal,
         "call_graph_data": call_graph_data,
+        "_cache_stats": {"reused_files": reused_files, "reparsed_files": reparsed_files},
     }, cache_entries
 
 
@@ -666,6 +708,8 @@ class Pipeline:
             # AN-01: parse each language group with its own parser and merge
             # into one parser_output (classes/methods/universal/call-graph).
             parser_output: dict[str, Any] | None = None
+            cache_reused_files = 0
+            cache_reparsed_files = 0
             for group_language in languages_present:
                 group_files = _language_groups[group_language]
                 if not group_files:
@@ -681,6 +725,9 @@ class Pipeline:
                     parse_cache_entries=parse_cache,
                     cancel_event=self.cancel_event,
                 )
+                group_stats = group_output.pop("_cache_stats", {}) or {}
+                cache_reused_files += int(group_stats.get("reused_files") or 0)
+                cache_reparsed_files += int(group_stats.get("reparsed_files") or 0)
                 if parser_output is None:
                     parser_output = group_output
                 else:
@@ -692,6 +739,11 @@ class Pipeline:
                         merged_universal.setdefault(uni_key, []).extend(group_universal.get(uni_key) or [])
             if parser_output is None:
                 parser_output = {"classes": [], "methods": [], "universal": {}, "call_graph_data": []}
+            # AN-17: surface the per-file reuse so callers can prove an
+            # incremental run did not reparse the whole tree.
+            parser_output.pop("_cache_stats", None)
+            timing["parser_cache_reused_files"] = cache_reused_files
+            timing["parser_cache_reparsed_files"] = cache_reparsed_files
             if self.enable_cache:
                 _save_parse_cache(output_dir, parse_cache)
             if cache_manager is not None:
