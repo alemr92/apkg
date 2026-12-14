@@ -9,7 +9,7 @@ from pathlib import Path
 from contextlib import contextmanager
 from typing import Any, Generator
 
-SCHEMA_VERSION = 13
+SCHEMA_VERSION = 14
 
 SHARED_SQL = """
 CREATE TABLE IF NOT EXISTS snapshots (
@@ -405,6 +405,24 @@ MIGRATIONS: dict[int, str] = {
     13: """
         CREATE INDEX IF NOT EXISTS idx_report_schedules_project_time
             ON report_schedules(project_id, created_at DESC);
+    """,
+    14: """
+        CREATE TABLE IF NOT EXISTS analysis_schedules (
+            id TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            interval_hours INTEGER NOT NULL,
+            enabled INTEGER DEFAULT 1,
+            last_run_at TEXT,
+            last_status TEXT,
+            last_error TEXT,
+            last_job_id TEXT,
+            next_run_at TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_analysis_schedules_due
+            ON analysis_schedules(enabled, next_run_at);
+        CREATE INDEX IF NOT EXISTS idx_analysis_schedules_project_time
+            ON analysis_schedules(project_id, created_at DESC);
     """,
 }
 

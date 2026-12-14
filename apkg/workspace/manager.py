@@ -925,6 +925,150 @@ class WorkspaceManager:
             )
         return self.get_report_schedule(schedule_id)
 
+    # ─── Analysis schedules (PIPE-13) ────────────────────────────────
+
+    def get_analysis_schedule(self, schedule_id: str) -> dict[str, Any] | None:
+        """Return one analysis schedule with its project name."""
+        with get_connection(self.db_path) as conn:
+            row = conn.execute(
+                """SELECT s.*, p.name AS project_name
+                   FROM analysis_schedules s
+                   JOIN projects p ON p.id = s.project_id
+                   WHERE s.id = ?""",
+                (schedule_id,),
+            ).fetchone()
+            return dict(row) if row else None
+
+    def add_analysis_schedule(
+        self, project_id: str, interval_hours: int
+    ) -> dict[str, Any]:
+        """Create an enabled analysis schedule and compute its first run."""
+        schedule_id = str(uuid.uuid4())
+        now = datetime.now(timezone.utc)
+        interval = max(1, int(interval_hours))
+        next_run = now + timedelta(hours=interval)
+        with get_connection(self.db_path) as conn:
+            conn.execute(
+                """INSERT INTO analysis_schedules
+                   (id, project_id, interval_hours, enabled, next_run_at, created_at)
+                   VALUES (?, ?, ?, 1, ?, ?)""",
+                (schedule_id, project_id, interval, next_run.isoformat(), now.isoformat()),
+            )
+        return self.get_analysis_schedule(schedule_id) or {}
+
+    def list_analysis_schedules(
+        self, project_id: str | None = None, limit: int = 100, offset: int = 0
+    ) -> list[dict[str, Any]]:
+        """List analysis schedules with project names, newest first (API-08)."""
+        safe_limit = max(1, min(int(limit), 1000))
+        safe_offset = max(0, int(offset))
+        with get_connection(self.db_path) as conn:
+            if project_id:
+                rows = conn.execute(
+                    """SELECT s.*, p.name AS project_name
+                       FROM analysis_schedules s
+                       JOIN projects p ON p.id = s.project_id
+                       WHERE s.project_id = ?
+                       ORDER BY s.created_at DESC LIMIT ? OFFSET ?""",
+                    (project_id, safe_limit, safe_offset),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """SELECT s.*, p.name AS project_name
+                       FROM analysis_schedules s
+                       JOIN projects p ON p.id = s.project_id
+                       ORDER BY s.created_at DESC LIMIT ? OFFSET ?""",
+                    (safe_limit, safe_offset),
+                ).fetchall()
+            return [dict(row) for row in rows]
+
+    def update_analysis_schedule(
+        self,
+        schedule_id: str,
+        enabled: bool | None = None,
+        interval_hours: int | None = None,
+    ) -> dict[str, Any] | None:
+        """Toggle or resize an analysis schedule, recomputing the next run."""
+        existing = self.get_analysis_schedule(schedule_id)
+        if not existing:
+            return None
+        now = datetime.now(timezone.utc)
+        interval = (
+            max(1, int(interval_hours))
+            if interval_hours is not None
+            else int(existing["interval_hours"])
+        )
+        was_enabled = bool(existing["enabled"])
+        will_enable = bool(enabled) if enabled is not None else was_enabled
+        next_run_at = existing["next_run_at"]
+        if interval_hours is not None and will_enable:
+            next_run_at = (now + timedelta(hours=interval)).isoformat()
+        elif enabled is True and not was_enabled:
+            next_run_at = (now + timedelta(hours=interval)).isoformat()
+        with get_connection(self.db_path) as conn:
+            conn.execute(
+                """UPDATE analysis_schedules
+                   SET enabled = ?, interval_hours = ?, next_run_at = ?
+                   WHERE id = ?""",
+                (1 if will_enable else 0, interval, next_run_at, schedule_id),
+            )
+        return self.get_analysis_schedule(schedule_id)
+
+    def delete_analysis_schedule(self, schedule_id: str) -> bool:
+        """Delete an analysis schedule. Returns True when it existed."""
+        with get_connection(self.db_path) as conn:
+            cursor = conn.execute(
+                "DELETE FROM analysis_schedules WHERE id = ?", (schedule_id,)
+            )
+            return cursor.rowcount > 0
+
+    def due_analysis_schedules(
+        self, now: datetime | None = None
+    ) -> list[dict[str, Any]]:
+        """Return enabled analysis schedules whose next run is due."""
+        moment = now or datetime.now(timezone.utc)
+        with get_connection(self.db_path) as conn:
+            rows = conn.execute(
+                """SELECT s.*, p.name AS project_name
+                   FROM analysis_schedules s
+                   JOIN projects p ON p.id = s.project_id
+                   WHERE s.enabled = 1 AND s.next_run_at <= ?
+                   ORDER BY s.next_run_at ASC""",
+                (moment.isoformat(),),
+            ).fetchall()
+            return [dict(row) for row in rows]
+
+    def mark_analysis_schedule_run(
+        self,
+        schedule_id: str,
+        status: str,
+        error: str | None = None,
+        job_id: str | None = None,
+        ran_at: datetime | None = None,
+    ) -> dict[str, Any] | None:
+        """Record an enqueued run (or its failure) and schedule the next one."""
+        existing = self.get_analysis_schedule(schedule_id)
+        if not existing:
+            return None
+        moment = ran_at or datetime.now(timezone.utc)
+        next_run = moment + timedelta(hours=int(existing["interval_hours"]))
+        with get_connection(self.db_path) as conn:
+            conn.execute(
+                """UPDATE analysis_schedules
+                   SET last_run_at = ?, last_status = ?, last_error = ?,
+                       last_job_id = ?, next_run_at = ?
+                   WHERE id = ?""",
+                (
+                    moment.isoformat(),
+                    status,
+                    (error or "")[:500] or None,
+                    job_id,
+                    next_run.isoformat(),
+                    schedule_id,
+                ),
+            )
+        return self.get_analysis_schedule(schedule_id)
+
     # ─── Snapshot CRUD ───────────────────────────────────────────────
 
     def save_snapshot_to_db(

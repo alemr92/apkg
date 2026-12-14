@@ -70,6 +70,82 @@ def run_schedule(manager: WorkspaceManager, schedule: dict[str, Any]) -> dict[st
         }
 
 
+def enqueue_scheduled_analysis(
+    manager: WorkspaceManager, schedule: dict[str, Any]
+) -> dict[str, Any]:
+    """Enqueue one scheduled analysis (PIPE-13), recording the outcome.
+
+    The worker's per-project lock (PIPE-05) and dedup (PIPE-07) are the
+    authority: if an analysis is already active for the project this run
+    records ``already_running`` with the active job id instead of queueing
+    a duplicate. The idempotency key derives from schedule + due window so
+    a scheduler retry inside the same window replays to the same job.
+    """
+    schedule_id = schedule["id"]
+    project_id = schedule["project_id"]
+    try:
+        from apkg.server.app import worker_manager
+        from apkg.server.idempotency import job_params_for_idempotency
+
+        action = f"scheduled-analysis:{schedule_id}:{schedule.get('next_run_at', '')}"
+        params = job_params_for_idempotency(
+            "analysis", project_id, action, {"project_id": project_id}
+        )
+        project = manager.get_project(project_id)
+        if not project:
+            raise RuntimeError("Project not found for scheduled analysis")
+        path = str(project.path)
+
+        existing = worker_manager.queue.find_active_for_project("analysis", project_id)
+        if existing is not None:
+            manager.mark_analysis_schedule_run(
+                schedule_id, "already_running", job_id=existing.id
+            )
+            return {
+                "schedule_id": schedule_id,
+                "status": "already_running",
+                "job_id": existing.id,
+            }
+
+        import asyncio
+
+        async def _submit() -> str | None:
+            return await worker_manager.submit(
+                job_type="analysis",
+                params={"project_id": project_id, "path": path, **params},
+                deduplicate=True,
+            )
+
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            # Scheduler thread: drive the submit to completion here.
+            job_id = asyncio.run(_submit())
+        else:
+            # Inside a request event loop: fire-and-forget task; the queue
+            # dedup + per-project lock still guarantee a single analysis.
+            asyncio.get_running_loop().create_task(_submit())
+            job_id = "pending"
+
+        if job_id is None:
+            raise RuntimeError("Analysis job could not be queued")
+        manager.mark_analysis_schedule_run(schedule_id, "queued", job_id=job_id)
+        return {"schedule_id": schedule_id, "status": "queued", "job_id": job_id}
+    except Exception as exc:  # noqa: BLE001 - persisted as schedule status
+        logger.warning(
+            "Scheduled analysis %s for project %s failed: %s",
+            schedule_id,
+            project_id,
+            exc,
+        )
+        manager.mark_analysis_schedule_run(schedule_id, "error", str(exc))
+        return {
+            "schedule_id": schedule_id,
+            "status": "error",
+            "error": str(exc),
+        }
+
+
 class ReportScheduler:
     """Poll due schedules and generate their reports in a daemon thread."""
 
@@ -118,4 +194,7 @@ class ReportScheduler:
         with self._run_lock:
             for schedule in self._manager.due_report_schedules(now):
                 results.append(run_schedule(self._manager, schedule))
+            # PIPE-13: the same sweep enqueues due analysis schedules.
+            for schedule in self._manager.due_analysis_schedules(now):
+                results.append(enqueue_scheduled_analysis(self._manager, schedule))
         return results
