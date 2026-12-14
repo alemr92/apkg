@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import os
+import urllib.error
 import urllib.request
 from urllib.parse import urlparse
 from typing import Any
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from apkg.server.ssrf import validate_outbound_url
 from apkg.workspace import WorkspaceManager
@@ -52,6 +54,38 @@ def _validate_slack(webhook_url: str) -> bool:
     return allow_mock and webhook_url.startswith("https://mock-hooks.slack.com/")
 
 
+def send_slack_message(webhook_url: str, text: str) -> dict[str, Any]:
+    """POST one message to a Slack incoming webhook (INT27-03).
+
+    SSRF-guarded exactly like credential validation: HTTPS only, public
+    host, Slack host pin. Returns a small receipt dict; raises
+    ``ValueError`` for a refused URL and ``RuntimeError`` (with the HTTP
+    status when known) when Slack rejects the delivery. Never logs the
+    webhook URL — it is a credential.
+    """
+    if not text or not text.strip():
+        raise ValueError("Slack message text must not be empty")
+    if not _validate_slack(webhook_url):
+        raise ValueError("Slack webhook URL refused by SSRF policy")
+    body = json.dumps({"text": text.strip()}).encode("utf-8")
+    req = urllib.request.Request(
+        webhook_url,
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as response:
+            status = int(getattr(response, "status", 200) or 200)
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"Slack webhook returned HTTP {exc.code}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"Slack webhook unreachable: {exc.reason}") from exc
+    if status >= 400:
+        raise RuntimeError(f"Slack webhook returned HTTP {status}")
+    return {"delivered": True, "status": status}
+
+
 def _validate_jira(url: str, email: str, token: str) -> bool:
     """Validate Jira credential shape + outbound URL safety (SEC-05).
 
@@ -87,10 +121,12 @@ def get_integrations() -> dict[str, Any]:
                 "token": masked_token,
                 "url": _manager.get_credential(f"{key_prefix}_url"),
                 "email": _manager.get_credential(f"{key_prefix}_email"),
-                "sync_supported": name == "GitHub",
+                "sync_supported": name in {"GitHub", "Slack"},
                 "status_note": (
                     "Token stored locally for PR diff workflows."
                     if name == "GitHub"
+                    else "Webhook stored locally; messages are sent via POST /settings/integrations/slack/notify."
+                    if name == "Slack"
                     else "Credentials stored locally; external sync is not enabled."
                 ),
             }
@@ -133,6 +169,41 @@ def save_integration(body: SaveIntegrationRequest) -> dict[str, Any]:
 
     record_event("integration.saved", detail=body.name, home=_manager.home)
     return {"status": "success", "message": f"Successfully connected to {body.name}", "connected": True}
+
+
+class SlackNotifyRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+    dry_run: bool = True
+
+
+@router.post("/settings/integrations/slack/notify")
+def slack_notify(body: SlackNotifyRequest) -> dict[str, Any]:
+    """Send (or preview) a message to the stored Slack webhook (INT27-03).
+
+    Dry-run by default: returns the exact payload that would be posted
+    without contacting Slack. With ``dry_run=false`` the message is really
+    delivered through :func:`send_slack_message`.
+    """
+    webhook = _manager.get_credential("slack_token")
+    if not webhook:
+        raise HTTPException(
+            status_code=400,
+            detail="Slack is not configured: save a webhook under Settings first.",
+        )
+    if body.dry_run:
+        return {
+            "dry_run": True,
+            "delivered": False,
+            "payload": {"text": body.text.strip()},
+        }
+    try:
+        receipt = send_slack_message(webhook, body.text)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    record_event("integration.slack_notified", detail="slack", home=_manager.home)
+    return {"dry_run": False, "delivered": True, "status": receipt["status"]}
 
 
 @router.delete("/settings/integrations/{name}")

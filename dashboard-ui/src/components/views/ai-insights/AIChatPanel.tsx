@@ -12,6 +12,9 @@ import type { Translator } from './config';
 export interface ChatMessage {
   role: string;
   text: string;
+  /** INT27-07: how the answer was produced ("openai" | "local-fallback"). */
+  mode?: string;
+  modeReason?: string;
 }
 
 interface AIChatPanelProps {
@@ -75,7 +78,20 @@ export function AIChatPanel({ messages, input, onInputChange, onSend, t }: AICha
           return (
             <div key={i} className={`flex ${isAssistant ? 'justify-start' : 'justify-end'}`}>
               {isAssistant ? (
-                <AssistantText text={msg.text} />
+                <div className="max-w-[95%]">
+                  <AssistantText text={msg.text} />
+                  {msg.mode === 'openai' && (
+                    <p className="mt-1.5 text-[10px] font-semibold text-[var(--emerald)]" data-testid="chat-mode">
+                      {t.get('aiInsights.modeProvider')}
+                    </p>
+                  )}
+                  {msg.mode === 'local-fallback' && (
+                    <p className="mt-1.5 text-[10px] font-semibold text-[var(--gold)]" data-testid="chat-mode">
+                      {t.get('aiInsights.modeLocalFallback')}
+                      {msg.modeReason ? ` · ${msg.modeReason}` : ''}
+                    </p>
+                  )}
+                </div>
               ) : (
                 <div className="max-w-[85%] rounded-xl border border-[color-mix(in_oklch,var(--gold)_25%,var(--border))] bg-[color-mix(in_oklch,var(--gold)_10%,transparent)] px-3 py-2 text-xs font-medium text-[var(--foreground)]">
                   {msg.text}

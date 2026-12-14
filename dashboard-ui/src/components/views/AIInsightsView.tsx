@@ -39,7 +39,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
   const recommendationsList = useMemo(() => normalizeRecommendations(model), [model]);
 
 
-  const [chatMessages, setChatMessages] = useState<{ role: string; text: string }[]>([]);
+  const [chatMessages, setChatMessages] = useState<{ role: string; text: string; mode?: string; modeReason?: string }[]>([]);
   const [applied, setAppliedState] = useState<string[]>(() => {
     try {
       const saved = sessionStorage.getItem(`applied_recs_${projectId || 'default'}`);
@@ -253,7 +253,15 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
 
     try {
       const response = await api.chatAssistant(projectId, textToSend);
-      setChatMessages((prev) => [...prev, { role: 'assistant', text: response.answer }]);
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          text: response.answer,
+          mode: response.mode,
+          modeReason: response.mode_reason,
+        },
+      ]);
     } catch (err) {
       console.error(err);
       setChatMessages((prev) => [

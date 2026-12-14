@@ -44,6 +44,8 @@ def chat_assistant(project_id: str, body: ChatRequest) -> dict[str, Any]:
 
     # Load API token if configured
     openai_token = _manager.get_credential("openai_token")
+    # INT27-07: the response always discloses how it was produced.
+    fallback_reason = "no-provider-configured"
     
     query = body.query.strip()
     query_lower = query.lower()
@@ -95,10 +97,11 @@ def chat_assistant(project_id: str, body: ChatRequest) -> dict[str, Any]:
             with urllib.request.urlopen(req, timeout=10) as response:
                 res_data = json.loads(response.read().decode("utf-8"))
                 answer = res_data["choices"][0]["message"]["content"]
-                return {"answer": answer, "mode": "openai"}
-        except Exception as e:
-            # Fall back to deterministic model parsing if OpenAI request fails
-            pass
+                return {"answer": answer, "mode": "openai", "mode_reason": "provider-responded"}
+        except Exception as exc:  # noqa: BLE001 - disclosed below, never silent
+            fallback_reason = f"provider-error: {type(exc).__name__}"
+        else:
+            fallback_reason = "provider-unavailable"
 
     # 2. Deterministic Fallback Mode
     # Answer questions about specific classes or generic architectural questions
@@ -169,7 +172,7 @@ def chat_assistant(project_id: str, body: ChatRequest) -> dict[str, Any]:
                 f"- *Preguntas sobre clases concretas del código.*"
             )
 
-    return {"answer": answer, "mode": "local"}
+    return {"answer": answer, "mode": "local-fallback", "mode_reason": fallback_reason}
 
 
 # ─── v3.1 Portfolio Intelligence ─────────────────────────────────────────

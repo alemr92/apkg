@@ -111,7 +111,8 @@ def test_integrations_honest_sync_capability() -> None:
     by_name = {item["name"]: item for item in resp.json()["integrations"]}
     assert by_name["GitHub"]["sync_supported"] is True
     assert by_name["Jira"]["sync_supported"] is False
-    assert by_name["Slack"]["sync_supported"] is False
+    # INT27-03: Slack now really sends (dry-run default), so it declares it.
+    assert by_name["Slack"]["sync_supported"] is True
     assert "not enabled" in by_name["Jira"]["status_note"]
 
 

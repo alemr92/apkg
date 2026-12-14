@@ -1,10 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/queryKeys';
-import { Bell, CheckCircle2, Cpu, FileText, GitBranch, GitFork, Loader2, Webhook, XCircle } from 'lucide-react';
+import { useState } from 'react';
+import { Bell, CheckCircle2, Cpu, FileText, GitFork, Loader2, Send, XCircle } from 'lucide-react';
 import { PageHeader, PremiumCard, StatusPill } from '@/components/premium';
 import { useTranslation } from '@/hooks/useTranslation';
 
+// INT27-02/08: only integrations with a real backend are advertised.
+// GitLab and generic outbound webhooks have none in this version, so
+// their cards were removed instead of showing a permanent dead end.
 const INTEGRATION_META = [
   {
     id: 'github',
@@ -14,25 +18,11 @@ const INTEGRATION_META = [
     descriptionKey: 'integrationsView.github',
   },
   {
-    id: 'gitlab',
-    name: 'GitLab',
-    icon: GitBranch,
-    color: 'var(--sky)',
-    descriptionKey: 'integrationsView.gitlab',
-  },
-  {
     id: 'slack',
     name: 'Slack',
     icon: Bell,
     color: 'var(--teal)',
     descriptionKey: 'integrationsView.slack',
-  },
-  {
-    id: 'webhook',
-    name: 'Webhooks',
-    icon: Webhook,
-    color: 'var(--rose)',
-    descriptionKey: 'integrationsView.webhook',
   },
 ];
 
@@ -100,6 +90,23 @@ export function IntegrationsView() {
   const mutation = useMutation({
     mutationFn: async (id: string) => api.deleteIntegration(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.integrations() }),
+  });
+
+  // INT27-03: Slack test = explicit preview (dry-run) then one real
+  // delivery. The button runs the dry-run first so the operator sees the
+  // exact payload; only the second click confirms the send.
+  const [slackStage, setSlackStage] = useState<'idle' | 'preview' | 'sent' | 'error'>('idle');
+  const slackTest = useMutation({
+    mutationFn: async () => {
+      if (slackStage !== 'preview') {
+        await api.notifySlack('APKG · mensaje de prueba de integración', true);
+        return 'preview' as const;
+      }
+      await api.notifySlack('APKG · mensaje de prueba de integración', false);
+      return 'sent' as const;
+    },
+    onSuccess: (stage) => setSlackStage(stage),
+    onError: () => setSlackStage('error'),
   });
 
   return (
@@ -222,6 +229,36 @@ export function IntegrationsView() {
                   )}
                 </span>
               </div>
+              {meta.id === 'slack' && (
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    disabled={slackTest.isPending || isStatic || !connected}
+                    onClick={() => slackTest.mutate()}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <Send size={13} aria-hidden="true" />
+                    {slackTest.isPending
+                      ? t.get('integrationsView.slackSending')
+                      : t.get('integrationsView.slackTest')}
+                  </button>
+                  {slackStage === 'preview' && (
+                    <p className="text-[11px] text-[var(--muted-foreground)]" role="status">
+                      {t.get('integrationsView.slackPreview')}
+                    </p>
+                  )}
+                  {slackStage === 'sent' && (
+                    <p className="text-[11px] font-semibold text-[var(--emerald)]" role="status">
+                      {t.get('integrationsView.slackSent')}
+                    </p>
+                  )}
+                  {slackStage === 'error' && (
+                    <p className="text-[11px] font-semibold text-[var(--coral)]" role="alert">
+                      {t.get('integrationsView.slackError')}
+                    </p>
+                  )}
+                </div>
+              )}
               <button
                 type="button"
                 disabled={loading || isStatic || !connected}

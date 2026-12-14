@@ -46,7 +46,9 @@ def test_chat_assistant_fallback():
         assert response.status_code == 200
         data = response.json()
         assert "Salud" in data["answer"]
-        assert data["mode"] == "local"
+        # INT27-07: local answers disclose themselves (never pretend LLM).
+        assert data["mode"] == "local-fallback"
+        assert data["mode_reason"] == "no-provider-configured"
 
 
 def test_git_hotspots_empty():

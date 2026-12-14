@@ -423,9 +423,19 @@ export const api = {
       method: 'DELETE',
     }),
 
+  /** INT27-03: dry-run by default; real delivery only with dryRun=false. */
+  notifySlack: (text: string, dryRun = true) =>
+    apiFetch<{ dry_run: boolean; delivered: boolean; status?: number; payload?: { text: string } }>(
+      '/settings/integrations/slack/notify',
+      {
+        method: 'POST',
+        body: JSON.stringify({ text, dry_run: dryRun }),
+      },
+    ),
+
   // AI & Roadmap Extensions
   chatAssistant: (projectId: string, query: string) =>
-    apiFetch<{ answer: string; mode: string }>(`/projects/${projectId}/ai/chat`, {
+    apiFetch<{ answer: string; mode: string; mode_reason?: string }>(`/projects/${projectId}/ai/chat`, {
       method: 'POST',
       body: JSON.stringify({ query }),
     }),

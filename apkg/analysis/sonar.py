@@ -19,6 +19,14 @@ class SonarScanner:
         if not self.token or not self.project_key:
             return self._empty_result("SonarQube not configured")
 
+        # INT27-05: the host is operator-supplied; never contact it without
+        # the SEC-05 outbound guard (HTTPS + public host). Loopback dev
+        # hosts keep working only through the explicit allowlist env.
+        from apkg.server.ssrf import validate_outbound_url
+
+        if not validate_outbound_url(f"{self.host.rstrip('/')}/api/measures/component"):
+            return self._empty_result("Sonar host refused by SSRF policy")
+
         try:
             metrics = (
                 "bugs,vulnerabilities,code_smells,coverage,duplicated_lines_density,"

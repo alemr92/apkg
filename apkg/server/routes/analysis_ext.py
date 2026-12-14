@@ -30,9 +30,20 @@ class ExtendedAnalysisResponse(BaseModel):
 
 @router.post("/projects/{project_id}/analysis/sonar", response_model=ExtendedAnalysisResponse)
 def run_sonar_analysis(project_id: str, config: SonarConfig):
-    """Fetch code quality metrics from SonarQube."""
-    scanner = SonarScanner(host=config.host, token=config.token, project_key=config.project_key or project_id)
+    """Fetch code quality metrics from SonarQube (INT27-05).
+
+    Credentials live in the encrypted vault (``sonar_token``/``sonar_url``);
+    a token sent in the request body is still accepted for one-shot calls
+    but is never persisted and never placed in the URL. Host safety is
+    enforced inside ``SonarScanner.fetch_metrics`` (SEC-05).
+    """
+    token = config.token or _manager.get_credential("sonar_token") or ""
+    host = config.host or _manager.get_credential("sonar_url") or "https://localhost:9000"
+    scanner = SonarScanner(host=host, token=token, project_key=config.project_key or project_id)
     result = scanner.fetch_metrics()
+    # Normalize as findings source=sonar so the UI can show provenance
+    # without pretending these numbers were computed locally.
+    result["source"] = "sonar"
     return result
 
 

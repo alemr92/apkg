@@ -403,9 +403,9 @@ def watch_cmd(path: Path, out: Path, once: bool) -> None:
 @cli.command("mcp")
 def mcp_cmd() -> None:
     """Start the APKG Model Context Protocol (MCP) stdio server."""
-    from apkg.mcp_server import main as mcp_main
+    from apkg.mcp_server import serve_stdio
 
-    mcp_main()
+    serve_stdio()
 
 
 def _resolve_home(home: Path | None) -> Path:
