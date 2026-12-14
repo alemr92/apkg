@@ -4,18 +4,34 @@
   "version": "2.6.0",
   "identifier": "dev.apkg.desktop",
   "build": {
+    "beforeDevCommand": "npm --prefix ../dashboard-ui run dev -- --host 127.0.0.1 --port 5174",
+    "devUrl": "http://127.0.0.1:5174",
     "beforeBuildCommand": "npm --prefix ../dashboard-ui run build",
     "frontendDist": "../dashboard-ui/dist"
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "externalBin": ["binaries/apkg-sidecar"],
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
   },
   "app": {
     "windows": [
       {
+        "label": "main",
         "title": "APKG · Architecture Intelligence",
         "width": 1360,
         "height": 860,
         "minWidth": 960,
         "minHeight": 640
       }
-    ]
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; frame-src 'self' blob:; worker-src 'self' blob:"
+    }
   }
 }

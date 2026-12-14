@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "APKG desktop shell: core window APIs plus the loopback Python sidecar. No filesystem, shell-exec or HTTP-client permissions are granted; the webview talks to the local sidecar over http://127.0.0.1 only.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "core:window:default",
+    "core:webview:default",
+    {
+      "identifier": "shell:allow-spawn",
+      "allow": [{ "name": "apkg-sidecar", "sidecar": true }]
+    },
+    {
+      "identifier": "http:allow-fetch",
+      "allow": [{ "url": "http://127.0.0.1:*" }]
+    }
+  ]
+}

@@ -239,13 +239,29 @@ declare global {
     electronAPI?: {
       apiBaseUrl?: string;
     };
+    /** APP-01 (Tauri sidecar): injected by the desktop shell before the
+     *  webview loads the UI — `{ apiBaseUrl, token }` for the loopback
+     *  sidecar instance it spawned. Absent in browser/Vite sessions. */
+    __APKG_CONFIG__?: {
+      apiBaseUrl?: string;
+      token?: string;
+    };
   }
 }
 
 // API-09: pin to the explicit v1 surface; legacy /api remains supported
-// server-side but is deprecated. VITE_API_URL / Electron still override.
-const API_BASE = window.electronAPI?.apiBaseUrl || import.meta.env.VITE_API_URL || '/api/v1';
-const API_TOKEN = (import.meta.env.VITE_APKG_API_TOKEN || '').trim();
+// server-side but is deprecated. Tauri sidecar config wins (it knows the
+// ephemeral loopback port + token), then Electron, then build env.
+const API_BASE =
+  window.__APKG_CONFIG__?.apiBaseUrl ||
+  window.electronAPI?.apiBaseUrl ||
+  import.meta.env.VITE_API_URL ||
+  '/api/v1';
+const API_TOKEN = (
+  window.__APKG_CONFIG__?.token ||
+  import.meta.env.VITE_APKG_API_TOKEN ||
+  ''
+).trim();
 
 function authHeaders(): Record<string, string> {
   return API_TOKEN ? { Authorization: `Bearer ${API_TOKEN}` } : {};
