@@ -1,15 +1,21 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { ProjectsPage } from './ProjectsPage';
 
-const { getProjects } = vi.hoisted(() => ({ getProjects: vi.fn() }));
+const { getProjects, analyzeProjectsBulk, importProjectFromUrl } = vi.hoisted(() => ({
+  getProjects: vi.fn(),
+  analyzeProjectsBulk: vi.fn(),
+  importProjectFromUrl: vi.fn(),
+}));
 
 vi.mock('@/lib/api', () => ({
   api: {
     getProjects: (...args: unknown[]) => getProjects(...args),
+    analyzeProjectsBulk: (...args: unknown[]) => analyzeProjectsBulk(...args),
+    importProjectFromUrl: (...args: unknown[]) => importProjectFromUrl(...args),
   },
 }));
 
@@ -54,7 +60,11 @@ describe('ProjectsPage', () => {
   beforeEach(() => {
     sessionStorage.clear();
     getProjects.mockReset();
+    analyzeProjectsBulk.mockReset();
+    importProjectFromUrl.mockReset();
     getProjects.mockResolvedValue(projects);
+    analyzeProjectsBulk.mockResolvedValue({ results: [] });
+    importProjectFromUrl.mockResolvedValue(projects[0]);
     useDashboardStore.setState({ locale: 'es' });
   });
 
@@ -85,6 +95,32 @@ describe('ProjectsPage', () => {
     expect(screen.getByPlaceholderText('Search projects...')).toBeInTheDocument();
     expect(screen.getAllByText('Health')).toHaveLength(2);
     expect(screen.getAllByText('Open', { selector: 'span' })).toHaveLength(2);
+  });
+
+  it('bulk-analyzes the selected projects through the real endpoint client', async () => {
+    renderPage();
+
+    const checkbox = await screen.findByRole('checkbox', { name: 'Seleccionar: spring-rest-full' });
+    fireEvent.click(checkbox);
+    expect(screen.getByText('1 seleccionados')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Analizar seleccionados' }));
+    expect(analyzeProjectsBulk).toHaveBeenCalledWith(['project-1']);
+  });
+
+  it('imports a project from a URL through the dialog', async () => {
+    renderPage();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Importar desde URL' }));
+    fireEvent.change(screen.getByLabelText('URL del repositorio (HTTPS)'), {
+      target: { value: 'https://github.com/acme/demo.git' },
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Importar desde URL' }).at(-1)!);
+
+    expect(importProjectFromUrl).toHaveBeenCalledWith({
+      url: 'https://github.com/acme/demo.git',
+      name: undefined,
+    });
   });
 
   it('shows an honest empty state when there are no projects', async () => {

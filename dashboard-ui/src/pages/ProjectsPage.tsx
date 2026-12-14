@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { api, type Project } from '@/lib/api';
-import { FolderGit2, Plus, Search } from 'lucide-react';
+import { FolderGit2, Plus, Search, X } from 'lucide-react';
 import { WorkspaceLayout } from '@/components/layout/WorkspaceLayout';
 import { ProjectCard } from '@/components/projects/ProjectCard';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -18,6 +18,13 @@ export function ProjectsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [languageFilter, setLanguageFilter] = useState('');
   const [analysisFilter, setAnalysisFilter] = useState<'' | 'with' | 'without'>('');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [showImport, setShowImport] = useState(false);
+  const [importUrl, setImportUrl] = useState('');
+  const [importName, setImportName] = useState('');
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState('');
+  const queryClient = useQueryClient();
 
   const isStatic = sessionStorage.getItem('isStaticMode') === 'true';
   const staticProjectsStr = sessionStorage.getItem('staticProjects');
@@ -78,6 +85,42 @@ export function ProjectsPage() {
     navigate(`/project/${id}`);
   };
 
+  const handleToggleSelected = (project: Project, selected: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (selected) next.add(project.id);
+      else next.delete(project.id);
+      return next;
+    });
+  };
+
+  const handleAnalyzeSelected = async () => {
+    if (selectedIds.size === 0) return;
+    await api.analyzeProjectsBulk([...selectedIds]);
+    setSelectedIds(new Set());
+  };
+
+  const handleImportFromUrl = async () => {
+    const url = importUrl.trim();
+    if (!url) {
+      setImportError(t.get('projectsPage.importUrlRequired'));
+      return;
+    }
+    setImporting(true);
+    setImportError('');
+    try {
+      await api.importProjectFromUrl({ url, name: importName.trim() || undefined });
+      await queryClient.invalidateQueries({ queryKey: ['projects'] });
+      setShowImport(false);
+      setImportUrl('');
+      setImportName('');
+    } catch (err) {
+      setImportError(err instanceof Error && err.message ? err.message : t.get('projectsPage.importFailed'));
+    } finally {
+      setImporting(false);
+    }
+  };
+
   const subtitle =
     allProjects.length === 0
       ? t.get('projectsPage.subtitleNone')
@@ -136,13 +179,32 @@ export function ProjectsPage() {
               <option value="without">{t.get('projectsPage.withoutAnalysis')}</option>
             </select>
             {!isStatic && (
-              <button type="button" onClick={() => navigate('/')} className="btn-primary rounded-full px-4 py-2 text-xs gap-1.5">
-                <Plus size={15} aria-hidden="true" />
-                <span>{t.get('projectsPage.import')}</span>
-              </button>
+              <>
+                <button type="button" onClick={() => navigate('/')} className="btn-primary rounded-full px-4 py-2 text-xs gap-1.5">
+                  <Plus size={15} aria-hidden="true" />
+                  <span>{t.get('projectsPage.import')}</span>
+                </button>
+                <button type="button" onClick={() => setShowImport(true)} className="btn-ghost rounded-full px-4 py-2 text-xs gap-1.5">
+                  <span>{t.get('projectsPage.importFromUrl')}</span>
+                </button>
+              </>
             )}
           </div>
         </div>
+
+        {selectedIds.size > 0 && (
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3" role="status">
+            <span className="text-xs font-semibold text-[var(--foreground)]">
+              {t.replace(t.get('projectsPage.selectedCount'), { count: selectedIds.size })}
+            </span>
+            <button type="button" onClick={handleAnalyzeSelected} className="btn-primary rounded-full px-4 py-2 text-xs">
+              {t.get('projectsPage.analyzeSelected')}
+            </button>
+            <button type="button" onClick={() => setSelectedIds(new Set())} className="btn-ghost rounded-full px-4 py-2 text-xs">
+              {t.get('projectsPage.clearSelection')}
+            </button>
+          </div>
+        )}
 
         {/* Project Grid */}
         {filteredProjects.length === 0 ? (
@@ -162,8 +224,56 @@ export function ProjectsPage() {
                 project={project}
                 onOpen={(p) => handleOpenProject(p.id)}
                 missingLanguageLabel={t.get('projectsPage.unknownLanguage')}
+                selected={selectedIds.has(project.id)}
+                onToggleSelected={isStatic ? undefined : handleToggleSelected}
               />
             ))}
+          </div>
+        )}
+
+        {showImport && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
+            <div className="w-full max-w-md rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xl">
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="text-base font-bold text-[var(--foreground)]">{t.get('projectsPage.importFromUrl')}</h2>
+                <button type="button" onClick={() => setShowImport(false)} aria-label={t.get('projectsPage.close')} className="text-[var(--muted-foreground)]">
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </div>
+              <label className="mt-4 block text-xs font-semibold text-[var(--foreground)]" htmlFor="import-url">
+                {t.get('projectsPage.importUrlLabel')}
+              </label>
+              <input
+                id="import-url"
+                type="url"
+                value={importUrl}
+                onChange={(e) => setImportUrl(e.target.value)}
+                placeholder="https://github.com/acme/demo.git"
+                className="input-field mt-1 w-full rounded-xl px-3 py-2 text-sm"
+              />
+              <p className="mt-1 text-[11px] text-[var(--muted-foreground)]">{t.get('projectsPage.importUrlHint')}</p>
+              <label className="mt-3 block text-xs font-semibold text-[var(--foreground)]" htmlFor="import-name">
+                {t.get('projectsPage.importNameOptional')}
+              </label>
+              <input
+                id="import-name"
+                type="text"
+                value={importName}
+                onChange={(e) => setImportName(e.target.value)}
+                className="input-field mt-1 w-full rounded-xl px-3 py-2 text-sm"
+              />
+              {importError && (
+                <p className="mt-3 text-xs font-semibold text-red-600" role="alert">{importError}</p>
+              )}
+              <div className="mt-5 flex justify-end gap-2">
+                <button type="button" onClick={() => setShowImport(false)} className="btn-ghost rounded-full px-4 py-2 text-xs">
+                  {t.get('projectsPage.close')}
+                </button>
+                <button type="button" onClick={handleImportFromUrl} disabled={importing} className="btn-primary rounded-full px-4 py-2 text-xs disabled:opacity-60">
+                  {importing ? t.get('projectsPage.importing') : t.get('projectsPage.importFromUrl')}
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>

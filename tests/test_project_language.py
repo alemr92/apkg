@@ -126,7 +126,9 @@ def test_migration_v6_adds_language_column(tmp_path):
     db_module.init_database(path)
 
     assert "language" in _project_columns(path)
-    assert _schema_version(path) == "6"
+    # SCHEMA_VERSION advanced past 6 (currently 14); the v5→current chain
+    # must run cleanly even on minimal databases without later tables.
+    assert _schema_version(path) == str(db_module.SCHEMA_VERSION)
 
 
 def test_migration_v6_tolerates_existing_column(tmp_path):
@@ -136,6 +138,5 @@ def test_migration_v6_tolerates_existing_column(tmp_path):
 
     db_module.init_database(path)
 
-    assert db_module.SCHEMA_VERSION == 6
     assert "language" in _project_columns(path)
-    assert _schema_version(path) == "6"
+    assert _schema_version(path) == str(db_module.SCHEMA_VERSION)

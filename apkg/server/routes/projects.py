@@ -9,10 +9,15 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field
 
+import re
+import subprocess
+from urllib.parse import urlparse
+
 from apkg.workspace import WorkspaceManager
 from apkg.workspace.audit import record_event
 from ..pagination import apply_list_query
 from ..path_policy import ensure_path_allowed
+from ..ssrf import validate_outbound_url
 
 router = APIRouter(tags=["projects"])
 _manager = WorkspaceManager()
@@ -64,6 +69,24 @@ class ProjectUpdate(BaseModel):
     """Request body for updating a project's metadata."""
 
     name: str = Field(min_length=1, max_length=120)
+
+
+class ProjectImportUrlRequest(BaseModel):
+    """Clone an HTTPS git repository into the workspace and register it."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    url: str = Field(min_length=8, max_length=2048)
+    name: str | None = Field(default=None, max_length=120)
+    depth: int = Field(default=1, ge=1, le=50)
+
+
+class BulkAnalyzeRequest(BaseModel):
+    """Queue analysis for several projects in one call."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    project_ids: list[str] = Field(min_length=1, max_length=100)
 
 
 class ProjectResponse(BaseModel):
@@ -446,6 +469,92 @@ def create_project(body: ProjectCreate):
     has_model = _manager.get_model_path(project.id).exists()
 
     return ProjectResponse(**project.to_dict(), has_model=has_model)
+
+
+def _repo_dir_name(url: str) -> str:
+    path = urlparse(url).path.rstrip("/")
+    base = path.rsplit("/", 1)[-1] if path else "repo"
+    base = base[:-4] if base.endswith(".git") else base
+    base = re.sub(r"[^A-Za-z0-9._-]", "-", base).strip(".-") or "repo"
+    return base[:80]
+
+
+@router.post("/projects/import-url", response_model=ProjectResponse, status_code=201)
+def import_project_from_url(body: ProjectImportUrlRequest):
+    """Clone an HTTPS repository into the workspace and register it.
+
+    SSRF-guarded (SEC-05): HTTPS only, public host, no embedded
+    credentials. The clone runs with a bounded depth/timeout and lands
+    under ``<home>/imports/<repo>`` so registration stays inside the
+    workspace. The name defaults to the repository directory name.
+    """
+    if not validate_outbound_url(body.url):
+        raise HTTPException(status_code=400, detail="Repository URL refused by SSRF policy")
+    imports_root = (_manager.home / "imports").resolve()
+    target = imports_root / _repo_dir_name(body.url)
+    element = ensure_path_allowed(str(target))
+    if element.exists() and (not element.is_dir() or any(element.iterdir())):
+        raise HTTPException(status_code=409, detail=f"Import target already exists: {target.name}")
+    imports_root.mkdir(parents=True, exist_ok=True)
+    try:
+        proc = subprocess.run(
+            ["git", "clone", "--depth", str(body.depth), body.url, str(target)],
+            capture_output=True,
+            text=True,
+            timeout=600,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise HTTPException(status_code=502, detail=f"Git clone could not run: {exc}") from exc
+    if proc.returncode != 0:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Git clone failed: {(proc.stderr or proc.stdout or '').strip()[-500:]}",
+        )
+    name = (body.name or "").strip() or target.name
+    project = _manager.register_project(name, str(target))
+    record_event("project.imported_from_url", project_id=project.id, home=_manager.home)
+    has_model = _manager.get_model_path(project.id).exists()
+    return ProjectResponse(**project.to_dict(), has_model=has_model)
+
+
+@router.post("/projects/analyze-bulk")
+async def analyze_projects_bulk(body: BulkAnalyzeRequest):
+    """Queue analysis jobs for several projects (one per project).
+
+    Reuses the same worker queue + per-project lock as the single
+    trigger; already-running projects are reported, never duplicated.
+    """
+    from apkg.server.app import worker_manager
+    from apkg.worker.job_queue import JobPriority
+
+    results: list[dict[str, Any]] = []
+    for project_id in body.project_ids:
+        project = _manager.get_project(project_id)
+        if not project:
+            results.append({"project_id": project_id, "status": "not_found"})
+            continue
+        existing = worker_manager.queue.find_active_for_project("analysis", project_id)
+        if existing is not None:
+            results.append(
+                {"project_id": project_id, "status": "already_running", "job_id": existing.id}
+            )
+            continue
+        try:
+            job_id = await worker_manager.submit(
+                job_type="analysis",
+                params={"project_id": project_id, "path": project.path},
+                priority=JobPriority.NORMAL,
+                deduplicate=True,
+            )
+        except Exception as exc:  # noqa: BLE001 - per-project isolation
+            results.append({"project_id": project_id, "status": "failed", "error": str(exc)})
+            continue
+        if job_id is None:
+            results.append({"project_id": project_id, "status": "already_running"})
+        else:
+            results.append({"project_id": project_id, "status": "queued", "job_id": job_id})
+    return {"results": results}
 
 
 @router.get("/projects/{project_id}", response_model=ProjectResponse)

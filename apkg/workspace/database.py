@@ -374,7 +374,17 @@ def _sqlite_migration_v8(conn: sqlite3.Connection) -> None:
 
 
 def _sqlite_migration_v12(conn: sqlite3.Connection) -> None:
-    """Add idempotency columns to report_history (API-07) idempotently."""
+    """Add idempotency columns to report_history (API-07) idempotently.
+
+    Minimal/ancient databases may predate the ``report_history`` table
+    entirely; there is nothing to migrate there (the table is created by
+    the schema bootstrap), so skip instead of failing the whole upgrade.
+    """
+    table = conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='report_history'"
+    ).fetchone()
+    if table is None:
+        return
     existing = {row[1] for row in conn.execute("PRAGMA table_info(report_history)")}
     if "idempotency_key" not in existing:
         conn.execute("ALTER TABLE report_history ADD COLUMN idempotency_key TEXT")
@@ -521,6 +531,20 @@ MIGRATIONS: dict[int, str] = {
         ALTER TABLE report_history ADD COLUMN IF NOT EXISTS idempotency_fingerprint TEXT;
     """,
     13: """
+        CREATE TABLE IF NOT EXISTS report_schedules (
+            id TEXT PRIMARY KEY,
+            project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+            report_type TEXT NOT NULL,
+            interval_hours INTEGER NOT NULL,
+            enabled INTEGER DEFAULT 1,
+            last_run_at TEXT,
+            last_status TEXT,
+            last_error TEXT,
+            next_run_at TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_report_schedules_due
+            ON report_schedules(enabled, next_run_at);
         CREATE INDEX IF NOT EXISTS idx_report_schedules_project_time
             ON report_schedules(project_id, created_at DESC);
     """,

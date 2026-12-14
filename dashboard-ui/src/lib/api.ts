@@ -309,6 +309,23 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
+
+  /** Clone an HTTPS repo into the workspace and register it (SSRF-guarded server-side). */
+  importProjectFromUrl: (data: { url: string; name?: string; depth?: number }) =>
+    apiFetch<Project>('/projects/import-url', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  /** Queue analysis for several projects via the shared worker queue. */
+  analyzeProjectsBulk: (projectIds: string[]) =>
+    apiFetch<{ results: Array<{ project_id: string; status: string; job_id?: string; error?: string }> }>(
+      '/projects/analyze-bulk',
+      {
+        method: 'POST',
+        body: JSON.stringify({ project_ids: projectIds }),
+      },
+    ),
   
   updateProject: (id: string, data: { name: string }) =>
     apiFetch<Project>(`/projects/${id}`, {

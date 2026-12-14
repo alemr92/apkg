@@ -27,6 +27,9 @@ export interface ProjectCardProps {
   formatDate?: (iso: string) => string;
   /** Text shown when the API reports no language (surface-specific copy). */
   missingLanguageLabel?: string;
+  /** Bulk selection (selector page only); omit to hide the checkbox. */
+  selected?: boolean;
+  onToggleSelected?: (project: Project, selected: boolean) => void;
 }
 
 function numeric(value: unknown): number | null {
@@ -35,7 +38,7 @@ function numeric(value: unknown): number | null {
   return Number.isFinite(parsed) ? Math.round(parsed) : null;
 }
 
-export function ProjectCard({ project, onOpen, actions, formatDate, missingLanguageLabel }: ProjectCardProps) {
+export function ProjectCard({ project, onOpen, actions, formatDate, missingLanguageLabel, selected, onToggleSelected }: ProjectCardProps) {
   const { t } = useTranslation();
 
   const hasAnalysis = project.has_model !== false;
@@ -79,6 +82,16 @@ export function ProjectCard({ project, onOpen, actions, formatDate, missingLangu
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
+            {onToggleSelected && (
+              <input
+                type="checkbox"
+                checked={Boolean(selected)}
+                onChange={(e) => onToggleSelected(project, e.target.checked)}
+                onClick={(e) => e.stopPropagation()}
+                aria-label={`${t.get('projectsPage.selectProject')}: ${project.name}`}
+                className="h-4 w-4 flex-shrink-0 accent-[var(--primary)]"
+              />
+            )}
             <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--teal)]">
               <FolderGit2 size={17} aria-hidden="true" />
             </span>
