@@ -38,10 +38,17 @@ class ModernPDFAuditReportExporter:
         generated_at = summary.get("traceability", {}).get("generated_at", "N/A")
         
         architecture = summary.get("architecture", {})
-        score = architecture.get("score", {})
-        overall_score = round(float(score.get("overall", 82)))
-        overall_grade = score.get("grade", "B")
-        health_status = score.get("health_status", "ADECUADO")
+        score = architecture.get("score", {}) or {}
+        # PDF27 P0 (honest defaults): a missing score is "Sin datos", never
+        # an invented 82/B/"ADECUADO". Downstream slots render "—".
+        _raw_overall = score.get("overall")
+        try:
+            overall_score = round(float(_raw_overall)) if _raw_overall is not None else None
+        except (TypeError, ValueError):
+            overall_score = None
+        overall_grade = score.get("grade") or "—"
+        health_status = score.get("health_status") or "Sin datos"
+        score_display = f"{overall_score}/100" if overall_score is not None else "—"
         
         risks = summary.get("risks", [])
         next_steps = summary.get("next_steps", [])
@@ -77,7 +84,7 @@ class ModernPDFAuditReportExporter:
             <div class="bg-white bg-opacity-5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm max-w-md my-6">
                 <div class="grid grid-cols-2 gap-6 text-center">
                     <div class="border-r border-white/10">
-                        <div class="text-4xl font-black text-rose-400">{overall_score}</div>
+                        <div class="text-4xl font-black text-rose-400">{score_display}</div>
                         <div class="text-[10px] opacity-75 uppercase font-bold tracking-wider mt-1">Score de Calidad</div>
                     </div>
                     <div>
@@ -158,7 +165,7 @@ class ModernPDFAuditReportExporter:
                 <p>
                     El proyecto <strong>{project_name}</strong> ha sido evaluado mediante técnicas avanzadas de análisis estático
                     y métricas de grafos. El indicador de salud actual es de **{health_status}** con una calificación global de
-                    **{overall_score}/100** (Grado **{overall_grade}**).
+                    **{score_display}** (Grado **{overall_grade}**).
                 </p>
                 <p>
                     Este documento recopila las métricas estructurales clave, identifica acoplamientos indeseados y propone un roadmap
@@ -178,7 +185,7 @@ class ModernPDFAuditReportExporter:
                     </div>
                     <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Métricas de Complejidad</span>
-                        <p class="text-2xl font-black text-slate-900 mt-1">CC {model.get("summary", {}).get("avgComplexity", 4.2)} / método</p>
+                        <p class="text-2xl font-black text-slate-900 mt-1">CC {model.get("summary", {}).get("avgComplexity", "—")} / método</p>
                     </div>
                     <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-bold">Total Smells</span>

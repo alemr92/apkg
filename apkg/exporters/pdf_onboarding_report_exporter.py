@@ -92,8 +92,50 @@ class PDFOnboardingReportExporter:
         services = entities.get("services", [])
         repositories = entities.get("repositories", [])
         dtos = entities.get("dtos", [])
-        
+
         endpoints = summary.get("communications", {}).get("endpoints", [])
+
+        # PDF27 P0 (grounded onboarding): prerequisites and run steps come
+        # only from detection evidence in the summary — never from a
+        # hard-coded Spring/JDK/Docker/Flyway template.
+        _overview = summary.get("overview", {}) or {}
+        _language = (_overview.get("language") or "Desconocido").strip()
+        _build_tool = (_overview.get("build_tool") or "Desconocido").strip()
+        _frameworks = [
+            str(f).strip()
+            for f in (_overview.get("frameworks") or [])
+            if str(f).strip()
+        ]
+        _prereq_rows: list[tuple[str, str, str]] = []
+        if _language and _language != "Desconocido":
+            _prereq_rows.append(("Lenguaje detectado", _language, "Lenguaje principal del proyecto según la detección"))
+        if _build_tool and _build_tool != "Desconocido":
+            _prereq_rows.append(("Herramienta de build detectada", _build_tool, "Gestor de build registrado en la detección"))
+        for _fw in _frameworks[:6]:
+            _prereq_rows.append(("Framework detectado", _fw, "Detectado en los ficheros de build del proyecto"))
+        if not _prereq_rows:
+            _prereq_rows.append(("Sin datos", "—", "La detección no registró lenguaje ni build tool para este proyecto"))
+        _prereq_html = "\n".join(
+            f"<tr><td class=\"p-3 font-semibold\">{sanitize_for_html(a)}</td>"
+            f"<td class=\"p-3\">{sanitize_for_html(b)}</td>"
+            f"<td class=\"p-3\">{sanitize_for_html(c)}</td></tr>"
+            for a, b, c in _prereq_rows
+        )
+        _run_steps_html = "\n".join(
+            f"<li>{step}</li>"
+            for step in (
+                [
+                    f"Confirma el lenguaje detectado ({_language}) y la herramienta de build ({_build_tool}) en la documentación del propio repositorio.",
+                    "Ejecuta el comando de build/test que el proyecto declare en sus ficheros de build (si los hay).",
+                    "Levanta solo los servicios auxiliares que el proyecto declare explícitamente (compose, perfiles o scripts propios).",
+                ]
+                if _build_tool != "Desconocido"
+                else [
+                    "La detección no registró una herramienta de build: sigue el README o los scripts propios del repositorio.",
+                    "No se asume ningún runtime concreto sin evidencia en el proyecto.",
+                ]
+            )
+        )
 
         # Load dynamic diagrams
         from apkg.exporters.mermaid_exporter import _architecture_diagram, _class_diagram, _entity_relationship_diagram
@@ -254,136 +296,89 @@ class PDFOnboardingReportExporter:
                         <li>Explicar las métricas de acoplamiento, cohesión y SonarLint a respetar.</li>
                     </ul>
                 </div>
-                <h3 class="text-xl font-bold text-slate-800 mt-6">Tu Roadmap de Inducción Técnica</h3>
-                <p>
-                    Recomendamos seguir esta guía de forma secuencial durante tus primeros 3 días en el equipo:
-                </p>
+                <h3 class="text-xl font-bold text-slate-800 mt-6">Primeros pasos sugeridos</h3>
                 <ul class="space-y-2 text-xs">
-                    <li><strong>Día 1:</strong> Configuración del entorno local, compilación del proyecto y levantado inicial de base de datos Postgres y Redis.</li>
-                    <li><strong>Día 2:</strong> Estudio del patrón de capas y exploración de los componentes inyectados por inyección de dependencias en Spring.</li>
-                    <li><strong>Día 3:</strong> Desarrollo de un nuevo endpoint mock de pruebas de integración y ejecución con JUnit 5.</li>
+                    <li><strong>1.</strong> Revisa el resumen ejecutivo y el mapa de componentes de esta guía.</li>
+                    <li><strong>2.</strong> Explora los controladores y servicios detectados en el modelo (fichero:línea en el catálogo).</li>
+                    <li><strong>3.</strong> Haz un primer cambio acotado en el componente menos acoplado y re-ejecuta el análisis.</li>
                 </ul>
             </div>
         </div>
         """
 
-        # Page 4: Dev Environment Setup
-        page_env_setup = """
+        # Page 4: Dev Environment Setup (evidence-based, PDF27 P0)
+        page_env_setup = f"""
         <div class="page-break p-12 space-y-6">
             <h2 class="text-3xl font-black text-indigo-900 border-b pb-4">2. Configuración del Entorno de Desarrollo</h2>
             <div class="space-y-4 text-sm text-slate-700 leading-relaxed font-sans block pb-12">
                 <p>
-                    Para asegurar la coherencia entre el código local y los entornos de integración continua, instala las siguientes herramientas oficiales en tu máquina:
+                    Los prerrequisitos siguientes se derivan únicamente de la detección realizada sobre este
+                    repositorio (lenguaje, herramienta de build y frameworks registrados). Si algo no aparece,
+                    la detección no lo evidenció y esta guía no lo asume.
                 </p>
-                
-                <h3 class="text-xl font-bold text-slate-800 mt-6">Prerrequisitos de Software</h3>
+
+                <h3 class="text-xl font-bold text-slate-800 mt-6">Prerrequisitos detectados</h3>
                 <table class="w-full text-left border-collapse border border-slate-200 mt-6 mb-12 rounded-lg overflow-hidden">
                     <thead>
                         <tr class="bg-slate-100 text-slate-700 font-bold text-xs border-b border-slate-200">
-                            <th class="p-3">Software</th>
-                            <th class="p-3">Versión</th>
-                            <th class="p-3">Propósito</th>
+                            <th class="p-3">Concepto</th>
+                            <th class="p-3">Detectado</th>
+                            <th class="p-3">Evidencia</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-xs">
-                        <tr>
-                            <td class="p-3 font-semibold">Java JDK</td>
-                            <td class="p-3">17 o superior</td>
-                            <td class="p-3">Entorno de ejecución y compilación del backend</td>
-                        </tr>
-                        <tr>
-                            <td class="p-3 font-semibold">Docker / Docker Desktop</td>
-                            <td class="p-3">Última estable</td>
-                            <td class="p-3">Levantamiento de servicios como PostgreSQL y Kafka</td>
-                        </tr>
-                        <tr>
-                            <td class="p-3 font-semibold">Maven / Gradle</td>
-                            <td class="p-3">3.8.x / 7.x+</td>
-                            <td class="p-3">Gestor de dependencias de empaquetado del proyecto</td>
-                        </tr>
-                        <tr>
-                            <td class="p-3 font-semibold">Node.js (Opcional)</td>
-                            <td class="p-3">20.x LTS</td>
-                            <td class="p-3">Requerido solo si modificas el frontend</td>
-                        </tr>
+                        {_prereq_html}
                     </tbody>
                 </table>
-
-                <h3 class="text-xl font-bold text-slate-800 mt-6">Plugins Recomendados para tu IDE</h3>
-                <ul class="list-disc list-inside space-y-2 text-xs text-slate-600 pl-2">
-                    <li><strong>SonarLint:</strong> Instálalo para detectar smells de código en tiempo de desarrollo.</li>
-                    <li><strong>Lombok Plugin:</strong> Necesario si utilizas anotaciones Lombok en tus clases.</li>
-                    <li><strong>GitLens (para VS Code):</strong> Excelente para visualizar el historial de líneas de código directamente en el editor.</li>
-                </ul>
             </div>
         </div>
         """
 
-        # Page 5: Local Execution
-        page_local_exec = """
+        # Page 5: Local Execution (evidence-based steps only)
+        page_local_exec = f"""
         <div class="page-break p-12 space-y-6">
             <h2 class="text-3xl font-black text-indigo-900 border-b pb-4">3. Ejecución del Proyecto en Local</h2>
             <div class="space-y-4 text-sm text-slate-700 leading-relaxed font-sans">
                 <p>
-                    Sigue estos pasos para levantar el entorno de desarrollo con todas las bases de datos y dependencias de red en pocos comandos:
+                    Pasos derivados de la detección de este repositorio. Los servicios auxiliares se levantan
+                    únicamente si el propio proyecto los declara (compose, perfiles o scripts).
                 </p>
-
-                <h3 class="text-xl font-bold text-slate-800 mt-4">Paso 1: Levantar Infraestructura con Docker Compose</h3>
-                <p>
-                    En la raíz del proyecto se proporciona un archivo <code class="bg-slate-100 px-1 py-0.5 rounded font-mono text-xs">docker-compose.dev.yml</code>. Ejecútalo para lanzar Postgres y Redis:
-                </p>
-                <pre class="bg-slate-900 text-slate-100 rounded-lg p-3 text-xs font-mono">docker-compose -f docker-compose.dev.yml up -d</pre>
-
-                <h3 class="text-xl font-bold text-slate-800 mt-6">Paso 2: Configurar Perfiles de Configuración</h3>
-                <p>
-                    El archivo <code class="bg-slate-100 px-1 py-0.5 rounded font-mono text-xs">application.yml</code> tiene perfiles para cada entorno. Utiliza el perfil <code class="font-bold text-indigo-700">dev</code> localmente:
-                </p>
-                <pre class="bg-slate-900 text-slate-100 rounded-lg p-3 text-xs font-mono"># Argumento JVM para setear el perfil activo\n-Dspring.profiles.active=dev</pre>
-
-                <h3 class="text-xl font-bold text-slate-800 mt-6">Paso 3: Llenado de Base de Datos (Seeding)</h3>
-                <p>
-                    Por defecto, la base de datos se inicializa usando **Flyway** en cada inicio en perfil dev. Puedes deshabilitar esto configurando <code class="font-mono text-xs">spring.flyway.enabled=false</code> si deseas conservar los datos de prueba entre ejecuciones.
-                </p>
-                
-                <div class="mt-4 border border-slate-200 rounded-xl p-4 bg-slate-50/30 flex justify-center">
-                    <div class="mermaid">
-                    graph TD
-                        A[Proyecto local / Spring Boot] -->|Puerto 5432| B(PostgreSQL Database)
-                        A -->|Puerto 6379| C(Redis Cache)
-                        B -->|Persistencia física| D[(Volumen Docker)]
-                        classDef local fill:#e0e7ff,stroke:#4f46e5,stroke-width:2px;
-                        classDef docker fill:#fef3c7,stroke:#d97706,stroke-width:2px;
-                        class A local;
-                        class B,C,D docker;
-                    </div>
-                </div>
+                <ol class="list-decimal list-inside space-y-2 text-xs">
+                    {_run_steps_html}
+                </ol>
             </div>
         </div>
         """
 
-        # Page 6: Folder Structure
+        # Page 6: Folder Structure — directories actually present in the
+        # model (PDF27 P0: no invented /src/main/java/.../Flyway layout).
+        _detected_dirs = sorted(
+            {
+                str(ent.get("file")).replace("\\", "/").rsplit("/", 1)[0]
+                for group in (controllers, services, repositories, dtos)
+                for ent in (group or [])
+                if isinstance(ent, dict) and ent.get("file") and "/" in str(ent.get("file"))
+            }
+        )
+        if _detected_dirs:
+            _folders_html = "\n".join(
+                f'<p class="pl-4 text-slate-500">{sanitize_for_html(d)}</p>'
+                for d in _detected_dirs[:30]
+            )
+            _folders_note = "Directorios donde el análisis encontró componentes de este proyecto:"
+        else:
+            _folders_html = '<p class="pl-4 text-slate-500">Sin directorios registrados en el modelo.</p>'
+            _folders_note = "El modelo no registró ficheros de componentes para este proyecto."
         page_folders = f"""
         <div class="page-break p-12 space-y-6">
             <h2 class="text-3xl font-black text-indigo-900 border-b pb-4">4. Estructura de Directorios</h2>
             <div class="space-y-4 text-sm text-slate-700 leading-relaxed font-sans">
-                <p>
-                    El proyecto sigue una organización limpia por capas físicas que facilitan la localización de archivos:
-                </p>
+                <p>{_folders_note}</p>
                 <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 font-mono text-xs space-y-1">
-                    <p class="font-bold text-slate-900">/src</p>
-                    <p class="pl-4">/main</p>
-                    <p class="pl-8 text-indigo-700 font-bold">/java/.../{project_name.lower().replace(" ", "")}</p>
-                    <p class="pl-12 text-slate-500">/config &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&mdash; Configuración de Beans, seguridad y CORS</p>
-                    <p class="pl-12 text-slate-500">/controller &nbsp;&nbsp;&mdash; Controladores REST y endpoints HTTP</p>
-                    <p class="pl-12 text-slate-500">/service &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&mdash; Clases de lógica de negocio y transacciones</p>
-                    <p class="pl-12 text-slate-500">/repository &nbsp;&nbsp;&mdash; Interfaces JPA para base de datos</p>
-                    <p class="pl-12 text-slate-500">/domain &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&mdash; Entidades persistentes y DTOs</p>
-                    <p class="pl-4">/resources</p>
-                    <p class="pl-8 text-slate-500">/db/migration &mdash; Migraciones Flyway SQL</p>
-                    <p class="pl-8 text-slate-500">application.yml &mdash; Propiedades de la aplicación</p>
+                    {_folders_html}
                 </div>
                 <p class="text-xs text-slate-500 mt-4">
-                    *Nota: Cualquier clase nueva que añadas al proyecto debe respetar esta jerarquía estrictamente. Nunca mezcle lógica de persistencia directamente en la carpeta de controladores.*
+                    *Nota: respeta la organización existente del repositorio; esta guía no impone una jerarquía nueva.
                 </p>
             </div>
         </div>
@@ -980,13 +975,16 @@ Page&lt;User&gt; findAllByStatus(String status, Pageable pageable);</pre>
                     <div>
                         <h4 class="font-bold text-indigo-950">&iquest;D&oacute;nde encuentro las credenciales de base de datos?</h4>
                         <p class="text-slate-600 mt-1">
-                            Están localizadas en el archivo <code class="font-mono text-xs">application-dev.yml</code>. El usuario por defecto es <code class="font-mono text-xs">postgres</code> y la contraseña es <code class="font-mono text-xs">postgres</code>.
+                            Esta guía no afirma credenciales concretas: el análisis estático no las inventa.
+                            Busca los ficheros de configuración y variables de entorno declarados por el propio
+                            proyecto (por ejemplo, su README o sus ficheros de entorno de ejemplo).
                         </p>
                     </div>
                     <div>
                         <h4 class="font-bold text-indigo-950">&iquest;C&oacute;mo ejecuto las pruebas en local?</h4>
                         <p class="text-slate-600 mt-1">
-                            Ejecuta <code class="font-mono text-xs">./mvnw test</code> o usa el test-runner de tu IDE. Asegúrate de tener Docker corriendo si las pruebas cargan Testcontainers.
+                            Usa el comando de test que declare la herramienta de build detectada para este
+                            repositorio, o el test-runner de tu IDE sobre los tests presentes en el árbol.
                         </p>
                     </div>
                     <div>

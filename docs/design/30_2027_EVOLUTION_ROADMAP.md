@@ -161,6 +161,7 @@ Puntuación de **aporte de conocimiento** (0–100: decisiones que el lector pue
 | PDF27-05 | Poda de broza medible: presupuesto de páginas por plantilla en tests (default onboarding ≤120 pp. en spring-rest-full, executive ≤15) | Falla en CI si vuelve el relleno |
 | PDF27-06 | i18n de informes cerrada: traducir la prosa de `summary_json_exporter` que hoy se filtra en EN (document_map/glosario) o declararla límite en el PDF | EN sin secciones en español no declaradas |
 | PDF27-07 | Accesibilidad: mantener `/Lang`+título+outline (EXP-01); PDF/UA completo solo cuando exista renderer etiquetado | Sin afirmar veraPDF sin evidencia |
+| PDF27-P0 | **Honestidad base (cierre de fabricaciones)**: audit sin score no inventa 82/B/«ADECUADO» ni CC 4.2; despliegue sin CDN/WAF/Redis/Postgres inventados (solo nodos detectados + ausencia declarada); checklist técnica calculada desde ciclos/cobertura/CBO del modelo; paquetes/directorios derivados del modelo; onboarding sin entorno Spring/Flyway/credenciales hardcodeados (prerrequisitos y ejecución desde detección real) | ✅ Entregado (2026-12-14): `tests/test_pdf27_honesty.py` (5 tests sin Playwright) + regresión exportadores/locale/templates/accesibilidad (62 tests). PDF27-01…06 (C4/UML/ER/secuencia, poda medida, prosa EN) siguen abiertos y no se dan por cerrados |
 
 ### I18N27 · Multi-idioma de verdad (UI + informes)
 

@@ -61,6 +61,67 @@ class ModernPDFTechnicalReportExporter:
         deploy_lines = _deployment_diagram(model)
         deploy_mermaid = "\n".join(deploy_lines[3:-2])
 
+        # PDF27 P0 (honest checklist): verdicts computed from model
+        # evidence only. Absent evidence renders "Sin datos", never a
+        # pre-checked box.
+        _arch = model.get("architecture_analysis", {}) or {}
+        _graph = _arch.get("graph", {}) or {}
+        _cycles = _graph.get("cycles")
+        cycles_ok = _cycles is not None and len(_cycles) == 0
+        cycles_state = "Cumple" if cycles_ok else ("No cumple" if _cycles else "Sin datos")
+        _coverage = (model.get("coverage_analysis") or {}).get("line_rate")
+        try:
+            coverage_value = float(_coverage) if _coverage is not None else None
+        except (TypeError, ValueError):
+            coverage_value = None
+        coverage_ok = coverage_value is not None and coverage_value >= 80
+        coverage_state = (
+            "Cumple" if coverage_ok else ("No cumple" if coverage_value is not None else "Sin datos")
+        )
+        _coupling = model.get("call_graph", {}).get("coupling_analysis", {}).get("summary", {})
+        _max_cbo = _coupling.get("max_cbo")
+        try:
+            max_cbo = int(_max_cbo) if _max_cbo is not None else None
+        except (TypeError, ValueError):
+            max_cbo = None
+        coupling_ok = max_cbo is not None and max_cbo <= 5
+        coupling_state = "Cumple" if coupling_ok else ("No cumple" if max_cbo is not None else "Sin datos")
+
+        def _checklist_row(ok: bool, state: str, title: str, detail: str) -> str:
+            checked = " checked" if ok else ""
+            verdict = (
+                f'<span class="font-bold {"text-emerald-700" if ok else "text-slate-500"}">{state}</span>'
+            )
+            return (
+                '<label class="flex items-start gap-3 text-slate-700 cursor-pointer">'
+                f'<input type="checkbox"{checked} disabled class="rounded border-slate-300 text-emerald-600 focus:ring-0 mt-0.5" />'
+                f"<div><strong>{title}</strong> — {verdict}"
+                f'<p class="text-[10px] text-slate-500 mt-0.5">{detail}</p></div></label>'
+            )
+
+        checklist_items = "\n".join(
+            [
+                _checklist_row(
+                    cycles_ok,
+                    cycles_state,
+                    "Checklist 1: Ausencia de dependencias circulares",
+                    "Calculado desde los ciclos del grafo de dependencias del modelo.",
+                ),
+                _checklist_row(
+                    coverage_ok,
+                    coverage_state,
+                    "Checklist 2: Cobertura de tests unitarios &gt; 80%",
+                    "Calculado desde el informe de cobertura disponible en el modelo (si existe).",
+                ),
+                _checklist_row(
+                    coupling_ok,
+                    coupling_state,
+                    "Checklist 3: Acoplamiento eferente por debajo de los límites",
+                    "Calculado desde el CBO máximo del análisis de acoplamiento del modelo.",
+                ),
+            ]
+        )
+
         # Page 1: Cover Page
         cover = f"""
         <div class="page-break flex flex-col justify-between min-h-[920px] p-12 bg-gradient-to-br from-emerald-950 via-slate-900 to-teal-950 text-white">
@@ -226,21 +287,31 @@ class ModernPDFTechnicalReportExporter:
         </div>
         """
 
-        # Page 5: Package Structure
+        # Page 5: Package Structure — packages actually present in the
+        # model (PDF27 P0: never invent a /java/com/<project>/ layout).
+        _detected_packages = sorted(
+            {
+                str(ent.get("package"))
+                for group in (controllers, services, repositories, dtos)
+                for ent in (group or [])
+                if isinstance(ent, dict) and ent.get("package")
+            }
+        )
+        if _detected_packages:
+            _packages_html = "\n".join(
+                f'<p class="pl-4 text-slate-500">{pkg}</p>' for pkg in _detected_packages[:25]
+            )
+            _packages_note = "Paquetes detectados en el modelo de análisis:"
+        else:
+            _packages_html = '<p class="pl-4 text-slate-500">Sin paquetes registrados en el modelo.</p>'
+            _packages_note = "El modelo no registró paquetes para este proyecto:"
         page_packages = f"""
         <div class="page-break p-12 space-y-6">
             <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">3. Estructura de Paquetes y Módulos Lógicos</h2>
             <div class="space-y-4 text-sm text-slate-700 leading-relaxed font-sans">
-                <p>
-                    La organización del código fuente sigue una estructura modular para facilitar la escalabilidad horizontal y el desacoplamiento:
-                </p>
+                <p>{_packages_note}</p>
                 <div class="p-5 rounded-xl border border-slate-200 bg-slate-50/50 font-mono text-xs space-y-1">
-                    <p class="font-bold text-slate-900">/java/com/{project_name.lower().replace(" ", "")}</p>
-                    <p class="pl-4 text-slate-500">/config &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&mdash; Clases de configuración de beans y Spring Security</p>
-                    <p class="pl-4 text-slate-500">/controller &nbsp;&nbsp;&mdash; Capa de presentación (controladores REST)</p>
-                    <p class="pl-4 text-slate-500">/service &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&mdash; Capa de aplicación (lógica de negocio)</p>
-                    <p class="pl-4 text-slate-500">/repository &nbsp;&nbsp;&mdash; Capa de infraestructura (persistencia JPA)</p>
-                    <p class="pl-4 text-slate-500">/domain &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&mdash; Entidades relacionales y DTOs</p>
+                    {_packages_html}
                 </div>
             </div>
         </div>
@@ -754,36 +825,14 @@ class ModernPDFTechnicalReportExporter:
         """
 
         # Page 53: Verification Checklist & Governance
-        page_checklist = """
+        page_checklist = f"""
         <div class="page-break p-12 space-y-6">
             <h2 class="text-3xl font-black text-emerald-900 border-b pb-4">15. Anexos y Lista de Verificación</h2>
             <div class="space-y-4 text-sm text-slate-700 leading-relaxed font-sans">
                 <p>
                     Utiliza esta checklist en cada revisión de diseño o previa al despliegue para garantizar la salud arquitectónica:
                 </p>
-                <div class="space-y-3 mt-4 text-xs font-sans">
-                    <label class="flex items-start gap-3 text-slate-700 cursor-pointer">
-                        <input type="checkbox" checked disabled class="rounded border-slate-300 text-emerald-600 focus:ring-0 mt-0.5" />
-                        <div>
-                            <strong>Checklist 1: Ausencia de dependencias circulares</strong>
-                            <p class="text-[10px] text-slate-500 mt-0.5">El grafo de componentes de Spring no debe tener bucles (Fan-In/Fan-Out limpios).</p>
-                        </div>
-                    </label>
-                    <label class="flex items-start gap-3 text-slate-700 cursor-pointer">
-                        <input type="checkbox" checked disabled class="rounded border-slate-300 text-emerald-600 focus:ring-0 mt-0.5" />
-                        <div>
-                            <strong>Checklist 2: Cobertura de tests unitarios &gt; 80%</strong>
-                            <p class="text-[10px] text-slate-500 mt-0.5">Toda regla de negocio agregada en la capa de servicios debe tener su test unitario correspondiente.</p>
-                        </div>
-                    </label>
-                    <label class="flex items-start gap-3 text-slate-700 cursor-pointer">
-                        <input type="checkbox" checked disabled class="rounded border-slate-300 text-emerald-600 focus:ring-0 mt-0.5" />
-                        <div>
-                            <strong>Checklist 3: Acoplamiento eferente por debajo de los límites</strong>
-                            <p class="text-[10px] text-slate-500 mt-0.5">Las clases de servicios no deben inyectar más de 5 repositorios o servicios externos.</p>
-                        </div>
-                    </label>
-                </div>
+                <div class="space-y-3 mt-4 text-xs font-sans">{checklist_items}</div>
             </div>
         </div>
         """

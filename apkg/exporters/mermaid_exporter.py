@@ -333,62 +333,38 @@ def _component_diagram(model: dict[str, Any]) -> list[str]:
     return _diagram_block("### Component Diagram", lines)
 
 
-def _deployment_diagram(_model: dict[str, Any]) -> list[str]:
+def _deployment_diagram(model: dict[str, Any]) -> list[str]:
+    """Honest deployment view (PDF27 P0).
+
+    APKG static analysis does not observe CDN/WAF, load balancers,
+    caches or object storage, so this diagram must not invent them.
+    It renders only application nodes actually detected in the model
+    plus one explicit placeholder stating that deployment evidence is
+    absent from the model.
+    """
+    entities = model.get("entities", {}) if isinstance(model, dict) else {}
+    app_count = sum(
+        len(entities.get(kind, []) or [])
+        for kind in ("controllers", "services", "repositories", "dtos", "events")
+    )
     lines = [
         GRAPH_TB,
-        _subgraph_open("Clients", "Client Devices"),
-        _node_line("Browser", "Web Browser"),
-        _node_line("Mobile", MOBILE_APP_LABEL),
+        _subgraph_open("App", "Application (detected in model)"),
+        _node_line("AppCode", f"Detected components ({app_count})"),
         END_SUBGRAPH,
         "",
-        _subgraph_open("Edge", "Edge Layer"),
-        _node_line("CDN", "CDN / WAF"),
-        _node_line("LB", "Load Balancer / Ingress"),
+        _subgraph_open("Unknown", "Not evidenced in the model"),
+        _node_line("NoEvidence", "Deployment topology not detected"),
         END_SUBGRAPH,
         "",
-        _subgraph_open("App", "Application Layer"),
-        _node_line("API", "Spring Boot API"),
-        _node_line("Workers", "Async Workers"),
-        END_SUBGRAPH,
+        f"{INDENT}AppCode -.-> NoEvidence",
         "",
-        _subgraph_open("Data", "Data Layer"),
-        _node_line("Cache", REDIS_CACHE_LABEL),
-        _node_line("DB", POSTGRESQL_LABEL),
-        _node_line("ObjectStorage", OBJECT_STORAGE_LABEL),
-        END_SUBGRAPH,
-        "",
-        _subgraph_open("Ops", "Observability"),
-        _node_line("Logs", "Logs"),
-        _node_line("Metrics", "Metrics"),
-        _node_line("Tracing", "Tracing"),
-        END_SUBGRAPH,
-        "",
-        f"{INDENT}Browser --> CDN",
-        f"{INDENT}Mobile --> CDN",
-        f"{INDENT}CDN --> LB",
-        f"{INDENT}LB --> API",
-        f"{INDENT}API --> Cache",
-        f"{INDENT}API --> DB",
-        f"{INDENT}API --> ObjectStorage",
-        f"{INDENT}API --> Workers",
-        f"{INDENT}Workers --> DB",
-        f"{INDENT}Workers --> Cache",
-        f"{INDENT}API --> Logs",
-        f"{INDENT}API --> Metrics",
-        f"{INDENT}API --> Tracing",
-        "",
-        '    style Clients fill:#e3f2fd,stroke:#1976d2,stroke-width:1px',
-        '    style Edge fill:#fff3e0,stroke:#ef6c00,stroke-width:1px',
         '    style App fill:#f3e5f5,stroke:#8e24aa,stroke-width:1px',
-        '    style Data fill:#e8f5e9,stroke:#2e7d32,stroke-width:1px',
-        '    style Ops fill:#fce4ec,stroke:#c2185b,stroke-width:1px',
-        _style_line("Browser", "#bbdefb"),
-        _style_line("Mobile", "#bbdefb"),
-        _style_line("API", "#d1c4e9"),
-        _style_line("Cache", "#ffccbc"),
-        _style_line("DB", "#fff9c4"),
+        '    style Unknown fill:#eeeeee,stroke:#616161,stroke-width:1px',
+        _style_line("AppCode", "#d1c4e9"),
+        _style_line("NoEvidence", "#e0e0e0"),
     ]
-    return _diagram_block("### Deployment Diagram", lines)
+    return _diagram_block("### Deployment Diagram (evidence-based)", lines)
 
 
 def _render_class_block(node_id: str, members: list[str]) -> list[str]:
