@@ -1,0 +1,154 @@
+{
+ "secrets": {
+  "positives": [
+   {
+    "rule": "secret:generic-credential-assignment",
+    "file": "secrets/DbConfig.java",
+    "symbol": null
+   },
+   {
+    "rule": "secret:aws-access-key-id",
+    "file": "secrets/DbConfig.java",
+    "symbol": null
+   }
+  ],
+  "negatives": [
+   {
+    "rule": "*",
+    "file": "secrets/DbConfig.java",
+    "symbol": "passwordPolicy",
+    "why": "policy prose, low entropy — detector emits no finding for it (checked by absence of extra findings)"
+   },
+   {
+    "rule": "*",
+    "file": "secrets/DbConfig.java",
+    "symbol": "envPassword",
+    "why": "env var read, not a literal (checked by absence of extra findings)"
+   }
+  ]
+ },
+ "resource_leaks": {
+  "positives": [
+   {
+    "rule": "resource_leak",
+    "file": "leaks/UnsafeReader.java",
+    "symbol": "FileInputStream"
+   },
+   {
+    "rule": "resource_leak",
+    "file": "leaks/UnsafeReader2.java",
+    "symbol": "BufferedReader"
+   }
+  ],
+  "negatives": [
+   {
+    "rule": "resource_leak",
+    "file": "leaks/SafeReader.java",
+    "symbol": null,
+    "why": "try-with-resources only"
+   },
+   {
+    "rule": "resource_leak",
+    "file": "leaks/SafeReader2.java",
+    "symbol": null,
+    "why": "try-with-resources only"
+   }
+  ]
+ },
+ "n_plus_one": {
+  "positives": [
+   {
+    "rule": "n_plus_one",
+    "file": "nplus1/OrderService.java",
+    "symbol": "findById"
+   },
+   {
+    "rule": "n_plus_one",
+    "file": "nplus1/OrderService.java",
+    "symbol": "findAll"
+   }
+  ],
+  "negatives": [
+   {
+    "rule": "n_plus_one",
+    "file": "nplus1/OrderService.java",
+    "symbol": "findByUser",
+    "why": "bulk source call in loop header, not per-item"
+   },
+   {
+    "rule": "n_plus_one",
+    "file": "nplus1/OrderService.java",
+    "symbol": "byId",
+    "why": "single lookup outside a loop; byId is not a called-repo symbol"
+   }
+  ]
+ },
+ "insecure_config": {
+  "positives": [
+   {
+    "rule": "debug-enabled",
+    "file": "evaldata/application.properties",
+    "symbol": null
+   }
+  ],
+  "negatives": [
+   {
+    "rule": "*",
+    "file": "evaldata/application.properties",
+    "symbol": "app.name",
+    "why": "benign name"
+   },
+   {
+    "rule": "*",
+    "file": "evaldata/SafeConfig.java",
+    "symbol": "SafeConfig",
+    "why": "env read + ssl true"
+   }
+  ]
+ },
+ "schema_drift": {
+  "positives": [
+   {
+    "rule": "schema_drift:missing_column",
+    "file": "drift/Account.java",
+    "symbol": "legacy_flag"
+   },
+   {
+    "rule": "schema_drift:extra_column",
+    "file": "drift/schema.sql",
+    "symbol": "display_name"
+   }
+  ],
+  "negatives": [
+   {
+    "rule": "schema_drift:*",
+    "file": "drift/Account.java",
+    "symbol": "email_address",
+    "why": "mapped column exists in DDL"
+   },
+   {
+    "rule": "schema_drift:*",
+    "file": "drift/Account.java",
+    "symbol": "email",
+    "why": "java field name, not a drift finding"
+   }
+  ]
+ },
+ "test_metrics": {
+  "positives": [
+   {
+    "rule": "no_nearby_test",
+    "file": "tests_src/Orphan.java",
+    "symbol": "Orphan"
+   }
+  ],
+  "negatives": [
+   {
+    "rule": "no_nearby_test",
+    "file": "tests_src/Covered.java",
+    "symbol": "Covered",
+    "why": "referenced by CoveredTest"
+   }
+  ]
+ }
+}

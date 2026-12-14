@@ -1,0 +1,211 @@
+{
+ "benchmark": "detector_precision_recall",
+ "version": 1,
+ "corpus": "tests/benchmark (labeled fixtures; see ground_truth.json)",
+ "scope": "Detectors on synthetic fixtures only — not production accuracy.",
+ "totals": {
+  "true_positives": 14,
+  "false_positives": 0,
+  "false_negatives": 14,
+  "precision": 1.0,
+  "recall": 0.5
+ },
+ "rules": [
+  {
+   "rule": "dead_code",
+   "true_positives": 1,
+   "false_positives": 0,
+   "false_negatives": 2,
+   "precision": 1.0,
+   "recall": 0.3333,
+   "missed": [
+    {
+     "rule": "dead_code",
+     "file": null,
+     "symbol": "UsedService",
+     "why": "referenced by controller",
+     "negatives": true
+    },
+    {
+     "rule": "dead_code",
+     "file": null,
+     "symbol": "DemoController",
+     "why": "controller bucket is a root by construction in this fixture model",
+     "negatives": true
+    }
+   ],
+   "unexpected": []
+  },
+  {
+   "rule": "duplication_semantic",
+   "true_positives": 2,
+   "false_positives": 0,
+   "false_negatives": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "missed": [],
+   "unexpected": []
+  },
+  {
+   "rule": "duplication_textual",
+   "true_positives": 1,
+   "false_positives": 0,
+   "false_negatives": 1,
+   "precision": 1.0,
+   "recall": 0.5,
+   "missed": [
+    {
+     "rule": "duplication",
+     "file": "dup/Beta.java",
+     "symbol": null,
+     "why": "renamed clone is not textual",
+     "negatives": true
+    }
+   ],
+   "unexpected": []
+  },
+  {
+   "rule": "insecure_config",
+   "true_positives": 1,
+   "false_positives": 0,
+   "false_negatives": 2,
+   "precision": 1.0,
+   "recall": 0.3333,
+   "missed": [
+    {
+     "rule": "*",
+     "file": "evaldata/application.properties",
+     "symbol": "app.name",
+     "why": "benign name",
+     "negatives": true
+    },
+    {
+     "rule": "*",
+     "file": "evaldata/SafeConfig.java",
+     "symbol": "SafeConfig",
+     "why": "env read + ssl true",
+     "negatives": true
+    }
+   ],
+   "unexpected": []
+  },
+  {
+   "rule": "n_plus_one",
+   "true_positives": 2,
+   "false_positives": 0,
+   "false_negatives": 2,
+   "precision": 1.0,
+   "recall": 0.5,
+   "missed": [
+    {
+     "rule": "n_plus_one",
+     "file": "nplus1/OrderService.java",
+     "symbol": "findByUser",
+     "why": "bulk source call in loop header, not per-item",
+     "negatives": true
+    },
+    {
+     "rule": "n_plus_one",
+     "file": "nplus1/OrderService.java",
+     "symbol": "byId",
+     "why": "single lookup outside a loop; byId is not a called-repo symbol",
+     "negatives": true
+    }
+   ],
+   "unexpected": []
+  },
+  {
+   "rule": "resource_leaks",
+   "true_positives": 2,
+   "false_positives": 0,
+   "false_negatives": 2,
+   "precision": 1.0,
+   "recall": 0.5,
+   "missed": [
+    {
+     "rule": "resource_leak",
+     "file": "leaks/SafeReader.java",
+     "symbol": null,
+     "why": "try-with-resources only",
+     "negatives": true
+    },
+    {
+     "rule": "resource_leak",
+     "file": "leaks/SafeReader2.java",
+     "symbol": null,
+     "why": "try-with-resources only",
+     "negatives": true
+    }
+   ],
+   "unexpected": []
+  },
+  {
+   "rule": "schema_drift",
+   "true_positives": 2,
+   "false_positives": 0,
+   "false_negatives": 2,
+   "precision": 1.0,
+   "recall": 0.5,
+   "missed": [
+    {
+     "rule": "schema_drift:*",
+     "file": "drift/Account.java",
+     "symbol": "email_address",
+     "why": "mapped column exists in DDL",
+     "negatives": true
+    },
+    {
+     "rule": "schema_drift:*",
+     "file": "drift/Account.java",
+     "symbol": "email",
+     "why": "java field name, not a drift finding",
+     "negatives": true
+    }
+   ],
+   "unexpected": []
+  },
+  {
+   "rule": "secrets",
+   "true_positives": 2,
+   "false_positives": 0,
+   "false_negatives": 2,
+   "precision": 1.0,
+   "recall": 0.5,
+   "missed": [
+    {
+     "rule": "*",
+     "file": "secrets/DbConfig.java",
+     "symbol": "passwordPolicy",
+     "why": "policy prose, low entropy — detector emits no finding for it (checked by absence of extra findings)",
+     "negatives": true
+    },
+    {
+     "rule": "*",
+     "file": "secrets/DbConfig.java",
+     "symbol": "envPassword",
+     "why": "env var read, not a literal (checked by absence of extra findings)",
+     "negatives": true
+    }
+   ],
+   "unexpected": []
+  },
+  {
+   "rule": "test_metrics",
+   "true_positives": 1,
+   "false_positives": 0,
+   "false_negatives": 1,
+   "precision": 1.0,
+   "recall": 0.5,
+   "missed": [
+    {
+     "rule": "no_nearby_test",
+     "file": "tests_src/Covered.java",
+     "symbol": "Covered",
+     "why": "referenced by CoveredTest",
+     "negatives": true
+    }
+   ],
+   "unexpected": []
+  }
+ ]
+}
