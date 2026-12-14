@@ -24,6 +24,7 @@ import { api } from '@/lib/api';
 import type { Project } from '@/lib/api';
 import { useTranslation } from '@/hooks/useTranslation';
 import { WorkspaceLayout } from '@/components/layout/WorkspaceLayout';
+import { ProjectCard, ProjectCardActions } from '@/components/projects/ProjectCard';
 import {
   EmptyState,
   ErrorState,
@@ -35,91 +36,16 @@ import {
 } from '@/components/premium';
 
 /**
- * Original APKG welcome illustration: a quiet ridge line at night with a
- * constellation of service nodes above it. It is deliberately drawn with
- * simple geometry (no stock art, no copied reference composition).
+ * UX27-01 (2027): the Hub hero is a light warm-glass desk, not a night
+ * illustration. Token-driven surfaces keep it correct in light and dark;
+ * the only artwork is the shared blueprint grid at low opacity.
  */
 function WelcomeBackdrop() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      <svg
-        className="absolute inset-0 h-full w-full"
-        viewBox="0 0 1440 620"
-        preserveAspectRatio="xMidYMid slice"
-        role="presentation"
-      >
-        <defs>
-          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#07110f" />
-            <stop offset="52%" stopColor="#0a1a21" />
-            <stop offset="100%" stopColor="#0d1420" />
-          </linearGradient>
-          <linearGradient id="ridgeBack" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#163a3a" />
-            <stop offset="100%" stopColor="#0a1c1d" />
-          </linearGradient>
-          <linearGradient id="ridgeMid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0f2c2b" />
-            <stop offset="100%" stopColor="#081716" />
-          </linearGradient>
-          <linearGradient id="ridgeFront" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0a1f1e" />
-            <stop offset="100%" stopColor="#06100f" />
-          </linearGradient>
-          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#e9c46a" stopOpacity="0.5" />
-            <stop offset="55%" stopColor="#e9c46a" stopOpacity="0.1" />
-            <stop offset="100%" stopColor="#e9c46a" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="fog" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#5eead4" stopOpacity="0" />
-            <stop offset="50%" stopColor="#5eead4" stopOpacity="0.09" />
-            <stop offset="100%" stopColor="#5eead4" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-
-        <rect width="1440" height="620" fill="url(#sky)" />
-
-        {/* Warm moon and ambient wash */}
-        <circle cx="1120" cy="132" r="180" fill="url(#moonGlow)" />
-        <circle cx="1120" cy="132" r="30" fill="#f3dc9c" opacity="0.85" />
-
-        {/* Constellation of service nodes: reads as a system, not decoration. */}
-        <g stroke="#5eead4" strokeOpacity="0.26" strokeWidth="1" fill="none">
-          <path d="M180 120 L300 78 L410 140 L520 96 L640 168" />
-          <path d="M300 78 L330 188 L520 96" />
-          <path d="M640 168 L760 108 L880 166" />
-          <path d="M410 140 L470 226 L330 188" />
-        </g>
-        <g fill="#e9c46a">
-          {[
-            [180, 120], [300, 78], [410, 140], [520, 96], [640, 168],
-            [760, 108], [880, 166], [330, 188], [470, 226],
-          ].map(([cx, cy], i) => (
-            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={i % 3 === 0 ? 2.6 : 1.7} opacity={i % 3 === 0 ? 0.9 : 0.55} />
-          ))}
-        </g>
-
-        {/* Ridge layers */}
-        <path
-          d="M0 430 L140 352 L252 404 L372 292 L488 384 L604 318 L726 408 L842 330 L960 400 L1090 322 L1208 396 L1320 348 L1440 412 L1440 620 L0 620 Z"
-          fill="url(#ridgeBack)"
-        />
-        <path
-          d="M0 500 L120 440 L244 492 L360 414 L470 486 L590 430 L704 504 L828 438 L950 502 L1074 442 L1198 506 L1318 452 L1440 510 L1440 620 L0 620 Z"
-          fill="url(#ridgeMid)"
-        />
-        <path
-          d="M0 566 L150 512 L286 556 L420 504 L548 560 L690 512 L820 566 L958 516 L1090 562 L1226 518 L1350 560 L1440 536 L1440 620 L0 620 Z"
-          fill="url(#ridgeFront)"
-        />
-
-        {/* Fog band */}
-        <rect x="0" y="470" width="1440" height="90" fill="url(#fog)" />
-      </svg>
-
-      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,17,15,0.86)_0%,rgba(7,17,15,0.5)_48%,rgba(7,17,15,0.2)_100%)]" />
-      <div className="blueprint-grid absolute inset-0 opacity-40" />
+      <div className="absolute -top-24 right-[-8%] h-72 w-96 rounded-full bg-[var(--teal)] opacity-[0.08] blur-[100px]" />
+      <div className="absolute -bottom-28 left-[-6%] h-72 w-96 rounded-full bg-[var(--gold)] opacity-[0.07] blur-[110px]" />
+      <div className="blueprint-grid absolute inset-0 opacity-[0.16]" />
     </div>
   );
 }
@@ -130,6 +56,8 @@ export function ProjectHub() {
   const queryClient = useQueryClient();
   const [showNewModal, setShowNewModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [languageFilter, setLanguageFilter] = useState('');
+  const [analysisFilter, setAnalysisFilter] = useState<'' | 'with' | 'without'>('');
 
   const [manualName, setManualName] = useState('');
   const [manualPath, setManualPath] = useState('');
@@ -220,15 +148,29 @@ export function ProjectHub() {
 
   const allProjects = isStatic ? staticProjects : projects.filter((p) => p.id !== 'no-project');
 
+  const languagesPresent = useMemo(() => {
+    const seen = new Set<string>();
+    for (const p of allProjects) {
+      const language = (p.language || '').trim();
+      if (language) seen.add(language);
+    }
+    return [...seen].sort((a, b) => a.localeCompare(b));
+  }, [allProjects]);
+
   const filteredProjects = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    if (!query) return allProjects;
     return allProjects.filter((p) => {
-      const nameMatch = (p.name || '').toLowerCase().includes(query);
-      const pathMatch = (p.path || '').toLowerCase().includes(query);
-      return nameMatch || pathMatch;
+      if (query) {
+        const nameMatch = (p.name || '').toLowerCase().includes(query);
+        const pathMatch = (p.path || '').toLowerCase().includes(query);
+        if (!nameMatch && !pathMatch) return false;
+      }
+      if (languageFilter && (p.language || '') !== languageFilter) return false;
+      if (analysisFilter === 'with' && p.has_model === false) return false;
+      if (analysisFilter === 'without' && p.has_model !== false) return false;
+      return true;
     });
-  }, [allProjects, searchQuery]);
+  }, [allProjects, searchQuery, languageFilter, analysisFilter]);
 
   const kpiStats = useMemo(() => {
     const numeric = (value: unknown) => {
@@ -276,18 +218,18 @@ export function ProjectHub() {
         {/* ---------------------------------------------------------------- */}
         {/* Welcome / project entry                                          */}
         {/* ---------------------------------------------------------------- */}
-        <section className="relative overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border)]">
+        <section className="glass-hero relative overflow-hidden">
           <WelcomeBackdrop />
 
           <div className="relative z-10 grid gap-8 px-5 py-10 sm:px-8 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] lg:items-center lg:px-12 lg:py-16">
             <div className="max-w-2xl">
               <p className="eyebrow text-[var(--primary)]">Architecture Intelligence</p>
-              <h1 className="display-serif mt-3 text-4xl text-[#f7f4ee] sm:text-5xl lg:text-[3.4rem]">
+              <h1 className="display-serif mt-3 text-4xl text-[var(--foreground)] sm:text-5xl lg:text-[3.4rem]">
                 {t.get('projectHub.heroTitleLine1')}
                 <br />
                 {t.get('projectHub.heroTitleLine2')}
               </h1>
-              <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#c9d6d1] sm:text-base">
+              <p className="mt-5 max-w-xl text-sm leading-relaxed text-[var(--muted-foreground)] sm:text-base">
                 {t.get('projectHub.heroBody')}
               </p>
 
@@ -304,32 +246,25 @@ export function ProjectHub() {
                 </a>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-[#a9bab4]">
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-[var(--muted-foreground)]">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#5eead4]" aria-hidden="true" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--teal)]" aria-hidden="true" />
                   {t.get('projectHub.localAnalysis')}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#e9c46a]" aria-hidden="true" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--gold)]" aria-hidden="true" />
                   {t.get('projectHub.noMandatoryAI')}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#f9a8d4]" aria-hidden="true" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--rose)]" aria-hidden="true" />
                   {t.get('projectHub.pdfReports')}
                 </span>
               </div>
             </div>
 
-            <GlassPanel
-              className="p-5 sm:p-6"
-              style={{
-                background: 'rgb(9 24 26 / 0.62)',
-                borderColor: 'rgb(247 244 238 / 0.18)',
-                boxShadow: '0 24px 80px rgb(0 0 0 / 0.45), 0 1px 0 rgb(255 255 255 / 0.08) inset',
-              }}
-            >
+            <GlassPanel className="p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3">
-                <p className="eyebrow text-[#a9bab4]">{t.get('projectHub.workspaceStatus')}</p>
+                <p className="eyebrow">{t.get('projectHub.workspaceStatus')}</p>
                 <StatusPill tone={healthTone} dot>
                   {kpiStats.avgHealth === null ? t.get('projectHub.noData') : `${kpiStats.avgHealth}/100`}
                 </StatusPill>
@@ -337,20 +272,20 @@ export function ProjectHub() {
 
               <div className="mt-5 grid grid-cols-3 gap-3">
                 <div>
-                  <p className="display-serif text-3xl text-[#f7f4ee]">{kpiStats.totalProjects}</p>
-                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[#8fa19c]">{t.get('projectHub.projects')}</p>
+                  <p className="display-serif text-3xl tabular-nums text-[var(--foreground)]">{kpiStats.totalProjects}</p>
+                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[var(--faint-foreground)]">{t.get('projectHub.projects')}</p>
                 </div>
                 <div>
-                  <p className="display-serif text-3xl text-[#f7f4ee]">{kpiStats.totalClasses}</p>
-                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[#8fa19c]">{t.get('projectHub.classes')}</p>
+                  <p className="display-serif text-3xl tabular-nums text-[var(--foreground)]">{kpiStats.totalClasses}</p>
+                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[var(--faint-foreground)]">{t.get('projectHub.classes')}</p>
                 </div>
                 <div>
-                  <p className="display-serif text-3xl text-[#f7f4ee]">{kpiStats.totalRisks}</p>
-                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[#8fa19c]">{t.get('projectHub.risks')}</p>
+                  <p className="display-serif text-3xl tabular-nums text-[var(--foreground)]">{kpiStats.totalRisks}</p>
+                  <p className="mt-1 text-[10px] font-medium tracking-[0.01em] text-[var(--faint-foreground)]">{t.get('projectHub.risks')}</p>
                 </div>
               </div>
 
-              <div className="mt-5 h-px w-full bg-white/10" role="presentation" />
+              <div className="mt-5 h-px w-full bg-[var(--border)]" role="presentation" />
 
               <div className="mt-5 space-y-3">
                 {[
@@ -360,8 +295,8 @@ export function ProjectHub() {
                 ].map((item) => {
                   const Icon = item.icon;
                   return (
-                    <div key={item.label} className="flex items-start gap-2.5 text-[11px] leading-relaxed text-[#c9d6d1]">
-                      <Icon size={14} className="mt-0.5 flex-shrink-0 text-[#e9c46a]" aria-hidden="true" />
+                    <div key={item.label} className="flex items-start gap-2.5 text-[11px] leading-relaxed text-[var(--muted-foreground)]">
+                      <Icon size={14} className="mt-0.5 flex-shrink-0 text-[var(--gold)]" aria-hidden="true" />
                       <span>{item.label}</span>
                     </div>
                   );
@@ -453,6 +388,29 @@ export function ProjectHub() {
                     className="input-field w-full py-2 pl-9 pr-3 text-xs sm:w-64"
                   />
                 </div>
+                <select
+                  value={languageFilter}
+                  onChange={(e) => setLanguageFilter(e.target.value)}
+                  aria-label={t.get('projectHub.languageFilter')}
+                  className="input-field py-2 text-xs sm:w-44"
+                >
+                  <option value="">{t.get('projectHub.allLanguages')}</option>
+                  {languagesPresent.map((language) => (
+                    <option key={language} value={language}>
+                      {language}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={analysisFilter}
+                  onChange={(e) => setAnalysisFilter(e.target.value as '' | 'with' | 'without')}
+                  aria-label={t.get('projectHub.lastAnalysis')}
+                  className="input-field py-2 text-xs sm:w-44"
+                >
+                  <option value="">{t.get('projectHub.allLanguages')}</option>
+                  <option value="with">{t.get('projectHub.withAnalysis')}</option>
+                  <option value="without">{t.get('projectHub.withoutAnalysis')}</option>
+                </select>
                 {!isStatic && (
                   <button type="button" onClick={() => setShowNewModal(true)} className="btn-primary px-4 py-2 text-xs">
                     <Plus size={14} aria-hidden="true" />
@@ -529,120 +487,46 @@ export function ProjectHub() {
                 </button>
               )}
 
-              {filteredProjects.map((project: Project) => {
-                const hasAnalysis = project.has_model !== false;
-                const scoreValue = Number(project.score);
-                const hasScore = hasAnalysis && Number.isFinite(scoreValue);
-                const score = hasScore ? Math.round(scoreValue) : null;
-                const smellsValue = Number(project.smells_count);
-                const smellsCount = hasAnalysis && Number.isFinite(smellsValue) ? Math.round(smellsValue) : null;
-                const classesValue = Number(project.classes_count);
-                const classesCount = hasAnalysis && Number.isFinite(classesValue) ? Math.round(classesValue) : null;
-                const healthColor =
-                  score === null ? 'var(--muted-foreground)' : score >= 85 ? 'var(--emerald)' : score >= 70 ? 'var(--gold)' : 'var(--coral)';
-
-                return (
-                  <PremiumCard
-                    key={project.id}
-                    as="article"
-                    interactive
-                    className="flex min-h-[212px] cursor-pointer flex-col justify-between gap-4 p-5"
-                  >
-                    <div
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => handleOpenProject(project.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          handleOpenProject(project.id);
-                        }
-                      }}
-                      className="flex h-full flex-col justify-between gap-4 rounded-lg focus-visible:outline-none"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] text-[var(--teal)]">
-                            <FolderGit2 size={17} aria-hidden="true" />
-                          </span>
-                          <div className="min-w-0">
-                            <h3 className="truncate text-sm font-semibold text-[var(--foreground)]">{project.name}</h3>
-                            <p className="mt-0.5 truncate text-[11px] text-[var(--muted-foreground)]" title={project.path}>
-                              {project.path || t.get('projectHub.pathMissing')}
-                            </p>
-                          </div>
-                        </div>
-                        {!isStatic && (
-                          <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={(e) => handleReanalyze(project.id, e)}
-                              className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--primary)]"
-                              aria-label={t.get('topbar.analyze')}
-                              title={t.get('topbar.runAnalysisTitle')}
-                            >
-                              <Play size={13} aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => handleRename(project, e)}
-                              className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--foreground)]"
-                              aria-label={t.get('projectHub.renameAria', `Rename ${project.name}`)}
-                              title={t.get('projectHub.renameTitle', 'Rename')}
-                            >
-                              <Pencil size={13} aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => handleDelete(project.id, e)}
-                              className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--coral)]"
-                              aria-label={t.replace(t.get('projectHub.deleteAria'), { name: project.name })}
-                              title={t.get('projectHub.deleteTitle')}
-                            >
-                              <X size={14} aria-hidden="true" />
-                            </button>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="grid grid-cols-3 gap-2">
-                        {[
-                          { label: t.get('projectHub.health'), value: score === null ? '—' : `${score}%`, color: healthColor },
-                          { label: t.get('projectHub.risks'), value: smellsCount ?? '—', color: 'var(--coral)' },
-                          { label: t.get('projectHub.classes'), value: classesCount ?? '—', color: 'var(--teal)' },
-                        ].map((metric) => (
-                          <div
-                            key={metric.label}
-                            className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-2 text-center"
-                          >
-                            <p className="text-sm font-semibold tabular-nums" style={{ color: metric.color }}>
-                              {metric.value}
-                            </p>
-                            <p className="mt-0.5 text-[9px] font-medium tracking-[0.01em] text-[var(--faint-foreground)]">
-                              {metric.label}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="flex items-center justify-between border-t border-[var(--border)] pt-3">
-                        <span className="flex items-center gap-1.5 text-[10px] text-[var(--muted-foreground)]">
-                          <span className="h-1.5 w-1.5 rounded-full" style={{ background: healthColor }} aria-hidden="true" />
-                          {project.language || t.get('projectHub.languageMissing')}
-                          <span aria-hidden="true">·</span>
-                          {project.last_analysis_at
-                            ? new Date(project.last_analysis_at).toLocaleDateString()
-                            : t.get('projectHub.noAnalysis')}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[var(--primary)]">
-                          {t.get('projectHub.open')}
-                          <ArrowUpRight size={12} aria-hidden="true" />
-                        </span>
-                      </div>
-                    </div>
-                  </PremiumCard>
-                );
-              })}
+              {filteredProjects.map((project: Project) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  onOpen={(p) => handleOpenProject(p.id)}
+                  actions={
+                    !isStatic ? (
+                      <ProjectCardActions>
+                        <button
+                          type="button"
+                          onClick={(e) => handleReanalyze(project.id, e)}
+                          className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--primary)]"
+                          aria-label={t.get('topbar.analyze')}
+                          title={t.get('topbar.runAnalysisTitle')}
+                        >
+                          <Play size={13} aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => handleRename(project, e)}
+                          className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--foreground)]"
+                          aria-label={t.get('projectHub.renameAria', `Rename ${project.name}`)}
+                          title={t.get('projectHub.renameTitle', 'Rename')}
+                        >
+                          <Pencil size={13} aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => handleDelete(project.id, e)}
+                          className="rounded p-1 text-[var(--faint-foreground)] transition-colors hover:text-[var(--coral)]"
+                          aria-label={t.replace(t.get('projectHub.deleteAria'), { name: project.name })}
+                          title={t.get('projectHub.deleteTitle')}
+                        >
+                          <X size={14} aria-hidden="true" />
+                        </button>
+                      </ProjectCardActions>
+                    ) : undefined
+                  }
+                />
+              ))}
             </div>
           )}
         </section>

@@ -68,8 +68,12 @@ describe('ProjectsPage', () => {
     expect(await screen.findByText('spring-rest-full')).toBeInTheDocument();
     expect(screen.getAllByText('Salud')).toHaveLength(2);
     expect(screen.getAllByText('Riesgos')).toHaveLength(2);
-    expect(screen.getAllByText('Servicios')).toHaveLength(2);
-    expect(screen.getByText('Desconocido')).toBeInTheDocument();
+    // UX27-02: the card shows classes_count labeled honestly as "Clases"
+    // (the previous selector card mislabeled it "Servicios").
+    expect(screen.getAllByText('Clases')).toHaveLength(2);
+    // The missing-language fallback lives in a split footer text
+    // ("Desconocido · Sin análisis"), so assert on the composed text.
+    expect(document.body.textContent).toContain('Desconocido');
   });
 
   it('renders the same page in English', async () => {
