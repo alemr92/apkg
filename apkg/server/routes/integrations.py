@@ -89,13 +89,87 @@ def send_slack_message(webhook_url: str, text: str) -> dict[str, Any]:
 def _validate_jira(url: str, email: str, token: str) -> bool:
     """Validate Jira credential shape + outbound URL safety (SEC-05).
 
-    Credentials are only stored; APKG does not sync with Jira yet. The URL
-    must still pass the SSRF guard (HTTPS, public host, no embedded
+    The URL must pass the SSRF guard (HTTPS, public host, no embedded
     credentials) so a saved endpoint can never point at internal services.
+    Issue creation itself lives in :func:`create_jira_issue`.
     """
     if not validate_outbound_url(url):
         return False
     return len(token) > 5 and "@" in email
+
+
+def create_jira_issue(
+    *,
+    base_url: str,
+    email: str,
+    token: str,
+    project_key: str,
+    summary: str,
+    description: str,
+    issue_type: str = "Task",
+) -> dict[str, Any]:
+    """Create one Jira issue via REST API v3 (INT27-04).
+
+    SSRF-guarded (SEC-05), Basic auth ``email:token`` in the Authorization
+    header only (never in the URL). Returns the created issue key/url.
+    Raises ``ValueError`` for refused input/URL and ``RuntimeError``
+    (with HTTP status) when Jira rejects the creation.
+    """
+    import base64
+
+    if not project_key or not project_key.strip():
+        raise ValueError("Jira project key must not be empty")
+    if not summary or not summary.strip():
+        raise ValueError("Jira issue summary must not be empty")
+    base = (base_url or "").rstrip("/")
+    if not validate_outbound_url(f"{base}/rest/api/3/issue"):
+        raise ValueError("Jira URL refused by SSRF policy")
+    payload = {
+        "fields": {
+            "project": {"key": project_key.strip()},
+            "summary": summary.strip(),
+            "description": {
+                "type": "doc",
+                "version": 1,
+                "content": [
+                    {
+                        "type": "paragraph",
+                        "content": [{"type": "text", "text": (description or "").strip()}],
+                    }
+                ],
+            },
+            "issuetype": {"name": issue_type.strip() or "Task"},
+        }
+    }
+    auth = base64.b64encode(f"{email}:{token}".encode("utf-8")).decode("ascii")
+    req = urllib.request.Request(
+        f"{base}/rest/api/3/issue",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "Authorization": f"Basic {auth}",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=15) as response:
+            status = int(getattr(response, "status", 201) or 201)
+            raw = response.read() if hasattr(response, "read") else b"{}"
+            data = json.loads(raw.decode("utf-8") or "{}")
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"Jira returned HTTP {exc.code}") from exc
+    except urllib.error.URLError as exc:
+        raise RuntimeError(f"Jira unreachable: {exc.reason}") from exc
+    if status >= 400:
+        raise RuntimeError(f"Jira returned HTTP {status}")
+    key = str(data.get("key") or "")
+    return {
+        "created": True,
+        "status": status,
+        "key": key,
+        "url": f"{base}/browse/{key}" if key else base,
+    }
 
 
 @router.get("/settings/integrations")
@@ -121,13 +195,13 @@ def get_integrations() -> dict[str, Any]:
                 "token": masked_token,
                 "url": _manager.get_credential(f"{key_prefix}_url"),
                 "email": _manager.get_credential(f"{key_prefix}_email"),
-                "sync_supported": name in {"GitHub", "Slack"},
+                "sync_supported": name in {"GitHub", "Jira", "Slack"},
                 "status_note": (
                     "Token stored locally for PR diff workflows."
                     if name == "GitHub"
                     else "Webhook stored locally; messages are sent via POST /settings/integrations/slack/notify."
                     if name == "Slack"
-                    else "Credentials stored locally; external sync is not enabled."
+                    else "Issues are created via POST /settings/integrations/jira/issues (dry-run by default)."
                 ),
             }
         )
@@ -204,6 +278,61 @@ def slack_notify(body: SlackNotifyRequest) -> dict[str, Any]:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
     record_event("integration.slack_notified", detail="slack", home=_manager.home)
     return {"dry_run": False, "delivered": True, "status": receipt["status"]}
+
+
+class JiraIssueRequest(BaseModel):
+    project_key: str = Field(min_length=1, max_length=32)
+    summary: str = Field(min_length=1, max_length=255)
+    description: str = Field(default="", max_length=10000)
+    issue_type: str = "Task"
+    dry_run: bool = True
+
+
+@router.post("/settings/integrations/jira/issues")
+def jira_create_issue(body: JiraIssueRequest) -> dict[str, Any]:
+    """Create (or preview) a Jira issue from a finding (INT27-04).
+
+    Dry-run by default: returns the exact payload that would be posted
+    without contacting Jira. With ``dry_run=false`` the issue is really
+    created through :func:`create_jira_issue` using the stored vault
+    credentials (url/email/token).
+    """
+    base_url = _manager.get_credential("jira_url")
+    email = _manager.get_credential("jira_email")
+    token = _manager.get_credential("jira_token")
+    if not (base_url and email and token):
+        raise HTTPException(
+            status_code=400,
+            detail="Jira is not configured: save url, email and token under Settings first.",
+        )
+    if body.dry_run:
+        return {
+            "dry_run": True,
+            "created": False,
+            "payload": {
+                "fields": {
+                    "project": {"key": body.project_key.strip()},
+                    "summary": body.summary.strip(),
+                    "issuetype": {"name": body.issue_type.strip() or "Task"},
+                }
+            },
+        }
+    try:
+        receipt = create_jira_issue(
+            base_url=base_url,
+            email=email,
+            token=token,
+            project_key=body.project_key,
+            summary=body.summary,
+            description=body.description,
+            issue_type=body.issue_type,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    record_event("integration.jira_issue_created", detail=body.project_key, home=_manager.home)
+    return {"dry_run": False, **receipt}
 
 
 @router.delete("/settings/integrations/{name}")

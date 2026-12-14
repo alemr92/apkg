@@ -19,7 +19,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use tauri::Manager;
-use tauri_plugin_shell::process::{Child, CommandChild};
+use tauri_plugin_shell::process::CommandChild;
 use tauri_plugin_shell::ShellExt;
 
 const SIDECAR_NAME: &str = "apkg-sidecar";
@@ -80,10 +80,13 @@ fn spawn_sidecar(app: &tauri::AppHandle, port: u16, token: &str) -> Option<Comma
     ];
     // Preferred: bundled sidecar binary (PyInstaller-frozen APKG).
     // Fallback: the dev interpreter running the same uvicorn target.
+    // `spawn()` yields (event receiver, child); we keep only the child
+    // handle for kill-on-close (stdout events are not surfaced).
     let attempt = shell
         .sidecar(SIDECAR_NAME)
         .ok()
         .and_then(|cmd| cmd.env("APKG_DESKTOP_TOKEN", token).args(args.clone()).spawn().ok())
+        .map(|(_rx, child)| child)
         .or_else(|| {
             shell
                 .command("python")
@@ -92,6 +95,7 @@ fn spawn_sidecar(app: &tauri::AppHandle, port: u16, token: &str) -> Option<Comma
                 .env("APKG_DESKTOP_TOKEN", token)
                 .spawn()
                 .ok()
+                .map(|(_rx, child)| child)
         });
     attempt
 }
@@ -137,7 +141,7 @@ fn main() {
                     if let Some(child) = guard.take() {
                         let _ = child.kill();
                     }
-                }
+                };
             }
         })
         .run(tauri::generate_context!())

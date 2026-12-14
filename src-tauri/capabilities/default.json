@@ -10,10 +10,6 @@
     {
       "identifier": "shell:allow-spawn",
       "allow": [{ "name": "apkg-sidecar", "sidecar": true }]
-    },
-    {
-      "identifier": "http:allow-fetch",
-      "allow": [{ "url": "http://127.0.0.1:*" }]
     }
   ]
 }

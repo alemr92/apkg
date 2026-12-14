@@ -35,7 +35,9 @@ def test_capabilities_are_minimal_and_loopback_only() -> None:
     )
     permissions = json.dumps(caps["permissions"])
     assert "apkg-sidecar" in permissions
-    assert "127.0.0.1:*" in permissions
+    # No http plugin permission exists in Tauri 2 core; loopback HTTP is
+    # governed by the CSP `connect-src` in tauri.conf.json instead.
+    assert "http:allow-fetch" not in permissions
     # No broad filesystem/shell grants.
     assert "fs:default" not in permissions
     assert "shell:allow-execute" not in permissions
@@ -93,15 +95,25 @@ def test_cors_allows_tauri_webview_origins(tmp_path, monkeypatch) -> None:
     assert response.headers.get("access-control-allow-origin") == "https://tauri.localhost"
 
 
-@pytest.mark.skipif(shutil.which("cargo") is None, reason="Rust toolchain not on PATH")
+def _cargo_executable() -> str | None:
+    found = shutil.which("cargo")
+    if found:
+        return found
+    candidate = Path.home() / ".cargo" / "bin" / ("cargo.exe" if shutil.which("cargo") is None else "cargo")
+    return str(candidate) if candidate.is_file() else None
+
+
+@pytest.mark.skipif(_cargo_executable() is None, reason="Rust toolchain not installed")
 def test_tauri_shell_compiles_when_cargo_exists() -> None:
     import subprocess
 
+    cargo = _cargo_executable()
+    assert cargo is not None
     proc = subprocess.run(
-        ["cargo", "check", "--manifest-path", str(TAURI_DIR / "Cargo.toml")],
+        [cargo, "check", "--manifest-path", str(TAURI_DIR / "Cargo.toml")],
         capture_output=True,
         text=True,
-        timeout=600,
+        timeout=900,
         check=False,
     )
     assert proc.returncode == 0, proc.stderr[-4000:]

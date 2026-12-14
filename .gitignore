@@ -29,3 +29,12 @@ temp-*-output/
 test-*-output/
 *-output.txt
 debug_output.txt
+
+# Desktop build artifacts (rebuild with scripts/build_sidecar.ps1 + cargo)
+src-tauri/target/
+src-tauri/binaries/
+src-tauri/sidecar-dist/
+src-tauri/sidecar-build/
+src-tauri/gen/
+apkg-sidecar.spec
+Cargo.lock
