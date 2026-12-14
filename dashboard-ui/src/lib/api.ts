@@ -390,12 +390,17 @@ export const api = {
     id: string,
     type: 'onboarding' | 'audit' | 'technical' = 'onboarding',
     lang: 'es' | 'en' = 'es',
+    templateName?: string,
   ): Promise<Blob> => {
     const url = `${API_BASE}/projects/${id}/export`;
     const response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeaders() },
-      body: JSON.stringify({ type, lang }),
+      body: JSON.stringify({
+        type,
+        lang,
+        ...(templateName ? { template_name: templateName } : {}),
+      }),
     });
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));

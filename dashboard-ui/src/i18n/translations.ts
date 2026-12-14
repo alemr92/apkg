@@ -603,6 +603,11 @@ export const translations = {
       previewNextPage: 'Página siguiente',
       previewPageOf: 'Página {page} de {total}',
       previewGenerating: 'Generando vista previa…',
+      templateLabel: 'Plantilla de onboarding',
+      templateExecutive: 'Ejecutiva (recomendada, ≤15 págs.)',
+      templateDefault: 'Completa (catálogo entero)',
+      templateMinimal: 'Mínima (entidades)',
+      templateHint: 'La ejecutiva resume score, smells, riesgos y siguientes pasos. La completa incluye el catálogo por clase.',
     },
     applicationsView: {
       eyebrow: 'Arquitectura',
@@ -2617,6 +2622,11 @@ export const translations = {
       previewNextPage: 'Next page',
       previewPageOf: 'Page {page} of {total}',
       previewGenerating: 'Generating preview…',
+      templateLabel: 'Onboarding template',
+      templateExecutive: 'Executive (recommended, ≤15 pages)',
+      templateDefault: 'Full (entire catalog)',
+      templateMinimal: 'Minimal (entities)',
+      templateHint: 'Executive summarizes score, smells, risks and next steps. Full includes the per-class catalog.',
     },
     applicationsView: {
       eyebrow: 'Architecture',

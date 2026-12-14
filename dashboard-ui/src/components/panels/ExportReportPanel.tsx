@@ -23,6 +23,11 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [showPdfModal, setShowPdfModal] = useState(false);
+  // PDF27-05: executive is the recommended onboarding route (≤15 pp.);
+  // `default` remains available for the full catalog.
+  const [onboardingTemplate, setOnboardingTemplate] = useState<'executive' | 'default' | 'minimal'>(
+    'executive',
+  );
   const { t } = useTranslation();
 
   const handleExportPDF = async (pdfType: 'audit' | 'technical' | 'onboarding') => {
@@ -44,7 +49,12 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
 
     try {
       const activeProjectName = model?.project_name || projectId;
-      const blob = await api.exportPDF(projectId, pdfType);
+      const blob = await api.exportPDF(
+        projectId,
+        pdfType,
+        'es',
+        pdfType === 'onboarding' ? onboardingTemplate : undefined,
+      );
       downloadBlob(blob, `${activeProjectName}-${filenameSuffix}.pdf`);
       setDone(formatId);
       setTimeout(() => setDone(null), 3000);
@@ -163,6 +173,26 @@ export function ExportReportPanel({ model }: ExportReportPanelProps) {
             <p className="mt-1 text-[11px] leading-relaxed text-[var(--muted-foreground)]">
               {t.get('exportView.pdfModalDesc')}
             </p>
+
+            <div className="mt-3">
+              <label htmlFor="onboarding-template" className="text-[11px] font-semibold text-[var(--muted-foreground)]">
+                {t.get('exportView.templateLabel')}
+              </label>
+              <select
+                id="onboarding-template"
+                value={onboardingTemplate}
+                onChange={(e) => setOnboardingTemplate(e.target.value as 'executive' | 'default' | 'minimal')}
+                className="input-field mt-1.5 py-2 text-xs"
+                aria-label={t.get('exportView.templateLabel')}
+              >
+                <option value="executive">{t.get('exportView.templateExecutive')}</option>
+                <option value="default">{t.get('exportView.templateDefault')}</option>
+                <option value="minimal">{t.get('exportView.templateMinimal')}</option>
+              </select>
+              <p className="mt-1 text-[10px] text-[var(--muted-foreground)]">
+                {t.get('exportView.templateHint')}
+              </p>
+            </div>
 
             <div className="my-4 flex flex-col gap-2.5">
               {[
