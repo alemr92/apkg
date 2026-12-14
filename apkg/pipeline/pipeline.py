@@ -41,6 +41,27 @@ def _noop_progress(_: str) -> None:
     return None
 
 
+def _parser_identity_signature(registry: Any, languages: list[str]) -> str:
+    """Identity of the registered parser factories for ``languages``.
+
+    The PIPE-03 parser checkpoint must miss when a *different* parser
+    class produced the cached output (registry override, subclass swap),
+    not only when sources change. Identity = module + qualname of each
+    factory's product; instances are cheap here because the registry
+    factories only construct the parser (no I/O on ``__init__`` paths we
+    rely on — failures degrade to the factory repr).
+    """
+    parts: list[str] = []
+    for language in sorted(languages):
+        try:
+            parser = registry.get_parser(language)
+            cls = type(parser)
+            parts.append(f"{language}={cls.__module__}.{cls.__qualname__}")
+        except Exception:  # noqa: BLE001 - identity must never break a run
+            parts.append(f"{language}=<unavailable>")
+    return hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()[:16]
+
+
 def _exclude_from_env() -> tuple[str, ...]:
     raw = os.environ.get("APKG_EXCLUDE", "")
     return tuple(part.strip() for part in raw.split(",") if part.strip())
@@ -773,8 +794,13 @@ class Pipeline:
             # PIPE-03: reuse the whole parser output when its checkpoint
             # still matches the repo signature (retry after downstream
             # failure). Per-file parse cache (AN-17) remains the fallback.
+            # The signature also carries parser identity: swapping the
+            # registered parser class must invalidate, not silently reuse
+            # output produced by the previous parser.
+            parser_identity = _parser_identity_signature(self.parser_registry, languages_present)
+            parser_checkpoint_sig = f"{repo_sig}:{parser_identity}"
             cached_parser = (
-                checkpoint_store.load("parser", repo_sig) if checkpoint_store else None
+                checkpoint_store.load("parser", parser_checkpoint_sig) if checkpoint_store else None
             )
             if isinstance(cached_parser, dict) and "classes" in cached_parser:
                 parser_output = cached_parser
@@ -837,7 +863,7 @@ class Pipeline:
                 timing["parser_cache_reused_files"] = cache_reused_files
                 timing["parser_cache_reparsed_files"] = cache_reparsed_files
                 if checkpoint_store is not None:
-                    checkpoint_store.save("parser", parser_output, repo_sig)
+                    checkpoint_store.save("parser", parser_output, parser_checkpoint_sig)
             timing["resumed_stages"] = list(resumed_stages)
             if self.enable_cache:
                 _save_parse_cache(output_dir, parse_cache)
