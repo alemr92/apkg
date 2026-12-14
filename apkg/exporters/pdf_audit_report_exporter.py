@@ -190,6 +190,8 @@ class PDFAuditReportExporter:
             bottomMargin=15 * mm,
             title=f"Audit Report · {overview['project_name']}",
             author="APKG",
+            subject=t("Auditoría Arquitectónica (Ejecutivo)"),
+            lang=current_report_language(),
         )
         
         # Import section generators from pdf_report_exporter

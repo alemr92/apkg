@@ -184,6 +184,7 @@ class PDFTechnicalReportExporter:
             title=f"Technical Report · {overview['project_name']}",
             author="APKG",
             subject=t("Documentación técnica y onboarding"),
+            lang=current_report_language(),
             toc=toc,
             page_title=t("Documentación Técnica APKG"),
         )

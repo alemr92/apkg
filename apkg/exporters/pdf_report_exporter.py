@@ -536,7 +536,10 @@ def _footer(canvas, doc) -> None:
     canvas.setFont("Helvetica", 8)
     # EXP-02b: resolve the title/label through t() at render time (the
     # module constants above are frozen at import time in Spanish).
-    page_title = t(getattr(doc, "report_page_title", PAGE_TITLE))
+    # Call sites may pass an already-translated page_title; only translate
+    # when the value is the frozen Spanish default constant.
+    raw_title = getattr(doc, "report_page_title", PAGE_TITLE)
+    page_title = t(raw_title) if raw_title == PAGE_TITLE else raw_title
     pdf_label = t("Generado por APKG v") + APKG_VERSION
     canvas.drawString(18 * mm, 10 * mm, f"{page_title} · {pdf_label}")
     canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, t("Página ") + str(canvas.getPageNumber()))
@@ -4179,6 +4182,7 @@ class PDFReportExporter:
             title=summary["overview"]["project_name"],
             author="APKG",
             subject=t("Informe visual de onboarding"),
+            lang=current_report_language(),
             toc=toc,
         )
 

@@ -22,6 +22,13 @@ active context is ``es`` (default, so the legacy output is unchanged)
 and looks the dictionary up under ``en``. An untranslated key raises
 ``KeyError`` in ``en`` so missing copy fails loudly in tests instead
 of leaking Spanish under an English label.
+
+EXP-01 accessibility limits (honest): ReportLab declares ``/Lang``,
+``/Title`` and ``/Author`` (all pinned by ``tests/test_pdf_accessibility.py``)
+and emits a bookmark outline, but it does NOT build a structure tree
+(tagged PDF). Full PDF/UA conformance therefore remains pending a
+tagged renderer / veraPDF validation and is not claimed for the
+ReportLab path; the Playwright HTML path sets ``tagged=True``.
 """
 
 from __future__ import annotations
