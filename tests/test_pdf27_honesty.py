@@ -374,6 +374,43 @@ def test_technical_modern_bounded_uml_caps_and_declares_absence() -> None:
     assert "Sin datos: no se detectaron clases para el diagrama." in empty_html
 
 
+def test_audit_modern_risk_effort_matrix_shows_bands_or_declares_absence() -> None:
+    import json as _json
+
+    from apkg.exporters.summary_json_exporter import SummaryJSONExporter
+
+    # Empty model → no bands → absence declared, no invented quadrant.
+    empty = _empty_model()
+    empty_summary = _json.loads(SummaryJSONExporter().export(empty))
+    empty_html = ModernPDFAuditReportExporter()._build_html(empty, empty_summary)
+    assert "Sin datos: no hay an\u00e1lisis enriquecido para priorizar." in empty_html
+
+    # Real heavy controller → engine emits impact/effort bands → matrix.
+    model = _empty_model()
+    model["entities"] = {
+        "controllers": [
+            {"name": "FatCtrl", "methods": [f"m{i}" for i in range(12)], "file": "FatCtrl.java", "line": 1}
+        ],
+        "services": [{"name": "UserService", "methods": ["get"], "file": "UserService.java", "line": 1}],
+        "repositories": [{"name": "UserRepo", "methods": ["find"], "file": "UserRepo.java", "line": 1}],
+        "dtos": [],
+        "events": [],
+    }
+    model["relations"] = {
+        "calls": [
+            {"from": "FatCtrl", "to": "UserRepo"},
+            {"from": "FatCtrl", "to": "UserService"},
+            {"from": "UserService", "to": "UserRepo"},
+        ],
+        "dependencies": [],
+    }
+    summary = _json.loads(SummaryJSONExporter().export(model))
+    html = ModernPDFAuditReportExporter()._build_html(model, summary)
+    assert "Matriz riesgo" in html
+    assert "FatCtrl" in html
+    assert "hacer primero" in html or "vigilar" in html
+
+
 def test_onboarding_python_project_has_no_spring_fabrication() -> None:
     summary = _empty_summary()
     summary["overview"] = {

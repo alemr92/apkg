@@ -66,7 +66,74 @@ class ModernPDFAuditReportExporter:
             )
         else:
             trend_line = "Sin baseline configurado: no hay tendencia que mostrar."
-        
+
+        # PDF27-02: risk×effort matrix over the same real bands the
+        # ReportLab audit uses (impact/estimated_effort derived by the
+        # summary from layer violations, heavy classes, instability).
+        # No signal → declared absence, never an invented quadrant.
+        _engine = architecture.get("insight_engine") or {}
+        _recs = [r for r in (_engine.get("recommendations") or []) if isinstance(r, dict)]
+        _rules = [r for r in (_engine.get("antipattern_rules") or []) if isinstance(r, dict)]
+
+        def _band(value: object) -> str:
+            text = str(value or "").strip().lower()
+            if any(k in text for k in ("cr\u00edtica", "alta", "alto")):
+                return "alto"
+            if "medio" in text or "media" in text:
+                return "medio"
+            return ""
+
+        def _effort(value: object) -> str:
+            import re as _re
+
+            nums = [int(n) for n in _re.findall(r"\d+", str(value or ""))]
+            if not nums:
+                return ""
+            return "alto" if max(nums) > 6 else "bajo"
+
+        _quads: dict[tuple[str, str], list[str]] = {
+            ("alto", "bajo"): [],
+            ("alto", "alto"): [],
+            ("medio", "bajo"): [],
+            ("medio", "alto"): [],
+        }
+        for _rec in _recs:
+            _rb = _band(_rec.get("impact")) or _band(_rec.get("priority"))
+            _eb = _effort(_rec.get("estimated_effort"))
+            _label = str(_rec.get("subject") or _rec.get("topic") or "").strip()
+            if _rb in ("alto", "medio") and _eb and _label:
+                _quads[(_rb, _eb)].append(_label)
+        for _rule in _rules:
+            _rb = _band(_rule.get("severity"))
+            _eb = _effort(_rule.get("estimated_effort"))
+            _label = str(_rule.get("instance") or _rule.get("pattern") or "").strip()
+            if _rb in ("alto", "medio") and _eb and _label:
+                _quads[(_rb, _eb)].append(_label)
+
+        if any(_quads.values()):
+            _quad_rows = "".join(
+                f'<tr><td class="p-3 text-xs">{_title}</td>'
+                f'<td class="p-3 text-xs">{"; ".join(_items) if _items else "\u2014"}</td></tr>'
+                for (_title, _items) in (
+                    ("Riesgo alto \u00b7 esfuerzo bajo (hacer primero)", _quads[("alto", "bajo")]),
+                    ("Riesgo alto \u00b7 esfuerzo alto (planificar)", _quads[("alto", "alto")]),
+                    ("Riesgo medio \u00b7 esfuerzo bajo (oportunidades)", _quads[("medio", "bajo")]),
+                    ("Riesgo medio \u00b7 esfuerzo alto (vigilar)", _quads[("medio", "alto")]),
+                )
+            )
+            matrix_html = f"""
+                <h3 class="text-xl font-bold text-slate-800 mt-8">Matriz riesgo&times;esfuerzo</h3>
+                <table class="w-full text-left border-collapse border border-slate-200 mt-3 rounded-lg overflow-hidden shadow-sm">
+                    <tbody class="divide-y divide-slate-100">{_quad_rows}</tbody>
+                </table>
+                <p class="text-xs text-slate-500 mt-3">Derivaci\u00f3n: impacto y banda de esfuerzo provienen de las recomendaciones del an\u00e1lisis (violaciones de capa, clases pesadas e inestabilidad); el esfuerzo se agrupa en bajo (&le;6 h) y alto (&gt;6 h) sin estimaciones adicionales.</p>
+            """
+        else:
+            matrix_html = """
+                <h3 class="text-xl font-bold text-slate-800 mt-8">Matriz riesgo&times;esfuerzo</h3>
+                <p class="text-sm text-slate-500 mt-2">Sin datos: no hay an\u00e1lisis enriquecido para priorizar.</p>
+            """
+
         risks = summary.get("risks", [])
         next_steps = summary.get("next_steps", [])
         
@@ -336,6 +403,7 @@ class ModernPDFAuditReportExporter:
                         {risks_rows or '<tr><td colspan="3" class="p-4 text-slate-400 text-center text-xs">No se detectaron riesgos activos.</td></tr>'}
                     </tbody>
                 </table>
+                {matrix_html}
             </div>
         </div>
         """
