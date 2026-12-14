@@ -222,29 +222,54 @@ def create_app() -> FastAPI:
             response.headers.setdefault(name, value)
         return response
 
-    # API routes
-    app.include_router(projects.router, prefix="/api")
-    app.include_router(analysis.router, prefix="/api")
+    # API-09: explicit versioning. /api/v1 is canonical; the legacy /api
+    # mount is kept working and marked deprecated (headers below) so old
+    # clients keep working while new integrations pin to v1 explicitly.
+    API_VERSION_PREFIX = "/api/v1"
+
+    @app.middleware("http")
+    async def mark_legacy_api_deprecated(request: Request, call_next):
+        response = await call_next(request)
+        path = request.url.path
+        if path == "/api" or (path.startswith("/api/") and not path.startswith("/api/v1/")):
+            response.headers.setdefault("Deprecation", "true")
+            response.headers.setdefault(
+                "Sunset", "Sat, 01 Jan 2028 00:00:00 GMT"
+            )
+            response.headers.setdefault(
+                "Link", f'<{API_VERSION_PREFIX}{path[len("/api"):]}>; rel="successor-version"'
+            )
+        return response
+
+    # API routes (mounted twice: canonical v1 + legacy unversioned alias)
+    _api_routers = [
+        projects.router,
+        analysis.router,
+        exports.router,
+        git_routes.router,
+        integrations.router,
+        ai.router,
+        audit.router,
+        analysis_ext_router,
+        vulnerabilities_router,
+        architecture_views_router,
+        capabilities_router,
+        report_schedules.router,
+        analysis_schedules.router,
+        backup_routes.router,
+        workspaces.router,
+    ]
+    for _router in _api_routers:
+        app.include_router(_router, prefix=API_VERSION_PREFIX)
+        app.include_router(_router, prefix="/api")
     app.include_router(analysis.ws_router)
-    app.include_router(exports.router, prefix="/api")
-    app.include_router(git_routes.router, prefix="/api")
-    app.include_router(integrations.router, prefix="/api")
-    app.include_router(ai.router, prefix="/api")
-    app.include_router(audit.router, prefix="/api")
-    app.include_router(analysis_ext_router, prefix="/api")
-    app.include_router(vulnerabilities_router, prefix="/api")
-    app.include_router(architecture_views_router, prefix="/api")
-    app.include_router(capabilities_router, prefix="/api")
-    app.include_router(report_schedules.router, prefix="/api")
-    app.include_router(analysis_schedules.router, prefix="/api")
-    app.include_router(backup_routes.router, prefix="/api")
-    app.include_router(workspaces.router, prefix="/api")
 
     class HealthResponse(BaseModel):
         status: str
         version: str
 
     @app.get("/api/health", response_model=HealthResponse)
+    @app.get("/api/v1/health", response_model=HealthResponse)
     def health():
         return {"status": "ok", "version": APKG_VERSION}
 
@@ -260,6 +285,7 @@ def create_app() -> FastAPI:
         disk_free_mb: float | None
 
     @app.get("/api/ready", response_model=ReadyResponse)
+    @app.get("/api/v1/ready", response_model=ReadyResponse)
     def ready():
         import shutil
         import sqlite3

@@ -48,7 +48,7 @@ export async function isStaticMode(): Promise<boolean> {
     const timeoutId = setTimeout(() => controller.abort(), 2000); // 2 second timeout
     
     try {
-      const response = await fetch('/api/health', {
+      const response = await fetch('/api/v1/health', {
         method: 'GET',
         signal: controller.signal,
         headers: { Accept: 'application/json' },

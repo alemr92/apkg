@@ -242,7 +242,9 @@ declare global {
   }
 }
 
-const API_BASE = window.electronAPI?.apiBaseUrl || import.meta.env.VITE_API_URL || '/api';
+// API-09: pin to the explicit v1 surface; legacy /api remains supported
+// server-side but is deprecated. VITE_API_URL / Electron still override.
+const API_BASE = window.electronAPI?.apiBaseUrl || import.meta.env.VITE_API_URL || '/api/v1';
 const API_TOKEN = (import.meta.env.VITE_APKG_API_TOKEN || '').trim();
 
 function authHeaders(): Record<string, string> {
