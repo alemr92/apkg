@@ -54,6 +54,26 @@ MCP_TOOLS: list[dict[str, Any]] = [
     },
 ]
 
+# INT27-09: v1 aliases (roadmap 24 naming) for the same real tools.
+# Canonical `apkg_*` names keep working; aliases never invent behavior.
+TOOL_ALIASES: dict[str, str] = {
+    "check_gate": "apkg_quality_gate",
+    "get_findings": "apkg_solid_violations",
+}
+
+
+def _with_aliases(tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    by_name = {tool["name"]: tool for tool in tools}
+    extended = list(tools)
+    for alias, canonical in TOOL_ALIASES.items():
+        source = by_name.get(canonical)
+        if source is not None:
+            extended.append({**source, "name": alias})
+    return extended
+
+
+MCP_TOOLS_WITH_ALIASES = _with_aliases(MCP_TOOLS)
+
 
 def _compute_blast_radius(model: dict[str, Any], entity_name: str) -> list[dict[str, Any]]:
     calls = (model.get("relations") or {}).get("calls") or []
@@ -160,10 +180,10 @@ def handle_mcp_request(
         }
 
     if method == "tools/list":
-        return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": MCP_TOOLS}}
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": MCP_TOOLS_WITH_ALIASES}}
 
     if method == "tools/call":
-        name = params.get("name")
+        name = TOOL_ALIASES.get(str(params.get("name")), params.get("name"))
         args = params.get("arguments") or {}
         project_id = str(args.get("project_id") or "")
         model = mgr.load_model(project_id) if project_id else None

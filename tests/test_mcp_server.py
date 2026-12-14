@@ -36,11 +36,14 @@ def test_mcp_server_tools_and_blast_radius(tmp_path: Path):
 
     tools_resp = handle_mcp_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, manager)
     tool_names = {t["name"] for t in tools_resp["result"]["tools"]}
+    # INT27-09: canonical tools plus declared v1 aliases.
     assert tool_names == {
         "apkg_quality_gate",
         "apkg_solid_violations",
         "apkg_blast_radius",
         "apkg_export_sarif",
+        "check_gate",
+        "get_findings",
     }
 
     blast_resp = handle_mcp_request(

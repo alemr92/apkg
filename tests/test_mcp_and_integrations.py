@@ -59,7 +59,8 @@ def test_mcp_tools_list_and_all_four_calls() -> None:
     mgr = _FakeManager(_sample_model())
     listed = handle_mcp_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, manager=mgr)
     names = {t["name"] for t in listed["result"]["tools"]}
-    assert names == {t["name"] for t in MCP_TOOLS}
+    # Canonical tools plus INT27-09 v1 aliases (same implementations).
+    assert names == {t["name"] for t in MCP_TOOLS} | {"check_gate", "get_findings"}
 
     for tool_name, args in (
         ("apkg_quality_gate", {"project_id": "p1"}),
