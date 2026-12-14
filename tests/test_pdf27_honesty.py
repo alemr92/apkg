@@ -166,6 +166,46 @@ def test_summary_overview_prose_translates_to_english() -> None:
         assert "Los " not in takeaway
 
 
+def test_onboarding_first_safe_change_picks_least_coupled_real_file() -> None:
+    summary = _empty_summary()
+    summary["overview"] = {
+        "project_name": "demo-py",
+        "language": "Python",
+        "build_tool": "pip",
+        "frameworks": [],
+    }
+    summary["entities"] = {
+        "controllers": [],
+        "services": [
+            {
+                "name": "HeavyService",
+                "file": "src/heavy.py",
+                "line": 10,
+                "fields": [{"name": "a"}, {"name": "b"}, {"name": "c"}],
+                "dependencies": ["X", "Y"],
+                "coupling_metrics": {"cbo": 9},
+            },
+            {
+                "name": "LightService",
+                "file": "src/light.py",
+                "line": 3,
+                "fields": [],
+                "dependencies": [],
+                "coupling_metrics": {"cbo": 0},
+            },
+        ],
+        "repositories": [],
+        "dtos": [],
+    }
+    html = PDFOnboardingReportExporter()._build_html(_empty_model(), summary)
+    assert "Primer cambio seguro" in html
+    assert "src/light.py:3" in html
+    # The suggestion line itself names the least-coupled component only.
+    suggestion = next(line for line in html.splitlines() if "Componente sugerido" in line)
+    assert "LightService" in suggestion
+    assert "HeavyService" not in suggestion
+
+
 def test_onboarding_python_project_has_no_spring_fabrication() -> None:
     summary = _empty_summary()
     summary["overview"] = {

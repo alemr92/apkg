@@ -137,6 +137,38 @@ class PDFOnboardingReportExporter:
             )
         )
 
+        # PDF27-01: first safe change = least-coupled real component
+        # (dependencies + coupling from the model; ties → first with file).
+        def _coupling_of(entity: dict[str, Any]) -> int:
+            metrics = entity.get("coupling_metrics") or {}
+            try:
+                total = int(metrics.get("cbo") or 0)
+            except (TypeError, ValueError):
+                total = 0
+            total += len(entity.get("dependencies") or [])
+            total += len(entity.get("fields") or [])
+            return total
+
+        _candidates = [
+            ent
+            for group in (controllers, services, repositories, dtos)
+            for ent in (group or [])
+            if isinstance(ent, dict) and ent.get("name") and ent.get("file")
+        ]
+        if _candidates:
+            _safest = min(_candidates, key=lambda e: (_coupling_of(e), str(e.get("name"))))
+            _safe_file = sanitize_for_html(str(_safest.get("file")))
+            _safe_line = _safest.get("line") or "—"
+            _safe_name = sanitize_for_html(str(_safest.get("name")))
+            _first_change_html = (
+                f'<p class="text-xs">Componente sugerido: <strong>{_safe_name}</strong> '
+                f'(<code class="font-mono">{_safe_file}:{_safe_line}</code>).</p>'
+            )
+        else:
+            _first_change_html = (
+                '<p class="text-xs">Sin datos: el modelo no registró componentes con fichero.</p>'
+            )
+
         # Load dynamic diagrams
         from apkg.exporters.mermaid_exporter import _architecture_diagram, _class_diagram, _entity_relationship_diagram
         arch_lines = _architecture_diagram(model)
@@ -296,11 +328,16 @@ class PDFOnboardingReportExporter:
                         <li>Explicar las métricas de acoplamiento, cohesión y SonarLint a respetar.</li>
                     </ul>
                 </div>
-                <h3 class="text-xl font-bold text-slate-800 mt-6">Primeros pasos sugeridos</h3>
+                <h3 class="text-xl font-bold text-slate-800 mt-6">Primer cambio seguro</h3>
+                <p>
+                    Empieza por el componente menos acoplado del modelo: es el cambio con menor superficie de
+                    regresión y el que mejor enseña el flujo real del sistema antes de tocar piezas centrales.
+                </p>
+                {_first_change_html}
                 <ul class="space-y-2 text-xs">
                     <li><strong>1.</strong> Revisa el resumen ejecutivo y el mapa de componentes de esta guía.</li>
-                    <li><strong>2.</strong> Explora los controladores y servicios detectados en el modelo (fichero:línea en el catálogo).</li>
-                    <li><strong>3.</strong> Haz un primer cambio acotado en el componente menos acoplado y re-ejecuta el análisis.</li>
+                    <li><strong>2.</strong> Abre el fichero indicado arriba y sigue una llamada real hasta su servicio/repositorio.</li>
+                    <li><strong>3.</strong> Haz un cambio acotado allí y re-ejecuta el análisis para verificar el delta.</li>
                 </ul>
             </div>
         </div>
