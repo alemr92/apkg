@@ -5,6 +5,13 @@ from typing import Any, Callable
 
 from .c_parser import CParser
 from .cpp_parser import CppParser
+from .generic_tree_sitter_parser import (
+    csharp_parser,
+    kotlin_parser,
+    php_parser,
+    ruby_parser,
+    swift_parser,
+)
 from .go_parser import GoParser
 from .java_parser import JavaParser
 from .python_parser import PythonParser
@@ -64,6 +71,19 @@ class LanguageRegistry:
 				"factory": CppParser,
 				"extensions": (".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx"),
 			}
+		# LANG27 queue (2027): Kotlin/C#/PHP/Ruby/Swift on the shared
+		# generic tree-sitter driver. Same degradation contract: a
+		# missing grammar package yields the empty payload, never a crash.
+		if "kotlin" not in self._entries:
+			self._entries["kotlin"] = {"factory": kotlin_parser, "extensions": (".kt", ".kts")}
+		if "csharp" not in self._entries:
+			self._entries["csharp"] = {"factory": csharp_parser, "extensions": (".cs",)}
+		if "php" not in self._entries:
+			self._entries["php"] = {"factory": php_parser, "extensions": (".php",)}
+		if "ruby" not in self._entries:
+			self._entries["ruby"] = {"factory": ruby_parser, "extensions": (".rb",)}
+		if "swift" not in self._entries:
+			self._entries["swift"] = {"factory": swift_parser, "extensions": (".swift",)}
 
 	def register(
 		self,
@@ -131,4 +151,9 @@ __all__ = [
 	"PythonParser",
 	"RustParser",
 	"TypeScriptParser",
+	"csharp_parser",
+	"kotlin_parser",
+	"php_parser",
+	"ruby_parser",
+	"swift_parser",
 ]

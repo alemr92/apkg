@@ -306,7 +306,9 @@ def test_registry_covers_new_languages_and_extensions() -> None:
     assert isinstance(registry.get_parser("cpp"), CppParser)
     # Unknown languages fall back to JavaParser (documented contract);
     # extension routing is by suffix lookup used by the scanner.
-    assert registry.supports("kotlin") is False
+    # LANG27 queue: Kotlin joined the registry on the generic driver.
+    assert registry.supports("kotlin") is True
+    assert registry.supports("cobol") is False
 
 
 def test_detector_recognizes_new_languages(tmp_path: Path) -> None:
