@@ -84,7 +84,9 @@ def test_export_route_declares_language_and_rejects_unsupported(tmp_path, monkey
     )
     monkeypatch.setattr(exports_routes, "_manager", manager)
     monkeypatch.setattr(
-        exports_routes, "_generate_pdf", lambda model, kind, lang="es": b"%PDF-1.4 fake"
+        exports_routes,
+        "_generate_pdf",
+        lambda model, kind, lang="es", template=None: b"%PDF-1.4 fake",
     )
 
     app = FastAPI()

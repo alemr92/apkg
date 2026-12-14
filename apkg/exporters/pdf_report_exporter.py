@@ -877,7 +877,12 @@ def _entity_detail_block(item: dict[str, Any], kind_label: str) -> list[Any]:
 
 
 def _cover_story(
-    overview: dict[str, Any], traceability: dict[str, Any], architecture: dict[str, Any] = None
+    overview: dict[str, Any],
+    traceability: dict[str, Any],
+    architecture: dict[str, Any] = None,
+    *,
+    title_override: str | None = None,
+    subtitle_override: str | None = None,
 ) -> list[Any]:
     # Banda de color en la parte superior de la portada
     header = Table(
@@ -907,8 +912,12 @@ def _cover_story(
         header,
         Spacer(1, 10),
         Paragraph(_escape(t(PAGE_TITLE)), STYLES["cover_subtitle"]),
-        Paragraph(_escape(overview["project_name"]), STYLES["cover_title"]),
-        Paragraph(_escape(overview["summary"]), STYLES["cover_body"]),
+        Paragraph(
+            _escape(title_override or overview["project_name"]), STYLES["cover_title"]
+        ),
+        Paragraph(
+            _escape(subtitle_override or overview["summary"]), STYLES["cover_body"]
+        ),
         Spacer(1, 6),
         _key_value_table(
             [
@@ -4066,7 +4075,12 @@ def _data_flows_story(model: dict[str, Any], summary: dict[str, Any]) -> list[An
     return story
 
 
-def _build_story(model: dict[str, Any], summary: dict[str, Any]) -> list[Any]:
+def _build_story(
+    model: dict[str, Any],
+    summary: dict[str, Any],
+    *,
+    template: dict[str, Any] | None = None,
+) -> list[Any]:
     overview = summary["overview"]
     architecture = summary["architecture"]
     communications = summary["communications"]
@@ -4077,65 +4091,129 @@ def _build_story(model: dict[str, Any], summary: dict[str, Any]) -> list[Any]:
     next_steps = summary["next_steps"]
     legend = summary["visual_legend"]
 
+    # EXP-04: section selection from the resolved template (default=all).
+    # No template (or no sections key) renders the historic full report.
+    from apkg.exporters.report_template import ONBOARDING_SECTIONS, filter_sections
+
+    _sections = list((template or {}).get("sections") or [])
+    wanted = set(filter_sections(_sections) if _sections else ONBOARDING_SECTIONS)
+
+    def _wanted(*names: str) -> bool:
+        return any(name in wanted for name in names)
+
     story: list[Any] = []
-    story.extend(_cover_story(overview, traceability, architecture))
-    story.extend(_toc_story(summary["toc"]))
-    story.extend(_executive_summary_story(overview, communications, architecture))
-    story.extend(_intro_story(overview))
-    story.extend(_map_story(document_map))
-    story.extend(_methodology_story())
-    story.extend(_architecture_overview_story(summary))
-    story.extend(_architecture_story(architecture))
-    story.extend(_score_story(architecture))
-    story.extend(_smells_story(architecture))
-    story.extend(_insights_story(architecture))
+    if _wanted("cover"):
+        story.extend(
+            _cover_story(
+                overview,
+                traceability,
+                architecture,
+                title_override=(template or {}).get("title_override"),
+                subtitle_override=(template or {}).get("subtitle_override"),
+            )
+        )
+    if _wanted("toc"):
+        story.extend(_toc_story(summary["toc"]))
+    if _wanted("executive_summary"):
+        story.extend(_executive_summary_story(overview, communications, architecture))
+    if _wanted("intro"):
+        story.extend(_intro_story(overview))
+    if _wanted("map"):
+        story.extend(_map_story(document_map))
+    if _wanted("methodology"):
+        story.extend(_methodology_story())
+    if _wanted("architecture_overview"):
+        story.extend(_architecture_overview_story(summary))
+    if _wanted("architecture"):
+        story.extend(_architecture_story(architecture))
+    if _wanted("score"):
+        story.extend(_score_story(architecture))
+    if _wanted("smells"):
+        story.extend(_smells_story(architecture))
+    if _wanted("insights"):
+        story.extend(_insights_story(architecture))
     # Add advanced metrics section (cohesion/coupling)
-    story.extend(render_advanced_metrics_section(model))
-    story.extend(_flows_story(model))
-    story.extend(_charts_story(model))
-    story.extend(_communication_story(communications))
-    story.extend(_entities_story(entities))
+    if _wanted("advanced_metrics"):
+        story.extend(render_advanced_metrics_section(model))
+    if _wanted("flows"):
+        story.extend(_flows_story(model))
+    if _wanted("charts"):
+        story.extend(_charts_story(model))
+    if _wanted("communication"):
+        story.extend(_communication_story(communications))
+    if _wanted("entities"):
+        story.extend(_entities_story(entities))
     entity_insights = architecture.get("entity_insights", []) or []
-    story.extend(
-        _entity_group_story(model, entities.get("controllers", []), "controllers", t("Controladores"), entity_insights)
-    )
-    story.extend(_entity_group_story(model, entities.get("services", []), "services", t("Servicios"), entity_insights))
-    story.extend(
-        _entity_group_story(model, entities.get("repositories", []), "repositories", t("Repositorios"), entity_insights)
-    )
-    story.extend(_entity_group_story(model, entities.get("dtos", []), "dtos", "DTOs", entity_insights))
-    story.extend(_data_models_story(model, summary))
-    story.extend(_exception_handling_story(model))
+    if _wanted("entity_groups"):
+        story.extend(
+            _entity_group_story(model, entities.get("controllers", []), "controllers", t("Controladores"), entity_insights)
+        )
+        story.extend(_entity_group_story(model, entities.get("services", []), "services", t("Servicios"), entity_insights))
+        story.extend(
+            _entity_group_story(model, entities.get("repositories", []), "repositories", t("Repositorios"), entity_insights)
+        )
+        story.extend(_entity_group_story(model, entities.get("dtos", []), "dtos", "DTOs", entity_insights))
+    if _wanted("data_models"):
+        story.extend(_data_models_story(model, summary))
+    if _wanted("exception_handling"):
+        story.extend(_exception_handling_story(model))
     # Eventos (si el an\u00e1lisis los detect\u00f3)
     _events = entities.get("events", [])
-    if _events:
+    if _events and _wanted("entity_groups"):
         story.extend(_entity_group_story(model, _events, "events", "Eventos"))
-    story.extend(_catalog_story(communications))
-    story.extend(_data_flows_story(model, summary))
-    story.extend(_configuration_story(model))
-    story.extend(_testing_story(model))
-    story.extend(_onboarding_story(summary))
-    story.extend(_appendices_story(summary, model))
-    story.extend(_conclusions_story(overview, architecture))
-    story.extend(_glossary_story(summary))
-    story.extend(_traceability_story(traceability))
-    story.extend(_risks_story(risks))
-    story.extend(_next_steps_story(next_steps))
-    story.extend(_cta_story(next_steps))
-    story.extend(_legend_story(legend))
+    if _wanted("catalog"):
+        story.extend(_catalog_story(communications))
+    if _wanted("data_flows"):
+        story.extend(_data_flows_story(model, summary))
+    if _wanted("configuration"):
+        story.extend(_configuration_story(model))
+    if _wanted("testing"):
+        story.extend(_testing_story(model))
+    if _wanted("onboarding"):
+        story.extend(_onboarding_story(summary))
+    if _wanted("appendices"):
+        story.extend(_appendices_story(summary, model))
+    if _wanted("conclusions"):
+        story.extend(_conclusions_story(overview, architecture))
+    if _wanted("glossary"):
+        story.extend(_glossary_story(summary))
+    if _wanted("traceability"):
+        story.extend(_traceability_story(traceability))
+    if _wanted("risks"):
+        story.extend(_risks_story(risks))
+    if _wanted("next_steps"):
+        story.extend(_next_steps_story(next_steps))
+    if _wanted("cta"):
+        story.extend(_cta_story(next_steps))
+    if _wanted("legend"):
+        story.extend(_legend_story(legend))
     return story
 
 
 @dataclass(frozen=True, slots=True)
 class PDFReportExporter:
-    def export(self, model: dict[str, Any], *, language: str | None = None) -> bytes:
+    def export(
+        self,
+        model: dict[str, Any],
+        *,
+        language: str | None = None,
+        template: dict[str, Any] | str | None = None,
+    ) -> bytes:
         # EXP-02b: honor an explicit language or the active context (the API
         # wraps generation in pdf_language_context). Default stays es.
+        # EXP-04: `template` selects sections/cover overrides; None = default.
+        from apkg.exporters.report_template import resolve_template
+
+        resolved = resolve_template(template) if isinstance(template, str) else template
+        if resolved is not None and not isinstance(template, dict):
+            resolved = resolve_template(str(template)) if template else None
         lang = language or current_report_language()
         with pdf_language_context(lang):
-            return self._export_translated(model)
+            return self._export_translated(model, template=resolved)
 
-    def _export_translated(self, model: dict[str, Any]) -> bytes:
+    def _export_translated(
+        self, model: dict[str, Any], *, template: dict[str, Any] | None = None
+    ) -> bytes:
         summary = _summary(model)
         buffer = BytesIO()
         toc = TableOfContents()
@@ -4187,7 +4265,7 @@ class PDFReportExporter:
         )
 
         summary["toc"] = toc
-        story = _build_story(model, summary)
+        story = _build_story(model, summary, template=template)
         doc.multiBuild(story, onFirstPage=_footer, onLaterPages=_footer)
         return buffer.getvalue()
 

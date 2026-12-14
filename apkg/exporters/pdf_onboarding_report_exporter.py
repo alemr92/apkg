@@ -28,10 +28,27 @@ logger = logging.getLogger(__name__)
 class PDFOnboardingReportExporter:
     """Generates a professional onboarding PDF guide for developers."""
 
-    def export(self, model: dict[str, Any], *, language: str | None = None) -> bytes:
+    def export(
+        self,
+        model: dict[str, Any],
+        *,
+        language: str | None = None,
+        template: dict[str, Any] | str | None = None,
+    ) -> bytes:
         """Generate the onboarding PDF, using Playwright only when requested."""
         lang = language or current_report_language()
         with pdf_language_context(lang):
+            # EXP-04: an explicit template selects sections/cover copy that
+            # only the ReportLab story implements; the HTML handbook cannot
+            # honor it, so force ReportLab (logged) instead of ignoring it.
+            if template is not None and modern_pdf_requested():
+                logger.warning(
+                    "report template requested with the modern PDF renderer active; "
+                    "using the ReportLab renderer instead"
+                )
+                from .pdf_report_exporter import PDFReportExporter
+
+                return PDFReportExporter().export(model, language=lang, template=template)
             # EXP-02b: the Playwright HTML handbook is Spanish-only; under
             # lang=en force the translated ReportLab path (logged) instead
             # of labeling Spanish HTML as English.
@@ -42,7 +59,7 @@ class PDFOnboardingReportExporter:
                 )
                 from .pdf_report_exporter import PDFReportExporter
 
-                return PDFReportExporter().export(model, language=lang)
+                return PDFReportExporter().export(model, language=lang, template=template)
             if modern_pdf_requested():
                 try:
                     summary = json.loads(SummaryJSONExporter().export(model))
@@ -62,7 +79,7 @@ class PDFOnboardingReportExporter:
 
             from .pdf_report_exporter import PDFReportExporter
 
-            return PDFReportExporter().export(model, language=lang)
+            return PDFReportExporter().export(model, language=lang, template=template)
 
     def _build_html(self, model: dict[str, Any], summary: dict[str, Any]) -> str:
         overview = summary.get("overview", {})

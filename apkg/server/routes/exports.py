@@ -39,16 +39,19 @@ class ExportRequest(BaseModel):
     optional Playwright renderer and would let the PDF diverge from the
     evidence stored for the analyzed project.
 
-    ``lang`` selects the report language (EXP-02): only languages with real
-    translated copy are accepted — currently ``es`` (see
-    ``exporters.report_locale``); anything else is a 422, not a silently
-    mislabeled Spanish document.
+    ``lang`` selects the report language (EXP-02/02b): ``es``/``en`` are
+    accepted (others are a 422). ``template``/``template_name`` (EXP-04)
+    select an editable report template by inline data or builtin/file
+    name; it only affects the onboarding ReportLab report (section
+    selection + cover overrides) and is validated before generation.
     """
 
     model_config = ConfigDict(extra="forbid")
 
     type: Literal["audit", "onboarding", "technical"] = "onboarding"
     lang: str = "es"
+    template: dict | None = None
+    template_name: str | None = None
 
 
 class ReportRecord(BaseModel):
@@ -122,7 +125,18 @@ def export_pdf(
         idem_key = normalize_key(idempotency_key)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    idem_fingerprint = fingerprint_payload({"type": body.type, "lang": body.lang}) if idem_key else None
+    idem_fingerprint = (
+        fingerprint_payload(
+            {
+                "type": body.type,
+                "lang": body.lang,
+                "template": body.template,
+                "template_name": body.template_name,
+            }
+        )
+        if idem_key
+        else None
+    )
     project = _manager.get_project(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
@@ -141,6 +155,19 @@ def export_pdf(
         language = normalize_report_language(body.lang)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    # EXP-04: resolve/validate the template before any generation so a bad
+    # template is a 422, never a silently-shortened report.
+    resolved_template: dict | None = None
+    if body.template is not None or body.template_name is not None:
+        from apkg.exporters.report_template import ReportTemplateError, resolve_template
+
+        try:
+            resolved_template = resolve_template(
+                body.template_name, inline=body.template
+            )
+        except ReportTemplateError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     filename = f"{body.type}_report.pdf"
     output_path = exports_dir / filename
@@ -168,7 +195,10 @@ def export_pdf(
                 )
 
     try:
-        pdf_bytes = pdf_lang_metadata(_generate_pdf(model, body.type, language), language)
+        pdf_bytes = pdf_lang_metadata(
+            _generate_pdf(model, body.type, language, template=resolved_template),
+            language,
+        )
         output_path.write_bytes(pdf_bytes)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"PDF generation failed: {str(e)}")
@@ -608,8 +638,18 @@ def delete_report(report_id: str):
     return {"status": "deleted"}
 
 
-def _generate_pdf(model: dict, report_type: str, language: str = "es") -> bytes:
-    """Generate PDF bytes for the given report type and language (EXP-02b)."""
+def _generate_pdf(
+    model: dict,
+    report_type: str,
+    language: str = "es",
+    *,
+    template: dict | None = None,
+) -> bytes:
+    """Generate PDF bytes for the given report type and language (EXP-02b).
+
+    ``template`` (EXP-04) only affects the onboarding report; audit and
+    technical ignore it (their section sets are fixed by their readers).
+    """
     from apkg.exporters.report_locale import pdf_language_context
 
     with pdf_language_context(language):
@@ -620,7 +660,9 @@ def _generate_pdf(model: dict, report_type: str, language: str = "es") -> bytes:
         elif report_type == "onboarding":
             from apkg.exporters.pdf_onboarding_report_exporter import PDFOnboardingReportExporter
 
-            return PDFOnboardingReportExporter().export(model, language=language)
+            return PDFOnboardingReportExporter().export(
+                model, language=language, template=template
+            )
         elif report_type == "technical":
             from apkg.exporters.pdf_technical_report_exporter import PDFTechnicalReportExporter
 
