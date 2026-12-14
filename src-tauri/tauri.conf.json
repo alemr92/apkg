@@ -4,9 +4,9 @@
   "version": "2.6.0",
   "identifier": "dev.apkg.desktop",
   "build": {
-    "beforeDevCommand": "npm --prefix ../dashboard-ui run dev -- --host 127.0.0.1 --port 5174",
+    "beforeDevCommand": "npm --prefix C:/dev/apkg/dashboard-ui run dev -- --host 127.0.0.1 --port 5174",
     "devUrl": "http://127.0.0.1:5174",
-    "beforeBuildCommand": "npm --prefix ../dashboard-ui run build",
+    "beforeBuildCommand": "npm --prefix C:/dev/apkg/dashboard-ui run build",
     "frontendDist": "../dashboard-ui/dist"
   },
   "bundle": {
