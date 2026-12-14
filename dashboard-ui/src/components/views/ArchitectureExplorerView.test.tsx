@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDashboardStore } from '@/state/dashboardStore';
@@ -86,6 +86,23 @@ describe('ArchitectureExplorerView', () => {
     expect(await screen.findByText('OrderController')).toBeInTheDocument();
     expect(screen.getByText('Controlador')).toBeInTheDocument();
     expect(screen.getByText('Relaciones (1)')).toBeInTheDocument();
+  });
+
+  it('moves focus between nodes with arrow keys (UX27-05)', async () => {
+    renderView();
+    await screen.findByText('OrderController');
+    const nodeButtons = await screen.findAllByRole('button');
+    const firstNode = nodeButtons.find((b) => b.hasAttribute('data-node-button'));
+    expect(firstNode).toBeDefined();
+    firstNode!.focus();
+    expect(document.activeElement).toBe(firstNode);
+
+    fireEvent.keyDown(firstNode!, { key: 'ArrowDown' });
+    const ordered = Array.from(document.querySelectorAll('[data-node-button]'));
+    expect(document.activeElement).toBe(ordered[1]);
+
+    fireEvent.keyDown(ordered[1] as HTMLElement, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(firstNode);
   });
 
   it('switches the view labels to English', async () => {

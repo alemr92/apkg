@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import type { AnalysisModel } from '@/types';
 import {
   getNodeColor,
@@ -28,6 +29,22 @@ export function ExplorerNodeList({
   selectedNode,
   onDrillInto: drillInto,
 }: ExplorerNodeListProps) {
+  // UX27-05: arrow-key navigation across node buttons (roving focus).
+  const handleNodeKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    const container = event.currentTarget.closest('[data-node-list]');
+    if (!container) return;
+    const buttons = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('[data-node-button]'),
+    );
+    const nextIndex =
+      event.key === 'ArrowDown'
+        ? Math.min(index + 1, buttons.length - 1)
+        : Math.max(index - 1, 0);
+    buttons[nextIndex]?.focus();
+  };
+
   return (
     <>
             {drillStack.length > 0 && selectedNode && (
@@ -57,20 +74,22 @@ export function ExplorerNodeList({
               </div>
             )}
 
-            <div className="mt-4 space-y-1.5">
+            <div className="mt-4 space-y-1.5" data-node-list role="list">
               {visibleNodes.length === 0 ? (
                 <p className="py-4 text-center text-sm text-[var(--muted-foreground)]">
                   {t.get('architectureExplorerView.noElements')}
                 </p>
               ) : (
-                visibleNodes.map((node) => {
+                visibleNodes.map((node, index) => {
                   const label = resolveNodeLabel(node, _model, t);
                   const color = getNodeColor(node.type);
                   return (
                     <button
                       key={node.id}
                       type="button"
+                      data-node-button
                       onClick={() => drillInto(node)}
+                      onKeyDown={(e) => handleNodeKeyDown(e, index)}
                       className="flex w-full items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-2.5 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)]"
                       style={{ borderLeft: `3px solid ${color}` }}
                     >
