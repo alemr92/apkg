@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Line, LineChart } from 'recharts';
 import type { AnalysisModel, TimelineEntry } from '@/types';
 import { useTranslation } from '@/hooks/useTranslation';
-import { downsampleByValue, downsampleNote } from '@/lib/downsample';
+import { downsampleNote } from '@/lib/downsample';
+import { useDownsampledByValue } from '@/hooks/useDownsampledByValue';
 
 const MAX_CHART_POINTS = 200;
 
@@ -46,11 +47,8 @@ export function TrendsChart({ model, timeline }: TrendsChartProps) {
     }));
   }, [timeline]);
 
-  // PERF-05: bound rendered points on long histories (real points only).
-  const chartSeries = useMemo(
-    () => downsampleByValue(series, 'complexity', MAX_CHART_POINTS),
-    [series],
-  );
+  // PERF-05/FE-08: bound rendered points off-thread (real points only).
+  const chartSeries = useDownsampledByValue(series, 'complexity', MAX_CHART_POINTS);
   const downsampledNote = downsampleNote(series.length, chartSeries.length);
 
   const current = useMemo(() => {

@@ -14,7 +14,8 @@ import type { TimelineEntry } from '@/types';
 import { PremiumCard, SectionHeader } from '@/components/premium';
 import { useTranslation } from '@/hooks/useTranslation';
 import { buildDimensionTrends, buildLayerTrends, layerDelta } from '@/lib/trends';
-import { downsampleByValue, downsampleNote } from '@/lib/downsample';
+import { downsampleNote } from '@/lib/downsample';
+import { useDownsampledByValue } from '@/hooks/useDownsampledByValue';
 
 const MAX_CHART_POINTS = 200;
 
@@ -67,8 +68,8 @@ export function DimensionTrends({ timeline = [] }: DimensionTrendsProps) {
     maintainability: point.maintainability,
     cohesion: point.cohesion,
   }));
-  // PERF-05: bound rendered points on long histories (real points only).
-  const chartData = downsampleByValue(allChartData, 'complexity', MAX_CHART_POINTS);
+  // PERF-05/FE-08: bound rendered points off-thread (real points only).
+  const chartData = useDownsampledByValue(allChartData, 'complexity', MAX_CHART_POINTS);
   const downsampledNote = downsampleNote(allChartData.length, chartData.length);
 
   return (

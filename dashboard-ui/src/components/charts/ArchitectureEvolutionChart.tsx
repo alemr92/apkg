@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import type { TimelineEntry } from '@/types';
 import type { Summary } from '@/types';
-import { downsampleByValue, downsampleNote } from '@/lib/downsample';
+import { downsampleNote } from '@/lib/downsample';
+import { useDownsampledByValue } from '@/hooks/useDownsampledByValue';
 
 const MAX_CHART_POINTS = 200;
 
@@ -31,11 +32,8 @@ export function ArchitectureEvolutionChart({ timeline, summary }: ArchitectureEv
     return [];
   }, [timeline]);
 
-  // PERF-05: keep rendering bounded on long histories (points are real).
-  const chartData = useMemo(
-    () => downsampleByValue(allPoints, 'score', MAX_CHART_POINTS),
-    [allPoints],
-  );
+  // PERF-05/FE-08: keep rendering bounded off-thread (points are real).
+  const chartData = useDownsampledByValue(allPoints, 'score', MAX_CHART_POINTS);
   const downsampledNote = downsampleNote(allPoints.length, chartData.length);
 
   const stats = useMemo(() => {
