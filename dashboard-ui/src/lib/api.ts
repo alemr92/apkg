@@ -14,6 +14,15 @@ import { normalizeAnalysisStatus } from './analysisStatus';
 // return it today.
 export type Project = ProjectResponse & { language?: string };
 
+/** Named APKG home from WS-13 (`GET /workspaces`); `active` flags the current one. */
+export interface Workspace {
+  id: string;
+  name: string;
+  path: string;
+  created_at: string;
+  active: boolean;
+}
+
 export interface AnalysisStatus {
   status: 'running' | 'completed' | 'failed' | 'pending';
   /** Human-readable current step text (AN-19). */
@@ -301,6 +310,13 @@ async function apiFetch<T = unknown>(endpoint: string, options: RequestInit = {}
 export const api = {
   // Projects
   getProjects: () => apiFetch<Project[]>('/projects'),
+
+  /** Named APKG homes (WS-13) with the active one flagged. */
+  getWorkspaces: () => apiFetch<Workspace[]>('/workspaces'),
+
+  /** Switch the active workspace home (server-side registry). */
+  activateWorkspace: (workspaceId: string) =>
+    apiFetch<Workspace>(`/workspaces/${workspaceId}/activate`, { method: 'POST' }),
   
   getProject: (id: string) => apiFetch<Project>(`/projects/${id}`),
   

@@ -20,6 +20,8 @@ export type FilterPatch =
 export interface DashboardState {
   theme: ThemeMode;
   locale: LocaleCode;
+  /** WS-13 workspace whose locale preference applies; null = global only. */
+  activeWorkspaceId: string | null;
   accentColor: AccentColor;
   drawerOpen: boolean;
   mobileSidebarOpen: boolean;
@@ -35,6 +37,8 @@ export interface DashboardState {
 export interface DashboardActions {
   setTheme: (theme: ThemeMode) => void;
   setLocale: (locale: LocaleCode) => void;
+  /** I18N27-02: apply the saved locale for a workspace (or the global one). */
+  setActiveWorkspaceId: (workspaceId: string | null) => void;
   setAccentColor: (accentColor: AccentColor) => void;
   toggleTheme: () => void;
   setDrawerOpen: (drawerOpen: boolean) => void;
@@ -141,9 +145,9 @@ export function applyThemeAttribute(theme: ThemeMode): void {
   root.classList.toggle('light', theme === 'light');
 }
 
-function readInitialState(): Pick<DashboardState, 'theme' | 'locale' | 'accentColor'> {
+function readInitialState(): Pick<DashboardState, 'theme' | 'locale' | 'activeWorkspaceId' | 'accentColor'> {
   if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
-    return { theme: 'light', locale: 'es', accentColor: 'gold' };
+    return { theme: 'light', locale: 'es', activeWorkspaceId: null, accentColor: 'gold' };
   }
   // DS27-01: warm light is the default identity (explicit saved 'dark' wins);
   // the locale follows the browser when no preference is saved.
@@ -151,6 +155,7 @@ function readInitialState(): Pick<DashboardState, 'theme' | 'locale' | 'accentCo
   return {
     theme: normalizeTheme(localStorage.getItem('theme')),
     locale: savedLocale ? normalizeLocale(savedLocale) : detectBrowserLocale(),
+    activeWorkspaceId: null,
     accentColor: normalizeAccent(localStorage.getItem('accent')),
   };
 }
@@ -184,8 +189,25 @@ export const useDashboardStore = create<DashboardStore>((set, get) => ({
   setLocale: (locale) => {
     if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
       localStorage.setItem('locale', locale);
+      // I18N27-02: remember the choice per active workspace as well, so
+      // switching workspaces restores each workspace's own language.
+      const workspaceId = get().activeWorkspaceId;
+      if (workspaceId) {
+        localStorage.setItem(`locale:${workspaceId}`, locale);
+      }
     }
     set({ locale });
+  },
+  setActiveWorkspaceId: (workspaceId) => {
+    let locale: LocaleCode | undefined;
+    if (typeof window !== 'undefined' && typeof localStorage !== 'undefined' && workspaceId) {
+      const saved = localStorage.getItem(`locale:${workspaceId}`);
+      if (saved) locale = normalizeLocale(saved);
+    }
+    set((state) => ({
+      activeWorkspaceId: workspaceId,
+      locale: locale ?? state.locale,
+    }));
   },
   setAccentColor: (accentColor) => {
     if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {

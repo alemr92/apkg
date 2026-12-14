@@ -1,7 +1,8 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { api, type Project } from '@/lib/api';
+import { useDashboardStore } from '@/state/dashboardStore';
 import { FolderGit2, Plus, Search, X } from 'lucide-react';
 import { WorkspaceLayout } from '@/components/layout/WorkspaceLayout';
 import { ProjectCard } from '@/components/projects/ProjectCard';
@@ -53,6 +54,21 @@ export function ProjectsPage() {
     queryFn: () => api.getProjects(),
     enabled: !isStatic,
   });
+
+  // WS-13/I18N27-02: show the active workspace from the real registry and
+  // feed the per-workspace locale. On any API failure nothing is shown
+  // and the global locale keeps applying (never a fake workspace name).
+  const { data: workspaces } = useQuery({
+    queryKey: ['workspaces'],
+    queryFn: () => api.getWorkspaces(),
+    enabled: !isStatic,
+    retry: false,
+  });
+  const activeWorkspace = workspaces?.find((w) => w.active) ?? null;
+  const setActiveWorkspaceId = useDashboardStore((s) => s.setActiveWorkspaceId);
+  useEffect(() => {
+    setActiveWorkspaceId(activeWorkspace?.id ?? null);
+  }, [activeWorkspace?.id, setActiveWorkspaceId]);
 
   const allProjects = isStatic ? staticProjects : projects.filter((p) => p.id !== 'no-project');
 
@@ -142,6 +158,11 @@ export function ProjectsPage() {
               {t.get('projectsPage.title')}
             </h1>
             <p className="text-sm text-[var(--muted-foreground)] mt-1">{subtitle}</p>
+            {activeWorkspace && (
+              <p className="mt-1 text-xs font-semibold text-[var(--teal)]" role="status">
+                {t.replace(t.get('projectsPage.activeWorkspace'), { name: activeWorkspace.name })}
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative">

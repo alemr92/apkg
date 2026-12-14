@@ -1206,6 +1206,7 @@ export const translations = {
       importing: 'Importando…',
       importFailed: 'No se pudo importar el repositorio.',
       close: 'Cerrar',
+      activeWorkspace: 'Espacio activo: {name}',
     },
     reportsPage: {
       title: 'Informes',
@@ -3247,6 +3248,7 @@ export const translations = {
       importing: 'Importing…',
       importFailed: 'Could not import the repository.',
       close: 'Close',
+      activeWorkspace: 'Active workspace: {name}',
     },
     reportsPage: {
       title: 'Reports',

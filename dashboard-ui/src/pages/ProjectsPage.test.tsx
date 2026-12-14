@@ -5,10 +5,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useDashboardStore } from '@/state/dashboardStore';
 import { ProjectsPage } from './ProjectsPage';
 
-const { getProjects, analyzeProjectsBulk, importProjectFromUrl } = vi.hoisted(() => ({
+const { getProjects, analyzeProjectsBulk, importProjectFromUrl, getWorkspaces } = vi.hoisted(() => ({
   getProjects: vi.fn(),
   analyzeProjectsBulk: vi.fn(),
   importProjectFromUrl: vi.fn(),
+  getWorkspaces: vi.fn(),
 }));
 
 vi.mock('@/lib/api', () => ({
@@ -16,6 +17,7 @@ vi.mock('@/lib/api', () => ({
     getProjects: (...args: unknown[]) => getProjects(...args),
     analyzeProjectsBulk: (...args: unknown[]) => analyzeProjectsBulk(...args),
     importProjectFromUrl: (...args: unknown[]) => importProjectFromUrl(...args),
+    getWorkspaces: (...args: unknown[]) => getWorkspaces(...args),
   },
 }));
 
@@ -62,9 +64,12 @@ describe('ProjectsPage', () => {
     getProjects.mockReset();
     analyzeProjectsBulk.mockReset();
     importProjectFromUrl.mockReset();
+    getWorkspaces.mockReset();
     getProjects.mockResolvedValue(projects);
     analyzeProjectsBulk.mockResolvedValue({ results: [] });
     importProjectFromUrl.mockResolvedValue(projects[0]);
+    getWorkspaces.mockResolvedValue([]);
+    useDashboardStore.setState({ activeWorkspaceId: null });
     useDashboardStore.setState({ locale: 'es' });
   });
 
@@ -121,6 +126,24 @@ describe('ProjectsPage', () => {
       url: 'https://github.com/acme/demo.git',
       name: undefined,
     });
+  });
+
+  it('shows the active workspace from the registry and remembers its locale', async () => {
+    getWorkspaces.mockResolvedValue([
+      { id: 'ws-1', name: 'Estudio', path: '/home/ws-1', created_at: '2026-01-01', active: true },
+    ]);
+    renderPage();
+
+    expect(await screen.findByText('Espacio activo: Estudio')).toBeInTheDocument();
+    expect(useDashboardStore.getState().activeWorkspaceId).toBe('ws-1');
+  });
+
+  it('hides the workspace label when the registry is unavailable', async () => {
+    getWorkspaces.mockRejectedValue(new Error('offline'));
+    renderPage();
+
+    expect(await screen.findByText('spring-rest-full')).toBeInTheDocument();
+    expect(screen.queryByText(/Espacio activo/)).not.toBeInTheDocument();
   });
 
   it('shows an honest empty state when there are no projects', async () => {
