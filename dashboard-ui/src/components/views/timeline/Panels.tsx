@@ -63,7 +63,7 @@ export function VersionNode({
             border: `2px solid ${color}`,
           }}
         >
-          <GitCommit size={14} style={{ color }} aria-hidden="true" />
+          <GitCommit size={16} style={{ color }} aria-hidden="true" />
         </div>
       </div>
       <div
@@ -86,12 +86,12 @@ export function VersionNode({
           <span className="text-xs text-[var(--muted-foreground)]">/100</span>
           {delta > 0 && (
             <span className="flex items-center gap-0.5 text-xs font-semibold text-[var(--emerald)]">
-              <TrendingUp size={12} aria-hidden="true" />+{delta}
+              <TrendingUp size={16} aria-hidden="true" />+{delta}
             </span>
           )}
           {delta < 0 && (
             <span className="flex items-center gap-0.5 text-xs font-semibold text-[var(--coral)]">
-              <TrendingDown size={12} aria-hidden="true" />{delta}
+              <TrendingDown size={16} aria-hidden="true" />{delta}
             </span>
           )}
         </div>
@@ -201,7 +201,7 @@ export function HistoryPanel({
               onClick={onShowCompare}
               className="inline-flex items-center gap-1 rounded-lg bg-[var(--gold)] px-3 py-1.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90"
             >
-              <GitCompare size={13} aria-hidden="true" />
+              <GitCompare size={16} aria-hidden="true" />
               {t.get('timelineView.compare')}
             </button>
           </PremiumCard>
@@ -373,7 +373,7 @@ export function BranchesPanel({
         </div>
 
         <div className="hidden items-center justify-center p-2 text-[var(--muted-foreground)] md:flex">
-          <ArrowRight size={18} aria-hidden="true" />
+          <ArrowRight size={20} aria-hidden="true" />
         </div>
 
         <div className="flex-1 space-y-1.5">
@@ -402,9 +402,9 @@ export function BranchesPanel({
           className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--gold)] px-5 py-2.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {loading ? (
-            <RefreshCw className="animate-spin" size={13} aria-hidden="true" />
+            <RefreshCw className="animate-spin" size={16} aria-hidden="true" />
           ) : (
-            <GitCompare size={13} aria-hidden="true" />
+            <GitCompare size={16} aria-hidden="true" />
           )}
           {t.get('timelineView.compareBranches')}
         </button>
@@ -482,7 +482,7 @@ export function BranchesPanel({
 
             <PremiumCard className="flex flex-col gap-2 p-5">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--gold)]">
-                <AlertTriangle size={15} aria-hidden="true" />
+                <AlertTriangle size={16} aria-hidden="true" />
                 <span>{t.get('timelineView.mergeTitle')}</span>
               </div>
               <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">

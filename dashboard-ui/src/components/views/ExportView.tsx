@@ -266,7 +266,7 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
             >
               {isDone && (
                 <span className="absolute right-4 top-4">
-                  <CheckCircle size={18} style={{ color }} aria-hidden="true" />
+                  <CheckCircle size={20} style={{ color }} aria-hidden="true" />
                 </span>
               )}
               <span
@@ -298,7 +298,7 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
                   className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
                   style={{ background: color }}
                 >
-                  <Download size={13} aria-hidden="true" />
+                  <Download size={16} aria-hidden="true" />
                   {t.get('exportView.previewDownload')}
                 </button>
                 <button
@@ -308,7 +308,7 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
                   aria-label={`${t.get('exportView.previewLabel')}: ${label}`}
                   className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--muted)] disabled:opacity-50"
                 >
-                  <Eye size={13} aria-hidden="true" />
+                  <Eye size={16} aria-hidden="true" />
                   {t.get('exportView.previewLabel')}
                 </button>
               </span>
@@ -399,7 +399,7 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
                 }}
                 className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] hover:bg-[var(--muted)]"
               >
-                <Download size={14} aria-hidden="true" />
+                <Download size={16} aria-hidden="true" />
                 {t.get('exportView.previewDownload')}
               </button>
               <button
@@ -408,7 +408,7 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
                 onClick={() => setPreview(null)}
                 className="inline-flex items-center rounded-md border border-[var(--border)] p-1.5 text-[var(--foreground)] hover:bg-[var(--muted)]"
               >
-                <X size={14} aria-hidden="true" />
+                <X size={16} aria-hidden="true" />
               </button>
             </span>
           </div>
@@ -437,7 +437,7 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
                     onClick={() => setPreviewPage((p) => Math.max(0, p - 1))}
                     className="inline-flex items-center rounded-md border border-[var(--border)] p-1.5 disabled:opacity-40"
                   >
-                    <ChevronLeft size={14} aria-hidden="true" />
+                    <ChevronLeft size={16} aria-hidden="true" />
                   </button>
                   <span className="text-xs text-[var(--muted-foreground)]">
                     {t.replace(t.get('exportView.previewPageOf'), {
@@ -452,7 +452,7 @@ export function ExportView({ projectName, projectId, model }: ExportViewProps) {
                     onClick={() => setPreviewPage((p) => Math.min(previewPageCount - 1, p + 1))}
                     className="inline-flex items-center rounded-md border border-[var(--border)] p-1.5 disabled:opacity-40"
                   >
-                    <ChevronRight size={14} aria-hidden="true" />
+                    <ChevronRight size={16} aria-hidden="true" />
                   </button>
                 </div>
               )}

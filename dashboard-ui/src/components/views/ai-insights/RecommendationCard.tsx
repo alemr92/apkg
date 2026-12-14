@@ -70,7 +70,7 @@ export function RecommendationCard({
         <Badge severity={categoryBadge(rec.category)}>{categoryLabel(rec.category, t)}</Badge>
         {isApplied && (
           <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--emerald)]">
-            <Check size={11} aria-hidden="true" />
+            <Check size={16} aria-hidden="true" />
             {t.get('aiInsights.applied')}
           </span>
         )}
@@ -160,9 +160,9 @@ export function RecommendationCard({
           className="flex items-center gap-1 text-xs font-semibold text-[var(--gold)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
         >
           {expanded ? (
-            <ChevronDown size={13} aria-hidden="true" />
+            <ChevronDown size={16} aria-hidden="true" />
           ) : (
-            <ChevronRight size={13} aria-hidden="true" />
+            <ChevronRight size={16} aria-hidden="true" />
           )}
           {t.get('aiInsights.why')}
         </button>
@@ -269,7 +269,7 @@ export function RecommendationCard({
           className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--gold)] hover:underline"
         >
           {t.get('aiInsights.discuss')}
-          <ChevronRight size={12} aria-hidden="true" />
+          <ChevronRight size={16} aria-hidden="true" />
         </button>
       </div>
 

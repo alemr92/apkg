@@ -255,7 +255,7 @@ export function RisksView({ model }: RisksViewProps) {
             <div className="relative min-w-[200px] flex-1">
               <Search
                 aria-hidden="true"
-                size={14}
+                size={16}
                 className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"
               />
               <input
@@ -348,7 +348,7 @@ export function RisksView({ model }: RisksViewProps) {
                         </span>
                         {reviewed && (
                           <span className="inline-flex items-center gap-1 text-[10px] text-[var(--teal)]">
-                            <CheckCircle2 size={11} aria-hidden="true" />
+                            <CheckCircle2 size={16} aria-hidden="true" />
                             {t.get('risksView.reviewed')}
                           </span>
                         )}
@@ -364,7 +364,7 @@ export function RisksView({ model }: RisksViewProps) {
                     </span>
                     <Info
                       aria-hidden="true"
-                      size={14}
+                      size={16}
                       className="mt-0.5 flex-shrink-0 text-[var(--muted-foreground)]"
                     />
                   </button>

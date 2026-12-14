@@ -268,7 +268,7 @@ export function CompareView({ model }: CompareViewProps) {
             onClick={() => setActiveSection('timeline')}
             className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)]"
           >
-            <ArrowLeft size={14} aria-hidden="true" />
+            <ArrowLeft size={16} aria-hidden="true" />
             {t.get('compareView.timeline')}
           </button>
         }

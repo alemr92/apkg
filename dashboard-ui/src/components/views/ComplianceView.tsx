@@ -172,7 +172,7 @@ export function ComplianceView({ model }: ComplianceViewProps) {
       />
 
       <div className="flex items-start gap-3 rounded-xl border border-[color-mix(in_oklch,var(--gold)_28%,var(--border))] bg-[color-mix(in_oklch,var(--gold)_7%,var(--surface))] p-4">
-        <Info size={18} className="mt-0.5 flex-shrink-0 text-[var(--gold)]" aria-hidden="true" />
+        <Info size={20} className="mt-0.5 flex-shrink-0 text-[var(--gold)]" aria-hidden="true" />
         <div className="text-xs leading-relaxed text-[var(--muted-foreground)]">
           <p className="font-semibold text-[var(--foreground)]">
             {t.get('complianceView.scopeTitle')}
@@ -308,9 +308,9 @@ export function ComplianceView({ model }: ComplianceViewProps) {
           className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--gold)] px-4 py-2 text-sm font-semibold text-[#07110f] transition-opacity hover:opacity-90 disabled:opacity-50"
         >
           {generating ? (
-            <ShieldCheck size={15} aria-hidden="true" />
+            <ShieldCheck size={16} aria-hidden="true" />
           ) : (
-            <Download size={15} aria-hidden="true" />
+            <Download size={16} aria-hidden="true" />
           )}
           {generating ? t.get('complianceView.generating') : t.get('complianceView.exportSummary')}
         </button>

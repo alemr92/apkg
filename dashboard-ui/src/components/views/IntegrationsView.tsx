@@ -181,7 +181,7 @@ export function IntegrationsView() {
         )}
         {capabilities && (
           <p className="flex items-center gap-1.5 text-[10px] text-[var(--faint-foreground)]">
-            <FileText size={12} aria-hidden="true" />
+            <FileText size={16} aria-hidden="true" />
             APKG {capabilities.apkg_version} · Python {capabilities.python_version}
           </p>
         )}
@@ -201,9 +201,9 @@ export function IntegrationsView() {
                     style={{ background: `color-mix(in oklch, ${meta.color} 12%, transparent)`, color: meta.color }}
                   >
                     {loading ? (
-                      <Loader2 size={19} className="animate-spin" aria-hidden="true" />
+                      <Loader2 size={20} className="animate-spin" aria-hidden="true" />
                     ) : (
-                      <Icon size={19} aria-hidden="true" />
+                      <Icon size={20} aria-hidden="true" />
                     )}
                   </span>
                   <div className="min-w-0">
@@ -237,7 +237,7 @@ export function IntegrationsView() {
                     onClick={() => slackTest.mutate()}
                     className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] py-2 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    <Send size={13} aria-hidden="true" />
+                    <Send size={16} aria-hidden="true" />
                     {slackTest.isPending
                       ? t.get('integrationsView.slackSending')
                       : t.get('integrationsView.slackTest')}

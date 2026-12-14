@@ -111,7 +111,7 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
             }}
             className="btn-secondary px-3 py-1.5 text-xs"
           >
-            <Download size={13} aria-hidden="true" />
+            <Download size={16} aria-hidden="true" />
             {t.get('applicationsView.dossierMd')}
           </button>
         }
@@ -156,7 +156,7 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
                     className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg"
                     style={{ background: `color-mix(in oklch, ${module.color} 12%, transparent)`, color: module.color }}
                   >
-                    <Icon size={17} aria-hidden="true" />
+                    <Icon size={20} aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
                     <h3 className="truncate text-sm font-semibold text-[var(--foreground)]">{moduleName}</h3>
@@ -244,7 +244,7 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
 
                   {module.findings > 0 && (
                     <div className="flex items-center gap-2 text-xs text-[var(--coral)]">
-                      <ShieldAlert size={14} aria-hidden="true" />
+                      <ShieldAlert size={16} aria-hidden="true" />
                       {t.replace(t.get('applicationsView.findingsAffect'), {
                         count: module.findings,
                       })}

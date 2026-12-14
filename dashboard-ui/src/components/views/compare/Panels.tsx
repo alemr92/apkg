@@ -73,7 +73,7 @@ export function ModeTabs({ t, mode, onModeChange }: ModeTabsProps) {
               color: selected ? 'var(--foreground)' : 'var(--muted-foreground)',
             }}
           >
-            <Icon size={14} aria-hidden="true" />
+            <Icon size={16} aria-hidden="true" />
             {tab.label}
           </button>
         );
@@ -125,7 +125,7 @@ export function GitPicker({
       </div>
 
       <div className="hidden items-center justify-center p-2 text-[var(--muted-foreground)] md:flex">
-        <ArrowRight size={18} aria-hidden="true" />
+        <ArrowRight size={20} aria-hidden="true" />
       </div>
 
       <div className="flex-1 space-y-1.5">
@@ -154,9 +154,9 @@ export function GitPicker({
         className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--gold)] px-5 py-2.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90 disabled:opacity-50"
       >
         {loading ? (
-          <RefreshCw className="animate-spin" size={13} aria-hidden="true" />
+          <RefreshCw className="animate-spin" size={16} aria-hidden="true" />
         ) : (
-          <GitCompare size={13} aria-hidden="true" />
+          <GitCompare size={16} aria-hidden="true" />
         )}
         {t.get('compareView.compareBranches')}
       </button>
@@ -211,7 +211,7 @@ export function SnapshotPicker({
       </div>
 
       <div className="hidden items-center justify-center p-2 text-[var(--muted-foreground)] md:flex">
-        <ArrowRight size={18} aria-hidden="true" />
+        <ArrowRight size={20} aria-hidden="true" />
       </div>
 
       <div className="flex-1 space-y-1.5">
@@ -240,9 +240,9 @@ export function SnapshotPicker({
         className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[var(--gold)] px-5 py-2.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90 disabled:opacity-50"
       >
         {loading ? (
-          <RefreshCw className="animate-spin" size={13} aria-hidden="true" />
+          <RefreshCw className="animate-spin" size={16} aria-hidden="true" />
         ) : (
-          <GitCompare size={13} aria-hidden="true" />
+          <GitCompare size={16} aria-hidden="true" />
         )}
         {t.get('compareView.compareSnapshots')}
       </button>
@@ -254,7 +254,7 @@ export function SnapshotPicker({
         className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-2.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)] disabled:opacity-50"
       >
         <Star
-          size={13}
+          size={16}
           aria-hidden="true"
           fill={isBaselineTarget ? 'currentColor' : 'none'}
         />
@@ -362,7 +362,7 @@ export function CompareResults({
 
         <PremiumCard className="flex flex-col gap-2 p-5">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--gold)]">
-            <AlertTriangle size={15} aria-hidden="true" />
+            <AlertTriangle size={16} aria-hidden="true" />
             <span>
               {t.get(
                 mode === 'git'

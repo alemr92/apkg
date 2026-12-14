@@ -47,7 +47,7 @@ export function InfrastructureView({ model }: InfrastructureViewProps) {
       />
 
       <div className="flex items-start gap-3 rounded-xl border border-[color-mix(in_oklch,var(--gold)_28%,var(--border))] bg-[color-mix(in_oklch,var(--gold)_7%,var(--surface))] p-4">
-        <Info size={18} className="mt-0.5 flex-shrink-0 text-[var(--gold)]" aria-hidden="true" />
+        <Info size={20} className="mt-0.5 flex-shrink-0 text-[var(--gold)]" aria-hidden="true" />
         <div className="text-xs leading-relaxed text-[var(--muted-foreground)]">
           <p className="font-semibold text-[var(--foreground)]">
             {t.get('infrastructureView.noTelemetryTitle')}
@@ -69,7 +69,7 @@ export function InfrastructureView({ model }: InfrastructureViewProps) {
             return (
               <PremiumCard key={group.label} className="p-5">
                 <div className="mb-3 flex items-center gap-2">
-                  <Icon size={15} style={{ color: group.color }} aria-hidden="true" />
+                  <Icon size={16} style={{ color: group.color }} aria-hidden="true" />
                   <h3 className="text-sm font-semibold text-[var(--foreground)]">{group.label}</h3>
                   <span className="ml-auto text-xs tabular-nums text-[var(--faint-foreground)]">
                     {group.values.length}

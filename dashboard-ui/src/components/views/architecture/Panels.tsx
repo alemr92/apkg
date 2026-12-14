@@ -131,7 +131,7 @@ export function LayersPanel({
                       background: `color-mix(in oklch, ${rule.pass ? 'var(--emerald)' : 'var(--coral)'} 12%, transparent)`,
                     }}
                   >
-                    {rule.pass ? <Check size={12} aria-hidden="true" /> : <X size={12} aria-hidden="true" />}
+                    {rule.pass ? <Check size={16} aria-hidden="true" /> : <X size={16} aria-hidden="true" />}
                   </span>
                   <span className="min-w-0 flex-1 truncate text-xs text-[var(--foreground)]">{rule.label}</span>
                   <span className="text-xs font-semibold tabular-nums" style={{ color: layerColor(rule.score) }}>

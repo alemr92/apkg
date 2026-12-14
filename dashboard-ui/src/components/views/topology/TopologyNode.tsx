@@ -35,7 +35,7 @@ export function TopologyNodeComponent({ data, selected }: NodeProps) {
         <Handle type="target" position={Position.Left} style={{ opacity: 0 }} />
         <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
           style={{ background: 'var(--secondary)' }}>
-          <Icon size={15} style={{ color: accentColor }} />
+          <Icon size={16} style={{ color: accentColor }} />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 truncate text-sm font-medium" style={{ color: 'var(--foreground)' }}>

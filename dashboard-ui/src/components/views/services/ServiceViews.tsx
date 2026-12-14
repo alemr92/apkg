@@ -66,7 +66,7 @@ export function ServiceGrid({ t, filtered, getRisk, onSelect }: GridProps) {
                 className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl"
                 style={{ background: `color-mix(in oklch, ${color} 14%, transparent)`, color }}
               >
-                <Server size={18} aria-hidden="true" />
+                <Server size={20} aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-[var(--foreground)]">{service.name || t.get('servicesView.unnamed')}</p>

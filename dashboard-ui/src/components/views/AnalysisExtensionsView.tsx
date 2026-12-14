@@ -41,7 +41,7 @@ export function AnalysisExtensionsView({ projectId }: AnalysisExtensionsViewProp
                 background: activeTab === tab.id ? 'var(--violet-solid)' : 'var(--surface-muted)',
                 color: activeTab === tab.id ? 'white' : 'var(--foreground)',
               }}>
-              <Icon size={14} />
+              <Icon size={16} />
               {tab.label}
             </button>
           );
@@ -67,7 +67,7 @@ function SonarSection({ projectId }: { projectId: string }) {
   return (
     <div className="rounded-2xl border p-5" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
       <div className="flex items-center gap-3 mb-4">
-        <Shield size={18} className="text-[var(--violet)]" />
+        <Shield size={20} className="text-[var(--violet)]" />
         <h3 className="font-bold text-sm">SonarQube Code Quality</h3>
       </div>
       <div className="grid grid-cols-3 gap-3 mb-4">
@@ -122,7 +122,7 @@ function LizardSection({ projectId }: { projectId: string }) {
   return (
     <div className="rounded-2xl border p-5" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
       <div className="flex items-center gap-3 mb-4">
-        <BugPlay size={18} className="text-[var(--violet)]" />
+        <BugPlay size={20} className="text-[var(--violet)]" />
         <h3 className="font-bold text-sm">Lizard Complexity Analysis</h3>
       </div>
       <button onClick={() => mutation.mutate()} disabled={mutation.isPending}
@@ -184,11 +184,11 @@ function CommunitiesSection({ projectId }: { projectId: string }) {
     <div className="rounded-2xl border p-5" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <Network size={18} className="text-[var(--violet)]" />
+          <Network size={20} className="text-[var(--violet)]" />
           <h3 className="font-bold text-sm">Bounded Contexts (Louvain)</h3>
         </div>
         <button onClick={() => refetch()} className="p-1.5 rounded-lg hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)]">
-          <RefreshCw size={14} />
+          <RefreshCw size={16} />
         </button>
       </div>
 
@@ -239,7 +239,7 @@ function HotspotsSection({ projectId }: { projectId: string }) {
   return (
     <div className="rounded-2xl border p-5" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
       <div className="flex items-center gap-3 mb-4">
-        <GitBranch size={18} className="text-[var(--violet)]" />
+        <GitBranch size={20} className="text-[var(--violet)]" />
         <h3 className="font-bold text-sm">Git Hotspots (PyDriller)</h3>
       </div>
       <button onClick={() => mutation.mutate()} disabled={mutation.isPending}
@@ -307,7 +307,7 @@ function VulnSection({ projectId }: { projectId: string }) {
   return (
     <div className="rounded-2xl border p-5" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
       <div className="flex items-center gap-3 mb-4">
-        <Siren size={18} className="text-[var(--coral)]" />
+        <Siren size={20} className="text-[var(--coral)]" />
         <h3 className="font-bold text-sm">Vulnerability Scanner</h3>
       </div>
       <div className="flex items-center gap-3 mb-4">
@@ -350,7 +350,7 @@ function VulnSection({ projectId }: { projectId: string }) {
                   {(mutation.data.vulnerabilities ?? []).slice(0, 30).map((v, i: number) => (
                     <div key={i} className="flex items-center gap-3 text-xs px-3 py-2 rounded-lg"
                       style={{ background: 'var(--surface-muted)' }}>
-                      <AlertTriangle size={12} style={{ color: sevColor[v.severity ?? 'UNKNOWN'] || 'var(--muted-foreground)' }} />
+                      <AlertTriangle size={16} style={{ color: sevColor[v.severity ?? 'UNKNOWN'] || 'var(--muted-foreground)' }} />
                       <span className="font-bold text-[var(--foreground)] flex-shrink-0">{v.id || v.pkg}</span>
                       <span className="text-[var(--muted-foreground)] truncate flex-1">{v.title || v.description || ''}</span>
                       <span className="font-bold flex-shrink-0" style={{ color: sevColor[v.severity ?? 'UNKNOWN'] || 'var(--muted-foreground)' }}>
@@ -362,7 +362,7 @@ function VulnSection({ projectId }: { projectId: string }) {
               )}
               {(!mutation.data.vulnerabilities || mutation.data.vulnerabilities.length === 0) && (
                 <div className="flex items-center gap-2 text-xs text-[var(--emerald)]">
-                  <CheckCircle size={14} />
+                  <CheckCircle size={16} />
                   No vulnerabilities found
                 </div>
               )}

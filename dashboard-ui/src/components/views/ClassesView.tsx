@@ -275,12 +275,12 @@ export function ClassesView({ model, projectId, onSelectEntity }: ClassesViewPro
                 className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1.5 text-xs font-medium text-[var(--foreground)] hover:border-[var(--border-strong)]"
               >
                 <span>{componentType}</span>
-                <X size={12} aria-hidden="true" />
+                <X size={16} aria-hidden="true" />
               </button>
             )}
             <div className="relative w-56">
             <Search
-              size={14}
+              size={16}
               className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"
               aria-hidden="true"
             />

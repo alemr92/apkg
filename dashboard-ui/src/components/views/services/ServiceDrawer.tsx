@@ -137,7 +137,7 @@ export function ServiceDrawer({ t, service, tab, onTabChange, onClose, getRisk }
                       key={index}
                       className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-2 font-mono text-xs text-[var(--foreground)]"
                     >
-                      <Share2 size={12} className="text-[var(--gold)]" aria-hidden="true" />
+                      <Share2 size={16} className="text-[var(--gold)]" aria-hidden="true" />
                       {typeof dependency === 'string' ? dependency : dependency.name || '—'}
                     </div>
                   ))}

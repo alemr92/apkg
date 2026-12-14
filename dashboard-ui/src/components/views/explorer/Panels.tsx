@@ -119,7 +119,7 @@ export function DiagramHeader({
             onClick={onBack}
             className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1.5 text-xs font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--border-strong)]"
           >
-            <ChevronLeft size={13} aria-hidden="true" />
+            <ChevronLeft size={16} aria-hidden="true" />
             {t.get('architectureExplorerView.back')}
           </button>
         )}
@@ -137,7 +137,7 @@ export function DiagramHeader({
           onClick={onExport}
           className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--gold)] px-3 py-1.5 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90"
         >
-          <Download size={13} aria-hidden="true" />
+          <Download size={16} aria-hidden="true" />
           {t.get('architectureExplorerView.export')}
         </button>
       </div>
@@ -306,7 +306,7 @@ export function ExportPreview({ t, format, code, onClose, onCopy }: ExportPrevie
             onClick={onClose}
             className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-xs text-[var(--foreground)]"
           >
-            <X size={12} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
             {t.get('architectureExplorerView.close')}
           </button>
           <button
@@ -314,7 +314,7 @@ export function ExportPreview({ t, format, code, onClose, onCopy }: ExportPrevie
             onClick={onCopy}
             className="inline-flex items-center gap-1 rounded-lg bg-[var(--gold)] px-2.5 py-1 text-xs font-semibold text-[#07110f]"
           >
-            <Copy size={12} aria-hidden="true" />
+            <Copy size={16} aria-hidden="true" />
             {t.get('architectureExplorerView.copy')}
           </button>
         </div>

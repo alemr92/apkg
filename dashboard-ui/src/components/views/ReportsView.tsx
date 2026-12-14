@@ -213,7 +213,7 @@ export function ReportsView({ model }: ReportsViewProps) {
                 onClick={clearReports}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-sm font-semibold text-[var(--muted-foreground)] transition-colors hover:border-[var(--coral)] hover:text-[var(--coral)]"
               >
-                <Trash2 size={15} aria-hidden="true" />
+                <Trash2 size={16} aria-hidden="true" />
                 {t.get('reportsView.clearHistory')}
               </button>
             )}
@@ -222,7 +222,7 @@ export function ReportsView({ model }: ReportsViewProps) {
               onClick={() => setShowNewModal(true)}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--gold)] px-3 py-2 text-sm font-semibold text-[#07110f] transition-opacity hover:opacity-90"
             >
-              <Plus size={15} aria-hidden="true" />
+              <Plus size={16} aria-hidden="true" />
               {t.get('reportsView.newReport')}
             </button>
           </div>
@@ -285,7 +285,7 @@ export function ReportsView({ model }: ReportsViewProps) {
                           aria-label={`${t.get('reportsView.download')} ${report.name}`}
                           className="inline-flex items-center gap-1 font-semibold text-[var(--gold)] hover:underline"
                         >
-                          <Download size={12} aria-hidden="true" />
+                          <Download size={16} aria-hidden="true" />
                           <span className="hidden sm:inline">{t.get('reportsView.download')}</span>
                         </button>
                         <button
@@ -294,7 +294,7 @@ export function ReportsView({ model }: ReportsViewProps) {
                           aria-label={`${t.get('reportsView.delete')} ${report.name}`}
                           className="inline-flex items-center gap-1 font-semibold text-[var(--coral)] hover:underline"
                         >
-                          <Trash2 size={12} aria-hidden="true" />
+                          <Trash2 size={16} aria-hidden="true" />
                           <span className="hidden sm:inline">{t.get('reportsView.delete')}</span>
                         </button>
                       </div>

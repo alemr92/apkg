@@ -56,7 +56,7 @@ export function AnalysisTimeline({ model, timeline }: AnalysisTimelineProps) {
       <div className="flex items-center justify-between mb-4">
         <span className="text-[11px] font-semibold uppercase tracking-[0.12em]" style={{ color: 'var(--muted-foreground)' }}>Analysis Timeline</span>
         <button type="button" className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-semibold transition-all hover:scale-105" style={{ background: 'color-mix(in oklch, var(--violet) 10%, transparent)', color: 'var(--violet)' }}>
-          <GitCompare size={12} />Compare Versions
+          <GitCompare size={16} />Compare Versions
         </button>
       </div>
       <div className="relative">
@@ -68,12 +68,12 @@ export function AnalysisTimeline({ model, timeline }: AnalysisTimelineProps) {
           <>
             {showLeft && (
               <button type="button" aria-label="Scroll timeline left" onClick={() => scroll('left')} className="absolute left-0 top-1/2 -translate-y-1/2 z-10 p-1 rounded-full shadow-lg" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
-                <ChevronLeft aria-hidden="true" size={14} style={{ color: 'var(--foreground)' }} />
+                <ChevronLeft aria-hidden="true" size={16} style={{ color: 'var(--foreground)' }} />
               </button>
             )}
             {showRight && (
               <button type="button" aria-label="Scroll timeline right" onClick={() => scroll('right')} className="absolute right-0 top-1/2 -translate-y-1/2 z-10 p-1 rounded-full shadow-lg" style={{ background: 'var(--surface)', border: '1px solid var(--border)' }}>
-                <ChevronRight aria-hidden="true" size={14} style={{ color: 'var(--foreground)' }} />
+                <ChevronRight aria-hidden="true" size={16} style={{ color: 'var(--foreground)' }} />
               </button>
             )}
             <div ref={scrollRef} onScroll={handleScroll} className="flex gap-6 overflow-x-auto scrollbar-hide py-2 px-1">

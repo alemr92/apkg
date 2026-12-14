@@ -297,7 +297,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
             disabled={analysisStatus === 'running' || analyzing}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--gold)] px-3 py-2 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90 disabled:opacity-50"
           >
-            <Sparkles size={14} aria-hidden="true" />
+            <Sparkles size={16} aria-hidden="true" />
             {analysisStatus === 'running' || analyzing
               ? t.get('aiInsights.analyzing')
               : t.get('aiInsights.runAnalysis')}
@@ -306,7 +306,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
       />
 
       <PremiumCard className="flex items-start gap-3 p-4">
-        <Info size={18} className="mt-0.5 flex-shrink-0 text-[var(--gold)]" aria-hidden="true" />
+        <Info size={20} className="mt-0.5 flex-shrink-0 text-[var(--gold)]" aria-hidden="true" />
         <div className="text-xs leading-relaxed text-[var(--muted-foreground)]">
           <p className="font-semibold text-[var(--foreground)]">
             {t.get('aiInsights.requirementsTitle')}
@@ -440,7 +440,7 @@ export function AIInsightsView({ model, onRunAnalysis, analysisStatus }: AIInsig
             aria-label={t.get('aiInsights.dismissNotice')}
             className="ml-2 text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]"
           >
-            <X size={13} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
       )}

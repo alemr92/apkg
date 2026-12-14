@@ -176,7 +176,7 @@ export function ServicesView({ model }: ServicesViewProps) {
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
           <Search
-            size={14}
+            size={16}
             className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]"
             aria-hidden="true"
           />
@@ -209,7 +209,7 @@ export function ServicesView({ model }: ServicesViewProps) {
               aria-label={label}
               aria-pressed={viewMode === mode}
             >
-              <Icon size={15} aria-hidden="true" />
+              <Icon size={16} aria-hidden="true" />
             </button>
           ))}
         </div>

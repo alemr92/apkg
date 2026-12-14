@@ -74,7 +74,7 @@ export function NodeDetailPanel({
         <div className="mt-5 grid grid-cols-2 gap-3">
           <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-2.5">
             <div className="flex items-center gap-1 text-[10px] font-semibold text-[var(--muted-foreground)]">
-              <Activity size={12} aria-hidden="true" />
+              <Activity size={16} aria-hidden="true" />
               <span>{t.get('topologyView.loadRatio')}</span>
             </div>
             <p className="mt-1 text-xs font-semibold text-[var(--foreground)]">
@@ -83,7 +83,7 @@ export function NodeDetailPanel({
           </div>
           <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-2.5">
             <div className="flex items-center gap-1 text-[10px] font-semibold text-[var(--muted-foreground)]">
-              <Cpu size={12} aria-hidden="true" />
+              <Cpu size={16} aria-hidden="true" />
               <span>{t.get('topologyView.latencyLabel')}</span>
             </div>
             <p className="mt-1 text-xs font-semibold text-[var(--foreground)]">
@@ -170,7 +170,7 @@ export function NodeDetailPanel({
           onClick={onViewRisks}
           className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--gold)] px-3 py-2 text-xs font-semibold text-[#07110f] transition-opacity hover:opacity-90"
         >
-          <ShieldCheck size={14} aria-hidden="true" />
+          <ShieldCheck size={16} aria-hidden="true" />
           {t.get('topologyView.viewRisks')}
         </button>
       </div>

@@ -130,7 +130,7 @@ export function SettingsNav({ t, activeTab, onSelectTab }: SettingsNavProps) {
               color: active ? 'var(--gold)' : 'var(--muted-foreground)',
             }}
           >
-            <Icon aria-hidden="true" size={14} />
+            <Icon aria-hidden="true" size={16} />
             {t.get(tab.key)}
           </button>
         );
@@ -289,7 +289,7 @@ export function IntegrationsPanel({ t, integrations, onToggleIntegration }: Inte
                 className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg"
                 style={{ background: `color-mix(in oklch, ${integration.color} 15%, transparent)` }}
               >
-                <Icon size={18} style={{ color: integration.color }} aria-hidden="true" />
+                <Icon size={20} style={{ color: integration.color }} aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-[var(--foreground)]">{integration.name}</p>

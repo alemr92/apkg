@@ -183,7 +183,7 @@ export function TimelineView({ model }: TimelineViewProps) {
                 boxShadow: activeTab === 'branches' ? 'var(--shadow-card)' : 'none',
               }}
             >
-              <GitBranch size={13} aria-hidden="true" />
+              <GitBranch size={16} aria-hidden="true" />
               {t.get('timelineView.branchesTab')}
             </button>
           </div>

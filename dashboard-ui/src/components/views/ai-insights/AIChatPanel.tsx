@@ -66,7 +66,7 @@ export function AIChatPanel({ messages, input, onInputChange, onSend, t }: AICha
   return (
     <PremiumCard className="sticky top-20 flex h-[520px] flex-col overflow-hidden p-0">
       <div className="flex items-center gap-2 border-b border-[var(--border)] px-4 py-3">
-        <Sparkles size={15} className="text-[var(--gold)]" aria-hidden="true" />
+        <Sparkles size={16} className="text-[var(--gold)]" aria-hidden="true" />
         <span className="text-sm font-semibold text-[var(--foreground)]">
           {t.get('aiInsights.chatTitle')}
         </span>
@@ -118,7 +118,7 @@ export function AIChatPanel({ messages, input, onInputChange, onSend, t }: AICha
           onClick={onSend}
           className="rounded-lg bg-[var(--gold)] p-2 text-[#07110f] transition-opacity hover:opacity-90"
         >
-          <Send aria-hidden="true" size={14} />
+          <Send aria-hidden="true" size={16} />
         </button>
       </div>
     </PremiumCard>
