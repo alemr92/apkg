@@ -24,6 +24,9 @@ interface DataTableProps<T> {
   caption?: string;
   showToolbar?: boolean;
   defaultDensity?: DataTableDensity;
+  /** Controlled density (URL-persisted by the caller); omit for local state. */
+  density?: DataTableDensity;
+  onDensityChange?: (density: DataTableDensity) => void;
   emptyTitle?: string;
   emptyDescription?: string;
   virtualizeThreshold?: number;
@@ -40,6 +43,8 @@ export function DataTable2026<T extends Record<string, any>>({
   caption,
   showToolbar = false,
   defaultDensity = 'comfortable',
+  density: densityProp,
+  onDensityChange,
   emptyTitle,
   emptyDescription,
   virtualizeThreshold = 200,
@@ -48,7 +53,13 @@ export function DataTable2026<T extends Record<string, any>>({
   const { t } = useTranslation();
   const [sortKey, setSortKey] = useState(defaultSort?.key ?? '');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>(defaultSort?.dir ?? 'asc');
-  const [density, setDensity] = useState<DataTableDensity>(defaultDensity);
+  const [densityState, setDensityState] = useState<DataTableDensity>(defaultDensity);
+  const density = densityProp ?? densityState;
+  const setDensity = (updater: (d: DataTableDensity) => DataTableDensity) => {
+    const next = updater(density);
+    if (onDensityChange) onDensityChange(next);
+    else setDensityState(next);
+  };
   const [hiddenKeys, setHiddenKeys] = useState<string[]>([]);
   const [columnsOpen, setColumnsOpen] = useState(false);
   const [scrollTop, setScrollTop] = useState(0);

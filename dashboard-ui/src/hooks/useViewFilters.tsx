@@ -9,7 +9,7 @@ interface ViewFiltersValue {
 }
 
 const EMPTY: ViewState = {
-  q: '', severity: '', type: '', entity: '', view: '', finding: '', tab: '',
+  q: '', severity: '', type: '', entity: '', view: '', finding: '', tab: '', density: '',
 };
 
 const ViewFiltersContext = createContext<ViewFiltersValue | null>(null);

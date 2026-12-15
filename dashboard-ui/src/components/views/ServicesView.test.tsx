@@ -101,6 +101,21 @@ describe('ServicesView', () => {
     expect(screen.getByRole('row', { name: /OrderService/ })).toBeInTheDocument();
   });
 
+  it('persists the table density in the URL (UX27-06)', () => {
+    renderView();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Tabla' }));
+    const comfortable = screen.getByRole('button', { name: 'Cómoda' });
+    expect(comfortable).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('row', { name: /OrderService/ })).toHaveStyle({ height: '37px' });
+
+    fireEvent.click(comfortable);
+
+    // The URL-backed state flips the row height to its compact value.
+    expect(screen.getByRole('button', { name: 'Compacta' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('row', { name: /OrderService/ })).toHaveStyle({ height: '28px' });
+  });
+
   it('filters entities by name and keeps the meta honest', () => {
     renderView();
 

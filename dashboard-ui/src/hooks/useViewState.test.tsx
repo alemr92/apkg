@@ -24,6 +24,7 @@ describe('useViewState URL synchronization (FE-07, UX-04)', () => {
       view: 'uml_class',
       finding: '',
       tab: '',
+      density: '',
     });
   });
 
@@ -50,8 +51,26 @@ describe('useViewState URL synchronization (FE-07, UX-04)', () => {
       result.current.clearViewState();
     });
     expect(result.current.state).toEqual({
-      q: '', severity: '', type: '', entity: '', view: '', finding: '', tab: '',
+      q: '', severity: '', type: '', entity: '', view: '', finding: '', tab: '', density: '',
     });
+  });
+
+  it('reads and writes the per-table density from the URL (UX27-06)', () => {
+    const { result } = renderHook(() => useViewState(), {
+      wrapper: wrapperWithUrl('/project/p1/snapshot/latest/classes?density=comfortable'),
+    });
+
+    expect(result.current.state.density).toBe('comfortable');
+
+    act(() => {
+      result.current.setViewState({ density: 'compact' });
+    });
+    expect(result.current.state.density).toBe('compact');
+
+    act(() => {
+      result.current.setViewState({ density: '' });
+    });
+    expect(result.current.state.density).toBe('');
   });
 
   it('reads finding deep links and panel tabs from the URL (PROD-06)', () => {

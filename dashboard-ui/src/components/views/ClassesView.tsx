@@ -88,6 +88,11 @@ export function ClassesView({ model, projectId, onSelectEntity }: ClassesViewPro
   const { state: viewState, setState: setViewFilters } = useViewFilters();
   const search = viewState.q;
   const setSearch = (value: string) => setViewFilters({ q: value });
+  // UX27-06: per-table density persisted in the URL; Classes defaults to
+  // compact (its historical default), so only the opt-out is stored.
+  const density = viewState.density === 'comfortable' ? 'comfortable' : 'compact';
+  const setDensity = (next: 'comfortable' | 'compact') =>
+    setViewFilters({ density: next === 'compact' ? '' : next });
   const [viewName, setViewName] = useState('');
   const [activePreset, setActivePreset] = useState('');
   const { presets, saveView, deleteView } = useSavedViews(projectId, 'classes');
@@ -351,6 +356,8 @@ export function ClassesView({ model, projectId, onSelectEntity }: ClassesViewPro
             data={rows}
             showToolbar
             defaultDensity="compact"
+            density={density}
+            onDensityChange={setDensity}
             onRowClick={(row) => onSelectEntity?.(row.raw)}
             caption={t.get('classesView.title')}
           />

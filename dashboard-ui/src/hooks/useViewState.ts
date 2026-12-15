@@ -11,6 +11,8 @@ export interface ViewState {
   finding: string;
   /** Detail-panel tab to open: overview|code|methods|dependencies|insights. */
   tab: string;
+  /** Per-table row density persisted in the URL (UX27-06): compact|comfortable. */
+  density: string;
 }
 
 /**
@@ -28,6 +30,7 @@ export function useViewState() {
       view: searchParams.get('view') ?? '',
       finding: searchParams.get('finding') ?? '',
       tab: searchParams.get('tab') ?? '',
+      density: searchParams.get('density') ?? '',
     }),
     [searchParams],
   );

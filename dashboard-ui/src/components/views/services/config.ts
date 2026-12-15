@@ -7,6 +7,7 @@
  */
 
 export const TABLE_ROW_HEIGHT = 37;
+export const TABLE_COMPACT_ROW_HEIGHT = 28;
 export const TABLE_VIEWPORT_HEIGHT = 520;
 export const TABLE_OVERSCAN = 6;
 

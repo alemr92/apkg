@@ -93,6 +93,9 @@ export function ServiceGrid({ t, filtered, getRisk, onSelect }: GridProps) {
 interface TableProps {
   t: { get: Translate };
   filtered: ServiceEntity[];
+  density: 'comfortable' | 'compact';
+  onDensityChange: (density: 'comfortable' | 'compact') => void;
+  rowHeight: number;
   visibleRows: ServiceEntity[];
   tableWindow: VirtualWindow;
   scrollerRef: RefObject<HTMLDivElement | null>;
@@ -104,6 +107,9 @@ interface TableProps {
 export function ServiceTable({
   t,
   filtered,
+  density,
+  onDensityChange,
+  rowHeight,
   visibleRows,
   tableWindow,
   scrollerRef,
@@ -111,8 +117,21 @@ export function ServiceTable({
   getRisk,
   onSelect,
 }: TableProps) {
+  const cellPad = density === 'compact' ? 'px-2.5 py-1.5' : 'px-2.5 py-2.5 sm:px-4';
   return (
     <PremiumCard className="overflow-hidden">
+      <div className="flex justify-end border-b border-[var(--border)] px-4 py-2">
+        <button
+          type="button"
+          onClick={() => onDensityChange(density === 'comfortable' ? 'compact' : 'comfortable')}
+          aria-pressed={density === 'compact'}
+          className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] px-2 py-1 text-xs font-medium text-[var(--foreground)]"
+        >
+          {density === 'compact'
+            ? t.get('dataTable.densityCompact')
+            : t.get('dataTable.densityComfortable')}
+        </button>
+      </div>
       <div
         ref={scrollerRef}
         className="max-h-[520px] overflow-auto"
@@ -148,19 +167,19 @@ export function ServiceTable({
                   key={`${service._category || 'entity'}-${service.name || 'row'}-${rowIndex}`}
                   aria-rowindex={rowIndex + 2}
                   onClick={() => onSelect(service)}
-                  style={{ height: TABLE_ROW_HEIGHT }}
+                  style={{ height: rowHeight }}
                   className="cursor-pointer border-b border-[var(--border)] last:border-0 hover:bg-[var(--surface-muted)]"
                 >
-                  <td className="whitespace-nowrap px-2.5 py-2.5 font-medium text-[var(--foreground)] sm:px-4">{service.name}</td>
-                  <td className="hidden whitespace-nowrap px-2.5 py-2.5 text-[var(--muted-foreground)] sm:table-cell sm:px-4">
+                  <td className={`whitespace-nowrap font-medium text-[var(--foreground)] ${cellPad}`}>{service.name}</td>
+                  <td className={`hidden whitespace-nowrap text-[var(--muted-foreground)] sm:table-cell ${cellPad}`}>
                     {displayType(service, t.get)}
                   </td>
-                  <td className="hidden whitespace-nowrap px-2.5 py-2.5 tabular-nums text-[var(--muted-foreground)] sm:table-cell sm:px-4">{service.methods?.length || 0}</td>
-                  <td className="hidden whitespace-nowrap px-2.5 py-2.5 tabular-nums text-[var(--muted-foreground)] md:table-cell sm:px-4">
+                  <td className={`hidden whitespace-nowrap tabular-nums text-[var(--muted-foreground)] sm:table-cell ${cellPad}`}>{service.methods?.length || 0}</td>
+                  <td className={`hidden whitespace-nowrap tabular-nums text-[var(--muted-foreground)] md:table-cell ${cellPad}`}>
                     {service.dependencies?.length || 0}
                   </td>
-                  <td className="hidden whitespace-nowrap px-2.5 py-2.5 tabular-nums text-[var(--muted-foreground)] lg:table-cell sm:px-4">{entityLoc(service)}</td>
-                  <td className="whitespace-nowrap px-2.5 py-2.5 font-semibold sm:px-4" style={{ color: riskColor(risk) }}>
+                  <td className={`hidden whitespace-nowrap tabular-nums text-[var(--muted-foreground)] lg:table-cell ${cellPad}`}>{entityLoc(service)}</td>
+                  <td className={`whitespace-nowrap font-semibold ${cellPad}`} style={{ color: riskColor(risk) }}>
                     {riskLabel(risk, t.get)}
                   </td>
                 </tr>

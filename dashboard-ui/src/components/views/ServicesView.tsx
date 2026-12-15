@@ -9,6 +9,7 @@ import { computeVirtualWindow } from '@/lib/virtualRows';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useViewFilters } from '@/hooks/useViewFilters';
 import {
+  TABLE_COMPACT_ROW_HEIGHT,
   TABLE_OVERSCAN,
   TABLE_ROW_HEIGHT,
   TABLE_VIEWPORT_HEIGHT,
@@ -32,6 +33,12 @@ export function ServicesView({ model }: ServicesViewProps) {
   const setViewMode = (mode: ViewMode) => setViewFilters({ view: mode === 'grid' ? '' : mode });
   const search = viewState.q;
   const setSearch = (value: string) => setViewFilters({ q: value });
+  // UX27-06: per-table density persisted in the URL; Services defaults
+  // to comfortable, so only the compact opt-in is stored.
+  const density = viewState.density === 'compact' ? 'compact' : 'comfortable';
+  const setDensity = (next: 'comfortable' | 'compact') =>
+    setViewFilters({ density: next === 'comfortable' ? '' : next });
+  const tableRowHeight = density === 'compact' ? TABLE_COMPACT_ROW_HEIGHT : TABLE_ROW_HEIGHT;
   const [drawerService, setDrawerService] = useState<ServiceEntity | null>(null);
   const [drawerTab, setDrawerTab] = useState(0);
   const navigate = useNavigate();
@@ -95,12 +102,12 @@ export function ServicesView({ model }: ServicesViewProps) {
     () =>
       computeVirtualWindow({
         count: filtered.length,
-        rowHeight: TABLE_ROW_HEIGHT,
+        rowHeight: tableRowHeight,
         viewportHeight: TABLE_VIEWPORT_HEIGHT,
         scrollTop: tableScrollTop,
         overscan: TABLE_OVERSCAN,
       }),
-    [filtered.length, tableScrollTop],
+    [filtered.length, tableScrollTop, tableRowHeight],
   );
 
   const visibleRows = filtered.slice(tableWindow.start, tableWindow.end);
@@ -227,6 +234,9 @@ export function ServicesView({ model }: ServicesViewProps) {
         <ServiceTable
           t={t}
           filtered={filtered}
+          density={density}
+          onDensityChange={setDensity}
+          rowHeight={tableRowHeight}
           visibleRows={visibleRows}
           tableWindow={tableWindow}
           scrollerRef={tableScrollerRef}
