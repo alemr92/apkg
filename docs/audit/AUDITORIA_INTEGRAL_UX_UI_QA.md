@@ -266,3 +266,18 @@ La segunda pasada reprodujo la **pantalla en blanco en 4173** reportada por el u
 | D‑11 | **MEDIUM** — Proyecto inexistente renderizaba el modelo demo embebido («demo», score 92) en vez de un estado honesto | `tryStaticModel` devolvía el modelo embebido para **cualquier** id | El embebido solo se sirve al proyecto estático conocido (`static-project`); ids reales desconocidos → estado vacío honesto (ceros, título = UUID) | Verificado en vivo con UUID inexistente; suites en verde |
 
 Cobertura de esta pasada: 25 pantallas en 4173 (producción) + interacciones (import URL con SSRF rechazando IP privada con error visible, búsqueda con payload XSS sin romper la app, persistencia de umbrales 70→85→70 en la clave real `apkg.alertThresholds.v1`, Ctrl+K/Escape, tema oscuro, idioma EN, ruta `health`, sección inexistente con fallback). Sin errores de consola residuales.
+
+---
+
+## Anexo C — Tercera pasada (2026-12-15): cierre de PARTIAL restantes
+
+| Caso | Antes | Ahora | Evidencia |
+|------|-------|-------|-----------|
+| QA‑28 Informes (proyecto) | PARTIAL (no generado) | **PASS** | «New report» → plantilla Project summary → «Generating…» con POST real a `/export`; historial «1 saved reports» y persistencia tras recarga (`apkg.generatedReports.v1.*` en localStorage) |
+| QA‑34 Retención (Ajustes) | PARTIAL (no ejercido) | **PASS** | Cambiar a 3 → PUT real a `/projects/:id/retention`, estado «saved», ayuda «newest 3 kept»; restaurado a ilimitado al terminar |
+| QA‑25 Applications | PARTIAL (mojibake) | **PASS** | `Â·` corregido (Anexo A); sin mojibakes residuales en `src/` |
+| QA‑27 Compare | PARTIAL | **PASS** | Sin ramas → modo snapshots preseleccionado con datos reales (5 snapshots, ambos selects con valor) tras fix D‑10 (git/branches 200) |
+| Escala | — | **PASS** | `spring-medium` importado y analizado en 6,1 s: 23 clases, 19 endpoints, score real — sin degradación |
+| Regresión 4173 | — | **PASS** | 14 rutas clave en producción: 0 blancos, 0 overflow, **0 errores de consola** |
+
+**Totales actualizados de la matriz:** 44 casos → **42 PASS · 0 FAIL · 1 PARTIAL (QA‑44 PDF/UA 7.1.3) · 2 BLOCKED (QA‑30/QA‑32, credenciales del operador)**. Los únicos frentes abiertos son la regla 7.1.3 de PDF/UA‑1 (plantilla, causa acotada en §13/Anexo A) y la verificación contra servicios reales con credenciales.
