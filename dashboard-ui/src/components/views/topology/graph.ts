@@ -46,6 +46,26 @@ export const ICON_MAP: Record<string, typeof Globe> = {
   Globe, Server, Lock, Database, Radio, HardDrive,
 };
 
+/**
+ * Resolve a dependency reference to a graph node id.
+ *
+ * Entity dependencies arrive as FQCNs (`com.acme.orders.OrderService`)
+ * while node ids use simple names. We only link when the simple-name
+ * tail matches exactly one node — never guessing between duplicates.
+ */
+export function resolveNodeId(
+  dep: string,
+  nodes: TopologyNode[],
+  prefix: string,
+): string | null {
+  const direct = `${prefix}_${dep}`.replace(/[^a-zA-Z0-9_]/g, '_');
+  if (nodes.some((n) => n.id === direct)) return direct;
+  const tail = String(dep).split('.').pop() || dep;
+  const tailId = `${prefix}_${tail}`.replace(/[^a-zA-Z0-9_]/g, '_');
+  const matches = nodes.filter((n) => n.id === tailId);
+  return matches.length === 1 ? tailId : null;
+}
+
 /** Add edges from model.relations (internal calls), not Java imports. */
 export function addInternalRelations(
   relations: { calls?: RawRelation[]; dependencies?: RawRelation[] } | undefined,
@@ -120,9 +140,12 @@ export function buildSystemNodes(model: AnalysisModel | null | undefined) {
     items.slice(0, 10).forEach((item: Entity) => {
       const srcId = `sys_${item.name || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
       (item.dependencies || []).forEach((dep: string) => {
-        const depId = `sys_${dep}`.replace(/[^a-zA-Z0-9_]/g, '_');
-        if (nodes.some(n => n.id === depId)) {
-          edges.push({ id: `se-${srcId}-${depId}`, source: srcId, target: depId, type: 'smoothstep' });
+        const depId = resolveNodeId(dep, nodes, 'sys');
+        if (depId && depId !== srcId) {
+          const id = `se-${srcId}-${depId}`;
+          if (!edges.some((e) => e.id === id)) {
+            edges.push({ id, source: srcId, target: depId, type: 'smoothstep' });
+          }
         }
       });
     });
@@ -164,9 +187,12 @@ export function buildLayerNodes(model: AnalysisModel | null | undefined) {
     items.slice(0, 8).forEach((item: Entity) => {
       const srcId = `layer_${item.name || ''}`.replace(/[^a-zA-Z0-9_]/g, '_');
       (item.dependencies || []).forEach((dep: string) => {
-        const depId = `layer_${dep}`.replace(/[^a-zA-Z0-9_]/g, '_');
-        if (nodes.some(n => n.id === depId)) {
-          edges.push({ id: `e-${srcId}-${depId}`, source: srcId, target: depId, type: 'smoothstep' });
+        const depId = resolveNodeId(dep, nodes, 'layer');
+        if (depId && depId !== srcId) {
+          const id = `e-${srcId}-${depId}`;
+          if (!edges.some((e) => e.id === id)) {
+            edges.push({ id, source: srcId, target: depId, type: 'smoothstep' });
+          }
         }
       });
     });

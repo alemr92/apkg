@@ -204,6 +204,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
           }}
           className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--muted-foreground)] transition-colors hover:bg-[var(--surface-muted)] lg:hidden"
           aria-label={t.get('topbar.openNavigation')}
+          title={t.get('topbar.openNavigation')}
         >
           <Menu size={18} aria-hidden="true" />
         </button>
@@ -433,6 +434,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
             aria-expanded={notificationsOpen}
             className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
             aria-label={t.get('topbar.notifications')}
+            title={t.get('topbar.notifications')}
           >
             <Bell size={17} aria-hidden="true" />
             {alerts.length > 0 && (
@@ -524,6 +526,7 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
           onClick={toggleTheme}
           className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] text-[var(--foreground)] transition-colors hover:bg-[var(--surface-muted)]"
           aria-label={isDark ? t.get('topbar.switchToLight') : t.get('topbar.switchToDark')}
+          title={isDark ? t.get('topbar.switchToLight') : t.get('topbar.switchToDark')}
         >
           {isDark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
         </button>

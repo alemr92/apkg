@@ -18,9 +18,12 @@ import { AppShell } from './AppShell';
 
 /**
  * DS27-02: global pages render inside the single `AppShell`.
- * The topbar keeps its historical content (brand, global nav, theme,
- * account menu) so existing tests/callers are unaffected; the floating
- * rail is the new primary navigation chrome.
+ *
+ * QA fix (2026-12-15): the topbar no longer repeats the six global
+ * destinations — the AppShell rail already owns primary navigation, and
+ * rendering both made the chrome overflow/desync on narrow widths. The
+ * topbar keeps brand + theme + account menu, plus the mobile nav row
+ * below `md` (icons-only rail would not be discoverable there).
  */
 
 interface WorkspaceLayoutProps {
@@ -97,28 +100,8 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
               </span>
             </button>
 
-            <nav className="hidden items-center gap-1 md:flex" aria-label={t.get('workspaceLayout.mainNav')}>
-              {GLOBAL_TABS.map((tab) => {
-                const Icon = tab.icon;
-                const isActive = tab.id === '/' ? location.pathname === '/' : location.pathname.startsWith(tab.id);
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => navigate(tab.id)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors"
-                    style={{
-                      color: isActive ? 'var(--primary)' : 'var(--muted-foreground)',
-                      background: isActive ? 'color-mix(in oklch, var(--primary) 10%, transparent)' : 'transparent',
-                    }}
-                  >
-                    <Icon size={14} aria-hidden="true" />
-                    <span>{t.get(tab.labelKey)}</span>
-                  </button>
-                );
-              })}
-            </nav>
+            {/* Navigation lives in the AppShell rail; the topbar only
+                carries identity + actions (QA fix 2026-12-15). */}
           </div>
 
           <div className="flex items-center gap-2">

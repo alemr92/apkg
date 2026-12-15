@@ -37,11 +37,11 @@ export async function isStaticMode(): Promise<boolean> {
   if (import.meta.env.VITE_APKG_FORCE_API === 'true') {
     return false;
   }
-  // Artifact builds embed the model and are static by construction. Avoid a
-  // guaranteed /api/health 404 in the standalone HTML/bundle.
-  if (apkgModel) {
-    return true;
-  }
+  // QA fix (2026-12-15): a live API always wins over an embedded model.
+  // Dev bundles can carry a stale generated model; returning static=true
+  // unconditionally showed the misleading "no local API detected" banner
+  // while the real API was answering. The embedded model is only the
+  // fallback when health actually fails.
   try {
     // Create an AbortController with a timeout
     const controller = new AbortController();
@@ -63,13 +63,17 @@ export async function isStaticMode(): Promise<boolean> {
       }
 
       const payload = await response.json().catch(() => null);
-      return payload?.status !== 'ok';
+      if (payload?.status === 'ok') return false;
+      // Health answered but is not ok: static only if we have something
+      // embedded to show; otherwise stay in live mode and let the API
+      // surface its real error instead of a fake sample.
+      return Boolean(apkgModel);
     } finally {
       clearTimeout(timeoutId);
     }
   } catch {
-    // API not available - we're in static mode
-    return true;
+    // API unreachable: static mode only when an embedded model exists.
+    return Boolean(apkgModel);
   }
 }
 

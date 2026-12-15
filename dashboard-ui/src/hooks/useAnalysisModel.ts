@@ -146,18 +146,9 @@ function transformModel(data: RawModelData | null | undefined): AnalysisModel {
     };
   };
 
-  const commonMethods = {
-    controller: ['get', 'post', 'put', 'delete', 'patch', 'getById', 'create', 'update', 'remove', 'list', 'find', 'search'],
-    service: ['process', 'calculate', 'validate', 'transform', 'handle', 'execute', 'save', 'retrieve', 'delete', 'update', 'find', 'search'],
-    repository: ['findAll', 'findById', 'save', 'delete', 'update', 'query', 'count', 'exists', 'deleteAll', 'findByName'],
-    dto: ['getters', 'setters', 'toString', 'equals', 'hashCode'],
-    default: ['execute', 'run', 'process', 'handle', 'get', 'set', 'find', 'create', 'update', 'delete']
-  };
-
-  const getMethodName = (type: string, index: number): string => {
-    const methods = commonMethods[type as keyof typeof commonMethods] || commonMethods.default;
-    return methods[index % methods.length] || '';
-  };
+  // QA honesty fix (2026-12-15): static/demo fallbacks used to INVENT
+  // method names, dependencies and endpoints here. Nothing is fabricated
+  // now — absent evidence renders as empty, never plausible-looking.
 
   const projectName = data.project?.name || data.project_name || 'Unknown Project';
   const summary = (data.summary || {}) as AnalysisModel['summary'] & Record<string, unknown>;
@@ -239,31 +230,14 @@ function transformModel(data: RawModelData | null | undefined): AnalysisModel {
     components.filter((c) => c.type === type).map((c): Entity => {
       const componentName = c.name || '';
       const metrics = getMetrics(componentName, c);
-      
-      // Heuristic dependencies for static mode
-      const deps: string[] = [];
-      const prefix = componentName.replace(/(Controller|Service|Repository|DTO)$/, '');
-      if (type === 'Controller') {
-        deps.push(`${prefix}Service`);
-      } else if (type === 'Service') {
-        deps.push(`${prefix}Repository`);
-        if (componentName === 'OrderService') {
-          deps.push('PaymentService', 'InventoryService', 'NotificationService');
-        } else if (componentName === 'PaymentService') {
-          deps.push('OrderService');
-        } else if (componentName === 'CartService' || componentName === 'ReviewService') {
-          deps.push('ProductService');
-        }
-      }
 
-      const methods: Method[] = Array.isArray(c.methods)
-        ? (c.methods as Method[])
-        : Array(typeof c.methods === 'number' ? c.methods : 0)
-            .fill(null)
-            .map((_, i) => ({
-              name: `${getMethodName(type.toLowerCase(), i)}()`,
-              visibility: 'public' as const,
-            }));
+      // Real evidence only: declared dependencies if the source carries
+      // them, else empty (never a guessed Controller→Service→Repo chain).
+      const deps: string[] = Array.isArray(c.dependencies)
+        ? (c.dependencies as unknown[]).map((d) => String(d)).filter(Boolean)
+        : [];
+
+      const methods: Method[] = Array.isArray(c.methods) ? (c.methods as Method[]) : [];
 
       return {
         name: componentName,
@@ -295,11 +269,7 @@ function transformModel(data: RawModelData | null | undefined): AnalysisModel {
     },
     entities: {
       controllers: mapByType('Controller', 'controller', (c) => ({
-        endpoints: Array(typeof c.endpoints === 'number' ? c.endpoints : 0)
-          .fill(null)
-          .map((_, i) => ({
-            path: `/endpoint${i}`, method: 'GET',
-          })),
+        endpoints: Array.isArray(c.endpoints) ? (c.endpoints as Entity['endpoints']) : [],
       })),
       services: mapByType('Service', 'service'),
       repositories: mapByType('Repository', 'repository'),

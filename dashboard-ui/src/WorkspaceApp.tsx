@@ -109,8 +109,7 @@ export function WorkspaceApp() {
           onClose={() => setShowImportModal(false)}
           onSuccess={(project) => {
             setShowImportModal(false);
-            window.location.hash = `/project/${project.id}`;
-            window.location.reload();
+            window.location.assign(`/project/${project.id}`);
           }}
         />
       )}

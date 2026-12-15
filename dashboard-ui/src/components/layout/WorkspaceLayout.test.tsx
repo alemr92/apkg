@@ -19,17 +19,20 @@ describe('WorkspaceLayout', () => {
     useDashboardStore.setState({ locale: 'es', theme: 'dark' });
   });
 
-  it('localizes the global navigation in Spanish', () => {
+  // QA fix 2026-12-15: global navigation lives ONLY in the AppShell rail.
+  // The topbar used to repeat the six tabs, overflowing/desyncing the
+  // chrome on narrow widths. These tests pin the rail as the single nav.
+  it('localizes the rail navigation in Spanish without a duplicate topbar nav', () => {
     renderLayout();
 
-    const nav = screen.getByRole('navigation', { name: 'Navegación principal' });
-    expect(within(nav).getByRole('button', { name: 'Informes' })).toHaveAttribute(
+    const rail = screen.getByRole('navigation', { name: 'Navegación de la aplicación' });
+    expect(within(rail).getByRole('button', { name: 'Informes' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    expect(within(nav).getByRole('button', { name: 'Proyectos' })).toBeInTheDocument();
-    expect(within(nav).getByRole('button', { name: 'Cartera' })).toBeInTheDocument();
-    expect(within(nav).getByRole('button', { name: 'Integraciones' })).toBeInTheDocument();
+    expect(within(rail).getByRole('button', { name: 'Proyectos' })).toBeInTheDocument();
+    expect(within(rail).getByRole('button', { name: 'Cartera' })).toBeInTheDocument();
+    expect(within(rail).getByRole('button', { name: 'Integraciones' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'APKG Architecture Intelligence' })).toBeInTheDocument();
     expect(screen.getByText('Local-first')).toBeInTheDocument();
     expect(screen.getByText('APKG · Análisis determinista de arquitectura')).toBeInTheDocument();
@@ -39,13 +42,13 @@ describe('WorkspaceLayout', () => {
     useDashboardStore.setState({ locale: 'en' });
     renderLayout();
 
-    const nav = screen.getByRole('navigation', { name: 'Main navigation' });
-    expect(within(nav).getByRole('button', { name: 'Reports' })).toHaveAttribute(
+    const rail = screen.getByRole('navigation', { name: 'Application navigation' });
+    expect(within(rail).getByRole('button', { name: 'Reports' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    expect(within(nav).getByRole('button', { name: 'Projects' })).toBeInTheDocument();
-    expect(within(nav).getByRole('button', { name: 'Portfolio' })).toBeInTheDocument();
+    expect(within(rail).getByRole('button', { name: 'Projects' })).toBeInTheDocument();
+    expect(within(rail).getByRole('button', { name: 'Portfolio' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'APKG Architecture Intelligence' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Switch to light theme' })).toBeInTheDocument();
     expect(screen.getByText('APKG · Deterministic architecture analysis')).toBeInTheDocument();

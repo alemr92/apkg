@@ -137,16 +137,71 @@ export function buildLocalDiagram(
     return lines.join('\n');
   }
 
-  // C4 Level 1 — System Context / Landscape
-  if (viewType === 'landscape' || viewType === 'system' || viewType === 'context') {
-    return [
-      'flowchart LR',
-      '  actor_client(["Cliente Web / API"])',
-      `  sys_core["${projectLabel}\\n(${controllers.length} APIs · ${services.length} Servicios)"]`,
-      `  ext_db[("Persistencia / Repositorios\\n(${repositories.length})")]`,
-      '  actor_client -->|"HTTP / REST"| sys_core',
-      '  sys_core -->|"SQL / JPA"| ext_db',
-    ].join('\n');
+  // C4 Level 1 — three distinct questions (QA fix 2026-12-15: these
+  // used to return the byte-identical 3-box diagram):
+  //  context   → who talks to the system (controllers as entry surface)
+  //  landscape → which subsystems exist (grouped by package/root segment)
+  //  system    → the system decomposed into its real components + edges
+  if (viewType === 'context') {
+    const lines = ['flowchart LR', '  actor_client(["Cliente Web / API"])'];
+    controllers.slice(0, 8).forEach((ctrl, i) => {
+      const id = `ctx_ctrl_${i}`;
+      lines.push(`  ${id}["${safeLabel(String(ctrl.name || `controller-${i}`))}"]`);
+      lines.push(`  actor_client -->|"${safeLabel(String(ctrl.package || ctrl.name || ''))}"| ${id}`);
+    });
+    lines.push(`  sys_box["${projectLabel}"]`);
+    controllers.slice(0, 8).forEach((_, i) => lines.push(`  ctx_ctrl_${i} --> sys_box`));
+    return lines.join('\n');
+  }
+
+  if (viewType === 'landscape') {
+    const byRoot = new globalThis.Map<string, string[]>();
+    for (const ent of [...controllers, ...services, ...repositories, ...dtos]) {
+      const pkg = String(ent.package || ent.name || 'default');
+      const rootSeg = pkg.split('.').slice(0, 3).join('.') || pkg;
+      if (!byRoot.has(rootSeg)) byRoot.set(rootSeg, []);
+      byRoot.get(rootSeg)!.push(String(ent.name || ''));
+    }
+    const lines = ['flowchart LR'];
+    let idx = 0;
+    for (const [rootSeg, names] of Array.from(byRoot.entries()).slice(0, 6)) {
+      idx += 1;
+      const sample = names.slice(0, 4).filter(Boolean).join(', ');
+      lines.push(`  sub_${idx}["${safeLabel(rootSeg)}\\n(${names.length} componentes${sample ? `: ${safeLabel(sample)}` : ''})"]`);
+    }
+    if (byRoot.size > 6) {
+      lines.push(`  sub_more["+${byRoot.size - 6} subsistemas más (ver modelo)"]`);
+    }
+    return lines.join('\n');
+  }
+
+  if (viewType === 'system') {
+    const lines = ['flowchart TD', `  sys_root["${projectLabel}"]`];
+    const shown: Array<{ id: string; name: string }> = [];
+    const seen = new Set<string>();
+    for (const ent of [...controllers, ...services, ...repositories, ...dtos]) {
+      const name = String(ent.name || '');
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      const id = `sys_${name.replace(/[^a-zA-Z0-9_]/g, '_')}`;
+      shown.push({ id, name });
+      lines.push(`  ${id}["${safeLabel(name)}"]`);
+      lines.push(`  sys_root --> ${id}`);
+      if (shown.length >= 24) break;
+    }
+    const shownIds = new Set(shown.map((s) => s.name));
+    for (const ent of [...controllers, ...services, ...repositories, ...dtos]) {
+      const from = String(ent.name || '');
+      if (!shownIds.has(from)) continue;
+      const srcId = `sys_${from.replace(/[^a-zA-Z0-9_]/g, '_')}`;
+      for (const dep of Array.isArray(ent.dependencies) ? ent.dependencies : []) {
+        const tail = String(dep).split('.').pop() || String(dep);
+        if (shownIds.has(tail) && tail !== from) {
+          lines.push(`  ${srcId} --> sys_${tail.replace(/[^a-zA-Z0-9_]/g, '_')}`);
+        }
+      }
+    }
+    return lines.join('\n');
   }
 
   // C4 Level 2 — Containers (Grouped Layers)
