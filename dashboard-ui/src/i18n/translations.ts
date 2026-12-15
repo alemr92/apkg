@@ -397,6 +397,7 @@ export const translations = {
       searchProjectAria: 'Buscar proyecto',
       noProjectsFound: 'No se encontraron proyectos',
       snapshotLabel: 'Snapshot {version}',
+      latestSnapshot: 'Último análisis',
       analyzedAgo: 'Analizado {age}',
       snapshotUnknown: 'Fecha desconocida',
       provenanceTitle: 'Procedencia del hallazgo',
@@ -1405,6 +1406,7 @@ export const translations = {
       semgrepUnavailable: 'Semgrep no disponible.',
       semgrepIncomplete: 'Los hallazgos de seguridad pueden estar incompletos.',
       systemMap: 'Mapa del sistema',
+      hotspotsCount: '{count} hotspots',
       systemMapDesc: 'Componentes detectados y relaciones reales entre ellos. Selecciona un nodo para ver su detalle.',
     },
     kpiCards: {
@@ -2447,6 +2449,7 @@ export const translations = {
       searchProjectAria: 'Search project',
       noProjectsFound: 'No projects found',
       snapshotLabel: 'Snapshot {version}',
+      latestSnapshot: 'Latest analysis',
       analyzedAgo: 'Analyzed {age}',
       snapshotUnknown: 'Date unknown',
       provenanceTitle: 'Finding provenance',
@@ -3455,6 +3458,7 @@ export const translations = {
       semgrepUnavailable: 'Semgrep is unavailable.',
       semgrepIncomplete: 'Security findings may be incomplete.',
       systemMap: 'System map',
+      hotspotsCount: '{count} hotspots',
       systemMapDesc: 'Detected components and the real relationships between them. Select a node to see its detail.',
     },
     kpiCards: {

@@ -133,7 +133,8 @@ export function OverviewDashboard({ model, summary }: OverviewDashboardProps) {
     priorityActions.push({
       section: 'architecture',
       titleKey: 'overviewView.systemMap',
-      detail: `${hotspots.length}`,
+      // QA: say what the number counts instead of a bare "10".
+      detail: t.replace(t.get('overviewView.hotspotsCount'), { count: hotspots.length }),
     });
   }
   // Reports stays reachable via the primary hero button above; repeating

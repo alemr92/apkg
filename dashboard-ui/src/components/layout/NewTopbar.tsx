@@ -173,7 +173,10 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
 
   const projectName =
     currentProject?.name || model?.metadata?.project_name || model?.project_name || t.get('topbar.projectFallback');
-  const version = model?.metadata?.version || model?.summary?.archScore?.grade || '—';
+  // QA fix: never present the grade as a "version". Without a real
+  // version in the model, the snapshot label stays generic (the age
+  // pill next to it already carries the analysis date).
+  const version = model?.metadata?.version || null;
   const currentBranch =
     git?.current_branch ||
     (model as unknown as { git?: GitInfoLike } | null | undefined)?.git?.current_branch ||
@@ -329,8 +332,10 @@ export function NewTopbar({ git, model, onToggleSidebar, onRunAnalysis, analysis
             /
           </span>
           <div className="hidden min-w-0 items-center gap-1.5 text-[var(--muted-foreground)] md:flex">
-            <span className="max-w-[100px] truncate">
-              {t.replace(t.get('topbar.snapshotLabel'), { version })}
+            <span className="max-w-[160px] truncate">
+              {version
+                ? t.replace(t.get('topbar.snapshotLabel'), { version })
+                : t.get('topbar.latestSnapshot')}
             </span>
             {projectId && (
               <button
