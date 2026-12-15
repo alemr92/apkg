@@ -33,6 +33,8 @@ def test_tools_list_includes_canonical_and_v1_aliases() -> None:
         "apkg_export_sarif",
         "check_gate",
         "get_findings",
+        "analyze_project",
+        "compare_snapshots",
     } <= names
 
 

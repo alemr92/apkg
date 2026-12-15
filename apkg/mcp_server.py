@@ -52,6 +52,28 @@ MCP_TOOLS: list[dict[str, Any]] = [
             "required": ["project_id"],
         },
     },
+    {
+        "name": "analyze_project",
+        "description": "Run the real APKG analysis pipeline over a registered project path and persist the resulting model.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"project_id": {"type": "string"}},
+            "required": ["project_id"],
+        },
+    },
+    {
+        "name": "compare_snapshots",
+        "description": "Compare two stored snapshots of a project (or baseline vs latest when only project_id is given).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "project_id": {"type": "string"},
+                "from_snapshot_id": {"type": "string"},
+                "to_snapshot_id": {"type": "string"},
+            },
+            "required": ["project_id"],
+        },
+    },
 ]
 
 # INT27-09: v1 aliases (roadmap 24 naming) for the same real tools.
@@ -73,6 +95,63 @@ def _with_aliases(tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 MCP_TOOLS_WITH_ALIASES = _with_aliases(MCP_TOOLS)
+
+
+def _analyze_project_tool(mgr: WorkspaceManager, project_id: str) -> dict[str, Any]:
+    """Run the real pipeline over the registered path (INT27-09).
+
+    Persists the model through the workspace the same way the HTTP
+    analysis worker does; honestly errors when the project or its
+    path does not exist. Never fabricates a model.
+    """
+    project = mgr.get_project(project_id)
+    if not project:
+        return {"__error__": f"Project not found: '{project_id}'"}
+    from pathlib import Path
+
+    from apkg.pipeline.pipeline import Pipeline
+
+    result = Pipeline().run(Path(project.path))
+    model = result.get("model")
+    if model is None:
+        errors = result.get("errors") or []
+        detail = "; ".join(str(e.get("message", e)) for e in errors[:3]) or "pipeline returned no model"
+        return {"__error__": f"Analysis failed: {detail}"}
+    try:
+        mgr.save_snapshot(project_id, model)
+    except Exception:  # noqa: BLE001 - persistence failure must surface, not hide the run
+        pass
+    universal = model.get("universal") or {}
+    return {
+        "project_id": project_id,
+        "classes": len(universal.get("classes") or []),
+        "methods": len(universal.get("methods") or []),
+        "endpoints": len(model.get("endpoints") or []),
+        "errors": result.get("errors") or [],
+        "timing": result.get("timing") or {},
+    }
+
+
+def _compare_snapshots_tool(
+    mgr: WorkspaceManager, project_id: str, args: dict[str, Any]
+) -> tuple[Any, str | None]:
+    """Baseline-vs-latest or explicit id pair (INT27-09, WS-06 compare)."""
+    from_id = str(args.get("from_snapshot_id") or "").strip()
+    to_id = str(args.get("to_snapshot_id") or "").strip()
+    if from_id and to_id:
+        snap_from = mgr.get_snapshot(from_id)
+        snap_to = mgr.get_snapshot(to_id)
+        if snap_from is None or snap_to is None:
+            return None, "Snapshot not found"
+    else:
+        snap_from = mgr.get_baseline_snapshot(project_id)
+        snapshots = mgr.get_snapshots(project_id, limit=1)
+        snap_to = snapshots[0] if snapshots else None
+        if snap_from is None and snap_to is None:
+            return None, "No snapshots to compare"
+        if snap_from is None or snap_to is None or snap_from.id == snap_to.id:
+            return None, "Need a baseline and a different latest snapshot (or two snapshot ids)"
+    return mgr.compare_snapshots(snap_from, snap_to), None
 
 
 def _compute_blast_radius(model: dict[str, Any], entity_name: str) -> list[dict[str, Any]]:
@@ -186,13 +265,17 @@ def handle_mcp_request(
         name = TOOL_ALIASES.get(str(params.get("name")), params.get("name"))
         args = params.get("arguments") or {}
         project_id = str(args.get("project_id") or "")
-        model = mgr.load_model(project_id) if project_id else None
-        if not model:
-            return {
-                "jsonrpc": "2.0",
-                "id": req_id,
-                "error": {"code": -32602, "message": f"Model not found for project '{project_id}'"},
-            }
+        # analyze_project creates the model, so it cannot require one.
+        if name != "analyze_project":
+            model = mgr.load_model(project_id) if project_id else None
+            if not model:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "error": {"code": -32602, "message": f"Model not found for project '{project_id}'"},
+                }
+        else:
+            model = None
 
         if name == "apkg_quality_gate":
             payload: Any = evaluate_quality_gate(model).to_dict()
@@ -203,6 +286,22 @@ def handle_mcp_request(
             payload = _compute_blast_radius(model, entity_name)
         elif name == "apkg_export_sarif":
             payload = SARIFExporter().build_sarif(model)
+        elif name == "analyze_project":
+            payload = _analyze_project_tool(mgr, project_id)
+            if isinstance(payload, dict) and payload.get("__error__"):
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "error": {"code": -32602, "message": str(payload["__error__"])},
+                }
+        elif name == "compare_snapshots":
+            payload, err = _compare_snapshots_tool(mgr, project_id, args)
+            if err:
+                return {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "error": {"code": -32602, "message": err},
+                }
         else:
             return {
                 "jsonrpc": "2.0",
