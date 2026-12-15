@@ -11,8 +11,12 @@ export function registerServiceWorker(): void {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
 
   window.addEventListener('load', () => {
+    // QA fix (2026-12-15): resolve against the origin root, not the
+    // current deep route — with BrowserRouter, 'sw.js' relative to
+    // /project/…/overview fetched the SPA HTML and the browser rejected
+    // it ("unsupported MIME type text/html") on every deep-link load.
     navigator.serviceWorker
-      .register(new URL('sw.js', window.location.href).toString())
+      .register(new URL('/sw.js', window.location.origin).toString())
       .catch(() => {
         // Offline support is progressive enhancement; never break boot.
       });

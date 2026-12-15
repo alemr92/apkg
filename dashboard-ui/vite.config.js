@@ -21,7 +21,12 @@ function manualChunks(id) {
 
 export default defineConfig({
   plugins: [react()],
-  base: './',
+  // QA fix (2026-12-15): relative base ('./') breaks BrowserRouter deep
+  // links in production builds — assets resolve against the deep path
+  // (…/snapshot/latest/assets/…) and 404 into a blank page. Absolute
+  // base for served builds (dev/preview/Tauri serve from root);
+  // relative only for the self-contained static artifact build.
+  base: inlineDynamicImports ? './' : '/',
   resolve: {
     alias: {
       '@': resolve(process.cwd(), 'src'),
