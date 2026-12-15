@@ -252,6 +252,11 @@ async def list_branches(path: str = Query(..., description="Path to the project 
     Returns:
         List of branch names
     """
+    # QA: an empty path used to resolve to the server cwd and happily
+    # list ITS branches. Require a real, non-blank path (same contract
+    # as POST /projects).
+    if not (path or "").strip():
+        raise HTTPException(status_code=400, detail="Path must not be blank")
     try:
         # Validate path
         project_path = ensure_path_allowed(path)

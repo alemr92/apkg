@@ -28,6 +28,12 @@ def test_list_branches_on_example_path_returns_200() -> None:
     assert body["current_branch"]
 
 
+def test_list_branches_blank_path_is_400_not_cwd() -> None:
+    client = TestClient(create_app())
+    response = client.get("/api/v1/git/branches", params={"path": "  "})
+    assert response.status_code == 400, response.text
+
+
 def test_list_branches_missing_path_is_404_not_500() -> None:
     client = TestClient(create_app())
     response = client.get(
