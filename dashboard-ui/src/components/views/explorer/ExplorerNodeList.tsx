@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import type { AnalysisModel } from '@/types';
 import {
   getNodeColor,
@@ -29,6 +29,18 @@ export function ExplorerNodeList({
   selectedNode,
   onDrillInto: drillInto,
 }: ExplorerNodeListProps) {
+  // UX27-05: filterable legend — chips for the node types actually
+  // present in this level, with counts; clicking the active chip clears.
+  const [typeFilter, setTypeFilter] = useState<string>('');
+  const typeCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const node of visibleNodes) counts.set(node.type, (counts.get(node.type) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  }, [visibleNodes]);
+  const shownNodes = typeFilter
+    ? visibleNodes.filter((node) => node.type === typeFilter)
+    : visibleNodes;
+
   // UX27-05: arrow-key navigation across node buttons (roving focus).
   const handleNodeKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -74,13 +86,51 @@ export function ExplorerNodeList({
               </div>
             )}
 
+            {typeCounts.length > 1 && (
+              <div className="mt-4 flex flex-wrap items-center gap-1.5" role="group" aria-label={t.get('architectureExplorerView.legendFilter')}>
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+                  {t.get('architectureExplorerView.legendFilter')}
+                </span>
+                <button
+                  type="button"
+                  aria-pressed={typeFilter === ''}
+                  onClick={() => setTypeFilter('')}
+                  className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[10px] font-semibold text-[var(--foreground)]"
+                  style={typeFilter === '' ? { background: 'var(--surface-muted)', borderColor: 'var(--border-strong)' } : undefined}
+                >
+                  {t.get('architectureExplorerView.legendAll')} ({visibleNodes.length})
+                </button>
+                {typeCounts.map(([type, count]) => {
+                  const color = getNodeColor(type);
+                  const active = typeFilter === type;
+                  return (
+                    <button
+                      key={type}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setTypeFilter(active ? '' : type)}
+                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-2 py-0.5 text-[10px] font-semibold text-[var(--foreground)]"
+                      style={active ? { background: `color-mix(in oklch, ${color} 18%, transparent)`, borderColor: color } : undefined}
+                    >
+                      <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: color }} />
+                      {TYPE_LABEL_KEYS[type] ? t.get(TYPE_LABEL_KEYS[type]!) : type} ({count})
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
             <div className="mt-4 space-y-1.5" data-node-list role="list">
-              {visibleNodes.length === 0 ? (
+              {shownNodes.length === 0 ? (
                 <p className="py-4 text-center text-sm text-[var(--muted-foreground)]">
-                  {t.get('architectureExplorerView.noElements')}
+                  {t.get(
+                    typeFilter
+                      ? 'architectureExplorerView.noFilteredElements'
+                      : 'architectureExplorerView.noElements',
+                  )}
                 </p>
               ) : (
-                visibleNodes.map((node, index) => {
+                shownNodes.map((node, index) => {
                   const label = resolveNodeLabel(node, _model, t);
                   const color = getNodeColor(node.type);
                   return (

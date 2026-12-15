@@ -105,6 +105,21 @@ describe('ArchitectureExplorerView', () => {
     expect(document.activeElement).toBe(firstNode);
   });
 
+  it('filters the node list by type from the legend (UX27-05)', async () => {
+    renderView();
+    await screen.findByText('OrderController');
+
+    // Legend chips carry the counts of types actually present.
+    fireEvent.click(screen.getByRole('button', { name: /Controlador \(1\)/ }));
+
+    expect(screen.getByText('OrderController')).toBeInTheDocument();
+    expect(screen.queryByText('spring-rest-full')).not.toBeInTheDocument();
+
+    // Clicking again (or Todos) clears the filter.
+    fireEvent.click(screen.getByRole('button', { name: /Todos \(2\)/ }));
+    expect(screen.getByText('spring-rest-full')).toBeInTheDocument();
+  });
+
   it('switches the view labels to English', async () => {
     useDashboardStore.setState({ locale: 'en' });
     renderView();
