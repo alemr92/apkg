@@ -4,7 +4,7 @@
 
 ## Platform
 
-web
+desktop (Tauri shell + Python sidecar) and local web workspace — see Operating Context
 
 ## Users
 
@@ -20,12 +20,12 @@ Local-first and deterministic by default. APKG does not phone home, does not sim
 
 ## Operating Context
 
-Runs on the developer's machine (web UI served locally today; Tauri desktop shell with a Python sidecar is the chosen packaging direction via `apkg serve`/sidecar, no reimplementation of the engine in Rust). Workflows: import a project, run analysis in the worker queue, explore overview/architecture/services/risks/classes/timeline/compare, export PDF/CSV/SARIF/JSON/SBOM, optionally publish or notify through explicitly configured integrations. Languages analyzed today: Java, Python, TypeScript/JavaScript, Go, Rust, C, C++ (all eight announced by `/api/v1/capabilities` with golden tests); Kotlin/C# remain explicit queue items until their parsers exist — never simulated.
+Runs on the developer's machine as an independent desktop app: the Tauri shell (`src-tauri/`) spawns the bundled Python sidecar (PyInstaller) on a free loopback port, waits for health, injects `window.__APKG_CONFIG__` and kills it on close — installers NSIS + MSI are produced by `tauri build`. The same engine also serves the local web workspace (API 4200 + Vite 5174) and the CLI (`apkg analyze/compare/mcp`). No Rust reimplementation of the engine. Workflows: import a project (local path or HTTPS URL), run analysis in the worker queue, explore overview/architecture/services/risks/classes/timeline/compare, export PDF/CSV/SARIF/JSON/SBOM, optionally publish or notify through explicitly configured integrations. Languages analyzed today (13, all announced by `/api/v1/capabilities` with goldens + pipeline E2E): Java, Python, TypeScript/JavaScript, Go, Rust, C, C++, Kotlin, C#, PHP, Ruby, Swift.
 
 ## Capabilities and Constraints
 
 - Deterministic static analysis with tree-sitter parsers, incremental per-file reuse, stage checkpoints, persistent job queue and resumable retries.
-- Workspace with SQLite by default (PostgreSQL parity path exists), FTS search, tags, suppressions with expiry, baselines, snapshots and diffs.
+- Workspace with SQLite by default (PostgreSQL parity verified live against PG 16.2), FTS search, tags, suppressions with expiry, baselines, snapshots and diffs.
 - Scoped API tokens (read/write/admin), `/api/v1` canonical with deprecated legacy mount, idempotency keys, checksummed exports.
 - Reports in Spanish and English for the ReportLab PDFs (Playwright HTML path is Spanish-only and is never labeled English); editable templates select sections and cover copy.
 - Integrations are honest: GitHub PR/release paths exist with dry-run defaults, Slack/Jira store credentials without claiming sync unless a real send path exists, Sonar imports metrics when configured, optional LLM chat only with an explicitly configured provider.
