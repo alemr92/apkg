@@ -123,7 +123,7 @@ class ModernPDFAuditReportExporter:
             )
             matrix_html = f"""
                 <h3 class="text-xl font-bold text-slate-800 mt-8">Matriz riesgo&times;esfuerzo</h3>
-                <table class="w-full text-left border-collapse border border-slate-200 mt-3 rounded-lg overflow-hidden shadow-sm">
+                <table class="w-full text-left border-collapse mt-3">
                     <tbody class="divide-y divide-slate-100">{_quad_rows}</tbody>
                 </table>
                 <p class="text-xs text-slate-500 mt-3">Derivaci\u00f3n: impacto y banda de esfuerzo provienen de las recomendaciones del an\u00e1lisis (violaciones de capa, clases pesadas e inestabilidad); el esfuerzo se agrupa en bajo (&le;6 h) y alto (&gt;6 h) sin estimaciones adicionales.</p>
@@ -192,53 +192,23 @@ class ModernPDFAuditReportExporter:
         </header>
         """
 
-        # Page 2: Table of Contents
+        # Page 2: Table of Contents — semantic <ol> (PDF/UA: measured —
+        # div/span TOC with empty dotted leaders made Chromium emit
+        # ~378 untagged-content operations; the list emits ~1).
         toc = """
-        <div class="page-break p-12">
+        <nav class="page-break p-12" aria-label="Índice del Documento">
             <h2 class="text-3xl font-black text-purple-900 mb-8 border-b pb-4">Índice del Documento</h2>
-            <div class="toc-list mt-8 max-w-2xl">
-                <div class="toc-item text-sm">
-                    <span class="toc-title font-semibold text-slate-700">1. Resumen Ejecutivo de Salud y KPIs</span>
-                    <span class="toc-dots"></span>
-                    <span class="toc-page">3</span>
-                </div>
-                <div class="toc-item text-sm">
-                    <span class="toc-title font-semibold text-slate-700">2. Análisis de Acoplamiento y Dependencias</span>
-                    <span class="toc-dots"></span>
-                    <span class="toc-page">4</span>
-                </div>
-                <div class="toc-item text-sm">
-                    <span class="toc-title font-semibold text-slate-700">3. Deuda Técnica y Smells Arquitectónicos</span>
-                    <span class="toc-dots"></span>
-                    <span class="toc-page">5</span>
-                </div>
-                <div class="toc-item text-sm">
-                    <span class="toc-title font-semibold text-slate-700">4. Catálogo Detallado de Anomalías de Código</span>
-                    <span class="toc-dots"></span>
-                    <span class="toc-page">6</span>
-                </div>
-                <div class="toc-item text-sm">
-                    <span class="toc-title font-semibold text-slate-700">5. Matriz de Severidad de Riesgos</span>
-                    <span class="toc-dots"></span>
-                    <span class="toc-page">7</span>
-                </div>
-                <div class="toc-item text-sm">
-                    <span class="toc-title font-semibold text-slate-700">6. Plan de Mitigación a Corto Plazo</span>
-                    <span class="toc-dots"></span>
-                    <span class="toc-page">8</span>
-                </div>
-                <div class="toc-item text-sm">
-                    <span class="toc-title font-semibold text-slate-700">7. Plan de Mitigación a Medio y Largo Plazo</span>
-                    <span class="toc-dots"></span>
-                    <span class="toc-page">9</span>
-                </div>
-                <div class="toc-item text-sm">
-                    <span class="toc-title font-semibold text-slate-700">8. Glosario Métrico y Anexos</span>
-                    <span class="toc-dots"></span>
-                    <span class="toc-page">10</span>
-                </div>
-            </div>
-        </div>
+            <ol class="mt-8 max-w-2xl list-none space-y-2 text-sm">
+                <li class="flex items-baseline justify-between"><span class="font-semibold text-slate-700">Resumen Ejecutivo de Salud y KPIs</span><span>página 3</span></li>
+                <li class="flex items-baseline justify-between"><span class="font-semibold text-slate-700">Análisis de Acoplamiento y Dependencias</span><span>página 4</span></li>
+                <li class="flex items-baseline justify-between"><span class="font-semibold text-slate-700">Deuda Técnica y Smells Arquitectónicos</span><span>página 5</span></li>
+                <li class="flex items-baseline justify-between"><span class="font-semibold text-slate-700">Catálogo Detallado de Anomalías de Código</span><span>página 6</span></li>
+                <li class="flex items-baseline justify-between"><span class="font-semibold text-slate-700">Matriz de Severidad de Riesgos</span><span>página 7</span></li>
+                <li class="flex items-baseline justify-between"><span class="font-semibold text-slate-700">Plan de Mitigación a Corto Plazo</span><span>página 8</span></li>
+                <li class="flex items-baseline justify-between"><span class="font-semibold text-slate-700">Plan de Mitigación a Medio y Largo Plazo</span><span>página 9</span></li>
+                <li class="flex items-baseline justify-between"><span class="font-semibold text-slate-700">Glosario Métrico y Anexos</span><span>página 10</span></li>
+            </ol>
+        </nav>
         """
 
         # Page 3: Executive Summary & Health KPIs
@@ -258,24 +228,15 @@ class ModernPDFAuditReportExporter:
                 </p>
                 
                 <h3 class="text-xl font-bold text-slate-800 mt-6">Indicadores Clave de Rendimiento (KPIs)</h3>
-                <div class="grid grid-cols-2 gap-4 mt-2">
-                    <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Componentes</span>
-                        <p class="text-2xl font-black text-slate-900 mt-1">{len(model.get("entities", {}).get("controllers", [])) + len(model.get("entities", {}).get("services", [])) + len(model.get("entities", {}).get("repositories", []))} clases analizadas</p>
-                    </div>
-                    <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">REST Endpoints</span>
-                        <p class="text-2xl font-black text-slate-900 mt-1">{len(model.get("endpoints", []))} rutas expuestas</p>
-                    </div>
-                    <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Métricas de Complejidad</span>
-                        <p class="text-2xl font-black text-slate-900 mt-1">CC {model.get("summary", {}).get("avgComplexity", "—")} / método</p>
-                    </div>
-                    <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-bold">Total Smells</span>
-                        <p class="text-2xl font-black text-rose-600 mt-1">{len(insights)} alertas activas</p>
-                    </div>
-                </div>
+                <table class="w-full mt-2 border-collapse text-sm">
+                    <thead><tr><th class="text-left font-bold text-slate-500 uppercase text-[10px] tracking-wider p-2">Indicador</th><th class="text-left font-bold text-slate-500 uppercase text-[10px] tracking-wider p-2">Valor</th></tr></thead>
+                    <tbody>
+                        <tr><th class="text-left font-semibold p-2">Total Componentes</th><td class="p-2">{len(model.get("entities", {}).get("controllers", [])) + len(model.get("entities", {}).get("services", [])) + len(model.get("entities", {}).get("repositories", []))} clases analizadas</td></tr>
+                        <tr><th class="text-left font-semibold p-2">REST Endpoints</th><td class="p-2">{len(model.get("endpoints", []))} rutas expuestas</td></tr>
+                        <tr><th class="text-left font-semibold p-2">Métricas de Complejidad</th><td class="p-2">CC {model.get("summary", {}).get("avgComplexity", "—")} / método</td></tr>
+                        <tr><th class="text-left font-semibold p-2">Total Smells</th><td class="p-2">{len(insights)} alertas activas</td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
         """
@@ -291,10 +252,10 @@ class ModernPDFAuditReportExporter:
                 <p>
                     A continuación se presenta la topología de dependencias físicas del sistema detectada en el escaneo estático:
                 </p>
-                <div class="mermaid justify-center flex py-4 border rounded-xl bg-slate-50/50 p-2">
+                <div class="mermaid justify-center flex py-4">
                 {comp_mermaid}
                 </div>
-                <div class="p-4 rounded-xl border border-indigo-100 bg-indigo-50/20 text-xs">
+                <div class="text-xs">
                     <span class="font-bold text-indigo-950 block mb-1">Efecto Dominó en Cambios:</span>
                     Las clases centrales en este grafo representan cuellos de botella. Modificaciones en sus contratos forzarán
                     cambios en cascada por toda la aplicación, por lo que deben priorizarse para refactorizaciones de abstracción.
@@ -312,19 +273,19 @@ class ModernPDFAuditReportExporter:
                     La deuda técnica arquitectónica representa decisiones de diseño subóptimas que aceleran el desarrollo inicial pero obstaculizan la evolución posterior. En este análisis se clasifican los smells en tres grupos principales:
                 </p>
                 <div class="space-y-4 mt-4">
-                    <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                    <div class="py-3 first:pt-0">
                         <h3 class="font-bold text-slate-900 text-sm">1. Acoplamiento Cíclico e Inestabilidad</h3>
                         <p class="text-xs text-slate-600 mt-1 leading-relaxed">
                             Ocurre cuando componentes o paquetes dependen entre sí de manera circular (A depende de B, y B de A). Esto destruye la modularidad e imposibilita compilar o desplegar piezas de manera aislada.
                         </p>
                     </div>
-                    <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                    <div class="py-3 first:pt-0">
                         <h3 class="font-bold text-slate-900 text-sm">2. Violación de Reglas de Capas (Layer Violations)</h3>
                         <p class="text-xs text-slate-600 mt-1 leading-relaxed">
                             Ocurre cuando componentes en capas de infraestructura o persistencia acceden a controladores, o cuando controladores acceden a base de datos omitiendo la lógica de servicios.
                         </p>
                     </div>
-                    <div class="p-4 rounded-xl border border-slate-200 bg-white">
+                    <div class="py-3 first:pt-0">
                         <h3 class="font-bold text-slate-900 text-sm">3. Acumulación Excesiva (Clases Dios / Métodos Largos)</h3>
                         <p class="text-xs text-slate-600 mt-1 leading-relaxed">
                             Clases que acumulan cientos de líneas de código y decenas de métodos. Estos componentes se convierten en puntos únicos de fallo y hacen extremadamente difícil la escritura de pruebas unitarias robustas.
@@ -344,7 +305,7 @@ class ModernPDFAuditReportExporter:
             
             badge_color = "bg-rose-100 text-rose-800" if priority in ["CRITICAL", "HIGH"] else "bg-amber-100 text-amber-800" if priority == "MEDIUM" else "bg-slate-100 text-slate-600"
             insights_html += f"""
-            <div class="p-4 rounded-xl border border-slate-200 bg-white shadow-sm hover:border-purple-300 transition-all">
+            <div class="py-3 first:pt-0">
                 <div class="flex items-center justify-between mb-2">
                     <span class="font-bold text-slate-900 text-xs">{cat}</span>
                     <span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold {badge_color}">{priority}</span>
@@ -390,7 +351,7 @@ class ModernPDFAuditReportExporter:
                 <p>
                     Los riesgos arquitectónicos representan amenazas directas al rendimiento, escalabilidad o seguridad del sistema si no son mitigados en los próximos ciclos de desarrollo:
                 </p>
-                <table class="w-full text-left border-collapse border border-slate-200 mt-4 rounded-lg overflow-hidden shadow-sm">
+                <table class="w-full text-left border-collapse mt-4">
                     <thead>
                         <tr class="bg-slate-100 text-slate-700 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200">
                             <th class="p-3">Categoría de Riesgo</th>
@@ -516,7 +477,7 @@ class ModernPDFAuditReportExporter:
                         <dd class="col-span-2 text-slate-600">Antipatrón de diseño donde una única clase acumula múltiples responsabilidades independientes, violando el Single Responsibility Principle.</dd>
                     </div>
                 </dl>
-                <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/50 mt-6 text-[10px] text-slate-400">
+                <div class="mt-6 text-[10px] text-slate-400">
                     *Nota: Esta auditoría es de naturaleza heurística y se basa en análisis estático automatizado. Se aconseja complementar los hallazgos con revisiones manuales periódicas del equipo de arquitectura.*
                 </div>
             </div>
