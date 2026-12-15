@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 import re
 import subprocess
@@ -61,8 +61,18 @@ class ProjectCreate(BaseModel):
 
     model_config = {"json_schema_extra": {"example": {"name": "spring-rest-full", "path": "/repos/spring-rest-full"}}}
 
-    name: str
-    path: str
+    # QA fix: empty strings used to register a nameless project pointed
+    # at the server cwd (Path("").resolve()). Require non-blank values.
+    name: str = Field(min_length=1, max_length=120)
+    path: str = Field(min_length=1, max_length=4096)
+
+    @field_validator("name", "path")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        cleaned = (value or "").strip()
+        if not cleaned:
+            raise ValueError("must not be blank")
+        return cleaned
 
 
 class ProjectUpdate(BaseModel):

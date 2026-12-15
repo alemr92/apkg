@@ -153,7 +153,19 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(request: Request, exc: RequestValidationError):
         rid = get_request_id(request)
-        errors = exc.errors()
+        # QA fix: pydantic field-validator errors carry a non-serializable
+        # exception in ctx['error'] (ValueError) — json.dumps crashed the
+        # 422 response itself. Sanitize to JSON-safe dicts.
+        errors = []
+        for err in exc.errors():
+            item = dict(err)
+            ctx = item.get("ctx")
+            if isinstance(ctx, dict):
+                item["ctx"] = {
+                    key: (str(value) if isinstance(value, BaseException) else value)
+                    for key, value in ctx.items()
+                }
+            errors.append(item)
         payload = build_error_payload(
             status_code=422,
             message="Request validation failed",

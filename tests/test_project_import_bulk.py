@@ -19,6 +19,26 @@ def client(tmp_path, monkeypatch):
     return TestClient(create_app()), manager
 
 
+def test_create_project_rejects_blank_name_and_path(client, tmp_path) -> None:
+    """QA regression: empty/blank fields must not register a ghost project."""
+    api_client, manager = client
+    demo = tmp_path / "demo"
+    demo.mkdir()
+
+    for payload in (
+        {"name": "", "path": str(demo)},
+        {"name": "   ", "path": str(demo)},
+        {"name": "demo", "path": ""},
+        {"name": "demo", "path": "   "},
+    ):
+        response = api_client.post("/api/projects", json=payload)
+        assert response.status_code == 422, (payload, response.text)
+
+    ok = api_client.post("/api/projects", json={"name": "demo", "path": str(demo)})
+    assert ok.status_code == 201, ok.text
+    assert [p.name for p in manager.list_projects()] == ["demo"]
+
+
 def test_import_url_clones_and_registers(client, tmp_path, monkeypatch) -> None:
     api_client, _manager = client
     seen: dict = {}
