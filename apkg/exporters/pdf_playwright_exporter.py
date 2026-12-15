@@ -692,14 +692,17 @@ def render_html_to_pdf(html_content: str) -> bytes:
                 # Extra settle time so SVG layout is fully painted
                 await asyncio.sleep(0.5)
 
+                # PDF/UA (measured): Chromium's native header/footer adds
+                # ~50 untagged-content failures (7.1.3) per report — its
+                # footer layer is not part of the tagged structure. The
+                # document keeps title/outline and the in-body TOC page
+                # numbers, so no native footer is rendered.
                 pdf_bytes = await page.pdf(
                     format='A4',
                     print_background=True,
                     prefer_css_page_size=True,
                     margin={'top': '1.5cm', 'bottom': '1.5cm', 'left': '1.5cm', 'right': '1.5cm'},
-                    display_header_footer=True,
-                    header_template='<div></div>',
-                    footer_template=footer,
+                    display_header_footer=False,
                     # Chromium builds the PDF outline from the heading structure
                     # and marks the document as tagged for assistive technology.
                     outline=True,

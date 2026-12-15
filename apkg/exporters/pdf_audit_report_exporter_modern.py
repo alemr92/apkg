@@ -154,7 +154,7 @@ class ModernPDFAuditReportExporter:
         # emits standard PDF/UA structure types; decoration lives in
         # container backgrounds only (veraPDF 7.1.3/7.1.5, measured).
         cover = f"""
-        <header class="page-break flex flex-col justify-between min-h-[920px] p-12 bg-slate-950 text-white">
+        <header class="page-break flex flex-col justify-between min-h-[920px] p-12 text-white" style="background-color:#020617">
             <p class="flex items-center justify-between border-b border-purple-500/30 pb-6">
                 <span class="text-xl font-bold tracking-wider">APKG PLATFORM GOVERNANCE</span>
                 <span class="text-xs bg-purple-500/20 px-3 py-1 rounded border border-purple-500/30">v{version}</span>
