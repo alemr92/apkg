@@ -11,7 +11,9 @@
  *   this worker is only meaningfully registered for the regular (split)
  *   production build — registration is gated on import.meta.env.PROD.
  */
-const CACHE_NAME = 'apkg-shell-v2';
+// v3 (2026-12-15): invalidate shells cached under the pre-BrowserRouter
+// deep-path registration, which could resurrect the old bundle.
+const CACHE_NAME = 'apkg-shell-v3';
 const PRECACHE_URLS = ['./', './index.html'];
 
 self.addEventListener('install', (event) => {
