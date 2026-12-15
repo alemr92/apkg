@@ -74,6 +74,11 @@ export function RisksView({ model }: RisksViewProps) {
   );
   const { state: viewState, setState: setViewFilters } = useViewFilters();
   const search = viewState.q;
+  // UX27-06 extension: per-list density persisted in the URL (same
+  // contract as Services/Classes); comfortable is the stored default.
+  const density = viewState.density === 'compact' ? 'compact' : 'comfortable';
+  const setDensity = (next: 'comfortable' | 'compact') =>
+    setViewFilters({ density: next === 'comfortable' ? '' : next });
   const severityFilter = viewState.severity || 'all';
   const setSearch = (value: string) => setViewFilters({ q: value });
   const setSeverityFilter = (value: string | ((previous: string) => string)) => {
@@ -295,6 +300,16 @@ export function RisksView({ model }: RisksViewProps) {
             >
               SOLID
             </button>
+            <button
+              type="button"
+              onClick={() => setDensity(density === 'comfortable' ? 'compact' : 'comfortable')}
+              aria-pressed={density === 'compact'}
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] px-3 py-2 text-xs font-semibold text-[var(--foreground)]"
+            >
+              {density === 'compact'
+                ? t.get('dataTable.densityCompact')
+                : t.get('dataTable.densityComfortable')}
+            </button>
             <span className="text-xs text-[var(--muted-foreground)]">
               {t.replace(t.get('risksView.showing'), {
                 filtered: filteredRisks.length,
@@ -303,7 +318,7 @@ export function RisksView({ model }: RisksViewProps) {
             </span>
           </div>
 
-          <div className="mt-4 max-h-[420px] space-y-2 overflow-y-auto pr-1">
+          <div className={`mt-4 max-h-[420px] overflow-y-auto pr-1 ${density === 'compact' ? 'space-y-1' : 'space-y-2'}`}>
             {risks.length === 0 ? (
               <EmptyState
                 title={t.get('risksView.emptyTitle')}
@@ -325,7 +340,7 @@ export function RisksView({ model }: RisksViewProps) {
                     type="button"
                     key={risk.id}
                     onClick={() => setSelectedRisk(risk)}
-                    className="flex w-full items-start gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
+                    className={`flex w-full items-start gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] text-left transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-elevated)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${density === 'compact' ? 'p-2' : 'p-3'}`}
                     style={{ borderLeft: `3px solid ${color}` }}
                   >
                     <span className="mt-0.5 flex-shrink-0" style={{ color }}>

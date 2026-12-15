@@ -296,7 +296,7 @@ class PlaywrightPDFExporter:
         
         <h3 class="text-3xl font-semibold mb-6">{project_name}</h3>
         
-        <div class="bg-white bg-opacity-20 rounded-lg p-6 backdrop-blur-sm mb-8">
+        <div class="bg-slate-900/30 rounded-lg p-6 mb-8">
             <div class="grid grid-cols-3 gap-6 text-center">
                 <div>
                     <div class="text-3xl font-bold">{entity_count}</div>
@@ -603,8 +603,10 @@ def apply_pdf_metadata(
 
     reader = PdfReader(BytesIO(pdf_bytes))
     root = reader.trailer["/Root"]
-    writer = PdfWriter()
-    writer.append(reader)
+    # QA/PDF27-07: clone (not append) so Chromium's tagged structure and
+    # artifact streams survive the metadata stamp. `append` was measured
+    # by veraPDF to inflate untagged-content failures ~10x (699 → 7177).
+    writer = PdfWriter(clone_from=reader)
     writer.add_metadata(
         {
             "/Title": title,
@@ -615,10 +617,11 @@ def apply_pdf_metadata(
             "/Producer": f"APKG v{APKG_VERSION}",
         }
     )
-    # Keep accessibility and language metadata across the rewrite.
-    for key in ("/MarkInfo", "/StructTreeRoot", "/Lang"):
-        if key in root:
-            writer._root_object[NameObject(key)] = root[key]
+    # NOTE: do NOT re-copy /MarkInfo, /StructTreeRoot or /Lang from the
+    # reader here — with clone_from they are already in the catalog, and
+    # re-inserting reader objects was measured (veraPDF) to break the
+    # structure tree (700 → 7224 untagged-content failures).
+    _ = root  # kept for signature parity; clone carries the catalog.
 
     catalog = writer._root_object
     # PDF/UA-1 7.1.10: show the document title in the viewer title bar.

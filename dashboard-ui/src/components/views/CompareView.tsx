@@ -57,6 +57,12 @@ export function CompareView({ model }: CompareViewProps) {
             setSelectedBranch2(res.branches[1] || '');
           } else if (res.branches && res.branches.length === 1) {
             setSelectedBranch1(res.branches[0] || '');
+            // D-06: with <2 branches the git mode can never run — the
+            // snapshots picker (preselected when available) is the
+            // useful default instead of an eternally empty form.
+            setMode('snapshots');
+          } else {
+            setMode('snapshots');
           }
         }
       } catch (err) {

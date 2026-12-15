@@ -76,6 +76,16 @@ function ProjectRedirect() {
   return <Navigate to={`/project/${projectId}/snapshot/latest/overview`} replace />;
 }
 
+function LegacyServiceRedirect() {
+  const { projectId, serviceId } = useParams();
+  return (
+    <Navigate
+      to={`/project/${projectId}/snapshot/latest/services/${encodeURIComponent(serviceId || '')}`}
+      replace
+    />
+  );
+}
+
 export function WorkspaceApp() {
   useGlobalSearch();
   const { t } = useTranslation();
@@ -98,6 +108,11 @@ export function WorkspaceApp() {
             <Route path="/project/:projectId" element={<ProjectRedirect />} />
             <Route path="/project/:projectId/snapshot/:snapshotId/*" element={<ProjectDashboard />} />
             <Route path="/project/:projectId/snapshot/:snapshotId/services/:serviceId" element={<ServiceDetailPage />} />
+            {/* Legacy service links (pre-snapshot URLs) redirect to the canonical detail route. */}
+            <Route
+              path="/project/:projectId/service/:serviceId"
+              element={<LegacyServiceRedirect />}
+            />
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

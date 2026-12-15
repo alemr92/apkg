@@ -94,9 +94,10 @@ export function SettingsPage() {
         },
         {
           label: t.get('settingsPage.location'),
-          value: isFile ? t.get('settingsPage.localFile') : window.location.origin,
+          // D-04: say what serves the workspace, not the frontend origin.
+          value: isFile ? t.get('settingsPage.localFile') : t.get('settingsPage.serverMode'),
         },
-        { label: t.get('settingsPage.signIn'), value: t.get('settingsPage.notImplemented') },
+        { label: t.get('settingsPage.signIn'), value: t.get('settingsPage.noAccounts') },
       ],
     },
     {

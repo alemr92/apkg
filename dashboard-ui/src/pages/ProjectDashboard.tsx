@@ -423,6 +423,41 @@ export default function ProjectDashboard() {
           />
         </PageTransition>
       )}
+      {/* QA fix: legacy section aliases + visible fallback (never a blank page). */}
+      {activeTab === 'health' && (
+        <PageTransition key="compliance-alias">
+          <ComplianceView model={model} />
+        </PageTransition>
+      )}
+      {activeTab === 'home' && (
+        <PageTransition key="overview-alias">
+          <OverviewDashboard model={model} summary={summary} />
+        </PageTransition>
+      )}
+      {![
+        'overview', 'architecture', 'applications', 'infrastructure', 'topology',
+        'architecture-explorer', 'services', 'classes', 'risks', 'compliance',
+        'ai-insights', 'reports', 'timeline', 'compare', 'integrations',
+        'settings', 'export', 'health', 'home',
+      ].includes(activeTab) && (
+        <PageTransition key="unknown-section">
+          <EmptyState
+            title={t.get('routeState.unknownSectionTitle')}
+            description={t.replace(t.get('routeState.unknownSectionDescription'), { section: activeTab })}
+            unknownLabel={t.get('routeState.unknownValue')}
+            action={
+              <button
+                type="button"
+                onClick={() => navigate(`/project/${projectId}/snapshot/${snapshotId}/overview`)}
+                className="rounded-lg px-3 py-1.5 text-xs font-semibold text-white"
+                style={{ background: 'var(--primary)' }}
+              >
+                {t.get('routeState.backToOverview')}
+              </button>
+            }
+          />
+        </PageTransition>
+      )}
     </div>
     </ViewFiltersProvider>
   );

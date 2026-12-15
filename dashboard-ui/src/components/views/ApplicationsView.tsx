@@ -161,7 +161,7 @@ export function ApplicationsView({ model }: ApplicationsViewProps) {
                   <div className="min-w-0">
                     <h3 className="truncate text-sm font-semibold text-[var(--foreground)]">{moduleName}</h3>
                     <p className="text-xs text-[var(--muted-foreground)]">
-                      {moduleTech} Â· {module.items.length}{' '}
+                      {moduleTech} · {module.items.length}{' '}
                       {module.items.length === 1
                         ? t.get('applicationsView.entitySingular')
                         : t.get('applicationsView.entityPlural')}

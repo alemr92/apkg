@@ -1,4 +1,4 @@
-"""
+﻿"""
 PDF Audit Report Exporter - Modern HTML-to-PDF via Playwright
 
 Generates a detailed 10-page software architecture audit, technical debt, and risk analysis report.
@@ -150,47 +150,46 @@ class ModernPDFAuditReportExporter:
         comp_lines = _component_diagram(model)
         comp_mermaid = "\n".join(comp_lines[3:-2])
 
-        # Page 1: Cover Page
+        # Page 1: Cover Page — semantic structure (h1/h2/p) so Chromium
+        # emits standard PDF/UA structure types; decoration lives in
+        # container backgrounds only (veraPDF 7.1.3/7.1.5, measured).
         cover = f"""
-        <div class="page-break flex flex-col justify-between min-h-[920px] p-12 bg-gradient-to-br from-purple-950 via-slate-900 to-rose-950 text-white">
-            <div class="flex items-center justify-between border-b border-purple-500/30 pb-6">
-                <div class="text-xl font-bold tracking-wider">APKG PLATFORM GOVERNANCE</div>
-                <div class="text-xs bg-purple-500/20 px-3 py-1 rounded border border-purple-500/30">v{version}</div>
-            </div>
-            
-            <div class="my-auto py-12">
-                <span class="text-xs font-bold uppercase tracking-widest text-purple-400 bg-purple-500/10 px-3 py-1 rounded">INFORME GLOBAL DE AUDITORÍA</span>
+        <header class="page-break flex flex-col justify-between min-h-[920px] p-12 bg-slate-950 text-white">
+            <p class="flex items-center justify-between border-b border-purple-500/30 pb-6">
+                <span class="text-xl font-bold tracking-wider">APKG PLATFORM GOVERNANCE</span>
+                <span class="text-xs bg-purple-500/20 px-3 py-1 rounded border border-purple-500/30">v{version}</span>
+            </p>
+
+            <section class="my-auto py-12">
+                <p class="text-xs font-bold uppercase tracking-widest text-purple-400">INFORME GLOBAL DE AUDITORÍA</p>
                 <h1 class="text-5xl font-black mt-4 leading-tight tracking-tight">{project_name}</h1>
                 <h2 class="text-xl font-light text-slate-300 mt-2">Auditoría Arquitectónica, Gestión de Deuda Técnica y Análisis de Riesgos Estructurales</h2>
-                <div class="w-20 h-1 bg-gradient-to-r from-purple-500 to-rose-500 mt-6 rounded"></div>
-            </div>
+            </section>
 
-            <div class="bg-white bg-opacity-5 border border-white/10 rounded-2xl p-6 backdrop-blur-sm max-w-md my-6">
-                <div class="grid grid-cols-2 gap-6 text-center">
-                    <div class="border-r border-white/10">
-                        <div class="text-4xl font-black text-rose-400">{score_display}</div>
-                        <div class="text-[10px] opacity-75 uppercase font-bold tracking-wider mt-1">Score de Calidad</div>
-                    </div>
-                    <div>
-                        <div class="text-4xl font-black text-indigo-400">{overall_grade}</div>
-                        <div class="text-[10px] opacity-75 uppercase font-bold tracking-wider mt-1">Grado de Salud</div>
-                    </div>
-                </div>
+            <section class="bg-slate-900/70 border border-white/10 rounded-2xl p-6 max-w-md my-6" aria-label="Puntuación">
+                <p class="text-center">
+                    <span class="text-4xl font-black text-rose-400">{score_display}</span>
+                    <span class="block text-[10px] opacity-75 uppercase font-bold tracking-wider mt-1">Score de Calidad</span>
+                </p>
+                <p class="text-center mt-4">
+                    <span class="text-4xl font-black text-indigo-400">{overall_grade}</span>
+                    <span class="block text-[10px] opacity-75 uppercase font-bold tracking-wider mt-1">Grado de Salud</span>
+                </p>
                 <p class="text-xs text-slate-300 mt-4 text-center">{trend_line}</p>
-            </div>
-            
-            <div class="grid grid-cols-2 gap-8 border-t border-slate-700/50 pt-8 text-xs text-slate-400">
-                <div>
-                    <p class="font-semibold text-slate-300 uppercase tracking-wider mb-2">Detalles del Informe</p>
-                    <p>Fecha del análisis: <span class="text-white font-mono">{generated_at}</span></p>
-                    <p>Estado de Salud: <span class="text-rose-400 font-bold">{health_status}</span></p>
-                </div>
-                <div class="text-right flex flex-col justify-end">
-                    <p class="text-[10px] opacity-75">Generado por APKG - Automated Platform Governance Kit</p>
-                    <p class="text-[9px] opacity-50 mt-1">© 2026 APKG Studio. Reservados todos los derechos.</p>
-                </div>
-            </div>
-        </div>
+            </section>
+
+            <footer class="grid grid-cols-2 gap-8 border-t border-slate-700/50 pt-8 text-xs text-slate-400">
+                <p>
+                    <span class="block font-semibold text-slate-300 uppercase tracking-wider mb-2">Detalles del Informe</span>
+                    Fecha del análisis: <span class="text-white font-mono">{generated_at}</span><br>
+                    Estado de Salud: <span class="text-rose-400 font-bold">{health_status}</span>
+                </p>
+                <p class="text-right">
+                    <span class="block text-[10px] opacity-75">Generado por APKG - Automated Platform Governance Kit</span>
+                    <span class="block text-[9px] opacity-50 mt-1">© 2026 APKG Studio. Reservados todos los derechos.</span>
+                </p>
+            </footer>
+        </header>
         """
 
         # Page 2: Table of Contents
@@ -248,7 +247,7 @@ class ModernPDFAuditReportExporter:
             <h2 class="text-3xl font-black text-purple-900 border-b pb-4">1. Resumen Ejecutivo de Salud y KPIs</h2>
             <div class="space-y-4 text-sm text-slate-700 leading-relaxed">
                 <p>
-                    El proyecto <strong>{project_name}</strong> ha sido evaluado mediante técnicas avanzadas de análisis estático
+                    El proyecto <span class="font-bold">{project_name}</span> ha sido evaluado mediante técnicas avanzadas de análisis estático
                     y métricas de grafos. El indicador de salud actual es de **{health_status}** con una calificación global de
                     **{score_display}** (Grado **{overall_grade}**).
                 </p>
@@ -314,19 +313,19 @@ class ModernPDFAuditReportExporter:
                 </p>
                 <div class="space-y-4 mt-4">
                     <div class="p-4 rounded-xl border border-slate-200 bg-white">
-                        <h4 class="font-bold text-slate-900 text-sm">1. Acoplamiento Cíclico e Inestabilidad</h4>
+                        <h3 class="font-bold text-slate-900 text-sm">1. Acoplamiento Cíclico e Inestabilidad</h3>
                         <p class="text-xs text-slate-600 mt-1 leading-relaxed">
                             Ocurre cuando componentes o paquetes dependen entre sí de manera circular (A depende de B, y B de A). Esto destruye la modularidad e imposibilita compilar o desplegar piezas de manera aislada.
                         </p>
                     </div>
                     <div class="p-4 rounded-xl border border-slate-200 bg-white">
-                        <h4 class="font-bold text-slate-900 text-sm">2. Violación de Reglas de Capas (Layer Violations)</h4>
+                        <h3 class="font-bold text-slate-900 text-sm">2. Violación de Reglas de Capas (Layer Violations)</h3>
                         <p class="text-xs text-slate-600 mt-1 leading-relaxed">
                             Ocurre cuando componentes en capas de infraestructura o persistencia acceden a controladores, o cuando controladores acceden a base de datos omitiendo la lógica de servicios.
                         </p>
                     </div>
                     <div class="p-4 rounded-xl border border-slate-200 bg-white">
-                        <h4 class="font-bold text-slate-900 text-sm">3. Acumulación Excesiva (Clases Dios / Métodos Largos)</h4>
+                        <h3 class="font-bold text-slate-900 text-sm">3. Acumulación Excesiva (Clases Dios / Métodos Largos)</h3>
                         <p class="text-xs text-slate-600 mt-1 leading-relaxed">
                             Clases que acumulan cientos de líneas de código y decenas de métodos. Estos componentes se convierten en puntos únicos de fallo y hacen extremadamente difícil la escritura de pruebas unitarias robustas.
                         </p>
@@ -420,7 +419,7 @@ class ModernPDFAuditReportExporter:
                     <div class="flex items-start gap-4">
                         <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs bg-purple-100 text-purple-800 flex-shrink-0 mt-0.5">1</div>
                         <div>
-                            <h4 class="font-bold text-slate-900 text-sm">Refactorización de Clases Dios Críticas</h4>
+                            <h3 class="font-bold text-slate-900 text-sm">Refactorización de Clases Dios Críticas</h3>
                             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                                 Divide las clases de servicio que superen las 400 líneas de código utilizando el principio de responsabilidad única (SRP). Extrae los métodos auxiliares a clases de soporte internas.
                             </p>
@@ -429,7 +428,7 @@ class ModernPDFAuditReportExporter:
                     <div class="flex items-start gap-4">
                         <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs bg-purple-100 text-purple-800 flex-shrink-0 mt-0.5">2</div>
                         <div>
-                            <h4 class="font-bold text-slate-900 text-sm">Remediación de Acoplamientos Cíclicos</h4>
+                            <h3 class="font-bold text-slate-900 text-sm">Remediación de Acoplamientos Cíclicos</h3>
                             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                                 Identifica las referencias cruzadas entre servicios. Introduce interfaces intermedias o inyección basada en constructor para forzar un flujo unidireccional y romper las llamadas recursivas.
                             </p>
@@ -438,7 +437,7 @@ class ModernPDFAuditReportExporter:
                     <div class="flex items-start gap-4">
                         <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs bg-purple-100 text-purple-800 flex-shrink-0 mt-0.5">3</div>
                         <div>
-                            <h4 class="font-bold text-slate-900 text-sm">Limpieza de Métodos de Alta Complejidad</h4>
+                            <h3 class="font-bold text-slate-900 text-sm">Limpieza de Métodos de Alta Complejidad</h3>
                             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                                 Simplifica estructuras condicionales anidadas (if/else, switch) usando patrones como Estrategia o Polimorfismo, para reducir la complejidad ciclomática por debajo de 10.
                             </p>
@@ -461,7 +460,7 @@ class ModernPDFAuditReportExporter:
                     <div class="flex items-start gap-4">
                         <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs bg-indigo-100 text-indigo-800 flex-shrink-0 mt-0.5">A</div>
                         <div>
-                            <h4 class="font-bold text-slate-900 text-sm">Migración a Arquitectura Hexagonal (Puertos y Adaptadores)</h4>
+                            <h3 class="font-bold text-slate-900 text-sm">Migración a Arquitectura Hexagonal (Puertos y Adaptadores)</h3>
                             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                                 Aislar el núcleo del dominio de dependencias externas de infraestructura (bases de datos SQL, clientes HTTP, Kafka). Define puertos de salida y adaptadores de infraestructura correspondientes.
                             </p>
@@ -470,7 +469,7 @@ class ModernPDFAuditReportExporter:
                     <div class="flex items-start gap-4">
                         <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs bg-indigo-100 text-indigo-800 flex-shrink-0 mt-0.5">B</div>
                         <div>
-                            <h4 class="font-bold text-slate-900 text-sm">Desacoplamiento Basado en Eventos</h4>
+                            <h3 class="font-bold text-slate-900 text-sm">Desacoplamiento Basado en Eventos</h3>
                             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                                 Sustituir llamadas síncronas entre microservicios o módulos de negocio por un bróker de eventos asíncrono (ej. Apache Kafka o RabbitMQ). Esto mitiga el acoplamiento eferente y promueve la resiliencia.
                             </p>
@@ -479,7 +478,7 @@ class ModernPDFAuditReportExporter:
                     <div class="flex items-start gap-4">
                         <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs bg-indigo-100 text-indigo-800 flex-shrink-0 mt-0.5">C</div>
                         <div>
-                            <h4 class="font-bold text-slate-900 text-sm">Automatización de Umbrales de Calidad (Quality Gates)</h4>
+                            <h3 class="font-bold text-slate-900 text-sm">Automatización de Umbrales de Calidad (Quality Gates)</h3>
                             <p class="text-xs text-slate-500 mt-1 leading-relaxed">
                                 Integrar APKG o linters equivalentes en la pipeline de CI/CD. Rechazar automáticamente Pull Requests que reduzcan el Score global por debajo de 80 o que introduzcan nuevas dependencias circulares.
                             </p>

@@ -322,7 +322,7 @@ def _html_document(body: str) -> str:
       border-radius: 28px;
             background: linear-gradient(180deg, {THEME.hero_start}, {THEME.hero_end});
       box-shadow: var(--shadow);
-      backdrop-filter: blur(18px);
+      /* PDF/UA: backdrop-filter breaks Chromium's structure tagging (veraPDF 7.1.3). */
     }}
     .eyebrow {{ text-transform: uppercase; letter-spacing: 0.18em; font-size: 0.72rem; color: var(--accent-2); font-weight: 700; }}
     .hero h1, .panel h2 {{ margin: 10px 0 8px; font-size: clamp(1.9rem, 4.8vw, 3.6rem); line-height: 1.02; }}

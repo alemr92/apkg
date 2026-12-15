@@ -48,7 +48,8 @@ describe('SettingsPage', () => {
     expect(screen.getByText('Gestiona la configuración de tu espacio de trabajo.')).toBeInTheDocument();
     expect(screen.getByText('Espacio de trabajo')).toBeInTheDocument();
     expect(screen.getByText('Inicio de sesión')).toBeInTheDocument();
-    expect(screen.getByText('No implementado')).toBeInTheDocument();
+    expect(screen.getByText('Sin cuentas: todo vive en tu máquina')).toBeInTheDocument();
+    expect(screen.getByText('Servidor local (API en esta máquina)')).toBeInTheDocument();
     expect(screen.getByText('Español')).toBeInTheDocument();
     expect(screen.getByText('APKG Architecture Platform v2.6.0')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Alertas de umbral' })).toBeInTheDocument();
@@ -76,7 +77,8 @@ describe('SettingsPage', () => {
     expect(screen.getByText('Manage your workspace configuration.')).toBeInTheDocument();
     expect(screen.getByText('Workspace')).toBeInTheDocument();
     expect(screen.getByText('Sign-in')).toBeInTheDocument();
-    expect(screen.getByText('Not implemented')).toBeInTheDocument();
+    // D-05 fix: explain the local-first model instead of a bare "not implemented".
+    expect(screen.getByText('No accounts: everything lives on your machine')).toBeInTheDocument();
     expect(screen.getByText('English')).toBeInTheDocument();
     expect(screen.queryByText('Ajustes')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Threshold alerts' })).toBeInTheDocument();
