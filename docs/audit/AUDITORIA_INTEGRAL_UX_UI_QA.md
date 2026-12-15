@@ -252,3 +252,17 @@ APKG supera la auditoría en lo esencial: datos reales en todas las vistas, impo
 | PDF/UA (PDF27‑07) | Rewriter a **clone** sin re-copiar objetos del reader (7224→750 checks 7.1.3); `backdrop-filter` eliminado; portada semántica; `<strong>/<h4>` fuera (7.1.5 y 7.4.2 cerradas). **105/106**: queda solo 7.1.3 en página 0 (causa acotada; ver §13) | veraPDF 1.30.4 vía `scripts/validate_pdf_ua.py`; 58 tests PDF/exportadores en verde |
 
 Quedan abiertos, con evidencia: 7.1.3 de PDF/UA‑1 (plantilla modern, §13) y la verificación contra integraciones reales (credenciales del operador, §12). Los demás defectos del informe están corregidos.
+
+---
+
+## Anexo B — Segunda pasada QA (2026-12-15, tras la rotura visible en producción)
+
+La segunda pasada reprodujo la **pantalla en blanco en 4173** reportada por el usuario y encontró dos defectos nuevos (D‑09/D‑10), ambos corregidos y verificados en vivo:
+
+| ID | Defecto | Causa raíz | Corrección | Verificación |
+|----|---------|-----------|------------|--------------|
+| D‑09 | **HIGH** — Pantalla en blanco en producción al abrir rutas profundas (`/project/…/overview` → 404 en cascada de assets) | `base: './'` (relativa) + `BrowserRouter`: los assets se resolvían contra el subpath profundo. El dev server lo enmascaraba; `vite preview` no | `base` absoluta (`/`) para builds servidos; relativa solo para el artefacto autocontenido (`APKG_MODEL_PATH`). Además, registro del SW contra la **raíz** (`/sw.js`) — relativo a la ruta profunda devolvía el HTML del SPA («unsupported MIME type») | Preview 4173: ruta profunda renderiza el dashboard (score 43 real); **0 errores de consola**; barrido 25/25 pantallas sin blancos ni overflow |
+| D‑10 | **HIGH** — `GET /api/v1/git/branches` → 500 siempre; Comparar quedaba inutilizable | El cargador diferido PEP 562 nunca se dispara para lookups globales *dentro* del módulo → `NameError: name 'git' is not defined` en todos los handlers con `git.Repo` | Import normal de GitPython a nivel de módulo en `git_routes.py` (el ahorro de 200 ms no compensa rutas rotas) | Ruta real 200 (`master`); test de regresión `tests/test_git_branches_route.py` (200 válido / 404 honesto) |
+| D‑11 | **MEDIUM** — Proyecto inexistente renderizaba el modelo demo embebido («demo», score 92) en vez de un estado honesto | `tryStaticModel` devolvía el modelo embebido para **cualquier** id | El embebido solo se sirve al proyecto estático conocido (`static-project`); ids reales desconocidos → estado vacío honesto (ceros, título = UUID) | Verificado en vivo con UUID inexistente; suites en verde |
+
+Cobertura de esta pasada: 25 pantallas en 4173 (producción) + interacciones (import URL con SSRF rechazando IP privada con error visible, búsqueda con payload XSS sin romper la app, persistencia de umbrales 70→85→70 en la clave real `apkg.alertThresholds.v1`, Ctrl+K/Escape, tema oscuro, idioma EN, ruta `health`, sección inexistente con fallback). Sin errores de consola residuales.

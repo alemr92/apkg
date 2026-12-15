@@ -5,25 +5,11 @@ from pydantic import BaseModel, ConfigDict
 from pathlib import Path
 from typing import Any, Optional
 
-# GitPython import is deferred (PERF-08): ``import git`` costs ~200ms at
-# startup and every ``git.`` use below happens inside a request handler.
-# Use module-level ``__getattr__`` (PEP 562) so ``git.Repo`` in handlers
-# still resolves, but nothing loads until the first git request arrives.
-import sys as _sys
-import types as _types
-
-
-def _load_git() -> _types.ModuleType:
-    import git as _git
-
-    globals()["git"] = _git
-    return _git
-
-
-def __getattr__(name: str):  # PEP 562 — only called for missing names
-    if name == "git":
-        return _load_git()
-    raise AttributeError(name)
+# QA fix (2026-12-15): the previous PEP 562 lazy loader never fired for
+# global lookups *inside* this module, so every git handler raised
+# NameError -> HTTP 500 (reproduced live on GET /git/branches). Import
+# GitPython normally; the ~200ms startup cost is not worth broken routes.
+import git
 
 
 from apkg.git_integration.git_detector import GitDetector

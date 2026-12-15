@@ -95,8 +95,11 @@ async function tryStaticModel(id: string): Promise<RawModelData | null> {
     } catch {}
   }
 
-  // The Vite pipeline embeds the generated model directly in the bundle.
-  if (apkgModel) {
+  // QA fix (2026-12-15): the embedded model belongs ONLY to the static
+  // project. Returning it for arbitrary (e.g. unknown-UUID) ids made a
+  // nonexistent project render as a plausible demo ("demo", score 92)
+  // instead of the honest not-found state.
+  if (apkgModel && id === 'static-project') {
     return apkgModel as unknown as RawModelData;
   }
   return null;
