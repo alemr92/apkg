@@ -98,6 +98,34 @@ def test_metadata_rewriter_preserves_tagging_keys():
         assert key in new_root, f"tagging key {key} lost in metadata rewrite"
 
 
+def test_metadata_rewriter_stamps_pdfua_catalog_requirements():
+    """veraPDF PDF/UA-1 7.1.10 + 7.1.8: DisplayDocTitle and XMP pdfuaid:part."""
+    from io import BytesIO as _BytesIO
+
+    from pypdf import PdfReader, PdfWriter
+
+    from apkg.exporters.pdf_playwright_exporter import apply_pdf_metadata
+
+    writer = PdfWriter()
+    writer.add_blank_page(width=200, height=200)
+    src = _BytesIO()
+    writer.write(src)
+
+    rewritten = apply_pdf_metadata(src.getvalue(), "UA Probe")
+    reader = PdfReader(_BytesIO(rewritten))
+    root = reader.trailer["/Root"]
+    prefs = root.get("/ViewerPreferences") or {}
+    assert prefs.get("/DisplayDocTitle") == True  # noqa: E712 - BooleanObject
+
+    metadata = root.get("/Metadata")
+    assert metadata is not None
+    assert metadata.get("/Type") == "/Metadata"
+    assert metadata.get("/Subtype") == "/XML"
+    xmp = metadata.get_data().decode("utf-8")
+    assert "pdfuaid:part" in xmp and ">1<" in xmp
+    assert "UA Probe" in xmp
+
+
 def test_outline_present_for_onboarding_report(monkeypatch):
     from pypdf import PdfReader
 

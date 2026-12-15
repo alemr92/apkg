@@ -549,21 +549,55 @@ def _footer_template(title: str) -> str:
     )
 
 
+def _pdfua_xmp(title: str, lang: str = "es") -> bytes:
+    """Minimal XMP packet declaring PDF/UA-1 identification (veraPDF 7.1.8)."""
+    safe_title = html.escape(title, quote=True)
+    xmp = f"""<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+ <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+  <rdf:Description rdf:about=""
+    xmlns:dc="http://purl.org/dc/elements/1.1/"
+    xmlns:pdfuaid="http://www.aiim.org/pdfua/ns/id/"
+    xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+    xmlns:pdf="http://ns.adobe.com/pdf/1.3/">
+   <dc:title><rdf:Alt><rdf:li xml:lang="x-default">{safe_title}</rdf:li></rdf:Alt></dc:title>
+   <dc:language><rdf:Bag><rdf:li>{lang}</rdf:li></rdf:Bag></dc:language>
+   <dc:creator><rdf:Seq><rdf:li>APKG</rdf:li></rdf:Seq></dc:creator>
+   <pdfuaid:part>1</pdfuaid:part>
+   <xmp:CreatorTool>APKG v{APKG_VERSION}</xmp:CreatorTool>
+   <pdf:Producer>APKG v{APKG_VERSION}</pdf:Producer>
+  </rdf:Description>
+ </rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="w"?>"""
+    return xmp.encode("utf-8")
+
+
 def apply_pdf_metadata(
     pdf_bytes: bytes,
     title: str,
     subject: str | None = None,
     keywords: str | None = None,
+    lang: str = "es",
 ) -> bytes:
     """Add author, subject and keywords that Chromium does not write.
 
     The rewrite also copies the structure tree and language back into the
-    document, so the PDF stays tagged after pypdf processes it. If pypdf is
-    not installed the original bytes are returned unchanged.
+    document, so the PDF stays tagged after pypdf processes it. It also
+    stamps the two catalog requirements veraPDF checks for PDF/UA-1:
+    ``ViewerPreferences/DisplayDocTitle=true`` (7.1.10) and an XMP
+    ``/Metadata`` stream declaring ``pdfuaid:part=1`` (7.1.8). If pypdf
+    is not installed the original bytes are returned unchanged.
     """
     try:
         from pypdf import PdfReader, PdfWriter
-        from pypdf.generic import NameObject
+        from pypdf.generic import (
+            BooleanObject,
+            DictionaryObject,
+            NameObject,
+            StreamObject,
+            TextStringObject,
+        )
     except ImportError:
         return pdf_bytes
 
@@ -585,6 +619,27 @@ def apply_pdf_metadata(
     for key in ("/MarkInfo", "/StructTreeRoot", "/Lang"):
         if key in root:
             writer._root_object[NameObject(key)] = root[key]
+
+    catalog = writer._root_object
+    # PDF/UA-1 7.1.10: show the document title in the viewer title bar.
+    viewer_prefs = DictionaryObject()
+    viewer_prefs.update({NameObject("/DisplayDocTitle"): BooleanObject(True)})
+    existing_prefs = catalog.get(NameObject("/ViewerPreferences"))
+    if isinstance(existing_prefs, DictionaryObject):
+        for key, value in existing_prefs.items():
+            viewer_prefs.setdefault(NameObject(key), value)
+    catalog[NameObject("/ViewerPreferences")] = viewer_prefs
+
+    # PDF/UA-1 7.1.8: XMP metadata stream with pdfuaid:part.
+    metadata = StreamObject()
+    metadata.set_data(_pdfua_xmp(title, lang=lang))
+    metadata.update(
+        {
+            NameObject("/Type"): NameObject("/Metadata"),
+            NameObject("/Subtype"): NameObject("/XML"),
+        }
+    )
+    catalog[NameObject("/Metadata")] = writer._add_object(metadata)
 
     output = BytesIO()
     writer.write(output)
