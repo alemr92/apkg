@@ -55,7 +55,7 @@ describe('WorkspaceLayout', () => {
   it('opens the account menu with localized entries', () => {
     renderLayout();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Menú de cuenta (AP)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'AP · Menú de cuenta' }));
 
     expect(screen.getByRole('menu')).toBeInTheDocument();
     expect(screen.getByText('Workspace local')).toBeInTheDocument();

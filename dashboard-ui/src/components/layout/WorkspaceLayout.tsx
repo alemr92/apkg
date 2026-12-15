@@ -140,10 +140,10 @@ export function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                 onClick={() => setMenuOpen(!menuOpen)}
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
-                aria-label={`${t.get('workspaceLayout.accountMenu')} (AP)`}
+                aria-label={`AP · ${t.get('workspaceLayout.accountMenu')}`}
                 className="flex h-9 items-center gap-1.5 rounded-full border border-[var(--border)] pl-1 pr-2 transition-colors hover:bg-[var(--surface-muted)]"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[10px] font-bold text-[var(--primary)]">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[10px] font-bold text-[var(--foreground)]">
                   AP
                 </span>
                 <ChevronDown size={12} className="text-[var(--muted-foreground)]" aria-hidden="true" />

@@ -14,15 +14,15 @@ export function StaticModeBanner({ active }: { active: boolean }) {
       className="sticky top-0 z-50 flex flex-wrap items-center justify-center gap-2 border-b px-4 py-1.5 text-xs font-medium"
       style={{
         background: 'var(--amber-soft, rgba(245, 158, 11, 0.14))',
-        borderColor: 'var(--amber, #f59e0b)',
+        borderColor: 'var(--amber)',
         color: 'var(--foreground)',
       }}
     >
       <span
         className="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide"
         style={{
-          background: 'var(--amber, #f59e0b)',
-          color: '#111827',
+          background: 'var(--amber)',
+          color: 'var(--background)',
         }}
       >
         <Info size={12} aria-hidden="true" />
