@@ -65,7 +65,7 @@ dev = [
 ]
 pdf = [
 	"weasyprint>=60.0",
-	"Pillow>=9.0.0",
+	"Pillow>=12.3.0",
 ]
 pdf-modern = [
 	"playwright>=1.40.0",
